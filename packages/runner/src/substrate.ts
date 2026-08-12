@@ -9,6 +9,13 @@ import type { OpenedSubstrate, SessionOpener } from './types.js';
  * Injected rather than hard-wired because the runner opens the page **before**
  * the spec exists whenever step 2 has a phrase to resolve, and because the
  * escalation paths have to be testable against a session the test controls.
+ *
+ * **An app behind a login no longer needs a replacement opener.** `OpenOptions`
+ * carries `storageState`, `ignoreHTTPSErrors` and `viewport` since D7, so
+ * `createPlaywrightOpener({ storageState: '/path/to/state.json' })` is the whole
+ * of it — the live-Apex harness hand-rolled forty lines of `openSession` for
+ * exactly this and reported the gap rather than working around it. Pass a PATH:
+ * the token then never becomes a value this process holds.
  */
 export function createPlaywrightOpener(opts: OpenOptions = {}): SessionOpener {
   return async (substrate: Substrate): Promise<OpenedSubstrate> => {

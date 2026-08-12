@@ -1,4 +1,4 @@
-import type { Browser, Page } from 'playwright';
+import type { Browser, BrowserContextOptions, Page } from 'playwright';
 import { chromium, firefox, webkit } from 'playwright';
 import type { AssertionSpec, SetupStep } from '@wcag-bot/assertion-spec';
 
@@ -20,10 +20,97 @@ export interface PageSession {
   close(): Promise<void>;
 }
 
+/**
+ * A stored browser session — cookies plus origin-scoped storage — in exactly the
+ * shape Playwright's own `context.storageState()` writes.
+ *
+ * **A path is the preferred form**, and not for convenience: pass a path and the
+ * token never becomes a value this process holds, so it cannot end up in a log
+ * line, a serialised option object, or a crash dump written by anything above
+ * this file. Playwright reads the file itself. The parsed object is accepted
+ * because a caller may already have one in hand (the live-Apex harness did), not
+ * because it is equivalent.
+ *
+ * Whatever the form: this is a **credential**. It is never written into an
+ * `AssertionSpec`, never part of a `specId`, and never printed. See the
+ * guarantees on `OpenOptions.storageState`.
+ */
+export type StoredSession = NonNullable<BrowserContextOptions['storageState']>;
+
 export interface OpenOptions {
   readonly engine?: EngineName;
   readonly headless?: boolean;
   readonly timeoutMs?: number;
+  /**
+   * Sign in as somebody. A path to a `storageState` JSON file, or the parsed
+   * object.
+   *
+   * **Why this exists.** Without it the library could verify only pages that
+   * need no login — which is to say, not a real application. Apex sits behind
+   * OAuth, and the first live run had to inject an entire replacement
+   * `openSession` into the runner to get past it (PHASE5 §Live Apex). That
+   * worked because the runner takes an opener, but it meant the *library* could
+   * not verify a real app on its own, and every adopter would have rewritten the
+   * same forty lines.
+   *
+   * **The three guarantees, in force whichever form is used:**
+   *
+   * 1. **It is never logged.** Nothing in this package interpolates
+   *    `OpenOptions` into a message. Playwright's own validation errors name
+   *    the offending *field* (`storageState.cookies[0].name: expected string`),
+   *    never the value — verified by execution, not assumed.
+   * 2. **It never enters a spec.** It is an argument to `open()`, not a field of
+   *    `Substrate`, so there is no path by which it reaches the object that gets
+   *    written to a PR or a fixture.
+   * 3. **It never influences a `specId`.** The id is a content hash of the spec,
+   *    and the same spec verified signed-in and signed-out must hash the same or
+   *    the oracle's identity depends on who happened to be logged in.
+   *
+   * Pinned by execution in `test/substrate-auth.test.ts`.
+   */
+  readonly storageState?: StoredSession;
+  /**
+   * Accept a certificate this machine does not trust.
+   *
+   * For a local deployment behind a self-signed cert — which is the ordinary
+   * shape of a dev environment, and was Apex's. Off by default, and it stays a
+   * deliberate per-call decision rather than an ambient setting.
+   */
+  readonly ignoreHTTPSErrors?: boolean;
+  /**
+   * The window the app renders into. `null` is a real value meaning "no fixed
+   * viewport" — the browser window's own size — and is not the same as omitting
+   * it, which leaves Playwright's 1280×720 default.
+   *
+   * It belongs here because layout decides accessibility outcomes: a responsive
+   * app collapses a nav into a menu button below some width, and G7's contrast
+   * and G6's tab order are both measured against what is actually painted.
+   */
+  readonly viewport?: BrowserContextOptions['viewport'];
+}
+
+/**
+ * The context options, resolved. Exported so the mapping can be tested without
+ * launching a browser, and so `{}` in means `{}` out is a pinned property rather
+ * than a hope.
+ *
+ * **Named options only — deliberately no passthrough bag.** A
+ * `contextOptions: BrowserContextOptions` field would be less code and would
+ * also open an unaudited credential channel (`httpCredentials`,
+ * `extraHTTPHeaders: { Authorization }`), so the three guarantees above could no
+ * longer be stated about everything this function accepts. Adding an option is a
+ * line here and a sentence of why; that is the intended cost.
+ */
+export function contextOptionsFrom(opts: OpenOptions): BrowserContextOptions {
+  const context: BrowserContextOptions = {};
+  // `!== undefined` and never a truthiness check: `viewport: null` and
+  // `ignoreHTTPSErrors: false` are answers, and `undefined` is the absence of
+  // one. Passing an explicit `undefined` through would also override
+  // Playwright's own defaults with nothing.
+  if (opts.storageState !== undefined) context.storageState = opts.storageState;
+  if (opts.ignoreHTTPSErrors !== undefined) context.ignoreHTTPSErrors = opts.ignoreHTTPSErrors;
+  if (opts.viewport !== undefined) context.viewport = opts.viewport;
+  return context;
 }
 
 const ENGINES = { chromium, firefox, webkit } as const;
@@ -91,7 +178,9 @@ export class PlaywrightSubstrate {
     const timeoutMs = opts.timeoutMs ?? 30_000;
 
     this.#browser ??= await ENGINES[engine].launch({ headless: opts.headless ?? true });
-    const context = await this.#browser.newContext();
+    // `contextOptionsFrom({})` is `{}`, so an unconfigured call is byte-identical
+    // to the `newContext()` this replaced. Everything below is additive.
+    const context = await this.#browser.newContext(contextOptionsFrom(opts));
     const page = await context.newPage();
     page.setDefaultTimeout(timeoutMs);
 
