@@ -944,6 +944,18 @@ async function tabOutOfScope(page: Page, scope: string): Promise<TrapOutcome> {
   // get out. Merely running out of budget proves nothing: a 70-field modal with
   // no trap handler at all exhausts any fixed budget and used to report as
   // trapped, which for `focus-trapped-in-dialog` meant a PASS.
+  // Is the scope the document itself? Then landing on `body` means focus has
+  // genuinely left all content — it is not "in transit" between stops of an
+  // inner region. Distinguishing these is what keeps the native-`<dialog>` fix
+  // below from inverting `no-keyboard-trap` on a whole-page scope, which is
+  // exactly what it did: two ACT `80af7b` cases that correctly PASSed became
+  // false-FAILs, caught by calibration rather than by any unit test.
+  const scopeIsDocument = await page
+    .locator(scope)
+    .first()
+    .evaluate((el) => el === document.body || el === document.documentElement)
+    .catch(() => false);
+
   const visited = new Set<string>();
   for (let i = 0; i < MAX_TAB_STOPS; i++) {
     await page.keyboard.press('Tab');
@@ -982,11 +994,16 @@ async function tabOutOfScope(page: Page, scope: string): Promise<TrapOutcome> {
       scope,
     ) as { inside: boolean; body?: boolean; identity?: string };
 
-    // F14: Chromium's native `<dialog>.showModal()` focus cycle passes THROUGH
+    // Chromium's native `<dialog>.showModal()` focus cycle passes THROUGH
     // `document.body` at its wrap point. Treating body as outside reported the
-    // most correct possible implementation as escaped. Body is not "outside" —
-    // it is "nowhere yet"; keep tabbing and let a real landing decide.
-    if (!state.inside && state.body) continue;
+    // most correct possible implementation as escaped. Within an inner region,
+    // body is not "outside" — it is "nowhere yet"; keep tabbing and let a real
+    // landing decide.
+    //
+    // But when the scope IS the document, body is precisely where focus goes
+    // when it leaves the content, so skipping it there turns "escaped" into a
+    // cycle and inverts the verdict.
+    if (!state.inside && state.body && !scopeIsDocument) continue;
 
     if (!state.inside) {
       // A trap can reassert itself asynchronously — `onblur="setTimeout(() =>

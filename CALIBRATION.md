@@ -15,7 +15,64 @@
 | Unscoreable | **0** | was 33; fixed in run 7 |
 | **Rules clean in BOTH directions** | **15 of 23** | detect *and* confirm |
 
-## How it got here — six runs
+## Run 8 — the corpus cannot see what three review rounds found
+
+Re-run on 2026-08-12 after adversarial rounds 6, 7 and 8 fixed 60+ defects, ten
+of them false-PASSes, across every gate. **Every calibration number came back
+identical to run 7**: 0.00% false-PASS, 92/106 correctly FAILed, 11/123
+false-FAIL, 96/123 correctly PASSed, 0 errors.
+
+Two things had to be separated before that number meant anything, and both are
+worth recording because each *looked* like an oracle regression:
+
+- **14 navigation errors were harness contamination, not a gate defect.** A
+  worker reuses one page, and a same-origin `<meta http-equiv="refresh">` armed
+  by one case fired during a later case's `page.goto`. Blocking off-origin
+  requests (run 7's fix) only covers refreshes pointing off-origin. Four of the
+  14 landed in the `failed` bucket and silently dropped correctly-FAILed from
+  92 to 88. The harness now navigates to `about:blank` between cases, which
+  cancels any pending timer with its document.
+- **Two genuine new false-FAILs were mine**, and calibration is the only thing
+  that caught them. Round 8's fix for Chromium's native `<dialog>` focus cycle
+  — which passes through `document.body` at its wrap point — stopped treating
+  body as "outside". That is right for an inner region and wrong when the scope
+  IS the document, where body is exactly where focus goes on leaving the
+  content. Two ACT `80af7b` cases inverted. **217 unit tests did not notice.**
+
+### The finding that matters more than the number
+
+**The ACT corpus is structurally blind to almost every defect rounds 6-8
+fixed.** Measured across all 1,134 fixtures:
+
+| Shape a round-6/7/8 defect lived in | ACT fixtures containing it |
+|---|---|
+| Custom elements · slots | **0** · **0** |
+| Shadow DOM | 9 |
+| An accessible name needing YAML quoting (`": "`, `" #"`, braces, backtick) | **0** |
+| RTL direction | **0** |
+| CSS transitions / animation | **0** |
+| `outline-offset` | **0** |
+| `backdrop-filter` · `oklch()` · `color-mix()` | **0** |
+| Native `<dialog>` | **0** |
+
+So the worst finding of round 8 — the ARIA-snapshot parser rejecting any name
+Playwright had to quote, on the majority evidence route, with `cae760`'s
+re-fix-correct-code-forever shape — **moves zero ACT cases.** Not because it is
+minor, but because no ACT fixture has a name like `"Sort by: Name"`.
+
+This is the same shape COMPLETENESS.md found for spec completeness: *every ACT
+case tests one rule in isolation, so completeness there is 100% by
+construction.* Here it is the fixtures' minimalism rather than their scope —
+they are synthetic, single-purpose, and contain almost no framework-shaped
+markup.
+
+**Calibration and adversarial review measure disjoint things, and neither
+substitutes for the other.** 0.00% false-PASS across eight runs is real and it
+is not evidence the oracle is sound on a React app with web components. Read
+the two together, and treat a green calibration after a review round as
+"no regression", never as "verified".
+
+## How it got here — seven runs
 
 | Run | False-PASS | What changed |
 |---|---|---|
@@ -26,6 +83,7 @@
 | 5 | 0.00% | Two undecidable rules removed from scope |
 | 6 | 0.00% | Engine-rule discrimination audit; four silent templates retired |
 | **7** | **0.00%** | Off-origin navigation blocked; 33 unscoreable cases recovered |
+| **8** | **0.00%** | Re-run after adversarial rounds 6-8 (60+ defects, 10 false-PASSes). **Every number identical to run 7.** |
 
 ## Run 6 — the audit of what `engineRule` templates actually verify
 

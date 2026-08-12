@@ -88,6 +88,24 @@ sv-mosaic, not Apex** (20 of 24 tickets say "confirm when Mosaic has implemented
 **Phase 0c PASSES** — [CALIBRATION.md](./CALIBRATION.md). **0 false-PASSes on 106 cases known to fail**,
 against a <1% gate, across the full gate stack via Gate 0. Coverage is **28.1%** of the corpus and six
 rules were removed from scope rather than fixed (`KNOWN_ENGINE_GAPS`). False-FAIL sits at 8.9%.
+Re-run after adversarial rounds 6-8: **every number identical**, so 60+ defect fixes caused no regression.
+
+**But the ACT corpus cannot see what those rounds found.** Measured over all 1,134 fixtures: **0** have
+custom elements, slots, RTL, CSS transitions, `outline-offset`, a native `<dialog>`, a modern colour
+syntax, or an accessible name needing YAML quoting; 9 have shadow DOM. Round 8's worst finding — the
+snapshot parser rejecting any name Playwright had to quote, on the majority route — **moves zero ACT
+cases**, because no fixture has a name like `"Sort by: Name"`. **Calibration and adversarial review
+measure disjoint things.** A green calibration after a review round means "no regression", never
+"verified".
+
+**Two traps from re-running it**, both of which looked like oracle regressions and were not:
+- **Harness contamination reads as a gate defect.** A same-origin `<meta refresh>` armed by one case
+  fires during a later case's `page.goto`; 4 of the 14 errors landed in the `failed` bucket and dropped
+  correctly-FAILed from 92 to 88. The worker now goes to `about:blank` between cases.
+- **Calibration caught an over-reach 217 unit tests did not.** The native-`<dialog>` fix (body sits in
+  Chromium's modal focus cycle) inverted `no-keyboard-trap` on a whole-page scope, where body is exactly
+  where focus goes on leaving the content. **Re-run calibration after every review round** — the unit
+  suite cannot see this class.
 
 **15 of 23 rules are clean in BOTH directions** — detect *and* confirm a fix, no false-FAILs (112 of 229
 scored cases). That second direction is the one a false-PASS gate never asks about, and it is what the

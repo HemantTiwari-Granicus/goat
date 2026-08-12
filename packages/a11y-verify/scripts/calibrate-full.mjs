@@ -87,6 +87,18 @@ async function worker() {
     if (!tc) break;
     const url = `${ORIGIN}/cases/${tc.testcaseId}.html`;
 
+    // Disarm anything the PREVIOUS case left pending before navigating.
+    //
+    // Blocking off-origin requests stops refreshes that point off-origin; a
+    // same-origin or relative `<meta http-equiv="refresh" content="1;...">`
+    // still fires, and because a worker reuses one page it lands in a later,
+    // unrelated case's `page.goto` — which then reports "interrupted by".
+    // A meta-refresh timer belongs to its document, so replacing the document
+    // cancels it. Measured: 14 cases errored this way, 4 of them in the
+    // `failed` bucket, which silently dropped the correctly-FAILed count from
+    // 92 to 88 and looked like an oracle regression.
+    await page.goto('about:blank', { waitUntil: 'commit' }).catch(() => undefined);
+
     const compiled = compileFromRule({
       actRuleId: tc.ruleId,
       ticket: { key: tc.testcaseId, url: tc.url, title: tc.ruleName, body: '' },
