@@ -213,9 +213,17 @@ describe('D6 — the guard does not fire on the cases it must not', () => {
     let applied = 0;
     const result = await run({
       fix: fixerServing(FIXED),
-      applyPatch: (): { ok: true; patchedSubstrateUrl: string } => {
+      // `written` is required and the runner checks it is non-empty: an applier
+      // that says `ok` and names no file wrote nothing, which is this very
+      // defect wearing a success flag (round 12). A double standing in for an
+      // applier that really wrote has to say what it wrote.
+      applyPatch: (): { ok: true; patchedSubstrateUrl: string; written: string[] } => {
         applied += 1;
-        return { ok: true, patchedSubstrateUrl: url(FIXED) };
+        return {
+          ok: true,
+          patchedSubstrateUrl: url(FIXED),
+          written: ['containers/app/x.html'],
+        };
       },
     });
     expect(applied).toBe(1);
@@ -258,11 +266,84 @@ describe('D6 — FIX-DID-NOT-VERIFY says when nothing wrote the patch', () => {
   it('says nothing of the sort when an applier really wrote it', async () => {
     // The neighbour: an applier ran, the patch is on disk, and the escalation is
     // about the transform — which is what FIX-DID-NOT-VERIFY has always meant.
+    //
+    // The double declares `written` because the runner now requires it. It has
+    // to: this test's whole premise is "the patch IS on disk", and before round
+    // 12 that premise was unstateable — `{ ok: true }` meant it equally well
+    // whether the applier had written everything or nothing, so the sentence
+    // this test asserts is absent could still have been the right one.
     const result = await run({
       fix: fixerServing(BROKEN),
-      applyPatch: (_p: Patch): { ok: true } => ({ ok: true }),
+      applyPatch: (_p: Patch): { ok: true; written: string[] } => ({
+        ok: true,
+        written: ['containers/app/x.html'],
+      }),
     });
     if (result.outcome.kind !== 'FIX-DID-NOT-VERIFY') throw new Error(result.outcome.summary);
     expect(result.outcome.action).not.toContain('nothing wrote this patch');
   }, 60_000);
+});
+
+/**
+ * Round 12 — the same defect one layer down.
+ *
+ * D6 closed *"nobody was asked to write the patch"*. It did not close
+ * *"somebody was asked, said yes, and wrote nothing"* — and `ApplyOutcome` was
+ * shaped so that the two were indistinguishable: `written?: readonly string[]`
+ * was **optional and read by nothing**, so `{ ok: true }` from an applier that
+ * wrote every file and from one that wrote none were the same value.
+ *
+ * The consequence is byte-identical to the live-Apex observation D6 was raised
+ * from: step 8 records success, step 9 verifies the *unpatched* page, and the
+ * run escalates `FIX-DID-NOT-VERIFY` — blaming a transform that never reached
+ * disk. The mitigation D6 leans on (print the declaration) does not reach here,
+ * because a function applier printed a flat ` — written` whether or not it had.
+ *
+ * `written` is now required and non-empty, and step 8 names the files.
+ */
+describe('round 12 — an applier that reports success and writes nothing', () => {
+  it('escalates rather than verifying the unpatched page', async () => {
+    const result = await run({
+      fix: fixerDescribingOnly(),
+      // The pre-fix shape, verbatim: ok, and not a word about what it wrote.
+      applyPatch: (): { ok: true } => ({ ok: true }),
+    });
+
+    // Pre-fix this reached step 9 and came back FIX-DID-NOT-VERIFY.
+    expect(result.outcome.kind).toBe('PATCH-NOT-APPLIED');
+    if (result.outcome.kind !== 'PATCH-NOT-APPLIED') throw new Error('unreachable');
+    expect(result.outcome.step).toBe('scope');
+    expect(result.outcome.reason).toContain('no `written` list at all');
+    expect(result.outcome.reason).toContain('FIX-DID-NOT-VERIFY');
+    expect(result.outcome.action).toContain('alreadyApplied');
+    // Nothing about the fix was measured, so no verdict is claimed about one.
+    expect(result.steps.map((s) => s.step)).not.toContain('verify');
+  }, 60_000);
+
+  it('treats an empty list the same as a missing one — both mean nothing is on disk', async () => {
+    const result = await run({
+      fix: fixerDescribingOnly(),
+      applyPatch: (): { ok: true; written: string[] } => ({ ok: true, written: [] }),
+    });
+    expect(result.outcome.kind).toBe('PATCH-NOT-APPLIED');
+    if (result.outcome.kind !== 'PATCH-NOT-APPLIED') throw new Error('unreachable');
+    expect(result.outcome.reason).toContain('an empty `written` list');
+  }, 60_000);
+
+  it('names the files it wrote, instead of asserting that it wrote', async () => {
+    // ` — written` was a claim step 8 never checked: it printed identically for
+    // an applier that wrote everything and one that wrote nothing, which is the
+    // whole defect stated as a log line.
+    const result = await run({
+      fix: fixerServing(FIXED),
+      applyPatch: (): { ok: true; patchedSubstrateUrl: string; written: string[] } => ({
+        ok: true,
+        patchedSubstrateUrl: url(FIXED),
+        written: ['containers/app/x.html'],
+      }),
+    });
+    expect(result.outcome.kind).toBe('PR-READY');
+    const scope = result.steps.find((s) => s.step === 'scope');
+    expect(scope?.detail).toContain('wrote 1: containers/app/x.html');
+  }, 120_000);
 });

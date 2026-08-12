@@ -524,6 +524,7 @@ export async function runTicket(
     // printed rather than inferred from silence.
     let appliedUrl: string | undefined;
     let alreadyApplied: string | undefined;
+    let written: readonly string[] = [];
     const application = deps.applyPatch;
     if (typeof application === 'function') {
       let applied;
@@ -552,6 +553,40 @@ export async function runTicket(
           t,
         );
       }
+      // An applier that says `ok` and names no file wrote nothing, and "wrote
+      // nothing" reaching step 9 is D6 with a success flag on it: the unpatched
+      // page verifies, and `FIX-DID-NOT-VERIFY` blames a transform that was
+      // never on disk. `written` used to be optional and *nothing read it*, so
+      // the two cases were byte-identical — the same shape as `EMPTY_REGRESSION`
+      // making "not measured" indistinguishable from "measured clean".
+      //
+      // An applier with genuinely nothing to write says `ok: false` with a
+      // reason, or the caller declares `{ alreadyApplied }`. Neither is silence.
+      const wrote = Array.isArray(applied.written) ? applied.written : undefined;
+      if (wrote === undefined || wrote.length === 0) {
+        return escalate(
+          {
+            ...base(
+              'scope',
+              'the patch applier reported success and wrote no file',
+              'Nothing about the FIX has been measured. Either the applier has a bug, or the ' +
+                'patch really was already on disk — in which case declare it with ' +
+                '`applyPatch: { alreadyApplied: <why> }` so the run says so out loud.',
+            ),
+            kind: 'PATCH-NOT-APPLIED',
+            patch,
+            reason:
+              `the applier returned ok with ${
+                wrote === undefined ? 'no `written` list at all' : 'an empty `written` list'
+              }, so the ${patch.files.length} file(s) it was handed (${patch.changes.join('; ')}) ` +
+              `are not known to be on disk — and step 9 would have verified the unpatched ` +
+              `substrate and reported FIX-DID-NOT-VERIFY against a transform that never ran`,
+            detail: 'nothing-written',
+          },
+          t,
+        );
+      }
+      written = wrote;
       appliedUrl = applied.patchedSubstrateUrl;
     } else {
       // A declaration, or nothing. Nothing is the defect; an empty or wrong-typed
@@ -603,7 +638,10 @@ export async function runTicket(
       'ok',
       `${patch.files.length} file(s) within ${spec.scope.allowedWritePaths.join(', ')}` +
         (alreadyApplied === undefined
-          ? ' — written'
+          ? // Name the files. ` — written` was a claim about the world that this
+            // step never checked and could not substantiate: it printed
+            // identically whether the applier wrote every file or none.
+            ` — wrote ${written.length}: ${written.join(', ')}`
           : ` — not written; caller declares: ${alreadyApplied}`),
       t,
     );

@@ -21,6 +21,7 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { createServer, type Server } from 'node:http';
+import { execFileSync } from 'node:child_process';
 import type { AddressInfo } from 'node:net';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -334,4 +335,114 @@ describe('D7 — the context options, resolved', () => {
       await opened.dispose();
     }
   }, 60_000);
+});
+
+/**
+ * D7's untested half — `ignoreHTTPSErrors`, end to end.
+ *
+ * The option's *mapping* is pinned above (`contextOptionsFrom`), and `open()`
+ * demonstrably passes that object to `newContext`. What nothing executed was the
+ * property the option exists for: **a local deployment behind a self-signed
+ * certificate loads with it and does not load without it.** D7's own author said
+ * so plainly, and a flag that is mapped but never exercised is the same shape as
+ * `toRegression` having zero callers — wiring that reads as done.
+ *
+ * The certificate is generated at test time rather than checked in: a private
+ * key in the repository is a private key in the repository, whatever the comment
+ * next to it says. If `openssl` is not on the machine the test SKIPS rather than
+ * passing — an unexecuted check must never report as a green one.
+ */
+const OPENSSL = (() => {
+  // Decided at collection time so an absent `openssl` shows up as a SKIP in the
+  // run output. `if (!available) return` inside the test bodies would report as
+  // a pass, and a check that did not execute must never look like one that did.
+  try {
+    execFileSync('openssl', ['version'], { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+})();
+
+describe.skipIf(!OPENSSL)('D7 — a substrate behind a self-signed certificate', () => {
+  let tls: { key: string; cert: string } | undefined;
+  let tlsServer: import('node:https').Server | undefined;
+  let tlsOrigin = '';
+  let tlsScratch = '';
+
+  beforeAll(async () => {
+    const { readFileSync } = await import('node:fs');
+    tlsScratch = mkdtempSync(join(tmpdir(), 'wcag-tls-'));
+    try {
+      execFileSync(
+        'openssl',
+        [
+          'req', '-x509', '-newkey', 'rsa:2048', '-nodes',
+          '-keyout', join(tlsScratch, 'key.pem'),
+          '-out', join(tlsScratch, 'cert.pem'),
+          '-days', '3650', '-subj', '/CN=localhost',
+        ],
+        { stdio: 'ignore' },
+      );
+      tls = {
+        key: readFileSync(join(tlsScratch, 'key.pem'), 'utf8'),
+        cert: readFileSync(join(tlsScratch, 'cert.pem'), 'utf8'),
+      };
+    } catch {
+      tls = undefined;
+      return;
+    }
+    const https = await import('node:https');
+    tlsServer = https.createServer(tls, (_req, res) => {
+      res.writeHead(200, { 'content-type': 'text/html' }).end(APP);
+    });
+    await new Promise<void>((r) => tlsServer!.listen(0, '127.0.0.1', r));
+    tlsOrigin = `https://localhost:${(tlsServer!.address() as AddressInfo).port}`;
+  }, 60_000);
+
+  afterAll(async () => {
+    if (tlsServer) await new Promise<void>((r) => tlsServer!.close(() => r()));
+    if (tlsScratch) rmSync(tlsScratch, { recursive: true, force: true });
+  });
+
+  const specAt = (url: string): AssertionSpec =>
+    withSpecId({
+      specVersion: 1,
+      ticket: { key: 'D7-TLS', url: 'https://t.example.com/D7-TLS', title: 'tls', body: '' },
+      criterion: { wcagSc: '4.1.2', level: 'A' },
+      substrate: { kind: 'page', url },
+      target: { selector: '#content' },
+      assertions: [
+        { id: 'a1', kind: 'dom', selector: '#save', expect: { attributePresent: { type: 'button' } } },
+      ],
+      scope: { allowedWritePaths: ['src/**'], maxFilesChanged: 1, maxLinesChanged: 10 },
+    });
+
+  it('refuses an untrusted certificate by default — the option is opt-in, not ambient', async () => {
+    expect(tls, 'the self-signed certificate was not generated').toBeDefined();
+    const substrate = new PlaywrightSubstrate();
+    try {
+      await expect(substrate.open(specAt(tlsOrigin))).rejects.toThrow(/ERR_CERT|SSL|certificate/i);
+    } finally {
+      await substrate.dispose();
+    }
+  }, 120_000);
+
+  it('loads it, and verifies against it, when the caller says so', async () => {
+    expect(tls, 'the self-signed certificate was not generated').toBeDefined();
+    const substrate = new PlaywrightSubstrate();
+    try {
+      const tlsSession = await substrate.open(specAt(tlsOrigin), { ignoreHTTPSErrors: true });
+      const result = await verify({
+        spec: specAt(tlsOrigin),
+        gates: [createDomGate(tlsSession)],
+        run: 'unpatched',
+      });
+      // Not just "the page loaded": a gate read the DOM off it and decided.
+      expect(result.verdict).toBe('PASS');
+      await tlsSession.close();
+    } finally {
+      await substrate.dispose();
+    }
+  }, 120_000);
 });

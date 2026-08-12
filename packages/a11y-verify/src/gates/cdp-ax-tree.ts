@@ -8,6 +8,11 @@ import {
   type AccessibleNode,
 } from '../ax/node.js';
 import { collapseNodes } from './collapse.js';
+// One resolver, shared with `ax/read.ts`. This gate carried a private copy with
+// the same body; two copies of a query whose *subset* results are a false-PASS
+// is how round 7's "fix a class, not an instance" gets re-earned, so they were
+// merged rather than kept in step by hand.
+import { resolvePiercingNodes, errorText, type CdpLike } from '../ax/resolve.js';
 
 /** Shape of the bits of CDP's AXNode we consume. */
 interface AXValue {
@@ -119,10 +124,14 @@ export function createCdpAxTreeGate(session: PageSession): Gate {
           // Playwright's locator does. On a web component that meant this gate
           // reported "no element matched" for an element that plainly exists —
           // safe in direction, but a confident lie that sends a fixer hunting
-          // for a missing element. `resolveNodeIds` runs a piercing query in
-          // page context and converts each result to a CDP nodeId, so the two
+          // for a missing element. `resolvePiercingNodes` runs a piercing query
+          // in page context and converts each result to a CDP nodeId, so the two
           // agree; anything it still cannot resolve is reported as what it is.
-          const resolved = await resolveNodeIds(client, root.nodeId, assertion.selector);
+          const resolved = await resolvePiercingNodes(
+            client as unknown as CdpLike,
+            root.nodeId,
+            assertion.selector,
+          );
           const nodeIds = resolved.ids;
 
           // The contract above is "every match must satisfy the expectation".
@@ -349,19 +358,6 @@ function toAccessibleNode(
   };
 }
 
-/**
- * The cause of a failed count, for the abstention's reason line.
- *
- * The reason is the whole point of abstaining here rather than skipping the
- * check: "resolved a set of unknown size" tells a triager nothing, while
- * "Execution context was destroyed" or "Unknown engine" names the thing to fix.
- */
-function errorText(err: unknown): string {
-  const msg = err instanceof Error ? err.message : String(err);
-  const oneLine = msg.split('\n')[0]?.trim() ?? '';
-  return oneLine === '' ? 'no message' : oneLine;
-}
-
 function str(v: AXValue | undefined): string | undefined {
   return typeof v?.value === 'string' ? v.value : undefined;
 }
@@ -369,94 +365,4 @@ function str(v: AXValue | undefined): string | undefined {
 function numOrStr(v: AXValue | undefined): string | number | undefined {
   const raw = v?.value;
   return typeof raw === 'string' || typeof raw === 'number' ? raw : undefined;
-}
-
-/** What `resolveNodeIds` resolved, and on which instrument. */
-interface ResolvedNodes {
-  readonly ids: readonly number[];
-  /**
-   * Set only when the piercing query could not run and the weaker, non-piercing
-   * `DOM.querySelectorAll` answered instead — carrying the cause, so the caller
-   * can name the instrument in its abstention rather than guessing at a shadow
-   * boundary.
-   *
-   * The downgrade is not itself unsafe: a fallback that misses a shadow-DOM
-   * match disagrees with the locator's count, and the caller's count comparison
-   * abstains on any disagreement. Where the two agree, the weaker query
-   * demonstrably saw the whole set. What was missing was the *reason*, and a
-   * fixer sent to cross a boundary that was never the problem loses the same
-   * time as one sent to the wrong file.
-   */
-  readonly degradedTo?: string;
-}
-
-/**
- * Resolve a selector to CDP nodeIds, piercing shadow roots.
- *
- * `DOM.querySelectorAll` stops at every shadow boundary, so a web component's
- * internals were invisible to this gate even though Playwright's locator
- * resolves them. The result was "no element matched" for elements that exist —
- * the safe direction, but a diagnosis that sends a fixer to the wrong file.
- *
- * The query runs in page context (where shadow roots can be walked), returns a
- * real Array of elements, and each element is converted to a nodeId via
- * `DOM.requestNode`. Falls back to the non-piercing CDP query if anything in
- * that path is unavailable, so a failure here degrades to the previous
- * behaviour rather than taking the gate down — and says that it did.
- */
-async function resolveNodeIds(
-  client: { send: (m: never, p?: never) => Promise<unknown> },
-  rootNodeId: number,
-  selector: string,
-): Promise<ResolvedNodes> {
-  const send = (method: string, params?: unknown): Promise<unknown> =>
-    (client.send as unknown as (m: string, p?: unknown) => Promise<unknown>)(method, params);
-  try {
-    const { result } = (await send('Runtime.evaluate', {
-      expression: `(() => {
-        const out = [];
-        const visit = (root) => {
-          try { out.push(...root.querySelectorAll(${JSON.stringify(selector)})); } catch { return; }
-          const walker = root.querySelectorAll('*');
-          for (const el of walker) if (el.shadowRoot) visit(el.shadowRoot);
-        };
-        visit(document);
-        return Array.from(new Set(out));
-      })()`,
-      returnByValue: false,
-    })) as { result?: { objectId?: string } };
-
-    if (!result?.objectId) return fallback('the piercing query returned no object handle');
-
-    const { result: props } = (await send('Runtime.getProperties', {
-      objectId: result.objectId,
-      ownProperties: true,
-    })) as { result: { name: string; value?: { objectId?: string } }[] };
-
-    const ids: number[] = [];
-    for (const p of props) {
-      // Own properties include `length` and the array indices; only the latter
-      // carry element objectIds.
-      if (!/^\d+$/.test(p.name) || !p.value?.objectId) continue;
-      const { nodeId } = (await send('DOM.requestNode', {
-        objectId: p.value.objectId,
-      })) as { nodeId: number };
-      if (nodeId) ids.push(nodeId);
-    }
-    await send('Runtime.releaseObject', { objectId: result.objectId }).catch(() => undefined);
-
-    // An empty piercing result is authoritative: the element genuinely is not
-    // there. Only fall back when the evaluation itself failed.
-    return { ids };
-  } catch (err) {
-    return fallback(errorText(err));
-  }
-
-  async function fallback(cause: string): Promise<ResolvedNodes> {
-    const { nodeIds } = (await send('DOM.querySelectorAll', {
-      nodeId: rootNodeId,
-      selector,
-    })) as { nodeIds: number[] };
-    return { ids: nodeIds ?? [], degradedTo: cause };
-  }
 }

@@ -215,15 +215,34 @@ export function evaluateExpectation(
         // …and it renders those seven only when true, so it cannot distinguish
         // aria-expanded="false" from no aria-expanded. Those differ to a screen
         // reader — "collapsed" versus silence — so absence is not evidence of false.
+        //
+        // Collected mismatches survive this abstention, exactly as they survive
+        // the unrenderable-key one above. Round 12 found the guard had been
+        // added to one of these two branches and not the other — the same
+        // function, six lines apart — so `{ role: 'tab', state: { expanded:
+        // false } }` against a `<button aria-expanded="false">` reported
+        // INCONCLUSIVE and threw away a definite, actionable role failure. That
+        // is round 7's "fix a class, not an instance" reoccurring inside a
+        // single `if`. A definite failure outranks "I could not check one part
+        // of this"; suppressing it turns evidence into an escalation.
         if (want === false || want === 'false') {
+          const cannotCheck =
+            `aria-snapshot renders state "${key}" only when true, so a false ` +
+            `expectation cannot be distinguished from an absent state — ` +
+            `it must be decided against CDP`;
+          if (mismatches.length > 0) {
+            return {
+              status: 'fail',
+              expected: expect,
+              actual: summarise(node),
+              reason: `${mismatches.join('; ')} (additionally, ${cannotCheck})`,
+            };
+          }
           return {
             status: 'inconclusive',
             expected: expect,
             actual: summarise(node),
-            reason:
-              `aria-snapshot renders state "${key}" only when true, so a false ` +
-              `expectation cannot be distinguished from an absent state — ` +
-              `it must be decided against CDP`,
+            reason: cannotCheck,
           };
         }
       }

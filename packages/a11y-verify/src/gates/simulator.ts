@@ -10,6 +10,10 @@ import type { ElementHandle, Page } from 'playwright';
 import type { Gate, GateContext, GateResult, AssertionOutcome } from '../types.js';
 import type { PageSession } from '../substrate/playwright.js';
 import { applySetup } from '../substrate/playwright.js';
+// Every match must satisfy the assertion, collapsed the same way G2a, G2b and G4
+// collapse theirs — see the loop in `run` for why this gate now reads all of
+// them instead of `elementHandles()[0]`.
+import { collapseNodes } from './collapse.js';
 
 /**
  * G3 — screen-reader simulator.
@@ -98,21 +102,91 @@ export function createSimulatorGate(session: PageSession, opts: SimulatorGateOpt
     async run(ctx: GateContext): Promise<GateResult> {
       const started = Date.now();
       const outcomes: AssertionOutcome[] = [];
+      const container = ctx.spec.target.selector;
 
       for (const assertion of assertionsOfKind(ctx.spec, 'announcement')) {
         await opts.reset();
         // A load failure is infrastructure, not evidence: let it throw so the
         // gate runner reports INCONCLUSIVE rather than a spurious FAIL.
         await ensureLoaded(session.page);
-        outcomes.push(
-          await runAnnouncement(
-            session.page,
-            assertion.id,
-            ctx.spec.target.selector,
-            assertion.steps,
-            assertion.expectPhrases,
-          ),
-        );
+
+        // EVERY match, not the first — the decision D4 left open, taken here.
+        //
+        // The virtual cursor reads one container, and this gate used to read
+        // `elementHandles()[0]` and report the assertion's verdict from it. That
+        // is D1's shape on a different gate: a selector matching three regions
+        // where only the first announces correctly came back PASS, and the other
+        // two were certified having never been read. G3 printing no count does
+        // not change what the verdict claims — the assertion is about the
+        // selector, and the selector matched three.
+        //
+        // So it is conjunctive, exactly as G2a, G2b and G4 are, and it collapses
+        // through the same `collapseNodes`. A reset precedes every container
+        // because this gate drives the page: `applySetup` clicks, and the
+        // simulator stamps `__vsrStamp` on the nodes it visits — a stale stamp
+        // from the previous container's walk would be reused as identity by the
+        // next one and could end its walk early, reporting a partial reading as
+        // complete.
+        const matched = await countContainers(session.page, container);
+        if (matched < 0) {
+          outcomes.push({
+            assertionId: assertion.id,
+            status: 'inconclusive',
+            expected: assertion.expectPhrases,
+            reason: `could not resolve the container selector ${container}`,
+          });
+          continue;
+        }
+        if (matched === 0) {
+          // ABSTAIN, never fail. Every other gate treats a missing element as
+          // "I could not look"; only this one called it a defect.
+          outcomes.push({
+            assertionId: assertion.id,
+            status: 'inconclusive',
+            expected: assertion.expectPhrases,
+            reason:
+              `${container} matched no element, so no announcement could be read. A missing ` +
+              `container is not evidence of a defect.`,
+          });
+          continue;
+        }
+
+        const perContainer: AssertionOutcome[] = [];
+        for (let index = 0; index < matched; index++) {
+          if (index > 0) {
+            await opts.reset();
+            await ensureLoaded(session.page);
+            // The reset re-renders, and a page that renders a different number
+            // of containers the second time round means the index this loop is
+            // about to read no longer denotes the same region. Abstain rather
+            // than read whatever is now in that slot.
+            const again = await countContainers(session.page, container);
+            if (again !== matched) {
+              perContainer.push({
+                assertionId: assertion.id,
+                status: 'inconclusive',
+                expected: assertion.expectPhrases,
+                reason:
+                  `${container} matched ${matched} element(s) before the reset and ${again} ` +
+                  `after it, so container ${index} is no longer the same region — this gate ` +
+                  `cannot say which one it would have read`,
+              });
+              continue;
+            }
+          }
+          perContainer.push(
+            await runAnnouncement(
+              session.page,
+              assertion.id,
+              container,
+              assertion.steps,
+              assertion.expectPhrases,
+              index,
+              matched,
+            ),
+          );
+        }
+        outcomes.push(collapseNodes(assertion.id, perContainer));
       }
 
       return {
@@ -132,12 +206,32 @@ export function createSimulatorGate(session: PageSession, opts: SimulatorGateOpt
   };
 }
 
+/**
+ * How many elements the container selector matches, or `-1` if the selector
+ * could not be used at all.
+ *
+ * `-1` rather than `0`: "I could not run this selector" and "this selector
+ * matches nothing" need different sentences, and collapsing them is how a
+ * failure to look becomes a statement about the page. Playwright's locator
+ * pierces open shadow roots, which `document.querySelectorAll` does not — the
+ * false-FAIL D4 closed.
+ */
+async function countContainers(page: Page, container: string): Promise<number> {
+  try {
+    return await page.locator(container).count();
+  } catch {
+    return -1;
+  }
+}
+
 async function runAnnouncement(
   page: Page,
   id: string,
   container: string,
   steps: readonly SetupStep[],
   expectPhrases: readonly string[],
+  index: number,
+  matched: number,
 ): Promise<AssertionOutcome> {
   // ---- guard the phrases HERE, not only in the schema -------------------------
   //
@@ -182,11 +276,10 @@ async function runAnnouncement(
   // measured flaw in G2b's first attempt. G8 already uses the locator for this
   // reason; use it rather than reimplementing it.
   //
-  // NOTE: as before, the virtual cursor reads the FIRST match. G3's contract is
-  // "read this region", and it makes no claim about a count, so this is not the
-  // "evaluates 1 of N while claiming N" defect — but a container selector
-  // matching several regions is ambiguous, and that is worth deciding
-  // deliberately rather than inheriting.
+  // The caller has already counted the matches and resets between them; this
+  // reads the one it was asked for. Reading `[0]` and reporting the assertion's
+  // verdict from it is D1's shape on this gate — three regions where only the
+  // first announces correctly came back PASS, the other two certified unread.
   let roots: ElementHandle<Node>[] | null;
   try {
     roots = await page.locator(container).elementHandles();
@@ -202,21 +295,21 @@ async function runAnnouncement(
       reason: `could not resolve the container selector ${container}`,
     };
   }
-  if (roots.length === 0) {
-    // ABSTAIN, never fail. Every other gate treats a missing element as "I could
-    // not look"; only this one called it a defect. A selector that has gone
-    // stale — renamed class, restructured markup, content behind a boundary the
-    // query cannot cross — says nothing about whether the code is accessible.
+  if (roots.length !== matched) {
+    // The count moved between the caller's read and this one, so the index no
+    // longer denotes the region the caller meant.
+    await Promise.all(roots.map((h) => h.dispose().catch(() => {})));
     return {
       assertionId: id,
       status: 'inconclusive',
       expected: expectPhrases,
       reason:
-        `${container} matched no element, so no announcement could be read. A missing ` +
-        `container is not evidence of a defect.`,
+        `${container} matched ${matched} element(s) when this assertion was planned and ` +
+        `${roots.length} when it was read, so element ${index} is not known to be the same ` +
+        `region — a moving target is "I could not look", not evidence`,
     };
   }
-  const root = roots[0]!;
+  const root = roots[index]!;
 
   try {
     await page.evaluate(async (node) => {
@@ -329,19 +422,28 @@ async function runAnnouncement(
       if (!found) missing.push(phrase);
     }
 
+    // Which region this outcome is about. With one match the selector IS the
+    // region and the message stays exactly as it was; with several, a bare
+    // "not announced" would leave a fixer with no way to know which of them.
+    const where = matched === 1 ? container : `${container} >> nth=${index}`;
+
     return missing.length === 0
       ? {
           assertionId: id,
           status: 'pass',
           expected: expectPhrases,
           actual: log,
+          nodes: [{ selector: where }],
         }
       : {
           assertionId: id,
           status: 'fail',
           expected: expectPhrases,
           actual: log,
-          reason: `not announced, or announced out of order: ${missing.map((m) => JSON.stringify(m)).join(', ')}`,
+          reason:
+            (matched === 1 ? '' : `${where}: `) +
+            `not announced, or announced out of order: ${missing.map((m) => JSON.stringify(m)).join(', ')}`,
+          nodes: [{ selector: where }],
         };
   } finally {
     await page

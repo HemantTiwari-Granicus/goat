@@ -322,7 +322,24 @@ export type ApplyOutcome =
       readonly ok: true;
       /** Where the patched substrate can now be observed, if the URL moved. */
       readonly patchedSubstrateUrl?: string;
-      readonly written?: readonly string[];
+      /**
+       * The paths this call wrote. **Required, and the runner checks it.**
+       *
+       * It was `written?: readonly string[]` and *nothing read it*, which is D6
+       * one layer down: an applier returning `{ ok: true }` having written
+       * nothing was byte-identical to one that wrote the whole patch. The runner
+       * then recorded step 8 as `ok … — written`, verified the UNPATCHED page at
+       * step 9 and escalated `FIX-DID-NOT-VERIFY` — the escalation blaming the
+       * transform for something that never ran, which is the exact sentence D6
+       * was raised to stop the runner from printing.
+       *
+       * D6 closed "nobody was asked to write"; this closes "somebody was asked,
+       * said yes, and wrote nothing". Same defect, same fix: the fact has to be
+       * stated, not inferred from silence. An applier with genuinely nothing to
+       * write says so with `ok: false` and a reason, or the caller declares
+       * `{ alreadyApplied }`.
+       */
+      readonly written: readonly string[];
     }
   | { readonly ok: false; readonly reason: string; readonly kind?: string };
 
@@ -581,6 +598,11 @@ export type Escalation =
    * Step 8. The patch was in scope and still could not be written — a stale
    * file, a path escaping the repo, an IO failure. Distinct from OUT-OF-SCOPE
    * because nothing was refused: the boundary said yes and the disk said no.
+   *
+   * Also raised when the applier reports `ok: true` and lists **no written
+   * file**. That is the same fact — nothing is on disk — arriving with a
+   * success flag on it, and it must not be allowed to reach step 9, where the
+   * unpatched page verifies and the escalation blames the transform.
    */
   | (EscalationBase & {
       readonly kind: 'PATCH-NOT-APPLIED';

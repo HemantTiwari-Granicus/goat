@@ -114,6 +114,53 @@ describe('the catalogue and the frozen ground truth agree on every param slot', 
     expect(divergences).toEqual([]);
   });
 
+  it('agrees with Gate 0 on which slots are COUNTS, which is the only kind score.mjs reads', () => {
+    /**
+     * The other half of the vocabulary, and it is inert only by luck.
+     *
+     * `labels.json` tags each slot with a `kind` from its own vocabulary
+     * (`element` / `count`); Gate 0's is `selector` / `count`. `score.mjs`
+     * never compares the two — it tests `slotSpec.kind === 'count'` and nothing
+     * else — so `element` vs `selector` costs nothing today. What is NOT free is
+     * the `count` half: a slot Gate 0 compiles as a number while the labels call
+     * it an element would be scored by token F1 instead of numerically, and
+     * `scoreSlot`'s own docstring says why that is not a measurement ("'2' and
+     * 'two' agreeing by luck of tokenisation").
+     *
+     * Measured at the time of writing: one `count` slot
+     * (`generic-wrapper-has-no-aria-label.count`), and both sides agree. This
+     * pins the correspondence rather than the current spelling, so renaming
+     * either vocabulary is free and *disagreeing* about a number is not.
+     */
+    const patternKinds = new Map(
+      listPatterns().map((p) => [
+        `pattern:${p.name}`,
+        new Map(p.params.map((x) => [x.name, x.kind])),
+      ]),
+    );
+    const divergences: string[] = [];
+    let counts = 0;
+    for (const [ticket, label] of keyedTickets) {
+      const compiled = patternKinds.get(label.key);
+      if (!compiled) continue; // `act:` keys declare no Gate 0 params at all.
+      for (const [slot, spec] of Object.entries(label.params ?? {})) {
+        const gate0 = compiled.get(slot);
+        const labelIsCount = spec.kind === 'count';
+        if (labelIsCount) counts++;
+        if (labelIsCount !== (gate0 === 'count')) {
+          divergences.push(
+            `${ticket} (${label.key}.${slot}): labels kind=${spec.kind}, gate0 kind=${gate0}`,
+          );
+        }
+      }
+    }
+    expect(divergences).toEqual([]);
+    // A guard on the guard: if the corpus ever loses its only count slot this
+    // test would pass vacuously, which is the shape `toBeGreaterThan(0)` was
+    // replaced for in `corpus.test.ts`.
+    expect(counts).toBe(1);
+  });
+
   it('agrees with Gate 0 on the slots the labels name, so no two corners can outvote the third', () => {
     // catalogue↔gate0 is pinned in catalogue.test.ts and catalogue↔labels above.
     // Closing the triangle costs three lines and removes the case where the

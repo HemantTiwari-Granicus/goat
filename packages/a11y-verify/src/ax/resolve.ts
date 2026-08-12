@@ -19,20 +19,42 @@
  * callers must compare the result's length against the locator's own count and
  * refuse to claim "every match satisfies" from a subset.
  *
- * NOTE: `gates/cdp-ax-tree.ts` carries a private copy of this resolver
- * (`resolveNodeIds`). This module is the extraction of it; that gate should be
- * switched to import from here so the two cannot drift. It was left alone here
- * only because another change owns that file.
+ * **This is the only copy.** `gates/cdp-ax-tree.ts` carried a private
+ * `resolveNodeIds` with the same body; the two were merged rather than left to
+ * drift, because a piercing resolver is exactly the kind of code where one copy
+ * gets a guard and the other does not — round 7's recorded lesson ("fix a class,
+ * not an instance": round 6 closed shadow-root blindness in G2b and G8, and G7
+ * and `retarget.ts` had the identical defect and were not revisited). Two copies
+ * of a query whose *subset* results are a false-PASS is that setup, pre-built.
  */
 export interface CdpLike {
   send(method: string, params?: unknown): Promise<unknown>;
 }
 
-export async function resolvePiercingNodeIds(
+/** What `resolvePiercingNodes` resolved, and on which instrument. */
+export interface ResolvedNodes {
+  readonly ids: readonly number[];
+  /**
+   * Set only when the piercing query could not run and the weaker, non-piercing
+   * `DOM.querySelectorAll` answered instead — carrying the cause, so the caller
+   * can name the instrument in its abstention rather than guessing at a shadow
+   * boundary.
+   *
+   * The downgrade is not itself unsafe: a fallback that misses a shadow-DOM
+   * match disagrees with the locator's count, and every caller's count
+   * comparison abstains on any disagreement. Where the two agree, the weaker
+   * query demonstrably saw the whole set. What was missing was the *reason*, and
+   * a fixer sent to cross a boundary that was never the problem loses the same
+   * time as one sent to the wrong file.
+   */
+  readonly degradedTo?: string;
+}
+
+export async function resolvePiercingNodes(
   client: CdpLike,
   rootNodeId: number,
   selector: string,
-): Promise<number[]> {
+): Promise<ResolvedNodes> {
   const send = (method: string, params?: unknown): Promise<unknown> =>
     client.send(method, params);
 
@@ -51,7 +73,7 @@ export async function resolvePiercingNodeIds(
       returnByValue: false,
     })) as { result?: { objectId?: string } };
 
-    if (!result?.objectId) return fallback();
+    if (!result?.objectId) return fallback('the piercing query returned no object handle');
 
     const { result: props } = (await send('Runtime.getProperties', {
       objectId: result.objectId,
@@ -72,18 +94,31 @@ export async function resolvePiercingNodeIds(
 
     // An empty piercing result is authoritative: the element genuinely is not
     // there. Only fall back when the evaluation itself failed.
-    return ids;
-  } catch {
-    return fallback();
+    return { ids };
+  } catch (err) {
+    return fallback(errorText(err));
   }
 
-  async function fallback(): Promise<number[]> {
+  async function fallback(cause: string): Promise<ResolvedNodes> {
     const { nodeIds } = (await send('DOM.querySelectorAll', {
       nodeId: rootNodeId,
       selector,
     })) as { nodeIds: number[] };
-    return nodeIds ?? [];
+    return { ids: nodeIds ?? [], degradedTo: cause };
   }
+}
+
+/**
+ * The cause of a failed call, for an abstention's reason line.
+ *
+ * The reason is the whole point of abstaining rather than skipping a check:
+ * "resolved a set of unknown size" tells a triager nothing, while "Execution
+ * context was destroyed" or "Unknown engine" names the thing to fix.
+ */
+export function errorText(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err);
+  const oneLine = msg.split('\n')[0]?.trim() ?? '';
+  return oneLine === '' ? 'no message' : oneLine;
 }
 
 /**
@@ -97,9 +132,9 @@ export async function resolvePiercingNodeIds(
  * record. Because valuetext supersedes valuenow for announcement, that silently
  * verifies the wrong node's value.
  *
- * Deliberately uncaught for the same reason `gates/cdp-ax-tree.ts` leaves it
- * uncaught: a swallowed error is indistinguishable from "attribute absent",
- * which falls back to the numeric value and turns a correct FAIL into a PASS.
+ * Deliberately uncaught: a swallowed error is indistinguishable from "attribute
+ * absent", which falls back to the numeric value and turns a correct FAIL into a
+ * PASS.
  */
 export async function readAttributeByNodeId(
   client: CdpLike,

@@ -6,7 +6,7 @@ import {
   type AccessibleNode,
 } from './node.js';
 import { isRetargetedToDescendant } from './retarget.js';
-import { resolvePiercingNodeIds, readAttributeByNodeId, type CdpLike } from './resolve.js';
+import { resolvePiercingNodes, readAttributeByNodeId, type CdpLike } from './resolve.js';
 
 interface AXValue {
   value?: unknown;
@@ -194,17 +194,28 @@ async function readAllViaCdp(
       root: { nodeId: number };
     };
 
-    const nodeIds = await resolvePiercingNodeIds(
+    const resolved = await resolvePiercingNodes(
       client as unknown as CdpLike,
       root.nodeId,
       selector,
     );
+    const nodeIds = resolved.ids;
+    // Name the instrument that actually answered. `degradedTo` is set only when
+    // the piercing query could not run and the weaker, non-piercing
+    // `DOM.querySelectorAll` stood in for it — and a fixer sent to cross a
+    // shadow boundary that was never the problem loses the same time as one sent
+    // to the wrong file.
+    const instrument =
+      resolved.degradedTo !== undefined
+        ? ` — the piercing query could not run (${resolved.degradedTo}), so CDP fell back to ` +
+          `DOM.querySelectorAll, which stops at every shadow boundary`
+        : '';
 
     if (nodeIds.length === 0) {
       return {
         downgradeReason:
           `CDP resolved no node for ${selector}, which the page's own selector engine ` +
-          `matched ${expected} time(s)`,
+          `matched ${expected} time(s)${instrument}`,
       };
     }
     // The contract is "every match". Resolution can legitimately see FEWER nodes
@@ -216,7 +227,7 @@ async function readAllViaCdp(
       return {
         downgradeReason:
           `CDP resolved ${nodeIds.length} of the ${expected} element(s) matching ${selector} — ` +
-          `the rest are behind a boundary it could not cross`,
+          `the rest are behind a boundary it could not cross${instrument}`,
       };
     }
 
