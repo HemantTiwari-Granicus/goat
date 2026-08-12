@@ -19,7 +19,7 @@
       "11:regression:ok",
       "12:outcome:ok"
     ],
-    "durationMs": 653,
+    "durationMs": 640,
     "summary": "PR-READY"
   },
   {
@@ -42,7 +42,7 @@
       "11:regression:ok",
       "12:outcome:ok"
     ],
-    "durationMs": 631,
+    "durationMs": 616,
     "summary": "PR-READY"
   },
   {
@@ -65,7 +65,7 @@
       "11:regression:ok",
       "12:outcome:ok"
     ],
-    "durationMs": 575,
+    "durationMs": 574,
     "summary": "PR-READY"
   },
   {
@@ -88,7 +88,7 @@
       "11:regression:ok",
       "12:outcome:ok"
     ],
-    "durationMs": 933,
+    "durationMs": 920,
     "summary": "PR-READY"
   },
   {
@@ -111,7 +111,7 @@
       "11:regression:ok",
       "12:outcome:ok"
     ],
-    "durationMs": 1130,
+    "durationMs": 1110,
     "summary": "PR-READY"
   },
   {
@@ -134,7 +134,7 @@
       "11:regression:ok",
       "12:outcome:ok"
     ],
-    "durationMs": 1189,
+    "durationMs": 1201,
     "summary": "PR-READY"
   },
   {
@@ -157,7 +157,7 @@
       "11:regression:ok",
       "12:outcome:ok"
     ],
-    "durationMs": 1189,
+    "durationMs": 1191,
     "summary": "PR-READY"
   },
   {
@@ -175,7 +175,7 @@
       "6:scan:ok",
       "7:fix:escalated"
     ],
-    "durationMs": 684,
+    "durationMs": 672,
     "summary": "the fixer refused: existing-behaviour: #t5192-nav already binds keydown. This transform only ADDS behaviour, and a second listener cannot undo what the first one does — both run. The defect here is wrong logic, not missing logic, and repairing it means rewriting a handler of unknown shape. Measured on DMSMVR-5192: injecting alongside the existing handler left focus escaping exactly as before while reporting success. [containers/react/src/fixtures/tickets.html: const root = document.getElementById('t5192-nav') … root.addEventListener('keydown' (variable)]"
   },
   {
@@ -193,7 +193,7 @@
       "6:scan:ok",
       "7:fix:escalated"
     ],
-    "durationMs": 851,
+    "durationMs": 857,
     "summary": "the fixer refused: the fix is app-specific overlay state management — deciding *when* the overlay may tear down relative to the pointer sequence. No bounded pattern covers it, and a transform that guessed would be authoring logic, not applying a recipe."
   },
   {
@@ -211,7 +211,7 @@
       "6:scan:ok",
       "7:fix:escalated"
     ],
-    "durationMs": 2237,
+    "durationMs": 2233,
     "summary": "the fixer refused: a browser-supplied confirm() is not an element in the page, so there is nothing to focus-manage. The human fix replaces window.confirm with a new ConfirmDialog component across 14 files — that is a component being written, not a pattern being applied."
   }
 ]
