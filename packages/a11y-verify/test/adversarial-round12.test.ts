@@ -250,6 +250,30 @@ describe('an assertion only CDP can decide never passes on the snapshot route', 
     ).rejects.toThrow(/duplicate assertion ids/);
   });
 
+  it('keeps a role failure that an unparseable namePattern would otherwise have eaten', async () => {
+    // The third instance of the same shape, swept with the other two.
+    // `parseSpec` does NOT reject an uncompilable pattern (verified by
+    // execution), so a hand-built spec reaches the gate with one — and the gate
+    // abstained, discarding a role mismatch it had already established.
+    const spec = specFor([
+      {
+        id: 'role-and-pattern',
+        kind: 'ax-node',
+        selector: '#one',
+        expect: { role: 'tab', namePattern: '([' },
+      },
+    ]);
+    const result = await verify({
+      spec,
+      gates: [createAriaSnapshotGate(session)],
+      run: 'unpatched',
+    });
+    const outcome = result.target.find((a) => a.assertionId === 'role-and-pattern');
+    expect(outcome?.status).toBe('fail');
+    expect(outcome?.reason).toContain('role: expected "tab"');
+    expect(outcome?.reason).toContain('not a valid regular expression');
+  }, 60_000);
+
   it('keeps a role failure that a state abstention would otherwise have eaten', async () => {
     // Round 12's own find, and the reason the test above it is not enough.
     // `evaluateExpectation` guards this for a state key the snapshot cannot
