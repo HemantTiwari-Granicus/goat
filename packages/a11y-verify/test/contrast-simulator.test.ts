@@ -151,12 +151,17 @@ describe('G3 — screen reader simulator', () => {
     expect(createSimulatorGate(session, { reset }).mutatesPage).toBe(true);
   });
 
-  it('fails cleanly when the container does not exist', async () => {
+  it('abstains, rather than FAILing, when the container does not exist', async () => {
+    // This test used to assert FAIL, and that expectation was the defect
+    // (DEFECTS.md D4): G3 was the only gate that turned "no element matched"
+    // into a verdict about the code. A stale selector is "I could not look".
+    // Pinned in full in `defect-d4-g3.test.ts`.
     const r = await runSimulator(
       [{ kind: 'announcement', id: 'x', steps: [], expectPhrases: ['anything'] }],
       '#not-here',
     );
-    expect(r.verdict).toBe('FAIL');
-    expect(r.target[0]?.reason).toMatch(/no element matched/);
+    expect(r.verdict).toBe('INCONCLUSIVE');
+    expect(r.target[0]?.status).toBe('inconclusive');
+    expect(r.target[0]?.reason).toMatch(/matched no element/);
   });
 });
