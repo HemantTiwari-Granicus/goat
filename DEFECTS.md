@@ -257,3 +257,47 @@ path. Documented in `DEMO.md`; not yet shipped.
    **8.94%** false-FAIL, **28.13%** coverage. Calibration has caught an over-reach the entire unit suite
    missed; re-run it even when the change looks unrelated.
 5. **Any number that moves is a finding to investigate and report, never a test to relax.**
+
+---
+
+## D11 — calibration's harness contamination has recurred (found during integration)
+
+**Where:** `packages/a11y-verify/scripts/calibrate-full.mjs`
+
+**Evidence.** Two consecutive runs of *identical* code on the integrated tree:
+
+| | run 1 | run 2 | canonical (CALIBRATION.md) |
+|---|---|---|---|
+| false-PASS | — | **0/106 = 0.00%** | 0.00% |
+| false-FAIL | 8.94% | 8.94% | 8.94% |
+| correctly PASSed | 94/123 | 96/123 | 96/123 |
+| correctly FAILed | **88**/106 | **91**/106 | **92**/106 |
+| errors | **10** | **5** | **0** |
+
+The D1/D5 agent independently observed `errors` of 0, 1 and 4 across three runs, and correctly identified
+its own 91/106 baseline as the flake rather than the finding.
+
+**Why it matters, and why it is not a crisis.** The gate — false-PASS over cases known to fail — is
+**0.00% and stable**, and `failed 106` is stable, so the safety claim's denominator has not moved.
+False-FAIL and correctly-PASSed match canonical exactly. What varies is `errors`, and an errored case
+leaves the correctly-FAILed bucket, which is why 88 and 91 appear where 92 is expected.
+
+**88/106 is not a new number.** `CLAUDE.md` records it precisely: *"A same-origin `<meta refresh>` armed by
+one case fires during a later case's `page.goto`; 4 of the 14 errors landed in the `failed` bucket and
+dropped correctly-FAILed from 92 to 88."* The recorded fix was to navigate to `about:blank` between cases.
+**That fix is either incomplete or has regressed**, and the class was already known to be dangerous for a
+second reason: CLAUDE.md also notes that unscoreable cases *"leave the false-PASS denominator silently —
+the same shape as the defect that corrupted run 4."*
+
+**Why it surfaced now.** Nobody had run calibration twice in a row on the same tree. Every previous run was
+compared against a recorded number, not against another run, so run-to-run variance was invisible —
+the instrument's own repeatability was never measured.
+
+**Fix direction.** Make the run deterministic, or make it report which cases errored and treat that set as
+a first-class output rather than a count. An errored case must never silently reduce a scored bucket.
+Until it is deterministic, **CALIBRATION.md's `92/106` should be stated as a range with its error count**,
+because asserting an exact number that the harness cannot reproduce trains everyone to ignore it.
+
+**Bar.** Two consecutive runs on unchanged code produce identical numbers, including `errors`. If full
+determinism is not reachable, the errored-case set is named in the output and excluded from every bucket
+explicitly, with the exclusion visible in the report.
