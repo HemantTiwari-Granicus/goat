@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Reproductions of the 11 defects found by adversarial review</title>
+<style>
+  /* F2: no per-control indicator ANYWHERE, only an invisible ancestor transform. */
+  #fv-wrap :focus, #fv-wrap :focus-visible { outline: none !important; box-shadow: none !important; }
+  #fv-wrap:focus-within { transform: translateZ(0); }
+  .spacer { height: 1600px; }
+</style>
+
+<!-- F1: activedescendant composite that ESCAPES at the boundary, leaving the
+     attribute stale. Both composite scenarios passed this. -->
+<ul id="ad-list" role="listbox" tabindex="0" aria-activedescendant="i1">
+  <li role="option" id="i1">one</li>
+  <li role="option" id="i2">two</li>
+</ul>
+<button id="outside">outside the composite</button>
+
+<!-- F2 -->
+<div id="fv-wrap"><a href="#a" id="e1">one</a><a href="#b" id="e2">two</a></div>
+
+<!-- F4: DMSMVR-4209's exact defect, hidden inside a shadow root. -->
+<div id="shadow-host"></div>
+
+<!-- F6: visible per Playwright, but below the fold. -->
+<div class="spacer"></div>
+<button id="below">below the fold</button>
+
+<script>
+  (function () {
+    var root = document.getElementById('ad-list');
+    var ids = ['i1', 'i2'];
+    root.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      var i = ids.indexOf(root.getAttribute('aria-activedescendant'));
+      if (i + 1 < ids.length) { root.setAttribute('aria-activedescendant', ids[i + 1]); return; }
+      document.getElementById('outside').focus();   // escapes, attribute left stale
+    });
+  })();
+
+  var host = document.getElementById('shadow-host').attachShadow({ mode: 'open' });
+  host.innerHTML = '<div class="nutshell"><div aria-label="record-title">Acme Corp</div></div>';
+</script>

@@ -76,13 +76,22 @@ const FOCUS_ON_OPEN_RECIPE = (triggerId, regionId) => `
     document.addEventListener('click', function (e) {
       var t = e.target && e.target.closest ? e.target.closest('#' + TRIGGER) : null;
       if (!t) return;
-      // Runs after the app's own handler has revealed the region.
-      setTimeout(function () {
+      // Wait for the app's own handler to REVEAL the region, not merely for
+      // the next task. setTimeout(0) fired before an async reveal, and
+      // focusing inside a display:none container is a silent no-op — the
+      // transform reported success and changed nothing.
+      var deadline = Date.now() + 1000;
+      var attempt = function () {
         var region = document.getElementById(REGION);
-        if (!region) return;
+        var visible = region && region.getClientRects().length > 0;
+        if (!visible) {
+          if (Date.now() < deadline) requestAnimationFrame(attempt);
+          return;
+        }
         var first = region.querySelector('a, button, input, [tabindex]');
         if (first) first.focus();
-      }, 0);
+      };
+      requestAnimationFrame(attempt);
     });
   })();`;
 
@@ -227,7 +236,28 @@ export const TRANSFORMS = {
     const navTag = new RegExp(`<nav id="${nav}">`);
     if (!navTag.test(html)) return { ok: false, reason: `no <nav id="${nav}">` };
     const mainTag = new RegExp(`(<div id="${main}")([^>]*)>`);
-    if (!mainTag.test(html)) return { ok: false, reason: `no <div id="${main}">` };
+    const mainMatch = mainTag.exec(html);
+    if (!mainMatch) return { ok: false, reason: `no <div id="${main}">` };
+
+    // Appending `tabindex`/`role` blindly emitted a duplicate attribute, which
+    // the HTML parser DISCARDS (first occurrence wins) — so the element kept
+    // its old `role="region" tabindex="0"` while the transform reported it had
+    // been made focusable with role="main". A transform claiming a change it
+    // did not make is exactly how DMSMVR-4196 shipped a false-PASS first time.
+    const existing = mainMatch[2] ?? '';
+    const hasRole = /\brole=/.test(existing);
+    const hasTabindex = /\btabindex=/.test(existing);
+    if (hasRole || hasTabindex) {
+      return {
+        ok: false,
+        reason:
+          `#${main} already carries ${[hasRole && 'role', hasTabindex && 'tabindex'].filter(Boolean).join(' and ')}. ` +
+          `Overwriting an existing role or tab stop is a semantic change this transform ` +
+          `cannot make safely — escalating rather than emitting a duplicate attribute the ` +
+          `parser would silently drop.`,
+      };
+    }
+
     let out = html.replace(navTag, `<a href="#${main}" class="skip">Skip to main content</a><nav id="${nav}">`);
     out = out.replace(mainTag, `$1$2 tabindex="-1" role="main">`);
     return {
@@ -250,10 +280,27 @@ export const TRANSFORMS = {
    * which is authoring, not applying a recipe. So it escalates instead.
    */
   'apply-roving-tabindex': (html, { composite }) => {
-    const bindsKeys = new RegExp(
-      `getElementById\\(['"]${composite}['"]\\)[\\s\\S]{0,400}?addEventListener\\(\\s*['"]keydown['"]`,
+    // Scoped to ONE statement, not a 400-character window over the whole file.
+    // The wide window matched across unrelated declarations: given
+    // `var a = getElementById('list-a'); var b = getElementById('list-b');
+    //  b.addEventListener('keydown', ...)` it refused `list-a`, which binds
+    // nothing, with the claim that it already binds keydown.
+    //
+    // Two shapes count as existing key handling: a variable assigned from
+    // getElementById(id) that later takes a keydown listener, and a direct
+    // `getElementById(id).addEventListener('keydown'`.
+    const direct = new RegExp(
+      `getElementById\\(\\s*['"]${composite}['"]\\s*\\)\\s*\\.addEventListener\\(\\s*['"]keydown['"]`,
     );
-    if (bindsKeys.test(html)) {
+    const assigned = new RegExp(
+      `(?:var|let|const)\\s+([A-Za-z_$][\\w$]*)\\s*=\\s*document\\.getElementById\\(\\s*['"]${composite}['"]\\s*\\)`,
+    );
+    const assignedName = assigned.exec(html)?.[1];
+    const bindsViaVar =
+      assignedName !== undefined &&
+      new RegExp(`\\b${assignedName}\\.addEventListener\\(\\s*['"]keydown['"]`).test(html);
+
+    if (direct.test(html) || bindsViaVar) {
       return {
         ok: false,
         reason:

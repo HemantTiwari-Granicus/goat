@@ -55,23 +55,55 @@ type DomAssertion = Extract<
 async function evaluate(session: PageSession, a: DomAssertion): Promise<AssertionOutcome> {
   const { selector, expect } = a;
 
+  // An expectation that asserts nothing must abstain, never pass. The schema's
+  // `.refine` counts top-level keys, so `attributePresent: {}` satisfies it —
+  // one key present, zero properties checkable — and the loops below then
+  // iterate nothing and fall through to PASS. This is the same hole
+  // `evaluateExpectation` closed for `state: {}`, reopened by a gate written
+  // afterwards that did not inherit the lesson: count CHECKABLE entries, never
+  // trust key presence.
+  const checkable =
+    (expect.attributeAbsent?.length ?? 0) +
+    Object.keys(expect.attributePresent ?? {}).length +
+    (expect.count === undefined ? 0 : 1);
+  if (checkable === 0) {
+    return {
+      assertionId: a.id,
+      status: 'inconclusive',
+      reason:
+        `expectation asserts no checkable property (attributeAbsent/attributePresent are ` +
+        `empty and no count was given), so it cannot decide anything`,
+    };
+  }
+
+  // Resolve through Playwright's locator, which pierces shadow roots.
+  //
+  // A hand-rolled `document.querySelectorAll` walk does not, and with
+  // `count: 0` asserted that turned "I could not look" into a PASS: a wrapper
+  // carrying the exact DMSMVR-4209 defect, inside a custom element, was
+  // reported absent, and absence satisfies "none of these are broken".
+  //
+  // Re-running the whole selector at each shadow root does not fix it either —
+  // that was the measured flaw in G2b's first piercing attempt. A selector
+  // with a light-DOM ancestor part (`#host .thing`, the shape every real spec
+  // uses) never matches when re-rooted inside the shadow tree. The locator
+  // already solves this properly, so use it rather than reimplementing it.
+  const attrNames = [
+    ...(expect.attributeAbsent ?? []),
+    ...Object.keys(expect.attributePresent ?? {}),
+  ];
   const found = await session.page
-    .evaluate(
-      ({ sel, attrs }) => {
-        const els = Array.from(document.querySelectorAll(sel));
-        return els.map((el) => ({
+    .locator(selector)
+    .evaluateAll(
+      (els, attrs) =>
+        els.map((el) => ({
           tag: el.tagName.toLowerCase(),
           id: el.id || null,
-          attrs: Object.fromEntries(attrs.map((n: string) => [n, el.getAttribute(n)])),
-        }));
-      },
-      {
-        sel: selector,
-        attrs: [
-          ...(expect.attributeAbsent ?? []),
-          ...Object.keys(expect.attributePresent ?? {}),
-        ],
-      },
+          attrs: Object.fromEntries(
+            (attrs as string[]).map((n) => [n, el.getAttribute(n)]),
+          ) as Record<string, string | null>,
+        })),
+      attrNames,
     )
     .catch(() => null);
 

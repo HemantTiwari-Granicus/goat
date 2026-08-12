@@ -118,6 +118,31 @@ export function createCdpAxTreeGate(session: PageSession): Gate {
           // agree; anything it still cannot resolve is reported as what it is.
           const nodeIds = await resolveNodeIds(client, root.nodeId, assertion.selector);
 
+          // The contract above is "every match must satisfy the expectation".
+          // Resolution can legitimately see FEWER nodes than Playwright does —
+          // a selector with a light-DOM ancestor part (`#scope .thing`) never
+          // matches when re-rooted at a shadow root — and evaluating the subset
+          // while claiming the whole set is a false-PASS: measured at 1 of 2
+          // nodes checked, PASS, with the unchecked node holding a different
+          // value. If the counts disagree, this gate cannot honour its contract
+          // and says so.
+          const domCount = await session.page
+            .locator(assertion.selector)
+            .count()
+            .catch(() => -1);
+          if (domCount > 0 && nodeIds.length > 0 && nodeIds.length !== domCount) {
+            outcomes.push({
+              assertionId: assertion.id,
+              status: 'inconclusive',
+              expected: assertion.expect,
+              reason:
+                `resolved ${nodeIds.length} of ${domCount} element(s) matching ` +
+                `${assertion.selector} — the rest are behind a shadow boundary this gate ` +
+                `could not cross, and "every match satisfies" cannot be established from a subset`,
+            });
+            continue;
+          }
+
           if (!nodeIds || nodeIds.length === 0) {
             // Not `fail`: a selector matching nothing means the assertion did not
             // apply, which is a fact about the SPEC, not evidence the code is

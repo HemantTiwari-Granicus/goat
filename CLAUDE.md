@@ -141,10 +141,12 @@ has not earned. Settle the identity scheme first.
 - Focusability is established by attempting focus, never by a selector heuristic — `<input type="hidden">`
   matched the old query, silently failed to focus, and made a trapped dialog report as escapable.
 
-**`verify()` does not validate its spec.** `parseSpec` is called only by Gate 0, so the eval harness,
-the tests and any future MCP entry point reach the gates unvalidated. The vacuous-expectation hole above
-is the one instance found and closed at the gate; the general exposure is open, and the other assertion
-kinds have not been checked for it.
+~~**`verify()` does not validate its spec.**~~ **Stale — `verify()` calls `parseSpec` at `index.ts:65`.**
+Verified 2026-08-12: `expect: {}` and `attributeAbsent: []` are both rejected before any gate runs. The
+remaining exposure is narrower and real: a validator that counts *keys* passes an expectation with zero
+*checkable properties*. `attributePresent: {}` slipped through the schema and reached PASS in G8 — the
+same hole `evaluateExpectation` closed for `state: {}`, reopened by a gate written afterwards. **Count
+checkable entries in the gate; never trust key presence, and never assume the validator covers you.**
 
 **Open defects.** Fixed 2026-08-12, with tests: `expectedAssertionIds` is now **required** (it defaulted
 to `[]` — fail-open, and three test call sites were silently skipping the check) · the AX gate no longer
@@ -158,10 +160,31 @@ test that catches the class · Gate 0's default scope no longer forbids the targ
 Already guarded, contrary to earlier notes: `namePattern: '.*'` (schema rejects empty-matching patterns)
 and `allowedWritePaths: ['**']` (schema rejects catch-all globs).
 
-**Still open:** CDP's `DOM.querySelectorAll` does not pierce shadow roots while Playwright's locator does,
-so G2b reports "no element matched" on web components · focus-visibility samples properties on the focused
-element only, so a ring drawn on a child or via an ancestor `:focus-within` reads as absent (false-FAIL; a
-screenshot diff of the focused bounding box would be sound).
+**Round 6 (adversarial pass over round 5's own new code) found 11 more, 5 of them false-PASSes.** All were
+live while 208 tests were green and the pipeline reported 7 solved. Fixed, with regression tests in
+`test/adversarial-round6.test.ts`. The ones worth carrying forward as rules:
+
+- **`aria-activedescendant` means nothing once focus leaves the composite.** Reading it off the root when
+  focus had escaped reported a current item while focus sat on a sibling button, making the escape
+  detector unreachable — both composite scenarios PASSed the exact DMSMVR-5192 defect.
+- **A computed-style change is not a focus indicator.** `:focus-within { transform: translateZ(0) }`
+  paints nothing and made every stop under it claim a ring. Decided by pixels now — and note the
+  instrument: **comparing screenshots as PNG *bytes* does not work.** PNG is entropy-coded and layer
+  promotion shifts antialiasing, so that case produced *92% differing bytes* while painting nothing.
+  Decode and threshold, or the check is noise.
+- **A piercing query cannot just re-run the selector at each shadow root.** `#host .thing` — the shape
+  every real spec uses — never matches when re-rooted inside the shadow tree. G2b resolved 1 of 2 nodes
+  and PASSed while claiming "every match satisfies"; it now abstains when its count disagrees with the
+  locator's. G8 uses `locator.evaluateAll`, which pierces correctly, rather than reimplementing it.
+- **A whole-file regex is not a scope.** The roving-tabindex refusal guard used a 400-character window
+  and refused a composite that binds nothing, because an unrelated `getElementById` sat nearby.
+- **A duplicate attribute is silently discarded by the parser**, so a transform that appends
+  `tabindex`/`role` to an element that already has them reports a change it did not make — the DMSMVR-4196
+  shape that shipped a false-PASS the first time.
+
+**Still open (measured, not fixed):** G6's tab walk still treats a shadow root as an `opaqueRegion` and
+abstains — correct, but it means composite scenarios cannot verify inside web components even though
+their helpers now pierce.
 
 **Phase 1 is done — [COMPLETENESS.md](./COMPLETENESS.md), and it redefines Phase 2.** Measured against 10
 closed Apex tickets whose human fix is in git history: **only 2 of 10 compile to a spec at all.** The

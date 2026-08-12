@@ -122,6 +122,9 @@ async function runScenario(
       const blocked = walkUnusable(id, walk, scope);
       if (blocked) return blocked;
 
+      // `focusVisible` is already pixel-confirmed by the walk — a computed-style
+      // change alone is not a focus indicator (`transform: translateZ(0)` under
+      // `:focus-within` changes a string and paints nothing).
       const invisible = walk.stops.filter((s) => !s.focusVisible);
       return invisible.length === 0
         ? passed(id, `${walk.stops.length} tab stops change appearance on focus`)
@@ -557,25 +560,43 @@ async function runScenario(
       // click never reaches the item. Observed by driving the sequence in
       // stages rather than using a synthetic click(), which would dispatch to
       // the element regardless of what the page did in between.
+      // Driving `page.mouse` skips the actionability work `locator.click()`
+      // does for free, including scroll-into-view. Playwright reports an
+      // element below the fold as visible, so the mouse landed on empty
+      // viewport and the gate blamed the page: "no click event fired —
+      // something consumed the pointer sequence", naming a cause that is false.
+      await el.scrollIntoViewIfNeeded().catch(() => undefined);
+      await settle(page);
+
       const box = await el.boundingBox();
       if (!box) return undecided(id, `${item} has no layout box`);
       const x = box.x + box.width / 2;
       const y = box.y + box.height / 2;
+      const vp = page.viewportSize();
+      if (vp && (x < 0 || y < 0 || x > vp.width || y > vp.height)) {
+        return undecided(
+          id,
+          `${item} could not be brought into the viewport (centre at ${Math.round(x)},${Math.round(y)} ` +
+            `for a ${vp.width}x${vp.height} viewport), so a pointer could not be aimed at it`,
+        );
+      }
 
-      await page.evaluate(
-        (sel) => {
-          const target = document.querySelector(sel);
-          (window as unknown as Record<string, unknown>)['__wcagClicked'] = false;
-          target?.addEventListener(
-            'click',
-            () => {
-              (window as unknown as Record<string, unknown>)['__wcagClicked'] = true;
-            },
-            { once: true },
-          );
-        },
+      const attached = await page.evaluate(
+        new Function('sel', `${PIERCE_HELPERS}
+          window['__wcagClicked'] = false;
+          const target = __deepQuery(sel)[0];
+          if (!target) return false;
+          target.addEventListener('click', () => { window['__wcagClicked'] = true; }, { once: true });
+          return true;
+        `) as (sel: string) => boolean,
         item,
       );
+      if (!attached) {
+        // Previously the listener silently failed to attach on a shadow-DOM
+        // item and `__wcagClicked` could only ever be false — the assertion
+        // was unpassable, reported as the page consuming the pointer.
+        return undecided(id, `could not attach a click probe to ${item}`);
+      }
 
       await page.mouse.move(x, y);
       await page.mouse.down();
@@ -730,6 +751,12 @@ async function collectTabStops(page: Page, scope: string): Promise<TabWalk> {
       // Bounded deliberately: parent chain two levels up, and direct children
       // only. Walking the whole subtree makes every stop O(n) and the ring is
       // never further away than this in practice.
+      //
+      // This sample decides only that *something changed*, which is necessary
+      // and not sufficient — `:focus-within { transform: translateZ(0) }`
+      // changes a string and paints nothing. The verdict is confirmed against
+      // pixels below; this pass exists to locate candidates cheaply and to
+      // keep the `false` answer fast.
       const related = (node: HTMLElement): HTMLElement[] => {
         const out: HTMLElement[] = [node];
         let p = node.parentElement;
@@ -756,6 +783,7 @@ async function collectTabStops(page: Page, scope: string): Promise<TabWalk> {
         domIndex: all.indexOf(el),
         // Visual reading order: top to bottom, then left to right.
         visualOrderKey: Math.round(rect.top) * 10_000 + Math.round(rect.left),
+        rect: { x: rect.left, y: rect.top, width: rect.width, height: rect.height },
         descriptor,
         focusVisible: anyPerceptible(focused, blurred),
       };
@@ -777,11 +805,21 @@ async function collectTabStops(page: Page, scope: string): Promise<TabWalk> {
     seen.add(observed.identity);
 
     if (observed.inScope) {
+      // A computed-style change is necessary and not sufficient: an ancestor
+      // `:focus-within { transform: translateZ(0) }` changes a string and
+      // paints nothing, which made every stop under it claim a focus ring
+      // while the control's own style was byte-identical focused vs blurred.
+      // Confirm with pixels while focus is still here; only claimed-visible
+      // stops need it, since an identical style cannot become visible.
+      const painted = observed.focusVisible
+        ? await paintsOnFocusNow(page, observed.rect)
+        : undefined;
+
       stops.push({
         descriptor: observed.descriptor,
         domIndex: observed.domIndex,
         visualIndex: observed.visualOrderKey,
-        focusVisible: observed.focusVisible,
+        focusVisible: painted === undefined ? observed.focusVisible : painted,
       });
     }
   }
@@ -889,8 +927,16 @@ async function currentItem(page: Page, composite: string): Promise<string | null
     const active = document.activeElement as HTMLElement | null;
     if (!active) return null;
 
+    // Focus must be inside the composite before `aria-activedescendant` means
+    // anything. Falling back to reading the attribute off `root` reported a
+    // current item while focus sat on a sibling button, on `<body>`, or
+    // nowhere — so the `next === null` escape detector in both composite
+    // scenarios was unreachable on any activedescendant widget that leaves its
+    // attribute set on the way out. That is exactly the DMSMVR-5192 defect
+    // passing as a held boundary.
     const owner = root.contains(active) ? active : null;
-    const adId = (owner ?? root).getAttribute('aria-activedescendant');
+    if (!owner) return null;
+    const adId = owner.getAttribute('aria-activedescendant') ?? root.getAttribute('aria-activedescendant');
     if (adId) {
       const node = root.querySelector(`#${CSS.escape(adId)}`);
       // An activedescendant pointing at nothing is not an active item. Treating
@@ -934,21 +980,29 @@ async function enterComposite(page: Page, composite: string): Promise<boolean> {
 /** Is the active element inside `selector` (or is it that element)? */
 async function isInside(page: Page, selector: string): Promise<boolean> {
   return page
-    .evaluate((sel) => {
-      const root = document.querySelector(sel);
-      const active = document.activeElement;
-      if (!root || !active || active === document.body) return false;
-      return root === active || root.contains(active);
-    }, selector)
+    .evaluate(
+      new Function('sel', `${PIERCE_HELPERS}
+        const roots = __deepQuery(sel);
+        const active = __deepActive();
+        if (!roots.length || !active || active === document.body) return false;
+        return roots.some((r) => r === active || r.contains(active) ||
+          (r.shadowRoot && r.shadowRoot.contains(active)));
+      `) as (sel: string) => boolean,
+      selector,
+    )
     .catch(() => false);
 }
 
 async function isFocused(page: Page, selector: string): Promise<boolean> {
   return page
-    .evaluate((sel) => {
-      const el = document.querySelector(sel);
-      return !!el && document.activeElement === el;
-    }, selector)
+    .evaluate(
+      new Function('sel', `${PIERCE_HELPERS}
+        const els = __deepQuery(sel);
+        const active = __deepActive();
+        return els.some((el) => el === active);
+      `) as (sel: string) => boolean,
+      selector,
+    )
     .catch(() => false);
 }
 
@@ -962,6 +1016,129 @@ async function hrefTarget(page: Page, link: string): Promise<string | undefined>
     }, link)
     .catch(() => null);
   return id ? `#${id}` : undefined;
+}
+
+/**
+ * Page-context helpers that cross shadow boundaries.
+ *
+ * `document.querySelector` and `document.activeElement` both stop at a shadow
+ * boundary — the first returns null, the second retargets to the HOST. Every
+ * G6 helper used them while the locators alongside did pierce, so a *correct*
+ * web component was reported broken with a specific, wrong cause.
+ */
+const PIERCE_HELPERS = `
+  const __deepQuery = (sel) => {
+    const seen = new Set();
+    const visit = (r) => {
+      try { for (const el of r.querySelectorAll(sel)) seen.add(el); } catch { return; }
+      for (const el of r.querySelectorAll('*')) if (el.shadowRoot) visit(el.shadowRoot);
+    };
+    visit(document);
+    return Array.from(seen);
+  };
+  const __deepActive = () => {
+    let a = document.activeElement;
+    while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement;
+    return a;
+  };
+`;
+
+/**
+ * Does focusing this element change what is actually PAINTED in its box?
+ *
+ * Called from inside the tab walk, while focus is on the element: a stop's
+ * `descriptor` is a display string (`a#e1 "one"`), not a selector, so there is
+ * no way to re-find it afterwards. An earlier version tried, silently matched
+ * nothing, and left the style prefilter's answer unchallenged.
+ *
+ * **Compares decoded pixels, not PNG bytes.** `buffer.equals()` on two
+ * screenshots is not a pixel comparison — PNG is entropy-coded, so a single
+ * changed pixel scrambles the whole stream. Measured: an ancestor
+ * `transform: translateZ(0)` (which paints nothing, but promotes a compositing
+ * layer and shifts text antialiasing) produced 92% differing bytes. Decoding
+ * happens in the page, via the browser's own image decoder and a canvas, so
+ * this needs no image dependency.
+ *
+ * The clip is padded — an outline is painted OUTSIDE the border box, and a
+ * tight clip misses the single most common indicator there is.
+ *
+ * Returns `undefined` when the comparison could not be made, so the caller
+ * keeps the prefilter's answer rather than this inventing one.
+ */
+async function paintsOnFocusNow(
+  page: Page,
+  rect: { x: number; y: number; width: number; height: number },
+): Promise<boolean | undefined> {
+  try {
+    if (rect.width === 0 || rect.height === 0) return undefined;
+    const vp = page.viewportSize();
+    const PAD = 6;
+    const x = Math.max(0, rect.x - PAD);
+    const y = Math.max(0, rect.y - PAD);
+    const width = Math.min(rect.width + PAD * 2, (vp?.width ?? 1280) - x);
+    const height = Math.min(rect.height + PAD * 2, (vp?.height ?? 720) - y);
+    if (width <= 0 || height <= 0) return undefined;
+    const clip = { x, y, width, height };
+
+    const focused = await page.screenshot({ clip });
+    // Blur without losing the walk's position: the next Tab depends on where
+    // focus is, so it is restored immediately.
+    const blurred_ok = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      if (!el || el === document.body) return false;
+      (window as unknown as Record<string, unknown>)['__wcagRefocus'] = el;
+      el.blur();
+      return true;
+    });
+    if (!blurred_ok) return undefined;
+    const blurred = await page.screenshot({ clip });
+    await page.evaluate(() => {
+      const w = window as unknown as Record<string, unknown>;
+      (w['__wcagRefocus'] as HTMLElement | undefined)?.focus();
+      delete w['__wcagRefocus'];
+    });
+
+    const decided = await page.evaluate(
+      async ([a, b]) => {
+        const decode = async (b64: string) => {
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+          const canvas = new OffscreenCanvas(bmp.width, bmp.height);
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return null;
+          ctx.drawImage(bmp, 0, 0);
+          return ctx.getImageData(0, 0, bmp.width, bmp.height);
+        };
+        const [ia, ib] = await Promise.all([decode(a as string), decode(b as string)]);
+        if (!ia || !ib || ia.width !== ib.width || ia.height !== ib.height) return null;
+
+        // A per-channel delta this small is antialiasing, not an indicator.
+        const CHANNEL = 12;
+        let changed = 0;
+        for (let i = 0; i < ia.data.length; i += 4) {
+          if (
+            Math.abs(ia.data[i]! - ib.data[i]!) > CHANNEL ||
+            Math.abs(ia.data[i + 1]! - ib.data[i + 1]!) > CHANNEL ||
+            Math.abs(ia.data[i + 2]! - ib.data[i + 2]!) > CHANNEL
+          ) {
+            changed++;
+          }
+        }
+        const total = ia.data.length / 4;
+        // A real indicator is not subtle: a 3px outline around a control covers
+        // roughly a fifth of its padded box. 0.4% sits far below anything that
+        // paints and far above compositing noise.
+        return changed / total > 0.004;
+      },
+      [focused.toString('base64'), blurred.toString('base64')],
+    );
+    // `null` means the decode itself failed — abstain rather than guess.
+    return decided === null ? undefined : decided;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Let handlers, transitions and layout settle before sampling. */
@@ -979,11 +1156,14 @@ async function isVisible(page: Page, selector: string): Promise<boolean> {
 }
 
 async function describeActiveElement(page: Page): Promise<string> {
-  return page.evaluate(() => {
-    const el = document.activeElement as HTMLElement | null;
-    if (!el || el === document.body) return 'focus is on <body>';
-    return `focus is on ${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}`;
-  });
+  return page.evaluate(
+    new Function(`${PIERCE_HELPERS}
+      const el = __deepActive();
+      if (!el || el === document.body) return 'focus is on <body>';
+      const host = el.getRootNode() instanceof ShadowRoot ? ' (inside a shadow root)' : '';
+      return 'focus is on ' + el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + host;
+    `) as () => string,
+  );
 }
 
 const passed = (assertionId: string, actual: string): AssertionOutcome => ({
