@@ -1,19 +1,81 @@
 # Phase 0c — ACT calibration
 
-**2026-08-12 · verifier 0.0.1 · Chromium 151 · axe-core 4.12.1 · 1,134 ACT cases**
+**2026-08-13 · verifier 0.0.1 · Chromium 151 · axe-core 4.12.1 · 1,134 ACT cases**
 
 ## Result: GATE PASSES — with caveats that matter more than the number
 
 | Measure | Result | Gate |
 |---|---|---|
 | **False-PASS on cases known to FAIL** | **0/106 = 0.00%** | **< 1% ✅** |
-| Correctly FAILed | 92/106 = 86.8% | — |
-| Abstained on a failure | 14/106 = 13.2% | safe; costs an escalation |
+| Correctly FAILed | **91–92/106 = 85.9–86.8%** | one case moves; named below |
+| Abstained on a failure | 14–15/106 = 13.2–14.2% | safe; costs an escalation |
 | False-FAIL on `passed` | 11/123 = 8.9% | cheap, but real reviewer friction |
 | Correctly PASSed | 96/123 = 78.1% | — |
 | **Coverage** — cases Gate 0 can compile | **319/1134 = 28.1%** | — |
-| Unscoreable | **0** | was 33; fixed in run 7 |
+| Unscoreable | **0** | was 33, then recurred; closed in run 12 |
 | **Rules clean in BOTH directions** | **15 of 23** | detect *and* confirm |
+
+**Read `correctly FAILed` as a range, not a number.** One case — `80af7b` /
+`de433a9bc062…`, `<button onblur="setTimeout(() => this.focus(), 10)">` — races the tab-press loop
+with a 10 ms self-refocus, so the walk either observes a cycle (FAIL) or exhausts its budget
+(INCONCLUSIVE, *"focus had not left body after 200 presses"*). **Measured over 8 consecutive runs on
+one tree: 91 six times, 92 twice.** It flips on the pre-fix harness too (92, 92, 92, 91), so it is
+neither new nor related to the navigation contamination below. Making it deterministic means changing
+the gate's timing semantics — relaxing the oracle to stabilise a number — so it has deliberately not
+been done. The report names the members of the abstained bucket precisely so two runs are diffable
+and this case is *identified* rather than inferred from a count.
+
+**The safety gate never moved: 0/106 false-PASS on every run ever recorded here**, including the 8
+consecutive runs above and the 12 across rounds 11 and 12.
+
+## Run 12 — the harness was never reproducible, and three rounds mis-explained why
+
+Nobody had ever run calibration **twice on the same tree**. Every run was compared against a recorded
+number instead of against another run, so the instrument's own repeatability was never measured. When
+it finally was, two consecutive runs of *identical* code gave `errors` 10 then 5 and `correctly FAILed`
+88 then 91. Two independent defects were behind it.
+
+**1. The arithmetic. An errored case left the numerator but stayed in the denominator.** A case that
+could not be scored therefore looked exactly like a case the oracle got *wrong* — and the same
+arithmetic ran on the safety gate, where `falsePass / failed` held `failed` at 106 while an error
+quietly removed a case that could have produced a false-PASS. An unscoreable case **flattered the
+headline number**. This is the shape this file already warned about in run 4, live in the reporting
+code the whole time. Bucketing now lives in `scripts/calibration-report.mjs`: unscoreable cases are
+excluded from every bucket **and named in the output**.
+
+**2. The navigation contamination — and the cause is not what rounds 7, 11 or 12 recorded.** Each
+round explained it by *reading the fixtures' markup*, and all three readings are refuted by watching
+the browser. Measured directly (`probe/meta-refresh.mjs`: load all 27 meta-refresh fixtures, record
+every main-frame navigation the browser actually attempts):
+
+| Claim on record | Measured |
+|---|---|
+| Run 7: refreshes carrying delays `72000;`, `+5;`, `-00.12 foo` fire during a later case | `+5;` and `-00.12 foo` **never navigate at all**; `72000;` is 20 hours and cannot fire in a run |
+| Round 11 draft: `0: https://w3.org` (colon) targets the document's own URL, an infinite self-refresh | The four colon-separated fixtures **never navigate at all** — a colon is not a valid separator, so the refresh is discarded |
+| Round 12: `cbf6409b0d` carries `content="0; URL="`, an empty URL meaning its own address, reloading forever | The file reads `content="0; URL='https://github.com'"`. It navigates **once, off-origin, at 5 ms**. **No fixture in the corpus has an empty URL, and none self-refreshes.** |
+
+**What actually happens.** Exactly 6 of 27 fixtures navigate, and **every one is off-origin — there are
+zero same-origin refreshes in the corpus**:
+
+- four at ~5 ms (`0; <url>` forms) — these can only ever interrupt *their own* `page.goto`;
+- **two at exactly 30 s** (`0c9b0abdee64`, `bcf969320f87`, both `content="30; URL='https://w3.org'"`) —
+  and *this* is the pair that outlives its own case. At ~4.5 s per case under one shared page per
+  worker, a timer armed by case N fires around case **N+6**.
+
+The delay is the mechanism, and blocking off-origin requests never addressed it: `route.abort()` stops
+a navigation **completing**, not **starting**, and Playwright rejects a pending `goto` the moment
+another navigation begins. So the victim is whichever unrelated case happened to be loading — which is
+why the casualties scattered across `b4f0c3` viewport fixtures containing no refresh at all, and why
+the count swung 0/9/14 between runs. `about:blank` disarmed it whenever it won that race.
+
+**The fix is structural, and it is right for a reason none of the three stories gave:** one browser
+context per case. A refresh timer belongs to a document and a document to a page, and the page is
+closed before the next case exists — so the 30-second timer has nothing left to interrupt. **Errors: 0
+on eight consecutive runs**, with all 319 verdicts byte-identical to the pristine pre-fix run.
+
+> **The lesson worth more than the fix.** Three rounds diagnosed this fixture class by reading HTML and
+> all three were wrong, while each round's *fix* was sound. Markup says what a document declares; only
+> the browser says what it does. For anything timing-shaped, observe it.
 
 ## Run 8 — the corpus cannot see what three review rounds found
 
@@ -26,12 +88,18 @@ Two things had to be separated before that number meant anything, and both are
 worth recording because each *looked* like an oracle regression:
 
 - **14 navigation errors were harness contamination, not a gate defect.** A
-  worker reuses one page, and a same-origin `<meta http-equiv="refresh">` armed
-  by one case fired during a later case's `page.goto`. Blocking off-origin
-  requests (run 7's fix) only covers refreshes pointing off-origin. Four of the
-  14 landed in the `failed` bucket and silently dropped correctly-FAILed from
-  92 to 88. The harness now navigates to `about:blank` between cases, which
-  cancels any pending timer with its document.
+  worker reuses one page, and a `<meta http-equiv="refresh">` armed by one case
+  fired during a later case's `page.goto`. Four of the 14 landed in the `failed`
+  bucket and silently dropped correctly-FAILed from 92 to 88. The harness now
+  navigates to `about:blank` between cases, which cancels any pending timer with
+  its document.
+  > **Corrected in run 12.** This bullet said *same-origin*, and reasoned that
+  > run 7's off-origin block "only covers refreshes pointing off-origin".
+  > Measured: **every refresh in the corpus is off-origin — there are no
+  > same-origin ones.** The block did cover them; what it could not do is stop an
+  > *aborted* navigation from cancelling an in-flight `goto`. And `about:blank`
+  > cancels the timer only when it wins the race, which is why the contamination
+  > came back. See run 12 above.
 - **Two genuine new false-FAILs were mine**, and calibration is the only thing
   that caught them. Round 8's fix for Chromium's native `<dialog>` focus cycle
   — which passes through `document.body` at its wrap point — stopped treating
@@ -84,6 +152,8 @@ the two together, and treat a green calibration after a review round as
 | 6 | 0.00% | Engine-rule discrimination audit; four silent templates retired |
 | **7** | **0.00%** | Off-origin navigation blocked; 33 unscoreable cases recovered |
 | **8** | **0.00%** | Re-run after adversarial rounds 6-8 (60+ defects, 10 false-PASSes). **Every number identical to run 7.** |
+| 9–11 | 0.00% | The contamination recurs (`errors` 10, then 5) — invisible until two runs were compared to *each other* rather than to this table |
+| **12** | **0.00%** | Context per case + unscoreable cases excluded and named. **0 errors over 8 consecutive runs**, 319 verdicts byte-identical to pre-fix |
 
 ## Run 6 — the audit of what `engineRule` templates actually verify
 
@@ -123,10 +193,16 @@ fixture navigated away. The obvious diagnosis — *meta-refresh fixtures navigat
 error* — was wrong, and the wrong diagnosis pointed at the wrong fix.
 
 **Only 7 of the 33 had a meta refresh.** One erroring case was a plain
-`<input role="searchbox">` with no navigation of any kind. The mechanism is cross-contamination:
-several refreshes carry a *delay* (`72000;`, `+5;`, `-00.12 foo`), a calibration worker reuses one
-page across many cases, and a refresh armed by one case fires while a later, unrelated case is
-loading. The victims were collateral, which is why they scattered across rules that never navigate.
+`<input role="searchbox">` with no navigation of any kind. The mechanism is cross-contamination: a
+refresh armed by one case fires while a later, unrelated case is loading, because a calibration worker
+reuses one page across many cases. The victims were collateral, which is why they scattered across
+rules that never navigate.
+
+> **Corrected in run 12.** The delayed refreshes named here — `72000;`, `+5;`, `-00.12 foo` — were read
+> off the markup and are *not* the culprits: measured in a browser, `+5;` and `-00.12 foo` never
+> navigate at all, and `72000;` is a 20-hour delay. The two fixtures that actually fire late are
+> `content="30; URL='https://w3.org'"`. The cross-contamination diagnosis was right; the fixtures
+> blamed for it were not. See run 12 above.
 
 Fixed by blocking every off-origin request at the browser context. This preserves what is under
 test — `bc659a` and `b4f0c3` assert on the meta element's markup, which axe reads from the DOM.
@@ -220,12 +296,17 @@ reach `violation` on at least one case ACT labels `failed`.
 ```bash
 node packages/a11y-verify/scripts/fetch-act-cases.mjs      # one-off
 node packages/a11y-verify/scripts/fetch-act-assets.mjs     # one-off — required for correctness
-node packages/a11y-verify/scripts/calibrate-full.mjs       # ~4 min — the headline numbers
+node packages/a11y-verify/scripts/calibrate-full.mjs       # the headline numbers (~16s here, was ~4 min)
 node packages/a11y-verify/scripts/audit-engine-rules.mjs   # ~2 min — per-template discrimination
 ```
 
 Both need `pnpm build` first: they import the built `dist/`, and the audit reads the template
 registry out of `@wcag-bot/gate0` rather than parsing the source.
+
+**Run it twice and diff the two reports — never against the numbers in this file.** That is the only
+reason D11 was ever found, and a single run compared to a recorded figure is what hid it for eleven
+rounds. The abstained bucket is printed by member for exactly this: `diff` two runs and the case that
+moved names itself.
 
 Per-case records land in `act-corpus/data/derived/calibration-full.json`. Any change to
 `VERIFIER_VERSION` invalidates comparison with this run (ARCHITECTURE §8).

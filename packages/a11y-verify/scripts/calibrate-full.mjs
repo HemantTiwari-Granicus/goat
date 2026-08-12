@@ -65,31 +65,40 @@ let done = 0;
  * One case, in a browser context of its own.
  *
  * **The isolation is the fix for D11, and "one page per worker" was the defect.**
- * `cbf6409b0d…` (rule `bc659a`) carries `<meta http-equiv="refresh"
- * content="0; URL=">` — a delay of zero and an empty URL, which per HTML means
- * *the document's own address*. It reloads itself as fast as it can and re-arms
- * on every load. When six workers shared one page each across ~53 cases, that
- * loop outlived its own case: the `page.goto('about:blank')` disarm was itself
- * racing the loop, and when it lost, the still-refreshing document interrupted a
- * LATER case's `page.goto`. Measured on this tree, that took out 9 and 14 cases
- * on two runs and 0 on two others — including four `b4f0c3` viewport fixtures
- * that contain no refresh at all, which is how a harness fault came to look like
- * an oracle regression (`correctly FAILed 88/106`, the number CLAUDE.md already
- * records from the first occurrence of this contamination).
  *
- * A context per case makes that structurally impossible rather than
+ * The mechanism, **measured in a browser rather than read off the markup** — the
+ * latter is how three separate rounds each recorded a different wrong cause:
+ * loading all 27 meta-refresh fixtures and recording every main-frame navigation
+ * actually attempted shows only **6 navigate at all, and every one is
+ * off-origin. The corpus contains no same-origin refresh, no empty URL, and
+ * nothing that self-refreshes.** Four fire at ~5 ms, so they can only ever
+ * interrupt their own `page.goto`. The two that outlive their case are
+ * `0c9b0abdee64` and `bcf969320f87` — both `content="30; URL='https://w3.org'"`,
+ * firing at exactly 30 s, which at ~4.5 s per case is roughly **six cases
+ * later**.
+ *
+ * The delay is the whole mechanism, and blocking off-origin requests never
+ * addressed it: `route.abort()` stops a navigation *completing*, not *starting*,
+ * and Playwright rejects a pending `goto` the moment another navigation begins.
+ * So the victim was whichever unrelated case happened to be loading — which is
+ * why casualties scattered across `b4f0c3` viewport fixtures containing no
+ * refresh at all, and why the count swung 9, 14, 0, 0 across runs. The
+ * `page.goto('about:blank')` disarm worked whenever it won that race.
+ *
+ * A context per case makes it structurally impossible rather than
  * probabilistically unlikely: a refresh timer belongs to a document, a document
- * to a page, and the page is closed before the next case exists.
+ * to a page, and the page is closed before the next case exists — so a
+ * 30-second timer has nothing left to interrupt.
  *
  * Two policies still apply *within* a case:
  *
- *  1. **No off-origin request.** Seven fixtures point a refresh at w3.org.
+ *  1. **No off-origin request.** Six fixtures point a refresh off-origin.
  *     Blocking preserves what is under test: `bc659a` and `b4f0c3` assert about
  *     the meta element's *markup*, which axe reads from the DOM.
- *  2. **No main-frame navigation this script did not ask for.** Otherwise the
- *     self-refresh above interrupts its own `page.goto` instead of somebody
- *     else's. The permission is consumed by the first main-frame navigation
- *     request, so the document that re-arms on load finds none left.
+ *  2. **No main-frame navigation this script did not ask for.** Otherwise a
+ *     refresh interrupts its own `page.goto`. The permission is consumed by the
+ *     first main-frame navigation request, so a document that arms one finds
+ *     none left.
  */
 async function runCase(tc) {
   const url = `${ORIGIN}/cases/${tc.testcaseId}.html`;

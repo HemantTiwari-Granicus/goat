@@ -124,8 +124,15 @@ The correct answer is `abstain:too-vague`, and it should say so rather than reac
 ## Using it on another repo (e.g. Apex)
 
 `.cursor/mcp.json` uses a **relative** path, so it only resolves when Cursor's workspace root is this repo.
-To use the bot while working *in another project*, register it globally in `~/.cursor/mcp.json` with an
-absolute path:
+To use the bot while working *in another project*, register it globally with an absolute path. Generate
+the entry rather than typing it — a hand-written absolute path is correct for exactly one checkout
+location and silently wrong after any move:
+
+```bash
+node packages/mcp-server/scripts/print-host-config.mjs
+```
+
+That prints, for this checkout:
 
 ```json
 {
@@ -137,6 +144,10 @@ absolute path:
   }
 }
 ```
+
+Paste it into `~/.cursor/mcp.json` (Cursor) or `~/.claude.json` (Claude Code), **merging** the `wcag-bot`
+key if an `mcpServers` object is already present. `dist/server.js` is a build artefact, so `pnpm build`
+must have run — the script refuses rather than printing a path to a file that is not there.
 
 ---
 

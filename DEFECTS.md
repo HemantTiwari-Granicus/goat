@@ -11,12 +11,39 @@ must clear. The tiers are by *risk*, not effort.
 
 ---
 
+## Status — 2026-08-13, after round 12 and an independent re-run
+
+**Closed:** D1 · D2 · D3 · D4 · D5 · D6 · D7 · D8 · D11's error half · all six merge seams.
+**Open:** D11's reproducibility residual (bounded and named) · D9 (needs a decision) · D10 · Tier 4 reach.
+
+Round 12 was an adversarial pass over the six merged fixes. It attacked each with an *independent* case
+rather than re-running the author's test, closed the seams, and found **three defects nobody had listed**
+— recorded as D12–D14 below. Re-verified here by execution, not from its report:
+
+| Check | Result |
+|---|---|
+| `pnpm build && pnpm test` | **863 passed, 0 failed** (17 · 29 · 71 · 118 · 376 · 57 · 75 · 103 · 17) |
+| `eval/phase2/run.mjs` | 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED |
+| `eval/phase5/run.mjs` | **7 PR-READY / 3 escalated / 0 false PASSes** |
+| `calibrate-full.mjs` **× 8** | false-PASS **0/106 every run**; **0 unscoreable every run**; false-FAIL 11/123; correctly PASSed 96/123; coverage 319/1134 |
+
+The first two calibration runs were **byte-identical reports**, which is the bar D11 set. `correctly
+FAILed` came out 91 six times and 92 twice — the residual below, now measured rather than asserted.
+
+**One claim in round 12 did not survive re-checking:** its stated *cause* for the navigation
+contamination is refuted by the fixtures and by the browser. The fix is sound and the measurement holds;
+only the explanation was wrong. See D11 and CALIBRATION.md run 12.
+
+---
+
 ## Tier 1 — can produce a wrong verdict
 
 The oracle is the product. A gate that reports PASS for something it did not check is the only defect
 class that destroys the system's value, and all five below are in that family.
 
 ### D1 — G4 evaluates 1 of N while claiming N
+
+> **CLOSED.** Evaluates every match and collapses, as G2a/G2b do. Re-attacked independently in round 12.
 
 **Where:** `packages/a11y-verify/src/ax/read.ts:42`, `:91` · `packages/a11y-verify/src/gates/aria-at.ts:172-173`
 
@@ -44,6 +71,8 @@ test red before the fix.
 
 ### D2 — G2b's subset guard fails open
 
+> **CLOSED.** A failed count is unknown, not zero: the gate abstains with the cause named.
+
 **Where:** `packages/a11y-verify/src/gates/cdp-ax-tree.ts:132`
 
 ```ts
@@ -68,6 +97,8 @@ with a reason naming the cause.
 
 ### D3 — `mutatesPage` is optional, and `undefined` sorts to the dangerous side
 
+> **CLOSED.** Required. Round 12 also verified the premise: read-only gates leave `outerHTML`, `activeElement` and scroll byte-identical.
+
 **Where:** `packages/a11y-verify/src/types.ts:138`
 
 ```ts
@@ -91,6 +122,8 @@ proven to. Every existing gate declares its real value.
 ---
 
 ### D4 — G3 accepts a whitespace phrase, and turns "not found" into FAIL
+
+> **CLOSED.** Whitespace-only phrases rejected at schema *and* gate; a non-match abstains; and G3 now reads every matching container (seam 6).
 
 **Where:** `packages/assertion-spec/src/schema.ts:196` · `packages/a11y-verify/src/gates/simulator.ts`
 
@@ -119,6 +152,8 @@ pierce.
 
 ### D5 — `preferCdp` falls back to a weaker instrument without saying so
 
+> **CLOSED.** The route that answered is recorded and abstains when it cannot satisfy the assertion. Round 12 measured the residual: of 395 priority-1 assertions, 46 require CDP and **0** could be vacuously passed by the snapshot through today’s corpus.
+
 **Where:** `packages/a11y-verify/src/ax/read.ts:38-41`
 
 **What happens.** When CDP resolves nothing, the reader silently drops to Playwright's ARIA snapshot. The
@@ -142,6 +177,8 @@ satisfiable by the route that actually ran.
 These fail closed. They cost triage time and mislead, but they do not ship a wrong fix.
 
 ### D6 — `applyPatch` is optional, so "never written" reads as "didn't work"
+
+> **CLOSED.** A run reaching step 8 with a patch and no applier escalates with its own cause. See also **D14**, the same defect one layer down.
 
 **Where:** `packages/runner/src/types.ts:387`
 
@@ -170,6 +207,8 @@ or the dependency must be required. Silence is the defect.
 
 ### D7 — the substrate cannot carry auth
 
+> **CLOSED.** Context options accepted additively; `ignoreHTTPSErrors` has an end-to-end test. Auditing this file is what exposed **D13**.
+
 **Where:** `packages/a11y-verify/src/substrate/playwright.ts:82`
 
 ```ts
@@ -191,6 +230,8 @@ include it in a `specId`.
 ---
 
 ### D8 — `labels.json` and the catalogue disagree on a param slot
+
+> **CLOSED.** Unified on `target`, with a test that fails if the catalogue and labels ever diverge again.
 
 **Where:** `eval/phase3/labels.json` (slot `target`) · `packages/inference/src/catalogue.ts` (slot `element`)
 
@@ -262,6 +303,10 @@ path. Documented in `DEMO.md`; not yet shipped.
 
 ## D11 — calibration's harness contamination has recurred (found during integration)
 
+> **CLOSED — error half.** 0 unscoreable on 7 consecutive runs, first two byte-identical.
+> **OPEN — reproducibility residual**, bounded to one named case (below).
+> **The cause recorded by rounds 7, 11 and 12 was wrong three different ways** (below).
+
 **Where:** `packages/a11y-verify/scripts/calibrate-full.mjs`
 
 **Evidence.** Two consecutive runs of *identical* code on the integrated tree:
@@ -301,3 +346,101 @@ because asserting an exact number that the harness cannot reproduce trains every
 **Bar.** Two consecutive runs on unchanged code produce identical numbers, including `errors`. If full
 determinism is not reachable, the errored-case set is named in the output and excluded from every bucket
 explicitly, with the exclusion visible in the report.
+
+### D11 — resolution, and the correction to its stated cause
+
+**Two defects, not one.**
+
+**a) The arithmetic — CLOSED.** An errored case left the numerator but stayed in the denominator, so a
+harness fault read as an oracle miss (`88/106`, where the truth was `89/103`), and on the gate itself an
+error silently removed a case that could have produced a false-PASS — *flattering* the headline. Bucketing
+moved to `scripts/calibration-report.mjs`; unscoreable cases are excluded from every bucket and **named**.
+Bar met: 5 of 6 tests red on the pre-fix bucketing.
+
+**b) The contamination — CLOSED, with the cause corrected.** One browser context per case, plus a route
+refusing any main-frame navigation the script did not ask for. **0 errors on 8 consecutive runs** (was
+9/0/14/0), all 319 verdicts byte-identical to the pre-fix run.
+
+**The stated cause has been wrong in three successive rounds, and each was derived from reading markup
+rather than observing a browser.** Measured with `probe/meta-refresh.mjs` over all 27 meta-refresh
+fixtures, recording every main-frame navigation actually attempted:
+
+- Run 7 blamed delays `72000;`, `+5;`, `-00.12 foo`. Measured: the latter two **never navigate at all**;
+  `72000;` is 20 hours.
+- Round 11's draft blamed `0: https://w3.org` (colon separator) as a zero-delay self-refresh. Measured:
+  all four colon-separated fixtures **never navigate at all**.
+- Round 12 blamed `cbf6409b0d` for carrying `content="0; URL="` — an empty URL meaning the document's own
+  address, "reloading itself as fast as it can". Measured: the file reads
+  `content="0; URL='https://github.com'"` and it navigates **once, off-origin, at 5 ms**. **No fixture in
+  the corpus has an empty URL and none self-refreshes.**
+
+**What is actually true:** 6 of 27 fixtures navigate and **every one is off-origin — the corpus contains
+zero same-origin refreshes.** Four fire at ~5 ms and can only interrupt their own `goto`. The two that
+outlive their case are `0c9b0abdee64` and `bcf969320f87`, both `content="30; URL='https://w3.org'"`,
+firing at exactly 30 s — about 6 cases later at the old ~4.5 s/case. Blocking off-origin requests never
+helped, because `route.abort()` stops a navigation *completing*, not *starting*, and Playwright rejects a
+pending `goto` the instant another navigation begins.
+
+**Still open — the reproducibility residual.** `correctly FAILed` is **91 or 92**. Measured here over 8
+consecutive runs: 91 six times, 92 twice. The case that moves is `80af7b` / `de433a9bc062…`,
+`<button onblur="setTimeout(() => this.focus(), 10)">` — a 10 ms self-refocus racing the tab-press loop,
+so the walk either observes a cycle (FAIL) or exhausts its budget (INCONCLUSIVE: *"focus had not left body
+after 200 presses"*). It flips on the pre-fix script too (92, 92, 92, 91), so it is neither new nor part of
+the navigation class. **Deliberately not fixed:** determinism here means changing the gate's timing
+semantics, i.e. relaxing the oracle to stabilise a number. The report names the abstained bucket's members
+so two runs are diffable. `CALIBRATION.md` now states the range.
+
+---
+
+## Round 12's three unlisted defects
+
+### D12 — `evaluateExpectation` discarded definite failures in 2 of its 3 early returns
+
+**Where:** `packages/a11y-verify/src/ax/node.ts:76` — `evaluateExpectation`, three early returns
+
+An early `return` that abstains threw away mismatches it had already collected, so `{role:'tab',
+state:{expanded:false}}` against a `<button aria-expanded="false">` reported INCONCLUSIVE while holding an
+actionable role mismatch. One of the three branches carried the guard; two did not — including the
+invalid-`namePattern` branch, reachable from any hand-built spec because `parseSpec` does not reject an
+uncompilable pattern. **Closed**; red-before/green-after shown (`expected 'inconclusive' to be 'fail'`).
+
+### D13 — a cached browser is not a cached engine
+
+**Where:** `packages/a11y-verify/src/substrate/playwright.ts`
+
+`#browser ??= launch(engine)` reused the first browser for every later session while `PageSession.engine`
+and `supportsCdp` kept reporting the engine the *caller asked for*. Open chromium then firefox and the
+second session claims `firefox`/`supportsCdp:false` while running on Chromium. G2b routes on
+`supportsCdp`, so that session's CDP-only assertions abstain on a browser that could have decided them —
+and **every cross-engine conclusion in `CLAUDE.md` is measured through this field**, so a run that believes
+it measured WebKit and measured Chromium is a wrong measurement no gate can catch. **Closed:** one browser
+per `(engine, headless)` pair — `headless` belongs in the key because it changes what is painted and G6/G7
+decide on pixels. Red-before/green-after (`expected 'chromium' to be 'firefox'`).
+
+### D14 — `ApplyOutcome.written` was optional and read by nothing
+
+**Where:** `packages/runner/src/types.ts:342`
+
+D6 one layer down: an applier returning `{ok:true}` having written nothing was byte-identical to one that
+wrote, so step 8 recorded " — written", step 9 verified the **unpatched** page, and the run escalated
+`FIX-DID-NOT-VERIFY` against a transform never on disk. **Closed:** required and checked non-empty; step 8
+now names the files. Fifth instance of this repo's dominant defect shape — *optional with a safe-looking
+default*.
+
+---
+
+## The six merge seams — all closed
+
+| Seam | Outcome |
+|---|---|
+| 1. Duplicate piercing resolver in `cdp-ax-tree.ts` | **Deleted.** One `resolvePiercingNodes` in `ax/resolve.ts`; `read.ts` now names the degrade cause it previously dropped |
+| 2. G2b `pass` + `mergeOutcomes` prefers a pass | **Not constructible** — `needsCdp` and `evaluateExpectation` abstain on the same shapes, and the schema refuses two assertions sharing an id. Pinned both ways |
+| 3. `ApplyOutcome.written?` optional | Was a real defect — **D14** above |
+| 4. `ignoreHTTPSErrors` untested | **Closed** — end-to-end test: a self-signed HTTPS server is refused by default and verifies with the flag |
+| 5. `kind` vocabulary divergence | labels `count` ↔ gate0 `count` agree today; **now pinned**, so a number scored by token F1 fails loudly |
+| 6. G3 read 1 of N containers | **Decision taken: conjunctive**, like every sibling gate, with a reset between containers (the simulator stamps `__vsrStamp`, and a stale stamp ends the next walk early) |
+
+Also attacked and found clean by execution: **D5's own honesty claim** (395 priority-1 assertions, 296
+derivable, 46 CDP-required, **0** whose derived expectation the ARIA snapshot could pass — the
+vacuous-PASS half is unreachable through today's corpus), **gate order** under a hostile input order, and
+**D3's premise** (read-only gates leave `outerHTML`, `activeElement` and scroll byte-identical).

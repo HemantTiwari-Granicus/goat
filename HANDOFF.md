@@ -71,19 +71,35 @@ divergence · D8's slot rename · and `ignoreHTTPSErrors` now has a real end-to-
 
 Full detail and evidence for each is in **`DEFECTS.md`**. Short form:
 
-### 1. D11's reproducibility half — the ONE thing still open in the oracle
-The error half is closed (0 unscoreable, 5 consecutive runs). What remains: **`correctly FAILed` is 91
-*or* 92**, because case `80af7b`/`de433a9bc0…` is
+### 1. D11's reproducibility half — bounded, named, and now documented ✅
+The error half is closed (0 unscoreable, now **8** consecutive runs, first two byte-identical). What
+remains: **`correctly FAILed` is 91 *or* 92**, because case `80af7b`/`de433a9bc0…` is
 `<button onblur="setTimeout(() => this.focus(), 10)">` — its trap is a 10 ms self-refocus racing the
 tab-press loop, so the walk either observes a cycle (FAIL) or exhausts its budget (INCONCLUSIVE).
 
-**It flips on the pre-fix script too** (old runs: 92, 92, 92, 91), so it is neither new nor the
-`<meta refresh>` class. Making it deterministic means changing the gate's timing semantics — i.e.
-relaxing the oracle — so it was deliberately not done. The report now prints the *members* of the
-abstained bucket so two runs are diffable and the moving case is named rather than inferred.
+**Measured independently: 91 six times, 92 twice over 8 runs**, and the flip is exactly that case — so
+the claim is now a measurement rather than an assertion. It flips on the pre-fix script too (92, 92, 92,
+91), so it is neither new nor the `<meta refresh>` class. Making it deterministic means changing the
+gate's timing semantics — relaxing the oracle — so it was deliberately not done.
 
-**Action: restate `CALIBRATION.md`'s `92/106` as `91–92/106, 0 unscoreable`, naming that case.** The
-safety gate never moved: **0/106 false-PASS across all 12 runs**.
+**Done:** `CALIBRATION.md` now states `91–92/106, 0 unscoreable` and names the case. The safety gate
+never moved: **0/106 false-PASS on every run.**
+
+### 1b. Round 12's stated CAUSE for D11 was wrong — corrected ⚠️
+The fix is sound and the measurement holds; the *explanation* was not. Round 12 recorded that
+`cbf6409b0d` carries `content="0; URL="` — an empty URL meaning the document's own address, reloading
+forever. **The file reads `content="0; URL='https://github.com'"` and it navigates once, off-origin, at
+5 ms. No fixture in the corpus has an empty URL, and none self-refreshes.**
+
+Measured in a browser over all 27 meta-refresh fixtures (`probe/meta-refresh.mjs`): only **6 navigate at
+all, every one off-origin — the corpus contains zero same-origin refreshes.** The two that can outlive
+their own case are `0c9b0abdee64` and `bcf969320f87`, both `content="30; URL='https://w3.org'"`, firing
+at exactly 30 s ≈ 6 cases later. Run 7's stated culprits (`+5;`, `-00.12 foo`, `72000;`) navigate never,
+never, and in 20 hours respectively.
+
+**Three rounds each explained this class by reading markup, and all three were wrong, while all three
+fixes were sound.** The rule is now in `CLAUDE.md`: *markup declares; only the browser acts.*
+`calibrate-full.mjs`'s own header comment has been corrected to the measured mechanism.
 
 ### 2. D9 — the vacuity guard cannot run on a live single substrate
 **Proven, not theoretical.** The bot fixed DMSMVR-4196 on live Apex, step 9 verified PASS with real
@@ -92,9 +108,14 @@ patching the app destroys the baseline the guard re-checks. **There is only one 
 guard a PASS is not evidence, so **a live single-instance substrate can never produce a PR.** Needs a
 decision: a second deployment, revert-and-recheck, or a staged copy. This blocks unattended Phase 5.
 
-### 3. D10 — host configs use relative paths
-`.mcp.json` / `.cursor/mcp.json` resolve only when the editor's workspace root is this repo. Using the bot
-*on* Apex needs a global entry with an absolute path. JSON is in `DEMO.md`.
+### 3. D10 — host configs use relative paths — repo side done, one step left
+`node packages/mcp-server/scripts/print-host-config.mjs` now emits the global entry with the absolute
+path **derived from the checkout's own location**, so it cannot go stale the way DEMO.md's hand-typed
+path could. It refuses if `dist/server.js` has not been built.
+
+**Left to do, and it is yours to approve:** merging that entry into `~/.cursor/mcp.json` — which already
+exists with other servers in it — and/or `~/.claude.json`. That is a change to your global editor
+config outside this repo, so it was not made unasked.
 
 ### 4. Reach, not correctness
 6 transforms of the 35-rule backlog · no Jira adapter · no PR adapter · the one live defect found belongs
@@ -121,16 +142,19 @@ to **sv-mosaic**, which is not checked out · Phase 3 is k=1 with no variance es
 
 ---
 
-## Docs that still need updating (round 12's findings are not in them yet)
+## Docs — done (2026-08-13)
 
-`CLAUDE.md` and `DEFECTS.md` were deliberately not edited by the agents. The entries to add are in the
-round-12 report; the load-bearing ones:
+Round 12's findings are now in the files, with its one wrong claim corrected rather than copied:
 
-- The `<meta refresh>` source is `cbf6409b0d`, and one browser context per case is the fix — *a refresh
-  timer belongs to a document, and a document to a page*.
-- **A case that errors must leave the denominator, not the numerator.**
-- **An early `return` that abstains must carry the mismatches already collected** — three such returns in
-  `evaluateExpectation`, one guarded.
-- **A cached browser is not a cached engine.**
-- **A writer that reports success must say what it wrote.**
-- `CALIBRATION.md`: `92/106` → `91–92/106, 0 unscoreable`, naming `de433a9bc0…`.
+- `CLAUDE.md` — five new rules in *Traps*: **markup declares, only the browser acts** · an errored case
+  must leave the denominator, not just the numerator · run calibration twice and diff the **runs** ·
+  an early `return` that abstains must carry the mismatches already collected · a cached browser is not
+  a cached engine · a writer that reports success must say what it wrote. The old *same-origin*
+  `<meta refresh>` bullet is corrected — there are no same-origin refreshes in the corpus.
+- `DEFECTS.md` — status block up front; D1–D8 annotated CLOSED; the six seams tabulated with outcomes;
+  D11 split into its closed arithmetic half and its open residual; **D12–D14** recorded (the three
+  defects round 12 found that nobody had listed).
+- `CALIBRATION.md` — headline restated as `91–92/106`; run-12 section with the measured navigation
+  table; run 7's mechanism paragraph corrected in place; run history extended to 12.
+- `DEMO.md` — the hand-typed absolute path replaced by the generator.
+- `calibrate-full.mjs` — header comment corrected to the measured mechanism.

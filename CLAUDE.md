@@ -50,6 +50,35 @@ ticket→PR bot. [NEXT.md](./NEXT.md) is the short-horizon queue and the defect 
   ships `getDiffResults`/`assertCompliance` — it owns the regression gate.
 - **Missing alt text stays HUMAN** despite being the most common failure in the wild. Ground truth is in
   pixels; a wrong "decorative" call silently hides real content.
+- **Markup declares; only the browser acts.** Three separate rounds diagnosed the calibration
+  contamination by *reading* the `<meta refresh>` fixtures, and all three readings were wrong — the
+  delays blamed in run 7 never navigate, the colon-separated forms never navigate, and the fixture round
+  12 named as an infinite self-refresh navigates once, off-origin, at 5 ms. Each round's *fix* was sound
+  anyway, which is exactly why nobody checked. **For anything timing-shaped, observe it in a browser
+  before writing down a cause.** (`probe/meta-refresh.mjs` is the one-liner that settles it.)
+- **An errored case must leave the denominator, not just the numerator.** Calibration counted an
+  unscoreable case inside its expected bucket's denominator while it left the numerator, so a *harness*
+  fault read as an *oracle* miss (`88/106`; the truth was `89/103`) — and on the safety gate the same
+  arithmetic let an error silently shrink the set that could produce a false-PASS, flattering the
+  headline. Exclude unscoreable cases from every bucket **and name them**; a denominator that moves must
+  be visible on the line above the rate.
+- **Run calibration twice and diff the two runs — never against a recorded number.** D11 was live for
+  eleven rounds and invisible because every run was compared to this file instead of to another run. The
+  report prints the abstained bucket by member so the case that moved names itself.
+- **An early `return` that abstains must carry the mismatches already collected.** Three such returns in
+  `evaluateExpectation`; one had the guard and two did not, so a definite role mismatch plus an
+  unobservable state reported INCONCLUSIVE while holding real evidence. Round 7's "fix a class, not an
+  instance", inside a single function.
+- **A cached browser is not a cached engine.** `#browser ??= launch(engine)` reused the first browser for
+  every later session while `engine`/`supportsCdp` kept reporting the engine the *caller asked for* —
+  so open-chromium-then-firefox yields a session claiming `firefox`/`supportsCdp:false` running on
+  Chromium. G2b routes on that field, and **every cross-engine claim in this file is measured through
+  it**. Key the cache on `(engine, headless)`; headless belongs in the key because G6 and G7 decide on
+  pixels.
+- **A writer that reports success must say what it wrote.** `ApplyOutcome.written` was optional and read
+  by nothing, so an applier returning `{ok:true}` having written nothing was byte-identical to one that
+  wrote — step 8 logged " — written", step 9 verified the *unpatched* page, and the run blamed a
+  transform that never reached disk. Required and checked non-empty now.
 
 ## State
 
@@ -104,9 +133,14 @@ measure disjoint things.** A green calibration after a review round means "no re
 "verified".
 
 **Two traps from re-running it**, both of which looked like oracle regressions and were not:
-- **Harness contamination reads as a gate defect.** A same-origin `<meta refresh>` armed by one case
-  fires during a later case's `page.goto`; 4 of the 14 errors landed in the `failed` bucket and dropped
-  correctly-FAILed from 92 to 88. The worker now goes to `about:blank` between cases.
+- **Harness contamination reads as a gate defect.** A `<meta refresh>` armed by one case fires during a
+  later case's `page.goto`; 4 of the 14 errors landed in the `failed` bucket and dropped correctly-FAILed
+  from 92 to 88. Fixed for good in round 12 with **one browser context per case** — a refresh timer
+  belongs to a document and a document to a page, so closing the page before the next case exists makes
+  it structurally impossible. `about:blank` alone lost a race and the contamination recurred.
+  (This bullet used to say *same-origin*. Measured in a browser: **the corpus contains zero same-origin
+  refreshes**; all six that navigate are off-origin, and the two that outlive their own case are
+  `content="30; URL='https://w3.org'"`. See CALIBRATION.md run 12.)
 - **Calibration caught an over-reach 217 unit tests did not.** The native-`<dialog>` fix (body sits in
   Chromium's modal focus cycle) inverted `no-keyboard-trap` on a whole-page scope, where body is exactly
   where focus goes on leaving the content. **Re-run calibration after every review round** — the unit
