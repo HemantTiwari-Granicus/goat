@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>G6 inside web components</title>
+<style>:focus-visible{outline:3px solid #0a0}</style>
+
+<!-- A correct toolbar whose items live in a shadow root. Before this fix the
+     walk abstained on it entirely; every scenario returned INCONCLUSIVE. -->
+<div id="good"><sv-bar id="bar"></sv-bar></div>
+
+<!-- Same shape, but the middle item has no visible focus indicator. -->
+<div id="bad"><sv-bar-bad id="barbad"></sv-bar-bad></div>
+
+<!-- An UNRELATED iframe. It must not poison assertions about #good or #bad. -->
+<div id="framed"><iframe src="data:text/html,<button>inside</button>" title="f"></iframe></div>
+
+<script>
+  customElements.define('sv-bar', class extends HTMLElement {
+    connectedCallback(){ this.attachShadow({mode:'open'}).innerHTML =
+      '<style>:focus-visible{outline:3px solid #0a0}</style>' +
+      '<button id="s1">one</button><button id="s2">two</button><button id="s3">three</button>'; }
+  });
+  customElements.define('sv-bar-bad', class extends HTMLElement {
+    connectedCallback(){ this.attachShadow({mode:'open'}).innerHTML =
+      '<style>#b2:focus{outline:none}</style>' +
+      '<button id="b1">one</button><button id="b2">two</button><button id="b3">three</button>'; }
+  });
+</script>

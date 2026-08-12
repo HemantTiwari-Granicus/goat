@@ -93,7 +93,7 @@ async function runScenario(
   switch (scenario) {
     case 'tab-order-matches-dom': {
       const walk = await collectTabStops(page, scope);
-      const blocked = walkUnusable(id, walk, scope);
+      const blocked = await walkUnusable(page, id, walk, scope);
       if (blocked) return blocked;
 
       // SC 2.4.3 is about order preserving meaning, so compare against BOTH DOM
@@ -119,7 +119,7 @@ async function runScenario(
 
     case 'focus-visible-at-every-stop': {
       const walk = await collectTabStops(page, scope);
-      const blocked = walkUnusable(id, walk, scope);
+      const blocked = await walkUnusable(page, id, walk, scope);
       if (blocked) return blocked;
 
       // `focusVisible` is already pixel-confirmed by the walk — a computed-style
@@ -138,7 +138,7 @@ async function runScenario(
 
     case 'no-keyboard-trap': {
       const walk = await collectTabStops(page, scope);
-      const blocked = walkUnusable(id, walk, scope);
+      const blocked = await walkUnusable(page, id, walk, scope);
       if (blocked) return blocked;
 
       const outcome = await tabOutOfScope(page, scope);
@@ -703,7 +703,12 @@ async function runScenario(
 }
 
 /** Reasons a completed walk cannot support a verdict. */
-function walkUnusable(id: string, walk: TabWalk, scope: string): AssertionOutcome | undefined {
+async function walkUnusable(
+  page: Page,
+  id: string,
+  walk: TabWalk,
+  scope: string,
+): Promise<AssertionOutcome | undefined> {
   if (walk.opaqueRegion) {
     return undecided(
       id,
@@ -720,7 +725,55 @@ function walkUnusable(id: string, walk: TabWalk, scope: string): AssertionOutcom
         `some stops were never examined`,
     );
   }
-  if (walk.stops.length === 0) return undecided(id, `no focusable elements inside ${scope}`);
+  if (walk.stops.length === 0) {
+    // "Nothing focusable" and "this engine will not TAB to it" are different
+    // facts, and only the first is about the markup.
+    //
+    // WebKit reaches neither buttons nor most controls by Tab unless macOS
+    // "Full Keyboard Access" is enabled, which Playwright does not expose.
+    // Measured on a page of three plain buttons: Chromium walks all three,
+    // WebKit yields `iframe -> BODY -> iframe -> BODY`. Reporting "no focusable
+    // elements inside #good" there is a confident lie about correct markup, and
+    // it would send a fixer to add tabindex that is not missing.
+    const programmaticallyFocusable = await page
+      .locator(scope)
+      .first()
+      .evaluate((root) => {
+        // Pierce: the elements in question are routinely inside a shadow root,
+        // and a non-piercing sweep found none — so this branch never fired and
+        // the misleading "no focusable elements" message survived anyway.
+        const flatten = (n: Element): Element[] => {
+          const out: Element[] = [];
+          for (const d of Array.from(n.querySelectorAll('*'))) {
+            out.push(d);
+            if (d.shadowRoot) out.push(...flatten(d.shadowRoot as unknown as Element));
+          }
+          return out;
+        };
+        const els = [root, ...flatten(root)] as HTMLElement[];
+        let n = 0;
+        for (const el of els) {
+          if (typeof el.focus !== 'function') continue;
+          el.focus();
+          let a: Element | null = document.activeElement;
+          while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
+          if (a === el) n++;
+        }
+        return n;
+      })
+      .catch(() => 0);
+
+    return programmaticallyFocusable > 0
+      ? undecided(
+          id,
+          `${programmaticallyFocusable} element(s) inside ${scope} can take focus ` +
+            `programmatically, but the Tab key reached none of them. This engine's default ` +
+            `tab order excludes them (WebKit does this unless macOS Full Keyboard Access is ` +
+            `on), so keyboard behaviour cannot be measured here — it is not evidence the ` +
+            `markup is wrong.`,
+        )
+      : undecided(id, `no focusable elements inside ${scope}`);
+  }
   return undefined;
 }
 
@@ -737,21 +790,50 @@ async function collectTabStops(page: Page, scope: string): Promise<TabWalk> {
 
   const stops: FocusStop[] = [];
   const seen = new Set<string>();
+  const framesSkipped = new Set<string>();
   let truncated = true;
   let opaqueRegion: TabWalk['opaqueRegion'];
 
   for (let i = 0; i < MAX_TAB_STOPS; i++) {
     await page.keyboard.press('Tab');
     const observed = await page.evaluate((sel) => {
-      const el = document.activeElement as HTMLElement | null;
+      // Resolve focus THROUGH shadow boundaries.
+      //
+      // `document.activeElement` retargets to the host, so every stop inside a
+      // shadow root collapsed onto one node and the walk aborted thinking it
+      // had cycled. It reported `opaque: 'shadow-root'` and the caller
+      // abstained — correct while nothing here could see inside, and now
+      // needlessly blind: G6's other helpers were taught to pierce in rounds 6
+      // and 8, and the first adopter's surface is a component library, so
+      // abstaining on web components abstains on the actual target.
+      //
+      // An IFRAME still abstains. Its focus genuinely is not observable from
+      // this document, and pretending otherwise is the fiction the original
+      // guard existed to prevent.
+      const deepActive = (): HTMLElement | null => {
+        let a = document.activeElement as HTMLElement | null;
+        while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement as HTMLElement;
+        return a;
+      };
+      const el = deepActive();
       if (!el || el === document.body) return { done: true as const };
-
-      // Focus inside a shadow root reports the HOST as activeElement, so every
-      // inner stop collapses onto one node and the walk aborts thinking it
-      // cycled. Focus inside an iframe is invisible from here entirely. Both are
-      // reported so the caller abstains instead of measuring a fiction.
-      if (el.shadowRoot?.activeElement) return { done: false as const, opaque: 'shadow-root' as const };
-      if (el.tagName === 'IFRAME') return { done: false as const, opaque: 'iframe' as const };
+      if (el.tagName === 'IFRAME') {
+        // Stamp it, so the caller can tell "stepped past" from "stuck on".
+        const st = el as unknown as Record<string, string | undefined>;
+        st['__a11yFrameStamp'] ??= `f${Math.random().toString(36).slice(2, 8)}`;
+        // Only abstain when the iframe is inside the region under test.
+        //
+        // The walk is document-wide, so focus enters EVERY iframe on the page.
+        // Abstaining unconditionally meant one unrelated iframe — an embedded
+        // map, a payment widget, an ad — made every behaviour assertion on the
+        // page INCONCLUSIVE, however far it was from the thing being verified.
+        // Outside the scope there is nothing to learn from it, so step past.
+        const scopeRoot = document.querySelector(sel);
+        const inside = !!scopeRoot && (scopeRoot === el || scopeRoot.contains(el));
+        return inside
+          ? { done: false as const, opaque: 'iframe' as const }
+          : { done: false as const, skip: true as const, frame: st['__a11yFrameStamp']! };
+      }
 
       // Identity is the element itself, not a rendered descriptor: three plain
       // <button>s all describe as "button". A WeakMap-backed stamp survives DOM
@@ -763,10 +845,49 @@ async function collectTabStops(page: Page, scope: string): Promise<TabWalk> {
       stamped['__a11yStamp'] ??= `n${store[KEY]}`;
       const identity = stamped['__a11yStamp']!;
 
-      const root = document.querySelector(sel);
-      if (!root || !root.contains(el)) return { done: false as const, identity, inScope: false as const };
+      // Containment, walking up through shadow hosts: an element inside the
+      // scope's shadow tree is inside the scope.
+      const deepQuery = (q: string): Element[] => {
+        const out = new Set<Element>();
+        const visit = (r: Document | ShadowRoot) => {
+          try {
+            for (const n of Array.from(r.querySelectorAll(q))) out.add(n);
+          } catch {
+            return;
+          }
+          for (const n of Array.from(r.querySelectorAll('*'))) {
+            if (n.shadowRoot) visit(n.shadowRoot);
+          }
+        };
+        visit(document);
+        return Array.from(out);
+      };
+      const roots = deepQuery(sel);
+      const contains = roots.some((r) => {
+        let n: Node | null = el;
+        while (n) {
+          if (n === r) return true;
+          const rt = n.getRootNode();
+          n = rt instanceof ShadowRoot ? rt.host : (n as Element).parentElement;
+        }
+        return false;
+      });
+      if (!roots.length || !contains) {
+        return { done: false as const, identity, inScope: false as const };
+      }
 
-      const all = Array.from(document.querySelectorAll('*'));
+      // Flattened tree order, including shadow content — otherwise every stop
+      // inside a shadow root shares the host's index and DOM-order comparison
+      // becomes meaningless.
+      const flatten = (r: Document | ShadowRoot): Element[] => {
+        const out: Element[] = [];
+        for (const n of Array.from(r.querySelectorAll('*'))) {
+          out.push(n);
+          if (n.shadowRoot) out.push(...flatten(n.shadowRoot));
+        }
+        return out;
+      };
+      const all = flatten(document);
       const rect = el.getBoundingClientRect();
       const label = (el.textContent ?? '').trim().slice(0, 20);
       const descriptor =
@@ -831,8 +952,15 @@ async function collectTabStops(page: Page, scope: string): Promise<TabWalk> {
       // keep the `false` answer fast.
       const related = (node: HTMLElement): HTMLElement[] => {
         const out: HTMLElement[] = [node];
-        let p = node.parentElement;
-        for (let i = 0; i < 2 && p; i++, p = p.parentElement) out.push(p);
+        // Ancestors THROUGH the shadow host: a ring drawn by the component's
+        // own `:host(:focus-within)` rule lives outside the shadow tree.
+        const up = (n: HTMLElement): HTMLElement | null => {
+          if (n.parentElement) return n.parentElement;
+          const r = n.getRootNode();
+          return r instanceof ShadowRoot ? (r.host as HTMLElement) : null;
+        };
+        let p = up(node);
+        for (let i = 0; i < 2 && p; i++, p = up(p)) out.push(p);
         out.push(...(Array.from(node.children).filter((c) => c instanceof HTMLElement) as HTMLElement[]));
         return out;
       };
@@ -880,6 +1008,24 @@ async function collectTabStops(page: Page, scope: string): Promise<TabWalk> {
       opaqueRegion = observed.opaque;
       truncated = false;
       break;
+    }
+    // An out-of-scope iframe: nothing observable, nothing lost — step past it.
+    //
+    // Bounded, because stepping past is not always possible. On Firefox focus
+    // enters an iframe and NEVER leaves from the parent document's point of
+    // view: measured as `iframe -> iframe -> iframe …` to the budget, which
+    // then reported "the walk hit its 200-press budget" — true, and the wrong
+    // diagnosis. Seeing the same frame twice means we are stuck on it, and the
+    // honest answer is the abstention the iframe guard already exists to give.
+    if ('skip' in observed && observed.skip) {
+      const f = observed.frame;
+      if (framesSkipped.has(f)) {
+        opaqueRegion = 'iframe';
+        truncated = false;
+        break;
+      }
+      framesSkipped.add(f);
+      continue;
     }
     if (observed.done) {
       truncated = false;

@@ -219,11 +219,36 @@ false-PASSes.** Fixed, with regression tests in `test/adversarial-round6.test.ts
 - **A zod `.default()` rewrites the object**, which breaks the `specId` content hash taken before
   validation. Use an exported constant.
 
-**Still open (measured, not fixed):** G6's tab walk treats a shadow root as an `opaqueRegion` and
-abstains — correct, but composite scenarios cannot verify inside web components even though their
-helpers now pierce · G7 still measures `display:none` / `visibility:hidden` text (false-FAIL) · a
-roleless wrapper gives INCONCLUSIVE from G2a but FAIL from G2b, which reads as "add a role here" rather
-than "retarget the selector".
+**G5 is BUILT** — ADR 0002 resolved. Both positional schemes were measured against its own
+sibling-insertion attack: axe ancestry gives 3 keys for one unchanged element, xpath 2, and IBM Equal
+Access 4.0.30's `BaselineManager` reduces every issue to `{ruleId, xpath}` — read from its source, so
+option 3 imports the blocker. `ax/identity.ts` is content-addressed on rule + author-controlled
+attributes + role; **position, ancestry and text are all excluded** (text because a fix changes it, and
+a fix that adds a name must read as *fixed*). Two things the build forced: framework-generated ids
+(React `useId`, MUI) are worse than no id and are filtered, and the diff is a **multiset** — set
+difference reports zero when one broken button becomes two. G5 reports node-level only when every
+finding is identifiable, per-rule counts otherwise, and `inconclusive` with no baseline.
+
+**G6 now sees inside web components.** The walk resolved focus with `document.activeElement`, which
+retargets to the host, so it abstained on every shadow root — blind on exactly the first adopter's
+surface. It pierces now; an iframe still abstains, but **only when it is inside the region under test**
+(one unrelated iframe used to make every behaviour assertion on the page INCONCLUSIVE).
+
+**Cross-engine G6 is measured, and two of three engines cannot support it:**
+- **Firefox** — focus enters an iframe and NEVER leaves from the parent document, so the walk burned its
+  budget and blamed the budget. The skip is bounded now: seeing the same frame twice abstains with the
+  iframe reason.
+- **WebKit** — Tab reaches neither buttons nor most controls unless macOS "Full Keyboard Access" is on,
+  which Playwright does not expose. Measured on three plain buttons: Chromium walks all three, WebKit
+  yields `iframe → BODY → iframe → BODY`. "No focusable elements" was a confident lie about correct
+  markup; the gate now proves they are programmatically focusable and says the engine's tab order
+  excludes them.
+- **Keyboard behaviour is therefore Chromium-only in practice.** Not a limitation to paper over — an
+  engine that cannot Tab to a button cannot verify keyboard access.
+
+**Still open (measured, not fixed):** G7 measures `display:none` text — *fixed*, see above · nothing
+enforces `allowedWritePaths` because no runner exists · the 7/10 ticket run is against reproduced
+markup, not a live Apex.
 
 **Phase 1 is done — [COMPLETENESS.md](./COMPLETENESS.md), and it redefines Phase 2.** Measured against 10
 closed Apex tickets whose human fix is in git history: **only 2 of 10 compile to a spec at all.** The
