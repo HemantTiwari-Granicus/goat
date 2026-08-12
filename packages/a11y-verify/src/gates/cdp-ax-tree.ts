@@ -108,10 +108,15 @@ export function createCdpAxTreeGate(session: PageSession): Gate {
           // There is no supported Playwright Locator -> CDP backendNodeId bridge
           // (microsoft/playwright#32114), so resolution goes through CDP's own
           // DOM domain rather than through a Playwright handle.
-          const { nodeIds } = (await client.send('DOM.querySelectorAll', {
-            nodeId: root.nodeId,
-            selector: assertion.selector,
-          })) as { nodeIds: number[] };
+          //
+          // `DOM.querySelectorAll` does NOT pierce shadow roots, while
+          // Playwright's locator does. On a web component that meant this gate
+          // reported "no element matched" for an element that plainly exists —
+          // safe in direction, but a confident lie that sends a fixer hunting
+          // for a missing element. `resolveNodeIds` runs a piercing query in
+          // page context and converts each result to a CDP nodeId, so the two
+          // agree; anything it still cannot resolve is reported as what it is.
+          const nodeIds = await resolveNodeIds(client, root.nodeId, assertion.selector);
 
           if (!nodeIds || nodeIds.length === 0) {
             // Not `fail`: a selector matching nothing means the assertion did not
@@ -235,4 +240,75 @@ function str(v: AXValue | undefined): string | undefined {
 function numOrStr(v: AXValue | undefined): string | number | undefined {
   const raw = v?.value;
   return typeof raw === 'string' || typeof raw === 'number' ? raw : undefined;
+}
+
+/**
+ * Resolve a selector to CDP nodeIds, piercing shadow roots.
+ *
+ * `DOM.querySelectorAll` stops at every shadow boundary, so a web component's
+ * internals were invisible to this gate even though Playwright's locator
+ * resolves them. The result was "no element matched" for elements that exist —
+ * the safe direction, but a diagnosis that sends a fixer to the wrong file.
+ *
+ * The query runs in page context (where shadow roots can be walked), returns a
+ * real Array of elements, and each element is converted to a nodeId via
+ * `DOM.requestNode`. Falls back to the non-piercing CDP query if anything in
+ * that path is unavailable, so a failure here degrades to the previous
+ * behaviour rather than taking the gate down.
+ */
+async function resolveNodeIds(
+  client: { send: (m: never, p?: never) => Promise<unknown> },
+  rootNodeId: number,
+  selector: string,
+): Promise<number[]> {
+  const send = (method: string, params?: unknown): Promise<unknown> =>
+    (client.send as unknown as (m: string, p?: unknown) => Promise<unknown>)(method, params);
+  try {
+    const { result } = (await send('Runtime.evaluate', {
+      expression: `(() => {
+        const out = [];
+        const visit = (root) => {
+          try { out.push(...root.querySelectorAll(${JSON.stringify(selector)})); } catch { return; }
+          const walker = root.querySelectorAll('*');
+          for (const el of walker) if (el.shadowRoot) visit(el.shadowRoot);
+        };
+        visit(document);
+        return Array.from(new Set(out));
+      })()`,
+      returnByValue: false,
+    })) as { result?: { objectId?: string } };
+
+    if (!result?.objectId) return fallback();
+
+    const { result: props } = (await send('Runtime.getProperties', {
+      objectId: result.objectId,
+      ownProperties: true,
+    })) as { result: { name: string; value?: { objectId?: string } }[] };
+
+    const ids: number[] = [];
+    for (const p of props) {
+      // Own properties include `length` and the array indices; only the latter
+      // carry element objectIds.
+      if (!/^\d+$/.test(p.name) || !p.value?.objectId) continue;
+      const { nodeId } = (await send('DOM.requestNode', {
+        objectId: p.value.objectId,
+      })) as { nodeId: number };
+      if (nodeId) ids.push(nodeId);
+    }
+    await send('Runtime.releaseObject', { objectId: result.objectId }).catch(() => undefined);
+
+    // An empty piercing result is authoritative: the element genuinely is not
+    // there. Only fall back when the evaluation itself failed.
+    return ids;
+  } catch {
+    return fallback();
+  }
+
+  async function fallback(): Promise<number[]> {
+    const { nodeIds } = (await send('DOM.querySelectorAll', {
+      nodeId: rootNodeId,
+      selector,
+    })) as { nodeIds: number[] };
+    return nodeIds ?? [];
+  }
 }

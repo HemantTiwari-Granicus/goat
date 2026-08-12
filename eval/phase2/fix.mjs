@@ -16,21 +16,44 @@
  * Each transform returns `{ ok: true, html, changes }` or `{ ok: false, reason }`.
  */
 
-/** Standard APG roving-tabindex recipe. Boundary-holding by construction. */
+/**
+ * Standard APG roving-tabindex recipe. Boundary-holding by construction.
+ *
+ * Delegated from `document` and re-reading its items on every keypress, rather
+ * than binding to the composite at parse time. The parse-time version bound
+ * nothing at all when the composite is rendered later — which is every React
+ * app, i.e. the actual target. It would have silently no-opped in Apex while
+ * passing against a static fixture: a transform that appears to work and does
+ * nothing is worse than one that refuses.
+ */
 const ROVING_RECIPE = (compositeId) => `
   (function () {
-    var root = document.getElementById(${JSON.stringify(compositeId)});
-    if (!root) return;
-    var items = Array.prototype.slice.call(root.querySelectorAll('a, button, [role="option"]'));
-    if (!items.length) return;
-    items.forEach(function (el, i) { el.setAttribute('tabindex', i === 0 ? '0' : '-1'); });
-    root.addEventListener('keydown', function (e) {
+    var ID = ${JSON.stringify(compositeId)};
+    var ITEMS = 'a, button, [role="option"]';
+    var itemsOf = function (root) { return Array.prototype.slice.call(root.querySelectorAll(ITEMS)); };
+
+    // Keep exactly one tab stop as items come and go.
+    var seed = function () {
+      var root = document.getElementById(ID);
+      if (!root) return;
+      var items = itemsOf(root);
+      if (!items.length) return;
+      if (items.some(function (el) { return el.getAttribute('tabindex') === '0'; })) return;
+      items.forEach(function (el, i) { el.setAttribute('tabindex', i === 0 ? '0' : '-1'); });
+    };
+    seed();
+    if (typeof MutationObserver === 'function') {
+      new MutationObserver(seed).observe(document.documentElement, { childList: true, subtree: true });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      var root = document.getElementById(ID);
+      if (!root || !root.contains(document.activeElement)) return;
+      var items = itemsOf(root);
       var i = items.indexOf(document.activeElement);
       if (i < 0) return;
-      var next;
-      if (e.key === 'ArrowDown') next = i + 1;
-      else if (e.key === 'ArrowUp') next = i - 1;
-      else return;
+      var next = e.key === 'ArrowDown' ? i + 1 : i - 1;
       e.preventDefault();
       // The boundary holds. This is the line the hand-written version in
       // DMSMVR-5110 got wrong, which shipped as the DMSMVR-5192 regression.
@@ -41,15 +64,22 @@ const ROVING_RECIPE = (compositeId) => `
     });
   })();`;
 
-/** Standard "opening a region moves focus into it" recipe. */
+/**
+ * Standard "opening a region moves focus into it" recipe.
+ * Delegated for the same reason as ROVING_RECIPE: the trigger may not exist
+ * when this script runs.
+ */
 const FOCUS_ON_OPEN_RECIPE = (triggerId, regionId) => `
   (function () {
-    var trigger = document.getElementById(${JSON.stringify(triggerId)});
-    var region = document.getElementById(${JSON.stringify(regionId)});
-    if (!trigger || !region) return;
-    trigger.addEventListener('click', function () {
+    var TRIGGER = ${JSON.stringify(triggerId)};
+    var REGION = ${JSON.stringify(regionId)};
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('#' + TRIGGER) : null;
+      if (!t) return;
       // Runs after the app's own handler has revealed the region.
       setTimeout(function () {
+        var region = document.getElementById(REGION);
+        if (!region) return;
         var first = region.querySelector('a, button, input, [tabindex]');
         if (first) first.focus();
       }, 0);

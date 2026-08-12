@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Shadow DOM and focus rings drawn off the focused element</title>
+<style>
+  /* The ring is on a CHILD, not the button itself. */
+  #ring-on-child:focus .inner { outline: 3px solid #0a0; }
+  /* The ring is on an ANCESTOR, via :focus-within. */
+  .wrap:focus-within { outline: 3px solid #0a0; }
+  /* A genuinely invisible focus stop, for the detect direction. */
+  #no-ring:focus { outline: none; }
+</style>
+
+<my-widget id="widget"></my-widget>
+
+<button id="ring-on-child"><span class="inner">child ring</span></button>
+<div class="wrap"><button id="ring-on-ancestor">ancestor ring</button></div>
+<button id="no-ring">no ring at all</button>
+
+<script>
+  customElements.define('my-widget', class extends HTMLElement {
+    connectedCallback() {
+      const r = this.attachShadow({ mode: 'open' });
+      r.innerHTML = '<div id="shadow-slider" role="slider" aria-valuenow="70" ' +
+                    'aria-valuetext="70 percent" aria-label="Volume">70</div>';
+    }
+  });
+</script>

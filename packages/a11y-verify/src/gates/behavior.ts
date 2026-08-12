@@ -435,7 +435,20 @@ async function runScenario(
 
       const t = page.locator(trigger).first();
       if ((await t.count()) === 0) return undecided(id, `${trigger} matched no element`);
-      await t.click().catch(() => undefined);
+
+      // A swallowed click failure became "the region did not become visible",
+      // which blames the component for a harness problem — an obscured or
+      // detached trigger is something this gate could not do, not something
+      // the page got wrong.
+      try {
+        await t.click({ timeout: 5_000 });
+      } catch (err) {
+        return undecided(
+          id,
+          `could not click ${trigger} (${err instanceof Error ? err.message.split('\n')[0] : String(err)}), ` +
+            `so what happens when it opens was never observed`,
+        );
+      }
       await settle(page);
 
       if (!(await isVisible(page, region))) {
@@ -708,9 +721,32 @@ async function collectTabStops(page: Page, scope: string): Promise<TabWalk> {
         return false;
       };
 
-      const focused = sample(el);
+      // A focus ring is not always painted on the focused element. It is very
+      // commonly drawn on a CHILD (an inner span in a button), or on an
+      // ANCESTOR via `:focus-within`. Sampling only `el` reported both as "no
+      // visible focus" — a false-FAIL that would send a fixer to add an
+      // outline that is already there.
+      //
+      // Bounded deliberately: parent chain two levels up, and direct children
+      // only. Walking the whole subtree makes every stop O(n) and the ring is
+      // never further away than this in practice.
+      const related = (node: HTMLElement): HTMLElement[] => {
+        const out: HTMLElement[] = [node];
+        let p = node.parentElement;
+        for (let i = 0; i < 2 && p; i++, p = p.parentElement) out.push(p);
+        out.push(...(Array.from(node.children).filter((c) => c instanceof HTMLElement) as HTMLElement[]));
+        return out;
+      };
+      const nodes = related(el);
+      const sampleAll = () => nodes.map((n) => sample(n));
+      const anyPerceptible = (
+        a: ReturnType<typeof sampleAll>,
+        b: ReturnType<typeof sampleAll>,
+      ) => a.some((s, i) => perceptible(s, b[i] ?? s));
+
+      const focused = sampleAll();
       el.blur();
-      const blurred = sample(el);
+      const blurred = sampleAll();
       el.focus();
 
       return {
@@ -721,7 +757,7 @@ async function collectTabStops(page: Page, scope: string): Promise<TabWalk> {
         // Visual reading order: top to bottom, then left to right.
         visualOrderKey: Math.round(rect.top) * 10_000 + Math.round(rect.left),
         descriptor,
-        focusVisible: perceptible(focused, blurred),
+        focusVisible: anyPerceptible(focused, blurred),
       };
     }, scope);
 
