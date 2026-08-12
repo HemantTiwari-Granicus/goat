@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ordering divergence: shadow match earlier in the composed tree than a light-DOM match</title>
+<!-- The HOST comes first in document order, so its shadow slider precedes the
+     light-DOM slider in Playwright's (composed-tree) ordering. A resolver that
+     collects all light-DOM matches first and appends shadow matches produces
+     the OPPOSITE order, while the counts still agree. -->
+<div id="host"></div>
+<div role="slider" id="light" aria-label="Light" aria-valuenow="10" aria-valuetext="ten percent">10</div>
+<script>
+  document.getElementById('host').attachShadow({ mode: 'open' }).innerHTML =
+    '<div role="slider" id="shadow" aria-label="Shadow" aria-valuenow="90" aria-valuetext="ninety percent">90</div>';
+</script>

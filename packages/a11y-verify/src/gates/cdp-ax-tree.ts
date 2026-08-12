@@ -192,7 +192,34 @@ export function createCdpAxTreeGate(session: PageSession): Gate {
             // from "attribute absent", which silently falls back to the numeric
             // value and turns a correct FAIL into a PASS. Let it reach the gate
             // runner and become INCONCLUSIVE.
-            const valueText = await locator.nth(index).getAttribute('aria-valuetext');
+            // Read the attribute from the SAME node the AX record came from,
+            // via its nodeId — not from `locator.nth(index)`.
+            //
+            // The old form assumed two independently-produced orderings agree:
+            // `nodeIds` comes from this gate's own resolver (light-DOM matches
+            // in document order, then a shadow-root walk), `locator.nth` from
+            // Playwright's composed-tree traversal. Nothing makes those the
+            // same list. Where they diverge, one element's `aria-valuetext` is
+            // applied to another element's AX record — and because valuetext
+            // supersedes valuenow for announcement, that silently verifies the
+            // wrong node's value.
+            //
+            // I could not construct a case where the two orders actually
+            // differ (Playwright also returns light-DOM matches first), so this
+            // is a latent coupling rather than a demonstrated defect. It is
+            // removed rather than relied on: correspondence-by-index between
+            // two unrelated traversals is not an invariant anyone maintains.
+            const attrs = (await client.send('DOM.getAttributes', { nodeId })) as {
+              attributes?: string[];
+            };
+            const flat = attrs.attributes ?? [];
+            let valueText: string | null = null;
+            for (let i = 0; i + 1 < flat.length; i += 2) {
+              if (flat[i] === 'aria-valuetext') {
+                valueText = flat[i + 1] ?? null;
+                break;
+              }
+            }
 
             const node = toAccessibleNode(nodes, valueText ?? undefined);
             const evaluation = evaluateExpectation(assertion.expect, node);
