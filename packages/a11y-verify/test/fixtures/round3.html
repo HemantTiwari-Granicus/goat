@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Round-3 regression fixtures</title>
+    <style>
+      #c-pseudo { position: relative; color: #111; background: #fff; }
+      #c-pseudo::before {
+        content: ''; position: absolute; inset: 0; background: #111; z-index: -1;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Roleless wrapper: its snapshot is its child's. -->
+    <div id="wrapper"><input type="checkbox" aria-label="Lettuce" checked /></div>
+    <input id="real-checkbox" type="checkbox" aria-label="Lettuce" />
+
+    <!--
+      Each block paints something the flat-colour model cannot represent. All
+      previously reported 21.00:1 with a true ratio near 1:1.
+    -->
+    <p id="c-opacity" style="color:#000; background:#fff; opacity:0.1">Faded text</p>
+    <div style="opacity:0.05; background:#fff">
+      <p id="c-ancestor-opacity" style="color:#000; background:#fff">Ancestor faded</p>
+    </div>
+    <div style="filter: contrast(0); background:#fff">
+      <p id="c-filter" style="color:#000; background:#fff">Filtered</p>
+    </div>
+    <div style="background:#111">
+      <p id="c-blend" style="color:#000; background:#fff; mix-blend-mode: multiply">Blended</p>
+    </div>
+    <p id="c-child-color" style="color:#000; background:#fff">
+      <span style="color:#eee">Painted in a paler child</span>
+    </p>
+    <p id="c-pseudo">Text over a pseudo-element</p>
+
+    <!-- 3.03:1 at 12px: fails WCAG 1.4.3 even if a spec asks for only 3. -->
+    <p id="c-small-grey" style="color:#949494; background:#fff; font-size:12px">Small grey text</p>
+  </body>
+</html>

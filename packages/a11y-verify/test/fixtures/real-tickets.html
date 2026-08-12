@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Markup reproduced from real Jira WCAG tickets</title>
+  </head>
+  <body>
+    <!--
+      Each block reproduces the DEFECT as reported, so the oracle's baseline run
+      must FAIL. That is Gate 0's exit criterion: a fixture that does not
+      reproduce yields a passing baseline, which the state machine escalates
+      rather than attempting to fix.
+    -->
+
+    <!-- DMSMVR-4200 [Critical]: Rich Text ribbon buttons have no labels. -->
+    <div id="t4200" class="ribbon">
+      <button><span class="icon-bold" aria-hidden="true">B</span></button>
+      <button><span class="icon-list" aria-hidden="true">L</span></button>
+      <button aria-label="Align">A</button>
+    </div>
+
+    <!-- DMSMVR-4571 [High]: decorative spans not hidden, so they get announced. -->
+    <div id="t4571">
+      <span class="custom-checkbox" role="img" aria-label="decorative swatch">
+        <span class="sc-inner"></span>
+      </span>
+    </div>
+
+    <!-- DMSMVR-4204 [Critical]: toggle is semantically a checkbox, not a switch. -->
+    <div id="t4204">
+      <input id="toggle" type="checkbox" aria-checked="false" aria-label="Publish event" />
+    </div>
+
+    <!-- DMSMVR-4213 [High]: instructions present but not programmatically associated.
+         Invisible to the ARIA snapshot; only CDP can see the missing description. -->
+    <div id="t4213">
+      <label for="account">Account</label>
+      <input id="account" type="text" />
+      <p id="account-help">Start typing to search existing accounts.</p>
+    </div>
+
+    <!-- DMSMVR-4585 [High]: drawer cannot be dismissed with Escape. -->
+    <button id="t4585-open">Open drawer</button>
+    <div id="t4585" role="dialog" aria-label="Details" hidden>
+      <button id="t4585-cancel">Cancel</button>
+    </div>
+
+    <script>
+      // Opens, but deliberately has no Escape handler — the reported defect.
+      document.getElementById('t4585-open').addEventListener('click', () => {
+        document.getElementById('t4585').hidden = false;
+      });
+    </script>
+  </body>
+</html>

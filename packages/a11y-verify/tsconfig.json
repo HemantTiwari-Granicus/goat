@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./src",
+    // `page.evaluate` callbacks are serialised and run in the browser, so they
+    // legitimately reference DOM globals. Scoped to this package: the pure
+    // packages must not see browser globals they cannot actually use.
+    "lib": ["ES2023", "DOM"]
+  },
+  "include": ["src/**/*"],
+  "references": [{ "path": "../assertion-spec" }, { "path": "../aria-at-data" }]
+}

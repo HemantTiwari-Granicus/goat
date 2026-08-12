@@ -1,0 +1,22 @@
+{
+  "name": "@wcag-bot/aria-at-data",
+  "version": "0.0.1",
+  "description": "Typed, offline lookup over the W3C ARIA-AT corpus, with per-assertion gate routing.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "data/assertions.json"],
+  "scripts": {
+    "build:data": "tsx scripts/build-data.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "license": "UNLICENSED"
+}

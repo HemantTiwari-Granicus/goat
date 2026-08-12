@@ -1,0 +1,23 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+coverage/
+.venv/
+venv/
+__pycache__/
+*.log
+
+# ACT video fixtures — 85M of the corpus's 91M of assets, and no rule Gate 0
+# templates references one. They belong to the caption / audio-description
+# rules, which are judgment-tier and correctly out of scope.
+#
+# Everything else in test-assets IS committed, deliberately: the trap scripts
+# and focus stylesheets there are the code UNDER TEST, and running without them
+# silently corrupted 20% of the corpus in calibration run 3.
+#
+# `moon-speech.mp3` (640K) is kept — one in-scope 5c01ea case loads it.
+#
+# Restore with: node packages/a11y-verify/scripts/fetch-act-assets.mjs
+packages/act-corpus/data/test-assets/**/*.mp4
+packages/act-corpus/data/test-assets/**/*.webm

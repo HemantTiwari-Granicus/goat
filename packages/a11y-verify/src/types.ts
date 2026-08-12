@@ -1,0 +1,134 @@
+import type { AssertionSpec } from '@wcag-bot/assertion-spec';
+
+export type GateId = 'G1' | 'G2a' | 'G2b' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7';
+
+export const GATE_NAMES: Readonly<Record<GateId, string>> = {
+  G1: 'rule engines',
+  G2a: 'aria snapshot',
+  G2b: 'cdp ax tree',
+  G3: 'screen reader simulator',
+  G4: 'aria-at conformance',
+  G5: 'non-regression delta',
+  G6: 'keyboard behaviour',
+  G7: 'contrast',
+};
+
+/**
+ * Gate-level status.
+ *
+ * `inconclusive` means the gate could not run — harness failed to load, fixture
+ * threw, substrate timed out. It is an infrastructure failure, NOT evidence about
+ * the code, and it must never be laundered into a `fail` that burns a loop
+ * iteration. See `computeVerdict`.
+ */
+export type GateStatus = 'pass' | 'fail' | 'inconclusive' | 'skipped';
+
+/**
+ * Assertion-level status.
+ *
+ * `inconclusive` here is different from the gate-level meaning: the gate ran fine
+ * but this particular assertion cannot be decided — the ARIA-AT assertions that
+ * require a real AT are the canonical case. Two of 395 priority-1 assertions.
+ */
+export type AssertionStatus = 'pass' | 'fail' | 'inconclusive' | 'inapplicable';
+
+export interface NodeEvidence {
+  readonly selector: string;
+  /** Serialised accessible node — the ARIA snapshot fragment or CDP AXNode. */
+  readonly axSubtree?: unknown;
+  readonly screenshot?: string;
+}
+
+export interface AssertionOutcome {
+  readonly assertionId: string;
+  readonly status: AssertionStatus;
+  readonly expected?: unknown;
+  readonly actual?: unknown;
+  /** Why, when the status is `inconclusive` or `inapplicable`. */
+  readonly reason?: string;
+  readonly nodes?: readonly NodeEvidence[];
+}
+
+export interface GateResult {
+  readonly gate: GateId;
+  readonly status: GateStatus;
+  readonly assertions: readonly AssertionOutcome[];
+  readonly detail?: Readonly<Record<string, unknown>>;
+  readonly durationMs: number;
+}
+
+export interface Violation {
+  readonly engine: 'axe' | 'equal-access';
+  readonly ruleId: string;
+  /**
+   * Stable identity for delta comparison. Uses the ancestry chain, never axe's
+   * `target` selector — axe's own maintainers flag that field as unstable under
+   * generated ids and classes, and it is mid-rework.
+   */
+  readonly fingerprint: string;
+  readonly impact?: string;
+  readonly html?: string;
+}
+
+export interface Regression {
+  /** Must be empty. ~30% of LLM patches introduce new violations. */
+  readonly newViolations: readonly Violation[];
+  /** Tree changes outside the intended target subtree. Must be empty. */
+  readonly axTreeDiff: readonly { readonly selector: string; readonly change: string }[];
+  readonly visualDiff: readonly { readonly fixture: string; readonly pixelDelta: number }[];
+  readonly unitTests: 'pass' | 'fail' | 'skipped';
+  /**
+   * axe results that could neither pass nor fail — gradient and background-image
+   * contrast lands here rather than in violations. An unexamined entry is a FAIL,
+   * or contrast fixes ship green having never been checked.
+   */
+  readonly unresolvedIncomplete: readonly Violation[];
+}
+
+export type Verdict = 'PASS' | 'FAIL' | 'INCONCLUSIVE';
+
+export interface VerifyResult {
+  readonly verdict: Verdict;
+  readonly specId: string;
+  /** A verdict is only meaningful alongside the version that produced it. */
+  readonly verifierVersion: string;
+  readonly target: readonly AssertionOutcome[];
+  readonly regression: Regression;
+  readonly gates: Readonly<Partial<Record<GateId, GateResult>>>;
+  /** Human-readable justification for the verdict. Always populated. */
+  readonly reasons: readonly string[];
+  readonly durationMs: number;
+}
+
+export interface GateContext {
+  readonly spec: AssertionSpec;
+  /** Baseline captured before the fix, for delta gates. Absent on a baseline run. */
+  readonly baseline?: VerifyResult;
+}
+
+export interface Gate {
+  readonly id: GateId;
+  /**
+   * True when running this gate changes the page — clicks, key presses, focus
+   * moves, navigation.
+   *
+   * This is load-bearing, not documentation. A mutating gate that runs before a
+   * read-only one can put the page into the very state the read-only gate is
+   * asked to verify, and the resulting PASS is evidence the verifier
+   * manufactured itself. Measured: with gates ordered [G6, G2a, G2b] an
+   * `aria-expanded: true` assertion passed only because G6 had clicked the
+   * trigger; reordered, the same spec correctly failed.
+   */
+  readonly mutatesPage?: boolean;
+  /** False when the spec contains nothing this gate can decide. */
+  appliesTo(spec: AssertionSpec): boolean;
+  run(ctx: GateContext): Promise<GateResult>;
+}
+
+export const EMPTY_REGRESSION: Regression = {
+  newViolations: [],
+  axTreeDiff: [],
+  visualDiff: [],
+  unitTests: 'skipped',
+  unresolvedIncomplete: [],
+};

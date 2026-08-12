@@ -1,0 +1,174 @@
+# WCAG Fix Bot
+
+A standalone bot that fixes WCAG accessibility tickets and verifies the fixes **without running any real
+screen reader**. Ships as an MCP server (Cursor, Claude Code, Codex, …), a CLI, and optionally a service.
+
+**Starting a new session? Read [NEXT.md](./NEXT.md) first** — prioritised work queue and open decisions.
+
+**Read before changing anything:** [PLAN.md](./PLAN.md) (why) · [ARCHITECTURE.md](./ARCHITECTURE.md) (how) ·
+[BUILD.md](./BUILD.md) (measured facts + backlog) · [decisions/](./decisions/) (ADRs).
+
+## The two constraints that shape everything
+
+1. **No NVDA, no JAWS, no VoiceOver — ever, in the loop.** Replaced by browser AX tree + a simulator +
+   W3C ARIA-AT's priority-1 assertions, which are AT-agnostic by construction. Measured: **393 of 395
+   priority-1 assertions (99.5%) are satisfiable without a real AT.**
+2. **The oracle is the product, not the loop.** A fix→re-scan loop over a weak oracle is measured to give
+   *zero* improvement over one-shot at +52% cost. Engineering goes into verification, not into making the
+   fixer cleverer.
+
+## Rules that will otherwise get re-litigated
+
+- **No RAG, no vector store, no embeddings.** Gate 0 produces a *key* (ACT rule id, APG pattern, component),
+  so retrieval is dictionary lookup. Similarity search also makes the eval non-reproducible. See PLAN §12.
+- **No agent framework.** Fixed gates + a bounded loop = ordinary control flow and a Postgres queue.
+- **Build the oracle before the fixer.** Phase 0c (<1% false-PASS on 1,134 ACT cases) is a hard gate on
+  everything downstream. An uncalibrated oracle makes every number meaningless.
+- **Node/TS is settled** — [ADR 0001](./decisions/0001-node-typescript.md) — because 4 of 7 gates are JS
+  injected into the page and the codemods rewrite TSX. Python stays for the eval harness only.
+- **Never couple verification to a host repo's existing e2e suite.** Their infra flake gets attributed to
+  the bot and destroys precision-at-merge.
+
+## Traps that cost real time to rediscover
+
+- **13 of 40 ARIA-AT patterns have no `assertions.csv`** — pre-2021 schema, assertions inline in `tests.csv`
+  with a `"2:"` priority prefix. A naive fetcher silently loses a third of the corpus *including both
+  patterns carrying the unsatisfiable assertions*. Tests in `aria-at-data` fail loudly if this regresses.
+- **Playwright's ARIA snapshot is not the accessibility tree.** No accessible description, no range values
+  (`valuenow`/`valuetext`/min/max) — verified in Playwright's own source. **56 of 395 priority-1 assertions
+  (14.2%) require CDP instead.** Routing them to the snapshot gate passes them *vacuously*.
+- **`page.accessibility.snapshot()` was removed in Playwright 1.57.** Raw CDP is the only path, and there is
+  no Locator→CDP bridge — go `DOM.getDocument` → `DOM.querySelector` → `getPartialAXTree`.
+- **axe `incomplete` is a gate, not a footnote.** Gradient/background-image contrast never *fails* — it
+  lands in `incomplete`. A `violations.length === 0` check ships those green having never checked them.
+- **axe has no baseline/diff**, and its `target` field is maintainer-acknowledged unstable. IBM Equal Access
+  ships `getDiffResults`/`assertCompliance` — it owns the regression gate.
+- **Missing alt text stays HUMAN** despite being the most common failure in the wild. Ground truth is in
+  pixels; a wrong "decorative" call silently hides real content.
+
+## State
+
+| Package | Status |
+|---|---|
+| `packages/aria-at-data` | **Done.** 40 patterns, 539 assertions, 395 P1, per-assertion gate routing. 15 tests green. |
+| `packages/act-corpus` | **Vendored.** 1,134 ACT cases, 91 rules, fixability triage, 35-rule codemod backlog. |
+| `packages/assertion-spec` | **Done.** IR + zod validation + tamper-evident content hash. 14 tests green. |
+| `packages/gate0` | **Done.** Deterministic rule→spec compiler, 23 templates (13 delegating to axe), refuses what it cannot decide. 8 tests. |
+| `packages/a11y-verify` | **All buildable gates done** — G1, G2a, G2b, G3, G4, G6, G7. 136 tests. G5 blocked. |
+
+173 tests green, typecheck and build clean. **Three adversarial review rounds have found 37 defects,
+25 of them false-PASSes**; a fourth pass (engine-rule discrimination) found 4 more, and a fifth
+(confirm-direction, below) found the vacuous-expectation false-PASS. Every round so far has found more;
+assume a sixth would too. Do not treat "tests green" as evidence a gate is sound — every one of those 25
+was green when written.
+
+**The confirm direction is now tested, not just the detect direction.** A false-PASS gate only ever asks
+"does the oracle catch breakage?" — nothing measured whether it can recognise a *fix*, which is the
+question the whole loop depends on. `test/real-tickets.test.ts` now drives four real Jira tickets
+(DMSMVR-4200/4204/4213/4585) baseline-FAIL → fix → PASS, each with a vacuity guard proving the PASS was
+caused by the fix. Measured on the corpus, **three templates detect but can never confirm** — `cae760`
+flags 4 of 4 broken iframes and then false-FAILs all 3 correct ones, which in a loop means the bot
+re-fixes correct code until the budget runs out.
+
+**Build before testing across packages.** Tests import the *built* `dist/`, so a `src` edit in
+`assertion-spec` or `aria-at-data` is invisible to `a11y-verify`'s tests until `pnpm build`. Two
+apparent test failures in round 3 were stale builds, not defects — run `pnpm build && pnpm test`.
+
+**Validated against the real backlog** — see [BACKLOG-TRIAGE.md](./BACKLOG-TRIAGE.md). The oracle
+reproduces four genuinely-reported defects (DMSMVR-4200/4204/4213/4585) from their own markup, and a
+simulated fix flips the baseline FAIL to PASS. Two findings change the plan: **the fixes belong in
+sv-mosaic, not Apex** (20 of 24 tickets say "confirm when Mosaic has implemented"), and the deck's
+"63 open" does not reproduce against any Jira query.
+
+**Phase 0c PASSES** — [CALIBRATION.md](./CALIBRATION.md). **0 false-PASSes on 106 cases known to fail**,
+against a <1% gate, across the full gate stack via Gate 0. Read the caveats: coverage is **28.1%** of the
+corpus, six rules were removed from scope rather than fixed (`KNOWN_ENGINE_GAPS`), and 33 in-scope cases
+are unscoreable because the fixture navigates away mid-load. False-FAIL sits at 8.9%.
+
+**The engine-rule audit is done** — `scripts/audit-engine-rules.mjs`, standing guard in
+`test/engine-rules.test.ts`. It found 4 templates delegating to axe rules that never fire, invisible to
+five runs of a false-PASS gate because a rule that never fires *abstains*. **A silent template is a
+coverage lie, not a safety problem — and only the false-PASS column was being watched.**
+
+Two traps it left behind:
+- **Rule existence is not rule enablement.** axe ships 9 rules disabled by default (`duplicate-id`,
+  `target-size`, `color-contrast-enhanced`, …). `axe.getRules()` lists all 105 regardless. Check
+  `_audit`'s `enabled` flag; the set is pinned in `engine-rules.test.ts`.
+- **The axe on the import graph is not the axe that runs.** `@axe-core/playwright@4.12.1` bundles its
+  own copy; the `axe-core@^4.13.0` dependency supplies types only. Interrogate the injected one.
+
+**Blocked:** G5 (non-regression) — see [ADR 0002](./decisions/0002-fingerprint-identity-blocks-g5.md).
+axe node identity is positionally unstable, so a regression gate built on it would manufacture trust it
+has not earned. Settle the identity scheme first.
+
+**Hard-won invariants** (each was a measured false-PASS, do not soften):
+- Gates declare `mutatesPage`; `verify()` forces read-only gates first. Otherwise a mutating gate creates
+  the state a later gate is asked to verify — the oracle manufacturing its own evidence.
+- G6 resets (reload + replay `substrate.setup`) between assertions, or the verdict depends on the order
+  the spec happened to list them in.
+- **Any code path turning a selector into an accessible node must call `isRetargetedToDescendant`**
+  (`ax/retarget.ts`). A roleless wrapper's snapshot is its child's; skipping the guard let three
+  ARIA-AT priority-1 assertions pass against a plain `<div>`. A shared reader re-opened this after a
+  gate had already fixed it — which is why the guard now lives in its own module.
+- **Never substring-match an announcement.** `"checked"` matched `"…, not checked"`, so the gate for
+  verifying what a screen reader says passed the exact opposite of the truth. Match whole
+  comma-delimited segments (`announces()`).
+- **A negative corpus assertion ("X is not conveyed") must abstain, not invert.** The expectation model
+  only expresses equality; producing `{value:"0"}` for "value '0' is not conveyed" asserts the opposite.
+- **G7 abstains on any paint mechanism it cannot model** — opacity, filter, mix-blend-mode,
+  pseudo-element backgrounds, descendant text colour. Each previously reported 21.00:1 on text whose
+  true ratio was ~1:1.
+- **`minRatio` may only tighten the WCAG floor, never relax it**, or the spec author sets its own bar.
+- **"I could not look" is never a pass.** Truncated tab walks, failure to focus into a region, budget
+  exhaustion, shadow roots and iframes all return INCONCLUSIVE. Three separate false-PASSes came from
+  treating one of these as a pass.
+- **An expectation the gate cannot interpret must abstain, not pass.** `matchExpectation` collected
+  mismatches and passed on zero — so an `expect` with no recognised key asserted nothing and returned
+  PASS. `expect: { checked: true }` (a plausible misspelling of `state: { checked: true }`) passed
+  against an *unchecked* element; `state: {}` did the same with a recognised key. **`parseSpec` rejects
+  both, but `verify()` never calls it** — only Gate 0 does, so every hand-built spec skipped validation
+  entirely. Guards belong in the gate, not in a validator that is not on the path.
+- A focus *cycle* proves a trap; budget exhaustion does not. Only the cycle may decide.
+- Focusability is established by attempting focus, never by a selector heuristic — `<input type="hidden">`
+  matched the old query, silently failed to focus, and made a trapped dialog report as escapable.
+
+**`verify()` does not validate its spec.** `parseSpec` is called only by Gate 0, so the eval harness,
+the tests and any future MCP entry point reach the gates unvalidated. The vacuous-expectation hole above
+is the one instance found and closed at the gate; the general exposure is open, and the other assertion
+kinds have not been checked for it.
+
+**Open defects** carried from review, none currently reachable through `verify()`:
+CDP's `DOM.querySelectorAll` does not pierce shadow roots while Playwright's locator does, so G2b reports
+"no element matched" on web components — safe direction, but a confident lie that misdirects the fixer ·
+focus-visibility still samples properties on the focused element only, so a ring drawn on a child or via
+an ancestor `:focus-within` reads as absent (false-FAIL; a screenshot diff of the focused bounding box
+would be sound) ·
+`computeVerdict`'s `expectedAssertionIds` is optional (the real entry point always supplies it, but the
+default is fail-open) · `namePattern: '.*'` is a schema-valid no-op assertion that always passes ·
+`allowedWritePaths: ['**']` passes schema validation and voids the write boundary · a hidden element
+reports "no element matched" rather than "not in the accessibility tree" ·
+33 of 319 in-scope calibration cases (6 of them known failures) are unscoreable because the fixture
+navigates away during `page.goto`, and they silently leave the denominator ·
+`aria-at-data`'s CDP routing undercounts — the measured floor is 76 of 395 P1 assertions (19.2%), not
+56 (14.2%), because `posinset`/`setsize`/`haspopup`/`current`/`required` are misrouted to the snapshot.
+
+Phase order: 0a data → 0b oracle → **0c calibration (hard gate)** → 1 codemods → 2 fix loop → MCP wrapper.
+
+## Working here
+
+```bash
+pnpm install
+pnpm --filter @wcag-bot/aria-at-data build:data   # regenerate corpus JSON
+pnpm test                                          # all packages
+pnpm typecheck
+```
+
+Tests assert measured numbers **exactly**, not approximately. If one moves, that is a finding to
+investigate — not a test to relax.
+
+## Open questions
+
+- What kinds of codebases will this fix? JS frontends only, or server-rendered templates (Rails/Django/JSP)?
+  Changes the codemod layer, and is the one input that could reverse ADR 0001.
+- First adopter repo, and whether it has an isolated component harness (adoption gate #1).
+- Product shape — internal / sellable / OSS. Decides multi-tenancy before Phase 3.

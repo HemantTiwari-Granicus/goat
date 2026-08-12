@@ -1,0 +1,7 @@
+packages:
+  - 'packages/*'
+  - 'adapters/*'
+  - 'services/*'
+allowBuilds:
+  # esbuild is vitest's bundler; its postinstall links the platform binary.
+  esbuild: true

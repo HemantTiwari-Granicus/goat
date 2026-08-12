@@ -1,0 +1,1182 @@
+{
+ "axeRuntime": "4.12.1",
+ "summary": [
+  {
+   "actRuleId": "59796f",
+   "axeRuleId": "input-image-alt",
+   "failedCases": 3,
+   "flagged": 3,
+   "passedCases": 4,
+   "overFired": 0
+  },
+  {
+   "actRuleId": "5f99a7",
+   "axeRuleId": "aria-valid-attr",
+   "failedCases": 2,
+   "flagged": 2,
+   "passedCases": 4,
+   "overFired": 0
+  },
+  {
+   "actRuleId": "5c01ea",
+   "axeRuleId": "aria-allowed-attr",
+   "failedCases": 2,
+   "flagged": 2,
+   "passedCases": 11,
+   "overFired": 0
+  },
+  {
+   "actRuleId": "674b10",
+   "axeRuleId": "aria-roles",
+   "failedCases": 2,
+   "flagged": 2,
+   "passedCases": 3,
+   "overFired": 0
+  },
+  {
+   "actRuleId": "4e8ab6",
+   "axeRuleId": "aria-required-attr",
+   "failedCases": 2,
+   "flagged": 2,
+   "passedCases": 3,
+   "overFired": 0
+  },
+  {
+   "actRuleId": "bc4a75",
+   "axeRuleId": "aria-required-children",
+   "failedCases": 7,
+   "flagged": 7,
+   "passedCases": 7,
+   "overFired": 1
+  },
+  {
+   "actRuleId": "6cfa84",
+   "axeRuleId": "aria-hidden-focus",
+   "failedCases": 6,
+   "flagged": 5,
+   "passedCases": 5,
+   "overFired": 0
+  },
+  {
+   "actRuleId": "a25f45",
+   "axeRuleId": "td-headers-attr",
+   "failedCases": 4,
+   "flagged": 4,
+   "passedCases": 8,
+   "overFired": 0
+  },
+  {
+   "actRuleId": "b5c3f8",
+   "axeRuleId": "html-has-lang",
+   "failedCases": 4,
+   "flagged": 4,
+   "passedCases": 1,
+   "overFired": 0
+  },
+  {
+   "actRuleId": "bf051a",
+   "axeRuleId": "html-lang-valid",
+   "failedCases": 4,
+   "flagged": 4,
+   "passedCases": 2,
+   "overFired": 0
+  },
+  {
+   "actRuleId": "2779a5",
+   "axeRuleId": "document-title",
+   "failedCases": 5,
+   "flagged": 5,
+   "passedCases": 5,
+   "overFired": 0
+  },
+  {
+   "actRuleId": "b4f0c3",
+   "axeRuleId": "meta-viewport",
+   "failedCases": 4,
+   "flagged": 4,
+   "passedCases": 3,
+   "overFired": 0
+  },
+  {
+   "actRuleId": "bc659a",
+   "axeRuleId": "meta-refresh",
+   "failedCases": 4,
+   "flagged": 4,
+   "passedCases": 3,
+   "overFired": 0
+  }
+ ],
+ "cases": [
+  {
+   "actRuleId": "59796f",
+   "axeRuleId": "input-image-alt",
+   "id": "0c1bc54a75b855978ab9dc36995aa7b4aa989093",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "59796f",
+   "axeRuleId": "input-image-alt",
+   "id": "f77e42583860e422fd19a03fc3a3d49749c11074",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "59796f",
+   "axeRuleId": "input-image-alt",
+   "id": "bd1c895bd29e87165b7e3bb21d7a3412975893c3",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "59796f",
+   "axeRuleId": "input-image-alt",
+   "id": "7fcd19a5b5ab7cb081df0e33cd5fda2c0bee4915",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "59796f",
+   "axeRuleId": "input-image-alt",
+   "id": "0b219e427b84db4c85edc337a456f482a0b0cf0d",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "59796f",
+   "axeRuleId": "input-image-alt",
+   "id": "4a28f28d32d2a13a41b1d23eea24ee406f3952d8",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "59796f",
+   "axeRuleId": "input-image-alt",
+   "id": "e5ca3711c3a3ce76e765dbc52b2d0ce370df2042",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "59796f",
+   "axeRuleId": "input-image-alt",
+   "id": "f11d77fb406c27bc8889222f421cdd5e190de735",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "59796f",
+   "axeRuleId": "input-image-alt",
+   "id": "e270162cd127ee4276c4b66f272879aab3d9573c",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "59796f",
+   "axeRuleId": "input-image-alt",
+   "id": "8c8112b6818dea48235bc4ef7b23b47f58a77be1",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "59796f",
+   "axeRuleId": "input-image-alt",
+   "id": "3b874b8bb79623367359108cfbfb5ed9484838ce",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "59796f",
+   "axeRuleId": "input-image-alt",
+   "id": "70340723cc57ffa99ada29332025eecac5f56848",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "5f99a7",
+   "axeRuleId": "aria-valid-attr",
+   "id": "9a417788dfd68b83820b01deb71e427f8d8edc3a",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "5f99a7",
+   "axeRuleId": "aria-valid-attr",
+   "id": "4084cf8b4837f69d8ffca44fc13f6a4e3f51fc84",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "5f99a7",
+   "axeRuleId": "aria-valid-attr",
+   "id": "bd673776fddce4f81a3f7ec43c5986ee21983341",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "5f99a7",
+   "axeRuleId": "aria-valid-attr",
+   "id": "5552a82ba7fd830b212b4e858205521f1b52d5ee",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "5f99a7",
+   "axeRuleId": "aria-valid-attr",
+   "id": "bc5dc64fa7070b8eeb02023dbcdf6699fca53b77",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "5f99a7",
+   "axeRuleId": "aria-valid-attr",
+   "id": "8a920a0a51a6eecba025b59d037e46f6a1d775ea",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "5f99a7",
+   "axeRuleId": "aria-valid-attr",
+   "id": "deab475b4823df6c12ff62ea36fc1f64ecf79b3f",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "5c01ea",
+   "axeRuleId": "aria-allowed-attr",
+   "id": "797e195f77480efbf1817c09b9cea1dc42f79a4c",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "5c01ea",
+   "axeRuleId": "aria-allowed-attr",
+   "id": "97ef7e7f7816732e5f564b71d93ffa4ae27473d1",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "5c01ea",
+   "axeRuleId": "aria-allowed-attr",
+   "id": "8892c9716f91e889225826f36e7cf1b47788a06e",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "5c01ea",
+   "axeRuleId": "aria-allowed-attr",
+   "id": "418c85f3819d61b73d185b81f7c032d2b60a3b3c",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "5c01ea",
+   "axeRuleId": "aria-allowed-attr",
+   "id": "cd5bc068d31630964e98a6c4092abcd95224227d",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "5c01ea",
+   "axeRuleId": "aria-allowed-attr",
+   "id": "60980ff603a84125c82e4bb9eeabe947104ae907",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "5c01ea",
+   "axeRuleId": "aria-allowed-attr",
+   "id": "c8adcc1398d15cf8bf95441441a6d1097db13f51",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "5c01ea",
+   "axeRuleId": "aria-allowed-attr",
+   "id": "9a5b54d5955477bf826a395997cb3300806ab59f",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "5c01ea",
+   "axeRuleId": "aria-allowed-attr",
+   "id": "2fb32b36f61ae9823bdaf5f065881c022a177c4d",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "5c01ea",
+   "axeRuleId": "aria-allowed-attr",
+   "id": "1268e399d9de5fe1dd344947d716648605af7ef1",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "5c01ea",
+   "axeRuleId": "aria-allowed-attr",
+   "id": "da191373f044d7c309cafdf03485c61d2f91e1ee",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "5c01ea",
+   "axeRuleId": "aria-allowed-attr",
+   "id": "9fe60b403371e0e5d057f4f6c871dfed42f7ac4c",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "5c01ea",
+   "axeRuleId": "aria-allowed-attr",
+   "id": "c1e9b96c74eaa12977ef6b92b3813fbc1da959b8",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "5c01ea",
+   "axeRuleId": "aria-allowed-attr",
+   "id": "1351feb7b90c6ac6b92150a79b203414abd540bf",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "674b10",
+   "axeRuleId": "aria-roles",
+   "id": "9ba09fb345e5e4fae83776a55049957281def46e",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "674b10",
+   "axeRuleId": "aria-roles",
+   "id": "ec996cbf1dc213ca6b056675d20360d4a7f3fd5e",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "674b10",
+   "axeRuleId": "aria-roles",
+   "id": "22ce45f8d27d909d70fc264cb4d7c5532749eceb",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "5c01ea",
+   "axeRuleId": "aria-allowed-attr",
+   "id": "46a07f5e7ad1db02e255f3d6c7d7b0e1ecf3b1fd",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "674b10",
+   "axeRuleId": "aria-roles",
+   "id": "e13183529116f26df6f6b3904d4b38db148752f3",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "674b10",
+   "axeRuleId": "aria-roles",
+   "id": "158817a3dd84625f5c228b4b818b3a2ef10837db",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "674b10",
+   "axeRuleId": "aria-roles",
+   "id": "4374cbb747d5a9b7ac8a838ac119df1f322bf617",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "674b10",
+   "axeRuleId": "aria-roles",
+   "id": "5f2fe96c4ca0e1778b07d3c05d14d9df3998ab40",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "674b10",
+   "axeRuleId": "aria-roles",
+   "id": "f6955b1fb22888498299c32c15c370cd4ec64aab",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "674b10",
+   "axeRuleId": "aria-roles",
+   "id": "c6e80108a6b09b606569dabc910e358f120b9bcb",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "674b10",
+   "axeRuleId": "aria-roles",
+   "id": "4e914fd7a11371b22e9b6b03a02d093addf3e654",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "4e8ab6",
+   "axeRuleId": "aria-required-attr",
+   "id": "2549eb63af24ea8b5d659afd53374c96bc344278",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "4e8ab6",
+   "axeRuleId": "aria-required-attr",
+   "id": "9131439ea2fa6ebb37e3c8ccadffabef4762eefe",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "4e8ab6",
+   "axeRuleId": "aria-required-attr",
+   "id": "6c8f7ec672c71b94f4ba517049208f66b4ec2dc1",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "4e8ab6",
+   "axeRuleId": "aria-required-attr",
+   "id": "2d7dadf8c1245fb59907fb770e7a2ac55c6de6d3",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "4e8ab6",
+   "axeRuleId": "aria-required-attr",
+   "id": "da13a6ea7c396248be37fd2c1b724bef551b5e02",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "4e8ab6",
+   "axeRuleId": "aria-required-attr",
+   "id": "1540d1347564772bd12f3b7c67c9b37b7bc41b90",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "4e8ab6",
+   "axeRuleId": "aria-required-attr",
+   "id": "398f52dc30a9d2ed3a0cf7169e0ff53013d3c0fd",
+   "expected": "inapplicable",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "4e8ab6",
+   "axeRuleId": "aria-required-attr",
+   "id": "647fb4efbab4b870ae5bdd2b3781196d2d49ffc9",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "bc4a75",
+   "axeRuleId": "aria-required-children",
+   "id": "2ee41d28e834ecedcd8ad33a7298707e5439df7a",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "bc4a75",
+   "axeRuleId": "aria-required-children",
+   "id": "b2d47a491cf45c05994eea84bdfc219dfd3c6d16",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "bc4a75",
+   "axeRuleId": "aria-required-children",
+   "id": "3a5d473387bb357dd253b7b1d34cceb33e4016a1",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "bc4a75",
+   "axeRuleId": "aria-required-children",
+   "id": "ffccdd105b667979899159937d6d4148a063c283",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "bc4a75",
+   "axeRuleId": "aria-required-children",
+   "id": "b84f050f7e6ab246348eb5ccbc1a714921c4a4e8",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "bc4a75",
+   "axeRuleId": "aria-required-children",
+   "id": "d226543d65b0d49a03e7ea45f2de82bf0cbc1726",
+   "expected": "passed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "bc4a75",
+   "axeRuleId": "aria-required-children",
+   "id": "21c5ee18656453fbe61e1bde4b87f2a8688f9caf",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "bc4a75",
+   "axeRuleId": "aria-required-children",
+   "id": "668eca5516086c86c0c2b7118c545642d826e0de",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "bc4a75",
+   "axeRuleId": "aria-required-children",
+   "id": "d58cf0d46a8c7cd4d7e63966cb4aa6d909ea47a1",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "bc4a75",
+   "axeRuleId": "aria-required-children",
+   "id": "81837188c0aa959e1a6de0f883c2ede340f3f5f5",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "bc4a75",
+   "axeRuleId": "aria-required-children",
+   "id": "18b5ebff3cc85d3497d22088d1179390759f3aaa",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "bc4a75",
+   "axeRuleId": "aria-required-children",
+   "id": "ef27395e1e55b507c690d3c15584f3e24b0758b3",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "bc4a75",
+   "axeRuleId": "aria-required-children",
+   "id": "8ddfd4feb48c2f7630e6ff2758de03bd661797b5",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "bc4a75",
+   "axeRuleId": "aria-required-children",
+   "id": "a7a314ced1f32dcfec0b00c0defd7858e2c77415",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "bc4a75",
+   "axeRuleId": "aria-required-children",
+   "id": "08cc7a024982a7fc21ad20c1fe9c945a1e7c30d9",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "bc4a75",
+   "axeRuleId": "aria-required-children",
+   "id": "e21d0d46c0b0ff778e6600b9417a9f061c40a34d",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "bc4a75",
+   "axeRuleId": "aria-required-children",
+   "id": "14a9c0527cac9b6abdd9172f01158f57925c9b39",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "bc4a75",
+   "axeRuleId": "aria-required-children",
+   "id": "b53db66e471e734e9f494c6028fa6c8312b4e9e9",
+   "expected": "inapplicable",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "bc4a75",
+   "axeRuleId": "aria-required-children",
+   "id": "53e6031392d279eddb2b8f7e2db60a76f82bfa30",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "6cfa84",
+   "axeRuleId": "aria-hidden-focus",
+   "id": "6993d0144f7c3ba330666daf9f0b077fb61894f1",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "6cfa84",
+   "axeRuleId": "aria-hidden-focus",
+   "id": "46416c73f816af91f446e6056c96e89ac7882edb",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "6cfa84",
+   "axeRuleId": "aria-hidden-focus",
+   "id": "a613606d901cbdb0a83d62107647bbd3a2beaad8",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "6cfa84",
+   "axeRuleId": "aria-hidden-focus",
+   "id": "4cfb71fcbfb617bb32540826847a8d6af7890fd4",
+   "expected": "passed",
+   "verdict": "incomplete"
+  },
+  {
+   "actRuleId": "6cfa84",
+   "axeRuleId": "aria-hidden-focus",
+   "id": "0567a6c937cc508606af0ab2854d8a7d059ea2e2",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "6cfa84",
+   "axeRuleId": "aria-hidden-focus",
+   "id": "8028b91449bd3f9f607dcc91be3b559035bf719c",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "6cfa84",
+   "axeRuleId": "aria-hidden-focus",
+   "id": "8e728d4484e9a796f142c6edb4545a3b8c15f88b",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "6cfa84",
+   "axeRuleId": "aria-hidden-focus",
+   "id": "2749b82af024c1f878272013d7bb8a961e662d7a",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "6cfa84",
+   "axeRuleId": "aria-hidden-focus",
+   "id": "c7b59d766471afb67d9d5e5dc6492b1a0f3421c1",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "6cfa84",
+   "axeRuleId": "aria-hidden-focus",
+   "id": "237081473ffc97a08ded45307d2b2c99660c1380",
+   "expected": "failed",
+   "verdict": "incomplete"
+  },
+  {
+   "actRuleId": "6cfa84",
+   "axeRuleId": "aria-hidden-focus",
+   "id": "1d19581eebfa0f92c17dd772ca67623cb3ad3bdb",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "6cfa84",
+   "axeRuleId": "aria-hidden-focus",
+   "id": "738e5ea04afe9baef6499ad3d3bb675dcc61dd82",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "6cfa84",
+   "axeRuleId": "aria-hidden-focus",
+   "id": "4de29b45568a0fe40bff84c4556a4bc07dfab02d",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "6cfa84",
+   "axeRuleId": "aria-hidden-focus",
+   "id": "21498af9b02caf76133b59775aa7abab2942e7fd",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "a25f45",
+   "axeRuleId": "td-headers-attr",
+   "id": "9ca3347f9cc650826458c4a93ef4bb48fe05b924",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "a25f45",
+   "axeRuleId": "td-headers-attr",
+   "id": "b50314a077856c381dc97b7ab137c47feeec3317",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "a25f45",
+   "axeRuleId": "td-headers-attr",
+   "id": "d4180a079caba89d0b67fb0a6e3b5c786299c683",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "a25f45",
+   "axeRuleId": "td-headers-attr",
+   "id": "d8fb3e97f99c0f6661a5b7750e3f5a57835017dd",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "a25f45",
+   "axeRuleId": "td-headers-attr",
+   "id": "4c7ecdda09a93d361c292de91d2f89f751dabde2",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "a25f45",
+   "axeRuleId": "td-headers-attr",
+   "id": "9950efbcae11c6a74d285355e65f3010de06b0f1",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "a25f45",
+   "axeRuleId": "td-headers-attr",
+   "id": "b4a1ee541c688a4274f8f44cf59fb61504e50126",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "a25f45",
+   "axeRuleId": "td-headers-attr",
+   "id": "7b0aec741508524b48e73fd0ec10435409994e9c",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "a25f45",
+   "axeRuleId": "td-headers-attr",
+   "id": "de7be114aef0050e7e9b0eb5cc114c2dead9a2ed",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "a25f45",
+   "axeRuleId": "td-headers-attr",
+   "id": "5299339c3196acea1ca2091e1ecefc8678ab8e50",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "a25f45",
+   "axeRuleId": "td-headers-attr",
+   "id": "a376cd9a2dab75096ea41cf3178cfce91e803cea",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "a25f45",
+   "axeRuleId": "td-headers-attr",
+   "id": "48a474d8339827ca31a341e784a6ebbc2b52ab10",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "a25f45",
+   "axeRuleId": "td-headers-attr",
+   "id": "98f8a6a4387e780e8fbcd8201244750091df857a",
+   "expected": "inapplicable",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "a25f45",
+   "axeRuleId": "td-headers-attr",
+   "id": "d496254239c30419f2d57ea643dae036d1151832",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "a25f45",
+   "axeRuleId": "td-headers-attr",
+   "id": "c762c64d2fad555db40034d643e8f12cd5bcddc4",
+   "expected": "inapplicable",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "a25f45",
+   "axeRuleId": "td-headers-attr",
+   "id": "3da68fb99173bb3e1f102d6da9a1f0e397694907",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "a25f45",
+   "axeRuleId": "td-headers-attr",
+   "id": "cf152e4f1f83863272aeb9809601677935a57e6b",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "b5c3f8",
+   "axeRuleId": "html-has-lang",
+   "id": "9e6fd0d4112ad490218f17263e36ec33f8adb8db",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "b5c3f8",
+   "axeRuleId": "html-has-lang",
+   "id": "2f3f2c774ba3e0ac44c37bdb43a34c85bf73e484",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "b5c3f8",
+   "axeRuleId": "html-has-lang",
+   "id": "71b6d84f72e6a65150e8bf82a6b3f8ad090dea39",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "b5c3f8",
+   "axeRuleId": "html-has-lang",
+   "id": "1b7bd1aaf28209779a14e227ed6b04602f3988b4",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "b5c3f8",
+   "axeRuleId": "html-has-lang",
+   "id": "474d1225bab283228455fbee4f7df67f1ec21ace",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "b5c3f8",
+   "axeRuleId": "html-has-lang",
+   "id": "190e6aec2df43e234c468b187d427c32d5d942c1",
+   "expected": "inapplicable",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "b5c3f8",
+   "axeRuleId": "html-has-lang",
+   "id": "580a61d57084cdbbe6b27c3dc35d4cc51d078c41",
+   "expected": "inapplicable",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "bf051a",
+   "axeRuleId": "html-lang-valid",
+   "id": "420078615633798993938edd512033d9a88020bb",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "bf051a",
+   "axeRuleId": "html-lang-valid",
+   "id": "73848bd985bde636a3d21962036d1541cad24a9e",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "bf051a",
+   "axeRuleId": "html-lang-valid",
+   "id": "a0e1c0cf69971fb9faf31a5a1180cf9124aa8db9",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "bf051a",
+   "axeRuleId": "html-lang-valid",
+   "id": "e806126ba40cc2ee3da9d01afb217bded3b816bc",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "bf051a",
+   "axeRuleId": "html-lang-valid",
+   "id": "6b30e5fdcfd916ef0f745359c8130cc53c46006c",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "bf051a",
+   "axeRuleId": "html-lang-valid",
+   "id": "ead0da7af1ba13e4006e7fc024555a6f08d77592",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "bf051a",
+   "axeRuleId": "html-lang-valid",
+   "id": "059ada2b641d9bc6989b2c0c69809311f65f2a39",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "2779a5",
+   "axeRuleId": "document-title",
+   "id": "6fdbb34a1afc74db4c8f9423e3b04361de5c2eb1",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "2779a5",
+   "axeRuleId": "document-title",
+   "id": "ae8bead0eb2ba7b474b56f3253549974eefa469b",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "2779a5",
+   "axeRuleId": "document-title",
+   "id": "2d775d11ea501f97cf182fa8091373ebaddc7b9a",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "2779a5",
+   "axeRuleId": "document-title",
+   "id": "efb8841af81101bafdce67d4b7cf1893f300073b",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "2779a5",
+   "axeRuleId": "document-title",
+   "id": "1533146d80e1436c93eb9aae92e509027b329113",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "2779a5",
+   "axeRuleId": "document-title",
+   "id": "608ba7121512d21500aac49678407bb9f2f42c05",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "2779a5",
+   "axeRuleId": "document-title",
+   "id": "40e536cc7e242b50eba02f75b08a322cbcacfd4d",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "2779a5",
+   "axeRuleId": "document-title",
+   "id": "55c70bff5756ba6287b4f3096baf6ffcc22cac23",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "2779a5",
+   "axeRuleId": "document-title",
+   "id": "3e323dce62702058007bf2e045076f03a6c62c21",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "2779a5",
+   "axeRuleId": "document-title",
+   "id": "c57827350f8a82aa11cebdce3ac5e7f8a536bc0f",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "2779a5",
+   "axeRuleId": "document-title",
+   "id": "39be33320e28784dabe83c32689346ce51b552e5",
+   "expected": "inapplicable",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "b4f0c3",
+   "axeRuleId": "meta-viewport",
+   "id": "83fc038ee6995b0318fc97bc2750d9604b544c82",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "b4f0c3",
+   "axeRuleId": "meta-viewport",
+   "id": "11d699d2a733bf2306a766ec31c4caa06522e16d",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "b4f0c3",
+   "axeRuleId": "meta-viewport",
+   "id": "42bfbd40933a0aa7954e841ec0b239de643e8d2a",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "b4f0c3",
+   "axeRuleId": "meta-viewport",
+   "id": "31f334557a025bf43ca166fc34a28fdcfcae5aab",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "b4f0c3",
+   "axeRuleId": "meta-viewport",
+   "id": "c5f798530233fd0eebd7cf6b5261b84dba732204",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "b4f0c3",
+   "axeRuleId": "meta-viewport",
+   "id": "52463746d10d2bf67ea6f0e579a2f76bde9346ca",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "b4f0c3",
+   "axeRuleId": "meta-viewport",
+   "id": "94bfda6abb6966e3681e234b88daf04c095ff3be",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "b4f0c3",
+   "axeRuleId": "meta-viewport",
+   "id": "a6168c69ccbd4aa12f7411633e8bd74420a01d43",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "b4f0c3",
+   "axeRuleId": "meta-viewport",
+   "id": "a3e4172be1332a16e9856b83dc82a4db1c749394",
+   "expected": "inapplicable",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "b4f0c3",
+   "axeRuleId": "meta-viewport",
+   "id": "dc6c5a33d7f24964195701ffb835f1978fedc446",
+   "expected": "inapplicable",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "bc659a",
+   "axeRuleId": "meta-refresh",
+   "id": "cbf6409b0df0b3b6437ab3409af341587b144969",
+   "expected": "passed",
+   "verdict": "ERROR:page.evaluate: Execution context was des"
+  },
+  {
+   "actRuleId": "b4f0c3",
+   "axeRuleId": "meta-viewport",
+   "id": "e4de67808dbc7c2dd303d83ad99ed303141305fc",
+   "expected": "inapplicable",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "bc659a",
+   "axeRuleId": "meta-refresh",
+   "id": "beeaf6f49d37ef2d771effd40bcb3bfc9655fbf4",
+   "expected": "passed",
+   "verdict": "ERROR:page.evaluate: Execution context was des"
+  },
+  {
+   "actRuleId": "bc659a",
+   "axeRuleId": "meta-refresh",
+   "id": "4a37117137ddae558eb09d671f605fa2ad8d5367",
+   "expected": "passed",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "bc659a",
+   "axeRuleId": "meta-refresh",
+   "id": "bcf969320f87281ac6e996b1725e5633f1255863",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "bc659a",
+   "axeRuleId": "meta-refresh",
+   "id": "95f01f2edc22df2794ea7f606f7fb855f1e2dc67",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "bc659a",
+   "axeRuleId": "meta-refresh",
+   "id": "af2a6e7b7e607d0cfeff0f70a1f9ab6330ba50a4",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "bc659a",
+   "axeRuleId": "meta-refresh",
+   "id": "f2a48cafddd30c8b9a918fe0fe664c44db253b0d",
+   "expected": "failed",
+   "verdict": "violation"
+  },
+  {
+   "actRuleId": "bc659a",
+   "axeRuleId": "meta-refresh",
+   "id": "20c0295b10134c62b78994d3c952cbbfbf838030",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "bc659a",
+   "axeRuleId": "meta-refresh",
+   "id": "ea38668c1bdc61887bfe64ec47ba83a4e2713da9",
+   "expected": "inapplicable",
+   "verdict": "inapplicable"
+  },
+  {
+   "actRuleId": "bc659a",
+   "axeRuleId": "meta-refresh",
+   "id": "84b7a46e7e9cb736cc9327bce10240e943801ba6",
+   "expected": "inapplicable",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "bc659a",
+   "axeRuleId": "meta-refresh",
+   "id": "0cf51395718454dabba4bbad975f41fd51f33f4a",
+   "expected": "inapplicable",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "bc659a",
+   "axeRuleId": "meta-refresh",
+   "id": "26966d81745c8ab45553c3c305eacba632f4b11f",
+   "expected": "inapplicable",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "bc659a",
+   "axeRuleId": "meta-refresh",
+   "id": "efd32f45d51c3f3e97a7449a6f4f348c9f4106a8",
+   "expected": "inapplicable",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "bc659a",
+   "axeRuleId": "meta-refresh",
+   "id": "2cf5502b5807593934392d51f7500b0637a83d81",
+   "expected": "inapplicable",
+   "verdict": "pass"
+  },
+  {
+   "actRuleId": "bc659a",
+   "axeRuleId": "meta-refresh",
+   "id": "c8ed0642698f8e519b0939501cb37fabcd7c253f",
+   "expected": "inapplicable",
+   "verdict": "pass"
+  }
+ ]
+}

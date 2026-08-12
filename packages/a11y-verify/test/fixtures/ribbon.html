@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Gate fixture — known violations</title>
+    <style>
+      .ribbon { display: flex; gap: 8px; padding: 8px; }
+      .icon { width: 16px; height: 16px; display: inline-block; background: #444; }
+    </style>
+  </head>
+  <body>
+    <!--
+      Fixture with deliberate, known-state markup so gate outcomes are asserted
+      against ground truth rather than against whatever a real app happens to do.
+    -->
+    <div class="ribbon">
+      <!-- VIOLATION 4.1.2: icon-only button, no accessible name. -->
+      <button class="unlabelled"><span class="icon"></span></button>
+      <!-- CONTROL: correctly labelled. -->
+      <button class="labelled" aria-label="Save document"><span class="icon"></span></button>
+    </div>
+
+    <div class="widgets">
+      <!-- Range value: visible to CDP, invisible to Playwright's ARIA snapshot. -->
+      <div
+        id="volume"
+        role="slider"
+        aria-label="Volume"
+        aria-valuenow="70"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuetext="70 percent"
+        tabindex="0"
+      ></div>
+
+      <!-- Accessible description: also snapshot-invisible. -->
+      <label for="email">Email</label>
+      <input id="email" type="email" aria-describedby="email-hint" />
+      <span id="email-hint">We will never share your address.</span>
+
+      <!-- Stateful: starts collapsed. -->
+      <button id="disclosure" aria-expanded="false" aria-controls="panel">Details</button>
+      <div id="panel" hidden>Panel body</div>
+
+      <!-- Roleless wrapper. Its ARIA snapshot is its child's, so an assertion
+           targeting the wrapper must not be satisfied by the button inside. -->
+      <div id="wrapper"><button role="tab" aria-selected="true">Inner tab</button></div>
+
+      <!-- Three sliders, only the first correct. A gate that checks node 0 only
+           would report the whole set as passing. -->
+      <div class="vol" role="slider" aria-label="V1" aria-valuenow="70" aria-valuetext="70 percent" tabindex="0"></div>
+      <div class="vol" role="slider" aria-label="V2" aria-valuenow="10" aria-valuetext="10 percent" tabindex="0"></div>
+      <div class="vol" role="slider" aria-label="V3" aria-valuenow="70" tabindex="0"></div>
+
+      <!-- A state the ARIA snapshot does not render at all. -->
+      <button id="required-btn" aria-required="true">Required</button>
+    </div>
+
+    <!-- Keyboard behaviour fixtures. -->
+    <div id="kb-good">
+      <button>K1</button><button>K2</button><button>K3</button>
+    </div>
+
+    <!-- Focus indicator suppressed with no replacement. -->
+    <div id="kb-nofocus">
+      <button class="no-ring">No ring</button>
+    </div>
+
+    <!-- Positive tabindex puts the second button first in tab order. -->
+    <div id="kb-badorder">
+      <button>First in DOM</button><button style="position:relative" tabindex="1">Jumps ahead</button>
+    </div>
+
+    <!-- Composite with roving tabindex: exactly one tab stop. -->
+    <div id="kb-composite" role="toolbar">
+      <button tabindex="0">R1</button><button tabindex="-1">R2</button><button tabindex="-1">R3</button>
+    </div>
+
+    <!-- Dialog that traps focus, closes on Escape and restores focus. -->
+    <button id="open-dialog">Open dialog</button>
+    <div id="dialog" role="dialog" aria-modal="true" hidden>
+      <button id="dlg-a">A</button><button id="dlg-b">B</button>
+    </div>
+
+    <!-- Contrast fixtures. -->
+    <div id="contrast">
+      <p class="good" style="color:#111; background:#fff">Readable text</p>
+      <p class="bad" style="color:#bbb; background:#fff">Low contrast text</p>
+      <p class="gradient" style="color:#777; background-image:linear-gradient(#fff,#000)">
+        Over a gradient
+      </p>
+      <p class="translucent" style="color:rgba(0,0,0,0.4); background:#fff">Translucent ink</p>
+    </div>
+
+    <!-- Simulator fixtures: a landmark boundary and a live region. -->
+    <nav id="sim-nav" aria-label="Primary">
+      <a href="#a">Alpha</a>
+      <a href="#b">Beta</a>
+    </nav>
+    <div id="sim-live" role="alert"></div>
+    <button id="sim-announce">Announce</button>
+
+    <style>
+      .no-ring:focus { outline: none; }
+    </style>
+    <script>
+      document.getElementById('sim-announce').addEventListener('click', () => {
+        document.getElementById('sim-live').textContent = 'Saved successfully';
+      });
+    </script>
+
+    <script>
+      const dlg = document.getElementById('dialog');
+      const opener = document.getElementById('open-dialog');
+      opener.addEventListener('click', () => {
+        dlg.hidden = false;
+        document.getElementById('dlg-a').focus();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || dlg.hidden) return;
+        dlg.hidden = true;
+        opener.focus();
+      });
+      // Minimal focus trap.
+      dlg.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab') return;
+        const items = [...dlg.querySelectorAll('button')];
+        const i = items.indexOf(document.activeElement);
+        e.preventDefault();
+        const next = e.shiftKey ? (i - 1 + items.length) % items.length : (i + 1) % items.length;
+        items[next].focus();
+      });
+    </script>
+
+    <script>
+      document.getElementById('disclosure').addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        const open = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!open));
+        document.getElementById('panel').hidden = open;
+      });
+    </script>
+  </body>
+</html>

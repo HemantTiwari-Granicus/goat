@@ -1,0 +1,225 @@
+/**
+ * The AssertionSpec IR — the central contract of the system.
+ *
+ * Gate 0 produces it, the fixer consumes it as a goal, `a11y-verify` consumes it
+ * as a test definition, and the eval harness replays it. See ARCHITECTURE.md §4.
+ *
+ * Runtime validation is not optional here: specs are produced by a model, so an
+ * unvalidated spec is unvalidated model output driving a filesystem-mutating loop.
+ */
+import { z } from 'zod';
+
+/** 1 = MUST (gate-enforcing), 2 = SHOULD, 3 = MAY. */
+export const PrioritySchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+
+/**
+ * Drives a component to the state under test. Mounting alone is not enough —
+ * many accessibility bugs are stateful (dialog open, menu expanded, error shown).
+ * Mirrors ARIA-AT's own `setupScript` column, which solves the same problem.
+ */
+export const SetupStepSchema = z.discriminatedUnion('do', [
+  z.object({ do: z.literal('click'), selector: z.string().min(1) }),
+  z.object({ do: z.literal('focus'), selector: z.string().min(1) }),
+  z.object({ do: z.literal('hover'), selector: z.string().min(1) }),
+  z.object({ do: z.literal('press'), keys: z.string().min(1) }),
+  z.object({ do: z.literal('setProp'), name: z.string().min(1), value: z.unknown() }),
+  z.object({ do: z.literal('waitFor'), selector: z.string().min(1) }),
+]);
+
+/**
+ * Where the thing under test renders.
+ *
+ * `component` is the only substrate the fix loop may use — it must be fast,
+ * hermetic and addressable (ARCHITECTURE.md §1). `page` runs at most once per
+ * run as pre-PR confirmation and never inside the loop.
+ */
+export const SubstrateSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('component'),
+    harnessUrl: z.string().url(),
+    component: z.string().min(1),
+    fixture: z.string().min(1),
+    setup: z.array(SetupStepSchema).optional(),
+  }),
+  z.object({
+    kind: z.literal('page'),
+    url: z.string().url(),
+    setup: z.array(SetupStepSchema).optional(),
+  }),
+]);
+
+export const BehaviorScenarioSchema = z.enum([
+  'tab-order-matches-dom',
+  'focus-visible-at-every-stop',
+  'focus-returns-to-invoker',
+  'escape-closes',
+  'focus-trapped-in-dialog',
+  'expanded-state-flips',
+  'single-tabbable-in-composite',
+  'no-keyboard-trap',
+]);
+
+/** Expected accessible state on a node. Absent keys are not asserted. */
+export const AxExpectationSchema = z
+  .object({
+    role: z.string().min(1).optional(),
+    name: z.string().optional(),
+    /** Serialised RegExp source, for names that vary (dates, counts). */
+    namePattern: z
+      .string()
+      .optional()
+      .refine((p) => p === undefined || !safeMatchesEmpty(p), {
+        message:
+          'namePattern matches the empty string, so it asserts nothing and passes ' +
+          'on an element with no accessible name — use ".+" to require a non-empty name',
+      }),
+    state: z.record(z.string(), z.unknown()).optional(),
+    /** Accessible description. Requires CDP — the ARIA snapshot omits it. */
+    description: z.string().optional(),
+    /** Range value. Requires CDP — the ARIA snapshot has no value fields. */
+    value: z.union([z.string(), z.number()]).optional(),
+  })
+  .refine((v) => Object.keys(v).length > 0, {
+    message: 'expectation must assert at least one property',
+  });
+
+export const AssertionSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('ax-node'),
+    id: z.string().min(1),
+    selector: z.string().min(1),
+    expect: AxExpectationSchema,
+  }),
+  z.object({
+    kind: z.literal('aria-at'),
+    id: z.string().min(1),
+    pattern: z.string().min(1),
+    assertionId: z.string().min(1),
+    priority: PrioritySchema,
+  }),
+  z.object({
+    kind: z.literal('announcement'),
+    id: z.string().min(1),
+    steps: z.array(SetupStepSchema),
+    expectPhrases: z.array(z.string().min(1)).min(1),
+  }),
+  z.object({
+    kind: z.literal('behavior'),
+    id: z.string().min(1),
+    scenario: BehaviorScenarioSchema,
+    params: z.record(z.string(), z.unknown()).optional(),
+  }),
+  z.object({
+    kind: z.literal('rule'),
+    id: z.string().min(1),
+    engine: z.enum(['axe', 'equal-access']),
+    ruleId: z.string().min(1),
+  }),
+  z.object({
+    kind: z.literal('contrast'),
+    id: z.string().min(1),
+    selector: z.string().min(1),
+    minRatio: z.number().positive(),
+  }),
+]);
+
+/**
+ * Hard limits, enforced by the runner rather than requested of the model.
+ * `allowedWritePaths` is compiled into mount permissions, which is how "the
+ * agent may not edit the test that defines its own success" becomes structural.
+ */
+/** A pattern that matches "" is a no-op assertion dressed up as a check. */
+function safeMatchesEmpty(pattern: string): boolean {
+  try {
+    return new RegExp(pattern).test('');
+  } catch {
+    return false; // invalid regex is caught at evaluation time
+  }
+}
+
+export const ScopeSchema = z.object({
+  allowedWritePaths: z
+    .array(z.string().min(1))
+    .min(1)
+    // `**` re-admits every path the allowlist exists to exclude, including the
+    // spec files and gate code the agent must not be able to reach.
+    .refine((paths) => !paths.some((p) => /^\*\*?\/?\*?$/.test(p.trim())), {
+      message: 'allowedWritePaths must not include a catch-all glob — it voids the write boundary',
+    }),
+  maxFilesChanged: z.number().int().positive(),
+  maxLinesChanged: z.number().int().positive(),
+});
+
+export const CriterionSchema = z.object({
+  /** WCAG success criterion, e.g. "4.1.2". */
+  wcagSc: z.string().regex(/^\d+\.\d+\.\d+$/, 'expected a WCAG SC like "4.1.2"'),
+  level: z.enum(['A', 'AA']),
+  /** ACT rule id, e.g. "97a4e1". Unlocks ACT-calibrated rule checks. */
+  actRuleId: z.string().min(1).optional(),
+  /** APG pattern name. Unlocks Gate 4's ARIA-AT priority-1 assertion set. */
+  apgPattern: z.string().min(1).optional(),
+});
+
+export const TicketSchema = z.object({
+  key: z.string().min(1),
+  url: z.string().url(),
+  title: z.string().min(1),
+  body: z.string(),
+});
+
+export const AssertionSpecSchema = z
+  .object({
+    specVersion: z.literal(1),
+    /** Content hash. Frozen at Gate 0, immutable for the run's lifetime. */
+    specId: z.string().min(1),
+    ticket: TicketSchema,
+    criterion: CriterionSchema,
+    substrate: SubstrateSchema,
+    target: z.object({
+      componentPath: z.string().min(1).optional(),
+      /** Scopes the "intended change" region for the non-regression gate. */
+      selector: z.string().min(1),
+    }),
+    assertions: z.array(AssertionSchema).min(1),
+    scope: ScopeSchema,
+  })
+  .superRefine((spec, ctx) => {
+    const ids = spec.assertions.map((a) => a.id);
+    const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
+    if (dupes.length > 0) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['assertions'],
+        message: `duplicate assertion ids: ${[...new Set(dupes)].join(', ')}`,
+      });
+    }
+    // An aria-at assertion without a pattern to resolve it against is unrunnable.
+    const hasAriaAt = spec.assertions.some((a) => a.kind === 'aria-at');
+    if (hasAriaAt && !spec.criterion.apgPattern) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['criterion', 'apgPattern'],
+        message: 'aria-at assertions require criterion.apgPattern',
+      });
+    }
+    // The loop may only run on a component substrate (ARCHITECTURE §1).
+    if (spec.substrate.kind === 'page' && spec.assertions.some((a) => a.kind === 'announcement')) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['substrate'],
+        message: 'announcement assertions require a component substrate',
+      });
+    }
+  });
+
+export type Priority = z.infer<typeof PrioritySchema>;
+export type SetupStep = z.infer<typeof SetupStepSchema>;
+export type Substrate = z.infer<typeof SubstrateSchema>;
+export type BehaviorScenario = z.infer<typeof BehaviorScenarioSchema>;
+export type AxExpectation = z.infer<typeof AxExpectationSchema>;
+export type Assertion = z.infer<typeof AssertionSchema>;
+export type AssertionKind = Assertion['kind'];
+export type Scope = z.infer<typeof ScopeSchema>;
+export type Criterion = z.infer<typeof CriterionSchema>;
+export type Ticket = z.infer<typeof TicketSchema>;
+export type AssertionSpec = z.infer<typeof AssertionSpecSchema>;

@@ -1,0 +1,102 @@
+import type { VerifyResult } from './types.js';
+
+/**
+ * Format a FAIL for the fixer.
+ *
+ * This is the fix for the measured null result. In the published study the loop's
+ * feedback was "still N violations" — true, but nothing to act on, which is why
+ * iterating bought zero improvement at +52% cost. What goes back here is the
+ * failing assertions with expected vs actual and the node they live on.
+ *
+ * Never emit a bare count.
+ */
+export function formatFeedback(result: VerifyResult): string {
+  if (result.verdict === 'PASS') return 'All assertions passed with no regression.';
+
+  const out: string[] = [];
+
+  if (result.verdict === 'INCONCLUSIVE') {
+    out.push('VERIFICATION INCONCLUSIVE — this is not a code failure. Do not retry.');
+    out.push(...result.reasons.map((r) => `  · ${r}`));
+    return out.join('\n');
+  }
+
+  const failed = result.target.filter((a) => a.status === 'fail');
+  if (failed.length > 0) {
+    out.push(`${failed.length} assertion(s) still failing:`);
+    for (const a of failed) {
+      out.push(`\n✗ ${a.assertionId}`);
+      out.push(`    expected: ${render(a.expected)}`);
+      out.push(`    actual:   ${render(a.actual)}`);
+      for (const n of a.nodes ?? []) {
+        out.push(`    at ${n.selector}`);
+        if (n.axSubtree !== undefined) {
+          out.push(`      ${indent(render(n.axSubtree), 6)}`);
+        }
+      }
+    }
+  }
+
+  const r = result.regression;
+  if (r.newViolations.length > 0) {
+    out.push(`\n✗ regression — ${r.newViolations.length} new violation(s) your patch introduced:`);
+    for (const v of r.newViolations.slice(0, 10)) {
+      out.push(`    ${v.engine}/${v.ruleId} at ${v.fingerprint}`);
+    }
+    if (r.newViolations.length > 10) out.push(`    …and ${r.newViolations.length - 10} more`);
+  }
+  if (r.axTreeDiff.length > 0) {
+    out.push(`\n✗ regression — accessibility tree changed outside the target subtree:`);
+    for (const d of r.axTreeDiff.slice(0, 10)) out.push(`    ${d.selector}: ${d.change}`);
+  }
+  if (r.visualDiff.length > 0) {
+    out.push(`\n✗ regression — visual change in: ${r.visualDiff.map((v) => v.fixture).join(', ')}`);
+  }
+  if (r.unitTests === 'fail') out.push('\n✗ unit tests failed on the touched packages');
+  if (r.unresolvedIncomplete.length > 0) {
+    out.push(
+      `\n✗ ${r.unresolvedIncomplete.length} result(s) could not be determined ` +
+        `(typically contrast over a gradient or background image). Resolve or waive each explicitly:`,
+    );
+    for (const v of r.unresolvedIncomplete.slice(0, 10)) out.push(`    ${v.ruleId} at ${v.fingerprint}`);
+  }
+
+  return out.join('\n');
+}
+
+/**
+ * Did this iteration make progress?
+ *
+ * The loop aborts when the failing set stops shrinking rather than spending its
+ * remaining budget. Iterating without progress is precisely the +52%-for-nothing
+ * result, and it is cheap to detect.
+ */
+export function madeProgress(previous: VerifyResult, current: VerifyResult): boolean {
+  return countFailing(current) < countFailing(previous);
+}
+
+export function countFailing(result: VerifyResult): number {
+  const r = result.regression;
+  return (
+    result.target.filter((a) => a.status === 'fail').length +
+    r.newViolations.length +
+    r.axTreeDiff.length +
+    r.visualDiff.length +
+    r.unresolvedIncomplete.length +
+    (r.unitTests === 'fail' ? 1 : 0)
+  );
+}
+
+function render(v: unknown): string {
+  if (v === undefined) return '(absent)';
+  if (typeof v === 'string') return JSON.stringify(v);
+  try {
+    return JSON.stringify(v, null, 2);
+  } catch {
+    return String(v);
+  }
+}
+
+function indent(text: string, spaces: number): string {
+  return text.split('\n').join('\n' + ' '.repeat(spaces));
+}
