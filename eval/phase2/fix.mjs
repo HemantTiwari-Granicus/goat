@@ -1,0 +1,194 @@
+/**
+ * The fixer — deterministic transforms only, no model.
+ *
+ * Two rules decide what belongs here, and they are the ones that let a fix ship
+ * before G5 exists (ARCHITECTURE / ROADMAP §4):
+ *
+ *  1. **A transform applies a known pattern; it does not author logic.** Adding
+ *     an accessible name, deleting an attribute, and injecting the APG
+ *     roving-tabindex recipe are all bounded rewrites with a single correct
+ *     shape. Writing bespoke overlay state management is not.
+ *  2. **If the transform cannot derive its inputs deterministically, it
+ *     refuses.** A refusal costs an escalation. A guessed accessible name is a
+ *     confident lie that passes every gate — `namePattern: '.+'` is satisfied by
+ *     "button".
+ *
+ * Each transform returns `{ ok: true, html, changes }` or `{ ok: false, reason }`.
+ */
+
+/** Standard APG roving-tabindex recipe. Boundary-holding by construction. */
+const ROVING_RECIPE = (compositeId) => `
+  (function () {
+    var root = document.getElementById(${JSON.stringify(compositeId)});
+    if (!root) return;
+    var items = Array.prototype.slice.call(root.querySelectorAll('a, button, [role="option"]'));
+    if (!items.length) return;
+    items.forEach(function (el, i) { el.setAttribute('tabindex', i === 0 ? '0' : '-1'); });
+    root.addEventListener('keydown', function (e) {
+      var i = items.indexOf(document.activeElement);
+      if (i < 0) return;
+      var next;
+      if (e.key === 'ArrowDown') next = i + 1;
+      else if (e.key === 'ArrowUp') next = i - 1;
+      else return;
+      e.preventDefault();
+      // The boundary holds. This is the line the hand-written version in
+      // DMSMVR-5110 got wrong, which shipped as the DMSMVR-5192 regression.
+      if (next >= items.length || next < 0) return;
+      items.forEach(function (el) { el.setAttribute('tabindex', '-1'); });
+      items[next].setAttribute('tabindex', '0');
+      items[next].focus();
+    });
+  })();`;
+
+/** Standard "opening a region moves focus into it" recipe. */
+const FOCUS_ON_OPEN_RECIPE = (triggerId, regionId) => `
+  (function () {
+    var trigger = document.getElementById(${JSON.stringify(triggerId)});
+    var region = document.getElementById(${JSON.stringify(regionId)});
+    if (!trigger || !region) return;
+    trigger.addEventListener('click', function () {
+      // Runs after the app's own handler has revealed the region.
+      setTimeout(function () {
+        var first = region.querySelector('a, button, input, [tabindex]');
+        if (first) first.focus();
+      }, 0);
+    });
+  })();`;
+
+const INJECT_AT = '</script>';
+
+function inject(html, code) {
+  const at = html.lastIndexOf(INJECT_AT);
+  if (at < 0) return null;
+  return html.slice(0, at) + code + '\n' + html.slice(at);
+}
+
+/**
+ * Derive an icon-only button's accessible name from markup context, or refuse.
+ * Never invents a name: `data-action` names the action outright, and a
+ * `data-icon` inside a `[data-card]` composes verb + singular noun.
+ */
+function deriveName(tag) {
+  const action = /data-action="([^"]+)"/.exec(tag);
+  if (action) return action[1];
+  return null;
+}
+
+const SINGULAR = { Notes: 'Note', Tasks: 'Task', Activities: 'Activity', Approvals: 'Approval' };
+
+export const TRANSFORMS = {
+  /** Icon-only buttons in summary cards. DMSMVR-4569. */
+  'name-card-icon-buttons': (html, { section }) => {
+    const changes = [];
+    const out = html.replace(
+      /(<div class="card" data-card="([^"]+)">[\s\S]*?)<button class="add" data-icon="([^"]+)">/g,
+      (whole, head, card, icon) => {
+        const noun = SINGULAR[card];
+        if (!noun) return whole; // refuse rather than guess a singular
+        const name = `${icon} ${noun}`;
+        changes.push(`${card}: aria-label="${name}"`);
+        return `${head}<button class="add" data-icon="${icon}" aria-label="${name}">`;
+      },
+    );
+    if (!changes.length) return { ok: false, reason: 'no unnamed card icon buttons matched' };
+    return { ok: true, html: out, changes };
+  },
+
+  /**
+   * Toolbar icon actions. DMSMVR-4913.
+   * Only buttons whose content is an icon: one that already has visible text
+   * has a name, and adding aria-label would override it — the exact defect
+   * DMSMVR-4209 reports in the other direction.
+   */
+  'name-toolbar-actions': (html) => {
+    const changes = [];
+    const out = html.replace(
+      /<button class="action" data-action="([^"]+)">(\s*<svg[\s\S]*?<\/svg>\s*)<\/button>/g,
+      (whole, action, icon) => {
+        changes.push(`${action}: aria-label="${action}"`);
+        return `<button class="action" data-action="${action}" aria-label="${action}">${icon}</button>`;
+      },
+    );
+    if (!changes.length) return { ok: false, reason: 'no icon-only toolbar actions matched' };
+    return { ok: true, html: out, changes };
+  },
+
+  /**
+   * Delete aria-label from generic containers. DMSMVR-4209.
+   * Scoped to div/span with no role: removing it from a element that has a role
+   * could strip the only name a widget has.
+   */
+  'strip-generic-aria-label': (html) => {
+    const changes = [];
+    const out = html.replace(/<(div|span)([^>]*?)\saria-label="([^"]+)"([^>]*)>/g, (whole, tag, pre, label, post) => {
+      if (/\brole=/.test(pre + post)) return whole; // has a role — the name may be load-bearing
+      changes.push(`removed aria-label="${label}" from <${tag}>`);
+      return `<${tag}${pre}${post}>`;
+    });
+    if (!changes.length) return { ok: false, reason: 'no generic containers carry aria-label' };
+    return { ok: true, html: out, changes };
+  },
+
+  /**
+   * Insert a skip link and make the main region focusable. DMSMVR-4196.
+   * The link and target are placed so the target follows the nav — the ordering
+   * the shipped fix got wrong.
+   */
+  'insert-skip-link': (html, { nav, main }) => {
+    const navTag = new RegExp(`<nav id="${nav}">`);
+    if (!navTag.test(html)) return { ok: false, reason: `no <nav id="${nav}">` };
+    const mainTag = new RegExp(`(<div id="${main}")([^>]*)>`);
+    if (!mainTag.test(html)) return { ok: false, reason: `no <div id="${main}">` };
+    let out = html.replace(navTag, `<a href="#${main}" class="skip">Skip to main content</a><nav id="${nav}">`);
+    out = out.replace(mainTag, `$1$2 tabindex="-1" role="main">`);
+    return {
+      ok: true,
+      html: out,
+      changes: [`inserted skip link before #${nav}`, `made #${main} focusable with role="main"`],
+    };
+  },
+
+  /**
+   * APG roving tabindex. DMSMVR-5055, -5110.
+   *
+   * Refuses when the composite already has key handling. This transform is
+   * *additive*, and adding a second keydown listener does not repair a wrong
+   * first one — both run, and the existing handler still moves focus wherever
+   * it did before. Measured: injecting alongside DMSMVR-5192's leaky handler
+   * left focus escaping exactly as it had, while the transform reported success.
+   *
+   * Repairing existing behaviour means rewriting logic whose shape is unknown,
+   * which is authoring, not applying a recipe. So it escalates instead.
+   */
+  'apply-roving-tabindex': (html, { composite }) => {
+    const bindsKeys = new RegExp(
+      `getElementById\\(['"]${composite}['"]\\)[\\s\\S]{0,400}?addEventListener\\(\\s*['"]keydown['"]`,
+    );
+    if (bindsKeys.test(html)) {
+      return {
+        ok: false,
+        reason:
+          `#${composite} already binds keydown. This transform only adds behaviour, and a second ` +
+          `listener cannot undo what the first one does — the defect is wrong logic, not missing logic.`,
+      };
+    }
+    const out = inject(html, ROVING_RECIPE(composite));
+    if (!out) return { ok: false, reason: 'no <script> block to inject into' };
+    return { ok: true, html: out, changes: [`applied APG roving tabindex to #${composite}`] };
+  },
+
+  /** Move focus into a region when its trigger opens it. DMSMVR-4195. */
+  'focus-region-on-open': (html, { trigger, region }) => {
+    const out = inject(html, FOCUS_ON_OPEN_RECIPE(trigger, region));
+    if (!out) return { ok: false, reason: 'no <script> block to inject into' };
+    return { ok: true, html: out, changes: [`focus moves into #${region} when #${trigger} opens it`] };
+  },
+};
+
+/** Apply a named transform. Unknown names refuse rather than no-op silently. */
+export function applyFix(html, name, params = {}) {
+  const t = TRANSFORMS[name];
+  if (!t) return { ok: false, reason: `no transform named ${name}` };
+  return t(html, params);
+}

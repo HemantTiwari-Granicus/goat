@@ -1,0 +1,156 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Baseline markup reproduced from 10 closed Apex accessibility tickets</title>
+<style>
+  :focus-visible { outline: 3px solid #0a0; }
+  .hidden { display: none; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  .icon { font-style: normal; }
+</style>
+
+<!-- Each block reproduces the DEFECT as reported, before the human fix. The
+     oracle must FAIL every one of these at baseline; a baseline that passes
+     means the spec does not reproduce the ticket and must be escalated, never
+     fixed. -->
+
+<!-- DMSMVR-4569 — summary card "+" buttons with no accessible name.
+     In apex these are ConfigCardEJSON entries rendering to icon-only buttons;
+     the human added `tooltip:` to four separate module definitions. -->
+<section id="t4569">
+  <div class="card" data-card="Notes">
+    <h2>Notes</h2>
+    <button class="add" data-icon="Add"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button>
+  </div>
+  <div class="card" data-card="Tasks">
+    <h2>Tasks</h2>
+    <button class="add" data-icon="Add"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button>
+  </div>
+  <div class="card" data-card="Activities">
+    <h2>Activities</h2>
+    <button class="add" data-icon="Add"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button>
+  </div>
+  <div class="card" data-card="Approvals">
+    <h2>Approvals</h2>
+    <button class="add" data-icon="Add"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button>
+  </div>
+</section>
+
+<!-- DMSMVR-4913 — summary toolbar icon actions; Restore had no label while
+     its peers did. The human added label+tooltip across 10 button defs. -->
+<section id="t4913">
+  <div class="toolbar">
+    <button class="action" data-action="Edit">Edit</button>
+    <button class="action" data-action="Approve">Approve</button>
+    <button class="action" data-action="Restore"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M13 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7z"/></svg></button>
+    <button class="action" data-action="Archive"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M3 3h18v4H3zM5 9h14v12H5z"/></svg></button>
+  </div>
+</section>
+
+<!-- DMSMVR-4209 — aria-label used as a Playwright hook on generic wrappers.
+     Screen readers announce "record-title" verbatim instead of the real title,
+     and the <span> carries a date with no machine-readable value. -->
+<section id="t4209">
+  <div class="nutshell">
+    <div aria-label="record-title">Quarterly Review</div>
+    <div aria-label="record-sub-info">Published by A. Patel</div>
+    <span data-testid="date-chip" title="14 May 2026">14 May 2026</span>
+  </div>
+</section>
+
+<!-- DMSMVR-4196 — no skip link, and the main region cannot take focus. -->
+<section id="t4196">
+  <nav id="t4196-nav"><a href="#n1">Home</a><a href="#n2">Accounts</a><a href="#n3">Offers</a></nav>
+  <div id="t4196-main" class="mainContentRegion"><p><a href="#c">content link</a></p></div>
+</section>
+
+<!-- DMSMVR-4195 — search overlay opens but focus stays on the input, so a
+     keyboard user cannot reach or dismiss it. -->
+<section id="t4195">
+  <input type="text" id="t4195-input" aria-label="Search">
+  <button id="t4195-go">Search</button>
+  <div id="t4195-overlay" class="hidden" role="dialog">
+    <a href="#r1" id="t4195-first">First result</a>
+    <a href="#r2">Second result</a>
+  </div>
+</section>
+
+<!-- DMSMVR-5055 — global search results do not respond to Arrow keys. -->
+<section id="t5055">
+  <ul id="t5055-results">
+    <li><a href="#r1">Result one</a></li>
+    <li><a href="#r2">Result two</a></li>
+    <li><a href="#r3">Result three</a></li>
+  </ul>
+</section>
+
+<!-- DMSMVR-5110 — main nav does not respond to Arrow keys. -->
+<section id="t5110">
+  <ul id="t5110-nav">
+    <li><a href="#n1">Home</a></li>
+    <li><a href="#n2">Accounts</a></li>
+    <li><a href="#n3">Menu Display</a></li>
+  </ul>
+</section>
+
+<!-- DMSMVR-5192 — ArrowDown on the last nav item escapes into page content.
+     This is the regression 5110's own fix introduced. -->
+<section id="t5192">
+  <ul id="t5192-nav">
+    <li><a href="#n1" tabindex="0">Home</a></li>
+    <li><a href="#n2" tabindex="-1">Menu Display</a></li>
+  </ul>
+  <div id="t5192-content" tabindex="-1">home page content</div>
+</section>
+
+<!-- DMSMVR-5071 — clicking a result closes the overlay before the click lands. -->
+<section id="t5071">
+  <div id="t5071-overlay"><a href="#r1" id="t5071-result">Result link</a></div>
+</section>
+
+<!-- DMSMVR-4584 — native confirm() cannot be focus-managed. Reproduced as a
+     dialog that opens without trapping focus and ignores Escape. -->
+<section id="t4584">
+  <button id="t4584-open">Close bulletin</button>
+  <div id="t4584-dialog" class="hidden" role="dialog" aria-label="Unsaved changes">
+    <button id="t4584-stay">Stay</button>
+    <button id="t4584-leave">Leave</button>
+  </div>
+</section>
+
+<script>
+  // ---- baseline behaviours, all deliberately defective -------------------
+
+  // 4195: overlay opens, focus does not move into it.
+  document.getElementById('t4195-go').addEventListener('click', () => {
+    document.getElementById('t4195-overlay').classList.remove('hidden');
+  });
+
+  // 5192: roving nav that leaks past its last item.
+  (function () {
+    const root = document.getElementById('t5192-nav');
+    const items = Array.from(root.querySelectorAll('a'));
+    root.addEventListener('keydown', (e) => {
+      const i = items.indexOf(document.activeElement);
+      if (i < 0 || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+      e.preventDefault();
+      const next = e.key === 'ArrowDown' ? i + 1 : i - 1;
+      if (next >= items.length) { document.getElementById('t5192-content').focus(); return; }
+      if (next < 0) return;
+      items.forEach((el) => el.setAttribute('tabindex', '-1'));
+      items[next].setAttribute('tabindex', '0');
+      items[next].focus();
+    });
+  })();
+
+  // 5071: mousedown tears the overlay down, so mouseup lands on nothing.
+  document.getElementById('t5071-result').addEventListener('mousedown', () => {
+    document.getElementById('t5071-overlay').innerHTML = '';
+  });
+
+  // 4584: dialog opens, does not take focus, ignores Escape.
+  document.getElementById('t4584-open').addEventListener('click', () => {
+    document.getElementById('t4584-dialog').classList.remove('hidden');
+  });
+
+  // 5055 and 5110 have no key handling at all — that is the defect.
+</script>

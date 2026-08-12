@@ -1,4 +1,5 @@
 packages:
+  - "eval/*"
   - 'packages/*'
   - 'adapters/*'
   - 'services/*'

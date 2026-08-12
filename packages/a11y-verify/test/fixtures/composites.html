@@ -1,0 +1,195 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Phase 2 composites — broken/fixed pairs from real tickets</title>
+<style>
+  :focus-visible { outline: 3px solid #0a0; }
+  .hidden { display: none; }
+  ul { list-style: none; padding: 0; margin: 0; }
+</style>
+
+<!-- =====================================================================
+     DMSMVR-5055 / -5110 — arrow keys traverse a composite.
+     ===================================================================== -->
+
+<!-- Broken: links are tabbable, arrows do nothing. Note this satisfies
+     `single-tabbable-in-composite`'s spirit and every static rule engine. -->
+<ul id="nav-dead">
+  <li><a href="#a" id="d1">One</a></li>
+  <li><a href="#b" id="d2">Two</a></li>
+  <li><a href="#c" id="d3">Three</a></li>
+</ul>
+
+<!-- Fixed: roving tabindex, ArrowDown/ArrowUp both work. -->
+<ul id="nav-roving">
+  <li><a href="#a" id="r1" tabindex="0">One</a></li>
+  <li><a href="#b" id="r2" tabindex="-1">Two</a></li>
+  <li><a href="#c" id="r3" tabindex="-1">Three</a></li>
+</ul>
+
+<!-- Fixed, other idiom: aria-activedescendant. DOM focus never moves, so a
+     gate sampling only document.activeElement reports this working widget as
+     broken. -->
+<div id="nav-ad" role="listbox" tabindex="0" aria-activedescendant="ad1">
+  <div role="option" id="ad1">One</div>
+  <div role="option" id="ad2">Two</div>
+  <div role="option" id="ad3">Three</div>
+</div>
+
+<!-- Broken subtly: ArrowDown advances, ArrowUp does nothing. A one-way check
+     passes this; the user gets in and cannot get back. -->
+<ul id="nav-oneway">
+  <li><a href="#a" id="o1" tabindex="0">One</a></li>
+  <li><a href="#b" id="o2" tabindex="-1">Two</a></li>
+</ul>
+
+<!-- Unpopulated: traversal is not demonstrable. Must ABSTAIN, not FAIL. -->
+<ul id="nav-empty">
+  <li><a href="#a" id="s1" tabindex="0">Only</a></li>
+</ul>
+
+<!-- =====================================================================
+     DMSMVR-5192 — arrow key must not escape at the boundary.
+     ===================================================================== -->
+
+<!-- Broken: ArrowDown on the last item hands focus to the page content. -->
+<ul id="bound-leaky">
+  <li><a href="#a" id="l1" tabindex="0">One</a></li>
+  <li><a href="#b" id="l2" tabindex="-1">Two</a></li>
+</ul>
+<div id="escape-target" tabindex="-1">page content</div>
+
+<!-- Fixed: the boundary holds. -->
+<ul id="bound-held">
+  <li><a href="#a" id="h1" tabindex="0">One</a></li>
+  <li><a href="#b" id="h2" tabindex="-1">Two</a></li>
+</ul>
+
+<!-- Fixed, other idiom: wraps to the first item. Also stays inside. -->
+<ul id="bound-wrap">
+  <li><a href="#a" id="w1" tabindex="0">One</a></li>
+  <li><a href="#b" id="w2" tabindex="-1">Two</a></li>
+</ul>
+
+<!-- =====================================================================
+     DMSMVR-4195 — focus moves into a region when it opens.
+     ===================================================================== -->
+
+<button id="open-dead">Search (broken)</button>
+<div id="region-dead" class="hidden" role="dialog">
+  <a href="#x" id="rd1">first result</a>
+</div>
+
+<button id="open-live">Search (fixed)</button>
+<div id="region-live" class="hidden" role="dialog">
+  <a href="#x" id="rl1">first result</a>
+</div>
+
+<!-- Trigger that never opens its region at all. -->
+<button id="open-never">Search (no-op)</button>
+<div id="region-never" class="hidden" role="dialog"><a href="#x">first</a></div>
+
+<!-- =====================================================================
+     DMSMVR-4196 — skip link must bypass the repeated block.
+
+     `skip-wrapper` reproduces the fix that actually shipped and was wrong:
+     the target carries id + tabindex + role="main", focus really does move to
+     it, and every structural assertion passes — but the wrapper *contains* the
+     nav, so the next Tab goes straight back into the block being skipped.
+     ===================================================================== -->
+
+<a href="#wrap-main" id="skip-wrapper">Skip to main content</a>
+<div id="wrap-main" tabindex="-1" role="main">
+  <nav id="wrap-nav"><a href="#n1" id="wn1">Nav one</a><a href="#n2" id="wn2">Nav two</a></nav>
+  <p><a href="#real" id="wreal">real content link</a></p>
+</div>
+
+<!-- Correct: the target sits after the nav. -->
+<a href="#good-main" id="skip-good">Skip to main content</a>
+<nav id="good-nav"><a href="#n1" id="gn1">Nav one</a><a href="#n2" id="gn2">Nav two</a></nav>
+<div id="good-main" tabindex="-1" role="main">
+  <p><a href="#real" id="greal">real content link</a></p>
+</div>
+
+<!-- Broken the obvious way: no tabindex, so focus never moves. -->
+<a href="#nofocus-main" id="skip-nofocus">Skip to main content</a>
+<nav id="nofocus-nav"><a href="#n1" id="nn1">Nav one</a></nav>
+<div id="nofocus-main" role="main"><p>content</p></div>
+
+<!-- Dangling: href points at nothing. -->
+<a href="#does-not-exist" id="skip-dangling">Skip to main content</a>
+
+<!-- =====================================================================
+     DMSMVR-5071 — pointer activation must reach the item.
+     ===================================================================== -->
+
+<div id="ptr-live"><a href="#x" id="ptr-ok">result link</a></div>
+<div id="ptr-dead"><a href="#x" id="ptr-eaten">result link</a></div>
+
+<script>
+  // ---- arrow traversal -------------------------------------------------
+  function roving(listId, opts) {
+    opts = opts || {};
+    const root = document.getElementById(listId);
+    const items = Array.from(root.querySelectorAll('a'));
+    root.addEventListener('keydown', (e) => {
+      const i = items.indexOf(document.activeElement);
+      if (i < 0) return;
+      let next = null;
+      if (e.key === 'ArrowDown') next = i + 1;
+      else if (e.key === 'ArrowUp' && !opts.oneWay) next = i - 1;
+      else return;
+      e.preventDefault();
+
+      if (next >= items.length) {
+        if (opts.leak) { document.getElementById('escape-target').focus(); return; }
+        if (opts.wrap) next = 0;
+        else return;                       // boundary holds
+      }
+      if (next < 0) { if (opts.wrap) next = items.length - 1; else return; }
+
+      items.forEach((el) => el.setAttribute('tabindex', '-1'));
+      items[next].setAttribute('tabindex', '0');
+      items[next].focus();
+    });
+  }
+  roving('nav-roving', {});
+  roving('nav-oneway', { oneWay: true });
+  roving('nav-empty', {});
+  roving('bound-leaky', { leak: true });
+  roving('bound-held', {});
+  roving('bound-wrap', { wrap: true });
+  // nav-dead deliberately has no handler.
+
+  // aria-activedescendant variant: DOM focus stays on the container.
+  (function () {
+    const root = document.getElementById('nav-ad');
+    const ids = ['ad1', 'ad2', 'ad3'];
+    root.addEventListener('keydown', (e) => {
+      const i = ids.indexOf(root.getAttribute('aria-activedescendant'));
+      let next = i;
+      if (e.key === 'ArrowDown') next = Math.min(i + 1, ids.length - 1);
+      else if (e.key === 'ArrowUp') next = Math.max(i - 1, 0);
+      else return;
+      e.preventDefault();
+      root.setAttribute('aria-activedescendant', ids[next]);
+    });
+  })();
+
+  // ---- focus into an opened region -------------------------------------
+  document.getElementById('open-dead').addEventListener('click', () => {
+    document.getElementById('region-dead').classList.remove('hidden');  // opens, no focus move
+  });
+  document.getElementById('open-live').addEventListener('click', () => {
+    const r = document.getElementById('region-live');
+    r.classList.remove('hidden');
+    document.getElementById('rl1').focus();
+  });
+  // open-never: no handler at all.
+
+  // ---- pointer activation ----------------------------------------------
+  // Reproduces DMSMVR-5071: a mousedown-time teardown removes the item before
+  // mouseup, so the click never lands. A synthetic .click() would still fire.
+  document.getElementById('ptr-eaten').addEventListener('mousedown', () => {
+    document.getElementById('ptr-dead').innerHTML = '';
+  });
+</script>

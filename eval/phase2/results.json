@@ -1,0 +1,96 @@
+[
+  {
+    "key": "DMSMVR-4569",
+    "title": "Notes \"+\" button has no label",
+    "baseline": "FAIL",
+    "changes": [
+      "Notes: aria-label=\"Add Note\"",
+      "Tasks: aria-label=\"Add Task\"",
+      "Activities: aria-label=\"Add Activity\"",
+      "Approvals: aria-label=\"Add Approval\""
+    ],
+    "after": "PASS",
+    "outcome": "SOLVED"
+  },
+  {
+    "key": "DMSMVR-4913",
+    "title": "Summary toolbar actions lack labels",
+    "baseline": "FAIL",
+    "changes": [
+      "Restore: aria-label=\"Restore\"",
+      "Archive: aria-label=\"Archive\""
+    ],
+    "after": "PASS",
+    "outcome": "SOLVED"
+  },
+  {
+    "key": "DMSMVR-4209",
+    "title": "aria-label used as a test hook on wrappers",
+    "baseline": "FAIL",
+    "changes": [
+      "removed aria-label=\"record-title\" from <div>",
+      "removed aria-label=\"record-sub-info\" from <div>"
+    ],
+    "after": "FAIL",
+    "outcome": "FIX-DID-NOT-VERIFY",
+    "detail": "noname:fail no element matched the selector; 2 of 2 nodes failed"
+  },
+  {
+    "key": "DMSMVR-4196",
+    "title": "No skip to main content link",
+    "baseline": "INCONCLUSIVE",
+    "outcome": "BASELINE-DID-NOT-REPRODUCE",
+    "detail": "exists:inapplicable no element matched #t4196 a.skip | skip:inconclusive #t4196 a.skip matched no element"
+  },
+  {
+    "key": "DMSMVR-4195",
+    "title": "Focus does not move into the search overlay",
+    "baseline": "FAIL",
+    "changes": [
+      "focus moves into #t4195-overlay when #t4195-go opens it"
+    ],
+    "after": "PASS",
+    "outcome": "SOLVED"
+  },
+  {
+    "key": "DMSMVR-5055",
+    "title": "Arrow keys do not navigate search results",
+    "baseline": "FAIL",
+    "changes": [
+      "applied APG roving tabindex to #t5055-results"
+    ],
+    "after": "PASS",
+    "outcome": "SOLVED"
+  },
+  {
+    "key": "DMSMVR-5110",
+    "title": "Arrow keys do not navigate main nav",
+    "baseline": "FAIL",
+    "changes": [
+      "applied APG roving tabindex to #t5110-nav"
+    ],
+    "after": "PASS",
+    "outcome": "SOLVED"
+  },
+  {
+    "key": "DMSMVR-5192",
+    "title": "ArrowDown on last nav item escapes the nav",
+    "baseline": "FAIL",
+    "outcome": "FIX-REFUSED",
+    "detail": "#t5192-nav already binds keydown. This transform only adds behaviour, and a second listener cannot undo what the first one does — the defect is wrong logic, not missing logic."
+  },
+  {
+    "key": "DMSMVR-5071",
+    "title": "Mouse click on result closes overlay first",
+    "baseline": "FAIL",
+    "outcome": "REFUSED",
+    "detail": "The fix is app-specific overlay state management — deciding *when* the overlay may tear down relative to the pointer sequence. No bounded pattern covers it, and a transform that guessed would be authoring logic, not applying a recipe."
+  },
+  {
+    "key": "DMSMVR-4584",
+    "title": "Native browser dialog cannot be focus-managed",
+    "baseline": "FAIL",
+    "outcome": "REFUSED",
+    "detail": "The human fix replaces window.confirm with a new ConfirmDialog component across 14 files. That is a component being written, not a pattern being applied."
+  }
+]

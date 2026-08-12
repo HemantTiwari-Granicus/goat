@@ -1,0 +1,10 @@
+{
+  "name": "@wcag-bot/eval-phase2",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@wcag-bot/a11y-verify": "workspace:*",
+    "@wcag-bot/assertion-spec": "workspace:*",
+    "@wcag-bot/gate0": "workspace:*"
+  }
+}

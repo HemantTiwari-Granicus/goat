@@ -57,6 +57,28 @@ export const BehaviorScenarioSchema = z.enum([
   'expanded-state-flips',
   'single-tabbable-in-composite',
   'no-keyboard-trap',
+
+  // Added in Phase 2. Each of these was measured in COMPLETENESS.md as a
+  // property a real closed ticket's fix established and the IR could not state
+  // — so the ticket compiled to nothing and the loop never started.
+  //
+  // `single-tabbable-in-composite` is not a substitute for the first two: it
+  // counts tab stops, so a composite with one tab stop and completely dead
+  // arrow keys satisfies it. That is exactly the defect DMSMVR-5055 reported.
+  /** ArrowDown/ArrowUp move focus between items in a composite. DMSMVR-5055, -5110. */
+  'arrow-keys-traverse-composite',
+  /**
+   * Arrow key at the composite's last/first item does not move focus out of it.
+   * The defect is over-reach, not absence — every "does the arrow move focus"
+   * assertion passes on the broken version. DMSMVR-5192.
+   */
+  'arrow-key-stays-within-composite',
+  /** Activating the trigger moves focus INTO the region it opens. DMSMVR-4195. */
+  'focus-moves-into-region-on-open',
+  /** Activating an in-page link moves focus to its target. DMSMVR-4196. */
+  'activation-moves-focus-to-target',
+  /** Pointer activation reaches the target rather than being eaten by a blur handler. DMSMVR-5071. */
+  'pointer-activation-reaches-target',
 ]);
 
 /** Expected accessible state on a node. Absent keys are not asserted. */

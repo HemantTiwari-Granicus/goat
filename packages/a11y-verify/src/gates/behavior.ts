@@ -286,6 +286,289 @@ async function runScenario(
         : failed(id, 'exactly one tabbable element in the composite', `${count} found`);
     }
 
+    case 'arrow-keys-traverse-composite': {
+      const composite = need('composite') ?? scope;
+      const key = need('key') ?? 'ArrowDown';
+      const back = key === 'ArrowDown' ? 'ArrowUp' : 'ArrowDown';
+
+      const items = await countItems(page, composite);
+      if (items < 0) return undecided(id, `${composite} matched no element`);
+      // One item cannot demonstrate traversal, and zero cannot demonstrate
+      // anything. Reporting "focus did not move" as a FAIL here would blame the
+      // component for a substrate that never populated.
+      if (items < 2) {
+        return undecided(
+          id,
+          `${composite} contains ${items} focusable item(s); traversal needs at least 2 — ` +
+            `the substrate probably did not populate`,
+        );
+      }
+
+      const entered = await enterComposite(page, composite);
+      if (!entered) return undecided(id, `could not place focus inside ${composite}`);
+
+      const before = await currentItem(page, composite);
+      if (before === null) return undecided(id, `focus left ${composite} before the key was pressed`);
+
+      await page.keyboard.press(key);
+      await settle(page);
+      const after = await currentItem(page, composite);
+
+      if (after === null) {
+        // Moved, but out of the composite: traversal and containment are
+        // different properties and this is a failure of neither-in-isolation.
+        return failed(
+          id,
+          `${key} moves focus to another item inside ${composite}`,
+          `focus left the composite entirely (${await describeActiveElement(page)})`,
+          [composite],
+        );
+      }
+      if (after === before) {
+        return failed(id, `${key} moves focus within ${composite}`, `focus stayed on ${before}`, [
+          composite,
+        ]);
+      }
+
+      // A one-way check passes on a composite that moves forward and then
+      // strands the user, which is a keyboard trap wearing traversal's clothes.
+      await page.keyboard.press(back);
+      await settle(page);
+      const returned = await currentItem(page, composite);
+      if (returned === null) {
+        return failed(
+          id,
+          `${back} moves focus back within ${composite}`,
+          `focus left the composite on the reverse key`,
+          [composite],
+        );
+      }
+      if (returned !== before) {
+        return failed(
+          id,
+          `${back} returns focus to ${before}`,
+          `landed on ${returned} instead — traversal is not reversible`,
+          [composite],
+        );
+      }
+      return passed(id, `${key} moved ${before} → ${after}, ${back} returned to ${before}`);
+    }
+
+    case 'arrow-key-stays-within-composite': {
+      const composite = need('composite') ?? scope;
+      const key = need('key') ?? 'ArrowDown';
+
+      const items = await countItems(page, composite);
+      if (items < 0) return undecided(id, `${composite} matched no element`);
+      if (items < 1) return undecided(id, `${composite} contains no focusable items`);
+
+      const entered = await enterComposite(page, composite);
+      if (!entered) return undecided(id, `could not place focus inside ${composite}`);
+
+      // Walk to the boundary. Testing the boundary property anywhere else
+      // measures nothing: interior items are supposed to move.
+      let current = await currentItem(page, composite);
+      if (current === null) return undecided(id, `focus left ${composite} before the walk began`);
+      const seen = new Set<string>([current]);
+      for (let i = 0; i < items + 2; i++) {
+        await page.keyboard.press(key);
+        await settle(page);
+        const next = await currentItem(page, composite);
+        if (next === null) {
+          return failed(
+            id,
+            `${key} keeps focus inside ${composite}`,
+            `focus escaped to ${await describeActiveElement(page)} after ${i + 1} press(es)`,
+            [composite],
+          );
+        }
+        if (next === current || seen.has(next)) {
+          // Either the boundary held (no move) or it wrapped to a visited item.
+          // Both keep the user inside, which is the property under test.
+          return passed(
+            id,
+            next === current
+              ? `focus held at the boundary (${current}) after ${i + 1} press(es)`
+              : `focus wrapped to ${next}, staying inside the composite`,
+          );
+        }
+        seen.add(next);
+        current = next;
+      }
+      // Never reached a boundary within budget: the walk is a prefix, and a
+      // prefix cannot establish what happens at the end.
+      return undecided(
+        id,
+        `pressed ${key} ${items + 2} times without reaching a boundary in ${composite}`,
+      );
+    }
+
+    case 'focus-moves-into-region-on-open': {
+      const trigger = need('trigger');
+      const region = need('region');
+      if (!trigger || !region) {
+        return undecided(id, `scenario requires both 'trigger' and 'region' params`);
+      }
+
+      if (await isInside(page, region)) {
+        // Focus already inside before opening makes the post-condition vacuous:
+        // it would hold no matter what the trigger did.
+        return undecided(id, `focus was already inside ${region} before the trigger was activated`);
+      }
+
+      const t = page.locator(trigger).first();
+      if ((await t.count()) === 0) return undecided(id, `${trigger} matched no element`);
+      await t.click().catch(() => undefined);
+      await settle(page);
+
+      if (!(await isVisible(page, region))) {
+        return failed(
+          id,
+          `activating ${trigger} opens ${region} and moves focus into it`,
+          `${region} did not become visible`,
+          [trigger, region],
+        );
+      }
+      return (await isInside(page, region))
+        ? passed(id, `focus moved into ${region} (${await describeActiveElement(page)})`)
+        : failed(
+            id,
+            `focus moves into ${region} when it opens`,
+            `${region} opened but ${await describeActiveElement(page)}`,
+            [region],
+          );
+    }
+
+    case 'activation-moves-focus-to-target': {
+      const link = need('link') ?? scope;
+      const explicit = need('target');
+
+      const l = page.locator(link).first();
+      if ((await l.count()) === 0) return undecided(id, `${link} matched no element`);
+
+      // Resolve the target from href="#id" unless the spec names one. Deriving
+      // it is what makes this check catch DMSMVR-4196: the flawed fix pointed
+      // the link at a wrapper that was not the main content region.
+      const target = explicit ?? (await hrefTarget(page, link));
+      if (!target) return undecided(id, `could not resolve the target of ${link}`);
+      if ((await page.locator(target).count()) === 0) {
+        return failed(
+          id,
+          `${link} points at an element that exists`,
+          `no element matches ${target}`,
+          [link],
+        );
+      }
+      if (await isInside(page, target)) {
+        return undecided(id, `focus was already inside ${target} before activation`);
+      }
+
+      await l.focus().catch(() => undefined);
+      if (!(await isFocused(page, link))) {
+        return undecided(id, `${link} could not be focused, so activation cannot be observed`);
+      }
+      await page.keyboard.press('Enter');
+      await settle(page);
+
+      if (!(await isInside(page, target))) {
+        return failed(
+          id,
+          `activating ${link} moves focus to ${target}`,
+          `${await describeActiveElement(page)} — the link changed the URL without moving focus`,
+          [link, target],
+        );
+      }
+
+      // Landing on the target is necessary and not sufficient. DMSMVR-4196
+      // shipped a fix where `id="main-content" tabindex="-1"` sat on a wrapper
+      // that still contained the navigation: focus moved, the structural check
+      // passed, and the next Tab went straight back into the nav the link
+      // exists to bypass. SC 2.4.1 is about *bypassing* the repeated block, so
+      // when the spec names it, the next tab stop is the property that decides.
+      const bypassed = need('bypasses');
+      if (!bypassed) {
+        return passed(
+          id,
+          `focus moved to ${target} (${await describeActiveElement(page)}); ` +
+            `no 'bypasses' param, so the block being skipped was not checked`,
+        );
+      }
+      if ((await page.locator(bypassed).count()) === 0) {
+        return undecided(id, `${bypassed} matched no element, so nothing was verified as bypassed`);
+      }
+
+      await page.keyboard.press('Tab');
+      await settle(page);
+      if (await isInside(page, bypassed)) {
+        return failed(
+          id,
+          `after activating ${link}, the next tab stop is past ${bypassed}`,
+          `focus returned into ${bypassed} (${await describeActiveElement(page)}) — ` +
+            `the target is positioned before the block it is supposed to skip`,
+          [link, target, bypassed],
+        );
+      }
+      return passed(
+        id,
+        `focus moved to ${target} and the next tab stop was outside ${bypassed}`,
+      );
+    }
+
+    case 'pointer-activation-reaches-target': {
+      const item = need('item') ?? scope;
+      const el = page.locator(item).first();
+      if ((await el.count()) === 0) return undecided(id, `${item} matched no element`);
+      if (!(await el.isVisible().catch(() => false))) {
+        return undecided(id, `${item} is not visible, so a pointer cannot reach it`);
+      }
+
+      // DMSMVR-5071's shape: a blur/mousedown handler tears the overlay down
+      // between mousedown and mouseup, so mouseup lands on nothing and the
+      // click never reaches the item. Observed by driving the sequence in
+      // stages rather than using a synthetic click(), which would dispatch to
+      // the element regardless of what the page did in between.
+      const box = await el.boundingBox();
+      if (!box) return undecided(id, `${item} has no layout box`);
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+
+      await page.evaluate(
+        (sel) => {
+          const target = document.querySelector(sel);
+          (window as unknown as Record<string, unknown>)['__wcagClicked'] = false;
+          target?.addEventListener(
+            'click',
+            () => {
+              (window as unknown as Record<string, unknown>)['__wcagClicked'] = true;
+            },
+            { once: true },
+          );
+        },
+        item,
+      );
+
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await settle(page);
+      await page.mouse.up();
+      await settle(page);
+
+      const clicked = await page.evaluate(
+        () => (window as unknown as Record<string, unknown>)['__wcagClicked'] === true,
+      );
+      if (clicked) return passed(id, `pointer activation reached ${item}`);
+
+      const stillThere = await el.count().then((n) => n > 0).catch(() => false);
+      return failed(
+        id,
+        `a mouse click on ${item} reaches it`,
+        stillThere
+          ? `no click event fired on ${item} — something consumed the pointer sequence`
+          : `${item} was removed from the page between mousedown and mouseup`,
+        [item],
+      );
+    }
+
     default: {
       // A scenario added to the IR without an implementation abstains rather
       // than passing by omission.
@@ -534,6 +817,98 @@ async function countTabbable(page: Page, selector: string): Promise<number> {
     }
     return n;
   }, selector);
+}
+
+/**
+ * The composite's currently-active item, as a stable descriptor, or `null` if
+ * the active item is not inside the composite.
+ *
+ * Handles both composite idioms. Roving tabindex moves `document.activeElement`;
+ * an `aria-activedescendant` composite keeps DOM focus on the container and
+ * moves an attribute instead. Sampling only `activeElement` reports "focus never
+ * moved" on every correctly-built activedescendant widget — a false-FAIL that
+ * would send a fixer to rewrite working code.
+ */
+async function currentItem(page: Page, composite: string): Promise<string | null> {
+  return page.evaluate((sel) => {
+    const root = document.querySelector<HTMLElement>(sel);
+    if (!root) return null;
+    const active = document.activeElement as HTMLElement | null;
+    if (!active) return null;
+
+    const owner = root.contains(active) ? active : null;
+    const adId = (owner ?? root).getAttribute('aria-activedescendant');
+    if (adId) {
+      const node = root.querySelector(`#${CSS.escape(adId)}`);
+      // An activedescendant pointing at nothing is not an active item. Treating
+      // the raw id as the descriptor would make a broken widget look like it
+      // was traversing correctly.
+      if (node) return `#${adId}`;
+      return null;
+    }
+    if (!owner || owner === document.body) return null;
+
+    const idx = Array.from(root.querySelectorAll<HTMLElement>('*')).indexOf(owner);
+    return `${owner.tagName.toLowerCase()}${owner.id ? `#${owner.id}` : ''}@${idx}`;
+  }, composite);
+}
+
+/** Focusable descendants, used to decide whether traversal is demonstrable. */
+async function countItems(page: Page, composite: string): Promise<number> {
+  return page.evaluate((sel) => {
+    const root = document.querySelector<HTMLElement>(sel);
+    if (!root) return -1;
+    const FOCUSABLE =
+      'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex], [role="option"], [role="menuitem"], [role="tab"], [role="treeitem"]';
+    return root.querySelectorAll(FOCUSABLE).length;
+  }, composite);
+}
+
+/** Put focus on the composite's first item, by attempting it — never by selector heuristic. */
+async function enterComposite(page: Page, composite: string): Promise<boolean> {
+  return page.evaluate((sel) => {
+    const root = document.querySelector<HTMLElement>(sel);
+    if (!root) return false;
+    const candidates = [root, ...Array.from(root.querySelectorAll<HTMLElement>('*'))];
+    for (const el of candidates) {
+      el.focus();
+      if (document.activeElement === el) return true;
+    }
+    return false;
+  }, composite);
+}
+
+/** Is the active element inside `selector` (or is it that element)? */
+async function isInside(page: Page, selector: string): Promise<boolean> {
+  return page
+    .evaluate((sel) => {
+      const root = document.querySelector(sel);
+      const active = document.activeElement;
+      if (!root || !active || active === document.body) return false;
+      return root === active || root.contains(active);
+    }, selector)
+    .catch(() => false);
+}
+
+async function isFocused(page: Page, selector: string): Promise<boolean> {
+  return page
+    .evaluate((sel) => {
+      const el = document.querySelector(sel);
+      return !!el && document.activeElement === el;
+    }, selector)
+    .catch(() => false);
+}
+
+/** Resolve an in-page link's target selector from its href fragment. */
+async function hrefTarget(page: Page, link: string): Promise<string | undefined> {
+  const id = await page
+    .evaluate((sel) => {
+      const el = document.querySelector<HTMLAnchorElement>(sel);
+      const href = el?.getAttribute('href') ?? '';
+      return href.startsWith('#') && href.length > 1 ? href.slice(1) : null;
+    }, link)
+    .catch(() => null);
+  return id ? `#${id}` : undefined;
 }
 
 /** Let handlers, transitions and layout settle before sampling. */
