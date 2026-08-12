@@ -1,0 +1,356 @@
+a6b07fa923f3349ea051100da72b65141c511e31
+DMSMVR-4195: Global search overlay keyboard accessibility (#1525)
+Shri Shah
+Tue Jun 2 23:11:14 2026 +0530
+
+diff --git a/containers/react/src/components/GlobalSearch/GlobalSearch.tsx b/containers/react/src/components/GlobalSearch/GlobalSearch.tsx
+index 33ddc1537..a149f4758 100644
+--- a/containers/react/src/components/GlobalSearch/GlobalSearch.tsx
++++ b/containers/react/src/components/GlobalSearch/GlobalSearch.tsx
+@@ -1,4 +1,4 @@
+-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
++import { useState, useEffect, useRef, useCallback, useMemo, type KeyboardEvent } from "react";
+ import { useQuery } from "@tanstack/react-query";
+ import styled from "styled-components";
+ import SearchIcon from "@mui/icons-material/Search";
+@@ -9,17 +9,29 @@ import ClickAwayListener from "@mui/material/ClickAwayListener";
+ import type { DmsGraphServer } from "@simpleview/apex-shared";
+ 
+ import useGraphServer from "#root/hooks/useGraphServer";
+-import GlobalSearchDropdown from "./GlobalSearchDropdown";
++import GlobalSearchDropdown, { GLOBAL_SEARCH_DROPDOWN_PANEL_ID } from "./GlobalSearchDropdown";
+ import type { GlobalSearchQueryResult } from "./GlobalSearchTypes";
+ 
++const FOCUSABLE_SELECTOR = "button:not([disabled]), a[href], [tabindex]:not([tabindex=\"-1\"])";
++
+ const StyledBarContainer = styled.div`
+ 	position: relative;
++	box-sizing: border-box;
++	border: 2px solid transparent;
++	border-radius: 4px;
++
++	&:focus-within {
++		outline: 2px solid ${theme.color.gray["700"]};
++		outline-offset: 1px;
++		border-radius: 4px;
++	}
+ 
+ 	& > .icon {
+ 		position: absolute;
+ 		color: black;
+ 		top: 6px;
+ 		left: 6px;
++		pointer-events: none;
+ 	}
+ `
+ 
+@@ -33,7 +45,7 @@ const StyledInput = styled.input`
+ 	font-size: ${theme.fontSize.text.lg};
+ 
+ 	&:focus {
+-		outline: unset;
++		outline: none;
+ 		width: 300px;
+ 		opacity: 1;
+ 	}
+@@ -44,6 +56,19 @@ const defaultResult = {
+ 	counts: []
+ }
+ 
++function focusFirstInOverlay(dropdownEl: HTMLElement | null) {
++	if (!dropdownEl) {
++		return;
++	}
++
++	requestAnimationFrame(() => {
++		const firstFocusable = dropdownEl.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
++		firstFocusable?.focus({
++			focusVisible: true
++		} as FocusOptions);
++	});
++}
++
+ async function getContent(graphServer: DmsGraphServer, keyword: string, activeTab: string): Promise<GlobalSearchQueryResult> {
+ 	if (keyword === "") {
+ 		return defaultResult;
+@@ -84,7 +109,11 @@ async function getContent(graphServer: DmsGraphServer, keyword: string, activeTa
+ }
+ 
+ export default function GlobalSearch() {
+-	const anchorRef = useRef(null);
++	const containerRef = useRef<HTMLDivElement>(null);
++	const anchorRef = useRef<HTMLDivElement>(null);
++	const inputRef = useRef<HTMLInputElement>(null);
++	const dropdownRef = useRef<HTMLDivElement>(null);
++	const skipNextFocusOpenRef = useRef(false);
+ 	const [keyword, setKeyword] = useState("");
+ 	const [settledKeyword, setSettledKeyword] = useState("");
+ 	const [showDropdown, setShowDropdown] = useState(false);
+@@ -114,57 +143,172 @@ export default function GlobalSearch() {
+ 
+ 	const onChange = useCallback((e) => {
+ 		if (e.target.value === "") {
+-			// if we cleared the keyword, set it back to recent
+ 			setActiveTab("recent");
+ 		} else {
+-			// if we have a keyword, and it changed, set it back to all
+ 			setActiveTab("all");
+ 		}
+ 
+ 		setKeyword(e.target.value);
+ 	}, [setActiveTab, setKeyword]);
+ 
+-	const onBlur = useCallback(() => {
++	const onClose = useCallback(() => {
+ 		setShowDropdown(false);
+ 	}, [setShowDropdown]);
+ 
+-	const onFocus = useCallback(() => {
++	const openOverlay = useCallback(() => {
+ 		setShowDropdown(true);
+ 	}, [setShowDropdown]);
+ 
++	const returnFocusToInput = useCallback(() => {
++		skipNextFocusOpenRef.current = true;
++		inputRef.current?.focus();
++		requestAnimationFrame(() => {
++			skipNextFocusOpenRef.current = false;
++		});
++	}, []);
++
++	const closeOverlayAndReturnFocus = useCallback(() => {
++		onClose();
++		returnFocusToInput();
++	}, [onClose, returnFocusToInput]);
++
++	const onFocus = useCallback(() => {
++		if (skipNextFocusOpenRef.current) {
++			return;
++		}
++
++		openOverlay();
++	}, [openOverlay]);
++
++	const onInputClick = useCallback(() => {
++		if (!showDropdown) {
++			openOverlay();
++		}
++	}, [showDropdown, openOverlay]);
++
++	const onInputKeyDown = useCallback((e: KeyboardEvent<HTMLInputElement>) => {
++		if (e.key === "Enter") {
++			e.preventDefault();
++			if (!showDropdown) {
++				openOverlay();
++				return;
++			}
++
++			focusFirstInOverlay(dropdownRef.current);
++			return;
++		}
++
++		if (e.key === "Tab" && !e.shiftKey && showDropdown) {
++			e.preventDefault();
++			focusFirstInOverlay(dropdownRef.current);
++		}
++	}, [showDropdown, openOverlay]);
++
+ 	const onSetActiveTab = useCallback((name: string) => {
+ 		setActiveTab(name);
+ 	}, [setActiveTab]);
+ 
++	useEffect(() => {
++		if (!showDropdown) {
++			return;
++		}
++
++		const container = containerRef.current;
++		if (!container) {
++			return;
++		}
++
++		const onContainerFocusOut = (e: globalThis.FocusEvent) => {
++			const next = e.relatedTarget;
++
++			if (next instanceof Node && container.contains(next)) {
++				return;
++			}
++
++			if (next instanceof Node && !container.contains(next)) {
++				onClose();
++				return;
++			}
++
++			// relatedTarget is often null in jsdom / when focus is still settling
++			requestAnimationFrame(() => {
++				requestAnimationFrame(() => {
++					const active = document.activeElement;
++
++					if (active instanceof Node && container.contains(active)) {
++						return;
++					}
++
++					onClose();
++				});
++			});
++		};
++
++		container.addEventListener("focusout", onContainerFocusOut);
++
++		return () => {
++			container.removeEventListener("focusout", onContainerFocusOut);
++		};
++	}, [showDropdown, onClose]);
++
++	useEffect(() => {
++		if (!showDropdown) {
++			return;
++		}
++
++		const onDocumentKeyDown = (e: globalThis.KeyboardEvent) => {
++			if (e.key !== "Escape") {
++				return;
++			}
++
++			e.preventDefault();
++			closeOverlayAndReturnFocus();
++		};
++
++		document.addEventListener("keydown", onDocumentKeyDown);
++
++		return () => {
++			document.removeEventListener("keydown", onDocumentKeyDown);
++		};
++	}, [showDropdown, closeOverlayAndReturnFocus]);
++
+ 	const data = query.data ?? defaultResult;
+ 
+ 	return (
+-		<ClickAwayListener onClickAway={onBlur}>
+-			<div data-testid="global-search">
++		<ClickAwayListener onClickAway={onClose}>
++			<div ref={containerRef} data-testid="global-search">
+ 				<StyledBarContainer ref={anchorRef}>
+ 					<StyledInput
++						ref={inputRef}
+ 						type="text"
+ 						placeholder="Search..."
++						aria-label="Search"
++						aria-expanded={showDropdown}
++						aria-controls={showDropdown ? GLOBAL_SEARCH_DROPDOWN_PANEL_ID : undefined}
+ 						value={keyword}
+ 						onChange={onChange}
+ 						onFocus={onFocus}
++						onClick={onInputClick}
++						onKeyDown={onInputKeyDown}
+ 					/>
+-					<SearchIcon className="icon"/>
++					<SearchIcon className="icon" aria-hidden="true"/>
+ 				</StyledBarContainer>
+ 				<Popper
+ 					open={showDropdown}
+ 					anchorEl={anchorRef.current}
+ 					placement="bottom-end"
++					disablePortal
+ 					sx={{
+ 						zIndex: 3
+ 					}}
+ 				>
+ 					<GlobalSearchDropdown
++						ref={dropdownRef}
+ 						keyword={settledKeyword}
+ 						data={data}
+ 						activeTab={activeTab}
+ 						onSetActiveTab={onSetActiveTab}
+-						onBlur={onBlur}
++						onBlur={onClose}
+ 					/>
+ 				</Popper>
+ 			</div>
+diff --git a/containers/react/src/components/GlobalSearch/GlobalSearchDropdown.tsx b/containers/react/src/components/GlobalSearch/GlobalSearchDropdown.tsx
+index 3571428c3..894cc2069 100644
+--- a/containers/react/src/components/GlobalSearch/GlobalSearchDropdown.tsx
++++ b/containers/react/src/components/GlobalSearch/GlobalSearchDropdown.tsx
+@@ -1,6 +1,7 @@
+-import { useMemo, useCallback } from "react";
++﻿import { forwardRef, useMemo, useCallback } from "react";
+ import Paper from "@mui/material/Paper";
+ import SideNav, { Item } from "@simpleview/sv-mosaic/components/SideNav";
++import theme from "@simpleview/sv-mosaic/theme";
+ import styled from "styled-components";
+ import decodeModelGid from "@simpleviewinc/svac-core/lib/decodeModelGid";
+ 
+@@ -13,34 +14,41 @@ import type {
+ import useRecentlyViewed from "#root/hooks/useRecentlyViewed";
+ import GlobalSearchDropdownItems from "./GlobalSearchDropdownItems";
+ 
++export const GLOBAL_SEARCH_DROPDOWN_PANEL_ID = "global-search-dropdown-panel";
++
+ const StyledDropdown = styled.div`
+ 	width: 700px;
+ 	height: 300px;
+ 	display: flex;
++	color: ${theme.color.black};
+ 
+ 	& > .tabs {
+ 		overflow-y: auto;
+ 		overflow-x: hidden;
+-	}
+ 
+-	& > .tabs > nav {
+-		height: 100%;
++		nav {
++			height: 100%;
++
++			button {
++				color: inherit;
++			}
++		}
+ 	}
+ `
+ 
+-export default function GlobalSearchDropdown({
+-	keyword,
+-	data,
+-	activeTab,
+-	onSetActiveTab,
+-	onBlur
+-}: {
++const GlobalSearchDropdown = forwardRef<HTMLDivElement, {
+ 	keyword: string
+ 	data: GlobalSearchQueryResult
+ 	activeTab: string
+ 	onSetActiveTab: GlobalSearchOnSetActiveTab
+ 	onBlur: GlobalSearchOnBlur
+-}) {
++}>(function GlobalSearchDropdown({
++	keyword,
++	data,
++	activeTab,
++	onSetActiveTab,
++	onBlur
++}, ref) {
+ 	const recentlyViewed = useRecentlyViewed();
+ 
+ 	const sideNavItems = useMemo(() => {
+@@ -105,7 +113,11 @@ export default function GlobalSearchDropdown({
+ 
+ 	return (
+ 		<Paper elevation={3}>
+-			<StyledDropdown data-testid="global-search-dropdown">
++			<StyledDropdown
++				ref={ref}
++				id={GLOBAL_SEARCH_DROPDOWN_PANEL_ID}
++				data-testid="global-search-dropdown"
++			>
+ 				<div className="tabs">
+ 					<SideNav
+ 						items={sideNavItems}
+@@ -120,4 +132,6 @@ export default function GlobalSearchDropdown({
+ 			</StyledDropdown>
+ 		</Paper>
+ 	)
+-}
++});
++
++export default GlobalSearchDropdown;

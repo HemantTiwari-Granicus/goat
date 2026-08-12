@@ -1,0 +1,82 @@
+4320ab5e8bf845ea053d7fcf88bae868db68148d
+DMSMVR-5192: stop home page from capturing main nav arrow-down focus (#1568)
+Shri Shah
+Tue Jun 30 19:58:48 2026 +0530
+
+diff --git a/containers/react/src/components/Home/Bulletins.tsx b/containers/react/src/components/Home/Bulletins.tsx
+index 0305cb570..91cedbebe 100644
+--- a/containers/react/src/components/Home/Bulletins.tsx
++++ b/containers/react/src/components/Home/Bulletins.tsx
+@@ -34,7 +34,6 @@ export default function Bulletins() {
+ 					label={val.title}
+ 					href={val.summary_url}
+ 					type="drawer"
+-					navItem
+ 				/>
+ 			}
+ 			subtitle={<>Published - <DateChip date={val.created_at}/></>}
+diff --git a/containers/react/src/components/Home/Home.tsx b/containers/react/src/components/Home/Home.tsx
+index 9a854c25c..293e16031 100644
+--- a/containers/react/src/components/Home/Home.tsx
++++ b/containers/react/src/components/Home/Home.tsx
+@@ -1,4 +1,3 @@
+-import { useRef } from "react";
+ import styled from "styled-components";
+ 
+ import PageWrapper from "#root/components/PageTypes/PageWrapper";
+@@ -7,7 +6,6 @@ import FeaturedBulletin from "./FeaturedBulletin";
+ import Bulletins from "./Bulletins";
+ import RecentlyViewed from "./RecentlyViewed";
+ import theme from "@simpleview/sv-mosaic/theme";
+-import { NAV_ITEM_ATTR, useKeyboardNavZone } from "#root/components/KeyboardNav";
+ 
+ const StyledDiv = styled.div`
+ 	display: grid;
+@@ -21,22 +19,9 @@ const StyledDiv = styled.div`
+ `;
+ 
+ export default function Home() {
+-	const containerRef = useRef<HTMLDivElement>(null);
+-
+-	// Result rows continue the primary nav chain: ArrowDown past the last main
+-	// nav item flows into these rows, and ArrowUp from the first row goes back.
+-	useKeyboardNavZone({
+-		id: "home-result-rows",
+-		chainId: "primary",
+-		order: 1,
+-		containerRef,
+-		// Require a real href so focus lands on an actually focusable anchor.
+-		itemSelector: `a[href][${NAV_ITEM_ATTR}]`
+-	});
+-
+ 	return (
+ 		<PageWrapper>
+-			<StyledDiv data-testid="home" ref={containerRef}>
++			<StyledDiv data-testid="home">
+ 				<div className="slot1">
+ 					<WelcomeWidget/>
+ 				</div>
+diff --git a/containers/react/src/components/Home/RecentlyViewed.tsx b/containers/react/src/components/Home/RecentlyViewed.tsx
+index 27b6af83f..d0eb5df73 100644
+--- a/containers/react/src/components/Home/RecentlyViewed.tsx
++++ b/containers/react/src/components/Home/RecentlyViewed.tsx
+@@ -15,7 +15,6 @@ export default function RecentlyViewed() {
+ 					label={val.title}
+ 					href={val.href}
+ 					type="main"
+-					navItem
+ 				/>
+ 			}
+ 			subtitle={val.subtitle}
+diff --git a/containers/react/src/components/Home/WelcomeWidget.tsx b/containers/react/src/components/Home/WelcomeWidget.tsx
+index 82d7868ff..ea32f33fd 100644
+--- a/containers/react/src/components/Home/WelcomeWidget.tsx
++++ b/containers/react/src/components/Home/WelcomeWidget.tsx
+@@ -210,7 +210,6 @@ function ListItem({
+ 			<Link
+ 				href={href}
+ 				type="main"
+-				navItem
+ 				label={
+ 					<StyledLabel>
+ 						<Icon />

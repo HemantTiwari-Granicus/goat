@@ -1,0 +1,65 @@
+ed475f1c52c067ab5ad72f35e54068bb9b836bdd
+DMSMVR-4209 Refactor DateChip component to use <time> element and imp… (#1515)
+sourabh-soni-g58
+Fri May 29 21:16:38 2026 +0530
+
+diff --git a/containers/react/src/components/DateChip/DateChip.tsx b/containers/react/src/components/DateChip/DateChip.tsx
+index c605c63e9..414ff3491 100644
+--- a/containers/react/src/components/DateChip/DateChip.tsx
++++ b/containers/react/src/components/DateChip/DateChip.tsx
+@@ -14,13 +14,16 @@ export default function DateChip({
+ 	method = "formatShort"
+ }: DateChipProps) {
+ 	const dateUtils = useDateUtils();
++	const title = method === "formatTime" ? dateUtils.formatTime(date) : dateUtils.formatLong(date);
++	const dateTime = method === "formatTime" ? undefined : new Date(date).toISOString();
+ 
+ 	return (
+-		<span
++		<time
+ 			data-testid="date-chip"
+-			title={method === "formatTime" ? dateUtils.formatTime(date) : dateUtils.formatLong(date)}
++			dateTime={dateTime}
++			title={title}
+ 		>
+ 			{dateUtils[method](date)}
+-		</span>
++		</time>
+ 	)
+ }
+diff --git a/containers/react/src/components/Nutshell/Nutshell.tsx b/containers/react/src/components/Nutshell/Nutshell.tsx
+index 30a9de576..7861ebc64 100644
+--- a/containers/react/src/components/Nutshell/Nutshell.tsx
++++ b/containers/react/src/components/Nutshell/Nutshell.tsx
+@@ -56,11 +56,11 @@ export default function Nutshell(props: NutshellProps) {
+ 			<div>
+ 				{
+ 					title &&
+-					<Title aria-label="record-title">{ title }</Title>
++					<Title data-testid="nutshell-title">{ title }</Title>
+ 				}
+ 				{
+ 					subtitle &&
+-					<Subtitle aria-label="record-sub-info">{ subtitle }</Subtitle>
++					<Subtitle data-testid="nutshell-subtitle">{ subtitle }</Subtitle>
+ 				}
+ 				{
+ 					text &&
+diff --git a/containers/test-ui/src/pages/NutshellContent.ts b/containers/test-ui/src/pages/NutshellContent.ts
+index c642bcf37..77be28a10 100644
+--- a/containers/test-ui/src/pages/NutshellContent.ts
++++ b/containers/test-ui/src/pages/NutshellContent.ts
+@@ -45,11 +45,11 @@ export default class NutshellContent extends PageTypeBase {
+ 	 */
+ 	async expectNutshellEntry(entry: Locator, expected: NutshellEntryContent) {
+ 		if (expected.title) {
+-			const locator = entry.locator('[aria-label="record-title"]');
++			const locator = entry.locator('[data-testid="nutshell-title"]');
+ 			await expect(locator).toHaveText(expected.title);
+ 		}
+ 		if (expected.subtitle) {
+-			const locator = entry.locator('[aria-label="record-sub-info"]');
++			const locator = entry.locator('[data-testid="nutshell-subtitle"]');
+ 			await expect(locator).toHaveText(expected.subtitle);
+ 		}
+ 		if (expected.text) {

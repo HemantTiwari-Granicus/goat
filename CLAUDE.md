@@ -156,7 +156,40 @@ reports "no element matched" rather than "not in the accessibility tree" ·
 `aria-at-data`'s CDP routing undercounts — the measured floor is 76 of 395 P1 assertions (19.2%), not
 56 (14.2%), because `posinset`/`setsize`/`haspopup`/`current`/`required` are misrouted to the snapshot.
 
-Phase order: 0a data → 0b oracle → **0c calibration (hard gate)** → 1 codemods → 2 fix loop → MCP wrapper.
+**Phase 1 is done — [COMPLETENESS.md](./COMPLETENESS.md), and it redefines Phase 2.** Measured against 10
+closed Apex tickets whose human fix is in git history: **only 2 of 10 compile to a spec at all.** The
+predicted failure (a complete fix of an incomplete spec) is real but secondary — the dominant one is that
+Gate 0 refuses 8 of 10 real tickets. Safe, correct, and a hard cap on autonomy at 20%.
+
+The blocker underneath is a **vocabulary gap, not a template gap**: 7 of 13 properties real fixes
+establish cannot be stated in the IR at all, and 4 of the 8 `BehaviorScenarioSchema` scenarios were needed
+by no real ticket. **Phase 2 opens with a schema change** — writing templates first produces templates
+that cannot say what they need to say.
+
+Four more traps it found, each cheap to fix and expensive to rediscover:
+- **`allowedWritePaths: ['src/**']` forbids 16 of 16 files** both compilable tickets need — Apex is
+  `containers/react/src/…`, which does not start with `src/`. `maxFilesChanged: 5` is below what 4 of 10
+  real fixes needed. Schema-validated, **enforced nowhere** — latent until the runner exists.
+- **The ticket names one instance; the fix touches N.** 2 of 2 name tickets: 4569 named the Notes "+" and
+  the human fixed 4 buttons; 4913 named Restore and the human fixed 10.
+- **Spec breadth ≠ substrate coverage.** `97a4e1` asserts over all buttons, so it *would* catch all 4 — on
+  a page substrate. A component harness (Storybook, the chosen adopter surface) renders one at a time and
+  catches one. The verdict looks identical either way.
+- **5 of 10 fixes had to update test selectors in lockstep.** Change an `aria-label` used as a Playwright
+  hook and CI goes red — the PR is rejected regardless of the oracle's verdict.
+
+**Humans do not hit 100% per ticket either.** 5 of 10 tickets are follow-ups to an earlier a11y fix:
+`5055` reworked 51% of `4195`'s added lines, `5192` is a 100% partial revert of `5110`, and `4196` is a
+shipped false-PASS (the first skip-link fix put `id="main-content"` on a wrapper div). Keep the 100% bar,
+but state it as *stricter than human*, not parity. And note `5110`→`5192` is an a11y fix breaking another
+a11y feature with both states axe-clean — **exactly what G5 exists to catch, and G5 is blocked.**
+
+**The real Jira label is `Apex-Accessibility`** (43 total / 28 open / 15 closed), not `wcag` (148/60).
+`BACKLOG-TRIAGE.md` never found it. Neither query alone finds the set — 3 of these 10 carry no
+accessibility label at all and surfaced only through commit messages.
+
+Phase order: 0a data → 0b oracle → **0c calibration (hard gate)** → **1 completeness (done)** → 2 schema +
+templates → 3 ticket→rule → 4 codemods → 5 loop.
 
 ## Working here
 

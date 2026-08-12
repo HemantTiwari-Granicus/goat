@@ -1,0 +1,120 @@
+1e2724b012ca384e60f9fabd6f0f8d9ac5eb4626
+DMSMVR-5071: Global Search overlay - Mouse click on result link/side menu is not working (#1616)
+Shri Shah
+Wed Aug 12 01:06:00 2026 +0530
+
+diff --git a/containers/react/src/components/GlobalSearch/useGlobalSearchOverlayFocus.ts b/containers/react/src/components/GlobalSearch/useGlobalSearchOverlayFocus.ts
+index 63ede7fe1..5c7aaecf2 100644
+--- a/containers/react/src/components/GlobalSearch/useGlobalSearchOverlayFocus.ts
++++ b/containers/react/src/components/GlobalSearch/useGlobalSearchOverlayFocus.ts
+@@ -35,6 +35,7 @@ export default function useGlobalSearchOverlayFocus({
+ 	const dropdownRef = useRef<HTMLDivElement>(null);
+ 	const skipNextFocusOpenRef = useRef(false);
+ 	const suppressFocusOutCloseRef = useRef(false);
++	const pointerSuppressFocusOutCloseRef = useRef(false);
+ 	const pendingOverlayFocusRef = useRef<PendingOverlayFocus | null>(null);
+ 	const overlayFocusZoneRef = useRef<GlobalSearchOverlayFocusZone | null>(null);
+ 
+@@ -170,6 +171,9 @@ export default function useGlobalSearchOverlayFocus({
+ 		suppressFocusOutCloseRef.current = suppress;
+ 	}, []);
+ 
++	// Safari can fire focusout on mousedown (before click) when leaving the input
++	// for an overlay control. Suppress close for the duration of an in-overlay
++	// pointer gesture so the click can still reach result links / side nav.
+ 	useEffect(() => {
+ 		if (!showDropdown) {
+ 			return;
+@@ -181,9 +185,46 @@ export default function useGlobalSearchOverlayFocus({
+ 		}
+ 
+ 		let cancelled = false;
++		let pointerGestureActive = false;
++
++		const isFocusOutCloseSuppressed = () => {
++			return suppressFocusOutCloseRef.current || pointerSuppressFocusOutCloseRef.current;
++		};
++
++		const clearPointerGestureSuppress = () => {
++			if (!pointerGestureActive) {
++				return;
++			}
++
++			pointerGestureActive = false;
++			requestAnimationFrame(() => {
++				requestAnimationFrame(() => {
++					if (cancelled || pointerGestureActive) {
++						return;
++					}
++
++					pointerSuppressFocusOutCloseRef.current = false;
++				});
++			});
++		};
++
++		const onContainerPointerDown = (e: PointerEvent) => {
++			const dropdown = dropdownRef.current;
++			const target = e.target;
++			if (!(target instanceof Node) || !dropdown?.contains(target)) {
++				return;
++			}
++
++			pointerGestureActive = true;
++			pointerSuppressFocusOutCloseRef.current = true;
++		};
++
++		const onContainerPointerUp = () => {
++			clearPointerGestureSuppress();
++		};
+ 
+ 		const onContainerFocusOut = (e: FocusEvent) => {
+-			if (suppressFocusOutCloseRef.current) {
++			if (isFocusOutCloseSuppressed()) {
+ 				return;
+ 			}
+ 
+@@ -192,15 +233,19 @@ export default function useGlobalSearchOverlayFocus({
+ 				return;
+ 			}
+ 
++			// A known outside relatedTarget means focus already left the widget, so
++			// close without waiting for the activeElement recheck. Safari's
++			// mousedown focusout is handled by the pointer suppress check above.
+ 			if (related instanceof Node && !container.contains(related)) {
+ 				suppressFocusOutCloseRef.current = false;
++				pointerSuppressFocusOutCloseRef.current = false;
+ 				onClose();
+ 				return;
+ 			}
+ 
+ 			requestAnimationFrame(() => {
+ 				requestAnimationFrame(() => {
+-					if (cancelled || suppressFocusOutCloseRef.current) {
++					if (cancelled || isFocusOutCloseSuppressed()) {
+ 						return;
+ 					}
+ 
+@@ -211,15 +256,23 @@ export default function useGlobalSearchOverlayFocus({
+ 					}
+ 
+ 					suppressFocusOutCloseRef.current = false;
++					pointerSuppressFocusOutCloseRef.current = false;
+ 					onClose();
+ 				});
+ 			});
+ 		};
+ 
++		container.addEventListener("pointerdown", onContainerPointerDown, true);
++		container.addEventListener("pointerup", onContainerPointerUp, true);
++		container.addEventListener("pointercancel", onContainerPointerUp, true);
+ 		container.addEventListener("focusout", onContainerFocusOut);
+ 
+ 		return () => {
+ 			cancelled = true;
++			pointerSuppressFocusOutCloseRef.current = false;
++			container.removeEventListener("pointerdown", onContainerPointerDown, true);
++			container.removeEventListener("pointerup", onContainerPointerUp, true);
++			container.removeEventListener("pointercancel", onContainerPointerUp, true);
+ 			container.removeEventListener("focusout", onContainerFocusOut);
+ 		};
+ 	}, [showDropdown, onClose]);

@@ -6,48 +6,35 @@
 
 ## START HERE — first session in a new chat
 
-**Next move is Phase 1** (§ below): build the spec-completeness eval set. Everything else is either done,
-parallel, or gated behind it. Do not build the fixer first — that measures it with an instrument blind to
-its most important failure mode.
+**Phase 1 is DONE (2026-08-12). Read [COMPLETENESS.md](./COMPLETENESS.md) — it redefines Phase 2.**
 
-Two things were checked on 2026-08-12 and change how Phase 1 starts:
+**Next move is Phase 2, and it opens with a schema change, not with templates.** The measured blocker is
+that the IR cannot *state* what real fixes establish: 7 of 13 needed properties have no expressible form,
+and 4 of the 8 behaviour scenarios that do exist were needed by no real ticket. Writing templates first
+produces templates that cannot say what they need to say.
 
-**`sv-mosaic` is not checked out anywhere on this machine.** Phase 1 as written depends on reading its git
-history, so either clone it first —
+**In priority order:**
+
+1. **Add the five missing behaviour scenarios** (COMPLETENESS §1): arrow-traverses-composite,
+   arrow-does-not-escape-at-boundary, focus-moves-into-region-on-open, activation-moves-focus-to-target,
+   pointer-activation-preserves-focus-target. Retire or justify the four unused ones.
+2. **Fix the two latent scope defects** (COMPLETENESS §6) — one-line changes that currently void 100% of
+   the files both compilable tickets need. `allowedWritePaths: ['src/**']` does not match Apex's
+   `containers/react/src/…` layout, and `maxFilesChanged: 5` is below what 4 of 10 real fixes needed.
+3. **Then** write templates for the newly-expressible scenarios, and re-run `eval/phase1/measure.mjs` —
+   the 2-of-10 compile rate is the number to move.
+
+**Do not treat 20% as the ceiling on the backlog.** It is the ceiling on *today's reach*. See the
+reconciliation of 71% vs 20% in COMPLETENESS.
+
+**Still open:** a held-out set for a per-ticket completeness *rate*. These 10 are all the closed Apex
+tickets with recoverable fixes, so the rate needs `sv-mosaic`, which is **not checked out**:
 
 ```bash
 git clone git@github.com:simpleviewinc/sv-mosaic.git /Users/Shared/sv-kubernetes/applications/sv-mosaic
 ```
 
-— or take the shortcut below.
-
-**`apex` IS checked out, and already carries the ticket→commit link Phase 1 needs:**
-
-```
-/Users/Shared/sv-kubernetes/applications/apex   (git@github.com:simpleviewinc/apex.git)
-  536 commits referencing DMSMVR-nnnn in the last 2000
-  0 referencing MOS-nnnn — those live in sv-mosaic
-  depends on @simpleview/sv-mosaic 46.1.0
-```
-
-So **Phase 1 can begin today against apex**, without cloning anything. Cross-reference the closed
-`labels = wcag` DMSMVR tickets (84 closed, per `BACKLOG-TRIAGE.md`) against those 536 commits, and each
-match is one eval case: ticket text in, human diff as ground truth.
-
-**One caveat to test early, not assume:** `BACKLOG-TRIAGE.md` found 20 of 24 open Apex tickets say
-*"confirm when Mosaic has implemented"*, so some apex commits may be version bumps rather than real fixes.
-Check a handful before building the whole harness on them. If most are bumps, clone `sv-mosaic` and use
-its `MOS-nnnn` history instead — the measurement is the same either way.
-
-**Concretely, session one:**
-
-1. `git log --oneline -3000 | grep -oE 'DMSMVR-[0-9]+'` in apex → candidate ticket keys.
-2. Pull those tickets from Jira (credentials in `~/.cursor/.env`, `JIRA_PERSONAL_TOKEN`, host
-   `jira.granicus.com`, Bearer auth — read-only; see `BACKLOG-TRIAGE.md` for the working query shape).
-3. Keep the ones whose commit actually changes markup or styles. Target 20–30.
-4. For each: compile a spec with `compileFromRule`, then diff what it asserts against what the human
-   changed. Every human change the spec did not assert is a completeness gap.
-5. Write the taxonomy. **Phase 2 is defined by what this finds, not by what is written below.**
+The taxonomy does not depend on that clone. The rate does.
 
 Read `CLAUDE.md` fully first — it is short, and every line in it was paid for by a measured false-PASS.
 
@@ -91,7 +78,9 @@ ships a wrong fix 1 time in 10 can never run unattended.
 | Rules clean in **both** directions | **15 of 23** — detect *and* confirm, no false-FAILs |
 | Corpus covered by those 15 | 112 of 229 scored cases (49%) |
 | Gate 0 coverage of ACT corpus | 28.1% |
-| Real DMSMVR tickets classed compilable | 17 of 24 (71%) |
+| Real DMSMVR tickets classed compilable *by reading* | 17 of 24 (71%) |
+| Real closed tickets that **actually compile** | **2 of 10 (20%)** — COMPLETENESS.md |
+| Needed properties the IR cannot state | **7 of 13** |
 | Built | 5 libraries, 174 tests |
 | Not built | fixer, codemods, orchestrator, runner, SCM/tracker adapters, CLI, MCP |
 | Blocked | G5 non-regression (ADR 0002) |
@@ -129,40 +118,41 @@ keys, so **git history links human fixes to tickets** — which is the ground tr
 
 ---
 
-## Phase 1 — the instrument. Build this before the fixer.
+## Phase 1 — the instrument. ~~Build this before the fixer.~~ **DONE 2026-08-12.**
 
-**The gap that matters is not a sloppy fix. It is a complete fix of an incomplete specification.** The
-oracle says PASS, the PR merges, and the component is still unusable — because Gate 0 asserted less than
-the ticket described.
+Built against **10 closed Apex tickets** with the human fix in git history — `eval/phase1/`, full results
+in [COMPLETENESS.md](./COMPLETENESS.md). The apex-vs-mosaic caveat resolved in apex's favour: the commits
+are real markup and behaviour changes, not Mosaic version bumps.
 
-Nothing currently measures this, and **the ACT corpus structurally cannot**: every ACT case tests exactly
-one rule in isolation, so spec completeness there is 100% by construction. All 319 cases say nothing
-about it.
+**The hypothesis was wrong in an instructive way.** The predicted failure — a complete fix of an
+incomplete specification — is real but secondary. The dominant one is that **8 of 10 tickets produce no
+specification at all.** Gate 0 refuses, correctly and safely, and the loop never starts. That is a
+coverage result, not a safety result: the 0.00% false-PASS figure is untouched, and refusal is the system
+working as designed. But it caps end-to-end autonomy at 20% regardless of the fixer.
 
-**Build:** an eval set of 20–30 closed `sv-mosaic` accessibility tickets where the human fix is in git
-history. For each — compile a spec from the ticket text, then diff what the spec asserts against what the
-human actually changed. **Every change the human made that the spec did not assert is a completeness gap.**
+Beneath it, four gaps in descending order: the **vocabulary gap** (7 of 13 needed properties are not
+statable in the IR), **one-reported-instance/N-site fixes** (2 of 2 name tickets), **fixes outside JSX**
+where no codemod would look (2 of 10), and **test-selector co-changes** (5 of 10).
 
-Note the label problem first: `BACKLOG-TRIAGE.md` found `labels = wcag` returns **no MOS tickets at all**,
-so these must be found another way — commit messages, `aria`/`a11y`/`accessibility` in ticket text. Settle
-the taxonomy while doing it; the deck's "63 open" still does not reproduce against any query.
+**Exit partially met.** Taxonomy: delivered. Per-ticket completeness *rate*: needs a held-out set, which
+needs `sv-mosaic` cloned.
 
-**Exit:** a measured per-ticket completeness rate on held-out tickets, plus a taxonomy of what specs miss.
-
-**This phase is expected to change the plan.** The hypothesis is that gaps cluster in predictable places
-— state as well as role, focus management as well as markup, the keyboard path as well as the ARIA — but
-that is a guess, and Phase 2 is defined by what this finds, not by what is written here.
+**One finding that revises §0.** 5 of 10 tickets are follow-up fixes to an earlier accessibility fix —
+`5055` reworked 51% of `4195`'s lines; `5192` is a 100% partial revert of `5110`. **Humans do not hit
+100% per ticket either.** The bar stays, but state it as *stricter than human*, not parity.
 
 ---
 
 ## Phase 2 — close the completeness gaps
 
-Driven entirely by Phase 1's taxonomy. Likely to need richer templates, possibly new assertion kinds.
+**Now defined by COMPLETENESS.md, and it opens with a schema change.** Templates cannot be written for
+properties the IR cannot state — add the five missing behaviour scenarios first, fix the two scope
+defects, then write templates and re-measure with `eval/phase1/measure.mjs`.
 
 This is also where **G3 and G4 finally get corpus evidence.** They are built, reviewed, and have never
 been exercised by a single corpus case, because no template emits `announcement` or `aria-at` assertions.
-Real tickets about announced state are what will route to them. Expect defects — every previous expansion
-of scope has produced them.
+Phase 1 confirms the demand is there — `5055` alone establishes announcement, state, keyboard and
+focus-management properties in one fix. Expect defects; every previous expansion of scope has produced them.
 
 **Exit:** spec completeness at or above the bar set in Phase 1, on tickets held out from Phase 2's work.
 
@@ -252,5 +242,12 @@ Phase 0 ─┬─▶ Phase 1 ──▶ Phase 2 ──▶ Phase 3 ─┐
 Phase 4 does not depend on Phases 1–3 and can run alongside them — the clean 11 are already measured.
 Phase 5 needs both branches. Phase 6 is the only phase gated on G5.
 
-**Do not reorder Phase 1 after the fixer.** Building the fixer first means measuring it with an
-instrument that cannot see its most important failure mode.
+~~**Do not reorder Phase 1 after the fixer.**~~ Phase 1 is done, and it earned its place: the instrument
+found that the fixer had nothing to be measured against on 8 of 10 tickets.
+
+**G5 should move earlier than Phase 6.** It was ranked last on the strength of an external number
+(~30% of LLM patches introduce regressions). Phase 1 replaces that with a local, measured one: **2 of 10
+human fixes regressed something, and `5192` is a pure partial revert of `5110`.** Both states are
+axe-clean — the difference is keyboard behaviour only — so G5 is the only gate that could have caught it,
+and it does not exist. Codemods (Phase 4) reduce this risk but do not remove it: `5110` → `5192` was a
+scoped, deliberate change by a human that still over-reached.

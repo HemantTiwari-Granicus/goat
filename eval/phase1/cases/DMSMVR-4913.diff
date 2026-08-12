@@ -1,0 +1,255 @@
+2d638c253ba37170b1133132a682a3350e4460e1
+DMSMVR-4913: Show summary toolbar action labels (including Restore) for consistency (#1506)
+Brian Abney
+Thu Jun 18 06:28:16 2026 -0700
+
+diff --git a/containers/react/src/components/SummaryContent/SummaryContent.tsx b/containers/react/src/components/SummaryContent/SummaryContent.tsx
+index fd6b90061..d058b4cbd 100644
+--- a/containers/react/src/components/SummaryContent/SummaryContent.tsx
++++ b/containers/react/src/components/SummaryContent/SummaryContent.tsx
+@@ -35,6 +35,14 @@ const StyledMainContent = styled.div`
+ 	}
+ `;
+ 
++/** TopSummary icon buttons expect a dark icon on light toolbar unless overridden. */
++function withDefaultSummaryMIconColor<T extends { mIcon?: unknown; mIconColor?: unknown }>(action: T): T {
++	if (action.mIcon == null || action.mIconColor !== undefined) {
++		return action;
++	}
++	return { ...action, mIconColor: "black" };
++}
++
+ export interface SummaryContentProps extends Pick<TopSummaryProps, "title" | "descriptionItems" | "mainActions" | "additionalActions"> {
+ 	sideNav: SummarySideNavProcessed[][]
+ }
+@@ -48,14 +56,14 @@ export default function SummaryContent(props: SummaryContentProps) {
+ 	const navigate = useNavigate();
+ 
+ 	const mainActions = useMemo(() => {
+-		return filterShownArray(props.mainActions ?? EMPTY_MUTABLE_ARRAY);
++		return filterShownArray(props.mainActions ?? EMPTY_MUTABLE_ARRAY).map(withDefaultSummaryMIconColor);
+ 	}, [props.mainActions]);
+ 
+ 	const additionalActions = useMemo(() => {
+ 		const shown = filterShownArray(props.additionalActions ?? EMPTY_MUTABLE_ARRAY);
+ 
+ 		// mosaic doesn't like the actions having a name key so we omit it
+-		return shown.map(val => omit(val, ["name"]));
++		return shown.map(val => withDefaultSummaryMIconColor(omit(val, ["name"])));
+ 	}, [props.additionalActions]);
+ 
+ 	const sideNav = useMemo(() => {
+diff --git a/containers/shared/src/buttons/deleteItem.ts b/containers/shared/src/buttons/deleteItem.ts
+index c7a83188e..b4fa9c867 100644
+--- a/containers/shared/src/buttons/deleteItem.ts
++++ b/containers/shared/src/buttons/deleteItem.ts
+@@ -5,7 +5,7 @@ export default {
+ 	muiAttrs: {
+ 		"aria-label": "Delete Permanently"
+ 	},
+-	tooltip: "Delete permanently",
++	tooltip: "Delete Permanently",
+ 	variant: "text",
+ 	intent: "secondary"
+ } satisfies Partial<ButtonProps>
+diff --git a/containers/shared/src/buttons/summaryApprove.ts b/containers/shared/src/buttons/summaryApprove.ts
+index bce5f2f71..4fb3d1c1c 100644
+--- a/containers/shared/src/buttons/summaryApprove.ts
++++ b/containers/shared/src/buttons/summaryApprove.ts
+@@ -29,11 +29,11 @@ export default function summaryApprove({ disabled, tooltip }: SummaryApproveArgs
+ 	return {
+ 		name: "approve",
+ 		label: "Approve",
++		tooltip: tooltip ?? "Approve",
+ 		variant: "text",
+ 		intent: "secondary",
+ 		onClick: $callback("common.navigate", summaryApproveNavigateArgs),
+ 		show: $callback("summary.showApprove"),
+ 		...(disabled !== undefined ? { disabled } : {}),
+-		...(tooltip !== undefined ? { tooltip } : {}),
+ 	};
+ }
+diff --git a/containers/shared/src/buttons/summaryArchive.ts b/containers/shared/src/buttons/summaryArchive.ts
+index 14c911b3e..0433b5106 100644
+--- a/containers/shared/src/buttons/summaryArchive.ts
++++ b/containers/shared/src/buttons/summaryArchive.ts
+@@ -1,7 +1,7 @@
+ import archive from "./archive";
+ import { $callback } from "#root/ejson";
+ import type {
+-	PageConfigGridAdditionalAction
++	PageConfigGridSummaryAdditionalAction
+ } from "#root/types";
+ 
+ export default {
+@@ -9,4 +9,4 @@ export default {
+ 	label: "Archive",
+ 	onClick: $callback("summary.archive"),
+ 	show: $callback("summary.showArchive")
+-} satisfies PageConfigGridAdditionalAction
++} satisfies PageConfigGridSummaryAdditionalAction
+diff --git a/containers/shared/src/buttons/summaryClone.ts b/containers/shared/src/buttons/summaryClone.ts
+index 4cc357f76..2e3630259 100644
+--- a/containers/shared/src/buttons/summaryClone.ts
++++ b/containers/shared/src/buttons/summaryClone.ts
+@@ -1,11 +1,11 @@
+ import clone from "./clone";
+ import { $callback } from "#root/ejson";
+ import type {
+-	PageConfigGridPrimaryAction
++	PageConfigGridSummaryPrimaryAction
+ } from "#root/types";
+ 
+ export default {
+ 	...clone,
+ 	onClick: $callback("summary.clone"),
+ 	show: $callback("summary.showClone")
+-} satisfies PageConfigGridPrimaryAction
++} satisfies PageConfigGridSummaryPrimaryAction
+diff --git a/containers/shared/src/buttons/summaryDeleteItem.ts b/containers/shared/src/buttons/summaryDeleteItem.ts
+index 234648b55..d8fd435ee 100644
+--- a/containers/shared/src/buttons/summaryDeleteItem.ts
++++ b/containers/shared/src/buttons/summaryDeleteItem.ts
+@@ -1,14 +1,13 @@
+ import deleteItem from "./deleteItem";
+ import { $callback, $icon } from "#root/ejson";
+ import type {
+-	PageConfigButtonEJSON
++	PageConfigSummaryButtonEJSON
+ } from "#root/types";
+ 
+ export default {
+ 	...deleteItem,
+ 	label: "Delete",
+ 	mIcon: $icon("DeleteForever"),
+-	mIconColor: "black",
+ 	onClick: $callback("summary.delete"),
+ 	show: $callback("summary.showDelete")
+-} satisfies PageConfigButtonEJSON
++} satisfies PageConfigSummaryButtonEJSON
+diff --git a/containers/shared/src/buttons/summaryEdit.ts b/containers/shared/src/buttons/summaryEdit.ts
+index ea741a928..b2b8f8f30 100644
+--- a/containers/shared/src/buttons/summaryEdit.ts
++++ b/containers/shared/src/buttons/summaryEdit.ts
+@@ -1,13 +1,12 @@
+ import edit from "./edit";
+ import { $callback } from "#root/ejson";
+ import type {
+-	PageConfigGridPrimaryAction
++	PageConfigGridSummaryPrimaryAction
+ } from "#root/types";
+ 
+ export default {
+ 	...edit,  
+ 	label: "Edit",
+-	mIconColor: "black",
+ 	onClick: $callback("summary.edit"),
+ 	show: $callback("summary.showEdit")
+-} satisfies PageConfigGridPrimaryAction
++} satisfies PageConfigGridSummaryPrimaryAction
+diff --git a/containers/shared/src/buttons/summaryRequestApproval.ts b/containers/shared/src/buttons/summaryRequestApproval.ts
+index deb27c0af..cc8bb56c8 100644
+--- a/containers/shared/src/buttons/summaryRequestApproval.ts
++++ b/containers/shared/src/buttons/summaryRequestApproval.ts
+@@ -1,11 +1,12 @@
+ import { $callback, $var } from "#root/ejson";
+ import type {
+-	PageConfigGridPrimaryAction
++	PageConfigGridSummaryPrimaryAction
+ } from "#root/types";
+ 
+ export default {
+ 	name: "requestApproval",
+ 	label: "Request Approval",
++	tooltip: "Request Approval",
+ 	variant: "text",
+ 	intent: "secondary",
+ 	onClick: $callback("common.navigate", {
+@@ -22,4 +23,4 @@ export default {
+ 		}
+ 	}),
+ 	show: $callback("summary.showRequestApproval")
+-} satisfies PageConfigGridPrimaryAction
++} satisfies PageConfigGridSummaryPrimaryAction
+diff --git a/containers/shared/src/buttons/summaryRestore.ts b/containers/shared/src/buttons/summaryRestore.ts
+index 447519ea7..7ba325545 100644
+--- a/containers/shared/src/buttons/summaryRestore.ts
++++ b/containers/shared/src/buttons/summaryRestore.ts
+@@ -1,12 +1,13 @@
+ import restore from "./restore";
+ import { $callback } from "#root/ejson";
+ import type {
+-	PageConfigGridPrimaryAction
++	PageConfigGridSummaryPrimaryAction
+ } from "#root/types";
+ 
+ export default {
+ 	...restore,
++	label: "Restore",
+ 	variant: "text",
+ 	onClick: $callback("summary.restore"),
+ 	show: $callback("summary.showRestore")
+-} satisfies PageConfigGridPrimaryAction
++} satisfies PageConfigGridSummaryPrimaryAction
+diff --git a/containers/shared/src/buttons/summaryRework.ts b/containers/shared/src/buttons/summaryRework.ts
+index 49a50e759..a8c63ca43 100644
+--- a/containers/shared/src/buttons/summaryRework.ts
++++ b/containers/shared/src/buttons/summaryRework.ts
+@@ -1,11 +1,12 @@
+ import { $callback, $var } from "#root/ejson";
+ import type {
+-	PageConfigGridPrimaryAction
++	PageConfigGridSummaryPrimaryAction
+ } from "#root/types";
+ 
+ export default {
+ 	name: "rework",
+ 	label: "Rework",
++	tooltip: "Rework",
+ 	variant: "text",
+ 	intent: "secondary",
+ 	onClick: $callback("common.navigate", {
+@@ -22,4 +23,4 @@ export default {
+ 		}
+ 	}),
+ 	show: $callback("summary.showRework")
+-} satisfies PageConfigGridPrimaryAction
++} satisfies PageConfigGridSummaryPrimaryAction
+diff --git a/containers/shared/src/types.ts b/containers/shared/src/types.ts
+index 122ecf12f..ffd9697e6 100644
+--- a/containers/shared/src/types.ts
++++ b/containers/shared/src/types.ts
+@@ -129,6 +129,12 @@ export type PageConfigButtonEJSON = Omit<ButtonProps, "onClick" | "mIcon" | "men
+ 	disabled?: MosaicToggleEJSON
+ }
+ 
++/** Summary main actions must set explicit `label` and `tooltip` for display and a11y. */
++export type PageConfigSummaryButtonEJSON = PageConfigButtonEJSON & {
++	label: string
++	tooltip: NonNullable<PageConfigButtonEJSON["tooltip"]>
++}
++
+ /**
+  * TODO: dmsmvr-1772 This should be replaced with PageConfigButtonEJSON and PageConfigButton, but that's a refactor out of scope
+  */
+diff --git a/containers/shared/src/types_grid.ts b/containers/shared/src/types_grid.ts
+index 0224993ff..2b51dc287 100644
+--- a/containers/shared/src/types_grid.ts
++++ b/containers/shared/src/types_grid.ts
+@@ -312,6 +312,16 @@ export type PageConfigGridBulkAction = Omit<DataViewAction, keyof PageConfigGrid
+ 
+ export type PageConfigGridAdditionalAction = Omit<DataViewAdditionalAction, keyof PageConfigGridActionBase> & PageConfigGridActionBase
+ 
++/** Summary row actions must set explicit `label` and `tooltip` for display and a11y. */
++export type PageConfigGridSummaryPrimaryAction = PageConfigGridPrimaryAction & {
++	label: string
++	tooltip: NonNullable<PageConfigGridPrimaryAction["tooltip"]>
++}
++export type PageConfigGridSummaryAdditionalAction = PageConfigGridAdditionalAction & {
++	label: string
++	tooltip: NonNullable<PageConfigGridAdditionalAction["tooltip"]>
++}
++
+ export interface PageConfigGridColumn extends QueryableFieldProcessed {
+ 	/** The visible label of the column displayed to the user */
+ 	label: string

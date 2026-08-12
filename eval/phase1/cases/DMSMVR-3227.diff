@@ -1,0 +1,123 @@
+fad1db28cf9142f3a1b1497e9769307623107d7d
+Dmsmvr 3227 leisure summary buttons information tab (#1507)
+sourabh-soni-g58
+Mon Jun 8 22:18:57 2026 +0530
+
+diff --git a/containers/test-ui/src/pages/DmsPage.ts b/containers/test-ui/src/pages/DmsPage.ts
+index d478cda46..42cca491b 100644
+--- a/containers/test-ui/src/pages/DmsPage.ts
++++ b/containers/test-ui/src/pages/DmsPage.ts
+@@ -1,10 +1,9 @@
+ import { Locator, Page } from "playwright";
+-import FormPage, { FieldTupleSet } from "./FormPage";
+-import GridPage from "./GridPage";
++import FormPage, { FieldTupleSet, FormSubmitConfig } from "./FormPage";
++import GridPage, { GridExpectConfig } from "./GridPage";
+ import PageTypeBase from "./PageTypeBase";
+ import SummaryPage, { SummaryExpectConfig } from "./SummaryPage";
+ import { expect } from "@playwright/test";
+-import { GridExpectConfig } from "./GridPage";
+ import getGraphServer from "#root/utils/getGraphServer";
+ import assertQuery, { AssertQuery } from "@simpleviewinc/svac-core/lib/assertQuery";
+ 
+@@ -29,8 +28,10 @@ export interface ExpectedSnackbar {
+ export interface GridExpectCreate {
+ 	/** The URL path to navigate to before creating the form */
+ 	path: string;
+-	/** Array of field values to set in the form */
++	/** Field values on the create form */
+ 	formFields: FieldTupleSet[];
++	/** Footer action after fields. Omitted → submit (see {@link FormPage.submitForm}). */
++	formSubmit?: FormSubmitConfig;
+ 	/** Snackbar configuration to verify after form submission */
+ 	expectedSnackbar?: ExpectedSnackbar
+ 	/** Verify the data in the DB */
+@@ -153,13 +154,10 @@ class DmsPage {
+ 		// Wait for form to load
+ 		await form.waitLoaded();
+ 
+-		// Set field values
+ 		await form.setFieldValues(config.formFields);
+ 
+-		// Submit form
+-		await form.submit();
++		await form.submitForm(config.formSubmit);
+ 
+-		// Verify snackbar if expected
+ 		if (config.expectedSnackbar) {
+ 			await this.expectSnackbar(config.expectedSnackbar);
+ 		}
+diff --git a/containers/test-ui/src/pages/FormPage.ts b/containers/test-ui/src/pages/FormPage.ts
+index 982f6b9d7..4da1f4341 100644
+--- a/containers/test-ui/src/pages/FormPage.ts
++++ b/containers/test-ui/src/pages/FormPage.ts
+@@ -54,6 +54,16 @@ export type FieldTupleSet
+ 	| FieldAddressTupleSet
+ 	| FieldMapCoordinatesTupleSet
+ 
++/** Primary form footer action (matches visible button intent). */
++export type FormSubmitAction = "submit" | "publish" | "save_draft";
++
++export interface FormSubmitConfig {
++	/** Defaults to `"submit"` (same idea as `submit()`’s default label). */
++	action?: FormSubmitAction;
++	/** When the resolved action is `"submit"`, optional button label (defaults to `submit()` default). */
++	label?: string;
++}
++
+ export type FieldTupleExpect
+ 	= FieldToggleTuple
+ 	| FieldTextTuple
+@@ -384,6 +394,29 @@ class FormPage extends PageTypeBase {
+ 	async publish() {
+ 		await this.container.getByRole('button', { name: 'Publish', exact: true }).click();
+ 	}
++	/**
++	 * Save as draft (footer "Save Draft").
++	 */
++	async saveDraft() {
++		await this.container.getByRole("button", { name: "Save Draft", exact: true }).click();
++	}
++	/**
++	 * Click the configured footer action. Omitted / empty config → **submit** (primary `Submit` button).
++	 */
++	async submitForm(config: FormSubmitConfig = {}) {
++		const { action = "submit", label } = config;
++		switch (action) {
++		case "submit":
++			await this.submit(label);
++			break;
++		case "publish":
++			await this.publish();
++			break;
++		case "save_draft":
++			await this.saveDraft();
++			break;
++		}
++	}
+ 	/**
+ 	 * Returns the locator for a field by name
+ 	 */
+diff --git a/containers/test-ui/src/test/accounts/createTestData.ts b/containers/test-ui/src/test/accounts/createTestData.ts
+index 622e2338c..573e294ca 100644
+--- a/containers/test-ui/src/test/accounts/createTestData.ts
++++ b/containers/test-ui/src/test/accounts/createTestData.ts
+@@ -418,8 +418,10 @@ export const testEvents = [
+ 			]
+ 		},
+ 		channels: { set: ["1"] },
++		host_listing_id: "2",
+ 		host_type: { set: "listing" },
+ 		title: "Test Leisure Event Minimal",
++		venue_listing_id: "1",
+ 		venue_type: { set: "listing" }
+ 	},
+ 	{
+@@ -487,6 +489,7 @@ export const testEvents = [
+ 			long: -110.9521340444336
+ 		},
+ 		venue_name: "The Starr Pass Resort",
++		venue_region_id: "1",
+ 		venue_type: { set: "custom" },
+ 		weburl: "https://starrpassresort.com"
+ 	},

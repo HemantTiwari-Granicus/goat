@@ -1,0 +1,780 @@
+dea92ddbdf4f557273a6711227c1ded673c51381
+DMSMVR-5110: Arrow key navigation for main nav, sub nav, and summary pages (#1552)
+Shri Shah
+Fri Jun 26 22:28:09 2026 +0530
+
+diff --git a/containers/react/src/components/App/AppContent.tsx b/containers/react/src/components/App/AppContent.tsx
+index 49a678aba..5f8d19983 100644
+--- a/containers/react/src/components/App/AppContent.tsx
++++ b/containers/react/src/components/App/AppContent.tsx
+@@ -11,6 +11,7 @@ import {
+ } from "#root/components/PageTypes";
+ import MainContent from "#root/components/MainContent";
+ import ErrorMessage from "#root/components/ErrorMessage";
++import { KeyboardNavProvider } from "#root/components/KeyboardNav";
+ 
+ const StyledAppContainer = styled.div`
+ 	& {
+@@ -80,41 +81,43 @@ function AppContent() {
+ 	const hasAccess = userState.user?.hasAccess ?? false;
+ 
+ 	return (
+-		<StyledAppContainer>
+-			<a href="#main-content" className="skipLink">
+-				Skip to main content
+-			</a>
+-			<div className="headerContainer">
+-				<Header {...headerProps} />
+-			</div>
+-			<div
+-				className="mainContentRegion"
+-			>
+-				{
+-					userState.loading &&
+-					<PageTypeLoading />
+-				}
+-				{
+-					!userState.loading &&
+-					<div className="mainContainer">
+-						{
+-							hasAccess &&
+-							<LeftNav {...leftNavHookResult}/>
+-						}
+-						{
+-							!hasAccess &&
+-							<ErrorMessage
+-								message="You do not have permission to access CRM Apex. For more information, please contact your Simpleview CRM Apex administrator."
+-							/>
+-						}
+-						{
+-							hasAccess &&
+-							<MainContent />
+-						}
+-					</div>
+-				}
+-			</div>
+-		</StyledAppContainer>
++		<KeyboardNavProvider>
++			<StyledAppContainer>
++				<a href="#main-content" className="skipLink">
++					Skip to main content
++				</a>
++				<div className="headerContainer">
++					<Header {...headerProps} />
++				</div>
++				<div
++					className="mainContentRegion"
++				>
++					{
++						userState.loading &&
++						<PageTypeLoading />
++					}
++					{
++						!userState.loading &&
++						<div className="mainContainer">
++							{
++								hasAccess &&
++								<LeftNav {...leftNavHookResult}/>
++							}
++							{
++								!hasAccess &&
++								<ErrorMessage
++									message="You do not have permission to access CRM Apex. For more information, please contact your Simpleview CRM Apex administrator."
++								/>
++							}
++							{
++								hasAccess &&
++								<MainContent />
++							}
++						</div>
++					}
++				</div>
++			</StyledAppContainer>
++		</KeyboardNavProvider>
+ 	);
+ }
+ 
+diff --git a/containers/react/src/components/Home/Bulletins.tsx b/containers/react/src/components/Home/Bulletins.tsx
+index 91cedbebe..0305cb570 100644
+--- a/containers/react/src/components/Home/Bulletins.tsx
++++ b/containers/react/src/components/Home/Bulletins.tsx
+@@ -34,6 +34,7 @@ export default function Bulletins() {
+ 					label={val.title}
+ 					href={val.summary_url}
+ 					type="drawer"
++					navItem
+ 				/>
+ 			}
+ 			subtitle={<>Published - <DateChip date={val.created_at}/></>}
+diff --git a/containers/react/src/components/Home/Home.tsx b/containers/react/src/components/Home/Home.tsx
+index 293e16031..9a854c25c 100644
+--- a/containers/react/src/components/Home/Home.tsx
++++ b/containers/react/src/components/Home/Home.tsx
+@@ -1,3 +1,4 @@
++import { useRef } from "react";
+ import styled from "styled-components";
+ 
+ import PageWrapper from "#root/components/PageTypes/PageWrapper";
+@@ -6,6 +7,7 @@ import FeaturedBulletin from "./FeaturedBulletin";
+ import Bulletins from "./Bulletins";
+ import RecentlyViewed from "./RecentlyViewed";
+ import theme from "@simpleview/sv-mosaic/theme";
++import { NAV_ITEM_ATTR, useKeyboardNavZone } from "#root/components/KeyboardNav";
+ 
+ const StyledDiv = styled.div`
+ 	display: grid;
+@@ -19,9 +21,22 @@ const StyledDiv = styled.div`
+ `;
+ 
+ export default function Home() {
++	const containerRef = useRef<HTMLDivElement>(null);
++
++	// Result rows continue the primary nav chain: ArrowDown past the last main
++	// nav item flows into these rows, and ArrowUp from the first row goes back.
++	useKeyboardNavZone({
++		id: "home-result-rows",
++		chainId: "primary",
++		order: 1,
++		containerRef,
++		// Require a real href so focus lands on an actually focusable anchor.
++		itemSelector: `a[href][${NAV_ITEM_ATTR}]`
++	});
++
+ 	return (
+ 		<PageWrapper>
+-			<StyledDiv data-testid="home">
++			<StyledDiv data-testid="home" ref={containerRef}>
+ 				<div className="slot1">
+ 					<WelcomeWidget/>
+ 				</div>
+diff --git a/containers/react/src/components/Home/RecentlyViewed.tsx b/containers/react/src/components/Home/RecentlyViewed.tsx
+index d0eb5df73..27b6af83f 100644
+--- a/containers/react/src/components/Home/RecentlyViewed.tsx
++++ b/containers/react/src/components/Home/RecentlyViewed.tsx
+@@ -15,6 +15,7 @@ export default function RecentlyViewed() {
+ 					label={val.title}
+ 					href={val.href}
+ 					type="main"
++					navItem
+ 				/>
+ 			}
+ 			subtitle={val.subtitle}
+diff --git a/containers/react/src/components/Home/WelcomeWidget.tsx b/containers/react/src/components/Home/WelcomeWidget.tsx
+index ea32f33fd..82d7868ff 100644
+--- a/containers/react/src/components/Home/WelcomeWidget.tsx
++++ b/containers/react/src/components/Home/WelcomeWidget.tsx
+@@ -210,6 +210,7 @@ function ListItem({
+ 			<Link
+ 				href={href}
+ 				type="main"
++				navItem
+ 				label={
+ 					<StyledLabel>
+ 						<Icon />
+diff --git a/containers/react/src/components/KeyboardNav/KeyboardNavContext.tsx b/containers/react/src/components/KeyboardNav/KeyboardNavContext.tsx
+new file mode 100644
+index 000000000..ffd1fa5db
+--- /dev/null
++++ b/containers/react/src/components/KeyboardNav/KeyboardNavContext.tsx
+@@ -0,0 +1,202 @@
++import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef } from "react";
++
++import {
++	findActiveItemIndex,
++	focusItem,
++	getFocusableInContainer,
++	isEditableTarget,
++	isNavigationKey
++} from "./keyboardNavHelpers";
++
++/**
++ * A registered keyboard-navigable area (e.g. the main nav, a summary's side nav).
++ *
++ * Zones that share a `chainId` are linked: when ArrowDown reaches the end of one
++ * zone, focus moves to the first item of the next zone in the chain (by `order`),
++ * and ArrowUp at the start moves back to the previous zone. Zones in different
++ * chains are independent and simply clamp at their boundaries.
++ */
++export interface KeyboardNavZone {
++	id: string
++	chainId: string
++	order: number
++	getContainer: () => HTMLElement | null
++	itemSelector: string
++	excludeSelector?: string
++}
++
++interface KeyboardNavContextValue {
++	register: (zone: KeyboardNavZone) => void
++	unregister: (id: string) => void
++}
++
++const KeyboardNavContext = createContext<KeyboardNavContextValue | null>(null);
++
++export function useKeyboardNavContext() {
++	return useContext(KeyboardNavContext);
++}
++
++interface ResolvedZone {
++	zone: KeyboardNavZone
++	items: HTMLElement[]
++	index: number
++}
++
++function getZoneItems(zone: KeyboardNavZone): { container: HTMLElement, items: HTMLElement[] } | null {
++	const container = zone.getContainer();
++	if (!container) {
++		return null;
++	}
++
++	return {
++		container,
++		items: getFocusableInContainer(container, zone.itemSelector, zone.excludeSelector)
++	};
++}
++
++function findActiveZone(zones: KeyboardNavZone[], active: HTMLElement): ResolvedZone | null {
++	for (const zone of zones) {
++		const container = zone.getContainer();
++		if (!container || !container.contains(active)) {
++			continue;
++		}
++
++		const items = getFocusableInContainer(container, zone.itemSelector, zone.excludeSelector);
++		const index = findActiveItemIndex(items, active);
++		if (index === -1) {
++			continue;
++		}
++
++		return { zone, items, index };
++	}
++
++	return null;
++}
++
++function findAdjacentZone(
++	zones: KeyboardNavZone[],
++	current: KeyboardNavZone,
++	direction: 1 | -1
++): HTMLElement[] | null {
++	let best: { order: number, items: HTMLElement[] } | null = null;
++
++	for (const zone of zones) {
++		if (zone.id === current.id || zone.chainId !== current.chainId) {
++			continue;
++		}
++
++		const isCandidate = direction === 1
++			? zone.order > current.order
++			: zone.order < current.order;
++
++		if (!isCandidate) {
++			continue;
++		}
++
++		const resolved = getZoneItems(zone);
++		if (!resolved || resolved.items.length === 0) {
++			continue;
++		}
++
++		const isCloser = best === null || (direction === 1 ? zone.order < best.order : zone.order > best.order);
++		if (isCloser) {
++			best = { order: zone.order, items: resolved.items };
++		}
++	}
++
++	return best?.items ?? null;
++}
++
++/**
++ * Provides a single document-level keydown handler that powers arrow-key
++ * navigation across all registered zones. Mount once near the app root.
++ */
++export function KeyboardNavProvider({ children }: { children: ReactNode }) {
++	const zonesRef = useRef<Map<string, KeyboardNavZone>>(new Map());
++
++	const register = useCallback((zone: KeyboardNavZone) => {
++		zonesRef.current.set(zone.id, zone);
++	}, []);
++
++	const unregister = useCallback((id: string) => {
++		zonesRef.current.delete(id);
++	}, []);
++
++	useEffect(() => {
++		function onKeyDown(e: KeyboardEvent) {
++			if (!isNavigationKey(e.key)) {
++				return;
++			}
++
++			// Leave modified shortcuts (Ctrl/Cmd+Home, Shift+Arrow selection, etc.)
++			// and events another handler already claimed alone.
++			if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) {
++				return;
++			}
++
++			const active = document.activeElement;
++			if (!(active instanceof HTMLElement) || isEditableTarget(active)) {
++				return;
++			}
++
++			const zones = Array.from(zonesRef.current.values());
++			const match = findActiveZone(zones, active);
++			if (!match) {
++				return;
++			}
++
++			const { zone, items, index } = match;
++
++			// This zone owns the key: stop the default scroll and prevent any
++			// other (e.g. mosaic) keydown handlers from acting on the same press.
++			e.preventDefault();
++			e.stopPropagation();
++
++			if (e.key === "Home") {
++				focusItem(items, 0);
++				return;
++			}
++
++			if (e.key === "End") {
++				focusItem(items, items.length - 1);
++				return;
++			}
++
++			if (e.key === "ArrowDown") {
++				if (index < items.length - 1) {
++					focusItem(items, index + 1);
++					return;
++				}
++
++				const next = findAdjacentZone(zones, zone, 1);
++				if (next) {
++					focusItem(next, 0);
++				}
++
++				return;
++			}
++
++			// ArrowUp
++			if (index > 0) {
++				focusItem(items, index - 1);
++				return;
++			}
++
++			const prev = findAdjacentZone(zones, zone, -1);
++			if (prev) {
++				focusItem(prev, prev.length - 1);
++			}
++		}
++
++		document.addEventListener("keydown", onKeyDown, true);
++		return () => document.removeEventListener("keydown", onKeyDown, true);
++	}, []);
++
++	const value = useMemo(() => ({ register, unregister }), [register, unregister]);
++
++	return (
++		<KeyboardNavContext.Provider value={value}>
++			{children}
++		</KeyboardNavContext.Provider>
++	);
++}
+diff --git a/containers/react/src/components/KeyboardNav/index.ts b/containers/react/src/components/KeyboardNav/index.ts
+new file mode 100644
+index 000000000..43b5f5fc8
+--- /dev/null
++++ b/containers/react/src/components/KeyboardNav/index.ts
+@@ -0,0 +1,3 @@
++export { KeyboardNavProvider } from "./KeyboardNavContext";
++export { default as useKeyboardNavZone } from "./useKeyboardNavZone";
++export { NAV_ITEM_ATTR } from "./keyboardNavHelpers";
+diff --git a/containers/react/src/components/KeyboardNav/keyboardNavHelpers.ts b/containers/react/src/components/KeyboardNav/keyboardNavHelpers.ts
+new file mode 100644
+index 000000000..fc598bfb1
+--- /dev/null
++++ b/containers/react/src/components/KeyboardNav/keyboardNavHelpers.ts
+@@ -0,0 +1,76 @@
++/**
++ * Pure DOM helpers for arrow-key list navigation.
++ *
++ * Mirrors the native-focus approach used by Global Search
++ * (see components/GlobalSearch/globalSearchDropdownKeyboard.ts): the "current"
++ * item is whatever holds real DOM focus, and navigation moves focus with
++ * element.focus() rather than tracking a virtual highlight index.
++ */
++
++export const NAV_ITEM_ATTR = "data-keyboard-nav-item";
++
++export type NavigationKey = "ArrowUp" | "ArrowDown" | "Home" | "End";
++
++export function isNavigationKey(key: string): key is NavigationKey {
++	return key === "ArrowUp" || key === "ArrowDown" || key === "Home" || key === "End";
++}
++
++export function getFocusableInContainer(
++	container: HTMLElement,
++	itemSelector: string,
++	excludeSelector?: string
++): HTMLElement[] {
++	const items = Array.from(container.querySelectorAll<HTMLElement>(itemSelector));
++
++	if (!excludeSelector) {
++		return items;
++	}
++
++	return items.filter(item => item.closest(excludeSelector) === null);
++}
++
++/**
++ * Index of the item that owns the currently focused element, or -1. The active
++ * element is usually the item itself, but may be a descendant (e.g. an icon
++ * inside a button), so we also match via containment.
++ */
++export function findActiveItemIndex(items: HTMLElement[], active: Element | null): number {
++	if (!(active instanceof HTMLElement)) {
++		return -1;
++	}
++
++	return items.findIndex(item => item === active || item.contains(active));
++}
++
++export function focusItem(items: HTMLElement[], index: number): void {
++	const item = items[index];
++	if (item) {
++		item.focus();
++	}
++}
++
++const EDITABLE_TAGS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
++const EDITABLE_ROLES = new Set(["textbox", "combobox", "searchbox"]);
++
++/**
++ * Whether the focused element is a text-editing/control surface where arrow keys
++ * have their own meaning and must not be hijacked (inputs, selects, grids, etc).
++ */
++export function isEditableTarget(el: Element | null): boolean {
++	if (!(el instanceof HTMLElement)) {
++		return false;
++	}
++
++	if (EDITABLE_TAGS.has(el.tagName) || el.isContentEditable) {
++		return true;
++	}
++
++	// jsdom does not reliably populate isContentEditable, so also read the attribute.
++	const contentEditable = el.getAttribute("contenteditable");
++	if (contentEditable === "" || contentEditable === "true") {
++		return true;
++	}
++
++	const role = el.getAttribute("role");
++	return role !== null && EDITABLE_ROLES.has(role);
++}
+diff --git a/containers/react/src/components/KeyboardNav/useKeyboardNavZone.ts b/containers/react/src/components/KeyboardNav/useKeyboardNavZone.ts
+new file mode 100644
+index 000000000..248cf89e0
+--- /dev/null
++++ b/containers/react/src/components/KeyboardNav/useKeyboardNavZone.ts
+@@ -0,0 +1,62 @@
++import { RefObject, useEffect, useId } from "react";
++
++import { useKeyboardNavContext } from "./KeyboardNavContext";
++
++interface UseKeyboardNavZoneArgs {
++	/** Unique id for this zone. */
++	id: string
++	/** Zones sharing a chainId hand focus off to each other at their boundaries. */
++	chainId: string
++	/** Position within the chain; lower numbers come first. */
++	order: number
++	/** CSS selector (scoped to the container) matching the focusable items. */
++	itemSelector: string
++	/** Optional selector; items inside a matching ancestor are excluded. */
++	excludeSelector?: string
++	/** Container holding the items, via a React ref. */
++	containerRef?: RefObject<HTMLElement>
++	/** Container holding the items, looked up lazily on the document. */
++	containerSelector?: string
++}
++
++/**
++ * Registers a keyboard-navigable zone with the nearest KeyboardNavProvider.
++ * No-ops gracefully when no provider is present.
++ */
++export default function useKeyboardNavZone({
++	id,
++	chainId,
++	order,
++	itemSelector,
++	excludeSelector,
++	containerRef,
++	containerSelector
++}: UseKeyboardNavZoneArgs) {
++	const ctx = useKeyboardNavContext();
++
++	// Unique per hook instance so two mounts of the same component (e.g. stacked
++	// summary drawers) don't clobber each other's registration in the registry.
++	const reactId = useId();
++	const zoneId = `${id}::${reactId}`;
++
++	useEffect(() => {
++		if (!ctx) {
++			return;
++		}
++
++		const getContainer = containerRef
++			? () => containerRef.current
++			: () => (containerSelector ? document.querySelector<HTMLElement>(containerSelector) : null);
++
++		ctx.register({
++			id: zoneId,
++			chainId,
++			order,
++			itemSelector,
++			excludeSelector,
++			getContainer
++		});
++
++		return () => ctx.unregister(zoneId);
++	}, [ctx, zoneId, chainId, order, itemSelector, excludeSelector, containerRef, containerSelector]);
++}
+diff --git a/containers/react/src/components/LeftNav/LeftNav.tsx b/containers/react/src/components/LeftNav/LeftNav.tsx
+index 4e52dc3c2..c2f507ae3 100644
+--- a/containers/react/src/components/LeftNav/LeftNav.tsx
++++ b/containers/react/src/components/LeftNav/LeftNav.tsx
+@@ -1,13 +1,45 @@
+-import { useCallback } from "react";
++import { useCallback, useRef } from "react";
+ import { MainMenu, MainMenuOnNav } from "@simpleview/sv-mosaic/components/MainMenu";
+ import useNavigate from "#root/hooks/useNavigate";
+ import { LeftNavHookResult } from "#root/types";
++import { useKeyboardNavZone } from "#root/components/KeyboardNav";
+ 
+ type LeftNavProps = LeftNavHookResult;
+ 
++const MAIN_NAV_FLYOUT_SELECTOR = `[data-testid="mos:MainMenu:flyout"]`;
++// Match every focusable control in the panel (header close icon included), not
++// just the `<ul>` items, so arrow keys also land on the close/back buttons.
++const MAIN_NAV_ITEM_SELECTOR = "nav button:not([disabled]), nav a[href]:not([disabled])";
++const SUB_NAV_ITEM_SELECTOR = "button:not([disabled]), a[href]:not([disabled])";
++
++// Wrapper carries the keyboard-nav ref without affecting MainMenu's layout.
++const CONTAINER_STYLE = { display: "contents" } as const;
++
+ function LeftNav(props: LeftNavProps) {
+ 	const { navOpen, navVariant, navItems, navActive, setNavVariant, setNavOpen } = props;
+ 	const navigate = useNavigate();
++	const containerRef = useRef<HTMLDivElement>(null);
++
++	// Arrow-key navigation through the primary nav items. Excludes the flyout
++	// subtree so it doesn't pick up sub-nav items (handled by its own zone).
++	useKeyboardNavZone({
++		id: "main-nav",
++		chainId: "primary",
++		order: 0,
++		containerRef,
++		itemSelector: MAIN_NAV_ITEM_SELECTOR,
++		excludeSelector: MAIN_NAV_FLYOUT_SELECTOR
++	});
++
++	// Arrow-key navigation through the Admin (and other) sub-nav flyout list.
++	// The flyout is portalled by mosaic, so it's resolved via document selector.
++	useKeyboardNavZone({
++		id: "sub-nav-flyout",
++		chainId: "sub-nav",
++		order: 0,
++		containerSelector: MAIN_NAV_FLYOUT_SELECTOR,
++		itemSelector: SUB_NAV_ITEM_SELECTOR
++	});
+ 
+ 	const onNav: MainMenuOnNav = useCallback(({ item }) => {
+ 		if (item?.attrs?.href) {
+@@ -23,16 +55,18 @@ function LeftNav(props: LeftNavProps) {
+ 	}, [setNavOpen]);
+ 
+ 	return (
+-		<MainMenu
+-			active={navActive}
+-			open={navOpen}
+-			items={navItems}
+-			variant={navVariant}
+-			onNav={onNav}
+-			onVariantChange={setNavVariant}
+-			onClose={onClose}
+-			zIndex={1101}
+-		/>
++		<div ref={containerRef} style={CONTAINER_STYLE}>
++			<MainMenu
++				active={navActive}
++				open={navOpen}
++				items={navItems}
++				variant={navVariant}
++				onNav={onNav}
++				onVariantChange={setNavVariant}
++				onClose={onClose}
++				zIndex={1101}
++			/>
++		</div>
+ 	)
+ }
+ 
+diff --git a/containers/react/src/components/Link/Link.tsx b/containers/react/src/components/Link/Link.tsx
+index 3a0148e49..2ed8e4887 100644
+--- a/containers/react/src/components/Link/Link.tsx
++++ b/containers/react/src/components/Link/Link.tsx
+@@ -6,6 +6,7 @@ import theme from "@simpleview/sv-mosaic/theme";
+ import useNavigate from "#root/hooks/useNavigate";
+ import { NavigateArgs } from "#root/types";
+ import buildUrl from "#root/utils/buildUrl";
++import { NAV_ITEM_ATTR } from "#root/components/KeyboardNav";
+ 
+ const StyledA = styled.a`
+ 	text-decoration: none;
+@@ -51,6 +52,11 @@ export type LinkProps = NavigateArgs & {
+ 	 * Run a callback after navigation
+ 	 */
+ 	afterNavigate?: () => void
++	/**
++	 * Mark this link as a keyboard-navigable item (ArrowUp/ArrowDown). Adds the
++	 * data attribute that KeyboardNav zones use to discover focusable rows.
++	 */
++	navItem?: boolean
+ }
+ 
+ /**
+@@ -69,6 +75,7 @@ export default function Link({
+ 	noWrap,
+ 	tooltip,
+ 	afterNavigate,
++	navItem,
+ 	...navArgs
+ }: LinkProps) {
+ 	const { anchorProps, tooltipProps } = useTooltip();
+@@ -115,6 +122,7 @@ export default function Link({
+ 				title={title}
+ 				className={ noWrap ? "noWrap" : "" }
+ 				{...anchorProps}
++				{...(navItem ? { [NAV_ITEM_ATTR]: "" } : {})}
+ 			>
+ 				{
+ 					Icon &&
+diff --git a/containers/react/src/components/SummaryContent/SummaryContent.tsx b/containers/react/src/components/SummaryContent/SummaryContent.tsx
+index d058b4cbd..2e82c103d 100644
+--- a/containers/react/src/components/SummaryContent/SummaryContent.tsx
++++ b/containers/react/src/components/SummaryContent/SummaryContent.tsx
+@@ -6,13 +6,26 @@ import Page from "#root/components/Page";
+ import usePageContext from "#root/hooks/usePageContext";
+ import { SummarySideNavProcessed } from "#shared/types";
+ import useNavigate from "#root/hooks/useNavigate";
+-import { useCallback, useEffect, useMemo } from "react";
++import { useCallback, useEffect, useMemo, useRef } from "react";
+ import splitNestedPath from "#root/utils/splitNestedPath";
+ import createNestedPath from "#root/utils/createNestedPath";
+ import buildUrl from "#root/utils/buildUrl";
+ import omit from "lodash/omit";
+ import filterShownArray from "#root/utils/filterShownArray";
+ import { EMPTY_MUTABLE_ARRAY } from "#root/constants";
++import { useKeyboardNavZone } from "#root/components/KeyboardNav";
++
++// Stable attribute we own and navigate by, so arrow-key nav doesn't depend on
++// mosaic internals at lookup time (mirrors GlobalSearch's data-global-search-nav).
++const SUMMARY_NAV_TAB_ATTR = "data-summary-nav-tab";
++const SUMMARY_TAB_SELECTOR = `[${SUMMARY_NAV_TAB_ATTR}]:not([disabled])`;
++// The one place coupled to mosaic's SideNav DOM: used only to find the tab
++// buttons so we can tag them. A mosaic upgrade only needs updating here.
++const MOSAIC_SIDE_NAV_TAB_SELECTOR = `[data-testid="section-wrapper"] li > button:first-child`;
++
++// display: contents keeps the SideNav as a direct flex child of StyledContent
++// while still giving us a ref scoped to only the side nav (not the page content).
++const SIDE_NAV_WRAPPER_STYLE = { display: "contents" } as const;
+ 
+ const StyledSummary = styled.div`
+ 	/* This is a hack because mosaic's styles here are not good */
+@@ -54,6 +67,17 @@ export interface SummaryContentProps extends Pick<TopSummaryProps, "title" | "de
+ export default function SummaryContent(props: SummaryContentProps) {
+ 	const pageContext = usePageContext();
+ 	const navigate = useNavigate();
++	const sideNavRef = useRef<HTMLDivElement>(null);
++
++	// Arrow-key navigation across the summary side-nav tabs (e.g. Information,
++	// Contacts). Self-contained chain so it clamps at its boundaries.
++	useKeyboardNavZone({
++		id: "summary-tabs",
++		chainId: "summary",
++		order: 0,
++		containerRef: sideNavRef,
++		itemSelector: SUMMARY_TAB_SELECTOR
++	});
+ 
+ 	const mainActions = useMemo(() => {
+ 		return filterShownArray(props.mainActions ?? EMPTY_MUTABLE_ARRAY).map(withDefaultSummaryMIconColor);
+@@ -152,6 +176,21 @@ export default function SummaryContent(props: SummaryContentProps) {
+ 		pageContext.url.pathname
+ 	]);
+ 
++	// Tag mosaic's side-nav tab buttons with our own stable attribute so the
++	// keyboard-nav zone selects by SUMMARY_TAB_SELECTOR instead of mosaic
++	// internals. Re-runs when the tab list or active tab changes (mosaic may
++	// recreate the buttons on re-render).
++	useEffect(() => {
++		const container = sideNavRef.current;
++		if (!container) {
++			return;
++		}
++
++		container.querySelectorAll<HTMLElement>(MOSAIC_SIDE_NAV_TAB_SELECTOR).forEach(button => {
++			button.setAttribute(SUMMARY_NAV_TAB_ATTR, "");
++		});
++	}, [items, tab?.name]);
++
+ 	// strip out onBack so that it doesn't appear on the interior content
+ 	const callbacks = useMemo(() => {
+ 		return omit(pageContext.callbacks, "onBack");
+@@ -169,11 +208,13 @@ export default function SummaryContent(props: SummaryContentProps) {
+ 			{
+ 				tab !== undefined && contentUrl !== undefined &&
+ 				<StyledContent>
+-					<SideNav
+-						items={items}
+-						active={tab.name}
+-						onNav={onNav}
+-					/>
++					<div ref={sideNavRef} style={SIDE_NAV_WRAPPER_STYLE}>
++						<SideNav
++							items={items}
++							active={tab.name}
++							onNav={onNav}
++						/>
++					</div>
+ 					<StyledMainContent data-testid="summary-main-content">
+ 						<Page
+ 							// Declaring key ensures that the page instance is generated fresh when the active nav item changes
+diff --git a/containers/react/src/components/TestWrapper/TestWrapper.tsx b/containers/react/src/components/TestWrapper/TestWrapper.tsx
+index 7bf1ac22e..744988bf4 100644
+--- a/containers/react/src/components/TestWrapper/TestWrapper.tsx
++++ b/containers/react/src/components/TestWrapper/TestWrapper.tsx
+@@ -18,6 +18,7 @@ import { SnackbarProvider } from "#root/hooks/useSnackbar";
+ import { ConfirmDialogProvider } from "#root/hooks/useConfirmDialog";
+ import ConfirmDialog from "#root/components/ConfirmDialog";
+ import ApexUser, { ApexUserArgs } from "@simpleview/apex-shared/lib/ApexUser";
++import { KeyboardNavProvider } from "#root/components/KeyboardNav";
+ 
+ const graphServer = getKubeGraphServer();
+ 
+@@ -120,10 +121,12 @@ export default function TestWrapper({
+ 										<ConfirmDialogProvider>
+ 											<RecentlyViewedContextProvider>
+ 												<AppContextProvider>
+-													<HookTracker>
+-														{ children }
+-													</HookTracker>
+-													<ConfirmDialog />
++													<KeyboardNavProvider>
++														<HookTracker>
++															{ children }
++														</HookTracker>
++														<ConfirmDialog />
++													</KeyboardNavProvider>
+ 												</AppContextProvider>
+ 											</RecentlyViewedContextProvider>
+ 										</ConfirmDialogProvider>

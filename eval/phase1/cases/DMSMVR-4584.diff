@@ -1,0 +1,497 @@
+8fb6f5c74487fadc5020869371bd01f0902da1c7
+DMSMVR-4584: [Critical] Keyboard - Dialog is Browser-Dependant (#1505)
+Yusoof Ali
+Fri May 22 23:40:19 2026 +0530
+
+diff --git a/containers/react/src/callbacks/execute_scripts_form/execute_repl.ts b/containers/react/src/callbacks/execute_scripts_form/execute_repl.ts
+index c66d46649..c22500c0c 100644
+--- a/containers/react/src/callbacks/execute_scripts_form/execute_repl.ts
++++ b/containers/react/src/callbacks/execute_scripts_form/execute_repl.ts
+@@ -15,8 +15,14 @@ export default function execute_repl({ state, methods, navigate, app }: FormVars
+ 
+ 		const totalClients = clients.length;
+ 		const requestedClients = state.data.run_all_clients ? "ALL clients" : totalClients === 1 ? "1 client" : totalClients + " clients";
+-		if (env === "live" && !window.confirm(`Did you mean to run this script in the LIVE environment on ${requestedClients}?`)) {
+-			return;
++		if (env === "live") {
++			const confirmed = await app.confirm({
++				title: "Confirm live script run",
++				message: `Did you mean to run this script in the LIVE environment on ${requestedClients}?`
++			});
++			if (!confirmed) {
++				return;
++			}
+ 		}
+ 		const graphRoot = env === "live" ? "https://graph.granicuscrm.com" : `https://graph.${env}.granicuscrm.com`;
+ 		const graphServer = getGraphServer({
+diff --git a/containers/react/src/callbacks/form/cancel.ts b/containers/react/src/callbacks/form/cancel.ts
+index 76c709d0d..35da4f661 100644
+--- a/containers/react/src/callbacks/form/cancel.ts
++++ b/containers/react/src/callbacks/form/cancel.ts
+@@ -1,15 +1,24 @@
+ import { FormVars } from "#root/types";
+ 
+-export default function cancel({ navigate, state }: FormVars) {
++export default function cancel({ app, navigate, state }: FormVars) {
+ 
+ 
+-	return function() {
++	return async function() {
+ 		const hasChanges = state?.touched && Object.keys(state.touched).length > 0;
+ 
+-		if (!hasChanges || window.confirm("Are you sure you want to leave? All unsaved work will be lost.")) {
+-			return navigate({
+-				type: "back"
++		if (hasChanges) {
++			const confirmed = await app.confirm({
++				title: "Leave without saving?",
++				message: "Are you sure you want to leave? All unsaved work will be lost."
+ 			});
++
++			if (!confirmed) {
++				return;
++			}
+ 		}
++
++		return navigate({
++			type: "back"
++		});
+ 	}
+ }
+diff --git a/containers/react/src/callbacks/grid/award.ts b/containers/react/src/callbacks/grid/award.ts
+index f19de2867..94c83500d 100644
+--- a/containers/react/src/callbacks/grid/award.ts
++++ b/containers/react/src/callbacks/grid/award.ts
+@@ -3,11 +3,16 @@ import ensureArray from "@simpleviewinc/svac-core/lib/ensureArray";
+ import { MaybeArray, Row } from "#shared/types";
+ import { GridVars } from "#root/types";
+ 
+-export default function award({ config, query, graphServer }: GridVars) {
++export default function award({ app, config, query, graphServer }: GridVars) {
+ 	return async function award({ data } : { data: MaybeArray<Row> }) {
+ 		const rows = ensureArray(data);
+ 
+-		if (!window.confirm(`${rows.length} record(s) will be awarded. Are you sure?`)) {
++		const confirmed = await app.confirm({
++			title: "Confirm award",
++			message: `${rows.length} record(s) will be awarded. Are you sure?`
++		});
++
++		if (!confirmed) {
+ 			return;
+ 		}
+ 
+diff --git a/containers/react/src/components/App/App.tsx b/containers/react/src/components/App/App.tsx
+index 08a382d95..3d0204ab6 100644
+--- a/containers/react/src/components/App/App.tsx
++++ b/containers/react/src/components/App/App.tsx
+@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
+ 
+ import AppContent from "./AppContent";
+ import IdleDialog from "#root/components/IdleDialog";
++import ConfirmDialog from "#root/components/ConfirmDialog";
+ import { UserStateProvider } from "#root/hooks/useUserState";
+ import { ClientContextProvider } from "#root/hooks/useClientContext";
+ import { DrawerProvider } from "#root/hooks/useDrawers";
+@@ -9,6 +10,7 @@ import queryClient from "#root/utils/queryClient";
+ import { AppContextProvider } from "#root/hooks/useAppContext";
+ import { PendoProvider } from "#root/hooks/usePendoContext";
+ import { SnackbarProvider } from "#root/hooks/useSnackbar";
++import { ConfirmDialogProvider } from "#root/hooks/useConfirmDialog";
+ import { RecentlyViewedContextProvider } from "#root/hooks/useRecentlyViewed";
+ import ThemeProvider from "@simpleview/sv-mosaic/components/ThemeProvider";
+ import { deepTransform } from "@simpleview/deep-transform";
+@@ -24,14 +26,17 @@ function App() {
+ 					<DrawerProvider>
+ 						<PendoProvider>
+ 							<SnackbarProvider>
+-								<RecentlyViewedContextProvider>
+-									<AppContextProvider>
+-										<ThemeProvider injectGoogleFontCDN={false}>
+-											<AppContent/>
+-											<IdleDialog/>
+-										</ThemeProvider>
+-									</AppContextProvider>
+-								</RecentlyViewedContextProvider>
++								<ConfirmDialogProvider>
++									<RecentlyViewedContextProvider>
++										<AppContextProvider>
++											<ThemeProvider injectGoogleFontCDN={false}>
++												<AppContent/>
++												<IdleDialog/>
++												<ConfirmDialog/>
++											</ThemeProvider>
++										</AppContextProvider>
++									</RecentlyViewedContextProvider>
++								</ConfirmDialogProvider>
+ 							</SnackbarProvider>
+ 						</PendoProvider>
+ 					</DrawerProvider>
+diff --git a/containers/react/src/components/ConfirmDialog/ConfirmDialog.tsx b/containers/react/src/components/ConfirmDialog/ConfirmDialog.tsx
+new file mode 100644
+index 000000000..b501eac06
+--- /dev/null
++++ b/containers/react/src/components/ConfirmDialog/ConfirmDialog.tsx
+@@ -0,0 +1,43 @@
++import { ButtonProps } from "@simpleview/sv-mosaic/components/Button";
++import { useLayoutEffect, useMemo, useRef } from "react";
++import Dialog from "#root/components/Dialog";
++import { useConfirmDialogModal } from "#root/hooks/useConfirmDialog";
++
++function ConfirmDialog() {
++	const { state, onConfirm, onCancel } = useConfirmDialogModal();
++	const okButtonRef = useRef<HTMLButtonElement | null>(null);
++
++	useLayoutEffect(() => {
++		if (!state.open) {
++			return;
++		}
++		const frameId = requestAnimationFrame(() => {
++			okButtonRef.current?.focus({
++				focusVisible: true
++			} as FocusOptions);
++		});
++
++		return () => cancelAnimationFrame(frameId);
++	}, [state.open]);
++
++	const buttons = useMemo<ButtonProps[]>(() => [{
++		label: "OK",
++		onClick: onConfirm,
++		intent: "primary",
++		variant: "contained",
++		muiAttrs: { ref: okButtonRef }
++	}, {
++		label: "Cancel",
++		onClick: onCancel,
++		intent: "secondary",
++		variant: "contained"
++	}], [onCancel, onConfirm]);
++
++	return (
++		<Dialog dialogTitle={state.title} open={state.open} buttons={buttons}>
++			{state.message ? state.message : null}
++		</Dialog>
++	);
++}
++
++export default ConfirmDialog;
+diff --git a/containers/react/src/components/ConfirmDialog/index.ts b/containers/react/src/components/ConfirmDialog/index.ts
+new file mode 100644
+index 000000000..0401fc332
+--- /dev/null
++++ b/containers/react/src/components/ConfirmDialog/index.ts
+@@ -0,0 +1,2 @@
++export { default } from "./ConfirmDialog";
++export * from "./ConfirmDialog";
+diff --git a/containers/react/src/components/LayoutManager/LayoutManager.tsx b/containers/react/src/components/LayoutManager/LayoutManager.tsx
+index 7c777561e..c9682b9af 100644
+--- a/containers/react/src/components/LayoutManager/LayoutManager.tsx
++++ b/containers/react/src/components/LayoutManager/LayoutManager.tsx
+@@ -48,6 +48,7 @@ export default function LayoutManager({ config }: { config: PageConfigLayoutMana
+ 	const pageContext = usePageContext();
+ 	const appContext = useAppContext();
+ 	const navigate = appContext.navigate;
++	const confirm = appContext.confirm;
+ 
+ 	const getVars = useStableCallback((): LayoutManagerVars => {
+ 		return {
+@@ -133,12 +134,15 @@ export default function LayoutManager({ config }: { config: PageConfigLayoutMana
+ 		dispatch(actions.addNode({ node, parentId }))
+ 	}, []);
+ 
+-	const onNodeRemove = useCallback((id) => {
+-		const bool = window.confirm("Are you sure you want to remove this element?");
+-		if (bool === true) {
++	const onNodeRemove = useCallback(async(id: string) => {
++		const confirmed = await confirm({
++			title: "Remove element?",
++			message: "Are you sure you want to remove this element?"
++		});
++		if (confirmed) {
+ 			dispatch(actions.removeNode({ id }));
+ 		}
+-	}, []);
++	}, [confirm]);
+ 
+ 	const onNodeMove = useCallback((id, parentId, index) => {
+ 		dispatch(actions.moveNode({ id, parentId, index }))
+diff --git a/containers/react/src/components/TestWrapper/TestWrapper.tsx b/containers/react/src/components/TestWrapper/TestWrapper.tsx
+index fd69b9186..7bf1ac22e 100644
+--- a/containers/react/src/components/TestWrapper/TestWrapper.tsx
++++ b/containers/react/src/components/TestWrapper/TestWrapper.tsx
+@@ -15,6 +15,8 @@ import useUserState, { UserStateContext, UserStateProvider } from "#root/hooks/u
+ import { EMPTY_MUTABLE_ARRAY, testUser } from "#root/constants";
+ import { RecentlyViewedContextProvider } from "#root/hooks/useRecentlyViewed";
+ import { SnackbarProvider } from "#root/hooks/useSnackbar";
++import { ConfirmDialogProvider } from "#root/hooks/useConfirmDialog";
++import ConfirmDialog from "#root/components/ConfirmDialog";
+ import ApexUser, { ApexUserArgs } from "@simpleview/apex-shared/lib/ApexUser";
+ 
+ const graphServer = getKubeGraphServer();
+@@ -115,13 +117,16 @@ export default function TestWrapper({
+ 							<ClientContext.Provider value={clientContextData}>
+ 								<DrawerProvider>
+ 									<SnackbarProvider>
+-										<RecentlyViewedContextProvider>
+-											<AppContextProvider>
+-												<HookTracker>
+-													{ children }
+-												</HookTracker>
+-											</AppContextProvider>
+-										</RecentlyViewedContextProvider>
++										<ConfirmDialogProvider>
++											<RecentlyViewedContextProvider>
++												<AppContextProvider>
++													<HookTracker>
++														{ children }
++													</HookTracker>
++													<ConfirmDialog />
++												</AppContextProvider>
++											</RecentlyViewedContextProvider>
++										</ConfirmDialogProvider>
+ 									</SnackbarProvider>
+ 								</DrawerProvider>
+ 							</ClientContext.Provider>
+diff --git a/containers/react/src/hooks/useAppContext.tsx b/containers/react/src/hooks/useAppContext.tsx
+index da504e09d..4ee33993f 100644
+--- a/containers/react/src/hooks/useAppContext.tsx
++++ b/containers/react/src/hooks/useAppContext.tsx
+@@ -12,6 +12,7 @@ import useDateUtils from "./useDateUtils";
+ import useClientContext from "./useClientContext";
+ import useLocaleContext from "./useLocaleContext";
+ import useSnackbar from "./useSnackbar";
++import useConfirmDialog from "./useConfirmDialog";
+ import getActiveProduct from "@simpleview/apex-shared/lib/getActiveProduct";
+ 
+ export const AppContext = createContext<AppContextData | null>(null);
+@@ -24,6 +25,7 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
+ 	const client = useClientContext();
+ 	const locale = useLocaleContext();
+ 	const snackbar = useSnackbar();
++	const { confirm } = useConfirmDialog();
+ 	const product = getActiveProduct(window.location.hostname);
+ 
+ 	const appContextData = useMemo((): AppContextData => {
+@@ -35,6 +37,7 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
+ 			dateUtils,
+ 			locale,
+ 			snackbar,
++			confirm,
+ 			product
+ 		}
+ 	}, [
+@@ -45,6 +48,7 @@ export function AppContextProvider({ children }: { children: ReactNode }) {
+ 		dateUtils,
+ 		locale,
+ 		snackbar,
++		confirm,
+ 		product
+ 	]);
+ 
+diff --git a/containers/react/src/hooks/useConfirmDialog.tsx b/containers/react/src/hooks/useConfirmDialog.tsx
+new file mode 100644
+index 000000000..b12d1c878
+--- /dev/null
++++ b/containers/react/src/hooks/useConfirmDialog.tsx
+@@ -0,0 +1,102 @@
++import {
++	ReactNode,
++	createContext,
++	useCallback,
++	useContext,
++	useMemo,
++	useRef,
++	useState
++} from "react";
++
++export interface ConfirmDialogArgs {
++	title: string
++	message?: ReactNode
++}
++
++interface ConfirmDialogState {
++	open: boolean
++	title: string
++	message?: ReactNode
++}
++
++export interface ConfirmDialogContextData {
++	confirm: (args: ConfirmDialogArgs) => Promise<boolean>
++}
++
++export interface ConfirmDialogModalContextValue {
++	state: ConfirmDialogState
++	onConfirm: () => void
++	onCancel: () => void
++}
++
++const ConfirmDialogApiContext = createContext<ConfirmDialogContextData | null>(null);
++const ConfirmDialogModalContext = createContext<ConfirmDialogModalContextValue | null>(null);
++
++export function ConfirmDialogProvider({ children }: { children: ReactNode }) {
++	const [state, setState] = useState<ConfirmDialogState>({
++		open: false,
++		title: ""
++	});
++	const resolverRef = useRef<((value: boolean) => void) | null>(null);
++
++	const confirm = useCallback<ConfirmDialogContextData["confirm"]>(({ title, message }) => {
++		return new Promise<boolean>((resolve) => {
++			resolverRef.current?.(false);
++			resolverRef.current = resolve;
++			setState({ open: true, title, message });
++		});
++	}, []);
++
++	const resolvePendingConfirm = useCallback((value: boolean) => {
++		const resolve = resolverRef.current;
++		resolverRef.current = null;
++		setState((prev) => ({ ...prev, open: false }));
++		if (resolve) {
++			resolve(value);
++		}
++	}, []);
++
++	const onConfirm = useCallback(() => {
++		resolvePendingConfirm(true);
++	}, [resolvePendingConfirm]);
++
++	const onCancel = useCallback(() => {
++		resolvePendingConfirm(false);
++	}, [resolvePendingConfirm]);
++
++	const apiValue = useMemo<ConfirmDialogContextData>(() => ({ confirm }), [confirm]);
++
++	const modalValue = useMemo<ConfirmDialogModalContextValue>(() => ({
++		state,
++		onConfirm,
++		onCancel
++	}), [state, onConfirm, onCancel]);
++
++	return (
++		<ConfirmDialogApiContext.Provider value={apiValue}>
++			<ConfirmDialogModalContext.Provider value={modalValue}>
++				{children}
++			</ConfirmDialogModalContext.Provider>
++		</ConfirmDialogApiContext.Provider>
++	);
++}
++
++export default function useConfirmDialog(): ConfirmDialogContextData {
++	const ctx = useContext(ConfirmDialogApiContext);
++
++	if (!ctx) {
++		throw new Error("useConfirmDialog must be used under ConfirmDialogProvider");
++	}
++
++	return ctx;
++}
++
++export function useConfirmDialogModal(): ConfirmDialogModalContextValue {
++	const ctx = useContext(ConfirmDialogModalContext);
++
++	if (!ctx) {
++		throw new Error("useConfirmDialogModal must be used under ConfirmDialogProvider");
++	}
++
++	return ctx;
++}
+diff --git a/containers/react/src/types.ts b/containers/react/src/types.ts
+index ad25c792b..a6c2f4a97 100644
+--- a/containers/react/src/types.ts
++++ b/containers/react/src/types.ts
+@@ -53,6 +53,7 @@ import type { LocaleContextData } from "#root/hooks/useLocaleContext";
+ import { ClientSettings } from "@simpleview/apex-shared/lib/getClientSettings";
+ import ApexUser from "@simpleview/apex-shared/lib/ApexUser";
+ import type { SnackbarContextData } from "./hooks/useSnackbar";
++import type { ConfirmDialogContextData } from "./hooks/useConfirmDialog";
+ import { deepTransform } from "@simpleview/deep-transform";
+ 
+ declare global {
+@@ -112,6 +113,7 @@ export interface AppContextData {
+ 	dateUtils: DateUtils
+ 	locale: LocaleContextData
+ 	snackbar: SnackbarContextData
++	confirm: ConfirmDialogContextData["confirm"]
+ 	product: ActiveProduct
+ }
+ 
+diff --git a/containers/react/src/utils/doDelete.ts b/containers/react/src/utils/doDelete.ts
+index cd6444abe..f1a5e3017 100644
+--- a/containers/react/src/utils/doDelete.ts
++++ b/containers/react/src/utils/doDelete.ts
+@@ -6,6 +6,8 @@ const rowLabel = `{{:~equal(data.rows.length, 1)}}{{moduleDef.singularLabel}}{{?
+ 
+ const defaultMessage = `${rowLabel} will be permanently deleted. Are you sure?`;
+ 
++const confirmTitle = "Confirm permanent deletion";
++
+ export interface DoDeleteArgs {
+ 	rows: RowWithId[]
+ 	/**
+@@ -31,7 +33,8 @@ export default async function doDelete({
+ }: DoDeleteArgs): Promise<boolean> {
+ 	const templateData = { rows, moduleDef }
+ 	const message = fill(template, templateData);
+-	if (!window.confirm(message)) {
++	const confirmed = await app.confirm({ title: confirmTitle, message });
++	if (!confirmed) {
+ 		return false;
+ 	}
+ 
+diff --git a/containers/react/src/utils/doSoftDelete.ts b/containers/react/src/utils/doSoftDelete.ts
+index fdf504ea6..081489cbc 100644
+--- a/containers/react/src/utils/doSoftDelete.ts
++++ b/containers/react/src/utils/doSoftDelete.ts
+@@ -10,6 +10,10 @@ function typePastTense(type: DoSoftDeleteType) {
+ 	return type === "archive" ? "archived" : "restored"
+ }
+ 
++function confirmTitle(type: DoSoftDeleteType) {
++	return type === "archive" ? "Confirm archive" : "Confirm restore";
++}
++
+ export default async function doSoftDelete({
+ 	rows,
+ 	type,
+@@ -30,7 +34,8 @@ export default async function doSoftDelete({
+ 	const templateData = { type, rows, moduleDef };
+ 	const message = fill(template, templateData);
+ 
+-	if (!window.confirm(message)) {
++	const confirmed = await app.confirm({ title: confirmTitle(type), message });
++	if (!confirmed) {
+ 		return false;
+ 	}
+ 
+diff --git a/containers/test-ui/src/pages/GridPage.ts b/containers/test-ui/src/pages/GridPage.ts
+index 637cb4916..ab59c3cfd 100644
+--- a/containers/test-ui/src/pages/GridPage.ts
++++ b/containers/test-ui/src/pages/GridPage.ts
+@@ -146,13 +146,23 @@ class GridPage extends PageTypeBase {
+ 
+ 		await drawerForm.submit();
+ 	}
++	/**
++	 * Apex `app.confirm` renders a Mosaic `Dialog`.
++	 * Accept the default primary action so the awaiting Promise resolves.
++	 */
++	async acceptConfirmDialog() {
++		const dialog = this.page.getByRole("dialog");
++		await expect(dialog).toBeVisible({ timeout: 15_000 });
++		await dialog.getByRole("button", { name: "OK", exact: true }).click();
++		await expect(dialog).toBeHidden({ timeout: 15_000 });
++	}
+ 	async delete(row: number) {
+-		this.page.on('dialog', dialog => dialog.accept());
+ 		await this.getPrimaryAction(row, "delete").click();
++		await this.acceptConfirmDialog();
+ 	}
+ 	async archive(row: number) {
+-		this.page.on('dialog', dialog => dialog.accept());
+ 		await this.getPrimaryAction(row, "archive").click();
++		await this.acceptConfirmDialog();
+ 	}
+ 	async setColumnsAll() {
+ 		const p = this.dmsPage.waitForEvent("onApexGridLoaded");

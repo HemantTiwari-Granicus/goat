@@ -1,0 +1,53 @@
+5deb101f9ce9a8ac240b8e20106479ddbec4b820
+DMSMVR-4569 - Screen Reader - Notes "+" No Label (#1490)
+Shri Shah
+Thu May 14 00:35:41 2026 +0530
+
+diff --git a/containers/graphql-v1/lib/helpers/moduleDefs/approval_activities.ts b/containers/graphql-v1/lib/helpers/moduleDefs/approval_activities.ts
+index dd3a948f5..f2b56120a 100644
+--- a/containers/graphql-v1/lib/helpers/moduleDefs/approval_activities.ts
++++ b/containers/graphql-v1/lib/helpers/moduleDefs/approval_activities.ts
+@@ -105,6 +105,7 @@ export function activitiesCard(moduleDefName: string): ConfigCardEJSON {
+ 				{
+ 					intent: "info",
+ 					variant: "text",
++					tooltip: "Add Activity",
+ 					mIcon: $icon("Add"),
+ 					onClick: $callback("common.navigate", {
+ 						type: "drawer",
+diff --git a/containers/graphql-v1/lib/helpers/moduleDefs/notes.ts b/containers/graphql-v1/lib/helpers/moduleDefs/notes.ts
+index 1295a7ae1..ae640e248 100644
+--- a/containers/graphql-v1/lib/helpers/moduleDefs/notes.ts
++++ b/containers/graphql-v1/lib/helpers/moduleDefs/notes.ts
+@@ -138,6 +138,7 @@ export function notesCard(moduleDefName: string): ConfigCardEJSON {
+ 				{
+ 					intent: "info",
+ 					variant: "text",
++					tooltip: "Add Note",
+ 					mIcon: $icon("Add"),
+ 					onClick: $callback("common.navigate", {
+ 						type: "drawer",
+diff --git a/containers/graphql-v1/lib/helpers/moduleDefs/task_activities.ts b/containers/graphql-v1/lib/helpers/moduleDefs/task_activities.ts
+index 6dd6c51a3..2c1ce2a50 100644
+--- a/containers/graphql-v1/lib/helpers/moduleDefs/task_activities.ts
++++ b/containers/graphql-v1/lib/helpers/moduleDefs/task_activities.ts
+@@ -65,6 +65,7 @@ export function taskActivitiesCard(): ConfigCardEJSON {
+ 				{
+ 					intent: "info",
+ 					variant: "text",
++					tooltip: "Add Activity",
+ 					mIcon: $icon("Add"),
+ 					show: [
+ 						$callbackImmediate("common.userCan", { perm: "tasks.write", path: "*" })
+diff --git a/containers/graphql-v1/lib/helpers/moduleDefs/tasks.ts b/containers/graphql-v1/lib/helpers/moduleDefs/tasks.ts
+index 5cdd70c51..2557c31c9 100644
+--- a/containers/graphql-v1/lib/helpers/moduleDefs/tasks.ts
++++ b/containers/graphql-v1/lib/helpers/moduleDefs/tasks.ts
+@@ -125,6 +125,7 @@ export function tasksCard(moduleDefName: string): ConfigCardEJSON {
+ 				{
+ 					intent: "info",
+ 					variant: "text",
++					tooltip: "Add Task",
+ 					mIcon: $icon("Add"),
+ 					onClick: $callback("common.navigate", {
+ 						type: "drawer",

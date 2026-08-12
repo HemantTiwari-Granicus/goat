@@ -1,0 +1,37 @@
+2b319d8ad10eb777b5681715b1be0500f6658846
+DMSMVR-4196 - fixed flawed skip to main content logic (#1526)
+Shri Shah
+Mon Jun 1 20:50:27 2026 +0530
+
+diff --git a/containers/react/src/components/App/AppContent.tsx b/containers/react/src/components/App/AppContent.tsx
+index 09eb7fe99..49a678aba 100644
+--- a/containers/react/src/components/App/AppContent.tsx
++++ b/containers/react/src/components/App/AppContent.tsx
+@@ -88,9 +88,6 @@ function AppContent() {
+ 				<Header {...headerProps} />
+ 			</div>
+ 			<div
+-				id="main-content"
+-				tabIndex={-1}
+-				role="main"
+ 				className="mainContentRegion"
+ 			>
+ 				{
+diff --git a/containers/react/src/components/MainContent/MainContent.tsx b/containers/react/src/components/MainContent/MainContent.tsx
+index c7e26e23c..1873b6a34 100644
+--- a/containers/react/src/components/MainContent/MainContent.tsx
++++ b/containers/react/src/components/MainContent/MainContent.tsx
+@@ -27,7 +27,12 @@ export default function MainContent() {
+ 	}), [back]);
+ 
+ 	return (
+-		<StyledMainContent className="mainContent">
++		<StyledMainContent
++			id="main-content"
++			tabIndex={-1}
++			role="main"
++			className="mainContent"
++		>
+ 			<Drawers />
+ 			<Routes>
+ 				<Route path="*" element={
