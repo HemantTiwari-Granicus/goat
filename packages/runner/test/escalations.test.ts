@@ -89,8 +89,25 @@ const fixerServing = (path: string, files = [{ path: 'containers/app/x.html', li
     },
   });
 
+/**
+ * The declaration these fixtures need, stated once.
+ *
+ * `fixerServing` does not write anything — it points the runner at a second copy
+ * of the page that is already on disk. That is a legitimate way to run the
+ * pipeline, and since D6 it is something the caller **says** rather than
+ * something the runner infers from an absent `applyPatch`.
+ */
+const SERVED = {
+  alreadyApplied: 'the fixer serves a pre-built patched fixture at patchedSubstrateUrl',
+} as const;
+
 const run = (input: RunTicketInput, deps: Partial<RunTicketDeps> = {}): Promise<RunResult> =>
-  runTicket(input, { fix: fixerServing(FIXED), openSession: sharedOpener(), ...deps });
+  runTicket(input, {
+    fix: fixerServing(FIXED),
+    openSession: sharedOpener(),
+    applyPatch: SERVED,
+    ...deps,
+  });
 
 const stepOf = (result: RunResult, name: string) => result.steps.find((s) => s.step === name);
 
@@ -140,8 +157,12 @@ describe('the happy path — what every escalation is measured against', () => {
     if (result.outcome.kind !== 'PR-READY') throw new Error(result.outcome.summary);
     expect(result.outcome.testHooks.checked).toBe(false);
     expect(result.outcome.testHooks.references).toHaveLength(0);
-    expect(result.outcome.warnings).toHaveLength(1);
+    // Two warnings, not one: the second is D6's, and it is a *new fact* rather
+    // than a relaxed assertion — this run wrote nothing, and the reviewer of a
+    // PR-READY is told so instead of it being inferred from an absent dependency.
+    expect(result.outcome.warnings).toHaveLength(2);
     expect(result.outcome.warnings[0]).toContain('no test-hook scanner was injected');
+    expect(result.outcome.warnings[1]).toContain('this run wrote nothing');
   }, 120_000);
 
   it('reports the hooks a scanner finds, without refusing the patch', async () => {
@@ -433,6 +454,19 @@ describe('FIX-DID-NOT-VERIFY — step 9', () => {
 });
 
 describe('VACUOUS-PASS — step 10', () => {
+  /**
+   * The declaration for a fixer that wrote in place.
+   *
+   * Accurate rather than borrowed: this fixer really does put the patched bytes
+   * on disk at the substrate's own URL, so there is nothing for a `PatchApplier`
+   * to do — and the vacuity guard is what catches that it wrote them over the
+   * BASELINE. D6's declaration is about who materialised the patch; it is not a
+   * claim that doing so was correct, and step 10 is unaffected by it.
+   */
+  const WROTE_IN_PLACE = {
+    alreadyApplied: 'the fixer writes the patched bytes at the substrate URL itself',
+  } as const;
+
   /** A fixer that edits the baseline itself — the shape the guard exists for. */
   const overwriteBaseline = (file: string): Fixer => () => {
     writeFileSync(file, readFileSync(FIXED, 'utf8'));
@@ -452,7 +486,7 @@ describe('VACUOUS-PASS — step 10', () => {
       baseInput({
         substrate: { kind: 'component', harnessUrl: url(file), component: 'Fixture', fixture: 'default' },
       }),
-      { fix: overwriteBaseline(file) },
+      { fix: overwriteBaseline(file), applyPatch: WROTE_IN_PLACE },
     );
     if (result.outcome.kind !== 'VACUOUS-PASS') throw new Error(`expected VACUOUS-PASS, got ${result.outcome.kind}`);
     expect(result.outcome.fixed.verdict).toBe('PASS');
@@ -469,7 +503,7 @@ describe('VACUOUS-PASS — step 10', () => {
       baseInput({
         substrate: { kind: 'component', harnessUrl: url(file), component: 'Fixture', fixture: 'default' },
       }),
-      { fix: overwriteBaseline(file) },
+      { fix: overwriteBaseline(file), applyPatch: WROTE_IN_PLACE },
     );
     if (result.outcome.kind !== 'VACUOUS-PASS') throw new Error('expected VACUOUS-PASS');
     expect(stepOf(result, 'baseline')?.detail).toContain('FAIL reproduced');

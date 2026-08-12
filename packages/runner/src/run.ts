@@ -514,11 +514,21 @@ export async function runTicket(
     // call for exactly this reason: a fixer that wrote as it produced would put
     // an out-of-scope patch on disk before the check above could refuse it, and
     // a boundary enforced after the write is a report.
+    //
+    // It is also **required**, and this branch is why. An absent applier used to
+    // mean "write nothing": the run passed the boundary, wrote nothing, verified
+    // the UNPATCHED page and reported FIX-DID-NOT-VERIFY — an escalation blaming
+    // the transform for something that never ran. Observed on the first live-Apex
+    // run, where step 8 said success and the working tree was untouched. A caller
+    // whose patch is already materialised now says so, and that declaration is
+    // printed rather than inferred from silence.
     let appliedUrl: string | undefined;
-    if (deps.applyPatch) {
+    let alreadyApplied: string | undefined;
+    const application = deps.applyPatch;
+    if (typeof application === 'function') {
       let applied;
       try {
-        applied = await deps.applyPatch(patch, fixRequest);
+        applied = await application(patch, fixRequest);
       } catch (err) {
         applied = {
           ok: false as const,
@@ -543,12 +553,58 @@ export async function runTicket(
         );
       }
       appliedUrl = applied.patchedSubstrateUrl;
+    } else {
+      // A declaration, or nothing. Nothing is the defect; an empty or wrong-typed
+      // declaration is the round-9 `params: { nonesuch }` shape one layer out and
+      // must not be downgraded into silence either.
+      const declared =
+        application !== null &&
+        typeof application === 'object' &&
+        typeof (application as { alreadyApplied?: unknown }).alreadyApplied === 'string'
+          ? (application as { alreadyApplied: string }).alreadyApplied.trim()
+          : '';
+      if (declared === '') {
+        const wouldHaveVerified = patch.patchedSubstrateUrl ?? baselineUrl;
+        return escalate(
+          {
+            ...base(
+              'scope',
+              'the patch passed the write boundary and nothing was asked to write it',
+              'A wiring error, not a ticket outcome. Inject `deps.applyPatch` (the codemod\'s ' +
+                'applier is the one that touches disk), or — if the patch really is already ' +
+                'materialised — declare it with `applyPatch: { alreadyApplied: <why> }`. Nothing ' +
+                'about the FIX has been measured: re-run once one of those is true.',
+            ),
+            kind: 'NO-PATCH-APPLIER',
+            patch,
+            reason:
+              `deps.applyPatch is ${
+                application === undefined
+                  ? 'absent'
+                  : `${JSON.stringify(application)} — neither a function nor a non-empty ` +
+                    '{ alreadyApplied } declaration'
+              }. The patch (${patch.files.length} file(s): ${patch.changes.join('; ')}) was ` +
+              `produced and scope-checked and then written by nobody, so step 9 would have ` +
+              `verified ${
+                wouldHaveVerified === baselineUrl
+                  ? 'the UNPATCHED substrate and reported FIX-DID-NOT-VERIFY against a transform ' +
+                    'that never ran'
+                  : `${wouldHaveVerified}, which no step of this run produced`
+              }`,
+            wouldHaveVerified,
+          },
+          t,
+        );
+      }
+      alreadyApplied = declared;
     }
     record(
       'scope',
       'ok',
       `${patch.files.length} file(s) within ${spec.scope.allowedWritePaths.join(', ')}` +
-        `${deps.applyPatch ? ' — written' : ''}`,
+        (alreadyApplied === undefined
+          ? ' — written'
+          : ` — not written; caller declares: ${alreadyApplied}`),
       t,
     );
 
@@ -595,7 +651,20 @@ export async function runTicket(
             'verify',
             `the patch did not satisfy the spec — verdict ${fixedResult.verdict}`,
             'The patch is not opened as a PR. Read the failing assertions: they say what the fix ' +
-              'still has to establish. Do not re-run the same transform expecting a different answer.',
+              'still has to establish. Do not re-run the same transform expecting a different answer.' +
+              // The declaration is repeated HERE, on the escalation it would
+              // otherwise misdiagnose. Nothing wrote this patch during the run,
+              // so if the claim below is wrong the transform is not what failed —
+              // which is the sentence a triager acted on before D6 was fixed.
+              (alreadyApplied === undefined
+                ? ''
+                : ` NOTE: nothing wrote this patch during the run — the caller declared at step 8 ` +
+                  `that it was already materialised ("${alreadyApplied}")` +
+                  (patchedUrl === baselineUrl
+                    ? `, and step 9 read the same URL step 5 did (${patchedUrl}). If that ` +
+                      `declaration is wrong, this verdict is about the UNPATCHED page and says ` +
+                      `nothing about the transform.`
+                    : `. If that declaration is wrong, this verdict says nothing about the transform.`)),
           ),
           kind: 'FIX-DID-NOT-VERIFY',
           patch,
@@ -699,6 +768,16 @@ export async function runTicket(
           `${p.slot} was resolved from the phrase "${p.phrase}" against the live page, not supplied: ${p.evidence}`,
         );
       }
+    }
+    // Round 10's rule for the regression waiver, applied to this one: a waiver is
+    // printed in the outcome, never held privately. A reviewer of this PR is being
+    // told that the runner did not itself write the patch it just verified.
+    if (alreadyApplied !== undefined) {
+      warnings.push(
+        `this run wrote nothing: no PatchApplier was injected and the caller declared the patch ` +
+          `already materialised ("${alreadyApplied}"). The PASS is against ${patchedUrl}; that ` +
+          `this URL carries this patch is the caller's claim, not this run's evidence.`,
+      );
     }
 
     const prReady: PrReady = {

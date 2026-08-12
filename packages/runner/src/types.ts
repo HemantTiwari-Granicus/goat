@@ -335,13 +335,45 @@ export type ApplyOutcome =
  * report. `@wcag-bot/codemod` builds this contract from the other side — a patch
  * is data, `applyPatch` is the only function there that touches disk.
  *
- * Omit it when the patch is already materialised (a fixer over an in-memory
- * fixture); the runner then verifies whatever `Patch.patchedSubstrateUrl` names.
+ * **Not optional, and there is no "omit it" any more.** A caller whose patch is
+ * already materialised declares that with `PatchAlreadyApplied` instead of by
+ * saying nothing — see `RunTicketDeps.applyPatch`.
  */
 export type PatchApplier = (
   patch: Patch,
   req: FixRequest,
 ) => Promise<ApplyOutcome> | ApplyOutcome;
+
+/**
+ * "Nothing needs writing, and here is why."
+ *
+ * The other half of `RunTicketDeps.applyPatch`, for the case where the patch is
+ * already on disk by the time step 8 runs — a fixer over an in-memory fixture
+ * that serves a patched copy, a harness that stages a repo and hands back a
+ * `file://` URL. The runner then verifies whatever `Patch.patchedSubstrateUrl`
+ * names, exactly as before.
+ *
+ * It exists so that **silence stops being an answer.** An absent applier used to
+ * mean "write nothing", so a run produced a patch, passed `checkScope`, wrote
+ * nothing, verified the *unpatched* page and reported `FIX-DID-NOT-VERIFY` —
+ * the escalation blaming the transform for something that never ran. Observed
+ * on the first live-Apex run: step 8 reported success and the working tree was
+ * untouched. This is the shape round 10 gave `Regression.measured` and
+ * `RunDeclaration`, for the same reason: two different facts must not share one
+ * representation, so the caller has to pick a side.
+ *
+ * `reason` is free text and the runner does not check it against the world — it
+ * cannot. What it does is **print it**, in the step trace and in the PR-READY
+ * warnings, and repeat it on `FIX-DID-NOT-VERIFY`, so a wrong declaration is
+ * visible on the escalation it would otherwise misdiagnose.
+ */
+export interface PatchAlreadyApplied {
+  /** One line: who materialised this patch, and where it now is. Never empty. */
+  readonly alreadyApplied: string;
+}
+
+/** Either something writes the patch, or the caller says why nothing has to. */
+export type PatchApplication = PatchApplier | PatchAlreadyApplied;
 
 /* ------------------------------------------------------------------------- *
  * Steps 4-11 — the substrate and the optional test-hook scan
@@ -383,8 +415,16 @@ export interface RunTicketDeps {
   /** Required only when `input.classification` is absent. */
   readonly classify?: Classifier;
   readonly fix: Fixer;
-  /** Runs between step 8 and step 9, so nothing is written before it is allowed. */
-  readonly applyPatch?: PatchApplier;
+  /**
+   * Runs between step 8 and step 9, so nothing is written before it is allowed.
+   *
+   * **Required.** Pass a `PatchApplier` to have the patch written, or
+   * `{ alreadyApplied: <why> }` to declare that it already is. Optional-with-a-
+   * silent-default is what made "the patch was never written" arrive as "the
+   * patch did not work"; a missing or empty declaration is now its own
+   * escalation (`NO-PATCH-APPLIER`) rather than a quiet no-op.
+   */
+  readonly applyPatch: PatchApplication;
   /** Defaults to Playwright/Chromium via `@wcag-bot/a11y-verify`. */
   readonly openSession?: SessionOpener;
   readonly findTestReferences?: TestHookScanner;
@@ -547,6 +587,23 @@ export type Escalation =
       readonly patch: Patch;
       readonly reason: string;
       readonly detail?: string;
+    })
+  /**
+   * Step 8. **Nobody was asked to write the patch.** `deps.applyPatch` was
+   * absent, or the `alreadyApplied` declaration was empty or the wrong shape.
+   *
+   * Distinct from PATCH-NOT-APPLIED, which is "the disk said no": here nothing
+   * was even attempted. It is a caller wiring error, not a ticket outcome, and
+   * it has its own variant because it used to have none — the run continued,
+   * verified the unpatched page and reported `FIX-DID-NOT-VERIFY`, which sends
+   * a triager to a transform that never ran.
+   */
+  | (EscalationBase & {
+      readonly kind: 'NO-PATCH-APPLIER';
+      readonly patch: Patch;
+      readonly reason: string;
+      /** The verified patched URL this run would otherwise have used. */
+      readonly wouldHaveVerified: string;
     })
   /** Step 9. The patch applied and the assertions still do not pass. */
   | (EscalationBase & {
