@@ -78,12 +78,36 @@ export function evaluateExpectation(
   node: AccessibleNode | undefined,
 ): EvaluationResult {
   if (!node) {
-    return {
-      status: 'fail',
-      expected: expect,
-      actual: undefined,
-      reason: 'no element matched the selector',
-    };
+    // Every caller reaches here only after the DOM selector has already
+    // matched, so "no element matched the selector" was a confident lie: the
+    // element is there, it is simply absent from the *accessibility tree*
+    // (a roleless `div` computes to `generic`, which Playwright's snapshot
+    // omits entirely). The old message sent a fixer looking for a missing
+    // element instead of an unexposed one.
+    //
+    // Which verdict is right depends on what was asked. An expectation naming
+    // a positive property — role, name, state, description, value — cannot be
+    // satisfied by an element the tree does not contain, so that is a real
+    // FAIL. But an expectation that the element exposes *no* accessible name
+    // is arguably satisfied by its absence, and this gate cannot tell the
+    // difference between "correctly not exposed" and "wrongly not exposed".
+    // It abstains there rather than picking one. G8 (`kind: 'dom'`) decides
+    // that class on the markup, where the answer is unambiguous.
+    const assertsAbsenceOnly =
+      expect.name === '' &&
+      expect.role === undefined &&
+      expect.namePattern === undefined &&
+      expect.state === undefined &&
+      expect.description === undefined &&
+      expect.value === undefined;
+
+    const reason =
+      'the element matched in the DOM but is not present in the accessibility tree ' +
+      '(a roleless container computes to `generic`, which is not exposed)';
+
+    return assertsAbsenceOnly
+      ? { status: 'inconclusive', expected: expect, actual: undefined, reason }
+      : { status: 'fail', expected: expect, actual: undefined, reason };
   }
 
   // An expectation this gate cannot interpret asserts nothing, and "nothing to

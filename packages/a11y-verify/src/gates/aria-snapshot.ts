@@ -35,12 +35,24 @@ export function createAriaSnapshotGate(session: PageSession): Gate {
             // broken. `computeVerdict` turns an undecided assertion into
             // INCONCLUSIVE, which escalates — the honest outcome for a stale or
             // mistargeted selector.
+            //
+            // Unless the spec says absence IS the defect. `mustExist` is the
+            // opt-in for tickets like "there is no skip link", which otherwise
+            // can never reproduce a baseline and escalate forever.
           outcomes.push({
             assertionId: assertion.id,
-            status: 'inapplicable',
-            expected: assertion.expect,
-            actual: undefined,
-            reason: `no element matched ${assertion.selector}`,
+            ...(assertion.mustExist
+              ? {
+                  status: 'fail' as const,
+                  expected: `an element matching ${assertion.selector}`,
+                  actual: 'no element matched',
+                }
+              : {
+                  status: 'inapplicable' as const,
+                  expected: assertion.expect,
+                  actual: undefined,
+                  reason: `no element matched ${assertion.selector}`,
+                }),
             nodes: [{ selector: assertion.selector }],
           });
           continue;

@@ -75,22 +75,49 @@ function deriveName(tag) {
   return null;
 }
 
-const SINGULAR = { Notes: 'Note', Tasks: 'Task', Activities: 'Activity', Approvals: 'Approval' };
-
 export const TRANSFORMS = {
-  /** Icon-only buttons in summary cards. DMSMVR-4569. */
-  'name-card-icon-buttons': (html, { section }) => {
+  /**
+   * Icon-only buttons in summary cards. DMSMVR-4569.
+   *
+   * **Derives the noun from what the button creates, never from the card
+   * heading.** The first version singularised the heading, which is right three
+   * times in four and confidently wrong the fourth: the "Approvals" card's "+"
+   * adds an *Activity*, and the human wrote "Add Activity" where this produced
+   * "Add Approval". Every gate passed it — `namePattern: '.+'` verifies that a
+   * name exists, never that it describes the control — so the error would have
+   * merged silently.
+   *
+   * In apex the signal is real: the button's `onClick` is a
+   * `common.navigate` callback naming the drawer type it opens. Where that
+   * signal is missing the transform **refuses the whole ticket** rather than
+   * naming some buttons: WCAG is conjunctive, so a partial fix FAILs anyway,
+   * and a plausible wrong name is worse than an escalation.
+   */
+  'name-card-icon-buttons': (html) => {
     const changes = [];
+    const unresolved = [];
     const out = html.replace(
-      /(<div class="card" data-card="([^"]+)">[\s\S]*?)<button class="add" data-icon="([^"]+)">/g,
-      (whole, head, card, icon) => {
-        const noun = SINGULAR[card];
-        if (!noun) return whole; // refuse rather than guess a singular
-        const name = `${icon} ${noun}`;
+      /<div class="card" data-card="([^"]+)"([^>]*)>([\s\S]*?)<button class="add" data-icon="([^"]+)">/g,
+      (whole, card, attrs, mid, icon) => {
+        const adds = /data-adds="([^"]+)"/.exec(attrs);
+        if (!adds) {
+          unresolved.push(card);
+          return whole;
+        }
+        const name = `${icon} ${adds[1]}`;
         changes.push(`${card}: aria-label="${name}"`);
-        return `${head}<button class="add" data-icon="${icon}" aria-label="${name}">`;
+        return `<div class="card" data-card="${card}"${attrs}>${mid}<button class="add" data-icon="${icon}" aria-label="${name}">`;
       },
     );
+    if (unresolved.length) {
+      return {
+        ok: false,
+        reason:
+          `cannot derive what the "+" button creates for: ${unresolved.join(', ')}. ` +
+          `The card heading is not the answer — the "Approvals" card adds an Activity. ` +
+          `Escalating rather than guessing a name that would pass every gate.`,
+      };
+    }
     if (!changes.length) return { ok: false, reason: 'no unnamed card icon buttons matched' };
     return { ok: true, html: out, changes };
   },

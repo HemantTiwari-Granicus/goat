@@ -19,7 +19,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { withSpecId } from '@wcag-bot/assertion-spec';
-import { PlaywrightSubstrate, createBehaviorGate, createAriaSnapshotGate, createCdpAxTreeGate, verify } from '@wcag-bot/a11y-verify';
+import { PlaywrightSubstrate, createBehaviorGate, createAriaSnapshotGate, createCdpAxTreeGate, createDomGate, verify } from '@wcag-bot/a11y-verify';
 import { applyFix } from './fix.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -51,7 +51,7 @@ const TICKETS = [
     // screen reader reads its content instead of announcing "record-title".
     // Asserting a *particular* name here would be wrong in the other direction:
     // a generic <div> has no name-from-content, so demanding one can never pass.
-    assertions: [{ kind: 'ax-node', id: 'noname', selector: '#t4209 .nutshell > div', expect: { name: '' } }],
+    assertions: [{ kind: 'dom', id: 'noname', selector: '#t4209 .nutshell > div', expect: { attributeAbsent: ['aria-label'], count: 2 } }],
     fix: { name: 'strip-generic-aria-label', params: {} },
   },
   {
@@ -62,7 +62,7 @@ const TICKETS = [
     // never a pass, but it is not a FAIL either, so the baseline would not
     // reproduce. What reproduces the ticket is that the link is missing.
     assertions: [
-      { kind: 'ax-node', id: 'exists', selector: '#t4196 a.skip', expect: { role: 'link', namePattern: '.+' } },
+      { kind: 'ax-node', id: 'exists', selector: '#t4196 a.skip', expect: { role: 'link', namePattern: '.+' }, mustExist: true },
       { kind: 'behavior', id: 'skip', scenario: 'activation-moves-focus-to-target', params: { link: '#t4196 a.skip', bypasses: '#t4196-nav' } },
     ],
     fix: { name: 'insert-skip-link', params: { nav: 't4196-nav', main: 't4196-main' } },
@@ -131,7 +131,7 @@ async function check(t, file) {
   await reset();
   const r = await verify({
     spec,
-    gates: [createAriaSnapshotGate(session), createCdpAxTreeGate(session), createBehaviorGate(session, { reset })],
+    gates: [createAriaSnapshotGate(session), createCdpAxTreeGate(session), createDomGate(session), createBehaviorGate(session, { reset })],
   });
   return r;
 }

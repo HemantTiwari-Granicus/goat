@@ -22,6 +22,7 @@ export * from './gates/behavior.js';
 export * from './gates/contrast.js';
 export * from './gates/simulator.js';
 export * from './gates/aria-at.js';
+export * from './gates/dom.js';
 export * from './ax/read.js';
 
 /** Bumped on any change that could move a verdict. Recorded on every result. */

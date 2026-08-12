@@ -99,9 +99,28 @@ const CDP_ONLY_KINDS = new Set([
   'property (haspopup)',
   'property (orientation)',
   'property (text caret/selection offset)',
+  // An AriaNode carries no set-position or set-size field, so an assertion
+  // about "the 3rd of 5 options" routed to the snapshot cannot fail — it
+  // passes vacuously having checked nothing.
+  'set position (posinset-equivalent)',
+  'set size (setsize-equivalent)',
+  // No editable/contenteditable field either.
+  'property (editable/textbox)',
 ]);
 
-function deriveEvidence(bucket: Bucket, kind: string): EvidenceSource {
+/**
+ * The exact property set Playwright renders onto an `AriaNode`. Everything else
+ * — `aria-required`, `aria-current`, `aria-invalid` — is absent from the
+ * snapshot regardless of its `kind`, so a state assertion has to be classified
+ * by *which* state it names, not by its bucket.
+ *
+ * `collapsed`, `on`/`off` and `mixed` deliberately stay on the snapshot: they
+ * are values of `expanded` and `checked`, both of which it does render.
+ */
+const SNAPSHOT_STATE_PROPS = /'(?:not )?(?:checked|expanded|collapsed|pressed|selected|disabled|on|off|mixed)'/i;
+const CDP_ONLY_STATES = /'(?:required|current page|current|not valid|invalid)'/i;
+
+function deriveEvidence(bucket: Bucket, kind: string, statement: string): EvidenceSource {
   switch (bucket) {
     case 'UNSAT':
       return 'none';
@@ -109,8 +128,15 @@ function deriveEvidence(bucket: Bucket, kind: string): EvidenceSource {
       return 'simulator';
     case 'AX_DELTA':
       return 'ax-delta';
-    case 'AX_STATIC':
-      return CDP_ONLY_KINDS.has(kind) ? 'cdp-ax-tree' : 'aria-snapshot';
+    case 'AX_STATIC': {
+      if (CDP_ONLY_KINDS.has(kind)) return 'cdp-ax-tree';
+      // A state the snapshot cannot render must go to CDP even when its kind is
+      // the general `boolean/enum state`.
+      if (CDP_ONLY_STATES.test(statement) && !SNAPSHOT_STATE_PROPS.test(statement)) {
+        return 'cdp-ax-tree';
+      }
+      return 'aria-snapshot';
+    }
   }
 }
 
@@ -146,7 +172,7 @@ const assertions: AriaAtAssertion[] = records.map((r) => {
     bucket,
     kind,
     reason: r.reason ?? '',
-    evidence: deriveEvidence(bucket, kind),
+    evidence: deriveEvidence(bucket, kind, r.statement ?? ''),
   };
 });
 

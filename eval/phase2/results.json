@@ -7,7 +7,7 @@
       "Notes: aria-label=\"Add Note\"",
       "Tasks: aria-label=\"Add Task\"",
       "Activities: aria-label=\"Add Activity\"",
-      "Approvals: aria-label=\"Add Approval\""
+      "Approvals: aria-label=\"Add Activity\""
     ],
     "after": "PASS",
     "outcome": "SOLVED"
@@ -31,16 +31,19 @@
       "removed aria-label=\"record-title\" from <div>",
       "removed aria-label=\"record-sub-info\" from <div>"
     ],
-    "after": "FAIL",
-    "outcome": "FIX-DID-NOT-VERIFY",
-    "detail": "noname:fail no element matched the selector; 2 of 2 nodes failed"
+    "after": "PASS",
+    "outcome": "SOLVED"
   },
   {
     "key": "DMSMVR-4196",
     "title": "No skip to main content link",
-    "baseline": "INCONCLUSIVE",
-    "outcome": "BASELINE-DID-NOT-REPRODUCE",
-    "detail": "exists:inapplicable no element matched #t4196 a.skip | skip:inconclusive #t4196 a.skip matched no element"
+    "baseline": "FAIL",
+    "changes": [
+      "inserted skip link before #t4196-nav",
+      "made #t4196-main focusable with role=\"main\""
+    ],
+    "after": "PASS",
+    "outcome": "SOLVED"
   },
   {
     "key": "DMSMVR-4195",

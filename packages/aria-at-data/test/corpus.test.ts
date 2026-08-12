@@ -85,11 +85,62 @@ describe('gate routing', () => {
   it('requires CDP for assertions the ARIA snapshot cannot express', () => {
     // Playwright's snapshot has no value fields and no accessible description.
     // Routing these to the snapshot gate would pass them vacuously.
+    //
+    // Pinned exactly, not `> 0`. The loose bound is how this went wrong: 22
+    // assertions were routed to the snapshot that it structurally cannot
+    // render, and a `toBeGreaterThan(0)` check passed throughout — the count
+    // was 56 when the true floor was 78.
     const stats = getStats();
-    expect(stats.evidence['cdp-ax-tree']).toBeGreaterThan(0);
+    expect(stats.evidence['cdp-ax-tree']).toBe(78);
 
     const slider = getRequiredEvidence('horizontal-slider');
     expect(slider).toContain('cdp-ax-tree');
+  });
+
+  /**
+   * The structural guard behind the number above. Pinning a count catches the
+   * regression that already happened; this catches the *class*, including new
+   * assertions added by a future corpus refresh.
+   *
+   * An `AriaNode` in Playwright's snapshot carries exactly: checked, disabled,
+   * expanded, level, pressed, selected — plus role and name. Anything asserting
+   * a property outside that set, routed to the snapshot gate, is unfalsifiable.
+   */
+  it('routes no assertion to the snapshot gate that the snapshot cannot render', () => {
+    const UNRENDERABLE = [
+      { re: /'(?:required)'/i, why: 'aria-required has no AriaNode field' },
+      { re: /'(?:current page|current)'/i, why: 'aria-current has no AriaNode field' },
+      { re: /'(?:not valid|invalid)'/i, why: 'aria-invalid has no AriaNode field' },
+    ];
+    const RENDERABLE = /'(?:not )?(?:checked|expanded|collapsed|pressed|selected|disabled|on|off|mixed)'/i;
+
+    const offenders = listPatterns()
+      .flatMap((p) => getRequiredAssertions(p))
+      .filter((a) => a.priority === 1 && a.evidence === 'aria-snapshot')
+      .flatMap((a) => {
+        if (RENDERABLE.test(a.statement)) return [];
+        const hit = UNRENDERABLE.find((u) => u.re.test(a.statement));
+        return hit ? [`${a.pattern}/${a.assertionId}: ${hit.why}`] : [];
+      });
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('routes set-position, set-size and editable kinds to CDP', () => {
+    // None of the three has an AriaNode field. An assertion about "the 3rd of
+    // 5 options" on the snapshot gate cannot fail.
+    const stranded = listPatterns()
+      .flatMap((p) => getRequiredAssertions(p))
+      .filter(
+        (a) =>
+          a.evidence === 'aria-snapshot' &&
+          ['set position (posinset-equivalent)', 'set size (setsize-equivalent)', 'property (editable/textbox)'].includes(
+            a.kind,
+          ),
+      )
+      .map((a) => `${a.pattern}/${a.assertionId} [${a.kind}]`);
+
+    expect(stranded).toEqual([]);
   });
 
   it('needs only three distinct simulator capabilities', () => {

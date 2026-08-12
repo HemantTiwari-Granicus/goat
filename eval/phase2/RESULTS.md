@@ -14,17 +14,20 @@ PASS was caused by the fix.
 |---|---|---|---|---|
 | DMSMVR-4569 | FAIL | PASS | **SOLVED** | Notes "+" button has no label |
 | DMSMVR-4913 | FAIL | PASS | **SOLVED** | Summary toolbar actions lack labels |
+| DMSMVR-4209 | FAIL | PASS | **SOLVED** | aria-label used as a test hook on wrappers |
+| DMSMVR-4196 | FAIL | PASS | **SOLVED** | No skip to main content link |
 | DMSMVR-4195 | FAIL | PASS | **SOLVED** | Focus does not move into the search overlay |
 | DMSMVR-5055 | FAIL | PASS | **SOLVED** | Arrow keys do not navigate search results |
 | DMSMVR-5110 | FAIL | PASS | **SOLVED** | Arrow keys do not navigate main nav |
 | DMSMVR-5192 | FAIL | — | refused | ArrowDown on last nav item escapes the nav |
 | DMSMVR-5071 | FAIL | — | refused | Mouse click on result closes overlay first |
 | DMSMVR-4584 | FAIL | — | refused | Native browser dialog cannot be focus-managed |
-| DMSMVR-4209 | FAIL | FAIL | **not expressible** | aria-label used as a test hook on wrappers |
-| DMSMVR-4196 | INCONCLUSIVE | — | **not expressible** | No skip to main content link |
 
-**5 solved · 3 refused with evidence · 2 blocked on the IR.** No false PASSes: every refusal hands the
-ticket back rather than opening a PR, which is the safety property ROADMAP §0 gates autonomy on.
+**7 solved · 3 refused with evidence · 0 false PASSes.** Every refusal hands the ticket back rather than
+opening a PR, which is the safety property ROADMAP §0 gates autonomy on.
+
+*(First run was 5 solved / 2 blocked on the IR. `mustExist` and the G8 DOM gate closed both blocks; the
+sections below record what each was.)*
 
 **Caveat: this runs against reproduced markup, not against a live Apex.** The fixtures reproduce each
 reported defect faithfully (`eval/phase2/fixtures/tickets.html`), and the transforms patch that source and
@@ -33,54 +36,67 @@ substrate and is untested.
 
 ---
 
-## The result that should be read most carefully
+## The near-miss worth keeping in view
 
-DMSMVR-4569's transform derived four accessible names. Against the human's actual commit:
+DMSMVR-4569's transform first derived its accessible names by singularising the card heading. Against the
+human's actual commit that was right three times and confidently wrong the fourth:
 
-| Card | Bot | Human | |
+| Card | Bot (first version) | Human | |
 |---|---|---|---|
 | Notes | `Add Note` | `Add Note` | match |
 | Tasks | `Add Task` | `Add Task` | match |
 | Activities | `Add Activity` | `Add Activity` | match |
 | Approvals | `Add Approval` | `Add Activity` | **wrong** |
 
-The Approvals card's "+" button adds an *Activity*, not an Approval. The bot derived the noun from the
-card heading, which is right three times out of four and confidently wrong the fourth.
+The "Approvals" card's "+" adds an *Activity*. **Every gate passed the wrong name** — `namePattern: '.+'`
+verifies that a name exists, never that it describes the control, and no assertion in the IR can express
+the difference. A wrong name is worse than a missing one: unreviewable at a glance, and it silences the
+reviewer's own suspicion.
 
-**Every gate passes it.** `namePattern: '.+'` verifies that a name exists, never that it is correct, and
-no assertion in the IR can express "this name describes what the control does." A wrong name is worse
-than a missing one — it is unreviewable at a glance and it silences the reviewer's own suspicion.
+**Fixed by removing the guess, not by improving it.** The transform now derives the noun from what the
+button *creates* — in apex, the `common.navigate` callback names the drawer type it opens — and where
+that signal is absent it **refuses the whole ticket** rather than naming three of four. WCAG is
+conjunctive, so a partial fix FAILs anyway, and an escalation costs less than a plausible lie. All four
+names now match the human's commit verbatim, and the refusal path is exercised.
 
-So the honest reading of 5/10 is: **5 tickets verified fixed, of which one carries a naming error the
-oracle is structurally incapable of catching.** This is the strongest argument in the repo for keeping the
-PR gate on name-class fixes far longer than their pass rate suggests.
+The general lesson stands regardless: **the oracle can verify that a name exists and never that it is
+right.** Keep the PR gate on name-class fixes far longer than their pass rate suggests.
 
 ---
 
-## Two properties the IR cannot state (new, found by fixing rather than reading)
+## Two properties the IR could not state — found by fixing, then closed
 
 COMPLETENESS.md found the vocabulary gap by diffing specs against human fixes. Attempting the fixes found
-two more that reading could not.
+two more that reading could not, and both are now fixed.
 
-### The oracle cannot reproduce a baseline for an *absence* — DMSMVR-4196
+### The oracle could not reproduce a baseline for an *absence* — DMSMVR-4196
 
-Every gate treats a missing element as `inapplicable` or `inconclusive`. That is correct for verification
-— "I could not look" is never a pass — but it means **a ticket whose defect is that something does not
-exist can never produce a baseline FAIL.** The skip-link ticket returns INCONCLUSIVE and is escalated,
-which is safe and useless.
+Every gate treats a missing element as `inapplicable` or `inconclusive`. That is right for verification —
+"I could not look" is never a pass — but it meant **a ticket whose defect is that something does not
+exist could never produce a baseline FAIL.** The skip-link ticket returned INCONCLUSIVE and escalated,
+which is safe and useless. A whole class sits here: bypass blocks (SC 2.4.1), missing landmarks, missing
+headings.
 
-This is a whole class: bypass blocks (SC 2.4.1), missing landmarks, missing headings, missing labels on
-absent elements. The IR needs an existence assertion whose failure mode is FAIL, not inapplicable.
+**Closed by `mustExist` on an `ax-node` assertion.** Opt-in, and only the spec author may set it, so
+ordinary missing-selector abstention is untouched — a stale selector still escalates rather than being
+reported as a defect. Tested in both directions.
 
-### "Has no accessible name" is not statable through an AX-tree gate — DMSMVR-4209
+### "Has no accessible name" was not statable through an AX-tree gate — DMSMVR-4209
 
 The correct property is that a generic wrapper exposes *no* accessible name, so a screen reader reads its
 content instead of announcing `record-title`. But an element with no name and no role **is not a node in
-the accessibility tree**, so the gate reports "no element matched" and the assertion cannot be evaluated
-in either direction.
+the accessibility tree**, so the AX gate could not evaluate it in either direction.
 
-`expect: { name: '' }` is schema-valid and unsatisfiable. The property is real, and deciding it needs a
-DOM-level assertion or G3's announcement path, not the AX-node gate.
+**Closed by G8 (`kind: 'dom'`)**, which asserts on markup — `attributeAbsent`, `attributePresent`,
+`count` — where the answer is unambiguous. It is deliberately narrow: anything the AX tree *can* express
+stays in G2a/G2b, where the browser computes semantics rather than this gate inferring them from markup.
+
+**And it exposed a real false-FAIL on the way.** The AX gate reported `fail` with *"no element matched the
+selector"* for these wrappers — but the DOM selector had matched; the element was simply absent from the
+accessibility tree. That is CLAUDE.md's listed open defect ("a confident lie that misdirects the fixer")
+firing in practice: it sends a fixer hunting for a missing element instead of an unexposed one. The
+message is now accurate, and an expectation that asserts *only* absence abstains instead of failing,
+because this gate genuinely cannot tell "correctly not exposed" from "wrongly not exposed".
 
 ---
 
@@ -99,7 +115,7 @@ recipe, and it is the line that keeps a model out of the fix path.
 `ConfirmDialog` component written across 14 files. Neither is a bounded pattern.
 
 **This split is the real finding.** Codemods handle *missing* behaviour well and *wrong* behaviour not at
-all. Of the ten, three were regressions or repairs of existing logic — and all three refused.
+all. Of the ten, three were repairs of existing logic — and all three refused.
 
 ---
 
@@ -110,8 +126,24 @@ all. Of the ten, three were regressions or repairs of existing logic — and all
   `focus-moves-into-region-on-open`, `activation-moves-focus-to-target`,
   `pointer-activation-reaches-target`.
 - **22 adversarial tests** (`packages/a11y-verify/test/composites.test.ts`), each scenario attacked in
-  three directions — detect, confirm, abstain. Suite is 196 green, up from 174.
+  three directions — detect, confirm, abstain.
 - **6 deterministic transforms** (`eval/phase2/fix.mjs`), no model on the path.
+- **`mustExist`** on `ax-node`, and **G8** — a DOM-attribute gate — closing the two classes above.
+- **9 more adversarial tests** for those (`test/dom-gate.test.ts`). Suite is **208 green**, up from 174.
+
+Four defects outside this run were fixed alongside, each carried in CLAUDE.md's open list:
+
+- **`expectedAssertionIds` was optional and defaulted to `[]`** — fail-open, the pattern this codebase
+  refuses everywhere else. Now required. Three test call sites were silently skipping the check, which is
+  exactly the exposure.
+- **22 ARIA-AT priority-1 assertions were routed to a gate that cannot see them.** Playwright's
+  `AriaNode` has no posinset, setsize, editable, `aria-required`, `aria-current` or `aria-invalid` field,
+  so those assertions could not fail — they passed vacuously. The true CDP floor is **78 of 395 (19.7%)**,
+  not the 56 recorded. It survived because the only guard was `toBeGreaterThan(0)`; it is now pinned
+  exactly, plus a structural test that catches the whole class on a future corpus refresh.
+- **Gate 0's default scope forbade 16 of 16 files** the human fixes touched (`src/**` does not match
+  Apex's `containers/react/src/…`), with ceilings below the observed distribution.
+- **The AX gate's "no element matched" false-FAIL**, described above.
 
 Two defects were caught in the new gate code by attacking it, before it was ever run on a ticket:
 

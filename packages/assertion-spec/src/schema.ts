@@ -111,6 +111,47 @@ export const AssertionSchema = z.discriminatedUnion('kind', [
     id: z.string().min(1),
     selector: z.string().min(1),
     expect: AxExpectationSchema,
+    /**
+     * Treat "no element matched" as a FAIL rather than `inapplicable`.
+     *
+     * Verification defaults to abstaining on a missing element — "I could not
+     * look" is never a pass. But that makes a whole ticket class unreproducible:
+     * when the defect *is* an absence (no skip link, no landmark, no heading),
+     * the baseline returns INCONCLUSIVE and the loop refuses a ticket it could
+     * have fixed. Measured on DMSMVR-4196.
+     *
+     * Only the spec author may opt in, and only when absence is the defect.
+     */
+    mustExist: z.boolean().optional(),
+  }),
+
+  /**
+   * A property of the DOM rather than of the accessibility tree.
+   *
+   * Needed because some accessibility defects are about markup that *keeps a
+   * node out of* the tree. DMSMVR-4209 is the case: `aria-label` on a generic
+   * wrapper makes a screen reader announce "record-title" instead of the
+   * content. The correct property is that the wrapper exposes no accessible
+   * name — but an element with no name and no role is not a node in the
+   * accessibility tree at all, so an ax-node assertion cannot evaluate it in
+   * either direction. `expect: { name: '' }` is schema-valid and unsatisfiable.
+   */
+  z.object({
+    kind: z.literal('dom'),
+    id: z.string().min(1),
+    selector: z.string().min(1),
+    expect: z
+      .object({
+        /** Attributes that must NOT be present on any matching element. */
+        attributeAbsent: z.array(z.string().min(1)).min(1).optional(),
+        /** Attributes that must be present, optionally with an exact value. */
+        attributePresent: z.record(z.string(), z.union([z.string(), z.null()])).optional(),
+        /** How many elements must match. Absence is a FAIL, never inapplicable. */
+        count: z.number().int().nonnegative().optional(),
+      })
+      .refine((v) => Object.keys(v).length > 0, {
+        message: 'expectation must assert at least one property',
+      }),
   }),
   z.object({
     kind: z.literal('aria-at'),

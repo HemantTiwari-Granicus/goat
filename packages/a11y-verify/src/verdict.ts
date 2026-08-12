@@ -15,10 +15,16 @@ export interface VerdictInput {
    *
    * Without this the verdict is computed purely from what gates happened to
    * report, so an assertion no gate covered vanishes silently and the run passes
-   * on the remainder. Omitting it is only valid in unit tests that construct
-   * outcomes directly.
+   * on the remainder.
+   *
+   * **Required.** It was optional, defaulting to `[]` — which is fail-open, the
+   * exact pattern this codebase refuses everywhere else. The real entry point
+   * always supplied it, so nothing was wrong in production; but the eval
+   * harness, the tests and any future MCP entry point reached `computeVerdict`
+   * directly, and each of those would have silently skipped the check. Pass an
+   * explicit `[]` where a test genuinely asserts nothing.
    */
-  readonly expectedAssertionIds?: readonly string[];
+  readonly expectedAssertionIds: readonly string[];
 }
 
 export interface VerdictDecision {
@@ -169,7 +175,7 @@ export function computeVerdict(input: VerdictInput): VerdictDecision {
   const decided = new Set(
     input.target.filter((a) => a.status === 'pass' || a.status === 'fail').map((a) => a.assertionId),
   );
-  const unverified = (input.expectedAssertionIds ?? []).filter((id) => !decided.has(id));
+  const unverified = input.expectedAssertionIds.filter((id) => !decided.has(id));
   if (unverified.length > 0) {
     for (const id of unverified) {
       const outcome = input.target.find((a) => a.assertionId === id);

@@ -119,12 +119,22 @@ export function createCdpAxTreeGate(session: PageSession): Gate {
             // broken. `computeVerdict` turns an undecided assertion into
             // INCONCLUSIVE, which escalates — the honest outcome for a stale or
             // mistargeted selector.
+            // …unless the spec declares that absence is itself the defect.
             outcomes.push({
               assertionId: assertion.id,
-              status: 'inapplicable',
-              expected: assertion.expect,
-              actual: undefined,
-              reason: `no element matched ${assertion.selector}`,
+              ...(assertion.mustExist
+                ? {
+                    status: 'fail' as const,
+                    expected: `an element matching ${assertion.selector}`,
+                    actual: 'no element matched',
+                    nodes: [{ selector: assertion.selector }],
+                  }
+                : {
+                    status: 'inapplicable' as const,
+                    expected: assertion.expect,
+                    actual: undefined,
+                    reason: `no element matched ${assertion.selector}`,
+                  }),
             });
             continue;
           }

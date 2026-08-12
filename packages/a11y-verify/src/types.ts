@@ -1,6 +1,6 @@
 import type { AssertionSpec } from '@wcag-bot/assertion-spec';
 
-export type GateId = 'G1' | 'G2a' | 'G2b' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7';
+export type GateId = 'G1' | 'G2a' | 'G2b' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7' | 'G8';
 
 export const GATE_NAMES: Readonly<Record<GateId, string>> = {
   G1: 'rule engines',
@@ -11,6 +11,7 @@ export const GATE_NAMES: Readonly<Record<GateId, string>> = {
   G5: 'non-regression delta',
   G6: 'keyboard behaviour',
   G7: 'contrast',
+  G8: 'dom attributes',
 };
 
 /**

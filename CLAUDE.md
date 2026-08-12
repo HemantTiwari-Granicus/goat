@@ -35,9 +35,13 @@ ticket→PR bot. [NEXT.md](./NEXT.md) is the short-horizon queue and the defect 
 - **13 of 40 ARIA-AT patterns have no `assertions.csv`** — pre-2021 schema, assertions inline in `tests.csv`
   with a `"2:"` priority prefix. A naive fetcher silently loses a third of the corpus *including both
   patterns carrying the unsatisfiable assertions*. Tests in `aria-at-data` fail loudly if this regresses.
-- **Playwright's ARIA snapshot is not the accessibility tree.** No accessible description, no range values
-  (`valuenow`/`valuetext`/min/max) — verified in Playwright's own source. **56 of 395 priority-1 assertions
-  (14.2%) require CDP instead.** Routing them to the snapshot gate passes them *vacuously*.
+- **Playwright's ARIA snapshot is not the accessibility tree.** An `AriaNode` carries no accessible
+  description, no range values (`valuenow`/`valuetext`/min/max), no posinset/setsize/editable, and no
+  `aria-required`/`aria-current`/`aria-invalid` — verified in Playwright's own source. **78 of 395
+  priority-1 assertions (19.7%) require CDP instead.** Routing them to the snapshot gate passes them
+  *vacuously*. This was recorded as 56 until 2026-08-12; 22 were misrouted and could not fail. Pinned
+  exactly in `corpus.test.ts`, with a structural test for the class — the old guard was
+  `toBeGreaterThan(0)`, which a single correctly-routed assertion satisfies.
 - **`page.accessibility.snapshot()` was removed in Playwright 1.57.** Raw CDP is the only path, and there is
   no Locator→CDP bridge — go `DOM.getDocument` → `DOM.querySelector` → `getPartialAXTree`.
 - **axe `incomplete` is a gate, not a footnote.** Gradient/background-image contrast never *fails* — it
@@ -51,13 +55,13 @@ ticket→PR bot. [NEXT.md](./NEXT.md) is the short-horizon queue and the defect 
 
 | Package | Status |
 |---|---|
-| `packages/aria-at-data` | **Done.** 40 patterns, 539 assertions, 395 P1, per-assertion gate routing. 15 tests green. |
+| `packages/aria-at-data` | **Done.** 40 patterns, 539 assertions, 395 P1, per-assertion gate routing. 17 tests green. |
 | `packages/act-corpus` | **Vendored.** 1,134 ACT cases, 91 rules, fixability triage, 35-rule codemod backlog. |
 | `packages/assertion-spec` | **Done.** IR + zod validation + tamper-evident content hash. 14 tests green. |
 | `packages/gate0` | **Done.** Deterministic rule→spec compiler, 23 templates (13 delegating to axe), refuses what it cannot decide. 8 tests. |
-| `packages/a11y-verify` | **All buildable gates done** — G1, G2a, G2b, G3, G4, G6, G7. 137 tests. G5 blocked. |
+| `packages/a11y-verify` | **All buildable gates done** — G1, G2a, G2b, G3, G4, G6, G7, G8. 169 tests. G5 blocked. |
 
-174 tests green, typecheck and build clean. **Three adversarial review rounds have found 37 defects,
+208 tests green, typecheck and build clean. **Three adversarial review rounds have found 37 defects,
 25 of them false-PASSes**; a fourth pass (engine-rule discrimination) found 4 more, and a fifth
 (confirm-direction, below) found the vacuous-expectation false-PASS. Every round so far has found more;
 assume a sixth would too. Do not treat "tests green" as evidence a gate is sound — every one of those 25
@@ -142,19 +146,22 @@ the tests and any future MCP entry point reach the gates unvalidated. The vacuou
 is the one instance found and closed at the gate; the general exposure is open, and the other assertion
 kinds have not been checked for it.
 
-**Open defects** carried from review, none currently reachable through `verify()`:
-CDP's `DOM.querySelectorAll` does not pierce shadow roots while Playwright's locator does, so G2b reports
-"no element matched" on web components — safe direction, but a confident lie that misdirects the fixer ·
-focus-visibility still samples properties on the focused element only, so a ring drawn on a child or via
-an ancestor `:focus-within` reads as absent (false-FAIL; a screenshot diff of the focused bounding box
-would be sound) ·
-`computeVerdict`'s `expectedAssertionIds` is optional (the real entry point always supplies it, but the
-default is fail-open) · `namePattern: '.*'` is a schema-valid no-op assertion that always passes ·
-`allowedWritePaths: ['**']` passes schema validation and voids the write boundary · a hidden element
-reports "no element matched" rather than "not in the accessibility tree" ·
+**Open defects.** Fixed 2026-08-12, with tests: `expectedAssertionIds` is now **required** (it defaulted
+to `[]` — fail-open, and three test call sites were silently skipping the check) · the AX gate no longer
+reports "no element matched the selector" when the DOM matched and the element is merely absent from the
+accessibility tree; the message names the real cause, and an expectation asserting *only* absence abstains
+· `aria-at-data`'s CDP routing undercounted by **22** assertions — the floor is **78 of 395 (19.7%)**, not
+56, because posinset/setsize/editable and `aria-required`/`aria-current`/`aria-invalid` have no `AriaNode`
+field. It survived because the only guard was `toBeGreaterThan(0)`; now pinned exactly plus a structural
+test that catches the class · Gate 0's default scope no longer forbids the target repo's own layout.
 
-`aria-at-data`'s CDP routing undercounts — the measured floor is 76 of 395 P1 assertions (19.2%), not
-56 (14.2%), because `posinset`/`setsize`/`haspopup`/`current`/`required` are misrouted to the snapshot.
+Already guarded, contrary to earlier notes: `namePattern: '.*'` (schema rejects empty-matching patterns)
+and `allowedWritePaths: ['**']` (schema rejects catch-all globs).
+
+**Still open:** CDP's `DOM.querySelectorAll` does not pierce shadow roots while Playwright's locator does,
+so G2b reports "no element matched" on web components · focus-visibility samples properties on the focused
+element only, so a ring drawn on a child or via an ancestor `:focus-within` reads as absent (false-FAIL; a
+screenshot diff of the focused bounding box would be sound).
 
 **Phase 1 is done — [COMPLETENESS.md](./COMPLETENESS.md), and it redefines Phase 2.** Measured against 10
 closed Apex tickets whose human fix is in git history: **only 2 of 10 compile to a spec at all.** The
@@ -188,8 +195,30 @@ a11y feature with both states axe-clean — **exactly what G5 exists to catch, a
 `BACKLOG-TRIAGE.md` never found it. Neither query alone finds the set — 3 of these 10 carry no
 accessibility label at all and surfaced only through commit messages.
 
-Phase order: 0a data → 0b oracle → **0c calibration (hard gate)** → **1 completeness (done)** → 2 schema +
-templates → 3 ticket→rule → 4 codemods → 5 loop.
+**Phase 2 ran the 10 tickets end to end — [eval/phase2/RESULTS.md](./eval/phase2/RESULTS.md). 7 solved,
+3 refused, 0 false PASSes.** "Solved" = baseline FAILs → deterministic transform (no model) → PASS →
+vacuity guard. The vocabulary gap is closed: 5 new behaviour scenarios, `mustExist`, and **G8** (a
+DOM-attribute gate for properties about markup that keeps a node *out of* the AX tree). 208 tests green.
+
+Four things that run taught, each of which cost a rewrite:
+
+- **An additive codemod cannot repair wrong logic.** The APG roving-tabindex recipe fixes 5055 and 5110
+  outright, but on 5192 the defect *is* an existing handler: injecting a second listener left focus
+  escaping exactly as before while the transform **reported success**. It now refuses when the composite
+  already binds `keydown`. Of the ten, three were repairs of existing logic and all three refused.
+- **A transform must refuse rather than name plausibly.** 4569's first version singularised the card
+  heading — right 3 times of 4, and "Add Approval" where the human wrote "Add Activity" (that card's "+"
+  adds an Activity). **Every gate passed it.** `namePattern: '.+'` verifies a name exists, never that it
+  describes the control. Now derived from what the button creates, and it escalates the whole ticket when
+  that signal is missing.
+- **The oracle could not reproduce a baseline for an absence** — every gate calls a missing element
+  `inapplicable`, so "there is no skip link" escalated forever. `mustExist` is the opt-in; ordinary
+  missing-selector abstention is untouched.
+- **"Has no accessible name" is not statable via an AX gate** — a nameless roleless element is not a node
+  in the tree. That is what G8 is for.
+
+Phase order: 0a data → 0b oracle → **0c calibration (hard gate)** → **1 completeness (done)** →
+**2 schema + fixer (done)** → 3 ticket→rule → 4 codemods at scale → 5 loop.
 
 ## Working here
 

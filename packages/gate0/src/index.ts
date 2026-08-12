@@ -35,10 +35,25 @@ export interface CompileOptions {
   readonly scope?: AssertionSpec['scope'];
 }
 
+/**
+ * Measured against 10 real closed tickets (COMPLETENESS.md §6): the previous
+ * default of `['src/**']` forbade **16 of 16** files the human fixes touched,
+ * because Apex's layout is `containers/react/src/…`, which does not begin with
+ * `src/`. Gate 0 would have compiled a valid spec and the write boundary would
+ * then have refused every file the fix needed.
+ *
+ * `**​/src/**` matches a `src` directory at any depth while still excluding the
+ * repo root, lockfiles, CI config and the spec files themselves — the things
+ * the boundary exists to keep the agent out of.
+ *
+ * The file and line ceilings were also below what real fixes need: 4 of the 10
+ * touched 9, 12, 13 and 14 files. A ceiling under the observed distribution
+ * converts correct fixes into refusals, which is safe and useless.
+ */
 const DEFAULT_SCOPE: AssertionSpec['scope'] = {
-  allowedWritePaths: ['src/**'],
-  maxFilesChanged: 5,
-  maxLinesChanged: 120,
+  allowedWritePaths: ['**/src/**', 'src/**'],
+  maxFilesChanged: 20,
+  maxLinesChanged: 400,
 };
 
 /**

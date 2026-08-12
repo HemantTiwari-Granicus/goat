@@ -243,7 +243,7 @@
       "bucket": "AX_STATIC",
       "kind": "boolean/enum state",
       "reason": "Boolean/enum state (checked/expanded/selected/collapsed/etc.) of a single node at rest.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "accordion",
@@ -258,7 +258,7 @@
       "bucket": "AX_STATIC",
       "kind": "property (editable/textbox)",
       "reason": "Editability of a node (role=textbox/contenteditable) at rest.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "alert",
@@ -828,7 +828,7 @@
       "bucket": "AX_STATIC",
       "kind": "boolean/enum state",
       "reason": "Boolean/enum state (checked/expanded/selected/collapsed/etc.) of a single node at rest.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "disclosure-navigation",
@@ -1219,7 +1219,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total item/row/column count of a containing set -- a static setsize-equivalent property of that subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "menu-button-actions-active-descendant",
@@ -1310,7 +1310,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "menu-button-actions-active-descendant",
@@ -1325,7 +1325,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "menu-button-actions-active-descendant",
@@ -1340,7 +1340,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "menu-button-actions",
@@ -1431,7 +1431,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total item/row/column count of a containing set -- a static setsize-equivalent property of that subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "menu-button-actions",
@@ -1520,7 +1520,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "menu-button-actions",
@@ -1535,7 +1535,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "menu-button-actions",
@@ -1550,7 +1550,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "menu-button-navigation",
@@ -1635,7 +1635,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total item/row/column count of a containing set -- a static setsize-equivalent property of that subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "menu-button-navigation",
@@ -1724,7 +1724,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "menu-button-navigation",
@@ -1739,7 +1739,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "menu-button-navigation",
@@ -1754,7 +1754,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "minimal-data-grid",
@@ -1904,7 +1904,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total item/row/column count of a containing set -- a static setsize-equivalent property of that subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "minimal-data-grid",
@@ -1919,7 +1919,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total item/row/column count of a containing set -- a static setsize-equivalent property of that subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "minimal-data-grid",
@@ -1934,7 +1934,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total item/row/column count of a containing set -- a static setsize-equivalent property of that subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "minimal-data-grid",
@@ -1949,7 +1949,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total item/row/column count of a containing set -- a static setsize-equivalent property of that subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "minimal-data-grid",
@@ -1964,7 +1964,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total item/row/column count of a containing set -- a static setsize-equivalent property of that subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "minimal-data-grid",
@@ -1979,7 +1979,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total item/row/column count of a containing set -- a static setsize-equivalent property of that subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "minimal-data-grid",
@@ -1994,7 +1994,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total item/row/column count of a containing set -- a static setsize-equivalent property of that subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "minimal-data-grid",
@@ -2009,7 +2009,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total item/row/column count of a containing set -- a static setsize-equivalent property of that subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "minimal-data-grid",
@@ -2024,7 +2024,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total item/row/column count of a containing set -- a static setsize-equivalent property of that subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "minimal-data-grid",
@@ -2039,7 +2039,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total item/row/column count of a containing set -- a static setsize-equivalent property of that subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "minimal-data-grid",
@@ -2114,7 +2114,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total item/row/column count of a containing set -- a static setsize-equivalent property of that subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "minimal-data-grid",
@@ -2129,7 +2129,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total item/row/column count of a containing set -- a static setsize-equivalent property of that subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "minimal-data-grid",
@@ -2354,7 +2354,7 @@
       "bucket": "AX_STATIC",
       "kind": "property (editable/textbox)",
       "reason": "Editability of a node (role=textbox/contenteditable) at rest.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "modal-dialog",
@@ -2472,7 +2472,7 @@
       "bucket": "AX_STATIC",
       "kind": "boolean/enum state",
       "reason": "Boolean/enum state (checked/expanded/selected/collapsed/etc.) of a single node at rest.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "quantity-spin-button",
@@ -2547,7 +2547,7 @@
       "bucket": "AX_STATIC",
       "kind": "property (editable/textbox)",
       "reason": "Editability of the input at rest (same bucket as 'ability to enter/edit text'). FLAG: softer call -- 'support for edit commands' could also be read as AT help-text verbosity, which would be more UNSAT-flavored.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "quantity-spin-button",
@@ -2742,7 +2742,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total item/row/column count of a containing set -- a static setsize-equivalent property of that subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "radiogroup-aria-activedescendant",
@@ -2757,7 +2757,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "radiogroup-aria-activedescendant",
@@ -2772,7 +2772,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "radiogroup-aria-activedescendant",
@@ -2787,7 +2787,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "radiogroup-aria-activedescendant",
@@ -3012,7 +3012,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total item/row/column count of a containing set -- a static setsize-equivalent property of that subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "radiogroup-roving-tabindex",
@@ -3027,7 +3027,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "radiogroup-roving-tabindex",
@@ -3042,7 +3042,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "radiogroup-roving-tabindex",
@@ -3057,7 +3057,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "radiogroup-roving-tabindex",
@@ -3280,7 +3280,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total item/row/column count of a containing set -- a static setsize-equivalent property of that subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "rating-radio-group",
@@ -3295,7 +3295,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "rating-radio-group",
@@ -3310,7 +3310,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "rating-radio-group",
@@ -3325,7 +3325,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "rating-radio-group",
@@ -4076,7 +4076,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total item/row/column count of a containing set -- a static setsize-equivalent property of that subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "tabs-automatic-activation",
@@ -4091,7 +4091,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "tabs-automatic-activation",
@@ -4106,7 +4106,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "tabs-automatic-activation",
@@ -4121,7 +4121,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "tabs-automatic-activation",
@@ -4374,7 +4374,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total item/row/column count of a containing set -- a static setsize-equivalent property of that subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "tabs-manual-activation",
@@ -4389,7 +4389,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "tabs-manual-activation",
@@ -4404,7 +4404,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "tabs-manual-activation",
@@ -4419,7 +4419,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "tabs-manual-activation",
@@ -5425,7 +5425,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Static count of list children.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "breadcrumb",
@@ -5490,7 +5490,7 @@
       "bucket": "AX_STATIC",
       "kind": "boolean/enum state",
       "reason": "Boolean/enum state (checked/expanded/selected/collapsed/etc.) of a single node at rest.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "breadcrumb",
@@ -5867,7 +5867,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of the currently-focused option within its popup, queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property of that node, not observed across a reading traversal. FLAG: adjacent to the VSR concept of 'position conveyed while reading'; classified AX_STATIC here because test context shows a single-node query, not a traversal.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "combobox-select-only",
@@ -5880,7 +5880,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total option count in a popup, queried via an explicit 'read current focus' command -- a static setsize-equivalent property of the popup subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "combobox-select-only",
@@ -5919,7 +5919,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of the currently-focused option within its popup, queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property of that node, not observed across a reading traversal. FLAG: adjacent to the VSR concept of 'position conveyed while reading'; classified AX_STATIC here because test context shows a single-node query, not a traversal.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "combobox-select-only",
@@ -5945,7 +5945,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of the currently-focused option within its popup, queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property of that node, not observed across a reading traversal. FLAG: adjacent to the VSR concept of 'position conveyed while reading'; classified AX_STATIC here because test context shows a single-node query, not a traversal.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "combobox-select-only",
@@ -5971,7 +5971,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of the currently-focused option within its popup, queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property of that node, not observed across a reading traversal. FLAG: adjacent to the VSR concept of 'position conveyed while reading'; classified AX_STATIC here because test context shows a single-node query, not a traversal.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "combobox-select-only",
@@ -5997,7 +5997,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of the currently-focused option within its popup, queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property of that node, not observed across a reading traversal. FLAG: adjacent to the VSR concept of 'position conveyed while reading'; classified AX_STATIC here because test context shows a single-node query, not a traversal.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "combobox-select-only",
@@ -6387,7 +6387,7 @@
       "bucket": "AX_STATIC",
       "kind": "property (editable/textbox)",
       "reason": "Editability of a node (role=textbox/contenteditable) at rest.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "combobox-autocomplete-both-updated",
@@ -6530,7 +6530,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of the currently-focused option within its popup, queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property of that node, not observed across a reading traversal. FLAG: adjacent to the VSR concept of 'position conveyed while reading'; classified AX_STATIC here because test context shows a single-node query, not a traversal.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "combobox-autocomplete-both-updated",
@@ -6543,7 +6543,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total option count in a popup, queried via an explicit 'read current focus' command -- a static setsize-equivalent property of the popup subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "combobox-autocomplete-both-updated",
@@ -6569,7 +6569,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of the currently-focused option within its popup, queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property of that node, not observed across a reading traversal. FLAG: adjacent to the VSR concept of 'position conveyed while reading'; classified AX_STATIC here because test context shows a single-node query, not a traversal.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "combobox-autocomplete-both-updated",
@@ -6582,7 +6582,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Total option count in a popup, queried via an explicit 'read current focus' command -- a static setsize-equivalent property of the popup subtree.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "combobox-autocomplete-both-updated",
@@ -6608,7 +6608,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of the currently-focused option within its popup, queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property of that node, not observed across a reading traversal. FLAG: adjacent to the VSR concept of 'position conveyed while reading'; classified AX_STATIC here because test context shows a single-node query, not a traversal.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "combobox-autocomplete-both-updated",
@@ -6634,7 +6634,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of the currently-focused option within its popup, queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property of that node, not observed across a reading traversal. FLAG: adjacent to the VSR concept of 'position conveyed while reading'; classified AX_STATIC here because test context shows a single-node query, not a traversal.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "combobox-autocomplete-both-updated",
@@ -6842,7 +6842,7 @@
       "bucket": "AX_STATIC",
       "kind": "property (editable/textbox)",
       "reason": "Editability of a node (role=textbox/contenteditable) at rest.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "form",
@@ -7180,7 +7180,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "menubar-editor",
@@ -7232,7 +7232,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "menubar-editor",
@@ -7271,7 +7271,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "menubar-editor",
@@ -7284,7 +7284,7 @@
       "bucket": "AX_STATIC",
       "kind": "set position (posinset-equivalent)",
       "reason": "Position of a focused item within its containing set (menu/radiogroup/tablist/grid), queried via an explicit 'read current focus' command -- a static index/posinset-equivalent property.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "main",
@@ -7661,7 +7661,7 @@
       "bucket": "AX_STATIC",
       "kind": "set size (setsize-equivalent)",
       "reason": "Static count of list children.",
-      "evidence": "aria-snapshot"
+      "evidence": "cdp-ax-tree"
     },
     {
       "pattern": "complementary",

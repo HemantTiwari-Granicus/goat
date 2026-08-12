@@ -1,0 +1,205 @@
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { join, dirname } from 'node:path';
+import { withSpecId, type AssertionSpec, type Assertion } from '@wcag-bot/assertion-spec';
+import {
+  PlaywrightSubstrate,
+  createDomGate,
+  createAriaSnapshotGate,
+  verify,
+  type PageSession,
+} from '../src/index.js';
+
+/**
+ * G8 (DOM attributes) and `mustExist`.
+ *
+ * Both exist because of a measured hole: the oracle could not express two whole
+ * classes of real ticket. G8 covers properties about markup that keeps a node
+ * *out of* the accessibility tree; `mustExist` covers defects that ARE an
+ * absence, which every gate previously reported as `inapplicable`.
+ *
+ * `inapplicable` is the right default — "I could not look" is never a pass — so
+ * these tests care most about the boundary: the opt-in must not quietly turn
+ * ordinary missing-selector abstention into failure.
+ */
+
+const here = dirname(fileURLToPath(import.meta.url));
+const FIXTURE = pathToFileURL(join(here, 'fixtures/composites.html')).href;
+
+let substrate: PlaywrightSubstrate;
+let session: PageSession;
+
+function specFor(assertions: Assertion[], selector = 'body'): AssertionSpec {
+  return withSpecId({
+    specVersion: 1,
+    ticket: { key: 'G8-1', url: 'https://t.example.com/G8-1', title: 'g8', body: '' },
+    criterion: { wcagSc: '1.3.1', level: 'A' },
+    substrate: { kind: 'component', harnessUrl: FIXTURE, component: 'C', fixture: 'default' },
+    target: { selector },
+    assertions,
+    scope: { allowedWritePaths: ['src/**'], maxFilesChanged: 3, maxLinesChanged: 50 },
+  });
+}
+
+const runDom = async (a: Assertion) => {
+  const r = await verify({ spec: specFor([a]), gates: [createDomGate(session)] });
+  const o = r.target.find((x) => x.assertionId === a.id);
+  if (!o) throw new Error(`no outcome for ${a.id}`);
+  return o;
+};
+
+const runAx = async (a: Assertion) => {
+  const r = await verify({ spec: specFor([a]), gates: [createAriaSnapshotGate(session)] });
+  const o = r.target.find((x) => x.assertionId === a.id);
+  if (!o) throw new Error(`no outcome for ${a.id}`);
+  return o;
+};
+
+beforeAll(async () => {
+  substrate = new PlaywrightSubstrate();
+  session = await substrate.open(specFor([]));
+  await session.page.goto(FIXTURE, { waitUntil: 'load' });
+}, 60_000);
+
+afterAll(async () => {
+  await session?.close();
+  await substrate?.dispose();
+});
+
+describe('G8 — attributeAbsent (DMSMVR-4209)', () => {
+  it('detects aria-label on a generic wrapper', async () => {
+    await session.page.evaluate(() => {
+      const d = document.createElement('div');
+      d.id = 'g8-labelled';
+      d.setAttribute('aria-label', 'record-title');
+      d.textContent = 'Quarterly Review';
+      document.body.appendChild(d);
+    });
+    const o = await runDom({
+      kind: 'dom',
+      id: 'nolabel',
+      selector: '#g8-labelled',
+      expect: { attributeAbsent: ['aria-label'] },
+    });
+    expect(o.status).toBe('fail');
+    expect(o.actual).toMatch(/record-title/);
+  });
+
+  it('confirms the fix once the attribute is gone', async () => {
+    await session.page.evaluate(() => {
+      document.getElementById('g8-labelled')?.removeAttribute('aria-label');
+    });
+    expect((await runDom({
+      kind: 'dom',
+      id: 'nolabel',
+      selector: '#g8-labelled',
+      expect: { attributeAbsent: ['aria-label'] },
+    })).status).toBe('pass');
+  });
+
+  /**
+   * The reason G8 exists at all. A nameless, roleless element is not a node in
+   * the accessibility tree, so the AX gate cannot decide this property in
+   * either direction — it reports the same thing whether the defect is present
+   * or fixed, which is indistinguishable from having checked nothing.
+   */
+  it('decides a property the AX gate structurally cannot', async () => {
+    const ax = await runAx({
+      kind: 'ax-node',
+      id: 'axname',
+      selector: '#g8-labelled',
+      expect: { name: '' },
+    });
+    expect(ax.status).not.toBe('pass');
+    expect(ax.status).not.toBe('fail'); // it abstains — no node to assert on
+
+    const dom = await runDom({
+      kind: 'dom',
+      id: 'nolabel',
+      selector: '#g8-labelled',
+      expect: { attributeAbsent: ['aria-label'] },
+    });
+    expect(dom.status).toBe('pass'); // G8 decides it
+  });
+});
+
+describe('G8 — count and attributePresent', () => {
+  it('fails when a required element is absent, rather than abstaining', async () => {
+    const o = await runDom({
+      kind: 'dom',
+      id: 'exists',
+      selector: '#g8-not-there',
+      expect: { count: 1 },
+    });
+    expect(o.status).toBe('fail');
+    expect(o.actual).toMatch(/0 found/);
+  });
+
+  it('abstains on an empty match when no count was asserted', async () => {
+    // Without a count the gate has no basis to call absence a defect.
+    const o = await runDom({
+      kind: 'dom',
+      id: 'attr',
+      selector: '#g8-not-there',
+      expect: { attributeAbsent: ['aria-label'] },
+    });
+    expect(o.status).toBe('inconclusive');
+  });
+
+  it('checks an exact attribute value, and null means any value', async () => {
+    await session.page.evaluate(() => {
+      const d = document.createElement('div');
+      d.id = 'g8-attrs';
+      d.setAttribute('role', 'main');
+      d.setAttribute('tabindex', '-1');
+      document.body.appendChild(d);
+    });
+    expect((await runDom({
+      kind: 'dom', id: 'p', selector: '#g8-attrs',
+      expect: { attributePresent: { role: 'main', tabindex: null } },
+    })).status).toBe('pass');
+
+    const wrong = await runDom({
+      kind: 'dom', id: 'p', selector: '#g8-attrs',
+      expect: { attributePresent: { role: 'navigation' } },
+    });
+    expect(wrong.status).toBe('fail');
+    expect(wrong.actual).toMatch(/expected "navigation"/);
+  });
+});
+
+describe('mustExist (DMSMVR-4196)', () => {
+  it('abstains on a missing element by default — absence is not evidence of breakage', async () => {
+    const o = await runAx({
+      kind: 'ax-node',
+      id: 'link',
+      selector: '#no-such-skip-link',
+      expect: { role: 'link' },
+    });
+    expect(o.status).toBe('inapplicable');
+  });
+
+  it('fails on a missing element when the spec declares absence IS the defect', async () => {
+    const o = await runAx({
+      kind: 'ax-node',
+      id: 'link',
+      selector: '#no-such-skip-link',
+      expect: { role: 'link' },
+      mustExist: true,
+    });
+    expect(o.status).toBe('fail');
+    expect(o.actual).toMatch(/no element matched/);
+  });
+
+  it('still evaluates the expectation normally when the element does exist', async () => {
+    // mustExist must not short-circuit into a pass just because something matched.
+    const o = await runAx({
+      kind: 'ax-node',
+      id: 'link',
+      selector: '#skip-good',
+      expect: { role: 'button' }, // it is a link, not a button
+      mustExist: true,
+    });
+    expect(o.status).toBe('fail');
+  });
+});
