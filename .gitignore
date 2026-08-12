@@ -21,3 +21,7 @@ __pycache__/
 # Restore with: node packages/a11y-verify/scripts/fetch-act-assets.mjs
 packages/act-corpus/data/test-assets/**/*.mp4
 packages/act-corpus/data/test-assets/**/*.webm
+
+# Adversarial review scratch — never committed.
+probe/
+*.tmp.mjs
