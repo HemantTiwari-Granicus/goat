@@ -31,6 +31,7 @@ export * from './gates/dom.js';
 export * from './gates/regression.js';
 export * from './ax/identity.js';
 export * from './ax/read.js';
+export * from './ax/resolve.js';
 
 /** Bumped on any change that could move a verdict. Recorded on every result. */
 export const VERIFIER_VERSION = '0.0.1';
