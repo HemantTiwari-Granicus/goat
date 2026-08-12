@@ -2,6 +2,55 @@
 
 **Written 2026-08-12.** Supersedes `NEXT.md`'s ordering. `NEXT.md` remains the short-horizon queue.
 
+---
+
+## START HERE — first session in a new chat
+
+**Next move is Phase 1** (§ below): build the spec-completeness eval set. Everything else is either done,
+parallel, or gated behind it. Do not build the fixer first — that measures it with an instrument blind to
+its most important failure mode.
+
+Two things were checked on 2026-08-12 and change how Phase 1 starts:
+
+**`sv-mosaic` is not checked out anywhere on this machine.** Phase 1 as written depends on reading its git
+history, so either clone it first —
+
+```bash
+git clone git@github.com:simpleviewinc/sv-mosaic.git /Users/Shared/sv-kubernetes/applications/sv-mosaic
+```
+
+— or take the shortcut below.
+
+**`apex` IS checked out, and already carries the ticket→commit link Phase 1 needs:**
+
+```
+/Users/Shared/sv-kubernetes/applications/apex   (git@github.com:simpleviewinc/apex.git)
+  536 commits referencing DMSMVR-nnnn in the last 2000
+  0 referencing MOS-nnnn — those live in sv-mosaic
+  depends on @simpleview/sv-mosaic 46.1.0
+```
+
+So **Phase 1 can begin today against apex**, without cloning anything. Cross-reference the closed
+`labels = wcag` DMSMVR tickets (84 closed, per `BACKLOG-TRIAGE.md`) against those 536 commits, and each
+match is one eval case: ticket text in, human diff as ground truth.
+
+**One caveat to test early, not assume:** `BACKLOG-TRIAGE.md` found 20 of 24 open Apex tickets say
+*"confirm when Mosaic has implemented"*, so some apex commits may be version bumps rather than real fixes.
+Check a handful before building the whole harness on them. If most are bumps, clone `sv-mosaic` and use
+its `MOS-nnnn` history instead — the measurement is the same either way.
+
+**Concretely, session one:**
+
+1. `git log --oneline -3000 | grep -oE 'DMSMVR-[0-9]+'` in apex → candidate ticket keys.
+2. Pull those tickets from Jira (credentials in `~/.cursor/.env`, `JIRA_PERSONAL_TOKEN`, host
+   `jira.granicus.com`, Bearer auth — read-only; see `BACKLOG-TRIAGE.md` for the working query shape).
+3. Keep the ones whose commit actually changes markup or styles. Target 20–30.
+4. For each: compile a spec with `compileFromRule`, then diff what it asserts against what the human
+   changed. Every human change the spec did not assert is a completeness gap.
+5. Write the taxonomy. **Phase 2 is defined by what this finds, not by what is written below.**
+
+Read `CLAUDE.md` fully first — it is short, and every line in it was paid for by a measured false-PASS.
+
 The goal, stated precisely: **a WCAG ticket moves to In Progress, and the bot solves it and opens a PR
 with no human in the loop — and the fix is complete, not partial.** The PR is a temporary trust
 mechanism, removed once acceptance is measured rather than felt.

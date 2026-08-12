@@ -127,45 +127,69 @@ calibrated.
 
 ## 2. System at a glance
 
+An SVG of the built path is at [`docs/oracle-architecture.svg`](./docs/oracle-architecture.svg).
+
+### What exists today — the oracle path
+
+Everything below is built, tested and calibrated. Nothing here talks to a model.
+
 ```
-                    ┌───────────────┐
-   Jira webhook ───▶│  ORCHESTRATOR │◀──── GitHub webhook (PR review outcome)
-   (label: wcag)    │   (service)   │
-                    └───────┬───────┘
-                            │  state machine · budget · clustering · queue
-                            │
-              dispatch run  ▼                              ┌──────────────┐
-                    ┌───────────────┐                      │  PostgreSQL  │
-                    │    RUNNER     │─── state/artifacts ─▶│              │
-                    │  (ephemeral)  │                      └──────────────┘
-                    └───────┬───────┘
-                            │ git worktree (isolated, per run)
-        ┌───────────────────┼───────────────────┐
-        ▼                   ▼                   ▼
-  ┌───────────┐      ┌─────────────┐     ┌─────────────┐
-  │  GATE 0   │      │  FIX AGENT  │     │ a11y-verify │
-  │ compiler  │─────▶│  (Sonnet)   │◀───▶│  (oracle)   │
-  │  (Opus)   │ spec │  or codemod │ IR  │  G1–G7      │
-  └───────────┘      └─────────────┘     └──────┬──────┘
-        │                                        │ drives
-        │ no spec                                ▼
-        ▼                                 ┌─────────────┐
-    escalate                              │  SUBSTRATE  │
-                                          │ Playwright  │
-                                          │ + harness   │
-                                          └─────────────┘
-                                                 │ all green
-                                                 ▼
-                                          ┌─────────────┐
-                                          │ G8 reviewer │  (Opus, diff-only)
-                                          └──────┬──────┘
-                                                 ▼
-                                     branch push → PR → human approve
-                                                 │
-                                        CI re-runs a11y-verify
-                                                 ▼
-                                          merge → close ticket
+   Jira ticket / ACT case
+            │
+            ▼
+   ┌────────────────────┐   no template   ┌────────────┐
+   │ GATE 0 — compiler  │────────────────▶│  escalate  │
+   │ rule id → template │                 └────────────┘
+   └─────────┬──────────┘   Refusing is the feature: a rule the gates
+             │              cannot decide never gets an invented check.
+             ▼
+   ┌────────────────────┐
+   │   AssertionSpec    │  frozen, content-hashed, zod-validated
+   └─────────┬──────────┘
+             ▼
+   ┌────────────────────┐
+   │ COMPONENT HARNESS  │  fast · hermetic · addressable
+   └─────────┬──────────┘
+             │
+   READ-ONLY GATES — verify() forces these first, whatever order the caller passed
+   ┌──────────┬──────────────┬──────────────┬──────────────┐
+   │  G1 axe  │ G2a snapshot │   G2b CDP    │ G7 contrast  │
+   │  rules   │ role · name  │ value · desc │ ratio/abstain│
+   └──────────┴──────────────┴──────────────┴──────────────┘
+             │
+   MUTATING GATES — never before a read-only one
+   ┌──────────────────┬──────────────────┬──────────────────┐
+   │  G6 behaviour    │  G3 simulator    │   G4 aria-at     │
+   │  keyboard/focus  │  announcements   │  395 MUST claims │
+   └──────────────────┴──────────────────┴──────────────────┘
+             │
+             ▼
+   ┌──────────────────────────────────────────────────────┐
+   │ mergeOutcomes → computeVerdict                        │
+   │ broken gate ▸ failure ▸ undecided ▸ nothing verified  │
+   │ PASS only if every spec assertion was actually decided │
+   └──────────────────────────────────────────────────────┘
+
+   G5 non-regression: BLOCKED — see decisions/0002.
 ```
+
+Two properties of this picture are load-bearing, both learned from measured false-PASSes:
+
+- **The read-only / mutating split is enforced, not documented.** A mutating gate running first can put
+  the page into the state a later gate is asked to verify. Measured: with `[G6, G2a, G2b]` an
+  `aria-expanded: true` assertion passed only because G6 had clicked the trigger.
+- **G2a → G2b is routing, not fallback.** The ARIA snapshot structurally omits accessible descriptions
+  and all range values, so 56 of 395 priority-1 assertions can *only* be decided by CDP. G2a abstains on
+  those; the merge lets G2b's answer win over the abstention.
+
+### What does not exist yet
+
+`ORCHESTRATOR` · `RUNNER` · `FIX AGENT` · codemods · `G8 reviewer` · tracker/SCM adapters · CLI · MCP
+server. Sections 6–11 below specify these; none are built. Read them as design, not as description.
+
+The target shape: orchestrator dequeues a ticket → runner takes a git worktree → Gate 0 compiles →
+baseline must FAIL → fixer (codemod or model) patches → the oracle above returns a verdict → G8 reviews
+the diff → PR. See [ROADMAP.md](./ROADMAP.md) for the phased path and what gates each step.
 
 **`a11y-verify` never talks to a model, and the fix agent never emits a verdict.** That separation is the
 whole design.
