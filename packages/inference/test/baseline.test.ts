@@ -141,7 +141,9 @@ describe('params', () => {
 
   it('prefers the phrase that carries the key\'s own vocabulary', () => {
     const d = decide('The helper text under the field is light grey on white and fails the contrast ratio.');
-    expect(d.answer.params['element']).toBe('The helper text');
+    // `target`, not `element`: every `act:` key names its one slot `target`, the
+    // name the labels froze and the name the rest of the pipeline resolves it to.
+    expect(d.answer.params['target']).toBe('The helper text');
   });
 
   it('fills both slots of a two-slot key from one sentence', () => {

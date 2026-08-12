@@ -195,8 +195,10 @@ describe('envelope handling', () => {
     expect(refused({ key: 'act:97a4e1', params: {}, abstained: 'false', reason: null }).refusal.kind).toBe('malformed');
     expect(refused({ key: ['act:97a4e1'], params: {}, abstained: false, reason: null }).refusal.kind).toBe('malformed');
     expect(refused({ key: 'act:97a4e1', params: [], abstained: false, reason: null }).refusal.kind).toBe('malformed');
-    expect(refused({ key: 'act:97a4e1', params: { element: true }, abstained: false, reason: null }).refusal.kind).toBe('malformed');
-    expect(refused({ key: 'act:97a4e1', params: { element: { a: 1 } }, abstained: false, reason: null }).refusal.kind).toBe('malformed');
+    // A DECLARED slot carrying the wrong type, so the refusal isolates the type
+    // check. An undeclared slot refuses too, but as `unknown-param` — see below.
+    expect(refused({ key: 'act:97a4e1', params: { target: true }, abstained: false, reason: null }).refusal.kind).toBe('malformed');
+    expect(refused({ key: 'act:97a4e1', params: { target: { a: 1 } }, abstained: false, reason: null }).refusal.kind).toBe('malformed');
   });
 });
 
@@ -266,10 +268,10 @@ describe('the output contract', () => {
   });
 
   it('serialises to JSON with no undefined holes', () => {
-    const p = ok({ key: 'act:97a4e1', params: { element: 'the Add button' }, abstained: false, reason: null });
+    const p = ok({ key: 'act:97a4e1', params: { target: 'the Add button' }, abstained: false, reason: null });
     expect(JSON.parse(JSON.stringify(p))).toMatchObject({
       key: 'act:97a4e1',
-      params: { element: 'the Add button' },
+      params: { target: 'the Add button' },
       abstained: false,
       reason: null,
     });

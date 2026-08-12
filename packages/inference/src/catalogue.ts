@@ -45,6 +45,72 @@ export type CompileKey = `act:${string}` | `pattern:${string}` | `abstain:${stri
 export type AbstentionCode = 'no-key' | 'too-vague' | 'ambiguous';
 
 export interface ParamSlot {
+  /**
+   * The slot's name, and it is an interface, not a label.
+   *
+   * `eval/phase3/score.mjs` looks a prediction's params up **by the ground
+   * truth's slot name**, so a slot this file calls one thing and
+   * `eval/phase3/labels.json` calls another is not cosmetic: the scorer reads a
+   * key that is not there, records the slot as unfilled, and marks a correct
+   * answer wrong. That is defect D8, and it happened — this file said `element`
+   * for `act:` keys where the frozen labels said `target`, so DMSMVR-4569 scored
+   * zero on params in both arms while both arms were right.
+   *
+   * ## Why `target`, and not `element`
+   *
+   * **`target` is already load-bearing everywhere downstream, and `element` is
+   * load-bearing nowhere.** For an `act:` key this slot is not a compile param
+   * at all — Gate 0 declares none for the family and *refuses* any that are
+   * supplied (`gate0/src/index.ts`: "an ACT rule template is scoped by
+   * targetSelector, and accepting these would silently drop them"). What the
+   * slot actually becomes is the spec's target selector, and every hop on that
+   * path already has a name for it: `AssertionSpec.target.selector`,
+   * `CompileKeyOptions.targetSelector`, `PatternTemplate.targetParam`,
+   * `ResolveResult.targetSelector`, the MCP tool's `targetSelector` argument.
+   * The runner says so in prose — "an ACT template takes no params ... so a
+   * prose slot here names the target and nothing else" (`runner/src/resolve.ts`).
+   * `element` appears as a field or slot name in none of those packages; the one
+   * place the runner uses the word at all, it is a STOPWORD, stripped out of a
+   * phrase before matching because it carries no identity.
+   *
+   * **`element` is uninformative in a namespace where every slot is an element.**
+   * `composite`, `trigger`, `region`, `link`, `bypasses`, `item`, `within`,
+   * `dialog` and `selector` all name elements; what distinguishes them is the
+   * ROLE the element plays. `target` states the role — the one element the spec
+   * is scoped to. `element` states the type, which is never in question.
+   *
+   * **It also collides with the kind vocabulary.** `labels.json` tags each slot
+   * with a `kind`, and its element-ish kind is spelled `element`. Naming the slot
+   * `element` too makes `params.element.kind === "element"`, which reads as a
+   * tautology and loses the distinction between what a slot is called and what
+   * it carries.
+   *
+   * **The labels are held out, so they are not the side that moves.**
+   * `labels.json` is `"frozen": true`, was adjudicated against the ticket text
+   * and the human diff before any arm ran, and states "Param slot: target" in
+   * its own `keySpace` block, citing `gate0/src/templates.ts`. Both the Phase-3
+   * model arm and Cursor answered `element` — but they answered it because the
+   * prompt is rendered from THIS file and this file told them to. Rewriting the
+   * ground truth to match an answer produced by the thing being measured, after
+   * reading it, is how a held-out set stops being held out. The instrument moves.
+   *
+   * ## One name for the whole `act:` family
+   *
+   * All 23 `act:` templates have exactly one degree of freedom, and the runner
+   * resolves whichever single slot the classifier named into the target selector
+   * without ever reading its name — it refuses a *second* slot
+   * (`multiple-target-slots`) but is indifferent to what the first is called. A
+   * name no consumer reads is a name that drifts, and it had: this file spelled
+   * the one `act:` slot three ways — `element` on 16 keys, `region` on two,
+   * absent on five — so which spelling a correct answer needed depended on which
+   * ACT rule the ticket happened to be about. Only `act:97a4e1` was ever
+   * measured, which is why only one of the three spellings was caught.
+   *
+   * The per-key meaning has not been flattened: it lives in `names` below, which
+   * is what the prompt shows the model and what discriminates "the button the
+   * ticket says is unnamed" from "the area whose tab stops lack a focus
+   * indicator". `test/labels-vocabulary.test.ts` pins all of this.
+   */
   readonly name: string;
   /** Compilation cannot proceed without it. */
   readonly required: boolean;
@@ -162,7 +228,7 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
     wcagSc: '4.1.2',
     level: 'A',
     asserts: 'Every element with a button role exposes a non-empty accessible name.',
-    params: [{ name: 'element', required: false, names: 'the button or control the ticket says is unnamed' }],
+    params: [{ name: 'target', required: false, names: 'the button or control the ticket says is unnamed' }],
     discriminators: [
       {
         against: 'act:c487ae',
@@ -226,7 +292,7 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
     wcagSc: '4.1.2',
     level: 'A',
     asserts: 'Every link exposes a non-empty accessible name.',
-    params: [{ name: 'element', required: false, names: 'the link the ticket says is unnamed' }],
+    params: [{ name: 'target', required: false, names: 'the link the ticket says is unnamed' }],
     discriminators: [
       {
         against: 'act:97a4e1',
@@ -258,7 +324,7 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
     asserts:
       'Every form field (textbox, checkbox, radio, combobox, listbox, searchbox, slider, ' +
       'spinbutton, switch, menuitemcheckbox, menuitemradio) exposes a non-empty accessible name.',
-    params: [{ name: 'element', required: false, names: 'the field the ticket says is unlabelled' }],
+    params: [{ name: 'target', required: false, names: 'the field the ticket says is unlabelled' }],
     discriminators: [
       {
         against: 'act:97a4e1',
@@ -326,7 +392,7 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
     wcagSc: '1.1.1',
     level: 'A',
     asserts: 'Every content image exposes a non-empty accessible name.',
-    params: [{ name: 'element', required: false, names: 'the image the ticket says has no alt text' }],
+    params: [{ name: 'target', required: false, names: 'the image the ticket says has no alt text' }],
     discriminators: [
       {
         against: 'act:97a4e1',
@@ -369,7 +435,7 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
     asserts:
       'Every `input[type="image"]` exposes an accessible name that is neither empty nor the ' +
       'browser default ("Submit Query").',
-    params: [{ name: 'element', required: false, names: 'the image button' }],
+    params: [{ name: 'target', required: false, names: 'the image button' }],
     discriminators: [
       {
         against: 'act:97a4e1',
@@ -389,7 +455,7 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
     wcagSc: '4.1.2',
     level: 'A',
     asserts: 'Every focusable iframe exposes a non-empty accessible name.',
-    params: [{ name: 'element', required: false, names: 'the iframe or embedded frame' }],
+    params: [{ name: 'target', required: false, names: 'the iframe or embedded frame' }],
     discriminators: [
       {
         against: 'act:97a4e1',
@@ -415,7 +481,7 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
     wcagSc: '4.1.2',
     level: 'A',
     asserts: 'Every menuitem exposes a non-empty accessible name.',
-    params: [{ name: 'element', required: false, names: 'the menu item' }],
+    params: [{ name: 'target', required: false, names: 'the menu item' }],
     discriminators: [
       {
         against: 'act:97a4e1',
@@ -438,7 +504,7 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
     wcagSc: '1.3.1',
     level: 'A',
     asserts: 'Every heading exposes a non-empty accessible name.',
-    params: [{ name: 'element', required: false, names: 'the heading' }],
+    params: [{ name: 'target', required: false, names: 'the heading' }],
     discriminators: [
       {
         against: 'act:2779a5',
@@ -473,7 +539,7 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
     wcagSc: '4.1.2',
     level: 'A',
     asserts: 'Every `aria-*` attribute in scope is one that WAI-ARIA actually defines.',
-    params: [{ name: 'element', required: false, names: 'the element carrying the bad attribute' }],
+    params: [{ name: 'target', required: false, names: 'the element carrying the bad attribute' }],
     discriminators: [
       {
         against: 'act:5c01ea',
@@ -504,7 +570,7 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
     asserts:
       'Every ARIA state or property present is global, or supported by the element\'s role, or ' +
       'allowed on that HTML element.',
-    params: [{ name: 'element', required: false, names: 'the element carrying the attribute' }],
+    params: [{ name: 'target', required: false, names: 'the element carrying the attribute' }],
     discriminators: [
       { against: 'act:5f99a7', decidedBy: 'Whether the attribute exists in ARIA at all.' },
       {
@@ -535,7 +601,7 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
     wcagSc: '1.3.1',
     level: 'A',
     asserts: 'Every `role` attribute contains at least one valid non-abstract WAI-ARIA role.',
-    params: [{ name: 'element', required: false, names: 'the element carrying the bad role' }],
+    params: [{ name: 'target', required: false, names: 'the element carrying the bad role' }],
     discriminators: [
       { against: 'act:5f99a7', decidedBy: 'The `role` attribute itself, not an `aria-*` attribute.' },
       {
@@ -554,7 +620,7 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
     wcagSc: '4.1.2',
     level: 'A',
     asserts: 'Every element with an explicit role sets the states and properties that role requires.',
-    params: [{ name: 'element', required: false, names: 'the element with the incomplete role' }],
+    params: [{ name: 'target', required: false, names: 'the element with the incomplete role' }],
     discriminators: [
       {
         against: 'act:5c01ea',
@@ -581,7 +647,7 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
     wcagSc: '1.3.1',
     level: 'A',
     asserts: 'Every element with a role that requires owned elements owns only elements of the required roles.',
-    params: [{ name: 'element', required: false, names: 'the container with the wrong children' }],
+    params: [{ name: 'target', required: false, names: 'the container with the wrong children' }],
     discriminators: [
       { against: 'act:4e8ab6', decidedBy: 'Children versus attributes.' },
       {
@@ -621,7 +687,7 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
     asserts:
       'No element with `aria-hidden="true"` contains anything reachable by sequential focus ' +
       'navigation.',
-    params: [{ name: 'element', required: false, names: 'the aria-hidden container' }],
+    params: [{ name: 'target', required: false, names: 'the aria-hidden container' }],
     discriminators: [
       {
         against: 'act:80af7b',
@@ -648,7 +714,7 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
     wcagSc: '1.3.1',
     level: 'A',
     asserts: 'Every `headers` attribute on a cell refers only to cells in the same table.',
-    params: [{ name: 'element', required: false, names: 'the table whose header associations are wrong' }],
+    params: [{ name: 'target', required: false, names: 'the table whose header associations are wrong' }],
     discriminators: [
       {
         against: 'no-key:table-headers-missing',
@@ -666,7 +732,7 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
     wcagSc: '1.4.3',
     level: 'AA',
     asserts: 'Every visible text node meets the WCAG contrast floor against its background (4.5:1, or 3:1 for large text).',
-    params: [{ name: 'element', required: false, names: 'the text the ticket says is too faint' }],
+    params: [{ name: 'target', required: false, names: 'the text the ticket says is too faint' }],
     discriminators: [
       {
         against: 'no-key:non-text-contrast',
@@ -701,7 +767,7 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
     wcagSc: '2.4.7',
     level: 'AA',
     asserts: 'Every element in the sequential focus order changes what is painted when it receives focus.',
-    params: [{ name: 'region', required: false, names: 'the area whose tab stops lack a focus indicator' }],
+    params: [{ name: 'target', required: false, names: 'the area whose tab stops lack a focus indicator' }],
     discriminators: [
       {
         against: 'pattern:composite-arrow-traversal',
@@ -734,7 +800,7 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
     wcagSc: '2.1.2',
     level: 'A',
     asserts: 'Focus can leave the region by keyboard — a proven focus cycle is a trap.',
-    params: [{ name: 'region', required: false, names: 'the region focus cannot escape' }],
+    params: [{ name: 'target', required: false, names: 'the region focus cannot escape' }],
     discriminators: [
       {
         against: 'pattern:dialog-focus-management',
