@@ -241,7 +241,12 @@ describe('the gate refuses an expectation it cannot interpret', () => {
           spec: vacuousSpec(expect_),
           gates: [createAriaSnapshotGate(session), createCdpAxTreeGate(session)],
         }),
-      ).rejects.toThrow(/invalid AssertionSpec.*assert at least one property/s);
+        // `.strict()` now names the offending key rather than letting zod strip
+        // it and a downstream key-count catch the remains. Both messages are a
+        // rejection; the second is the better diagnosis, and the stripping was
+        // itself a defect — `{role, checked}` validated as `{role}` and the
+        // checked assertion silently vanished.
+      ).rejects.toThrow(/invalid AssertionSpec.*(assert at least one property|[Uu]nrecognized key)/s);
     });
   }
 

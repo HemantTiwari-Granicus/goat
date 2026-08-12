@@ -81,7 +81,17 @@ export const BehaviorScenarioSchema = z.enum([
   'pointer-activation-reaches-target',
 ]);
 
-/** Expected accessible state on a node. Absent keys are not asserted. */
+/**
+ * Expected accessible state on a node. Absent keys are not asserted.
+ *
+ * `.strict()`, deliberately. A non-strict `z.object` STRIPS unknown keys, so
+ * `{ role: 'button', checked: true }` validated as `{ role: 'button' }` and the
+ * `checked` assertion vanished — the gate then passed the expectation against
+ * an element that was not checked. `{ checked: true }` alone was correctly
+ * rejected, so the hole opened only when a bad key travelled with a good one,
+ * which is exactly how the misspelling occurs in practice (`checked` for
+ * `state: { checked }`). Rejecting the key beats silently discarding it.
+ */
 export const AxExpectationSchema = z
   .object({
     role: z.string().min(1).optional(),
@@ -110,6 +120,7 @@ export const AxExpectationSchema = z
     /** Range value. Requires CDP — the ARIA snapshot has no value fields. */
     value: z.union([z.string(), z.number()]).optional(),
   })
+  .strict()
   .refine((v) => Object.keys(v).length > 0, {
     message: 'expectation must assert at least one property',
   });

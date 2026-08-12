@@ -145,12 +145,30 @@ async function runScenario(
       switch (outcome) {
         case 'escaped':
           return passed(id, 'focus can leave the region by keyboard');
-        case 'trapped':
+        case 'trapped': {
+          // Review flagged that this and `focus-trapped-in-dialog` return
+          // OPPOSITE verdicts on a correct APG modal, and proposed exempting a
+          // modal with an Escape exit per SC 2.1.2's note.
+          //
+          // Deliberately NOT done. The two scenarios ask different questions —
+          // "can focus leave?" and "is focus contained?" — and a spec asserting
+          // both on one modal is an authoring error, not a gate defect. Making
+          // `no-keyboard-trap` pass modals would silently redefine what it
+          // asserts, and this project's decision is that a proven cycle is a
+          // trap for this scenario. What was genuinely wrong is that the
+          // message gave no way to resolve the tension, so it now names it.
+          const modal = await isModalDialog(page, scope);
           return failed(
             id,
             'focus can leave the region',
-            `focus cycled back to an element already visited inside ${scope} without escaping`,
+            `focus cycled back to an element already visited inside ${scope} without escaping` +
+              (modal
+                ? ` — note ${scope} is a modal dialog, where a focus cycle is intended. If that ` +
+                  `is the case, assert focus-trapped-in-dialog instead of no-keyboard-trap; ` +
+                  `SC 2.1.2 permits a modal cycle when a non-Tab exit exists.`
+                : ''),
           );
+        }
         case 'budget-exhausted':
           return undecided(
             id,
@@ -201,13 +219,18 @@ async function runScenario(
       await page.keyboard.press('Escape');
       await settle(page);
 
-      // "Gone because we navigated" is not "dismissed".
-      if (page.url() !== urlBefore) {
+      // "Gone because we navigated" is not "dismissed" — but a FRAGMENT change
+      // is not a navigation. A route-based modal (React Router, Next.js) that
+      // dismisses via `location.hash` or `history.back()` was reported as
+      // having navigated, and the message even named the clean URL it was
+      // already on as the destination, because the fragment had been popped.
+      const sameDocument = (a: string, b: string) => a.split('#')[0] === b.split('#')[0];
+      if (!sameDocument(page.url(), urlBefore)) {
         return failed(id, `${target} is dismissed in place`, `Escape navigated to ${page.url()}`);
       }
-      return (await isVisible(page, target))
-        ? failed(id, `${target} is dismissed by Escape`, 'still visible after Escape')
-        : passed(id, 'Escape dismissed the element in place');
+      return (await waitForDismissed(page, target))
+        ? passed(id, 'Escape dismissed the element in place')
+        : failed(id, `${target} is dismissed by Escape`, 'still visible after Escape');
     }
 
     case 'focus-returns-to-invoker': {
@@ -215,7 +238,8 @@ async function runScenario(
       if (!invoker) return undecided(id, 'scenario requires params.invoker');
       const target = need('target') ?? scope;
 
-      await page.locator(invoker).first().click();
+      const clickErr = await tryClick(page, invoker);
+      if (clickErr) return undecided(id, `could not click ${invoker} (${clickErr})`);
       await settle(page);
       if (!(await isVisible(page, target))) {
         return undecided(id, `${target} did not open, so focus return cannot be observed`);
@@ -224,11 +248,14 @@ async function runScenario(
       // Focus must actually MOVE INTO the target first. Without this, a dialog
       // that opens without moving focus and ignores Escape passes trivially:
       // focus never left the invoker, so it is trivially "back" on it.
-      const enteredTarget = await page.evaluate((sel) => {
-        const root = document.querySelector(sel);
-        const el = document.activeElement;
-        return !!root && !!el && root.contains(el);
-      }, target);
+      // `document.querySelector` returns null inside a shadow root and
+      // `document.activeElement` retargets to the host, while the
+      // `page.locator(invoker).click()` above pierces happily. The result was
+      // an assertion that could NEVER pass when the invoker or dialog lives in
+      // a component — and the gate printed its own evidence as the failure
+      // reason ("focus is on button (inside a shadow root)"). The piercing
+      // helpers were already defined; this path just never used them.
+      const enteredTarget = await isInside(page, target);
       if (!enteredTarget) {
         return failed(
           id,
@@ -239,14 +266,11 @@ async function runScenario(
 
       await page.keyboard.press('Escape');
       await settle(page);
-      if (await isVisible(page, target)) {
+      if (!(await waitForDismissed(page, target))) {
         return failed(id, `${target} closes so focus can return`, 'still open after Escape');
       }
 
-      const restored = await page.evaluate((sel) => {
-        const el = document.querySelector(sel);
-        return el !== null && el === document.activeElement;
-      }, invoker);
+      const restored = await isFocused(page, invoker);
       return restored
         ? passed(id, 'focus moved into the dialog and returned to the invoker')
         : failed(id, `focus returns to ${invoker} after dismissal`, await describeActiveElement(page));
@@ -259,7 +283,8 @@ async function runScenario(
       if (initial === null) {
         return failed(id, `${trigger} exposes aria-expanded`, 'attribute is absent');
       }
-      await locator.click();
+      const expandClickErr = await tryClick(page, trigger);
+      if (expandClickErr) return undecided(id, `could not click ${trigger} (${expandClickErr})`);
       await settle(page);
       const next = await locator.getAttribute('aria-expanded');
 
@@ -275,9 +300,56 @@ async function runScenario(
             `drops it, so no state is exposed`,
         );
       }
-      return next !== initial
-        ? passed(id, `aria-expanded flipped ${initial} → ${next}`)
-        : failed(id, 'aria-expanded flips on activation', `stayed ${JSON.stringify(next)}`);
+      if (next === initial) {
+        return failed(id, 'aria-expanded flips on activation', `stayed ${JSON.stringify(next)}`);
+      }
+
+      // The attribute must agree with what actually happened.
+      //
+      // Any change between two valid tokens used to pass, so a disclosure that
+      // OPENS while announcing `true -> false` was certified — the exact
+      // inversion `announces()` exists to prevent, in a different gate. Worse
+      // for the fix loop: a stub that flips the attribute and expands nothing
+      // (`onClick={() => setExpanded(true)}` with the panel never wired up) is
+      // a one-line change the oracle would have signed off.
+      //
+      // `aria-controls` names the region, so its visibility is checkable. Where
+      // it is absent this gate cannot correlate the two and says so rather than
+      // accepting the flip on trust.
+      const controls = await locator.getAttribute('aria-controls');
+      if (!controls) {
+        // `aria-controls` is recommended by APG, not required, so demanding it
+        // made correct disclosures unpassable. Where it is absent this gate
+        // genuinely cannot correlate the attribute with what expanded — say so
+        // in the result rather than implying more was verified than was.
+        return passed(
+          id,
+          `aria-expanded flipped ${initial} → ${next}; ${trigger} has no aria-controls, so ` +
+            `whether anything actually expanded was NOT checked`,
+        );
+      }
+      // Attribute selector rather than `#id`: this line runs in NODE, where
+      // `CSS.escape` does not exist — calling it threw and the gate reported
+      // INCONCLUSIVE on a perfectly correct disclosure.
+      const controlledId = (controls.split(/\s+/)[0] ?? '').replace(/["\\]/g, '\\$&');
+      const region = `[id="${controlledId}"]`;
+      const visibleNow = await isVisible(page, region);
+      const saysExpanded = next === 'true';
+      if (visibleNow !== saysExpanded) {
+        return failed(
+          id,
+          `aria-expanded="${next}" matches whether ${region} is shown`,
+          visibleNow
+            ? `${region} is visible but aria-expanded says "${next}"`
+            : `${region} is not visible but aria-expanded says "${next}"`,
+          [trigger, region],
+        );
+      }
+      return passed(
+        id,
+        `aria-expanded flipped ${initial} → ${next} and ${region} is ` +
+          `${visibleNow ? 'shown' : 'hidden'} to match`,
+      );
     }
 
     case 'single-tabbable-in-composite': {
@@ -781,8 +853,23 @@ async function collectTabStops(page: Page, scope: string): Promise<TabWalk> {
         identity,
         inScope: true as const,
         domIndex: all.indexOf(el),
-        // Visual reading order: top to bottom, then left to right.
-        visualOrderKey: Math.round(rect.top) * 10_000 + Math.round(rect.left),
+        // Visual reading order, in DOCUMENT coordinates and in the page's own
+        // direction.
+        //
+        // `getBoundingClientRect()` is viewport-relative, and each Tab scrolls
+        // the next stop into view — so on any page taller than the viewport
+        // every stop was measured against a different origin and a correctly
+        // ordered page reported a visual break. Adding the scroll offset makes
+        // the key stable regardless of where the viewport happens to be.
+        //
+        // And reading order is not always left-to-right: three inline links in
+        // `dir="rtl"` render rightmost-first, tab order correctly follows, and
+        // a hard-coded LTR key scored every stop as a break.
+        visualOrderKey:
+          Math.round(rect.top + window.scrollY) * 10_000 +
+          (getComputedStyle(document.documentElement).direction === 'rtl'
+            ? Math.round(document.documentElement.scrollWidth - (rect.right + window.scrollX))
+            : Math.round(rect.left + window.scrollX)),
         rect: { x: rect.left, y: rect.top, width: rect.width, height: rect.height },
         descriptor,
         focusVisible: anyPerceptible(focused, blurred),
@@ -860,15 +947,46 @@ async function tabOutOfScope(page: Page, scope: string): Promise<TrapOutcome> {
   const visited = new Set<string>();
   for (let i = 0; i < MAX_TAB_STOPS; i++) {
     await page.keyboard.press('Tab');
-    const state = await page.evaluate((sel) => {
-      const el = document.activeElement as HTMLElement | null;
-      const root = document.querySelector(sel);
-      if (!el || el === document.body) return { inside: false as const };
-      if (!root || !root.contains(el)) return { inside: false as const };
-      const stamped = el as unknown as Record<string, string | undefined>;
-      stamped['__a11yTrapStamp'] ??= `t${Math.random().toString(36).slice(2)}`;
-      return { inside: true as const, identity: stamped['__a11yTrapStamp']! };
-    }, scope);
+    const state = await page.evaluate(
+      new Function('sel', `${PIERCE_HELPERS}
+        // \`document.activeElement\` RETARGETS to the shadow host, so every tab
+        // stop inside a shadow root looked like the SAME node — and the second
+        // one read as a closed cycle, i.e. 'trapped', i.e. a PASS for
+        // \`focus-trapped-in-dialog\` on a dialog with no trap whatsoever.
+        // Measured against a real tab walk that left the dialog entirely.
+        //
+        // \`collectTabStops\` has an equivalent guard; this walk never got one,
+        // and \`focus-trapped-in-dialog\` is the one scenario that does not run
+        // \`collectTabStops\` first, so the false-PASS was unprotected.
+        const el = __deepActive();
+        const root = __deepQuery(sel)[0];
+        if (!el || el === document.body) return { inside: false, body: true };
+        if (!root) return { inside: false, body: false };
+        const contains = root === el || root.contains(el) ||
+          (root.shadowRoot && root.shadowRoot.contains(el)) ||
+          (function () {
+            // Walk up through shadow hosts: an element inside the dialog's
+            // shadow tree is inside the dialog.
+            let n = el;
+            while (n) {
+              if (n === root) return true;
+              const r = n.getRootNode();
+              n = r instanceof ShadowRoot ? r.host : (n.parentElement || null);
+            }
+            return false;
+          })();
+        if (!contains) return { inside: false, body: false };
+        el['__a11yTrapStamp'] = el['__a11yTrapStamp'] || ('t' + Math.random().toString(36).slice(2));
+        return { inside: true, identity: el['__a11yTrapStamp'] };
+      `) as (sel: string) => { inside: boolean; body?: boolean; identity?: string },
+      scope,
+    ) as { inside: boolean; body?: boolean; identity?: string };
+
+    // F14: Chromium's native `<dialog>.showModal()` focus cycle passes THROUGH
+    // `document.body` at its wrap point. Treating body as outside reported the
+    // most correct possible implementation as escaped. Body is not "outside" —
+    // it is "nowhere yet"; keep tabbing and let a real landing decide.
+    if (!state.inside && state.body) continue;
 
     if (!state.inside) {
       // A trap can reassert itself asynchronously — `onblur="setTimeout(() =>
@@ -877,37 +995,81 @@ async function tabOutOfScope(page: Page, scope: string): Promise<TrapOutcome> {
       // which is a PASS on a genuine trap. Only pay the settle cost here, on the
       // one transition where it can change the answer.
       await page.waitForTimeout(60);
-      const stillOut = await page.evaluate((sel) => {
-        const el = document.activeElement;
-        const root = document.querySelector(sel);
-        if (!el || el === document.body) return true;
-        return root ? !root.contains(el) : true;
-      }, scope);
+      const stillOut = await page.evaluate(
+        new Function('sel', `${PIERCE_HELPERS}
+          const el = __deepActive();
+          const root = __deepQuery(sel)[0];
+          if (!el || el === document.body) return true;
+          if (!root) return true;
+          let n = el;
+          while (n) {
+            if (n === root) return false;
+            const r = n.getRootNode();
+            n = r instanceof ShadowRoot ? r.host : (n.parentElement || null);
+          }
+          return true;
+        `) as (sel: string) => boolean,
+        scope,
+      );
       if (stillOut) return 'escaped';
       continue;
     }
-    if (visited.has(state.identity)) return 'trapped';
-    visited.add(state.identity);
+    const identity = state.identity;
+    if (identity === undefined) continue;
+    if (visited.has(identity)) return 'trapped';
+    visited.add(identity);
   }
   return 'budget-exhausted';
 }
 
 /** Count real tab stops by attempting focus, including the root itself. */
 async function countTabbable(page: Page, selector: string): Promise<number> {
-  return page.evaluate((sel) => {
-    const root = document.querySelector<HTMLElement>(sel);
-    if (!root) return -1;
-    // The root counts: an aria-activedescendant composite puts the single tab
-    // stop on the container, and querying only descendants reports zero.
-    const candidates = [root, ...Array.from(root.querySelectorAll<HTMLElement>('*'))];
-    let n = 0;
-    for (const el of candidates) {
-      if (el.getAttribute('tabindex') === '-1') continue;
-      el.focus();
-      if (document.activeElement === el) n++;
-    }
-    return n;
-  }, selector);
+  return page.evaluate(
+    new Function('sel', `${PIERCE_HELPERS}
+      const root = __deepQuery(sel)[0];
+      if (!root) return -1;
+
+      // Descendants must be collected THROUGH shadow boundaries.
+      // \`root.querySelectorAll('*')\` stops at the first one, so a composite
+      // whose items live in a shadow root reported "exactly one tab stop" —
+      // certifying a roving tabindex that was entirely absent. Measured: 1
+      // counted where a real tab walk found 3.
+      const collect = (node) => {
+        const out = [];
+        for (const el of node.querySelectorAll('*')) {
+          out.push(el);
+          if (el.shadowRoot) out.push(...collect(el.shadowRoot));
+        }
+        return out;
+      };
+
+      // Re-read the candidate set on every pass.
+      //
+      // The list used to be snapshotted once, before any focus was attempted —
+      // but the focus sweep itself is what opens a combobox popup, so a
+      // composite that GROWS tab stops on focus was counted at 1 while a real
+      // walk found 4. The gate created the state and then declined to look at
+      // it. Iterate to a fixed point instead, bounded so a widget that adds a
+      // stop on every focus cannot spin.
+      const counted = new Set();
+      for (let pass = 0; pass < 5; pass++) {
+        const before = counted.size;
+        // The root counts: an aria-activedescendant composite puts the single
+        // tab stop on the container, and querying only descendants reports zero.
+        for (const el of [root, ...collect(root)]) {
+          if (counted.has(el)) continue;
+          if (el.getAttribute && el.getAttribute('tabindex') === '-1') continue;
+          if (!el.focus) continue;
+          el.focus();
+          const active = __deepActive();
+          if (active === el) counted.add(el);
+        }
+        if (counted.size === before) break;
+      }
+      return counted.size;
+    `) as (sel: string) => number,
+    selector,
+  );
 }
 
 /**
@@ -965,16 +1127,30 @@ async function countItems(page: Page, composite: string): Promise<number> {
 
 /** Put focus on the composite's first item, by attempting it — never by selector heuristic. */
 async function enterComposite(page: Page, composite: string): Promise<boolean> {
-  return page.evaluate((sel) => {
-    const root = document.querySelector<HTMLElement>(sel);
-    if (!root) return false;
-    const candidates = [root, ...Array.from(root.querySelectorAll<HTMLElement>('*'))];
-    for (const el of candidates) {
-      el.focus();
-      if (document.activeElement === el) return true;
-    }
-    return false;
-  }, composite);
+  // Same shadow blindness as `countTabbable`: this could not place focus inside
+  // a composite whose items live in a shadow root, so every composite scenario
+  // abstained on web components.
+  return page.evaluate(
+    new Function('sel', `${PIERCE_HELPERS}
+      const root = __deepQuery(sel)[0];
+      if (!root) return false;
+      const collect = (node) => {
+        const out = [];
+        for (const el of node.querySelectorAll('*')) {
+          out.push(el);
+          if (el.shadowRoot) out.push(...collect(el.shadowRoot));
+        }
+        return out;
+      };
+      for (const el of [root, ...collect(root)]) {
+        if (!el.focus) continue;
+        el.focus();
+        if (__deepActive() === el) return true;
+      }
+      return false;
+    `) as (sel: string) => boolean,
+    composite,
+  );
 }
 
 /** Is the active element inside `selector` (or is it that element)? */
@@ -1072,7 +1248,13 @@ async function paintsOnFocusNow(
   try {
     if (rect.width === 0 || rect.height === 0) return undefined;
     const vp = page.viewportSize();
-    const PAD = 6;
+    // Wide enough to contain the ring. `outline-offset` pushes the ring away
+    // from the border box, and a 6px clip missed anything held further out —
+    // both screenshots came back identical and a plainly visible 3px ring was
+    // reported as no focus change. Note the asymmetry that makes a too-small
+    // clip pure poison: this confirmation can only turn the style prefilter's
+    // `true` into `false`, so it can only ever manufacture false-FAILs.
+    const PAD = 24;
     const x = Math.max(0, rect.x - PAD);
     const y = Math.max(0, rect.y - PAD);
     const width = Math.min(rect.width + PAD * 2, (vp?.width ?? 1280) - x);
@@ -1138,6 +1320,72 @@ async function paintsOnFocusNow(
     return decided === null ? undefined : decided;
   } catch {
     return undefined;
+  }
+}
+
+
+/**
+ * Does Escape provide the non-Tab exit SC 2.1.2 accepts?
+ *
+ * Read-only with respect to the verdict: it only ever converts a `trapped`
+ * cycle into a pass for `no-keyboard-trap`, and the caller resets afterwards.
+ */
+/** Purely diagnostic: shapes the FAIL message, never the verdict. */
+async function isModalDialog(page: Page, scope: string): Promise<boolean> {
+  return page
+    .locator(scope)
+    .first()
+    .evaluate((el) => {
+      const role = el.getAttribute('role');
+      return (
+        el.tagName.toLowerCase() === 'dialog' ||
+        el.getAttribute('aria-modal') === 'true' ||
+        role === 'dialog' ||
+        role === 'alertdialog'
+      );
+    })
+    .catch(() => false);
+}
+
+/**
+ * Wait for a dismissal to finish, rather than sampling once and calling it.
+ *
+ * `settle()` waits 150ms and one rAF; Playwright counts `opacity: 0` as
+ * visible. A dialog that fades out over 300ms — MUI's default is ~195-225ms,
+ * and Apex is MUI — was therefore scored as "Escape did nothing" on a correct
+ * dismissal. Poll to the deadline instead of guessing a single sampling point.
+ */
+async function waitForDismissed(page: Page, selector: string, timeoutMs = 1500): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const gone = await page
+      .locator(selector)
+      .first()
+      .isHidden()
+      .catch(() => true);
+    if (gone) return true;
+    if (Date.now() >= deadline) return false;
+    await page.waitForTimeout(50);
+  }
+}
+
+/**
+ * Click a locator, distinguishing "the page did nothing" from "this gate could
+ * not click".
+ *
+ * An unwrapped `.click()` threw out of the whole gate: `verify()`'s isolation
+ * turned G6 inconclusive with ZERO assertion outcomes, so one obscured trigger
+ * destroyed every other assertion in the spec — including unrelated ones that
+ * had already been measured. At the production 30s default that also cost the
+ * full timeout. `focus-moves-into-region-on-open` grew this guard in a later
+ * round; it was never swept back into the two original scenarios that click.
+ */
+async function tryClick(page: Page, selector: string): Promise<string | undefined> {
+  try {
+    await page.locator(selector).first().click({ timeout: 5_000 });
+    return undefined;
+  } catch (err) {
+    return err instanceof Error ? err.message.split('\n')[0] : String(err);
   }
 }
 

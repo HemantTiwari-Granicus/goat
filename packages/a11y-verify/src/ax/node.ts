@@ -186,7 +186,23 @@ export function evaluateExpectation(
     for (const [key, want] of Object.entries(expect.state)) {
       if (node.source === 'aria-snapshot') {
         // The snapshot renders only seven states at all.
+        //
+        // Abstaining here is right, but the early `return` discarded every
+        // mismatch already collected: an expectation naming both a wrong role
+        // AND an unrenderable state key could never fail, however wrong the
+        // role was. A definite failure outranks "I could not check one part of
+        // this" — report the failure, and say what went unchecked.
         if (!ARIA_SNAPSHOT_STATES.has(key)) {
+          if (mismatches.length > 0) {
+            return {
+              status: 'fail',
+              expected: expect,
+              actual: summarise(node),
+              reason:
+                `${mismatches.join('; ')} (additionally, state "${key}" could not be ` +
+                `checked: the aria-snapshot does not render it)`,
+            };
+          }
           return {
             status: 'inconclusive',
             expected: expect,
@@ -262,17 +278,28 @@ export function parseAriaSnapshotNode(yaml: string): AccessibleNode | undefined 
     // `- text: hello` is content, not an element node.
     if (body.startsWith('text:')) continue;
 
-    const match = /^([a-zA-Z]+)(?:\s+"((?:[^"\\]|\\.)*)")?(.*)$/.exec(body);
+    const { key, hadKey } = splitNodeKey(body);
+    if (!hadKey) continue;
+
+    const match = /^([a-zA-Z]+)(?:\s+"((?:[^"\\]|\\.)*)")?(.*)$/.exec(key);
     if (!match) continue;
 
     const [, role, quotedName, rest = ''] = match;
     if (!role) continue;
 
     const states: Record<string, unknown> = {};
+    // Scanned over the KEY only — never over the node's rendered text.
+    //
+    // Playwright writes `- role "name": text` when the accessible name differs
+    // from the visible text. The old `(.*)$` capture ran to end of line, so the
+    // state scan mined tokens out of that text: a `role="checkbox"
+    // aria-checked="false"` element whose text happened to contain the string
+    // "[checked]" satisfied `state: { checked: true }`. An element explicitly
+    // NOT checked passed an assertion that it was.
     for (const attr of rest.matchAll(/\[([a-zA-Z-]+)(?:=([^\]]*))?\]/g)) {
-      const key = attr[1];
-      if (!key) continue;
-      states[key] = attr[2] === undefined ? true : coerce(attr[2]);
+      const attrKey = attr[1];
+      if (!attrKey) continue;
+      states[attrKey] = attr[2] === undefined ? true : coerce(attr[2]);
     }
 
     return {
@@ -284,6 +311,61 @@ export function parseAriaSnapshotNode(yaml: string): AccessibleNode | undefined 
     };
   }
   return undefined;
+}
+
+/**
+ * Separate a snapshot line's node KEY from the text value that may follow it.
+ *
+ * Playwright emits `- role "name" [state]` and, when the node has text differing
+ * from its accessible name, `- role "name": text`. It also YAML-quotes the
+ * WHOLE key when the key itself would need quoting — its `yamlStringNeedsQuotes`
+ * fires on `: ` (or a trailing colon), ` #`, and `{`/`}`/backtick — producing
+ * `- 'button "Sort by: Name"': S`.
+ *
+ * That quoted form began with `'`, so a regex anchored on `^([a-zA-Z]+)` never
+ * matched, the parser returned undefined, and `evaluateExpectation` reported
+ * **FAIL — "not present in the accessibility tree"** for an element that was
+ * plainly in it. Measured on ordinary product strings: "Sort by: Name",
+ * "Row #3 actions", "Delete {item}", "Run `build`".
+ *
+ * This is `cae760`'s shape on the majority evidence route: the loop detects a
+ * missing name, the fixer writes a correct label, the oracle rejects it, and
+ * the fixer re-fixes correct code until the budget is gone. The message was
+ * also byte-identical to the one emitted for a genuinely roleless `<div>`, so
+ * the two were indistinguishable in triage.
+ */
+function splitNodeKey(body: string): { key: string; hadKey: boolean } {
+  if (body.startsWith("'")) {
+    // YAML single-quoted scalar: '' is an escaped literal quote.
+    let i = 1;
+    let out = '';
+    while (i < body.length) {
+      if (body[i] === "'") {
+        if (body[i + 1] === "'") {
+          out += "'";
+          i += 2;
+          continue;
+        }
+        return { key: out, hadKey: true };
+      }
+      out += body[i];
+      i++;
+    }
+    return { key: out, hadKey: true }; // unterminated: take what we have
+  }
+
+  // Unquoted. A `: ` outside the accessible name's double quotes separates the
+  // key from the text value; anything inside the quotes belongs to the name.
+  let inQuotes = false;
+  for (let i = 0; i < body.length; i++) {
+    const c = body[i];
+    if (c === '"' && body[i - 1] !== '\\') inQuotes = !inQuotes;
+    if (inQuotes) continue;
+    if (c === ':' && (body[i + 1] === ' ' || i === body.length - 1)) {
+      return { key: body.slice(0, i), hadKey: true };
+    }
+  }
+  return { key: body, hadKey: true };
 }
 
 function coerce(raw: string): unknown {

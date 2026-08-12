@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>round 8 reproductions</title>
+<style>#dlg{border:1px solid}.hidden{display:none}</style>
+
+<!-- F1: dialog with NO trap, containing a web component -->
+<button id="before">before</button>
+<div id="dlg" role="dialog"><button id="first">first</button><sv-widget id="w"></sv-widget></div>
+<button id="after">after</button>
+
+<!-- F2: composite whose items live in a shadow root -->
+<div id="composite"><button id="b1">one</button><sv-items id="items"></sv-items></div>
+
+<!-- F4/F5: expanded-state -->
+<button id="inverted" aria-expanded="true" aria-controls="p-inv">Inverted</button>
+<div id="p-inv" class="hidden">panel</div>
+<button id="theatre" aria-expanded="false" aria-controls="p-th">Theatre</button>
+<div id="p-th" class="hidden">panel</div>
+<button id="honest" aria-expanded="false" aria-controls="p-ok">Honest</button>
+<div id="p-ok" class="hidden">panel</div>
+
+<script>
+  customElements.define('sv-widget', class extends HTMLElement {
+    connectedCallback(){ this.attachShadow({mode:'open'}).innerHTML='<button>a</button><button>b</button>'; }
+  });
+  customElements.define('sv-items', class extends HTMLElement {
+    connectedCallback(){ this.attachShadow({mode:'open'}).innerHTML='<button>b2</button><button>b3</button>'; }
+  });
+  // #inverted: the panel OPENS while aria-expanded goes true -> false.
+  document.getElementById('inverted').addEventListener('click', e => {
+    document.getElementById('p-inv').classList.remove('hidden');
+    e.currentTarget.setAttribute('aria-expanded','false');
+  });
+  // #theatre: flips the attribute, expands nothing.
+  document.getElementById('theatre').addEventListener('click', e => {
+    e.currentTarget.setAttribute('aria-expanded','true');
+  });
+  // #honest: correct.
+  document.getElementById('honest').addEventListener('click', e => {
+    document.getElementById('p-ok').classList.remove('hidden');
+    e.currentTarget.setAttribute('aria-expanded','true');
+  });
+</script>
