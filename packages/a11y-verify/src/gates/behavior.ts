@@ -370,6 +370,7 @@ async function runScenario(
       let current = await currentItem(page, composite);
       if (current === null) return undecided(id, `focus left ${composite} before the walk began`);
       const seen = new Set<string>([current]);
+      let moved = false;
       for (let i = 0; i < items + 2; i++) {
         await page.keyboard.press(key);
         await settle(page);
@@ -383,8 +384,23 @@ async function runScenario(
           );
         }
         if (next === current || seen.has(next)) {
-          // Either the boundary held (no move) or it wrapped to a visited item.
-          // Both keep the user inside, which is the property under test.
+          // A composite that ignores the key entirely also "keeps focus
+          // inside" — vacuously. Reporting that as a held boundary was a
+          // measured false-PASS: a nav with no arrow handling at all passed
+          // this scenario, so deleting the keyboard support would have looked
+          // like a fix. A boundary can only be observed after focus has
+          // actually reached one.
+          if (!moved) {
+            return undecided(
+              id,
+              `${key} never moved focus inside ${composite}, so no boundary was reached — ` +
+                `a composite that ignores the key is indistinguishable from one whose ` +
+                `boundary holds. Use arrow-keys-traverse-composite to decide whether the ` +
+                `key does anything at all.`,
+            );
+          }
+          // Either the boundary held (no further move) or it wrapped to a
+          // visited item. Both keep the user inside, which is the property.
           return passed(
             id,
             next === current
@@ -392,6 +408,7 @@ async function runScenario(
               : `focus wrapped to ${next}, staying inside the composite`,
           );
         }
+        moved = true;
         seen.add(next);
         current = next;
       }

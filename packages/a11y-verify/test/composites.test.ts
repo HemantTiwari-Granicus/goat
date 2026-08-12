@@ -145,6 +145,21 @@ describe('arrow-key-stays-within-composite (DMSMVR-5192)', () => {
     expect((await outcome(boundary('#bound-wrap'))).status).toBe('pass');
   });
 
+  /**
+   * Regression: this returned PASS — "focus held at the boundary after 1
+   * press" — on a composite with no arrow handling whatsoever. Focus had not
+   * moved because the key does nothing, and no boundary was ever reached.
+   *
+   * The consequence is not academic: under the old behaviour a fixer could
+   * "resolve" a DMSMVR-5192-class ticket by deleting the keyboard support
+   * entirely and this gate would pass it green.
+   */
+  it('abstains on a composite that ignores the key, instead of calling it a held boundary', async () => {
+    const o = await outcome(boundary('#nav-dead'));
+    expect(o.status).toBe('inconclusive');
+    expect(o.reason).toMatch(/never moved focus/);
+  });
+
   it('is not satisfied by the composite that traverses but leaks', async () => {
     // The distinction the whole scenario exists for: #bound-leaky traverses
     // correctly, so an arrow-moves-focus check passes it.

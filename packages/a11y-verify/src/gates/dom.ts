@@ -87,14 +87,27 @@ async function evaluate(session: PageSession, a: DomAssertion): Promise<Assertio
   // ---- count -----------------------------------------------------------------
   // Unlike the AX gates, a zero match here is a FAIL when a count is asserted:
   // this gate exists partly so that "the thing is missing" is expressible.
-  if (expect.count !== undefined && found.length !== expect.count) {
-    return {
-      assertionId: a.id,
-      status: 'fail',
-      expected: `${expect.count} element(s) matching ${selector}`,
-      actual: `${found.length} found`,
-      nodes: [{ selector }],
-    };
+  if (expect.count !== undefined) {
+    if (found.length !== expect.count) {
+      return {
+        assertionId: a.id,
+        status: 'fail',
+        expected: `${expect.count} element(s) matching ${selector}`,
+        actual: `${found.length} found`,
+        nodes: [{ selector }],
+      };
+    }
+    // `count: 0` is a legitimate and useful assertion — "no generic container
+    // anywhere carries aria-label". It must be able to PASS. The empty-match
+    // guard below used to swallow it and return INCONCLUSIVE with the
+    // self-contradicting reason "no count was asserted".
+    if (found.length === 0) {
+      return {
+        assertionId: a.id,
+        status: 'pass',
+        actual: `no element matches ${selector}, as asserted`,
+      };
+    }
   }
 
   // With no count asserted, an empty match cannot support a verdict either way.

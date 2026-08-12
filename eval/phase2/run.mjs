@@ -36,13 +36,13 @@ const TICKETS = [
     key: 'DMSMVR-4569', sc: '4.1.2', title: 'Notes "+" button has no label',
     target: '#t4569 button.add',
     assertions: [{ kind: 'ax-node', id: 'name', selector: '#t4569 button.add', expect: { namePattern: '.+' } }],
-    fix: { name: 'name-card-icon-buttons', params: {} },
+    fix: { name: 'name-card-icon-buttons', params: { section: 't4569' } },
   },
   {
     key: 'DMSMVR-4913', sc: '4.1.2', title: 'Summary toolbar actions lack labels',
     target: '#t4913 button.action',
     assertions: [{ kind: 'ax-node', id: 'name', selector: '#t4913 button.action', expect: { namePattern: '.+' } }],
-    fix: { name: 'name-toolbar-actions', params: {} },
+    fix: { name: 'name-toolbar-actions', params: { section: 't4913' } },
   },
   {
     key: 'DMSMVR-4209', sc: '1.3.1', title: 'aria-label used as a test hook on wrappers',
@@ -52,7 +52,7 @@ const TICKETS = [
     // Asserting a *particular* name here would be wrong in the other direction:
     // a generic <div> has no name-from-content, so demanding one can never pass.
     assertions: [{ kind: 'dom', id: 'noname', selector: '#t4209 .nutshell > div', expect: { attributeAbsent: ['aria-label'], count: 2 } }],
-    fix: { name: 'strip-generic-aria-label', params: {} },
+    fix: { name: 'strip-generic-aria-label', params: { section: 't4209' } },
   },
   {
     key: 'DMSMVR-4196', sc: '2.4.1', title: 'No skip to main content link',

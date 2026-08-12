@@ -56,6 +56,34 @@ const FOCUS_ON_OPEN_RECIPE = (triggerId, regionId) => `
     });
   })();`;
 
+/**
+ * Restrict a whole-file rewrite to one `<section id="...">`.
+ *
+ * Measured bug: `strip-generic-aria-label` ran over the entire file and removed
+ * an `aria-label` from a `<span>` in an unrelated ticket's section. The oracle
+ * still PASSed — the 4209 assertion only inspects `#t4209` — so nothing in the
+ * verdict path could see it. **G5 is the gate that catches an out-of-scope
+ * change, and G5 is blocked**, which means a fixer with a loose regex has no
+ * backstop at all today.
+ *
+ * Transforms that take explicit element ids (roving tabindex, focus-on-open,
+ * skip link) are already scoped by construction. The pattern-matching ones are
+ * not, and must be.
+ */
+function withinSection(html, sectionId, rewrite) {
+  const open = html.indexOf(`<section id="${sectionId}">`);
+  if (open < 0) return { ok: false, reason: `no <section id="${sectionId}">` };
+  const close = html.indexOf('</section>', open);
+  if (close < 0) return { ok: false, reason: `<section id="${sectionId}"> is not closed` };
+
+  const head = html.slice(0, open);
+  const body = html.slice(open, close);
+  const tail = html.slice(close);
+  const result = rewrite(body);
+  if (!result.ok) return result;
+  return { ok: true, html: head + result.body + tail, changes: result.changes };
+}
+
 const INJECT_AT = '</script>';
 
 function inject(html, code) {
@@ -93,10 +121,11 @@ export const TRANSFORMS = {
    * naming some buttons: WCAG is conjunctive, so a partial fix FAILs anyway,
    * and a plausible wrong name is worse than an escalation.
    */
-  'name-card-icon-buttons': (html) => {
+  'name-card-icon-buttons': (html, { section }) =>
+    withinSection(html, section, (body) => {
     const changes = [];
     const unresolved = [];
-    const out = html.replace(
+    const out = body.replace(
       /<div class="card" data-card="([^"]+)"([^>]*)>([\s\S]*?)<button class="add" data-icon="([^"]+)">/g,
       (whole, card, attrs, mid, icon) => {
         const adds = /data-adds="([^"]+)"/.exec(attrs);
@@ -119,8 +148,8 @@ export const TRANSFORMS = {
       };
     }
     if (!changes.length) return { ok: false, reason: 'no unnamed card icon buttons matched' };
-    return { ok: true, html: out, changes };
-  },
+    return { ok: true, body: out, changes };
+  }),
 
   /**
    * Toolbar icon actions. DMSMVR-4913.
@@ -128,9 +157,10 @@ export const TRANSFORMS = {
    * has a name, and adding aria-label would override it — the exact defect
    * DMSMVR-4209 reports in the other direction.
    */
-  'name-toolbar-actions': (html) => {
+  'name-toolbar-actions': (html, { section }) =>
+    withinSection(html, section, (body) => {
     const changes = [];
-    const out = html.replace(
+    const out = body.replace(
       /<button class="action" data-action="([^"]+)">(\s*<svg[\s\S]*?<\/svg>\s*)<\/button>/g,
       (whole, action, icon) => {
         changes.push(`${action}: aria-label="${action}"`);
@@ -138,24 +168,25 @@ export const TRANSFORMS = {
       },
     );
     if (!changes.length) return { ok: false, reason: 'no icon-only toolbar actions matched' };
-    return { ok: true, html: out, changes };
-  },
+    return { ok: true, body: out, changes };
+  }),
 
   /**
    * Delete aria-label from generic containers. DMSMVR-4209.
    * Scoped to div/span with no role: removing it from a element that has a role
    * could strip the only name a widget has.
    */
-  'strip-generic-aria-label': (html) => {
+  'strip-generic-aria-label': (html, { section }) =>
+    withinSection(html, section, (body) => {
     const changes = [];
-    const out = html.replace(/<(div|span)([^>]*?)\saria-label="([^"]+)"([^>]*)>/g, (whole, tag, pre, label, post) => {
+    const out = body.replace(/<(div|span)([^>]*?)\saria-label="([^"]+)"([^>]*)>/g, (whole, tag, pre, label, post) => {
       if (/\brole=/.test(pre + post)) return whole; // has a role — the name may be load-bearing
       changes.push(`removed aria-label="${label}" from <${tag}>`);
       return `<${tag}${pre}${post}>`;
     });
     if (!changes.length) return { ok: false, reason: 'no generic containers carry aria-label' };
-    return { ok: true, html: out, changes };
-  },
+    return { ok: true, body: out, changes };
+  }),
 
   /**
    * Insert a skip link and make the main region focusable. DMSMVR-4196.

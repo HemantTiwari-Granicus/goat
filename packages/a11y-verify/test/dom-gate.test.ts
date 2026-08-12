@@ -135,6 +135,26 @@ describe('G8 — count and attributePresent', () => {
     expect(o.actual).toMatch(/0 found/);
   });
 
+  /**
+   * Regression: `count: 0` could never PASS. The empty-match guard fired first
+   * and returned INCONCLUSIVE with the self-contradicting reason "no count was
+   * asserted". "No element matches X" is a legitimate assertion — it is how
+   * "no generic container anywhere carries aria-label" is expressed.
+   */
+  it('passes count: 0 when nothing matches, and fails it when something does', async () => {
+    expect((await runDom({
+      kind: 'dom', id: 'zero', selector: '#g8-definitely-absent', expect: { count: 0 },
+    })).status).toBe('pass');
+
+    // An element the fixture itself defines, so this does not depend on any
+    // other test having run first.
+    const present = await runDom({
+      kind: 'dom', id: 'zero', selector: '#skip-good', expect: { count: 0 },
+    });
+    expect(present.status).toBe('fail');
+    expect(present.actual).toMatch(/1 found/);
+  });
+
   it('abstains on an empty match when no count was asserted', async () => {
     // Without a count the gate has no basis to call absence a defect.
     const o = await runDom({
