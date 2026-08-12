@@ -111,8 +111,20 @@ export function computeVerdict(input: VerdictInput): VerdictDecision {
   // 2a. A gate can report failure structurally, without a per-assertion outcome.
   // The non-regression gate has no natural assertion id for "the tree changed
   // outside the target subtree", so a gate-level fail must count on its own.
+  //
+  // The `assertions.length === 0` qualifier was a false-PASS waiting for G5.
+  // A gate reporting `status: 'fail'` alongside ANY non-failing outcome had its
+  // failure silently dropped, and the run returned PASS. Today every shipped
+  // gate derives its status from `outcomes.some(fail)`, so a failing assertion
+  // always accompanies it and step 2b catches it — but G5 is documented right
+  // here as the gate that fails structurally, and the moment it attaches
+  // per-node evidence (one `pass` on an unaffected node is enough) its
+  // regression verdict would vanish.
+  //
+  // A gate saying it failed is evidence on its own terms. If step 2b also
+  // catches it, the duplicate reason is harmless; the missing one was not.
   for (const g of Object.values(input.gates)) {
-    if (g.status === 'fail' && g.assertions.length === 0) {
+    if (g.status === 'fail' && !g.assertions.some((a) => a.status === 'fail')) {
       reasons.push(`gate ${g.gate} reported failure${detailSuffix(g)}`);
     }
   }

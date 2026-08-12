@@ -94,6 +94,15 @@ export const AxExpectationSchema = z
         message:
           'namePattern matches the empty string, so it asserts nothing and passes ' +
           'on an element with no accessible name — use ".+" to require a non-empty name',
+      })
+      // The mirror hole. `(?!)` and `(?<!)` are valid regexes that match NO
+      // string whatsoever, so the assertion can never pass however correct the
+      // fix is — the loop spends its entire budget on an unreachable goal and
+      // reports FAIL forever.
+      .refine((p) => p === undefined || !safeMatchesNothing(p), {
+        message:
+          'namePattern cannot match any string, so the assertion can never pass — ' +
+          'the fix loop would exhaust its budget against an unreachable goal',
       }),
     state: z.record(z.string(), z.unknown()).optional(),
     /** Accessible description. Requires CDP — the ARIA snapshot omits it. */
@@ -191,6 +200,30 @@ export const AssertionSchema = z.discriminatedUnion('kind', [
  * `allowedWritePaths` is compiled into mount permissions, which is how "the
  * agent may not edit the test that defines its own success" becomes structural.
  */
+/**
+ * Does this glob constrain anything at all?
+ *
+ * A pattern built only from wildcards and separators admits every path however
+ * it is written. `{a,**}` counts too: one branch is a catch-all, so the union
+ * is.
+ */
+function isCatchAll(pattern: string): boolean {
+  const p = pattern.trim();
+  if (p === '') return true;
+  // Any brace alternative that is itself a catch-all makes the whole union one.
+  const braces = /\{([^{}]*)\}/g;
+  for (let m = braces.exec(p); m; m = braces.exec(p)) {
+    if ((m[1] ?? '').split(',').some((alt) => isCatchAll(alt))) return true;
+  }
+  const stripped = p
+    .replace(/\{[^{}]*\}/g, '')
+    .replace(/\*\*/g, '')
+    .replace(/\*/g, '')
+    .replace(/[./\\]/g, '')
+    .trim();
+  return stripped === '';
+}
+
 /** A pattern that matches "" is a no-op assertion dressed up as a check. */
 function safeMatchesEmpty(pattern: string): boolean {
   try {
@@ -200,15 +233,76 @@ function safeMatchesEmpty(pattern: string): boolean {
   }
 }
 
+/** A pattern no string can satisfy is an assertion that can never pass. */
+function safeMatchesNothing(pattern: string): boolean {
+  try {
+    const re = new RegExp(pattern);
+    const probes = ['', 'a', 'Button', 'Add Note', '0', ' ', 'x'.repeat(40), 'a,b', '<>'];
+    return !probes.some((probe) => re.test(probe));
+  } catch {
+    return false; // an invalid regex is caught at evaluation time
+  }
+}
+
+/**
+ * Applied whenever a scope omits `deniedWritePaths`.
+ *
+ * Kept as a constant rather than a schema default so that validation never
+ * rewrites the object the `specId` hash was taken over.
+ */
+export const DEFAULT_DENIED_WRITE_PATHS: readonly string[] = [
+  '**/node_modules/**',
+  'packages/*/src/**',
+  'packages/*/test/**',
+  'eval/**',
+  '**/.github/**',
+  '**/*.lock',
+  '**/pnpm-lock.yaml',
+  '**/package-lock.json',
+];
+
 export const ScopeSchema = z.object({
   allowedWritePaths: z
     .array(z.string().min(1))
     .min(1)
     // `**` re-admits every path the allowlist exists to exclude, including the
     // spec files and gate code the agent must not be able to reach.
-    .refine((paths) => !paths.some((p) => /^\*\*?\/?\*?$/.test(p.trim())), {
+    //
+    // This was a denylist of six literal spellings, which is the wrong shape
+    // for the job: `**/**`, `**/*/**`, `./**` and `{**,src}` all sailed through
+    // and all match every path under a real matcher. Decide by what a pattern
+    // MEANS, not by how it is spelled — strip the constructs that match nothing
+    // in particular (`**`, `*`, `.`, separators, and a brace alternative that
+    // contains `**`) and reject anything with no literal segment left to
+    // constrain it.
+    .refine((paths) => !paths.some(isCatchAll), {
       message: 'allowedWritePaths must not include a catch-all glob — it voids the write boundary',
     }),
+  // Paths the agent may never write, whatever `allowedWritePaths` admits.
+  //
+  // An allowlist of globs cannot express "anywhere under src EXCEPT my own
+  // source", and the widened default (chosen so it would match a real app's
+  // `containers/react/src/...`) admits this repo's own `packages/*/src` — the
+  // compiler, the oracle and this schema — plus every vendored
+  // `node_modules/*/src` tree, of which there are three here including zod,
+  // the library that implements `parseSpec`.
+  //
+  // The stated purpose of the boundary is that "the agent may not edit the
+  // test that defines its own success" is STRUCTURAL. A deny list is the only
+  // shape that delivers that alongside a broad allow.
+  //
+  // NOTE: no runner enforces any scope field today — grep finds no consumer
+  // outside the schema and its tests. Every scope guarantee here is
+  // declarative until the runner exists.
+  // Deliberately `.optional()`, NOT `.default()`. A zod default REWRITES the
+  // object during validation, and `specId` is a content hash taken before that
+  // — so adding a default silently broke the tamper-evidence round-trip. (This
+  // was flagged as latent in review: `verify()` discards `parseSpec`'s return
+  // value and runs the gates against the unvalidated original, which is
+  // harmless only while the schema has no default or transform.)
+  //
+  // Absent means `DEFAULT_DENIED_WRITE_PATHS`, which consumers apply.
+  deniedWritePaths: z.array(z.string().min(1)).optional(),
   maxFilesChanged: z.number().int().positive(),
   maxLinesChanged: z.number().int().positive(),
 });

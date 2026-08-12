@@ -73,8 +73,8 @@ Listed in `CLAUDE.md` under "Open defects". In rough priority:
 - **Focus-visibility samples only the focused element**, so a ring drawn on a child or via an ancestor
   `:focus-within` reads as absent. False-FAIL. A screenshot diff of the focused bounding box would be
   sound where a property sample is not.
-- **`computeVerdict`'s `expectedAssertionIds` is optional** — `verify()` always supplies it, but the
-  default is fail-open, which is the pattern this codebase otherwise refuses.
+- ~~**`computeVerdict`'s `expectedAssertionIds` is optional**~~ — **fixed**: now required. Three test
+  call sites were silently skipping the check, which was exactly the exposure.
 - **33 of 319 in-scope calibration cases are unscoreable** — the fixture navigates away during
   `page.goto`, mostly `meta refresh`/`meta viewport`. **6 are labelled `failed`**, so they leave the
   false-PASS denominator silently. Same shape as the defect that corrupted run 4. It also misattributes:

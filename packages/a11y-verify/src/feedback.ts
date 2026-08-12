@@ -22,6 +22,18 @@ export function formatFeedback(result: VerifyResult): string {
   }
 
   const failed = result.target.filter((a) => a.status === 'fail');
+
+  // A FAIL caused only by a gate-level structural failure — a regression with
+  // no per-assertion outcome, which is exactly G5's shape — has no entry in
+  // `target`, so this used to return the empty string. The docblock promises
+  // "never emit a bare count"; it emitted nothing at all, and `reasons` is the
+  // only place that explanation exists.
+  if (failed.length === 0) {
+    out.push('VERIFICATION FAILED with no per-assertion detail:');
+    out.push(...result.reasons.map((r) => `  · ${r}`));
+    return out.join('\n');
+  }
+
   if (failed.length > 0) {
     out.push(`${failed.length} assertion(s) still failing:`);
     for (const a of failed) {
@@ -75,10 +87,22 @@ export function madeProgress(previous: VerifyResult, current: VerifyResult): boo
   return countFailing(current) < countFailing(previous);
 }
 
+/**
+ * How much is still wrong. Used only to decide whether an iteration made
+ * progress, so an *undecided* assertion has to count.
+ *
+ * Counting definite failures alone made every iteration that converted failures
+ * into abstentions score as progress: a crashed browser measured better than a
+ * real fix (2 failing → 0), and `madeProgress` — whose whole job is to abort on
+ * "the failing set stopped shrinking" — could never fire on infrastructure
+ * flake. That defeats the +52%-for-nothing guard this function exists to serve.
+ *
+ * An assertion nobody could decide is not a fixed assertion.
+ */
 export function countFailing(result: VerifyResult): number {
   const r = result.regression;
   return (
-    result.target.filter((a) => a.status === 'fail').length +
+    result.target.filter((a) => a.status === 'fail' || a.status === 'inconclusive').length +
     r.newViolations.length +
     r.axTreeDiff.length +
     r.visualDiff.length +

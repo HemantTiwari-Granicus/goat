@@ -160,6 +160,7 @@ async function runAnnouncement(
       const log: string[] = [];
       let completed = false;
       // The container's own entry announcement precedes the first next().
+      const entryNode = vsr.virtual.activeNode;
       const entry = await vsr.virtual.lastSpokenPhrase();
       if (entry) log.push(entry);
 
@@ -170,15 +171,36 @@ async function runAnnouncement(
           completed = true;
           break;
         }
+        const phrase = await vsr.virtual.lastSpokenPhrase();
+
+        // Identity is (node, announcement), NOT node alone.
+        //
+        // A structured element is visited twice — once opening ("paragraph"),
+        // once closing ("end of paragraph") — on the SAME node. Keying on the
+        // node alone made that second visit look like a wrap-around, so the
+        // walk broke at the first nested block element and reported itself
+        // COMPLETE. Measured: 5 of 11 announcements read on a landmark
+        // fixture, with `completed: true`, which made the partial-walk guard
+        // below unreachable. That is verbatim the failure G6 records at
+        // `behavior.ts:19-21` ("reported PASS when the walk was truncated").
+        //
+        // A genuine lap repeats both the node and what was said about it, so
+        // the wrap is still detected.
         const stamped = node as unknown as Record<string, string | undefined>;
         stamped['__vsrStamp'] ??= `v${i}`;
-        const identity = stamped['__vsrStamp']!;
+        const identity = `${stamped['__vsrStamp']!}::${phrase}`;
         if (seen.has(identity)) {
           completed = true;
           break;
         }
         seen.add(identity);
-        log.push(await vsr.virtual.lastSpokenPhrase());
+
+        // The container's entry announcement and its first walked step are the
+        // same utterance when the container IS the element under test. Logging
+        // both invented a second piece of evidence that never happened, and
+        // gave multi-phrase assertions a phantom line to match against.
+        if (i === 0 && node === entryNode && phrase === entry) continue;
+        log.push(phrase);
       }
       return { log, completed };
     });
@@ -198,12 +220,30 @@ async function runAnnouncement(
     // Order matters: a screen reader announcing name before role, or a boundary
     // after the item it contains, is a different experience even with the same
     // words present.
+    // Order matters WITHIN a line as well as across lines.
+    //
+    // The cursor used to advance past the whole matched LINE, so two phrases
+    // belonging to one announcement could never both match. That broke the
+    // gate in both directions at once: the canonical ARIA-AT triple
+    // (role + name + state) FAILed on completely correct markup, and each
+    // phrase was pushed onto the NEXT element's announcement — so "Lettuce"
+    // plus "checked" was satisfied by Lettuce's name and *Tomato's* state,
+    // re-opening at log level the exact inversion `announces()` closed at line
+    // level. On that fixture the false claim PASSed and the true one FAILed.
     const missing: string[] = [];
-    let cursor = 0;
+    let line = 0;
+    let seg = 0;
     for (const phrase of expectPhrases) {
-      const at = log.findIndex((line, i) => i >= cursor && announces(line, phrase));
-      if (at === -1) missing.push(phrase);
-      else cursor = at + 1;
+      let found = false;
+      for (let i = line; i < log.length; i++) {
+        const at = findSegments(log[i]!, phrase, i === line ? seg : 0);
+        if (at === -1) continue;
+        line = i;
+        seg = at + segmentSpan(phrase);
+        found = true;
+        break;
+      }
+      if (!found) missing.push(phrase);
     }
 
     return missing.length === 0
@@ -253,8 +293,35 @@ interface VirtualLike {
  * must match the whole announcement or one whole segment of it.
  */
 export function announces(line: string, phrase: string): boolean {
-  const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
-  const target = norm(phrase);
-  if (norm(line) === target) return true;
-  return line.split(',').some((segment) => norm(segment) === target);
+  return findSegments(line, phrase, 0) !== -1;
+}
+
+const normSeg = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
+
+/**
+ * Where `phrase` starts in `line`, as a segment index at or after `from`, or -1.
+ *
+ * Matching is on whole comma-delimited segments — substring matching made
+ * `"checked"` match `"…, not checked"`, so the gate for verifying what a screen
+ * reader says passed the exact opposite of the truth.
+ *
+ * A phrase may span SEVERAL consecutive segments. Requiring it to be exactly
+ * one made any accessible name containing a comma unverifiable unless it was
+ * the entire announcement: `"Smith, John"` in
+ * `"link, Smith, John, current page"` did not match, and neither did
+ * `"checked, mixed"`.
+ */
+function findSegments(line: string, phrase: string, from: number): number {
+  const segs = line.split(',').map(normSeg);
+  const want = phrase.split(',').map(normSeg);
+  if (want.length === 0) return -1;
+  for (let i = from; i + want.length <= segs.length; i++) {
+    if (want.every((w, k) => segs[i + k] === w)) return i;
+  }
+  return -1;
+}
+
+/** How many segments a phrase occupies, for advancing the cursor. */
+function segmentSpan(phrase: string): number {
+  return phrase.split(',').length;
 }

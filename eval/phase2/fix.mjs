@@ -110,10 +110,47 @@ const FOCUS_ON_OPEN_RECIPE = (triggerId, regionId) => `
  * not, and must be.
  */
 function withinSection(html, sectionId, rewrite) {
-  const open = html.indexOf(`<section id="${sectionId}">`);
+  const needle = `<section id="${sectionId}">`;
+  const open = html.indexOf(needle);
   if (open < 0) return { ok: false, reason: `no <section id="${sectionId}">` };
-  const close = html.indexOf('</section>', open);
-  if (close < 0) return { ok: false, reason: `<section id="${sectionId}"> is not closed` };
+
+  // A duplicate id means the window is ambiguous. The old code silently took
+  // the first, rewrote it, and reported success while the second instance kept
+  // the defect — a partial fix presented as a complete one.
+  if (html.indexOf(needle, open + 1) >= 0) {
+    return {
+      ok: false,
+      reason: `<section id="${sectionId}"> appears more than once, so the rewrite window is ambiguous`,
+    };
+  }
+
+  // Find the MATCHING close, counting nested <section> tags.
+  //
+  // `indexOf('</section>')` returned the first close tag, which a nested
+  // section terminates early. Everything after it was never scanned: cards
+  // went unseen, so they never reached `unresolved`, and the transform's own
+  // escalation guard was silently disabled — it shipped a partial fix and
+  // called it success. Nested <section> is legal HTML5 and routine in card
+  // markup. An unclosed section had the mirror problem: the window ran on to a
+  // SIBLING's close tag and rewrote the neighbour.
+  const TAG = /<section\b[^>]*>|<\/section>/g;
+  TAG.lastIndex = open;
+  let depth = 0;
+  let close = -1;
+  for (let m = TAG.exec(html); m; m = TAG.exec(html)) {
+    if (m[0].startsWith('</')) {
+      depth--;
+      if (depth === 0) {
+        close = m.index;
+        break;
+      }
+    } else {
+      depth++;
+    }
+  }
+  if (close < 0) {
+    return { ok: false, reason: `<section id="${sectionId}"> is not closed` };
+  }
 
   const head = html.slice(0, open);
   const body = html.slice(open, close);
@@ -123,23 +160,15 @@ function withinSection(html, sectionId, rewrite) {
   return { ok: true, html: head + result.body + tail, changes: result.changes };
 }
 
+/** Element ids reach RegExp by concatenation; a literal `.` in an id is legal HTML. */
+const rx = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 const INJECT_AT = '</script>';
 
 function inject(html, code) {
   const at = html.lastIndexOf(INJECT_AT);
   if (at < 0) return null;
   return html.slice(0, at) + code + '\n' + html.slice(at);
-}
-
-/**
- * Derive an icon-only button's accessible name from markup context, or refuse.
- * Never invents a name: `data-action` names the action outright, and a
- * `data-icon` inside a `[data-card]` composes verb + singular noun.
- */
-function deriveName(tag) {
-  const action = /data-action="([^"]+)"/.exec(tag);
-  if (action) return action[1];
-  return null;
 }
 
 export const TRANSFORMS = {
@@ -164,19 +193,41 @@ export const TRANSFORMS = {
     withinSection(html, section, (body) => {
     const changes = [];
     const unresolved = [];
-    const out = body.replace(
-      /<div class="card" data-card="([^"]+)"([^>]*)>([\s\S]*?)<button class="add" data-icon="([^"]+)">/g,
-      (whole, card, attrs, mid, icon) => {
-        const adds = /data-adds="([^"]+)"/.exec(attrs);
-        if (!adds) {
-          unresolved.push(card);
-          return whole;
-        }
-        const name = `${icon} ${adds[1]}`;
-        changes.push(`${card}: aria-label="${name}"`);
-        return `<div class="card" data-card="${card}"${attrs}>${mid}<button class="add" data-icon="${icon}" aria-label="${name}">`;
-      },
-    );
+    // Match each card's OWN span, then look for the button inside it. The
+    // previous form used one regex with a lazy `[\s\S]*?` between the card tag
+    // and the button, which walks straight past intervening cards: a read-only
+    // card with no "+" button made the next card's button inherit the wrong
+    // card's noun. Demonstrated end to end — a button that adds an Activity
+    // shipped announcing "Add Task", with the change log naming a card that has
+    // no button at all, and the verdict PASS because `namePattern: '.+'`
+    // verifies that a name exists and never that it describes the control.
+    const CARD = /<div class="card" data-card="([^"]+)"([^>]*)>/g;
+    const bounds = [];
+    for (let m = CARD.exec(body); m; m = CARD.exec(body)) {
+      bounds.push({ card: m[1], attrs: m[2], start: m.index, tagEnd: m.index + m[0].length });
+    }
+    let out = '';
+    let cut = 0;
+    for (let i = 0; i < bounds.length; i++) {
+      const b = bounds[i];
+      // This card ends where the next one begins — never later.
+      const end = i + 1 < bounds.length ? bounds[i + 1].start : body.length;
+      const inner = body.slice(b.tagEnd, end);
+      const btn = /<button class="add" data-icon="([^"]+)">/.exec(inner);
+      if (!btn) continue; // a card with no "+" button is simply not in scope
+
+      const adds = /data-adds="([^"]+)"/.exec(b.attrs);
+      if (!adds) {
+        unresolved.push(b.card);
+        continue;
+      }
+      const name = `${btn[1]} ${adds[1]}`;
+      changes.push(`${b.card}: aria-label="${name}"`);
+      const at = b.tagEnd + btn.index;
+      out += body.slice(cut, at) + `<button class="add" data-icon="${btn[1]}" aria-label="${name}">`;
+      cut = at + btn[0].length;
+    }
+    out += body.slice(cut);
     if (unresolved.length) {
       return {
         ok: false,
@@ -233,9 +284,9 @@ export const TRANSFORMS = {
    * the shipped fix got wrong.
    */
   'insert-skip-link': (html, { nav, main }) => {
-    const navTag = new RegExp(`<nav id="${nav}">`);
+    const navTag = new RegExp(`<nav id="${rx(nav)}">`);
     if (!navTag.test(html)) return { ok: false, reason: `no <nav id="${nav}">` };
-    const mainTag = new RegExp(`(<div id="${main}")([^>]*)>`);
+    const mainTag = new RegExp(`(<div id="${rx(main)}")([^>]*)>`);
     const mainMatch = mainTag.exec(html);
     if (!mainMatch) return { ok: false, reason: `no <div id="${main}">` };
 
@@ -290,10 +341,10 @@ export const TRANSFORMS = {
     // getElementById(id) that later takes a keydown listener, and a direct
     // `getElementById(id).addEventListener('keydown'`.
     const direct = new RegExp(
-      `getElementById\\(\\s*['"]${composite}['"]\\s*\\)\\s*\\.addEventListener\\(\\s*['"]keydown['"]`,
+      `getElementById\\(\\s*['"]${rx(composite)}['"]\\s*\\)\\s*\\.addEventListener\\(\\s*['"]keydown['"]`,
     );
     const assigned = new RegExp(
-      `(?:var|let|const)\\s+([A-Za-z_$][\\w$]*)\\s*=\\s*document\\.getElementById\\(\\s*['"]${composite}['"]\\s*\\)`,
+      `(?:var|let|const)\\s+([A-Za-z_$][\\w$]*)\\s*=\\s*document\\.getElementById\\(\\s*['"]${rx(composite)}['"]\\s*\\)`,
     );
     const assignedName = assigned.exec(html)?.[1];
     const bindsViaVar =

@@ -1,6 +1,7 @@
 import {
   withSpecId,
   parseSpec,
+  DEFAULT_DENIED_WRITE_PATHS,
   type AssertionSpec,
   type Substrate,
 } from '@wcag-bot/assertion-spec';
@@ -52,6 +53,10 @@ export interface CompileOptions {
  */
 const DEFAULT_SCOPE: AssertionSpec['scope'] = {
   allowedWritePaths: ['**/src/**', 'src/**'],
+  // The allow list is broad because it has to match an unknown repo's layout.
+  // What keeps it from admitting the verifier's own source — and every vendored
+  // `node_modules/*/src` tree — is the deny list, not a narrower allow.
+  deniedWritePaths: [...DEFAULT_DENIED_WRITE_PATHS],
   maxFilesChanged: 20,
   maxLinesChanged: 400,
 };
