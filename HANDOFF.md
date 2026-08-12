@@ -10,7 +10,7 @@ The current entry point. `ROADMAP.md` is stale below its first section; `NEXT.md
 Nothing is merged to `main` yet — that is a decision waiting for you.
 
 ```bash
-pnpm install && pnpm build && pnpm test          # 840 tests, ~3 min
+pnpm install && pnpm build && pnpm test          # 863 tests, ~3 min
 node eval/phase2/run.mjs                         # 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED
 node eval/phase5/run.mjs                         # 7 PR-READY / 3 escalated / 0 false PASSes
 cd packages/a11y-verify && node scripts/calibrate-full.mjs   # false-PASS 0.00% over 106
@@ -32,20 +32,38 @@ precision rate) · `PHASE5.md` (the spine + the live-Apex run) · `DEMO.md` (how
 
 ---
 
-## FIRST: recover the verification agent's result
+## The verification round (round 12) landed — `92c20bb`, `fa4b866`, `972367a`
 
-**A verification agent was running when the previous session ended and its report was never read.** It was
-an adversarial pass over the merged tree — attacking all six defect fixes independently, the merge seams,
-and D11. It commits its own work, so **check for commits or uncommitted changes on `integrate-defects`
-before doing anything else**:
+Adversarial pass over the merged tree. **Verified by execution, then fixed seven things**, three of which
+nobody had listed:
 
-```bash
-git log --oneline phase3-5-spine..HEAD
-git status --short
-```
+- **D11's real cause, named.** The `<meta refresh>` contamination has **one** source: case `cbf6409b0d`
+  (`bc659a`) is `content="0; URL="` — delay zero, empty URL, which per HTML targets *the document's own
+  address*. An infinite self-refresh that re-arms on every load, so the `about:blank` disarm was
+  **defeated, not absent**, and six workers sharing one page let the loop hit *later* cases — 4 of the 9
+  casualties were `b4f0c3` viewport fixtures containing no refresh at all. Fixed with a browser context
+  per case plus a route refusing unrequested main-frame navigation. **0 errors over five consecutive
+  runs**, all 319 verdicts byte-identical to the pristine pre-fix run.
+- **D11's arithmetic.** An `ERROR` left the numerator but stayed in the denominator, so a harness fault
+  read as an oracle miss (`88/106`; the truth was `89/103`) and the false-PASS denominator stayed open
+  over cases nobody measured. Unscoreable cases are now excluded from every bucket **and named**.
+- **`evaluateExpectation` discarded definite failures in 2 of its 3 early returns** — a wrong role plus an
+  unobservable state reported INCONCLUSIVE while holding real evidence. One branch had the guard, two did
+  not.
+- **The substrate ran one browser and mislabelled every later session.** `#browser ??= launch(engine)`
+  while `engine`/`supportsCdp` followed the *requested* engine — so open-chromium-then-firefox returns a
+  session claiming `firefox`/`supportsCdp:false` while running on Chromium. **Every cross-engine
+  conclusion in `CLAUDE.md` is measured through that field.**
+- **`ApplyOutcome.written` was optional and read by nothing** — D6 with a success flag on it. Now required
+  and checked non-empty.
+- **G3 now reads every matching container** (D4's deferred decision, taken: conjunctive like every sibling).
+- **Seam 1 closed** — the duplicate piercing resolver in `cdp-ax-tree.ts` is deleted.
 
-If its work is there, read the diff and re-run the four commands above. If not, re-run it from the brief
-in this file's §"What it was attacking".
+**Checked and explicitly clean**, each by an executed check: D5's honesty claim (46 CDP-required
+assertions, **0** the snapshot could ever pass) · the G2b/`mergeOutcomes` collision (not constructible —
+`AssertionSpecSchema` rejects two assertions sharing an id) · gate order under a hostile input order ·
+D3's premise (read-only gates leave `outerHTML`, `activeElement` and scroll byte-identical) · the `kind`
+divergence · D8's slot rename · and `ignoreHTTPSErrors` now has a real end-to-end test.
 
 ---
 
@@ -53,40 +71,32 @@ in this file's §"What it was attacking".
 
 Full detail and evidence for each is in **`DEFECTS.md`**. Short form:
 
-### 1. D11 — calibration is not reproducible (do this first)
-Two consecutive runs on identical code: `errors` 10 then 5, `correctly FAILed` 88 then 91, against a
-canonical 92/0. The **gate is stable** (false-PASS 0/106) but `88/106` is the exact figure `CLAUDE.md`
-records from the `<meta refresh>` contamination that `about:blank` was supposed to have fixed.
+### 1. D11's reproducibility half — the ONE thing still open in the oracle
+The error half is closed (0 unscoreable, 5 consecutive runs). What remains: **`correctly FAILed` is 91
+*or* 92**, because case `80af7b`/`de433a9bc0…` is
+`<button onblur="setTimeout(() => this.focus(), 10)">` — its trap is a 10 ms self-refocus racing the
+tab-press loop, so the walk either observes a cycle (FAIL) or exhausts its budget (INCONCLUSIVE).
 
-It matters more than a flaky number: CLAUDE.md warns that unscoreable cases **leave the false-PASS
-denominator silently**, which is the shape of the defect that corrupted calibration run 4. An errored case
-must never silently reduce a scored bucket. If it cannot be made deterministic, the report must name the
-errored set instead of hiding it in a count.
+**It flips on the pre-fix script too** (old runs: 92, 92, 92, 91), so it is neither new nor the
+`<meta refresh>` class. Making it deterministic means changing the gate's timing semantics — i.e.
+relaxing the oracle — so it was deliberately not done. The report now prints the *members* of the
+abstained bucket so two runs are diffable and the moving case is named rather than inferred.
 
-### 2. The merge seams — six fixes merged with zero conflicts, interactions unverified
-- `gates/cdp-ax-tree.ts` still holds a **private duplicate** of the piercing resolver that D1 extracted
-  into `ax/resolve.ts`. Two copies that can drift.
-- **G2b returns gate-level `status: 'pass'` when every assertion is `inconclusive`.** Safe only because
-  `computeVerdict` step 4 catches it — *unless* another gate reports `pass` for the same assertion id,
-  because `mergeOutcomes` prefers a pass over an abstention.
-- `ApplyOutcome.written?` is optional — an applier returning `{ok: true}` having written nothing is
-  indistinguishable from one that wrote. Same family as D6, one layer down.
-- `ignoreHTTPSErrors` has no end-to-end test.
-- **G3 still reads only the first matching container.** D4's author left it deliberately, wanting one
-  decision across G3 and G4 rather than two divergent ones. Decide it.
+**Action: restate `CALIBRATION.md`'s `92/106` as `91–92/106, 0 unscoreable`, naming that case.** The
+safety gate never moved: **0/106 false-PASS across all 12 runs**.
 
-### 3. D9 — the vacuity guard cannot run on a live single substrate
+### 2. D9 — the vacuity guard cannot run on a live single substrate
 **Proven, not theoretical.** The bot fixed DMSMVR-4196 on live Apex, step 9 verified PASS with real
 evidence, and step 10 returned `VACUOUS-PASS` — because the source is hostPath-mounted and hot-reloads, so
 patching the app destroys the baseline the guard re-checks. **There is only one Apex.** Without a vacuity
 guard a PASS is not evidence, so **a live single-instance substrate can never produce a PR.** Needs a
 decision: a second deployment, revert-and-recheck, or a staged copy. This blocks unattended Phase 5.
 
-### 4. D10 — host configs use relative paths
+### 3. D10 — host configs use relative paths
 `.mcp.json` / `.cursor/mcp.json` resolve only when the editor's workspace root is this repo. Using the bot
 *on* Apex needs a global entry with an absolute path. JSON is in `DEMO.md`.
 
-### 5. Reach, not correctness
+### 4. Reach, not correctness
 6 transforms of the 35-rule backlog · no Jira adapter · no PR adapter · the one live defect found belongs
 to **sv-mosaic**, which is not checked out · Phase 3 is k=1 with no variance estimate.
 
@@ -111,11 +121,16 @@ to **sv-mosaic**, which is not checked out · Phase 3 is k=1 with no variance es
 
 ---
 
-## What the verification agent was attacking
+## Docs that still need updating (round 12's findings are not in them yet)
 
-If you need to re-run it: an adversarial pass over `integrate-defects`, with the prime directive **never
-report something fixed unless you executed a check that would have failed otherwise**. Three parts —
-(1) attack each of D1–D8 with an *independent* case rather than re-running the author's own test;
-(2) the five merge seams listed above; (3) diagnose D11. Fix what it can with a fail-before/pass-after
-regression test demonstrated by executing both builds, commit, and state "checked, clean" only where a
-check actually ran.
+`CLAUDE.md` and `DEFECTS.md` were deliberately not edited by the agents. The entries to add are in the
+round-12 report; the load-bearing ones:
+
+- The `<meta refresh>` source is `cbf6409b0d`, and one browser context per case is the fix — *a refresh
+  timer belongs to a document, and a document to a page*.
+- **A case that errors must leave the denominator, not the numerator.**
+- **An early `return` that abstains must carry the mismatches already collected** — three such returns in
+  `evaluateExpectation`, one guarded.
+- **A cached browser is not a cached engine.**
+- **A writer that reports success must say what it wrote.**
+- `CALIBRATION.md`: `92/106` → `91–92/106, 0 unscoreable`, naming `de433a9bc0…`.
