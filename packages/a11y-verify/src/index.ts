@@ -234,13 +234,53 @@ export async function verify(opts: RunOptions): Promise<VerifyResult> {
     );
   }
 
+  // Every gate must have said whether it mutates the page, and said it as a
+  // boolean.
+  //
+  // `mutatesPage` was optional and the partition below read it as `!mutatesPage`,
+  // so a gate that never declared sorted into the READ-ONLY group and ran first —
+  // precisely the position from which it can create the state every later gate is
+  // then asked to verify. Executed: an undeclared gate that clicks a disclosure,
+  // ahead of a gate asserting `expanded: true`, returns PASS about the verifier's
+  // own click.
+  //
+  // This is checked here, and not only in the type, because the type is not on
+  // this path for everyone who reaches it: `tsconfig.include` is `src/**`, so
+  // every gate literal under `test/` type-checks against nothing, and the MCP
+  // server's callers are a host's JSON. Guards belong on the path.
+  //
+  // It THROWS rather than defaulting, because there is no safe default —
+  // read-only lets an undeclared mutator manufacture evidence, and mutating puts
+  // an undeclared reader behind G3/G5/G6, which all leave the page driven. It
+  // also throws rather than abstaining, matching the duplicate-id check and the
+  // run declaration above it: a structural defect in the arguments to `verify()`
+  // is a caller bug, and a verdict implies the question was well-posed.
+  const undeclared = opts.gates.filter((g) => typeof g.mutatesPage !== 'boolean');
+  if (undeclared.length > 0) {
+    throw new Error(
+      `gate(s) ${undeclared.map((g) => g.id).join(', ')} did not declare mutatesPage as a ` +
+        `boolean (got ${undeclared.map((g) => JSON.stringify(g.mutatesPage)).join(', ')}) — ` +
+        `read-only gates are run before mutating ones so that a mutating gate cannot create ` +
+        `the state a later gate is asked to verify, and a gate that does not say cannot be ` +
+        `placed in either group safely. Declare mutatesPage: true if running it clicks, types, ` +
+        `moves focus, navigates or writes to the DOM; false if it only reads.`,
+    );
+  }
+
   // Read-only gates run first, unconditionally, regardless of the order the
   // caller supplied. A mutating gate running first can put the page into the
   // state a later gate is asked to verify, turning the oracle into the source of
   // its own evidence. Ordering is too important to leave to the caller.
+  //
+  // Partitioned on the two boolean values explicitly, never on truthiness. The
+  // check above has already established there is no third case, so this is not
+  // load-bearing today; it is here so that deleting or weakening that check
+  // cannot quietly restore the coercion this defect was made of — `'no'` sorted
+  // into the mutating group and `0` into the read-only one, both the opposite of
+  // what they say.
   const ordered = [
-    ...opts.gates.filter((g) => !g.mutatesPage),
-    ...opts.gates.filter((g) => g.mutatesPage),
+    ...opts.gates.filter((g) => g.mutatesPage === false),
+    ...opts.gates.filter((g) => g.mutatesPage === true),
   ];
 
   for (const gate of ordered) {

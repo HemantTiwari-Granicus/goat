@@ -35,6 +35,10 @@ interface ContrastSample {
 export function createContrastGate(session: PageSession): Gate {
   return {
     id: 'G7',
+    // One `page.evaluate` that walks matching elements and reads
+    // `getComputedStyle`. It samples what is painted; it never sets a style,
+    // toggles a class or focuses anything to provoke one.
+    mutatesPage: false,
 
     appliesTo(spec: AssertionSpec) {
       return assertionsOfKind(spec, 'contrast').length > 0;

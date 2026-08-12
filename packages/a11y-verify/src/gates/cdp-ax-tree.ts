@@ -62,6 +62,12 @@ export function needsCdp(expect: {
 export function createCdpAxTreeGate(session: PageSession): Gate {
   return {
     id: 'G2b',
+    // Every CDP call this gate makes is a read: `Accessibility.enable`,
+    // `DOM.getDocument`, `getPartialAXTree`, `DOM.getAttributes`. The piercing
+    // resolver does run a `Runtime.evaluate` in page context, but the expression
+    // only collects nodes matching the selector — it assigns nothing, and its
+    // one side effect, the retained object handle, is released.
+    mutatesPage: false,
 
     appliesTo(spec: AssertionSpec) {
       return assertionsOfKind(spec, 'ax-node').some((a) => needsCdp(a.expect));

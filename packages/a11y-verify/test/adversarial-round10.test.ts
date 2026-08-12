@@ -88,6 +88,7 @@ const BARE = (extra = '') =>
 /** A gate that decides the spec's only assertion, so the verdict turns on regression alone. */
 const decidesA1: Gate = {
   id: 'G2a',
+  mutatesPage: false,
   appliesTo: () => true,
   run: async () => ({
     gate: 'G2a',
@@ -99,6 +100,7 @@ const decidesA1: Gate = {
 
 const failsA1: Gate = {
   id: 'G2a',
+  mutatesPage: false,
   appliesTo: () => true,
   run: async () => ({
     gate: 'G2a',

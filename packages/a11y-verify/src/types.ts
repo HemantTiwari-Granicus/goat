@@ -126,7 +126,7 @@ export interface Gate {
   readonly id: GateId;
   /**
    * True when running this gate changes the page — clicks, key presses, focus
-   * moves, navigation.
+   * moves, navigation, injected attributes.
    *
    * This is load-bearing, not documentation. A mutating gate that runs before a
    * read-only one can put the page into the very state the read-only gate is
@@ -134,8 +134,28 @@ export interface Gate {
    * manufactured itself. Measured: with gates ordered [G6, G2a, G2b] an
    * `aria-expanded: true` assertion passed only because G6 had clicked the
    * trigger; reordered, the same spec correctly failed.
+   *
+   * **Required, because neither group is a safe home for a gate that did not
+   * say.** It was `mutatesPage?: boolean`, and `verify()` partitioned on
+   * `!g.mutatesPage`, so a gate whose author forgot the line went into the
+   * READ-ONLY group and ran *first* — the one position from which it can
+   * fabricate the state every later gate reads. That is the fail-open default
+   * `expectedAssertionIds: []` already was, in a different field.
+   *
+   * The obvious repair — default to `true` — only mirrors the defect. G3 and G6
+   * reset *before* each assertion and never after, and G5 leaves its
+   * `data-g5-scope` marks on the document, so a genuinely read-only gate pushed
+   * into the mutating group observes a page three other gates have driven. Both
+   * defaults produce the same false-PASS; only the direction of the lie changes.
+   *
+   * So absence is not defaulted, it is refused — see the validation in
+   * `verify()`. Nothing here can be inferred from what the caller left out.
+   *
+   * If a gate is ever genuinely neither (mutates and then provably restores),
+   * that is a third value to add to this field explicitly, with the restoration
+   * verified rather than promised. It is not something to express by omission.
    */
-  readonly mutatesPage?: boolean;
+  readonly mutatesPage: boolean;
   /** False when the spec contains nothing this gate can decide. */
   appliesTo(spec: AssertionSpec): boolean;
   run(ctx: GateContext): Promise<GateResult>;

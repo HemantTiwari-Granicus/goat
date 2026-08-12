@@ -36,6 +36,9 @@ const outcome = (o: Partial<AssertionOutcome> & { assertionId: string }): Assert
 
 const gate = (id: Gate['id'], result: Partial<GateResult>): Gate => ({
   id,
+  // These stubs return canned results and never reach a page, so read-only is
+  // the honest declaration whatever the id says.
+  mutatesPage: false,
   appliesTo: () => true,
   run: async () => ({ gate: id, status: 'pass', assertions: [], durationMs: 1, ...result }),
 });
@@ -206,6 +209,7 @@ describe('gate isolation', () => {
   it('turns a throwing gate into INCONCLUSIVE rather than taking down the run', async () => {
     const boom: Gate = {
       id: 'G3',
+      mutatesPage: false,
       appliesTo: () => true,
       run: async () => {
         throw new Error('simulator crashed');
@@ -218,7 +222,7 @@ describe('gate isolation', () => {
   });
 
   it('skips gates with nothing to decide', async () => {
-    const skipped: Gate = { id: 'G7', appliesTo: () => false, run: async () => ({ gate: 'G7', status: 'pass', assertions: [], durationMs: 0 }) };
+    const skipped: Gate = { id: 'G7', mutatesPage: false, appliesTo: () => false, run: async () => ({ gate: 'G7', status: 'pass', assertions: [], durationMs: 0 }) };
     const result = await verify({
       spec,
       run: 'unpatched',

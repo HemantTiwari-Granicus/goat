@@ -27,6 +27,11 @@ import { isRetargetedToDescendant, RETARGET_REASON } from '../ax/retarget.js';
 export function createAriaAtGate(session: PageSession): Gate {
   return {
     id: 'G4',
+    // Reads only: a locator count, then the shared AX reader (CDP queries or an
+    // ARIA snapshot). ARIA-AT scenarios that need the widget *driven* into a
+    // state are not run here — they are the VSR bucket, handed to G3, which is
+    // the gate that declares itself mutating.
+    mutatesPage: false,
 
     appliesTo(spec: AssertionSpec) {
       return assertionsOfKind(spec, 'aria-at').length > 0;

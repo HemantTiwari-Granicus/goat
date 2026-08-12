@@ -78,6 +78,7 @@ describe('spec/outcome reconciliation', () => {
     ]);
     const typo: Gate = {
       id: 'G1',
+      mutatesPage: false,
       appliesTo: () => true,
       run: async () => ({
         gate: 'G1',
@@ -141,6 +142,7 @@ describe('gate registration', () => {
     ]);
     const g = (status: 'pass' | 'fail'): Gate => ({
       id: 'G2a',
+      mutatesPage: false,
       appliesTo: () => true,
       run: async () => ({
         gate: 'G2a',
@@ -159,6 +161,7 @@ describe('gate registration', () => {
     ]);
     const malformed = {
       id: 'G1',
+      mutatesPage: false,
       appliesTo: () => true,
       run: async () => ({ gate: 'G1', status: 'pass', durationMs: 1 }),
     } as unknown as Gate;

@@ -16,6 +16,10 @@ import { isRetargetedToDescendant, RETARGET_REASON } from '../ax/retarget.js';
 export function createAriaSnapshotGate(session: PageSession): Gate {
   return {
     id: 'G2a',
+    // `locator.count()` and `locator.ariaSnapshot()` only. Nothing here — nor in
+    // the retarget guard it calls, which takes further snapshots — touches the
+    // page. This gate is one of the readers the ordering exists to protect.
+    mutatesPage: false,
 
     appliesTo(spec: AssertionSpec) {
       return assertionsOfKind(spec, 'ax-node').length > 0;

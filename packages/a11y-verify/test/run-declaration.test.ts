@@ -53,6 +53,7 @@ const spec: AssertionSpec = specWith([
 
 const decidesA1: Gate = {
   id: 'G2a',
+  mutatesPage: false,
   appliesTo: () => true,
   run: async () => ({
     gate: 'G2a',
@@ -64,6 +65,7 @@ const decidesA1: Gate = {
 
 const failsA1: Gate = {
   id: 'G2a',
+  mutatesPage: false,
   appliesTo: () => true,
   run: async () => ({
     gate: 'G2a',
@@ -220,6 +222,7 @@ describe('contradictions and malformed declarations throw — caller bugs, not v
     let gateRan = false;
     const spying: Gate = {
       id: 'G2a',
+      mutatesPage: false,
       appliesTo: () => true,
       run: async () => {
         gateRan = true;
