@@ -243,10 +243,27 @@ const SLOT_NOUNS: Readonly<Record<string, readonly string[]>> = {
   // `dialog` normally name the same element. Without them this slot was never
   // fillable and every dialog ticket abstained.
   within: ['dialog', 'modal', 'popup', 'lightbox', 'overlay', 'sheet', 'drawer', 'panel', 'region', 'section', 'form', 'page', 'screen', 'view'],
-  element: [
+  // The `act:` family's single slot. Keyed by name, so it follows the catalogue:
+  // this was `element` until the catalogue unified all 23 `act:` keys on
+  // `target` (see `ParamSlot.name` there for why `target` and not `element`).
+  //
+  // Two of those keys used to declare `region` instead and drew on the `region`
+  // nouns above; `act:oj04fd` names the area whose tab stops lack a focus
+  // indicator and `act:80af7b` the region focus cannot escape. Their vocabulary
+  // is appended rather than dropped — a slot that cannot be filled is a slot the
+  // baseline silently leaves empty, which reads downstream as "the prose did not
+  // say" rather than "the noun table forgot".
+  //
+  // Appending is safe for the other 16 keys and was measured to be: candidates
+  // are ranked by evidence-carrying, then distance from the key's anchor, never
+  // by position in this list. Measured over all 11 tickets in both conditions,
+  // the only difference in the baseline's output is the slot's NAME — every
+  // extracted phrase is identical, DMSMVR-4569 included ("Label Plus button").
+  target: [
     'button', 'link', 'input', 'field', 'image', 'icon', 'iframe', 'heading', 'menu item',
     'menuitem', 'checkbox', 'radio button', 'dropdown', 'select', 'textarea', 'table',
     'wrapper', 'container', 'element', 'control', 'text', 'label',
+    'region', 'area', 'panel', 'section', 'dialog', 'modal', 'overlay', 'widget',
   ],
 };
 
