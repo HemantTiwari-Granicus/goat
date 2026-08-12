@@ -88,3 +88,4 @@ export function assertionsOfKind<K extends Assertion['kind']>(
 export function isLoopEligible(spec: AssertionSpec): boolean {
   return spec.substrate.kind === 'component';
 }
+export * from './scope.js';

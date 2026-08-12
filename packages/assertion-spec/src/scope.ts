@@ -1,0 +1,127 @@
+import picomatch from 'picomatch';
+import { DEFAULT_DENIED_WRITE_PATHS, type Scope } from './schema.js';
+
+/**
+ * Enforce a spec's write boundary against an actual patch.
+ *
+ * The schema has carried `allowedWritePaths`, `deniedWritePaths`,
+ * `maxFilesChanged` and `maxLinesChanged` since the beginning, and until now
+ * **nothing read them.** `schema.ts` states the intent — *"compiled into mount
+ * permissions, which is how 'the agent may not edit the test that defines its
+ * own success' becomes structural"* — and review confirmed there was no
+ * consumer anywhere outside the schema's own tests. A declared boundary that
+ * nothing checks is a comment.
+ *
+ * That gap has already cost something measurable: a deterministic transform in
+ * `eval/phase2/fix.mjs` silently stripped an `aria-label` from a section the
+ * ticket never mentioned, and **every gate stayed green**, because the oracle
+ * only inspects the subtree the assertions name. G5 is the gate that would see
+ * such a change in the page; this is the check that sees it in the diff.
+ *
+ * Deliberately pure: it takes a description of a patch, not a filesystem. That
+ * keeps it usable from the fixer, a future runner, a pre-commit check and the
+ * eval harness alike, and testable without touching disk.
+ */
+
+export interface PatchFile {
+  /** Repo-relative, POSIX separators. */
+  readonly path: string;
+  /** Lines added plus lines removed for this file. */
+  readonly linesChanged: number;
+}
+
+export type ScopeViolation =
+  | { kind: 'path-not-allowed'; path: string }
+  | { kind: 'path-denied'; path: string; pattern: string }
+  | { kind: 'too-many-files'; changed: number; limit: number }
+  | { kind: 'too-many-lines'; changed: number; limit: number };
+
+export interface ScopeCheck {
+  readonly ok: boolean;
+  readonly violations: readonly ScopeViolation[];
+  /** One line per violation, in the shape a refusal comment should quote. */
+  readonly reasons: readonly string[];
+}
+
+/**
+ * Check a patch against a scope. Refuses on the first thing that is wrong in
+ * *every* dimension, rather than short-circuiting, so a caller can report all
+ * of it at once instead of making the fixer discover the limits one run at a
+ * time.
+ */
+export function checkScope(scope: Scope, files: readonly PatchFile[]): ScopeCheck {
+  const violations: ScopeViolation[] = [];
+
+  const denied = scope.deniedWritePaths ?? DEFAULT_DENIED_WRITE_PATHS;
+  const isAllowed = picomatch(scope.allowedWritePaths as string[]);
+
+  for (const file of files) {
+    // Normalise before matching: a patch that reports `./src/x` or a Windows
+    // separator must not slip past a glob written for POSIX paths.
+    const path = normalise(file.path);
+
+    // Deny wins over allow, always. The allow list has to be broad enough to
+    // match an unknown repo's layout, so the deny list is the only thing
+    // keeping it from admitting the verifier's own source.
+    const hit = denied.find((pattern) => picomatch(pattern)(path));
+    if (hit) {
+      violations.push({ kind: 'path-denied', path, pattern: hit });
+      continue;
+    }
+    if (!isAllowed(path)) violations.push({ kind: 'path-not-allowed', path });
+  }
+
+  if (files.length > scope.maxFilesChanged) {
+    violations.push({
+      kind: 'too-many-files',
+      changed: files.length,
+      limit: scope.maxFilesChanged,
+    });
+  }
+
+  const totalLines = files.reduce((n, f) => n + f.linesChanged, 0);
+  if (totalLines > scope.maxLinesChanged) {
+    violations.push({
+      kind: 'too-many-lines',
+      changed: totalLines,
+      limit: scope.maxLinesChanged,
+    });
+  }
+
+  return {
+    ok: violations.length === 0,
+    violations,
+    reasons: violations.map(describe),
+  };
+}
+
+/**
+ * `a/../b` resolves to `b`, `./b` to `b`, and backslashes to forward slashes.
+ *
+ * Without this a traversal segment could satisfy an allow glob by its literal
+ * prefix while pointing somewhere else entirely — the boundary would be
+ * checking a string rather than a location.
+ */
+function normalise(path: string): string {
+  const parts = path.replace(/\\/g, '/').split('/');
+  const out: string[] = [];
+  for (const part of parts) {
+    if (part === '' || part === '.') continue;
+    if (part === '..') out.pop();
+    else out.push(part);
+  }
+  return out.join('/');
+}
+
+function describe(v: ScopeViolation): string {
+  switch (v.kind) {
+    case 'path-denied':
+      return `${v.path} is explicitly denied by the write boundary (matched ${v.pattern})`;
+    case 'path-not-allowed':
+      return `${v.path} is outside the spec's allowed write paths`;
+    case 'too-many-files':
+      return `the patch touches ${v.changed} files; this spec allows ${v.limit}`;
+    case 'too-many-lines':
+      return `the patch changes ${v.changed} lines; this spec allows ${v.limit}`;
+  }
+}

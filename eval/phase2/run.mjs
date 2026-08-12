@@ -18,7 +18,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { withSpecId } from '@wcag-bot/assertion-spec';
+import { withSpecId, checkScope } from '@wcag-bot/assertion-spec';
 import { PlaywrightSubstrate, createBehaviorGate, createAriaSnapshotGate, createCdpAxTreeGate, createDomGate, verify } from '@wcag-bot/a11y-verify';
 import { applyFix } from './fix.mjs';
 
@@ -136,11 +136,28 @@ async function check(t, file) {
   return r;
 }
 
+/** Crude but honest: a line present in one and not the other counts as changed. */
+function countChangedLines(before, after) {
+  const a = before.split('\n');
+  const b = after.split('\n');
+  const bag = new Map();
+  for (const line of a) bag.set(line, (bag.get(line) ?? 0) + 1);
+  let changed = 0;
+  for (const line of b) {
+    const n = bag.get(line) ?? 0;
+    if (n > 0) bag.set(line, n - 1);
+    else changed++;
+  }
+  for (const n of bag.values()) changed += n;
+  return changed;
+}
+
 const baselineHtml = readFileSync(BASELINE, 'utf8');
 const results = [];
 
 for (const t of TICKETS) {
   const row = { key: t.key, title: t.title };
+  const spec = specFor(t, pathToFileURL(BASELINE).href);
 
   // ---- 2. baseline must FAIL -----------------------------------------------
   const base = await check(t, BASELINE);
@@ -167,6 +184,23 @@ for (const t of TICKETS) {
     continue;
   }
   row.changes = fixed.changes;
+
+  // ---- 3b. the write boundary, ON THE PATH -----------------------------------
+  // Declared in every spec since the beginning and read by nothing until now.
+  // A transform here once stripped an aria-label from a section its ticket
+  // never mentioned and every gate stayed green, because the oracle only
+  // inspects the subtree the assertions name. A boundary nothing checks is a
+  // comment; this is the check.
+  const patchFiles = [
+    { path: 'containers/react/src/fixtures/tickets.html', linesChanged: countChangedLines(baselineHtml, fixed.html) },
+  ];
+  const scopeCheck = checkScope(spec.scope, patchFiles);
+  if (!scopeCheck.ok) {
+    row.outcome = 'OUT-OF-SCOPE';
+    row.detail = scopeCheck.reasons.join('; ');
+    results.push(row);
+    continue;
+  }
 
   const file = join(WORK, `${t.key}.html`);
   writeFileSync(file, fixed.html);
