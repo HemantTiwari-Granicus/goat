@@ -61,8 +61,13 @@ export async function verify(opts: RunOptions): Promise<VerifyResult> {
   // A malformed spec is a caller bug, so it throws rather than returning
   // INCONCLUSIVE: a verdict implies the spec was checkable, and manufacturing
   // one here would hide the defect at exactly the layer meant to catch it.
+  let validated: AssertionSpec;
   try {
-    parseSpec(opts.spec);
+    // Use the VALIDATED value, not the original. Running the gates against the
+    // input object is harmless only while the schema neither defaults nor
+    // transforms anything — a guarantee nobody was maintaining, and one that
+    // broke the moment a `.default()` was added during this very review.
+    validated = parseSpec(opts.spec);
   } catch (err) {
     const issues =
       err && typeof err === 'object' && 'issues' in err
@@ -99,7 +104,7 @@ export async function verify(opts: RunOptions): Promise<VerifyResult> {
   ];
 
   for (const gate of ordered) {
-    if (!gate.appliesTo(opts.spec)) {
+    if (!gate.appliesTo(validated)) {
       gates[gate.id] = {
         gate: gate.id,
         status: 'skipped',
@@ -112,7 +117,7 @@ export async function verify(opts: RunOptions): Promise<VerifyResult> {
     const gateStarted = clock();
     try {
       const result = await gate.run({
-        spec: opts.spec,
+        spec: validated,
         ...(opts.baseline ? { baseline: opts.baseline } : {}),
       });
       // Validate the shape here rather than trusting it downstream: a gate that
@@ -144,12 +149,12 @@ export async function verify(opts: RunOptions): Promise<VerifyResult> {
     regression,
     // Reconciling against the spec is what stops an uncovered assertion from
     // disappearing into a PASS.
-    expectedAssertionIds: opts.spec.assertions.map((a) => a.id),
+    expectedAssertionIds: validated.assertions.map((a) => a.id),
   });
 
   return {
     verdict,
-    specId: opts.spec.specId,
+    specId: validated.specId,
     verifierVersion: VERIFIER_VERSION,
     target,
     regression,

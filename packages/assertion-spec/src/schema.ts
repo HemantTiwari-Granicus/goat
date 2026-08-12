@@ -334,8 +334,17 @@ export const AssertionSpecSchema = z
     substrate: SubstrateSchema,
     target: z.object({
       componentPath: z.string().min(1).optional(),
-      /** Scopes the "intended change" region for the non-regression gate. */
-      selector: z.string().min(1),
+      /**
+       * Scopes the "intended change" region for the non-regression gate.
+       *
+       * Trimmed-non-empty, not just non-empty: `' '` satisfied `.min(1)` while
+       * `rules.ts` treats `.trim() === ''` as absent and falls back to an
+       * UNSCOPED whole-page axe scan. A validator and its consumer disagreeing
+       * about what "empty" means silently widens the blast radius.
+       */
+      selector: z.string().refine((v) => v.trim().length > 0, {
+        message: 'selector must not be empty or whitespace-only',
+      }),
     }),
     assertions: z.array(AssertionSchema).min(1),
     scope: ScopeSchema,

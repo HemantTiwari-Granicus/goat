@@ -8,6 +8,7 @@ import type { Gate, GateContext, GateResult, AssertionOutcome } from '../types.j
 import type { PageSession } from '../substrate/playwright.js';
 import { readAccessibleNode } from '../ax/read.js';
 import { evaluateExpectation } from '../ax/node.js';
+import { isRetargetedToDescendant, RETARGET_REASON } from '../ax/retarget.js';
 
 /**
  * G4 — ARIA-AT conformance.
@@ -96,6 +97,22 @@ async function resolve(
     };
   }
 
+  // Checked BEFORE `toExpectation`, which returns undefined for all three VSR
+  // kinds — so this branch was dead code and the only pointer from G4 to G3
+  // ("express it as an announcement assertion") was never emitted. Callers got
+  // the generic "no concrete check is derivable" instead, which does not say
+  // what to do next.
+  if (record.bucket === 'VSR') {
+    return {
+      assertionId: assertion.id,
+      status: 'inconclusive',
+      expected: record.statement,
+      reason:
+        `this assertion needs simulated announcement output (${record.kind}); ` +
+        `express it as an "announcement" assertion so G3 can decide it`,
+    };
+  }
+
   const expectation = toExpectation(record);
   if (!expectation) {
     // Better to say "I cannot express this yet" than to invent a check that
@@ -110,20 +127,70 @@ async function resolve(
     };
   }
 
-  if (record.bucket === 'VSR') {
+  // F3: three different causes reached `evaluateExpectation(…, undefined)` and
+  // all came out as FAIL with a message asserting the DOM *did* match — "the
+  // element matched in the DOM but is not present in the accessibility tree" —
+  // which is factually false when the selector matched nothing at all, and
+  // wrong again when the retarget guard fired. G2a answers the identical
+  // question with `inapplicable`; two gates disagreeing on the same input is a
+  // verifier bug, and FAIL is the unsafe side of it.
+  const matched = await session.page
+    .locator(spec.target.selector)
+    .count()
+    .catch(() => -1);
+  if (matched === 0) {
     return {
       assertionId: assertion.id,
       status: 'inconclusive',
       expected: record.statement,
       reason:
-        `this assertion needs simulated announcement output (${record.kind}); ` +
-        `express it as an "announcement" assertion so G3 can decide it`,
+        `no element matched ${spec.target.selector}, so this assertion did not apply — ` +
+        `a stale or mistargeted selector is a fact about the spec, not evidence of a defect`,
     };
   }
 
   const node = await readAccessibleNode(session, spec.target.selector, {
     preferCdp: record.evidence === 'cdp-ax-tree',
   });
+
+  // The element exists but no accessible node could be read. Two causes, and
+  // they need opposite verdicts:
+  //
+  //  - the snapshot RETARGETED to a descendant, so this gate genuinely does not
+  //    know which node it is looking at → abstain. Deciding either way here is
+  //    how three priority-1 assertions once passed against a plain <div>.
+  //  - the element is simply not exposed. For an ARIA-AT assertion of the form
+  //    "the role of the checkbox is conveyed", NOT being exposed is precisely
+  //    the reported defect → FAIL.
+  //
+  // The earlier code collapsed both into FAIL carrying a message that asserted
+  // the DOM match ("matched in the DOM but is not present in the accessibility
+  // tree") even when the selector had matched nothing at all, and discarded the
+  // retarget reason entirely.
+  if (!node) {
+    const retargeted = await isRetargetedToDescendant(
+      session.page.locator(spec.target.selector).first(),
+      await session.page.locator(spec.target.selector).first().ariaSnapshot().catch(() => ''),
+    ).catch(() => false);
+
+    return retargeted
+      ? {
+          assertionId: assertion.id,
+          status: 'inconclusive',
+          expected: record.statement,
+          reason: `${spec.target.selector}: ${RETARGET_REASON}`,
+        }
+      : {
+          assertionId: assertion.id,
+          status: 'fail',
+          expected: record.statement,
+          actual: 'the element is not exposed in the accessibility tree at all',
+          reason:
+            `${spec.target.selector} matched ${matched} element(s), none of which appears in ` +
+            `the accessibility tree — so the property this assertion requires is not conveyed`,
+          nodes: [{ selector: spec.target.selector }],
+        };
+  }
   const evaluation = evaluateExpectation(expectation, node);
 
   return {

@@ -105,6 +105,32 @@ export function computeVerdict(input: VerdictInput): VerdictDecision {
       reasons.push(`gate ${g.gate} could not run${detailSuffix(g)}`);
     }
     reasons.push('infrastructure failure — escalate rather than retry');
+
+    // The precedence is right — a harness that failed to load says nothing
+    // about the code — but discarding what the OTHER gates measured is not.
+    // A run with a proven regression and one crashed gate told the escalating
+    // human "this is not a code failure. Do not retry.", which is the opposite
+    // of what was observed. Carry the surviving evidence forward.
+    const survivingFailures = input.target.filter((a) => a.status === 'fail');
+    for (const a of survivingFailures) {
+      reasons.push(
+        `(observed before the gate failure) assertion ${a.assertionId} failed: ` +
+          `expected ${fmt(a.expected)}, got ${fmt(a.actual)}`,
+      );
+    }
+    const r0 = input.regression;
+    if (r0.newViolations.length > 0) {
+      reasons.push(
+        `(observed before the gate failure) ${r0.newViolations.length} new violation(s): ` +
+          `${r0.newViolations.map((v) => v.ruleId).slice(0, 5).join(', ')}`,
+      );
+    }
+    if (r0.axTreeDiff.length > 0) {
+      reasons.push(
+        `(observed before the gate failure) accessibility tree changed outside the target ` +
+          `subtree (${r0.axTreeDiff.length} node(s))`,
+      );
+    }
     return { verdict: 'INCONCLUSIVE', reasons };
   }
 
