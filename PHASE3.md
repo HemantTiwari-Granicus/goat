@@ -351,5 +351,25 @@ the human diff, never from the fact that an arm disagreed.
 - **k=1. No variance estimate.** §8 asks for k≥5; run-to-run variance is the one statistically valid thing
   10 tickets can measure, and it is not measured here.
 - **No model arm on `full`**, so the contamination gap is measured for the baseline only.
-- Params are scored but the slot vocabulary is not yet pinned — the model returned `element` for
-  DMSMVR-4569 where the catalogue declares `target`, and it was not refused.
+- ~~Params are scored but the slot vocabulary is not yet pinned — the model returned `element` for
+  DMSMVR-4569 where the catalogue declares `target`, and it was not refused.~~
+
+  **That sentence was backwards, and the error is instructive.** The **catalogue** declared `element`;
+  **`labels.json`** declares `target`. Both arms answered `element` only because the prompt is rendered
+  from the catalogue. Writing it the other way round means I assumed the shipped vocabulary matched the
+  frozen ground truth without checking — which is exactly the drift the mismatch consisted of.
+
+  Fixed as **D8**, and it was three times larger than this bullet: the single `act:` slot was spelled
+  **three ways** — `element` ×16, `region` ×2, absent ×5 — so which spelling a correct answer required
+  depended on which ACT rule the ticket happened to be about. Only `97a4e1` was ever measured, which is
+  why only one spelling surfaced. **It was also a live incompatibility, not merely a scoring artifact:**
+  `validate.ts` refuses any slot the catalogue does not declare, so the shipped server would have refused
+  an answer spelled the way the ground truth demands. The catalogue moved to `target`, which is the name
+  already load-bearing in `AssertionSpec.target.selector`, `CompileKeyOptions.targetSelector`,
+  `PatternTemplate.targetParam` and the MCP tool — while `element` is a **stopword** in the runner's own
+  resolver. `labels.json` was not touched, because rewriting held-out ground truth to match the answer of
+  the thing being measured is the forbidden move.
+
+  **The param numbers here understate both arms by one slot.** Renaming only the slot key in the archived
+  answers — a labelled counterfactual, not a re-measurement — the model arm's params go from 8 of 9 agreed
+  (meanF1 0.820) to **9 of 9** (0.901), and the baseline from 3 to 4 agreed. Every key number is unmoved.
