@@ -17,12 +17,14 @@ node eval/phase2/run.mjs                   # the 10-ticket run: 7 solved, 3 refu
 cd packages/a11y-verify && node scripts/calibrate-full.mjs   # ACT calibration, ~4 min
 ```
 
-**The next move is Phase 3** — deriving the ACT rule id and target selector from ticket prose. Everything
-before it is built; everything after it needs it. See the phase entry for why this is the only place a
-model belongs and what its exit criterion is.
-
-**Do not start by writing the runner.** It is the biggest remaining chunk and the least informative: you
-would be building plumbing for a pipeline whose input step does not exist yet.
+> ### ⚠ THIS SECTION IS STALE BELOW THIS LINE — updated 2026-08-13
+>
+> Phases 3, 4 and 5 are **built and measured**, and the numbers in the table further down are from before
+> that work. Read **[HANDOFF.md](./HANDOFF.md)** first — it is the current entry point. Then
+> [DEFECTS.md](./DEFECTS.md) (what is open), [PHASE3.md](./PHASE3.md) and [PHASE5.md](./PHASE5.md).
+>
+> Current state: branch `integrate-defects`, **840 tests**, `eval/phase2` 7 SOLVED / 2 REFUSED /
+> 1 FIX-REFUSED, `eval/phase5` 7 PR-READY / 3 escalated, calibration false-PASS **0.00%**.
 
 ---
 
