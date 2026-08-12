@@ -5,10 +5,12 @@ import { withSpecId, parseSpec, type AssertionSpec } from '@wcag-bot/assertion-s
 import { listPatterns, getAssertions } from '@wcag-bot/aria-at-data';
 import {
   PlaywrightSubstrate,
+  CDP_CAPABILITIES,
   createAriaAtGate,
   createAriaSnapshotGate,
   createCdpAxTreeGate,
   createContrastGate,
+  evaluateExpectation,
   toExpectation,
   normaliseRole,
   announces,
@@ -225,26 +227,53 @@ describe('schema closes no-op assertions', () => {
  * that is not on the path.
  */
 describe('the gate refuses an expectation it cannot interpret', () => {
-  const cases: { label: string; expect_: Record<string, unknown> }[] = [
-    { label: 'an unrecognised key', expect_: { checked: true } },
-    { label: 'an empty state object', expect_: { state: {} } },
-    { label: 'no keys at all', expect_: {} },
-  ];
+  const vacuousSpec = (expect_: Record<string, unknown>) =>
+    spec([{ kind: 'ax-node', id: 'vacuous', selector: '#real-checkbox', expect: expect_ } as never], 'body');
 
-  for (const { label, expect_ } of cases) {
-    it(`abstains on ${label}, rather than passing`, async () => {
-      const result = await verify({
-        spec: spec(
-          [{ kind: 'ax-node', id: 'vacuous', selector: '#real-checkbox', expect: expect_ } as never],
-          'body',
-        ),
-        gates: [createAriaSnapshotGate(session), createCdpAxTreeGate(session)],
-      });
-      expect(result.verdict).toBe('INCONCLUSIVE');
-      expect(result.target[0]?.status).toBe('inconclusive');
-      expect(result.target[0]?.reason).toMatch(/asserts nothing this gate can check/);
+  // Layer 1 — `verify()` now validates, so these never reach a gate at all.
+  for (const [label, expect_] of [
+    ['an unrecognised key', { checked: true }],
+    ['no keys at all', {}],
+  ] as const) {
+    it(`rejects ${label} at the front door`, async () => {
+      await expect(
+        verify({
+          spec: vacuousSpec(expect_),
+          gates: [createAriaSnapshotGate(session), createCdpAxTreeGate(session)],
+        }),
+      ).rejects.toThrow(/invalid AssertionSpec.*assert at least one property/s);
     });
   }
+
+  // Layer 2 — `state: {}` HAS a key, so the schema's key count is satisfied and
+  // it passes validation. Only the gate can see that it asserts nothing. This is
+  // why the guard belongs in both places: the schema counts keys, the gate
+  // counts checkable properties, and these two vacuous forms differ in exactly
+  // that respect.
+  it('abstains on an empty state object, which the schema accepts', async () => {
+    const result = await verify({
+      spec: vacuousSpec({ state: {} }),
+      gates: [createAriaSnapshotGate(session), createCdpAxTreeGate(session)],
+    });
+    expect(result.verdict).toBe('INCONCLUSIVE');
+    expect(result.target[0]?.status).toBe('inconclusive');
+    expect(result.target[0]?.reason).toMatch(/asserts nothing this gate can check/);
+  });
+
+  // The gate guard must hold even if validation is ever bypassed — the whole
+  // defect was a guard that existed and was not on the path.
+  it('evaluateExpectation abstains directly, without relying on the validator', () => {
+    const node = {
+      role: 'checkbox',
+      name: 'Lettuce',
+      states: {},
+      source: 'cdp' as const,
+      capabilities: CDP_CAPABILITIES,
+    };
+    const result = evaluateExpectation({ checked: true } as never, node as never);
+    expect(result.status).toBe('inconclusive');
+    expect(result.reason).toMatch(/asserts nothing this gate can check/);
+  });
 
   it('still decides a well-formed state expectation', async () => {
     const result = await verify({

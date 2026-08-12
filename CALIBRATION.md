@@ -7,12 +7,13 @@
 | Measure | Result | Gate |
 |---|---|---|
 | **False-PASS on cases known to FAIL** | **0/106 = 0.00%** | **< 1% ✅** |
-| Correctly FAILed | 86/106 = 81.1% | — |
+| Correctly FAILed | 92/106 = 86.8% | — |
 | Abstained on a failure | 14/106 = 13.2% | safe; costs an escalation |
 | False-FAIL on `passed` | 11/123 = 8.9% | cheap, but real reviewer friction |
-| Correctly PASSed | 86/123 = 69.9% | — |
+| Correctly PASSed | 96/123 = 78.1% | — |
 | **Coverage** — cases Gate 0 can compile | **319/1134 = 28.1%** | — |
-| Unscoreable — navigation interrupted | 33/319 = 10.3% | **not in any denominator above** |
+| Unscoreable | **0** | was 33; fixed in run 7 |
+| **Rules clean in BOTH directions** | **15 of 23** | detect *and* confirm |
 
 ## How it got here — six runs
 
@@ -23,7 +24,8 @@
 | 3 | 7.58% | Gate 0 built; full gate stack for the first time |
 | 4 | 1.52% | Corpus served over HTTP; async-trap fix |
 | 5 | 0.00% | Two undecidable rules removed from scope |
-| **6** | **0.00%** | Engine-rule discrimination audit; four silent templates retired |
+| 6 | 0.00% | Engine-rule discrimination audit; four silent templates retired |
+| **7** | **0.00%** | Off-origin navigation blocked; 33 unscoreable cases recovered |
 
 ## Run 6 — the audit of what `engineRule` templates actually verify
 
@@ -56,16 +58,50 @@ the rule registry out of the **injected** axe (4.12.1, bundled by `@axe-core/pla
 than the `axe-core` on the import graph (4.13.0, types only); a check against the npm package
 would be interrogating a rule set that never runs.
 
-## The 33 unscoreable cases
+## Run 7 — the 33 unscoreable cases were hiding four working rules
 
-10.3% of in-scope cases produce no measurement: `page.goto` is interrupted because the fixture
-navigates away during load — `meta refresh` and `meta viewport` cases, mostly. **Six of them are
-labelled `failed`,** so the false-PASS denominator is 106 rather than 112.
+10.3% of in-scope cases used to produce no measurement at all: `page.goto` interrupted because the
+fixture navigated away. The obvious diagnosis — *meta-refresh fixtures navigate, of course they
+error* — was wrong, and the wrong diagnosis pointed at the wrong fix.
 
-This is a harness limit, not a gate defect, and it distorts in a direction worth naming: read
-through calibration alone, `bc659a` looks like a 3-of-4 detection rate. Measured against axe
-directly it is 4 of 4. The missing case was a navigation error, and a fix aimed at the engine
-would have been aimed at the wrong layer.
+**Only 7 of the 33 had a meta refresh.** One erroring case was a plain
+`<input role="searchbox">` with no navigation of any kind. The mechanism is cross-contamination:
+several refreshes carry a *delay* (`72000;`, `+5;`, `-00.12 foo`), a calibration worker reuses one
+page across many cases, and a refresh armed by one case fires while a later, unrelated case is
+loading. The victims were collateral, which is why they scattered across rules that never navigate.
+
+Fixed by blocking every off-origin request at the browser context. This preserves what is under
+test — `bc659a` and `b4f0c3` assert on the meta element's markup, which axe reads from the DOM.
+
+**The recovered cases were real signal, not noise:** correctly-FAILed 81.1% → 86.8%, correctly-PASSed
+69.9% → 78.1%, false-PASS unchanged at 0.00%, false-FAIL unchanged at 11.
+
+And **four rules were being hidden entirely.** `674b10` (role attribute has valid value) read 0-of-2
+detection purely because 9 of its cases errored out; it is 2/2 and 3/3 and always was. Same for
+`4e8ab6`, `b4f0c3` and `oj04fd`. A measurement artefact was masquerading as four broken rules — worth
+remembering before anyone "fixes" a rule that a harness bug is merely hiding.
+
+## Which rules are actually usable — both directions
+
+A false-PASS gate only asks *does the oracle catch breakage?* For a fix loop the second question
+matters as much: *can it recognise a correct fix?* A rule that detects but cannot confirm makes the
+loop non-terminating — the bot re-fixes code that is already right until the budget runs out.
+
+**15 of 23 rules are clean in both directions** (112 of 229 scored cases, 49%):
+`97a4e1` button name · `ffd0e9` heading name · `m6b1q3` menuitem name · `59796f` image-button name ·
+`c487ae` link name (10/11) · `5f99a7` ARIA attr defined · `5c01ea` ARIA attr permitted · `674b10` role
+valid · `4e8ab6` required states · `a25f45` table headers · `b5c3f8` page lang · `bf051a` lang valid ·
+`2779a5` page title · `b4f0c3` meta viewport · `oj04fd` focus visible.
+
+The remaining 8, by failure mode:
+
+| Mode | Rules | Consequence |
+|---|---|---|
+| Cannot confirm a fix | `cae760` 0/3, `80af7b` 2/6, `bc659a` 1/3, `afw4f7` 1/9 | Loop never terminates |
+| Cannot detect reliably | `23a2a8` 2/5, `e086e5` 4/7, `afw4f7` 2/8 | Misses real defects |
+| Over-fires | `afw4f7` 4, `80af7b` 3, `cae760` 3, `bc4a75` 1 | All 11 false-FAILs |
+
+`cae760` is the sharpest case: it flags 4 of 4 broken iframes and then false-FAILs all 3 correct ones.
 
 ## The three defects calibration found
 

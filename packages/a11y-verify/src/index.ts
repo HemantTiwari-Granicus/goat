@@ -1,4 +1,4 @@
-import type { AssertionSpec } from '@wcag-bot/assertion-spec';
+import { parseSpec, type AssertionSpec } from '@wcag-bot/assertion-spec';
 import {
   EMPTY_REGRESSION,
   type Gate,
@@ -47,6 +47,33 @@ export async function verify(opts: RunOptions): Promise<VerifyResult> {
   const clock = opts.now ?? (() => Date.now());
   const started = clock();
   const gates: Partial<Record<GateId, GateResult>> = {};
+
+  // Validate here, not only in Gate 0.
+  //
+  // `parseSpec` rejects vacuous assertions — a `namePattern` matching the empty
+  // string, an expectation asserting no property — but it was called ONLY by
+  // `compileFromRule`. Every other caller (the eval harness, the tests, any
+  // future CLI or MCP entry point) reached the gates unvalidated, and an
+  // expectation asserting nothing came back PASS. The guard existed and simply
+  // was not on the path.
+  //
+  // A malformed spec is a caller bug, so it throws rather than returning
+  // INCONCLUSIVE: a verdict implies the spec was checkable, and manufacturing
+  // one here would hide the defect at exactly the layer meant to catch it.
+  try {
+    parseSpec(opts.spec);
+  } catch (err) {
+    const issues =
+      err && typeof err === 'object' && 'issues' in err
+        ? (err as { issues?: readonly { path: string; message: string }[] }).issues ?? []
+        : [];
+    throw new Error(
+      `verify() was given an invalid AssertionSpec — ` +
+        (issues.length > 0
+          ? issues.map((i) => `${i.path}: ${i.message}`).join('; ')
+          : String(err instanceof Error ? err.message : err)),
+    );
+  }
 
   // Results are keyed by gate id, so two gates sharing one would silently
   // overwrite each other — and the loser's FAIL would be erased before

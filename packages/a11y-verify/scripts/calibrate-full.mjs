@@ -62,6 +62,23 @@ let done = 0;
 
 async function worker() {
   const context = await browser.newContext();
+
+  // Block every off-origin request.
+  //
+  // Seven corpus fixtures carry `<meta http-equiv="refresh">` pointing at
+  // w3.org, some with a DELAY (`72000;`, `+5;`, `-00.12 foo`). A worker reuses
+  // one page across cases, so a deferred refresh armed by one case fires while
+  // a LATER, unrelated case is loading and interrupts its `page.goto`. That is
+  // why the 33 navigation errors were scattered across rules with no navigation
+  // of their own — a plain `<input role="searchbox">` case was collateral.
+  //
+  // Blocking preserves what is under test: `bc659a` and `b4f0c3` are assertions
+  // about the meta element's markup, which axe reads from the DOM. The corpus
+  // serves every legitimate asset from ORIGIN, so nothing else is affected.
+  await context.route('**/*', (route) =>
+    route.request().url().startsWith(ORIGIN) ? route.continue() : route.abort(),
+  );
+
   const page = await context.newPage();
   page.setDefaultTimeout(15_000);
 

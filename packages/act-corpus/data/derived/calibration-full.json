@@ -13,19 +13,6 @@
   ]
  },
  {
-  "id": "bd673776fddce4f81a3f7ec43c5986ee21983341",
-  "ruleId": "5f99a7",
-  "ruleName": "ARIA attribute is defined in WAI-ARIA",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "aria-valid-attr:pass"
-  ]
- },
- {
   "id": "4084cf8b4837f69d8ffca44fc13f6a4e3f51fc84",
   "ruleId": "5f99a7",
   "ruleName": "ARIA attribute is defined in WAI-ARIA",
@@ -39,16 +26,29 @@
   ]
  },
  {
-  "id": "8a920a0a51a6eecba025b59d037e46f6a1d775ea",
+  "id": "bd673776fddce4f81a3f7ec43c5986ee21983341",
   "ruleId": "5f99a7",
   "ruleName": "ARIA attribute is defined in WAI-ARIA",
-  "expected": "failed",
-  "verdict": "FAIL",
+  "expected": "passed",
+  "verdict": "PASS",
   "reasons": [
-   "assertion aria-valid-attr failed: expected \"no aria-valid-attr violations\", got \"1 violation(s)\""
+   "1 assertion(s) passed with no regression"
   ],
   "statuses": [
-   "aria-valid-attr:fail"
+   "aria-valid-attr:pass"
+  ]
+ },
+ {
+  "id": "bc5dc64fa7070b8eeb02023dbcdf6699fca53b77",
+  "ruleId": "5f99a7",
+  "ruleName": "ARIA attribute is defined in WAI-ARIA",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "aria-valid-attr:pass"
   ]
  },
  {
@@ -65,16 +65,16 @@
   ]
  },
  {
-  "id": "bc5dc64fa7070b8eeb02023dbcdf6699fca53b77",
+  "id": "8a920a0a51a6eecba025b59d037e46f6a1d775ea",
   "ruleId": "5f99a7",
   "ruleName": "ARIA attribute is defined in WAI-ARIA",
-  "expected": "passed",
-  "verdict": "PASS",
+  "expected": "failed",
+  "verdict": "FAIL",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "assertion aria-valid-attr failed: expected \"no aria-valid-attr violations\", got \"1 violation(s)\""
   ],
   "statuses": [
-   "aria-valid-attr:pass"
+   "aria-valid-attr:fail"
   ]
  },
  {
@@ -104,7 +104,7 @@
   ]
  },
  {
-  "id": "46416c73f816af91f446e6056c96e89ac7882edb",
+  "id": "a613606d901cbdb0a83d62107647bbd3a2beaad8",
   "ruleId": "6cfa84",
   "ruleName": "Element with aria-hidden has no content in sequential focus navigation",
   "expected": "passed",
@@ -117,7 +117,7 @@
   ]
  },
  {
-  "id": "a613606d901cbdb0a83d62107647bbd3a2beaad8",
+  "id": "46416c73f816af91f446e6056c96e89ac7882edb",
   "ruleId": "6cfa84",
   "ruleName": "Element with aria-hidden has no content in sequential focus navigation",
   "expected": "passed",
@@ -169,19 +169,6 @@
   ]
  },
  {
-  "id": "2749b82af024c1f878272013d7bb8a961e662d7a",
-  "ruleId": "6cfa84",
-  "ruleName": "Element with aria-hidden has no content in sequential focus navigation",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion aria-hidden-focus failed: expected \"no aria-hidden-focus violations\", got \"1 violation(s)\""
-  ],
-  "statuses": [
-   "aria-hidden-focus:fail"
-  ]
- },
- {
   "id": "8e728d4484e9a796f142c6edb4545a3b8c15f88b",
   "ruleId": "6cfa84",
   "ruleName": "Element with aria-hidden has no content in sequential focus navigation",
@@ -196,6 +183,19 @@
  },
  {
   "id": "c7b59d766471afb67d9d5e5dc6492b1a0f3421c1",
+  "ruleId": "6cfa84",
+  "ruleName": "Element with aria-hidden has no content in sequential focus navigation",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion aria-hidden-focus failed: expected \"no aria-hidden-focus violations\", got \"1 violation(s)\""
+  ],
+  "statuses": [
+   "aria-hidden-focus:fail"
+  ]
+ },
+ {
+  "id": "2749b82af024c1f878272013d7bb8a961e662d7a",
   "ruleId": "6cfa84",
   "ruleName": "Element with aria-hidden has no content in sequential focus navigation",
   "expected": "failed",
@@ -234,7 +234,7 @@
   ]
  },
  {
-  "id": "738e5ea04afe9baef6499ad3d3bb675dcc61dd82",
+  "id": "4de29b45568a0fe40bff84c4556a4bc07dfab02d",
   "ruleId": "6cfa84",
   "ruleName": "Element with aria-hidden has no content in sequential focus navigation",
   "expected": "inapplicable",
@@ -247,7 +247,7 @@
   ]
  },
  {
-  "id": "4de29b45568a0fe40bff84c4556a4bc07dfab02d",
+  "id": "738e5ea04afe9baef6499ad3d3bb675dcc61dd82",
   "ruleId": "6cfa84",
   "ruleName": "Element with aria-hidden has no content in sequential focus navigation",
   "expected": "inapplicable",
@@ -273,7 +273,7 @@
   ]
  },
  {
-  "id": "b2d47a491cf45c05994eea84bdfc219dfd3c6d16",
+  "id": "2ee41d28e834ecedcd8ad33a7298707e5439df7a",
   "ruleId": "bc4a75",
   "ruleName": "ARIA required owned elements",
   "expected": "passed",
@@ -286,7 +286,7 @@
   ]
  },
  {
-  "id": "2ee41d28e834ecedcd8ad33a7298707e5439df7a",
+  "id": "b2d47a491cf45c05994eea84bdfc219dfd3c6d16",
   "ruleId": "bc4a75",
   "ruleName": "ARIA required owned elements",
   "expected": "passed",
@@ -338,19 +338,6 @@
   ]
  },
  {
-  "id": "21c5ee18656453fbe61e1bde4b87f2a8688f9caf",
-  "ruleId": "bc4a75",
-  "ruleName": "ARIA required owned elements",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "aria-required-children:pass"
-  ]
- },
- {
   "id": "d226543d65b0d49a03e7ea45f2de82bf0cbc1726",
   "ruleId": "bc4a75",
   "ruleName": "ARIA required owned elements",
@@ -361,6 +348,19 @@
   ],
   "statuses": [
    "aria-required-children:fail"
+  ]
+ },
+ {
+  "id": "21c5ee18656453fbe61e1bde4b87f2a8688f9caf",
+  "ruleId": "bc4a75",
+  "ruleName": "ARIA required owned elements",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "aria-required-children:pass"
   ]
  },
  {
@@ -429,6 +429,19 @@
   ]
  },
  {
+  "id": "08cc7a024982a7fc21ad20c1fe9c945a1e7c30d9",
+  "ruleId": "bc4a75",
+  "ruleName": "ARIA required owned elements",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion aria-required-children was not verified (inapplicable): axe did not evaluate aria-required-children on this subtree"
+  ],
+  "statuses": [
+   "aria-required-children:inapplicable"
+  ]
+ },
+ {
   "id": "8ddfd4feb48c2f7630e6ff2758de03bd661797b5",
   "ruleId": "bc4a75",
   "ruleName": "ARIA required owned elements",
@@ -452,19 +465,6 @@
   ],
   "statuses": [
    "aria-required-children:fail"
-  ]
- },
- {
-  "id": "08cc7a024982a7fc21ad20c1fe9c945a1e7c30d9",
-  "ruleId": "bc4a75",
-  "ruleName": "ARIA required owned elements",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion aria-required-children was not verified (inapplicable): axe did not evaluate aria-required-children on this subtree"
-  ],
-  "statuses": [
-   "aria-required-children:inapplicable"
   ]
  },
  {
@@ -572,7 +572,7 @@
   ]
  },
  {
-  "id": "60980ff603a84125c82e4bb9eeabe947104ae907",
+  "id": "418c85f3819d61b73d185b81f7c032d2b60a3b3c",
   "ruleId": "5c01ea",
   "ruleName": "ARIA state or property is permitted",
   "expected": "passed",
@@ -585,7 +585,7 @@
   ]
  },
  {
-  "id": "418c85f3819d61b73d185b81f7c032d2b60a3b3c",
+  "id": "60980ff603a84125c82e4bb9eeabe947104ae907",
   "ruleId": "5c01ea",
   "ruleName": "ARIA state or property is permitted",
   "expected": "passed",
@@ -676,19 +676,6 @@
   ]
  },
  {
-  "id": "95935dc40a7a9d307aa385102365364fc866845f",
-  "ruleId": "97a4e1",
-  "ruleName": "Button has non-empty accessible name",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "hasAccessibleName:pass"
-  ]
- },
- {
   "id": "770a924ca441324dd186a5a58d705af40393504a",
   "ruleId": "97a4e1",
   "ruleName": "Button has non-empty accessible name",
@@ -702,46 +689,7 @@
   ]
  },
  {
-  "id": "a332f002fb7a207cc9739fe4fb9538adfc0d6ede",
-  "ruleId": "97a4e1",
-  "ruleName": "Button has non-empty accessible name",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "hasAccessibleName:pass"
-  ]
- },
- {
-  "id": "0e280108dbf0bd9a9f7790c0b1ad55d67de653ff",
-  "ruleId": "97a4e1",
-  "ruleName": "Button has non-empty accessible name",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "hasAccessibleName:pass"
-  ]
- },
- {
-  "id": "55660f4bda3d09bcb71301ab8c592d5108a3a03e",
-  "ruleId": "97a4e1",
-  "ruleName": "Button has non-empty accessible name",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "hasAccessibleName:pass"
-  ]
- },
- {
-  "id": "3b85f76d3bb6a9266944e3d90c8ffe0fda73df02",
+  "id": "95935dc40a7a9d307aa385102365364fc866845f",
   "ruleId": "97a4e1",
   "ruleName": "Button has non-empty accessible name",
   "expected": "passed",
@@ -767,6 +715,58 @@
   ]
  },
  {
+  "id": "a332f002fb7a207cc9739fe4fb9538adfc0d6ede",
+  "ruleId": "97a4e1",
+  "ruleName": "Button has non-empty accessible name",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "hasAccessibleName:pass"
+  ]
+ },
+ {
+  "id": "55660f4bda3d09bcb71301ab8c592d5108a3a03e",
+  "ruleId": "97a4e1",
+  "ruleName": "Button has non-empty accessible name",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "hasAccessibleName:pass"
+  ]
+ },
+ {
+  "id": "0e280108dbf0bd9a9f7790c0b1ad55d67de653ff",
+  "ruleId": "97a4e1",
+  "ruleName": "Button has non-empty accessible name",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "hasAccessibleName:pass"
+  ]
+ },
+ {
+  "id": "3b85f76d3bb6a9266944e3d90c8ffe0fda73df02",
+  "ruleId": "97a4e1",
+  "ruleName": "Button has non-empty accessible name",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "hasAccessibleName:pass"
+  ]
+ },
+ {
   "id": "e324dcb57f827bee2cba21d3569f7c26ce95c092",
   "ruleId": "97a4e1",
   "ruleName": "Button has non-empty accessible name",
@@ -780,7 +780,7 @@
   ]
  },
  {
-  "id": "b88ccd4e62da6d3999cadbb5ee82cbc45d74aea9",
+  "id": "2cdab52387d512235f9436b643790d557af98994",
   "ruleId": "97a4e1",
   "ruleName": "Button has non-empty accessible name",
   "expected": "failed",
@@ -806,7 +806,7 @@
   ]
  },
  {
-  "id": "2cdab52387d512235f9436b643790d557af98994",
+  "id": "b88ccd4e62da6d3999cadbb5ee82cbc45d74aea9",
   "ruleId": "97a4e1",
   "ruleName": "Button has non-empty accessible name",
   "expected": "failed",
@@ -816,19 +816,6 @@
   ],
   "statuses": [
    "hasAccessibleName:fail"
-  ]
- },
- {
-  "id": "3251186b0dde2577c5bd3c8760ff60416051d6a4",
-  "ruleId": "97a4e1",
-  "ruleName": "Button has non-empty accessible name",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion hasAccessibleName was not verified (inapplicable): no element matched button, [role=\"button\"], input[type=\"button\"], input[type=\"submit\"], input[type=\"reset\"]"
-  ],
-  "statuses": [
-   "hasAccessibleName:inapplicable"
   ]
  },
  {
@@ -855,6 +842,19 @@
   ],
   "statuses": [
    "hasAccessibleName:fail"
+  ]
+ },
+ {
+  "id": "3251186b0dde2577c5bd3c8760ff60416051d6a4",
+  "ruleId": "97a4e1",
+  "ruleName": "Button has non-empty accessible name",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion hasAccessibleName was not verified (inapplicable): no element matched button, [role=\"button\"], input[type=\"button\"], input[type=\"submit\"], input[type=\"reset\"]"
+  ],
+  "statuses": [
+   "hasAccessibleName:inapplicable"
   ]
  },
  {
@@ -923,6 +923,19 @@
   ]
  },
  {
+  "id": "46a07f5e7ad1db02e255f3d6c7d7b0e1ecf3b1fd",
+  "ruleId": "5c01ea",
+  "ruleName": "ARIA state or property is permitted",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion aria-allowed-attr failed: expected \"no aria-allowed-attr violations\", got \"1 violation(s)\""
+  ],
+  "statuses": [
+   "aria-allowed-attr:fail"
+  ]
+ },
+ {
   "id": "c2432e3f5989e5765df2647c28307e740b4d3b2a",
   "ruleId": "80af7b",
   "ruleName": "Focusable element has no keyboard trap",
@@ -936,16 +949,16 @@
   ]
  },
  {
-  "id": "46a07f5e7ad1db02e255f3d6c7d7b0e1ecf3b1fd",
-  "ruleId": "5c01ea",
-  "ruleName": "ARIA state or property is permitted",
-  "expected": "failed",
-  "verdict": "FAIL",
+  "id": "9015eb555c2ccf678793d336d7c87ba6e34b5578",
+  "ruleId": "80af7b",
+  "ruleName": "Focusable element has no keyboard trap",
+  "expected": "passed",
+  "verdict": "PASS",
   "reasons": [
-   "assertion aria-allowed-attr failed: expected \"no aria-allowed-attr violations\", got \"1 violation(s)\""
+   "1 assertion(s) passed with no regression"
   ],
   "statuses": [
-   "aria-allowed-attr:fail"
+   "noKeyboardTrap:pass"
   ]
  },
  {
@@ -975,6 +988,19 @@
   ]
  },
  {
+  "id": "43425934d54eb6f0bbb1ea40ebb318eebed86abe",
+  "ruleId": "80af7b",
+  "ruleName": "Focusable element has no keyboard trap",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "noKeyboardTrap:pass"
+  ]
+ },
+ {
   "id": "214b3486675c7154b6332b22a927ec40a1faa7f7",
   "ruleId": "80af7b",
   "ruleName": "Focusable element has no keyboard trap",
@@ -988,29 +1014,16 @@
   ]
  },
  {
-  "id": "9015eb555c2ccf678793d336d7c87ba6e34b5578",
+  "id": "ce578151c85ddd26c0f3cacef3b54135eab4afa3",
   "ruleId": "80af7b",
   "ruleName": "Focusable element has no keyboard trap",
-  "expected": "passed",
-  "verdict": "PASS",
+  "expected": "failed",
+  "verdict": "FAIL",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "assertion noKeyboardTrap failed: expected \"focus can leave the region\", got \"focus cycled back to an element already visited inside body without escaping\""
   ],
   "statuses": [
-   "noKeyboardTrap:pass"
-  ]
- },
- {
-  "id": "43425934d54eb6f0bbb1ea40ebb318eebed86abe",
-  "ruleId": "80af7b",
-  "ruleName": "Focusable element has no keyboard trap",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "noKeyboardTrap:pass"
+   "noKeyboardTrap:fail"
   ]
  },
  {
@@ -1040,7 +1053,20 @@
   ]
  },
  {
-  "id": "df8d3a55385c5a077dbf3a4c46854e0a95eab163",
+  "id": "d360cffe4523e96a7e783cc4b3ba54deb4b57173",
+  "ruleId": "80af7b",
+  "ruleName": "Focusable element has no keyboard trap",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion noKeyboardTrap is undecidable: no focusable elements inside body"
+  ],
+  "statuses": [
+   "noKeyboardTrap:inconclusive"
+  ]
+ },
+ {
+  "id": "f2d2d2d100e72308e0d01f2c99d78b1060924298",
   "ruleId": "80af7b",
   "ruleName": "Focusable element has no keyboard trap",
   "expected": "failed",
@@ -1053,16 +1079,16 @@
   ]
  },
  {
-  "id": "d360cffe4523e96a7e783cc4b3ba54deb4b57173",
+  "id": "df8d3a55385c5a077dbf3a4c46854e0a95eab163",
   "ruleId": "80af7b",
   "ruleName": "Focusable element has no keyboard trap",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
+  "expected": "failed",
+  "verdict": "FAIL",
   "reasons": [
-   "assertion noKeyboardTrap is undecidable: no focusable elements inside body"
+   "assertion noKeyboardTrap failed: expected \"focus can leave the region\", got \"focus cycled back to an element already visited inside body without escaping\""
   ],
   "statuses": [
-   "noKeyboardTrap:inconclusive"
+   "noKeyboardTrap:fail"
   ]
  },
  {
@@ -1079,7 +1105,7 @@
   ]
  },
  {
-  "id": "ea58acdb645a4dc64a4a67dd9344dc60931368f3",
+  "id": "8c9c6e2841101aceeef9687edbffbf6e937fd81d",
   "ruleId": "80af7b",
   "ruleName": "Focusable element has no keyboard trap",
   "expected": "inapplicable",
@@ -1092,20 +1118,7 @@
   ]
  },
  {
-  "id": "ce578151c85ddd26c0f3cacef3b54135eab4afa3",
-  "ruleId": "80af7b",
-  "ruleName": "Focusable element has no keyboard trap",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion noKeyboardTrap failed: expected \"focus can leave the region\", got \"focus cycled back to an element already visited inside body without escaping\""
-  ],
-  "statuses": [
-   "noKeyboardTrap:fail"
-  ]
- },
- {
-  "id": "8c9c6e2841101aceeef9687edbffbf6e937fd81d",
+  "id": "ea58acdb645a4dc64a4a67dd9344dc60931368f3",
   "ruleId": "80af7b",
   "ruleName": "Focusable element has no keyboard trap",
   "expected": "inapplicable",
@@ -1157,32 +1170,6 @@
   ]
  },
  {
-  "id": "349a744f30b0601acbf12f43a7b8443c0018d903",
-  "ruleId": "e086e5",
-  "ruleName": "Form field has non-empty accessible name",
-  "expected": "passed",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion hasAccessibleName was not verified (inapplicable): no element matched input:not([type=\"hidden\"]):not([type=\"button\"]):not([type=\"submit\"]):not([type=\"reset\"]), select, textarea"
-  ],
-  "statuses": [
-   "hasAccessibleName:inapplicable"
-  ]
- },
- {
-  "id": "f2d2d2d100e72308e0d01f2c99d78b1060924298",
-  "ruleId": "80af7b",
-  "ruleName": "Focusable element has no keyboard trap",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion noKeyboardTrap failed: expected \"focus can leave the region\", got \"focus cycled back to an element already visited inside body without escaping\""
-  ],
-  "statuses": [
-   "noKeyboardTrap:fail"
-  ]
- },
- {
   "id": "026ffbf28c6b07d062f6e2b1839199c84f633575",
   "ruleId": "e086e5",
   "ruleName": "Form field has non-empty accessible name",
@@ -1196,7 +1183,7 @@
   ]
  },
  {
-  "id": "e860f8badc29cd5db9b60050f73c395a0a8de519",
+  "id": "349a744f30b0601acbf12f43a7b8443c0018d903",
   "ruleId": "e086e5",
   "ruleName": "Form field has non-empty accessible name",
   "expected": "passed",
@@ -1209,16 +1196,16 @@
   ]
  },
  {
-  "id": "5797606738d1d693408ce8fb6b72569b6e1d8f4c",
+  "id": "e860f8badc29cd5db9b60050f73c395a0a8de519",
   "ruleId": "e086e5",
   "ruleName": "Form field has non-empty accessible name",
   "expected": "passed",
-  "verdict": "PASS",
+  "verdict": "INCONCLUSIVE",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "assertion hasAccessibleName was not verified (inapplicable): no element matched input:not([type=\"hidden\"]):not([type=\"button\"]):not([type=\"submit\"]):not([type=\"reset\"]), select, textarea"
   ],
   "statuses": [
-   "hasAccessibleName:pass"
+   "hasAccessibleName:inapplicable"
   ]
  },
  {
@@ -1248,6 +1235,19 @@
   ]
  },
  {
+  "id": "5797606738d1d693408ce8fb6b72569b6e1d8f4c",
+  "ruleId": "e086e5",
+  "ruleName": "Form field has non-empty accessible name",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "hasAccessibleName:pass"
+  ]
+ },
+ {
   "id": "84e492b81cec73eb4b9996290cc34fb01a911d0c",
   "ruleId": "e086e5",
   "ruleName": "Form field has non-empty accessible name",
@@ -1274,7 +1274,7 @@
   ]
  },
  {
-  "id": "5891d23a51ac07d7b85d2b469f970637d45a6382",
+  "id": "a9ff16fec8b977eb20b51b2150574b06bb81a177",
   "ruleId": "e086e5",
   "ruleName": "Form field has non-empty accessible name",
   "expected": "failed",
@@ -1287,7 +1287,7 @@
   ]
  },
  {
-  "id": "a9ff16fec8b977eb20b51b2150574b06bb81a177",
+  "id": "5891d23a51ac07d7b85d2b469f970637d45a6382",
   "ruleId": "e086e5",
   "ruleName": "Form field has non-empty accessible name",
   "expected": "failed",
@@ -1378,19 +1378,6 @@
   ]
  },
  {
-  "id": "de433a9bc062d2d05ee37ee005afca18c8e13cae",
-  "ruleId": "80af7b",
-  "ruleName": "Focusable element has no keyboard trap",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion noKeyboardTrap failed: expected \"focus can leave the region\", got \"focus cycled back to an element already visited inside body without escaping\""
-  ],
-  "statuses": [
-   "noKeyboardTrap:fail"
-  ]
- },
- {
   "id": "51e0ba2509cf9e4fc62adfde39f04c8089302c33",
   "ruleId": "ffd0e9",
   "ruleName": "Heading has non-empty accessible name",
@@ -1469,7 +1456,7 @@
   ]
  },
  {
-  "id": "3adf9351567b2e293705311c1c3236b59b2b7867",
+  "id": "844509125cecc49eac42403d1fbbc84f49a74ca2",
   "ruleId": "ffd0e9",
   "ruleName": "Heading has non-empty accessible name",
   "expected": "failed",
@@ -1482,7 +1469,7 @@
   ]
  },
  {
-  "id": "844509125cecc49eac42403d1fbbc84f49a74ca2",
+  "id": "3adf9351567b2e293705311c1c3236b59b2b7867",
   "ruleId": "ffd0e9",
   "ruleName": "Heading has non-empty accessible name",
   "expected": "failed",
@@ -1508,6 +1495,19 @@
   ]
  },
  {
+  "id": "ea1570a1439bc115da156585e18a4fadb4b04d01",
+  "ruleId": "ffd0e9",
+  "ruleName": "Heading has non-empty accessible name",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"heading\",\"name\":\"\",\"states\":{\"level\":1}}"
+  ],
+  "statuses": [
+   "hasAccessibleName:fail"
+  ]
+ },
+ {
   "id": "390ada12306aa86ba4da3131617f1b0a98111b7f",
   "ruleId": "ffd0e9",
   "ruleName": "Heading has non-empty accessible name",
@@ -1521,7 +1521,20 @@
   ]
  },
  {
-  "id": "ea1570a1439bc115da156585e18a4fadb4b04d01",
+  "id": "de433a9bc062d2d05ee37ee005afca18c8e13cae",
+  "ruleId": "80af7b",
+  "ruleName": "Focusable element has no keyboard trap",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion noKeyboardTrap failed: expected \"focus can leave the region\", got \"focus cycled back to an element already visited inside body without escaping\""
+  ],
+  "statuses": [
+   "noKeyboardTrap:fail"
+  ]
+ },
+ {
+  "id": "0af782abf9e6314ec4bd46d60b140e6f94b818b2",
   "ruleId": "ffd0e9",
   "ruleName": "Heading has non-empty accessible name",
   "expected": "failed",
@@ -1547,16 +1560,16 @@
   ]
  },
  {
-  "id": "0af782abf9e6314ec4bd46d60b140e6f94b818b2",
-  "ruleId": "ffd0e9",
-  "ruleName": "Heading has non-empty accessible name",
-  "expected": "failed",
-  "verdict": "FAIL",
+  "id": "9e6fd0d4112ad490218f17263e36ec33f8adb8db",
+  "ruleId": "b5c3f8",
+  "ruleName": "HTML page has lang attribute",
+  "expected": "passed",
+  "verdict": "PASS",
   "reasons": [
-   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"heading\",\"name\":\"\",\"states\":{\"level\":1}}"
+   "1 assertion(s) passed with no regression"
   ],
   "statuses": [
-   "hasAccessibleName:fail"
+   "html-has-lang:pass"
   ]
  },
  {
@@ -1573,33 +1586,7 @@
   ]
  },
  {
-  "id": "9e6fd0d4112ad490218f17263e36ec33f8adb8db",
-  "ruleId": "b5c3f8",
-  "ruleName": "HTML page has lang attribute",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "html-has-lang:pass"
-  ]
- },
- {
   "id": "71b6d84f72e6a65150e8bf82a6b3f8ad090dea39",
-  "ruleId": "b5c3f8",
-  "ruleName": "HTML page has lang attribute",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion html-has-lang failed: expected \"no html-has-lang violations\", got \"1 violation(s)\""
-  ],
-  "statuses": [
-   "html-has-lang:fail"
-  ]
- },
- {
-  "id": "474d1225bab283228455fbee4f7df67f1ec21ace",
   "ruleId": "b5c3f8",
   "ruleName": "HTML page has lang attribute",
   "expected": "failed",
@@ -1625,10 +1612,10 @@
   ]
  },
  {
-  "id": "190e6aec2df43e234c468b187d427c32d5d942c1",
+  "id": "474d1225bab283228455fbee4f7df67f1ec21ace",
   "ruleId": "b5c3f8",
   "ruleName": "HTML page has lang attribute",
-  "expected": "inapplicable",
+  "expected": "failed",
   "verdict": "FAIL",
   "reasons": [
    "assertion html-has-lang failed: expected \"no html-has-lang violations\", got \"1 violation(s)\""
@@ -1638,7 +1625,7 @@
   ]
  },
  {
-  "id": "580a61d57084cdbbe6b27c3dc35d4cc51d078c41",
+  "id": "190e6aec2df43e234c468b187d427c32d5d942c1",
   "ruleId": "b5c3f8",
   "ruleName": "HTML page has lang attribute",
   "expected": "inapplicable",
@@ -1664,6 +1651,19 @@
   ]
  },
  {
+  "id": "580a61d57084cdbbe6b27c3dc35d4cc51d078c41",
+  "ruleId": "b5c3f8",
+  "ruleName": "HTML page has lang attribute",
+  "expected": "inapplicable",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion html-has-lang failed: expected \"no html-has-lang violations\", got \"1 violation(s)\""
+  ],
+  "statuses": [
+   "html-has-lang:fail"
+  ]
+ },
+ {
   "id": "73848bd985bde636a3d21962036d1541cad24a9e",
   "ruleId": "bf051a",
   "ruleName": "HTML page lang attribute has valid language tag",
@@ -1677,7 +1677,7 @@
   ]
  },
  {
-  "id": "a0e1c0cf69971fb9faf31a5a1180cf9124aa8db9",
+  "id": "e806126ba40cc2ee3da9d01afb217bded3b816bc",
   "ruleId": "bf051a",
   "ruleName": "HTML page lang attribute has valid language tag",
   "expected": "failed",
@@ -1690,7 +1690,7 @@
   ]
  },
  {
-  "id": "e806126ba40cc2ee3da9d01afb217bded3b816bc",
+  "id": "a0e1c0cf69971fb9faf31a5a1180cf9124aa8db9",
   "ruleId": "bf051a",
   "ruleName": "HTML page lang attribute has valid language tag",
   "expected": "failed",
@@ -1755,7 +1755,7 @@
   ]
  },
  {
-  "id": "ae8bead0eb2ba7b474b56f3253549974eefa469b",
+  "id": "2d775d11ea501f97cf182fa8091373ebaddc7b9a",
   "ruleId": "2779a5",
   "ruleName": "HTML page has non-empty title",
   "expected": "passed",
@@ -1768,7 +1768,7 @@
   ]
  },
  {
-  "id": "2d775d11ea501f97cf182fa8091373ebaddc7b9a",
+  "id": "ae8bead0eb2ba7b474b56f3253549974eefa469b",
   "ruleId": "2779a5",
   "ruleName": "HTML page has non-empty title",
   "expected": "passed",
@@ -1833,6 +1833,19 @@
   ]
  },
  {
+  "id": "55c70bff5756ba6287b4f3096baf6ffcc22cac23",
+  "ruleId": "2779a5",
+  "ruleName": "HTML page has non-empty title",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion document-title failed: expected \"no document-title violations\", got \"1 violation(s)\""
+  ],
+  "statuses": [
+   "document-title:fail"
+  ]
+ },
+ {
   "id": "00d0ca6f65fac3fda16eefab537af52f2f3ad1bb",
   "ruleId": "cae760",
   "ruleName": "Iframe element has non-empty accessible name",
@@ -1846,7 +1859,7 @@
   ]
  },
  {
-  "id": "55c70bff5756ba6287b4f3096baf6ffcc22cac23",
+  "id": "3e323dce62702058007bf2e045076f03a6c62c21",
   "ruleId": "2779a5",
   "ruleName": "HTML page has non-empty title",
   "expected": "failed",
@@ -1885,6 +1898,19 @@
   ]
  },
  {
+  "id": "c57827350f8a82aa11cebdce3ac5e7f8a536bc0f",
+  "ruleId": "2779a5",
+  "ruleName": "HTML page has non-empty title",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion document-title failed: expected \"no document-title violations\", got \"1 violation(s)\""
+  ],
+  "statuses": [
+   "document-title:fail"
+  ]
+ },
+ {
   "id": "5a15849f8c4be14525f19699608c7de01e95c3ff",
   "ruleId": "cae760",
   "ruleName": "Iframe element has non-empty accessible name",
@@ -1895,19 +1921,6 @@
   ],
   "statuses": [
    "hasAccessibleName:fail"
-  ]
- },
- {
-  "id": "3e323dce62702058007bf2e045076f03a6c62c21",
-  "ruleId": "2779a5",
-  "ruleName": "HTML page has non-empty title",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion document-title failed: expected \"no document-title violations\", got \"1 violation(s)\""
-  ],
-  "statuses": [
-   "document-title:fail"
   ]
  },
  {
@@ -1950,10 +1963,10 @@
   ]
  },
  {
-  "id": "c57827350f8a82aa11cebdce3ac5e7f8a536bc0f",
+  "id": "39be33320e28784dabe83c32689346ce51b552e5",
   "ruleId": "2779a5",
   "ruleName": "HTML page has non-empty title",
-  "expected": "failed",
+  "expected": "inapplicable",
   "verdict": "FAIL",
   "reasons": [
    "assertion document-title failed: expected \"no document-title violations\", got \"1 violation(s)\""
@@ -1986,19 +1999,6 @@
   ],
   "statuses": [
    "hasAccessibleName:fail"
-  ]
- },
- {
-  "id": "39be33320e28784dabe83c32689346ce51b552e5",
-  "ruleId": "2779a5",
-  "ruleName": "HTML page has non-empty title",
-  "expected": "inapplicable",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion document-title failed: expected \"no document-title violations\", got \"1 violation(s)\""
-  ],
-  "statuses": [
-   "document-title:fail"
   ]
  },
  {
@@ -2067,19 +2067,6 @@
   ]
  },
  {
-  "id": "0c1bc54a75b855978ab9dc36995aa7b4aa989093",
-  "ruleId": "59796f",
-  "ruleName": "Image button has non-empty accessible name",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion input-image-alt failed: expected \"no input-image-alt violations\", got \"1 violation(s)\""
-  ],
-  "statuses": [
-   "input-image-alt:fail"
-  ]
- },
- {
   "id": "f11d77fb406c27bc8889222f421cdd5e190de735",
   "ruleId": "59796f",
   "ruleName": "Image button has non-empty accessible name",
@@ -2104,7 +2091,7 @@
   "statuses": []
  },
  {
-  "id": "f77e42583860e422fd19a03fc3a3d49749c11074",
+  "id": "0c1bc54a75b855978ab9dc36995aa7b4aa989093",
   "ruleId": "59796f",
   "ruleName": "Image button has non-empty accessible name",
   "expected": "failed",
@@ -2127,6 +2114,19 @@
    "infrastructure failure — escalate rather than retry"
   ],
   "statuses": []
+ },
+ {
+  "id": "f77e42583860e422fd19a03fc3a3d49749c11074",
+  "ruleId": "59796f",
+  "ruleName": "Image button has non-empty accessible name",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion input-image-alt failed: expected \"no input-image-alt violations\", got \"1 violation(s)\""
+  ],
+  "statuses": [
+   "input-image-alt:fail"
+  ]
  },
  {
   "id": "70340723cc57ffa99ada29332025eecac5f56848",
@@ -2154,19 +2154,6 @@
   ]
  },
  {
-  "id": "f64a0c37568ff76357b62b98e733638245445409",
-  "ruleId": "23a2a8",
-  "ruleName": "Image has non-empty accessible name",
-  "expected": "passed",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion hasAccessibleName was not verified (inapplicable): no element matched img[alt]:not([alt=\"\"]), [role=\"img\"]"
-  ],
-  "statuses": [
-   "hasAccessibleName:inapplicable"
-  ]
- },
- {
   "id": "601fd846212e9d6ad950112168fdf047049002d9",
   "ruleId": "23a2a8",
   "ruleName": "Image has non-empty accessible name",
@@ -2180,7 +2167,7 @@
   ]
  },
  {
-  "id": "d9fbc7c66b6d5bf00173952211353dd3ebfa21d1",
+  "id": "f64a0c37568ff76357b62b98e733638245445409",
   "ruleId": "23a2a8",
   "ruleName": "Image has non-empty accessible name",
   "expected": "passed",
@@ -2206,7 +2193,7 @@
   ]
  },
  {
-  "id": "dd1237d1676032dd2e89531f7c0c5c76abeb19aa",
+  "id": "d9fbc7c66b6d5bf00173952211353dd3ebfa21d1",
   "ruleId": "23a2a8",
   "ruleName": "Image has non-empty accessible name",
   "expected": "passed",
@@ -2219,7 +2206,7 @@
   ]
  },
  {
-  "id": "d0f14d0af325e5884f505681ae2de654a3fb2ae6",
+  "id": "dd1237d1676032dd2e89531f7c0c5c76abeb19aa",
   "ruleId": "23a2a8",
   "ruleName": "Image has non-empty accessible name",
   "expected": "passed",
@@ -2242,6 +2229,19 @@
   ],
   "statuses": [
    "input-image-alt:fail"
+  ]
+ },
+ {
+  "id": "d0f14d0af325e5884f505681ae2de654a3fb2ae6",
+  "ruleId": "23a2a8",
+  "ruleName": "Image has non-empty accessible name",
+  "expected": "passed",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion hasAccessibleName was not verified (inapplicable): no element matched img[alt]:not([alt=\"\"]), [role=\"img\"]"
+  ],
+  "statuses": [
+   "hasAccessibleName:inapplicable"
   ]
  },
  {
@@ -2271,10 +2271,36 @@
   ]
  },
  {
+  "id": "8c8112b6818dea48235bc4ef7b23b47f58a77be1",
+  "ruleId": "59796f",
+  "ruleName": "Image button has non-empty accessible name",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion input-image-alt was not verified (inapplicable): axe did not evaluate input-image-alt on this subtree"
+  ],
+  "statuses": [
+   "input-image-alt:inapplicable"
+  ]
+ },
+ {
   "id": "d08f71c9a0b65d318a9d442f5fb0e8b21c7cd2e5",
   "ruleId": "23a2a8",
   "ruleName": "Image has non-empty accessible name",
   "expected": "failed",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion hasAccessibleName was not verified (inapplicable): no element matched img[alt]:not([alt=\"\"]), [role=\"img\"]"
+  ],
+  "statuses": [
+   "hasAccessibleName:inapplicable"
+  ]
+ },
+ {
+  "id": "dca0fbd9962861f98bb8c61a6f379dcee50f436f",
+  "ruleId": "23a2a8",
+  "ruleName": "Image has non-empty accessible name",
+  "expected": "inapplicable",
   "verdict": "INCONCLUSIVE",
   "reasons": [
    "assertion hasAccessibleName was not verified (inapplicable): no element matched img[alt]:not([alt=\"\"]), [role=\"img\"]"
@@ -2310,19 +2336,6 @@
   ]
  },
  {
-  "id": "dca0fbd9962861f98bb8c61a6f379dcee50f436f",
-  "ruleId": "23a2a8",
-  "ruleName": "Image has non-empty accessible name",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion hasAccessibleName was not verified (inapplicable): no element matched img[alt]:not([alt=\"\"]), [role=\"img\"]"
-  ],
-  "statuses": [
-   "hasAccessibleName:inapplicable"
-  ]
- },
- {
   "id": "58427934e6646e0c93e1bf97a1634df1d75f7e9c",
   "ruleId": "23a2a8",
   "ruleName": "Image has non-empty accessible name",
@@ -2349,19 +2362,6 @@
   ]
  },
  {
-  "id": "a2afba5afe05069ed1b017dc95f41be560d82796",
-  "ruleId": "23a2a8",
-  "ruleName": "Image has non-empty accessible name",
-  "expected": "inapplicable",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got undefined"
-  ],
-  "statuses": [
-   "hasAccessibleName:fail"
-  ]
- },
- {
   "id": "58f2fc4ecaee890180b53ec4e4afa24834ebd8a2",
   "ruleId": "23a2a8",
   "ruleName": "Image has non-empty accessible name",
@@ -2372,6 +2372,19 @@
   ],
   "statuses": [
    "hasAccessibleName:inapplicable"
+  ]
+ },
+ {
+  "id": "a2afba5afe05069ed1b017dc95f41be560d82796",
+  "ruleId": "23a2a8",
+  "ruleName": "Image has non-empty accessible name",
+  "expected": "inapplicable",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got undefined"
+  ],
+  "statuses": [
+   "hasAccessibleName:fail"
   ]
  },
  {
@@ -2388,19 +2401,6 @@
   ]
  },
  {
-  "id": "8c8112b6818dea48235bc4ef7b23b47f58a77be1",
-  "ruleId": "59796f",
-  "ruleName": "Image button has non-empty accessible name",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion input-image-alt was not verified (inapplicable): axe did not evaluate input-image-alt on this subtree"
-  ],
-  "statuses": [
-   "input-image-alt:inapplicable"
-  ]
- },
- {
   "id": "34c82462f976ebaaa5f68fc0f3f519832614e182",
   "ruleId": "c487ae",
   "ruleName": "Link has non-empty accessible name",
@@ -2414,7 +2414,7 @@
   ]
  },
  {
-  "id": "c94621492b6195e264171aa7132198c46cfdf12b",
+  "id": "abce4c2053a6182bae072108d2a879caecc9c25f",
   "ruleId": "c487ae",
   "ruleName": "Link has non-empty accessible name",
   "expected": "passed",
@@ -2427,7 +2427,7 @@
   ]
  },
  {
-  "id": "abce4c2053a6182bae072108d2a879caecc9c25f",
+  "id": "c94621492b6195e264171aa7132198c46cfdf12b",
   "ruleId": "c487ae",
   "ruleName": "Link has non-empty accessible name",
   "expected": "passed",
@@ -2479,32 +2479,6 @@
   ]
  },
  {
-  "id": "2c58ea9a68f5bf34cabb07059af1a533be96c720",
-  "ruleId": "c487ae",
-  "ruleName": "Link has non-empty accessible name",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "hasAccessibleName:pass"
-  ]
- },
- {
-  "id": "1752fb0c94ce17c6557a7e498c6e9a87c6a943ea",
-  "ruleId": "c487ae",
-  "ruleName": "Link has non-empty accessible name",
-  "expected": "passed",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion hasAccessibleName was not verified (inapplicable): no element matched a[href], [role=\"link\"]"
-  ],
-  "statuses": [
-   "hasAccessibleName:inapplicable"
-  ]
- },
- {
   "id": "2917b821f0e317de992cad191ed67aeedb9f34c9",
   "ruleId": "c487ae",
   "ruleName": "Link has non-empty accessible name",
@@ -2528,6 +2502,32 @@
   ],
   "statuses": [
    "hasAccessibleName:pass"
+  ]
+ },
+ {
+  "id": "2c58ea9a68f5bf34cabb07059af1a533be96c720",
+  "ruleId": "c487ae",
+  "ruleName": "Link has non-empty accessible name",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "hasAccessibleName:pass"
+  ]
+ },
+ {
+  "id": "1752fb0c94ce17c6557a7e498c6e9a87c6a943ea",
+  "ruleId": "c487ae",
+  "ruleName": "Link has non-empty accessible name",
+  "expected": "passed",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion hasAccessibleName was not verified (inapplicable): no element matched a[href], [role=\"link\"]"
+  ],
+  "statuses": [
+   "hasAccessibleName:inapplicable"
   ]
  },
  {
@@ -2557,7 +2557,7 @@
   ]
  },
  {
-  "id": "679a7f5c037a7080108928ea74e3792cc9818490",
+  "id": "43516ed6280651bc0bb5c4fe83ba5312bca2b58b",
   "ruleId": "c487ae",
   "ruleName": "Link has non-empty accessible name",
   "expected": "failed",
@@ -2570,7 +2570,7 @@
   ]
  },
  {
-  "id": "43516ed6280651bc0bb5c4fe83ba5312bca2b58b",
+  "id": "679a7f5c037a7080108928ea74e3792cc9818490",
   "ruleId": "c487ae",
   "ruleName": "Link has non-empty accessible name",
   "expected": "failed",
@@ -2609,19 +2609,6 @@
   ]
  },
  {
-  "id": "7453d6a6491ddfe546eabb9f9cf1f01a96b9a805",
-  "ruleId": "c487ae",
-  "ruleName": "Link has non-empty accessible name",
-  "expected": "failed",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion hasAccessibleName was not verified (inapplicable): no element matched a[href], [role=\"link\"]"
-  ],
-  "statuses": [
-   "hasAccessibleName:inapplicable"
-  ]
- },
- {
   "id": "e1c9b4f7702d04de31ba52d5af5c63dd6863804a",
   "ruleId": "c487ae",
   "ruleName": "Link has non-empty accessible name",
@@ -2632,6 +2619,19 @@
   ],
   "statuses": [
    "hasAccessibleName:fail"
+  ]
+ },
+ {
+  "id": "7453d6a6491ddfe546eabb9f9cf1f01a96b9a805",
+  "ruleId": "c487ae",
+  "ruleName": "Link has non-empty accessible name",
+  "expected": "failed",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion hasAccessibleName was not verified (inapplicable): no element matched a[href], [role=\"link\"]"
+  ],
+  "statuses": [
+   "hasAccessibleName:inapplicable"
   ]
  },
  {
@@ -2687,13 +2687,13 @@
   ]
  },
  {
-  "id": "55c9081c7a24fe6a4f2119a2478edfa367d4d50d",
+  "id": "8b39de5e01179f2ca0b55e8aae65a18766530003",
   "ruleId": "c487ae",
   "ruleName": "Link has non-empty accessible name",
-  "expected": "inapplicable",
+  "expected": "failed",
   "verdict": "FAIL",
   "reasons": [
-   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got undefined"
+   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"link\",\"name\":\"\"}"
   ],
   "statuses": [
    "hasAccessibleName:fail"
@@ -2726,7 +2726,7 @@
   ]
  },
  {
-  "id": "ba1314efa0c467d0c23fa9234cbb65222121500a",
+  "id": "55c9081c7a24fe6a4f2119a2478edfa367d4d50d",
   "ruleId": "c487ae",
   "ruleName": "Link has non-empty accessible name",
   "expected": "inapplicable",
@@ -2749,6 +2749,19 @@
   ],
   "statuses": [
    "hasAccessibleName:inapplicable"
+  ]
+ },
+ {
+  "id": "ba1314efa0c467d0c23fa9234cbb65222121500a",
+  "ruleId": "c487ae",
+  "ruleName": "Link has non-empty accessible name",
+  "expected": "inapplicable",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got undefined"
+  ],
+  "statuses": [
+   "hasAccessibleName:fail"
   ]
  },
  {
@@ -2791,32 +2804,6 @@
   ]
  },
  {
-  "id": "1dc4b6a2c8fc35f7a27d8bba22005ae862bda3d8",
-  "ruleId": "m6b1q3",
-  "ruleName": "Menuitem has non-empty accessible name",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "hasAccessibleName:pass"
-  ]
- },
- {
-  "id": "548c732a168369abdd8f84381574c7793ea0c2ce",
-  "ruleId": "m6b1q3",
-  "ruleName": "Menuitem has non-empty accessible name",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"menuitem\",\"name\":\"\"}"
-  ],
-  "statuses": [
-   "hasAccessibleName:fail"
-  ]
- },
- {
   "id": "9577e85e42ad8fef4e6163ee23a4756eade89b8c",
   "ruleId": "m6b1q3",
   "ruleName": "Menuitem has non-empty accessible name",
@@ -2830,20 +2817,33 @@
   ]
  },
  {
-  "id": "bdabf4de54a41a25f6dc9f2749430c20bc06565f",
+  "id": "1dc4b6a2c8fc35f7a27d8bba22005ae862bda3d8",
   "ruleId": "m6b1q3",
   "ruleName": "Menuitem has non-empty accessible name",
-  "expected": "inapplicable",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "hasAccessibleName:pass"
+  ]
+ },
+ {
+  "id": "db756694b52d219959b3ed1cccd714ee0debc36a",
+  "ruleId": "m6b1q3",
+  "ruleName": "Menuitem has non-empty accessible name",
+  "expected": "failed",
   "verdict": "FAIL",
   "reasons": [
-   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got undefined"
+   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"menuitem\",\"name\":\"\"}"
   ],
   "statuses": [
    "hasAccessibleName:fail"
   ]
  },
  {
-  "id": "db756694b52d219959b3ed1cccd714ee0debc36a",
+  "id": "548c732a168369abdd8f84381574c7793ea0c2ce",
   "ruleId": "m6b1q3",
   "ruleName": "Menuitem has non-empty accessible name",
   "expected": "failed",
@@ -2880,146 +2880,16 @@
   "statuses": []
  },
  {
-  "id": "f2a48cafddd30c8b9a918fe0fe664c44db253b0d",
-  "ruleId": "bc659a",
-  "ruleName": "Meta element has no refresh delay",
-  "expected": "failed",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/f2a48cafddd30c8b9a918fe0fe664c44db253b0d.html\" is interrupted by "
-  ]
- },
- {
-  "id": "ea38668c1bdc61887bfe64ec47ba83a4e2713da9",
-  "ruleId": "bc659a",
-  "ruleName": "Meta element has no refresh delay",
+  "id": "bdabf4de54a41a25f6dc9f2749430c20bc06565f",
+  "ruleId": "m6b1q3",
+  "ruleName": "Menuitem has non-empty accessible name",
   "expected": "inapplicable",
-  "verdict": "ERROR",
+  "verdict": "FAIL",
   "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/ea38668c1bdc61887bfe64ec47ba83a4e2713da9.html\" is interrupted by "
-  ]
- },
- {
-  "id": "20c0295b10134c62b78994d3c952cbbfbf838030",
-  "ruleId": "bc659a",
-  "ruleName": "Meta element has no refresh delay",
-  "expected": "inapplicable",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/20c0295b10134c62b78994d3c952cbbfbf838030.html\" is interrupted by "
-  ]
- },
- {
-  "id": "84b7a46e7e9cb736cc9327bce10240e943801ba6",
-  "ruleId": "bc659a",
-  "ruleName": "Meta element has no refresh delay",
-  "expected": "inapplicable",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/84b7a46e7e9cb736cc9327bce10240e943801ba6.html\" is interrupted by "
-  ]
- },
- {
-  "id": "af2a6e7b7e607d0cfeff0f70a1f9ab6330ba50a4",
-  "ruleId": "bc659a",
-  "ruleName": "Meta element has no refresh delay",
-  "expected": "failed",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/af2a6e7b7e607d0cfeff0f70a1f9ab6330ba50a4.html\" is interrupted by "
-  ]
- },
- {
-  "id": "0cf51395718454dabba4bbad975f41fd51f33f4a",
-  "ruleId": "bc659a",
-  "ruleName": "Meta element has no refresh delay",
-  "expected": "inapplicable",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/0cf51395718454dabba4bbad975f41fd51f33f4a.html\" is interrupted by "
-  ]
- },
- {
-  "id": "26966d81745c8ab45553c3c305eacba632f4b11f",
-  "ruleId": "bc659a",
-  "ruleName": "Meta element has no refresh delay",
-  "expected": "inapplicable",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/26966d81745c8ab45553c3c305eacba632f4b11f.html\" is interrupted by "
-  ]
- },
- {
-  "id": "efd32f45d51c3f3e97a7449a6f4f348c9f4106a8",
-  "ruleId": "bc659a",
-  "ruleName": "Meta element has no refresh delay",
-  "expected": "inapplicable",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/efd32f45d51c3f3e97a7449a6f4f348c9f4106a8.html\" is interrupted by "
-  ]
- },
- {
-  "id": "2cf5502b5807593934392d51f7500b0637a83d81",
-  "ruleId": "bc659a",
-  "ruleName": "Meta element has no refresh delay",
-  "expected": "inapplicable",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/2cf5502b5807593934392d51f7500b0637a83d81.html\" is interrupted by "
-  ]
- },
- {
-  "id": "c8ed0642698f8e519b0939501cb37fabcd7c253f",
-  "ruleId": "bc659a",
-  "ruleName": "Meta element has no refresh delay",
-  "expected": "inapplicable",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/c8ed0642698f8e519b0939501cb37fabcd7c253f.html\" is interrupted by "
-  ]
- },
- {
-  "id": "83fc038ee6995b0318fc97bc2750d9604b544c82",
-  "ruleId": "b4f0c3",
-  "ruleName": "Meta viewport allows for zoom",
-  "expected": "passed",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/83fc038ee6995b0318fc97bc2750d9604b544c82.html\" is interrupted by "
-  ]
- },
- {
-  "id": "11d699d2a733bf2306a766ec31c4caa06522e16d",
-  "ruleId": "b4f0c3",
-  "ruleName": "Meta viewport allows for zoom",
-  "expected": "passed",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/11d699d2a733bf2306a766ec31c4caa06522e16d.html\" is interrupted by "
-  ]
- },
- {
-  "id": "4a37117137ddae558eb09d671f605fa2ad8d5367",
-  "ruleId": "bc659a",
-  "ruleName": "Meta element has no refresh delay",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
+   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got undefined"
   ],
   "statuses": [
-   "meta-refresh:pass"
-  ]
- },
- {
-  "id": "42bfbd40933a0aa7954e841ec0b239de643e8d2a",
-  "ruleId": "b4f0c3",
-  "ruleName": "Meta viewport allows for zoom",
-  "expected": "passed",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/42bfbd40933a0aa7954e841ec0b239de643e8d2a.html\" is interrupted by "
+   "hasAccessibleName:fail"
   ]
  },
  {
@@ -3036,6 +2906,19 @@
   ]
  },
  {
+  "id": "4a37117137ddae558eb09d671f605fa2ad8d5367",
+  "ruleId": "bc659a",
+  "ruleName": "Meta element has no refresh delay",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "meta-refresh:pass"
+  ]
+ },
+ {
   "id": "bcf969320f87281ac6e996b1725e5633f1255863",
   "ruleId": "bc659a",
   "ruleName": "Meta element has no refresh delay",
@@ -3049,180 +2932,202 @@
   ]
  },
  {
-  "id": "52463746d10d2bf67ea6f0e579a2f76bde9346ca",
-  "ruleId": "b4f0c3",
-  "ruleName": "Meta viewport allows for zoom",
-  "expected": "failed",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/52463746d10d2bf67ea6f0e579a2f76bde9346ca.html\" is interrupted by "
-  ]
- },
- {
-  "id": "a3e4172be1332a16e9856b83dc82a4db1c749394",
-  "ruleId": "b4f0c3",
-  "ruleName": "Meta viewport allows for zoom",
+  "id": "ea38668c1bdc61887bfe64ec47ba83a4e2713da9",
+  "ruleId": "bc659a",
+  "ruleName": "Meta element has no refresh delay",
   "expected": "inapplicable",
-  "verdict": "ERROR",
+  "verdict": "INCONCLUSIVE",
   "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/a3e4172be1332a16e9856b83dc82a4db1c749394.html\" is interrupted by "
+   "assertion meta-refresh was not verified (inapplicable): axe did not evaluate meta-refresh on this subtree"
+  ],
+  "statuses": [
+   "meta-refresh:inapplicable"
   ]
  },
  {
-  "id": "dc6c5a33d7f24964195701ffb835f1978fedc446",
-  "ruleId": "b4f0c3",
-  "ruleName": "Meta viewport allows for zoom",
-  "expected": "inapplicable",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/dc6c5a33d7f24964195701ffb835f1978fedc446.html\" is interrupted by "
-  ]
- },
- {
-  "id": "e4de67808dbc7c2dd303d83ad99ed303141305fc",
-  "ruleId": "b4f0c3",
-  "ruleName": "Meta viewport allows for zoom",
-  "expected": "inapplicable",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/e4de67808dbc7c2dd303d83ad99ed303141305fc.html\" is interrupted by "
-  ]
- },
- {
-  "id": "9ba09fb345e5e4fae83776a55049957281def46e",
-  "ruleId": "674b10",
-  "ruleName": "Role attribute has valid value",
-  "expected": "passed",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/9ba09fb345e5e4fae83776a55049957281def46e.html\" is interrupted by "
-  ]
- },
- {
-  "id": "8b39de5e01179f2ca0b55e8aae65a18766530003",
-  "ruleId": "c487ae",
-  "ruleName": "Link has non-empty accessible name",
+  "id": "af2a6e7b7e607d0cfeff0f70a1f9ab6330ba50a4",
+  "ruleId": "bc659a",
+  "ruleName": "Meta element has no refresh delay",
   "expected": "failed",
   "verdict": "FAIL",
   "reasons": [
-   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"link\",\"name\":\"\"}"
+   "assertion meta-refresh failed: expected \"no meta-refresh violations\", got \"1 violation(s)\""
   ],
   "statuses": [
-   "hasAccessibleName:fail"
+   "meta-refresh:fail"
   ]
  },
  {
-  "id": "ec996cbf1dc213ca6b056675d20360d4a7f3fd5e",
-  "ruleId": "674b10",
-  "ruleName": "Role attribute has valid value",
-  "expected": "passed",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/ec996cbf1dc213ca6b056675d20360d4a7f3fd5e.html\" is interrupted by "
-  ]
- },
- {
-  "id": "e13183529116f26df6f6b3904d4b38db148752f3",
-  "ruleId": "674b10",
-  "ruleName": "Role attribute has valid value",
+  "id": "f2a48cafddd30c8b9a918fe0fe664c44db253b0d",
+  "ruleId": "bc659a",
+  "ruleName": "Meta element has no refresh delay",
   "expected": "failed",
-  "verdict": "ERROR",
+  "verdict": "FAIL",
   "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/e13183529116f26df6f6b3904d4b38db148752f3.html\" is interrupted by "
+   "assertion meta-refresh failed: expected \"no meta-refresh violations\", got \"1 violation(s)\""
+  ],
+  "statuses": [
+   "meta-refresh:fail"
   ]
  },
  {
-  "id": "158817a3dd84625f5c228b4b818b3a2ef10837db",
-  "ruleId": "674b10",
-  "ruleName": "Role attribute has valid value",
+  "id": "20c0295b10134c62b78994d3c952cbbfbf838030",
+  "ruleId": "bc659a",
+  "ruleName": "Meta element has no refresh delay",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion meta-refresh was not verified (inapplicable): axe did not evaluate meta-refresh on this subtree"
+  ],
+  "statuses": [
+   "meta-refresh:inapplicable"
+  ]
+ },
+ {
+  "id": "84b7a46e7e9cb736cc9327bce10240e943801ba6",
+  "ruleId": "bc659a",
+  "ruleName": "Meta element has no refresh delay",
+  "expected": "inapplicable",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "meta-refresh:pass"
+  ]
+ },
+ {
+  "id": "0cf51395718454dabba4bbad975f41fd51f33f4a",
+  "ruleId": "bc659a",
+  "ruleName": "Meta element has no refresh delay",
+  "expected": "inapplicable",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "meta-refresh:pass"
+  ]
+ },
+ {
+  "id": "26966d81745c8ab45553c3c305eacba632f4b11f",
+  "ruleId": "bc659a",
+  "ruleName": "Meta element has no refresh delay",
+  "expected": "inapplicable",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "meta-refresh:pass"
+  ]
+ },
+ {
+  "id": "efd32f45d51c3f3e97a7449a6f4f348c9f4106a8",
+  "ruleId": "bc659a",
+  "ruleName": "Meta element has no refresh delay",
+  "expected": "inapplicable",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "meta-refresh:pass"
+  ]
+ },
+ {
+  "id": "2cf5502b5807593934392d51f7500b0637a83d81",
+  "ruleId": "bc659a",
+  "ruleName": "Meta element has no refresh delay",
+  "expected": "inapplicable",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "meta-refresh:pass"
+  ]
+ },
+ {
+  "id": "c8ed0642698f8e519b0939501cb37fabcd7c253f",
+  "ruleId": "bc659a",
+  "ruleName": "Meta element has no refresh delay",
+  "expected": "inapplicable",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "meta-refresh:pass"
+  ]
+ },
+ {
+  "id": "83fc038ee6995b0318fc97bc2750d9604b544c82",
+  "ruleId": "b4f0c3",
+  "ruleName": "Meta viewport allows for zoom",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "meta-viewport:pass"
+  ]
+ },
+ {
+  "id": "11d699d2a733bf2306a766ec31c4caa06522e16d",
+  "ruleId": "b4f0c3",
+  "ruleName": "Meta viewport allows for zoom",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "meta-viewport:pass"
+  ]
+ },
+ {
+  "id": "42bfbd40933a0aa7954e841ec0b239de643e8d2a",
+  "ruleId": "b4f0c3",
+  "ruleName": "Meta viewport allows for zoom",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "meta-viewport:pass"
+  ]
+ },
+ {
+  "id": "31f334557a025bf43ca166fc34a28fdcfcae5aab",
+  "ruleId": "b4f0c3",
+  "ruleName": "Meta viewport allows for zoom",
   "expected": "failed",
-  "verdict": "ERROR",
+  "verdict": "FAIL",
   "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/158817a3dd84625f5c228b4b818b3a2ef10837db.html\" is interrupted by "
-  ]
- },
- {
-  "id": "4374cbb747d5a9b7ac8a838ac119df1f322bf617",
-  "ruleId": "674b10",
-  "ruleName": "Role attribute has valid value",
-  "expected": "inapplicable",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/4374cbb747d5a9b7ac8a838ac119df1f322bf617.html\" is interrupted by "
-  ]
- },
- {
-  "id": "5f2fe96c4ca0e1778b07d3c05d14d9df3998ab40",
-  "ruleId": "674b10",
-  "ruleName": "Role attribute has valid value",
-  "expected": "inapplicable",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/5f2fe96c4ca0e1778b07d3c05d14d9df3998ab40.html\" is interrupted by "
-  ]
- },
- {
-  "id": "f6955b1fb22888498299c32c15c370cd4ec64aab",
-  "ruleId": "674b10",
-  "ruleName": "Role attribute has valid value",
-  "expected": "inapplicable",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/f6955b1fb22888498299c32c15c370cd4ec64aab.html\" is interrupted by "
-  ]
- },
- {
-  "id": "c6e80108a6b09b606569dabc910e358f120b9bcb",
-  "ruleId": "674b10",
-  "ruleName": "Role attribute has valid value",
-  "expected": "inapplicable",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/c6e80108a6b09b606569dabc910e358f120b9bcb.html\" is interrupted by "
-  ]
- },
- {
-  "id": "4e914fd7a11371b22e9b6b03a02d093addf3e654",
-  "ruleId": "674b10",
-  "ruleName": "Role attribute has valid value",
-  "expected": "inapplicable",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/4e914fd7a11371b22e9b6b03a02d093addf3e654.html\" is interrupted by "
-  ]
- },
- {
-  "id": "2549eb63af24ea8b5d659afd53374c96bc344278",
-  "ruleId": "4e8ab6",
-  "ruleName": "Element with role attribute has required states and properties",
-  "expected": "passed",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/2549eb63af24ea8b5d659afd53374c96bc344278.html\" is interrupted by "
-  ]
- },
- {
-  "id": "9131439ea2fa6ebb37e3c8ccadffabef4762eefe",
-  "ruleId": "4e8ab6",
-  "ruleName": "Element with role attribute has required states and properties",
-  "expected": "passed",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/9131439ea2fa6ebb37e3c8ccadffabef4762eefe.html\" is interrupted by "
-  ]
- },
- {
-  "id": "6c8f7ec672c71b94f4ba517049208f66b4ec2dc1",
-  "ruleId": "4e8ab6",
-  "ruleName": "Element with role attribute has required states and properties",
-  "expected": "passed",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/6c8f7ec672c71b94f4ba517049208f66b4ec2dc1.html\" is interrupted by "
+   "assertion meta-viewport failed: expected \"no meta-viewport violations\", got \"1 violation(s)\""
+  ],
+  "statuses": [
+   "meta-viewport:fail"
   ]
  },
  {
   "id": "c5f798530233fd0eebd7cf6b5261b84dba732204",
+  "ruleId": "b4f0c3",
+  "ruleName": "Meta viewport allows for zoom",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion meta-viewport failed: expected \"no meta-viewport violations\", got \"1 violation(s)\""
+  ],
+  "statuses": [
+   "meta-viewport:fail"
+  ]
+ },
+ {
+  "id": "52463746d10d2bf67ea6f0e579a2f76bde9346ca",
   "ruleId": "b4f0c3",
   "ruleName": "Meta viewport allows for zoom",
   "expected": "failed",
@@ -3248,16 +3153,6 @@
   ]
  },
  {
-  "id": "2d7dadf8c1245fb59907fb770e7a2ac55c6de6d3",
-  "ruleId": "4e8ab6",
-  "ruleName": "Element with role attribute has required states and properties",
-  "expected": "failed",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/2d7dadf8c1245fb59907fb770e7a2ac55c6de6d3.html\" is interrupted by "
-  ]
- },
- {
   "id": "a6168c69ccbd4aa12f7411633e8bd74420a01d43",
   "ruleId": "b4f0c3",
   "ruleName": "Meta viewport allows for zoom",
@@ -3271,46 +3166,55 @@
   ]
  },
  {
-  "id": "398f52dc30a9d2ed3a0cf7169e0ff53013d3c0fd",
-  "ruleId": "4e8ab6",
-  "ruleName": "Element with role attribute has required states and properties",
-  "expected": "inapplicable",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/398f52dc30a9d2ed3a0cf7169e0ff53013d3c0fd.html\" is interrupted by "
-  ]
- },
- {
-  "id": "1b7a2ed4290e55f4130c1dc715c4123dff398871",
-  "ruleId": "oj04fd",
-  "ruleName": "Element in sequential focus order has visible focus",
-  "expected": "passed",
-  "verdict": "ERROR",
-  "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/1b7a2ed4290e55f4130c1dc715c4123dff398871.html\" is interrupted by "
-  ]
- },
- {
-  "id": "31f334557a025bf43ca166fc34a28fdcfcae5aab",
+  "id": "a3e4172be1332a16e9856b83dc82a4db1c749394",
   "ruleId": "b4f0c3",
   "ruleName": "Meta viewport allows for zoom",
-  "expected": "failed",
-  "verdict": "FAIL",
+  "expected": "inapplicable",
+  "verdict": "PASS",
   "reasons": [
-   "assertion meta-viewport failed: expected \"no meta-viewport violations\", got \"1 violation(s)\""
+   "1 assertion(s) passed with no regression"
   ],
   "statuses": [
-   "meta-viewport:fail"
+   "meta-viewport:pass"
   ]
  },
  {
-  "id": "e64f0e222ab0002455b45f08a887c3226a7b4d71",
-  "ruleId": "oj04fd",
-  "ruleName": "Element in sequential focus order has visible focus",
-  "expected": "passed",
-  "verdict": "ERROR",
+  "id": "dc6c5a33d7f24964195701ffb835f1978fedc446",
+  "ruleId": "b4f0c3",
+  "ruleName": "Meta viewport allows for zoom",
+  "expected": "inapplicable",
+  "verdict": "PASS",
   "reasons": [
-   "page.goto: Navigation to \"http://127.0.0.1:59464/cases/e64f0e222ab0002455b45f08a887c3226a7b4d71.html\" is interrupted by "
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "meta-viewport:pass"
+  ]
+ },
+ {
+  "id": "e4de67808dbc7c2dd303d83ad99ed303141305fc",
+  "ruleId": "b4f0c3",
+  "ruleName": "Meta viewport allows for zoom",
+  "expected": "inapplicable",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "meta-viewport:pass"
+  ]
+ },
+ {
+  "id": "9ba09fb345e5e4fae83776a55049957281def46e",
+  "ruleId": "674b10",
+  "ruleName": "Role attribute has valid value",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "aria-roles:pass"
   ]
  },
  {
@@ -3327,94 +3231,146 @@
   ]
  },
  {
-  "id": "8784917764b66a645bc38a751805a2aac2201e21",
-  "ruleId": "oj04fd",
-  "ruleName": "Element in sequential focus order has visible focus",
+  "id": "ec996cbf1dc213ca6b056675d20360d4a7f3fd5e",
+  "ruleId": "674b10",
+  "ruleName": "Role attribute has valid value",
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
    "1 assertion(s) passed with no regression"
   ],
   "statuses": [
-   "focusVisible:pass"
+   "aria-roles:pass"
   ]
  },
  {
-  "id": "a4cd21db636880a4f6f074307bf8307a07edf51e",
-  "ruleId": "oj04fd",
-  "ruleName": "Element in sequential focus order has visible focus",
+  "id": "e13183529116f26df6f6b3904d4b38db148752f3",
+  "ruleId": "674b10",
+  "ruleName": "Role attribute has valid value",
   "expected": "failed",
   "verdict": "FAIL",
   "reasons": [
-   "assertion focusVisible failed: expected \"every tab stop has a visible focus indicator\", got \"1 of 2 stop(s) show no perceptible focus change\""
+   "assertion aria-roles failed: expected \"no aria-roles violations\", got \"1 violation(s)\""
   ],
   "statuses": [
-   "focusVisible:fail"
+   "aria-roles:fail"
   ]
  },
  {
-  "id": "76a1528006c193ee0fab9ea6ad41bde8c424189f",
-  "ruleId": "oj04fd",
-  "ruleName": "Element in sequential focus order has visible focus",
+  "id": "158817a3dd84625f5c228b4b818b3a2ef10837db",
+  "ruleId": "674b10",
+  "ruleName": "Role attribute has valid value",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion aria-roles failed: expected \"no aria-roles violations\", got \"1 violation(s)\""
+  ],
+  "statuses": [
+   "aria-roles:fail"
+  ]
+ },
+ {
+  "id": "5f2fe96c4ca0e1778b07d3c05d14d9df3998ab40",
+  "ruleId": "674b10",
+  "ruleName": "Role attribute has valid value",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion aria-roles was not verified (inapplicable): axe did not evaluate aria-roles on this subtree"
+  ],
+  "statuses": [
+   "aria-roles:inapplicable"
+  ]
+ },
+ {
+  "id": "4374cbb747d5a9b7ac8a838ac119df1f322bf617",
+  "ruleId": "674b10",
+  "ruleName": "Role attribute has valid value",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion aria-roles was not verified (inapplicable): axe did not evaluate aria-roles on this subtree"
+  ],
+  "statuses": [
+   "aria-roles:inapplicable"
+  ]
+ },
+ {
+  "id": "c6e80108a6b09b606569dabc910e358f120b9bcb",
+  "ruleId": "674b10",
+  "ruleName": "Role attribute has valid value",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion aria-roles was not verified (inapplicable): axe did not evaluate aria-roles on this subtree"
+  ],
+  "statuses": [
+   "aria-roles:inapplicable"
+  ]
+ },
+ {
+  "id": "f6955b1fb22888498299c32c15c370cd4ec64aab",
+  "ruleId": "674b10",
+  "ruleName": "Role attribute has valid value",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion aria-roles was not verified (inapplicable): axe did not evaluate aria-roles on this subtree"
+  ],
+  "statuses": [
+   "aria-roles:inapplicable"
+  ]
+ },
+ {
+  "id": "4e914fd7a11371b22e9b6b03a02d093addf3e654",
+  "ruleId": "674b10",
+  "ruleName": "Role attribute has valid value",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion aria-roles was not verified (inapplicable): axe did not evaluate aria-roles on this subtree"
+  ],
+  "statuses": [
+   "aria-roles:inapplicable"
+  ]
+ },
+ {
+  "id": "2549eb63af24ea8b5d659afd53374c96bc344278",
+  "ruleId": "4e8ab6",
+  "ruleName": "Element with role attribute has required states and properties",
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
    "1 assertion(s) passed with no regression"
   ],
   "statuses": [
-   "focusVisible:pass"
+   "aria-required-attr:pass"
   ]
  },
  {
-  "id": "af1ec85ed52818990bc95f50677336f575d05ce1",
-  "ruleId": "oj04fd",
-  "ruleName": "Element in sequential focus order has visible focus",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion focusVisible is undecidable: no focusable elements inside body"
-  ],
-  "statuses": [
-   "focusVisible:inconclusive"
-  ]
- },
- {
-  "id": "b3fe5c5105b3553e06cbe80a2c95eef5914a2b0d",
-  "ruleId": "oj04fd",
-  "ruleName": "Element in sequential focus order has visible focus",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion focusVisible is undecidable: no focusable elements inside body"
-  ],
-  "statuses": [
-   "focusVisible:inconclusive"
-  ]
- },
- {
-  "id": "1a1e6674b96c4cbdedc55801679fe0c06c248fac",
-  "ruleId": "oj04fd",
-  "ruleName": "Element in sequential focus order has visible focus",
-  "expected": "inapplicable",
+  "id": "6c8f7ec672c71b94f4ba517049208f66b4ec2dc1",
+  "ruleId": "4e8ab6",
+  "ruleName": "Element with role attribute has required states and properties",
+  "expected": "passed",
   "verdict": "PASS",
   "reasons": [
    "1 assertion(s) passed with no regression"
   ],
   "statuses": [
-   "focusVisible:pass"
+   "aria-required-attr:pass"
   ]
  },
  {
-  "id": "0a492595c81007ffe1ff2ca2a4a57fc24fe10635",
-  "ruleId": "oj04fd",
-  "ruleName": "Element in sequential focus order has visible focus",
-  "expected": "inapplicable",
+  "id": "9131439ea2fa6ebb37e3c8ccadffabef4762eefe",
+  "ruleId": "4e8ab6",
+  "ruleName": "Element with role attribute has required states and properties",
+  "expected": "passed",
   "verdict": "PASS",
   "reasons": [
    "1 assertion(s) passed with no regression"
   ],
   "statuses": [
-   "focusVisible:pass"
+   "aria-required-attr:pass"
   ]
  },
  {
@@ -3431,6 +3387,32 @@
   ]
  },
  {
+  "id": "2d7dadf8c1245fb59907fb770e7a2ac55c6de6d3",
+  "ruleId": "4e8ab6",
+  "ruleName": "Element with role attribute has required states and properties",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion aria-required-attr failed: expected \"no aria-required-attr violations\", got \"1 violation(s)\""
+  ],
+  "statuses": [
+   "aria-required-attr:fail"
+  ]
+ },
+ {
+  "id": "1b7a2ed4290e55f4130c1dc715c4123dff398871",
+  "ruleId": "oj04fd",
+  "ruleName": "Element in sequential focus order has visible focus",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "focusVisible:pass"
+  ]
+ },
+ {
   "id": "1540d1347564772bd12f3b7c67c9b37b7bc41b90",
   "ruleId": "4e8ab6",
   "ruleName": "Element with role attribute has required states and properties",
@@ -3444,6 +3426,110 @@
   ]
  },
  {
+  "id": "e64f0e222ab0002455b45f08a887c3226a7b4d71",
+  "ruleId": "oj04fd",
+  "ruleName": "Element in sequential focus order has visible focus",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "focusVisible:pass"
+  ]
+ },
+ {
+  "id": "8784917764b66a645bc38a751805a2aac2201e21",
+  "ruleId": "oj04fd",
+  "ruleName": "Element in sequential focus order has visible focus",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "focusVisible:pass"
+  ]
+ },
+ {
+  "id": "398f52dc30a9d2ed3a0cf7169e0ff53013d3c0fd",
+  "ruleId": "4e8ab6",
+  "ruleName": "Element with role attribute has required states and properties",
+  "expected": "inapplicable",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "aria-required-attr:pass"
+  ]
+ },
+ {
+  "id": "b3fe5c5105b3553e06cbe80a2c95eef5914a2b0d",
+  "ruleId": "oj04fd",
+  "ruleName": "Element in sequential focus order has visible focus",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion focusVisible is undecidable: no focusable elements inside body"
+  ],
+  "statuses": [
+   "focusVisible:inconclusive"
+  ]
+ },
+ {
+  "id": "a4cd21db636880a4f6f074307bf8307a07edf51e",
+  "ruleId": "oj04fd",
+  "ruleName": "Element in sequential focus order has visible focus",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion focusVisible failed: expected \"every tab stop has a visible focus indicator\", got \"1 of 2 stop(s) show no perceptible focus change\""
+  ],
+  "statuses": [
+   "focusVisible:fail"
+  ]
+ },
+ {
+  "id": "af1ec85ed52818990bc95f50677336f575d05ce1",
+  "ruleId": "oj04fd",
+  "ruleName": "Element in sequential focus order has visible focus",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion focusVisible is undecidable: no focusable elements inside body"
+  ],
+  "statuses": [
+   "focusVisible:inconclusive"
+  ]
+ },
+ {
+  "id": "76a1528006c193ee0fab9ea6ad41bde8c424189f",
+  "ruleId": "oj04fd",
+  "ruleName": "Element in sequential focus order has visible focus",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "focusVisible:pass"
+  ]
+ },
+ {
+  "id": "1a1e6674b96c4cbdedc55801679fe0c06c248fac",
+  "ruleId": "oj04fd",
+  "ruleName": "Element in sequential focus order has visible focus",
+  "expected": "inapplicable",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "focusVisible:pass"
+  ]
+ },
+ {
   "id": "647fb4efbab4b870ae5bdd2b3781196d2d49ffc9",
   "ruleId": "4e8ab6",
   "ruleName": "Element with role attribute has required states and properties",
@@ -3454,6 +3540,19 @@
   ],
   "statuses": [
    "aria-required-attr:inapplicable"
+  ]
+ },
+ {
+  "id": "0a492595c81007ffe1ff2ca2a4a57fc24fe10635",
+  "ruleId": "oj04fd",
+  "ruleName": "Element in sequential focus order has visible focus",
+  "expected": "inapplicable",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "focusVisible:pass"
   ]
  },
  {
@@ -3496,6 +3595,19 @@
   ]
  },
  {
+  "id": "d4180a079caba89d0b67fb0a6e3b5c786299c683",
+  "ruleId": "a25f45",
+  "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "td-headers-attr:pass"
+  ]
+ },
+ {
   "id": "d8fb3e97f99c0f6661a5b7750e3f5a57835017dd",
   "ruleId": "a25f45",
   "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
@@ -3522,7 +3634,7 @@
   ]
  },
  {
-  "id": "d4180a079caba89d0b67fb0a6e3b5c786299c683",
+  "id": "b4a1ee541c688a4274f8f44cf59fb61504e50126",
   "ruleId": "a25f45",
   "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
   "expected": "passed",
@@ -3548,33 +3660,7 @@
   ]
  },
  {
-  "id": "b4a1ee541c688a4274f8f44cf59fb61504e50126",
-  "ruleId": "a25f45",
-  "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "td-headers-attr:pass"
-  ]
- },
- {
   "id": "de7be114aef0050e7e9b0eb5cc114c2dead9a2ed",
-  "ruleId": "a25f45",
-  "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion td-headers-attr failed: expected \"no td-headers-attr violations\", got \"1 violation(s)\""
-  ],
-  "statuses": [
-   "td-headers-attr:fail"
-  ]
- },
- {
-  "id": "5299339c3196acea1ca2091e1ecefc8678ab8e50",
   "ruleId": "a25f45",
   "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
   "expected": "failed",
@@ -3600,7 +3686,7 @@
   ]
  },
  {
-  "id": "48a474d8339827ca31a341e784a6ebbc2b52ab10",
+  "id": "5299339c3196acea1ca2091e1ecefc8678ab8e50",
   "ruleId": "a25f45",
   "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
   "expected": "failed",
@@ -3625,16 +3711,16 @@
   "statuses": []
  },
  {
-  "id": "197c12643bd300777222da7115d0339d131903f2",
-  "ruleId": "afw4f7",
-  "ruleName": "Text has minimum contrast",
-  "expected": "passed",
-  "verdict": "PASS",
+  "id": "48a474d8339827ca31a341e784a6ebbc2b52ab10",
+  "ruleId": "a25f45",
+  "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
+  "expected": "failed",
+  "verdict": "FAIL",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "assertion td-headers-attr failed: expected \"no td-headers-attr violations\", got \"1 violation(s)\""
   ],
   "statuses": [
-   "minimumContrast:pass"
+   "td-headers-attr:fail"
   ]
  },
  {
@@ -3651,13 +3737,26 @@
   ]
  },
  {
+  "id": "197c12643bd300777222da7115d0339d131903f2",
+  "ruleId": "afw4f7",
+  "ruleName": "Text has minimum contrast",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "minimumContrast:pass"
+  ]
+ },
+ {
   "id": "b84e9e1a57fce9aeba150ee3b3f9284c6a86620b",
   "ruleId": "afw4f7",
   "ruleName": "Text has minimum contrast",
   "expected": "passed",
   "verdict": "INCONCLUSIVE",
   "reasons": [
-   "assertion minimumContrast is undecidable: contrast cannot be computed for this element (background is an image or gradient (url(\"http://127.0.0.1:59464/test-assets/contrast/black-hole.)) — resolve or waive it explicitly"
+   "assertion minimumContrast is undecidable: contrast cannot be computed for this element (background is an image or gradient (url(\"http://127.0.0.1:63743/test-assets/contrast/black-hole.)) — resolve or waive it explicitly"
   ],
   "statuses": [
    "minimumContrast:inconclusive"
@@ -3677,6 +3776,19 @@
   ]
  },
  {
+  "id": "cc241e39eb8d5bfa5052139f5d702d0c0ec6c2b8",
+  "ruleId": "afw4f7",
+  "ruleName": "Text has minimum contrast",
+  "expected": "passed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"3.66:1 (rgb(0, 0, 0) on rgb(102, 102, 102), 18.6667px bold, large text)\""
+  ],
+  "statuses": [
+   "minimumContrast:fail"
+  ]
+ },
+ {
   "id": "3501cb7303834d272bc333b973995e9a9ae0f0e8",
   "ruleId": "afw4f7",
   "ruleName": "Text has minimum contrast",
@@ -3690,29 +3802,16 @@
   ]
  },
  {
-  "id": "0b212e48dbb2517256ee6f8235ad550ac8d5ba64",
-  "ruleId": "afw4f7",
-  "ruleName": "Text has minimum contrast",
-  "expected": "passed",
-  "verdict": "FAIL",
+  "id": "98f8a6a4387e780e8fbcd8201244750091df857a",
+  "ruleId": "a25f45",
+  "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
+  "expected": "inapplicable",
+  "verdict": "PASS",
   "reasons": [
-   "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"3.66:1 (rgb(0, 0, 0) on rgb(102, 102, 102), 16px)\""
+   "1 assertion(s) passed with no regression"
   ],
   "statuses": [
-   "minimumContrast:fail"
-  ]
- },
- {
-  "id": "cc241e39eb8d5bfa5052139f5d702d0c0ec6c2b8",
-  "ruleId": "afw4f7",
-  "ruleName": "Text has minimum contrast",
-  "expected": "passed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"3.66:1 (rgb(0, 0, 0) on rgb(102, 102, 102), 18.6667px bold, large text)\""
-  ],
-  "statuses": [
-   "minimumContrast:fail"
+   "td-headers-attr:pass"
   ]
  },
  {
@@ -3729,6 +3828,19 @@
   ]
  },
  {
+  "id": "0b212e48dbb2517256ee6f8235ad550ac8d5ba64",
+  "ruleId": "afw4f7",
+  "ruleName": "Text has minimum contrast",
+  "expected": "passed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"3.66:1 (rgb(0, 0, 0) on rgb(102, 102, 102), 16px)\""
+  ],
+  "statuses": [
+   "minimumContrast:fail"
+  ]
+ },
+ {
   "id": "1934f556cad7387ea81f1d59ab137ce3034abb23",
   "ruleId": "afw4f7",
   "ruleName": "Text has minimum contrast",
@@ -3739,6 +3851,32 @@
   ],
   "statuses": [
    "minimumContrast:inconclusive"
+  ]
+ },
+ {
+  "id": "c762c64d2fad555db40034d643e8f12cd5bcddc4",
+  "ruleId": "a25f45",
+  "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
+  "expected": "inapplicable",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed with no regression"
+  ],
+  "statuses": [
+   "td-headers-attr:pass"
+  ]
+ },
+ {
+  "id": "d496254239c30419f2d57ea643dae036d1151832",
+  "ruleId": "a25f45",
+  "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion td-headers-attr was not verified (inapplicable): axe did not evaluate td-headers-attr on this subtree"
+  ],
+  "statuses": [
+   "td-headers-attr:inapplicable"
   ]
  },
  {
@@ -3768,6 +3906,19 @@
   ]
  },
  {
+  "id": "3da68fb99173bb3e1f102d6da9a1f0e397694907",
+  "ruleId": "a25f45",
+  "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion td-headers-attr was not verified (inapplicable): axe did not evaluate td-headers-attr on this subtree"
+  ],
+  "statuses": [
+   "td-headers-attr:inapplicable"
+  ]
+ },
+ {
   "id": "732a994857350f2e945ddd88e8767819a29e720f",
   "ruleId": "afw4f7",
   "ruleName": "Text has minimum contrast",
@@ -3781,32 +3932,6 @@
   ]
  },
  {
-  "id": "11ec274fc1fdac1792436368e7ad1b25bfa50370",
-  "ruleId": "afw4f7",
-  "ruleName": "Text has minimum contrast",
-  "expected": "failed",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion minimumContrast is undecidable: contrast cannot be computed for this element (background is an image or gradient (url(\"http://127.0.0.1:59464/test-assets/contrast/black-hole.)) — resolve or waive it explicitly"
-  ],
-  "statuses": [
-   "minimumContrast:inconclusive"
-  ]
- },
- {
-  "id": "d496254239c30419f2d57ea643dae036d1151832",
-  "ruleId": "a25f45",
-  "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion td-headers-attr was not verified (inapplicable): axe did not evaluate td-headers-attr on this subtree"
-  ],
-  "statuses": [
-   "td-headers-attr:inapplicable"
-  ]
- },
- {
   "id": "71886cad36622fb466cf3177a341ade74322f0fe",
   "ruleId": "afw4f7",
   "ruleName": "Text has minimum contrast",
@@ -3814,6 +3939,19 @@
   "verdict": "INCONCLUSIVE",
   "reasons": [
    "assertion minimumContrast is undecidable: contrast cannot be computed for this element (opacity 0.3 on this element) — resolve or waive it explicitly"
+  ],
+  "statuses": [
+   "minimumContrast:inconclusive"
+  ]
+ },
+ {
+  "id": "11ec274fc1fdac1792436368e7ad1b25bfa50370",
+  "ruleId": "afw4f7",
+  "ruleName": "Text has minimum contrast",
+  "expected": "failed",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion minimumContrast is undecidable: contrast cannot be computed for this element (background is an image or gradient (url(\"http://127.0.0.1:63743/test-assets/contrast/black-hole.)) — resolve or waive it explicitly"
   ],
   "statuses": [
    "minimumContrast:inconclusive"
@@ -3833,19 +3971,6 @@
   ]
  },
  {
-  "id": "98f8a6a4387e780e8fbcd8201244750091df857a",
-  "ruleId": "a25f45",
-  "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
-  "expected": "inapplicable",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "td-headers-attr:pass"
-  ]
- },
- {
   "id": "e1094dcd0697b11e6228556c7c4da9703786e3d2",
   "ruleId": "afw4f7",
   "ruleName": "Text has minimum contrast",
@@ -3853,6 +3978,19 @@
   "verdict": "INCONCLUSIVE",
   "reasons": [
    "assertion minimumContrast is undecidable: contrast cannot be computed for this element (foreground is translucent (rgba(90, 90, 90, 0.8))) — resolve or waive it explicitly"
+  ],
+  "statuses": [
+   "minimumContrast:inconclusive"
+  ]
+ },
+ {
+  "id": "d7d54e8d50c76c96d2fcaa14fe1fc4b9d0e09186",
+  "ruleId": "afw4f7",
+  "ruleName": "Text has minimum contrast",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion minimumContrast is undecidable: contrast cannot be computed for this element (no opaque background found in the ancestor chain) — resolve or waive it explicitly"
   ],
   "statuses": [
    "minimumContrast:inconclusive"
@@ -3872,32 +4010,6 @@
   ]
  },
  {
-  "id": "d7d54e8d50c76c96d2fcaa14fe1fc4b9d0e09186",
-  "ruleId": "afw4f7",
-  "ruleName": "Text has minimum contrast",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion minimumContrast is undecidable: contrast cannot be computed for this element (no opaque background found in the ancestor chain) — resolve or waive it explicitly"
-  ],
-  "statuses": [
-   "minimumContrast:inconclusive"
-  ]
- },
- {
-  "id": "c762c64d2fad555db40034d643e8f12cd5bcddc4",
-  "ruleId": "a25f45",
-  "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
-  "expected": "inapplicable",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "td-headers-attr:pass"
-  ]
- },
- {
   "id": "d8f7599e8226f12a4414539f655bf6b36fa15f10",
   "ruleId": "afw4f7",
   "ruleName": "Text has minimum contrast",
@@ -3908,19 +4020,6 @@
   ],
   "statuses": [
    "minimumContrast:inconclusive"
-  ]
- },
- {
-  "id": "b4cc947734c2d828a5e7c493ee58970c3b48f4d0",
-  "ruleId": "afw4f7",
-  "ruleName": "Text has minimum contrast",
-  "expected": "inapplicable",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"1.00:1 (rgb(255, 255, 255) on rgb(255, 255, 255), 16px)\""
-  ],
-  "statuses": [
-   "minimumContrast:fail"
   ]
  },
  {
@@ -3937,6 +4036,19 @@
   ]
  },
  {
+  "id": "b4cc947734c2d828a5e7c493ee58970c3b48f4d0",
+  "ruleId": "afw4f7",
+  "ruleName": "Text has minimum contrast",
+  "expected": "inapplicable",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"1.00:1 (rgb(255, 255, 255) on rgb(255, 255, 255), 16px)\""
+  ],
+  "statuses": [
+   "minimumContrast:fail"
+  ]
+ },
+ {
   "id": "c8eeb76fd7164dcaf7289ace90352bd5d2611c44",
   "ruleId": "afw4f7",
   "ruleName": "Text has minimum contrast",
@@ -3947,45 +4059,6 @@
   ],
   "statuses": [
    "minimumContrast:inconclusive"
-  ]
- },
- {
-  "id": "3da68fb99173bb3e1f102d6da9a1f0e397694907",
-  "ruleId": "a25f45",
-  "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion td-headers-attr was not verified (inapplicable): axe did not evaluate td-headers-attr on this subtree"
-  ],
-  "statuses": [
-   "td-headers-attr:inapplicable"
-  ]
- },
- {
-  "id": "778de4bebc6fc6e3086f5acec2749b697146bead",
-  "ruleId": "afw4f7",
-  "ruleName": "Text has minimum contrast",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion minimumContrast was not verified (inapplicable): no element matched p, span, a, h1, h2, h3, h4, h5, h6, li, td, th, label, button"
-  ],
-  "statuses": [
-   "minimumContrast:inapplicable"
-  ]
- },
- {
-  "id": "28a2fa1fbe147515d4abd03996e6d481616282da",
-  "ruleId": "afw4f7",
-  "ruleName": "Text has minimum contrast",
-  "expected": "inapplicable",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"3.54:1 (rgb(136, 136, 136) on rgb(255, 255, 255), 16px)\""
-  ],
-  "statuses": [
-   "minimumContrast:fail"
   ]
  },
  {
@@ -4002,6 +4075,19 @@
   ]
  },
  {
+  "id": "778de4bebc6fc6e3086f5acec2749b697146bead",
+  "ruleId": "afw4f7",
+  "ruleName": "Text has minimum contrast",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion minimumContrast was not verified (inapplicable): no element matched p, span, a, h1, h2, h3, h4, h5, h6, li, td, th, label, button"
+  ],
+  "statuses": [
+   "minimumContrast:inapplicable"
+  ]
+ },
+ {
   "id": "9573b85ae25b158899fcba32685475efe8e97a96",
   "ruleId": "afw4f7",
   "ruleName": "Text has minimum contrast",
@@ -4015,7 +4101,7 @@
   ]
  },
  {
-  "id": "772b21825f272c3983e4c8e55757209e41200a08",
+  "id": "28a2fa1fbe147515d4abd03996e6d481616282da",
   "ruleId": "afw4f7",
   "ruleName": "Text has minimum contrast",
   "expected": "inapplicable",
@@ -4029,6 +4115,19 @@
  },
  {
   "id": "54ecd88ef15080bb65a4ab322fda9f3316527fe3",
+  "ruleId": "afw4f7",
+  "ruleName": "Text has minimum contrast",
+  "expected": "inapplicable",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"3.54:1 (rgb(136, 136, 136) on rgb(255, 255, 255), 16px)\""
+  ],
+  "statuses": [
+   "minimumContrast:fail"
+  ]
+ },
+ {
+  "id": "772b21825f272c3983e4c8e55757209e41200a08",
   "ruleId": "afw4f7",
   "ruleName": "Text has minimum contrast",
   "expected": "inapplicable",

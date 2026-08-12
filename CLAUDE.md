@@ -3,7 +3,8 @@
 A standalone bot that fixes WCAG accessibility tickets and verifies the fixes **without running any real
 screen reader**. Ships as an MCP server (Cursor, Claude Code, Codex, …), a CLI, and optionally a service.
 
-**Starting a new session? Read [NEXT.md](./NEXT.md) first** — prioritised work queue and open decisions.
+**Starting a new session? Read [ROADMAP.md](./ROADMAP.md) first** — the phased plan to an autonomous
+ticket→PR bot. [NEXT.md](./NEXT.md) is the short-horizon queue and the defect list.
 
 **Read before changing anything:** [PLAN.md](./PLAN.md) (why) · [ARCHITECTURE.md](./ARCHITECTURE.md) (how) ·
 [BUILD.md](./BUILD.md) (measured facts + backlog) · [decisions/](./decisions/) (ADRs).
@@ -54,9 +55,9 @@ screen reader**. Ships as an MCP server (Cursor, Claude Code, Codex, …), a CLI
 | `packages/act-corpus` | **Vendored.** 1,134 ACT cases, 91 rules, fixability triage, 35-rule codemod backlog. |
 | `packages/assertion-spec` | **Done.** IR + zod validation + tamper-evident content hash. 14 tests green. |
 | `packages/gate0` | **Done.** Deterministic rule→spec compiler, 23 templates (13 delegating to axe), refuses what it cannot decide. 8 tests. |
-| `packages/a11y-verify` | **All buildable gates done** — G1, G2a, G2b, G3, G4, G6, G7. 136 tests. G5 blocked. |
+| `packages/a11y-verify` | **All buildable gates done** — G1, G2a, G2b, G3, G4, G6, G7. 137 tests. G5 blocked. |
 
-173 tests green, typecheck and build clean. **Three adversarial review rounds have found 37 defects,
+174 tests green, typecheck and build clean. **Three adversarial review rounds have found 37 defects,
 25 of them false-PASSes**; a fourth pass (engine-rule discrimination) found 4 more, and a fifth
 (confirm-direction, below) found the vacuous-expectation false-PASS. Every round so far has found more;
 assume a sixth would too. Do not treat "tests green" as evidence a gate is sound — every one of those 25
@@ -81,9 +82,13 @@ sv-mosaic, not Apex** (20 of 24 tickets say "confirm when Mosaic has implemented
 "63 open" does not reproduce against any Jira query.
 
 **Phase 0c PASSES** — [CALIBRATION.md](./CALIBRATION.md). **0 false-PASSes on 106 cases known to fail**,
-against a <1% gate, across the full gate stack via Gate 0. Read the caveats: coverage is **28.1%** of the
-corpus, six rules were removed from scope rather than fixed (`KNOWN_ENGINE_GAPS`), and 33 in-scope cases
-are unscoreable because the fixture navigates away mid-load. False-FAIL sits at 8.9%.
+against a <1% gate, across the full gate stack via Gate 0. Coverage is **28.1%** of the corpus and six
+rules were removed from scope rather than fixed (`KNOWN_ENGINE_GAPS`). False-FAIL sits at 8.9%.
+
+**15 of 23 rules are clean in BOTH directions** — detect *and* confirm a fix, no false-FAILs (112 of 229
+scored cases). That second direction is the one a false-PASS gate never asks about, and it is what the
+fix loop depends on: `cae760` flags 4 of 4 broken iframes and then false-FAILs all 3 correct ones, which
+in a loop means re-fixing correct code until the budget runs out.
 
 **The engine-rule audit is done** — `scripts/audit-engine-rules.mjs`, standing guard in
 `test/engine-rules.test.ts`. It found 4 templates delegating to axe rules that never fire, invisible to
@@ -147,8 +152,7 @@ would be sound) ·
 default is fail-open) · `namePattern: '.*'` is a schema-valid no-op assertion that always passes ·
 `allowedWritePaths: ['**']` passes schema validation and voids the write boundary · a hidden element
 reports "no element matched" rather than "not in the accessibility tree" ·
-33 of 319 in-scope calibration cases (6 of them known failures) are unscoreable because the fixture
-navigates away during `page.goto`, and they silently leave the denominator ·
+
 `aria-at-data`'s CDP routing undercounts — the measured floor is 76 of 395 P1 assertions (19.2%), not
 56 (14.2%), because `posinset`/`setsize`/`haspopup`/`current`/`required` are misrouted to the snapshot.
 

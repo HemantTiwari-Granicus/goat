@@ -64,6 +64,11 @@ console.log(`${queue.length} cases to probe\n`);
 
 async function worker() {
   const ctx = await browser.newContext();
+  // Same off-origin block as `calibrate-full.mjs` — a deferred `<meta refresh>`
+  // armed by one case interrupts the `page.goto` of a later, unrelated one.
+  await ctx.route('**/*', (route) =>
+    route.request().url().startsWith(ORIGIN) ? route.continue() : route.abort(),
+  );
   const page = await ctx.newPage();
   page.setDefaultTimeout(15_000);
   for (;;) {

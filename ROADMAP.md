@@ -39,17 +39,18 @@ ships a wrong fix 1 time in 10 can never run unattended.
 | | |
 |---|---|
 | Oracle false-PASS | **0.00%** over 106 known-failing ACT cases |
-| Rules clean in **both** directions | **11** — detect *and* confirm, no false-FAILs, no errors |
-| Corpus covered by those 11 | 90 of 229 scored cases (39%) |
+| Rules clean in **both** directions | **15 of 23** — detect *and* confirm, no false-FAILs |
+| Corpus covered by those 15 | 112 of 229 scored cases (49%) |
 | Gate 0 coverage of ACT corpus | 28.1% |
 | Real DMSMVR tickets classed compilable | 17 of 24 (71%) |
-| Built | 5 libraries, 173 tests |
+| Built | 5 libraries, 174 tests |
 | Not built | fixer, codemods, orchestrator, runner, SCM/tracker adapters, CLI, MCP |
 | Blocked | G5 non-regression (ADR 0002) |
 
-**The clean 11:** `97a4e1` button name · `ffd0e9` heading name · `m6b1q3` menuitem name · `59796f`
+**The clean 15:** `97a4e1` button name · `ffd0e9` heading name · `m6b1q3` menuitem name · `59796f`
 image-button name · `c487ae` link name (10/11) · `5f99a7` ARIA attr defined · `5c01ea` ARIA attr
-permitted · `a25f45` table headers · `b5c3f8` page lang · `bf051a` lang valid · `2779a5` page title.
+permitted · `674b10` role valid · `4e8ab6` required states · `a25f45` table headers · `b5c3f8` page
+lang · `bf051a` lang valid · `2779a5` page title · `b4f0c3` meta viewport · `oj04fd` focus visible.
 
 **First adopter — resolved.** `sv-mosaic` has a dedicated `packages/storybook` workspace
 (`storybook dev -p 10001 --no-open`), so adoption gate #1 passes. Its commits reference `MOS-nnnn`
@@ -57,20 +58,25 @@ keys, so **git history links human fixes to tickets** — which is the ground tr
 
 ---
 
-## Phase 0 — unblock. One day.
+## Phase 0 — unblock. ~~One day.~~ **DONE 2026-08-12.**
 
-Nothing here is interesting; all of it is currently distorting measurement or risking loss.
+1. **Repo committed.** 1,360 files in an initial commit; `.git` is 6.6M. ACT video fixtures are
+   gitignored — 85M of the 91M of assets, belonging to caption and audio-description rules no template
+   references. Everything else in `test-assets` is committed deliberately: those scripts and stylesheets
+   are the code *under test*, and running without them corrupted 20% of calibration run 3.
+2. **The 33 navigation errors are 0.** The obvious diagnosis was wrong and would have produced the wrong
+   fix: only 7 of the 33 had a meta refresh, and one victim was a plain `<input role="searchbox">`.
+   The mechanism is cross-contamination — several refreshes carry a *delay*, a worker reuses one page
+   across cases, and a refresh armed by one case interrupts a later, unrelated one. Fixed by blocking
+   off-origin requests at the browser context.
+   **The recovered cases were real signal:** correctly-FAILed 81.1% → 86.8%, correctly-PASSed
+   69.9% → 78.1%, false-PASS unchanged at 0.00%. And **four rules were hidden entirely** — `674b10`
+   read 0-of-2 detection purely because 9 of its cases errored; it is 2/2 and always was.
+   *A measurement artefact was masquerading as four broken rules.*
+3. **`verify()` now validates its spec.** Both layers earn their place: the schema counts keys, the gate
+   counts *checkable* properties, and `state: {}` passes the first and fails the second.
 
-1. **Commit the repo.** Still zero commits. One `rm -rf` erases five packages, 173 tests, four research
-   documents and two vendored corpora.
-2. **Fix the 33 navigation errors** (10.3% of in-scope cases). Fixtures that navigate away during
-   `page.goto` — `meta refresh`, `meta viewport`. They leave the denominator silently, and 6 are
-   known-failing cases. They currently make four rules unmeasurable: `674b10` reads 0/2 detection purely
-   because 9 of its cases error out. **Expect the clean-11 list to grow when this lands.**
-3. **Make `verify()` validate its spec.** `parseSpec` is called only by Gate 0, so every hand-built spec
-   reaches the gates unvalidated. One instance was closed at the gate; the general exposure is open.
-
-**Exit:** repo committed · unscoreable cases 0 · clean-rule list re-derived.
+**Exit met:** repo committed · unscoreable 0 · clean rules **11 → 15**.
 
 ---
 
