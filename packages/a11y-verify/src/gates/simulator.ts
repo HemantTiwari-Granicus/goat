@@ -1,7 +1,12 @@
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { assertionsOfKind, type AssertionSpec, type SetupStep } from '@wcag-bot/assertion-spec';
-import type { Page } from 'playwright';
+import {
+  assertionsOfKind,
+  hasBlankPhraseSegment,
+  type AssertionSpec,
+  type SetupStep,
+} from '@wcag-bot/assertion-spec';
+import type { ElementHandle, Page } from 'playwright';
 import type { Gate, GateContext, GateResult, AssertionOutcome } from '../types.js';
 import type { PageSession } from '../substrate/playwright.js';
 import { applySetup } from '../substrate/playwright.js';
@@ -112,6 +117,13 @@ export function createSimulatorGate(session: PageSession, opts: SimulatorGateOpt
 
       return {
         gate: 'G3',
+        // Deliberately the same `some(fail) ? 'fail' : 'pass'` every sibling gate
+        // uses, even though an all-abstaining run now reaches it. Reporting
+        // `inconclusive` here would route a stale selector into `computeVerdict`
+        // step 1 — "gate G3 could not run … infrastructure failure — escalate
+        // rather than retry" — which is the wrong diagnosis and would also
+        // discard other gates' evidence. Step 4 already blocks the PASS and
+        // names the real cause per assertion, so the abstention is not lost.
         status: outcomes.some((o) => o.status === 'fail') ? 'fail' : 'pass',
         assertions: outcomes,
         durationMs: Date.now() - started,
@@ -127,23 +139,94 @@ async function runAnnouncement(
   steps: readonly SetupStep[],
   expectPhrases: readonly string[],
 ): Promise<AssertionOutcome> {
-  const started = await page.evaluate(async (sel) => {
-    const root = document.querySelector(sel);
-    if (!root) return { ok: false as const, reason: `no element matched ${sel}` };
-    const vsr = (window as unknown as { __vsr: { virtual: VirtualLike } }).__vsr;
-    // Do NOT clear the log after start(): entering the container is itself an
-    // announcement ("navigation, Primary"), and structural boundary
-    // announcement is the main reason this gate exists. Clearing here discarded
-    // the very evidence the assertion asks about.
-    await vsr.virtual.start({ container: root, displayCursor: false });
-    return { ok: true as const };
-  }, container);
-
-  if (!started.ok) {
-    return { assertionId: id, status: 'fail', reason: started.reason, expected: expectPhrases };
+  // ---- guard the phrases HERE, not only in the schema -------------------------
+  //
+  // `parseSpec` rejects a blank segment now, but the repo's own record is that
+  // hand-built specs reach gates unvalidated — that is how `expect: { checked:
+  // true }` passed against an unchecked element, and the lesson written down
+  // from it is "guards belong in the gate, not in a validator that is not on
+  // the path".
+  //
+  // The predicate is imported rather than restated: the schema saying `min(1)`
+  // while this file normalised with `trim()` is precisely how `' '` became an
+  // assertion that could not fail. Measured as a PASS against the announcement
+  // "link, Ada, , Lovelace", whose empty middle segment the empty needle
+  // matched.
+  //
+  // A malformed spec abstains rather than throwing: a caller error is "I could
+  // not look", and a crash here would take down the gates that could still see.
+  const blank = expectPhrases.filter(hasBlankPhraseSegment);
+  if (blank.length > 0) {
+    return {
+      assertionId: id,
+      status: 'inconclusive',
+      expected: expectPhrases,
+      reason:
+        `expectPhrases contains ${blank.map((p) => JSON.stringify(p)).join(', ')}, which has a ` +
+        `segment that is empty or whitespace-only. Announcements are matched as whole ` +
+        `comma-delimited segments, so an empty segment matches an empty announcement segment ` +
+        `and the assertion cannot fail.`,
+    };
   }
 
+  // ---- resolve the container, piercing shadow roots ---------------------------
+  //
+  // Was `document.querySelector`, which does not pierce. Combined with the FAIL
+  // below, that made G3 the ONE gate reporting a defect because it could not
+  // find the element — a confident false-FAIL on any web component, which is
+  // the first adopter's surface, sending a fixer to rewrite correct code.
+  //
+  // Playwright's locator pierces open shadow roots properly. Re-running the
+  // selector at each shadow root does not: `#host .thing`, the shape every real
+  // spec uses, never matches when re-rooted inside the shadow tree — the
+  // measured flaw in G2b's first attempt. G8 already uses the locator for this
+  // reason; use it rather than reimplementing it.
+  //
+  // NOTE: as before, the virtual cursor reads the FIRST match. G3's contract is
+  // "read this region", and it makes no claim about a count, so this is not the
+  // "evaluates 1 of N while claiming N" defect — but a container selector
+  // matching several regions is ambiguous, and that is worth deciding
+  // deliberately rather than inheriting.
+  let roots: ElementHandle<Node>[] | null;
   try {
+    roots = await page.locator(container).elementHandles();
+  } catch {
+    // An unparseable or unusable selector is "I could not look" too.
+    roots = null;
+  }
+  if (roots === null) {
+    return {
+      assertionId: id,
+      status: 'inconclusive',
+      expected: expectPhrases,
+      reason: `could not resolve the container selector ${container}`,
+    };
+  }
+  if (roots.length === 0) {
+    // ABSTAIN, never fail. Every other gate treats a missing element as "I could
+    // not look"; only this one called it a defect. A selector that has gone
+    // stale — renamed class, restructured markup, content behind a boundary the
+    // query cannot cross — says nothing about whether the code is accessible.
+    return {
+      assertionId: id,
+      status: 'inconclusive',
+      expected: expectPhrases,
+      reason:
+        `${container} matched no element, so no announcement could be read. A missing ` +
+        `container is not evidence of a defect.`,
+    };
+  }
+  const root = roots[0]!;
+
+  try {
+    await page.evaluate(async (node) => {
+      const vsr = (window as unknown as { __vsr: { virtual: VirtualLike } }).__vsr;
+      // Do NOT clear the log after start(): entering the container is itself an
+      // announcement ("navigation, Primary"), and structural boundary
+      // announcement is the main reason this gate exists. Clearing here discarded
+      // the very evidence the assertion asks about.
+      await vsr.virtual.start({ container: node, displayCursor: false });
+    }, root);
     // Steps drive the widget the same way the substrate driver does, so a
     // stateful announcement (a live region firing, a dialog opening) can be
     // reached rather than only the at-rest reading.
@@ -267,6 +350,9 @@ async function runAnnouncement(
         await vsr.virtual.stop();
       })
       .catch(() => {});
+    // Every handle, not just the one that was read: `elementHandles()` retains
+    // all of them in the browser, and this gate runs once per assertion.
+    await Promise.all(roots.map((h) => h.dispose().catch(() => {})));
   }
 }
 
@@ -315,6 +401,16 @@ function findSegments(line: string, phrase: string, from: number): number {
   const segs = line.split(',').map(normSeg);
   const want = phrase.split(',').map(normSeg);
   if (want.length === 0) return -1;
+  // An empty needle segment matches an empty announcement segment, and real
+  // announcements have those — `"link, Ada, , Lovelace"` is what
+  // `${first}, ${middle}, ${last}` renders with no middle name. So `' '` was an
+  // assertion that could not fail, and it PASSed.
+  //
+  // The schema and the gate both reject such a phrase before reaching here; this
+  // is the third layer, and the one that also covers the exported `announces()`,
+  // which anything may call. Whole-segment matching is untouched for every valid
+  // phrase — the `"checked"` / `"…, not checked"` inversion stays closed.
+  if (want.some((w) => w === '')) return -1;
   for (let i = from; i + want.length <= segs.length; i++) {
     if (want.every((w, k) => segs[i + k] === w)) return i;
   }
