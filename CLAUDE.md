@@ -57,9 +57,9 @@ ticket→PR bot. [NEXT.md](./NEXT.md) is the short-horizon queue and the defect 
 |---|---|
 | `packages/aria-at-data` | **Done.** 40 patterns, 539 assertions, 395 P1, per-assertion gate routing. 17 tests green. |
 | `packages/act-corpus` | **Vendored.** 1,134 ACT cases, 91 rules, fixability triage, 35-rule codemod backlog. |
-| `packages/assertion-spec` | **Done.** IR + zod validation + tamper-evident content hash. 14 tests green. |
+| `packages/assertion-spec` | **Done.** IR + zod validation + tamper-evident hash + **enforced write boundary** (`checkScope`). 23 tests. |
 | `packages/gate0` | **Done.** Deterministic rule→spec compiler, 23 templates (13 delegating to axe), refuses what it cannot decide. 8 tests. |
-| `packages/a11y-verify` | **All buildable gates done** — G1, G2a, G2b, G3, G4, G6, G7, G8. 169 tests. G5 blocked. |
+| `packages/a11y-verify` | **Every gate built** — G1, G2a, G2b, G3, G4, **G5**, G6, G7, G8. 232 tests. |
 
 208 tests green, typecheck and build clean. **Three adversarial review rounds have found 37 defects,
 25 of them false-PASSes**; a fourth pass (engine-rule discrimination) found 4 more, and a fifth
@@ -124,9 +124,15 @@ Two traps it left behind:
 - **The axe on the import graph is not the axe that runs.** `@axe-core/playwright@4.12.1` bundles its
   own copy; the `axe-core@^4.13.0` dependency supplies types only. Interrogate the injected one.
 
-**Blocked:** G5 (non-regression) — see [ADR 0002](./decisions/0002-fingerprint-identity-blocks-g5.md).
-axe node identity is positionally unstable, so a regression gate built on it would manufacture trust it
-has not earned. Settle the identity scheme first.
+~~**Blocked:** G5~~ — **built 2026-08-12**, [ADR 0002](./decisions/0002-fingerprint-identity-blocks-g5.md)
+resolved. Nothing is blocked now.
+
+**The write boundary is enforced** — `checkScope()` in `@wcag-bot/assertion-spec`, on the fixer's path.
+It was declared in every spec since the beginning and read by nothing, which is not theoretical: a
+transform stripped an `aria-label` from a section its ticket never mentioned and every gate stayed green,
+because the oracle only inspects the subtree the assertions name. Deny beats allow; paths are normalised
+before matching so a traversal segment cannot satisfy a glob by its prefix. **Wire any future runner's
+diff through it rather than reimplementing.**
 
 **Hard-won invariants** (each was a measured false-PASS, do not soften):
 - Gates declare `mutatesPage`; `verify()` forces read-only gates first. Otherwise a mutating gate creates
@@ -304,8 +310,10 @@ Four things that run taught, each of which cost a rewrite:
 - **"Has no accessible name" is not statable via an AX gate** — a nameless roleless element is not a node
   in the tree. That is what G8 is for.
 
-Phase order: 0a data → 0b oracle → **0c calibration (hard gate)** → **1 completeness (done)** →
-**2 schema + fixer (done)** → 3 ticket→rule → 4 codemods at scale → 5 loop.
+Phase order: 0a data → 0b oracle → **0c calibration** → **1 completeness** → **2 schema + fixer** — all
+done — → **3 ticket→rule (NEXT)** → 4 codemods at scale → 5 loop → 6 direct merge.
+**[ROADMAP.md](./ROADMAP.md) is the handoff**: what to run, what to build next, and what is honestly
+broken.
 
 ## Working here
 

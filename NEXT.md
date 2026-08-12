@@ -1,7 +1,11 @@
-# Handoff — what to do next
+# Handoff — SUPERSEDED
 
-> **Read [ROADMAP.md](./ROADMAP.md) first.** It supersedes the ordering below with a phased plan to an
-> autonomous ticket→PR bot. This file remains the short-horizon queue and the defect list.
+> **Read [ROADMAP.md](./ROADMAP.md).** It is the current handoff: what to run, what to build next, and
+> what is honestly broken.
+>
+> **This file is stale as of 2026-08-12** and kept only for its history. Everything it lists as pending
+> is done: G5 is built (ADR 0002 resolved), G3/G4 have been adversarially reviewed, and the defect list
+> below was closed across eight review rounds. Do not plan from it.
 
 Written 2026-08-12 at the end of a long session. Everything below is actionable without that
 conversation. Start a new chat in `/Users/shrinivas.shah/Wcag bot` and `CLAUDE.md` loads automatically.
