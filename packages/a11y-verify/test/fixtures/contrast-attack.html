@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>G7 paint mechanisms carried by descendants and unlisted syntaxes</title>
+<style>.w{background:#fff}.b{background:#000}</style>
+<!-- listed mechanisms, moved one level DOWN -->
+<div class="w"><p id="a-op-desc" style="color:#000"><span style="opacity:.03">invisible</span></p></div>
+<div class="w"><p id="a-fil-desc" style="color:#000"><span style="filter:opacity(.02)">invisible</span></p></div>
+<div class="w"><p id="a-blend-desc" style="color:#000"><span style="mix-blend-mode:screen">invisible</span></p></div>
+<div class="w"><p id="a-fill-desc" style="color:#000"><span style="-webkit-text-fill-color:#fff">invisible</span></p></div>
+<!-- mechanisms that were on no list at all -->
+<div class="b"><p id="a-backdrop" style="color:#fff;backdrop-filter:invert(1)">invisible</p></div>
+<div class="b"><div style="background:oklch(1 0 0)"><p id="a-oklch" style="color:#fff">invisible</p></div></div>
+<div class="b"><div style="background:color-mix(in srgb, #fff, #fff)"><p id="a-colormix" style="color:#fff">invisible</p></div></div>
+<div class="b"><p id="a-canvas" style="color:#fff">t<canvas width="10" height="10"></canvas></p></div>
+<!-- F2: floor must come from the node painting the glyphs -->
+<p id="m-fontsize" style="font-size:32px;color:#949494;background:#fff"><span style="font-size:12px">small grey</span></p>
+<!-- control: genuinely fine -->
+<p id="ok" style="color:#000;background:#fff;font-size:12px">high contrast</p>

@@ -182,9 +182,30 @@ live while 208 tests were green and the pipeline reported 7 solved. Fixed, with 
   `tabindex`/`role` to an element that already has them reports a change it did not make — the DMSMVR-4196
   shape that shipped a false-PASS the first time.
 
-**Still open (measured, not fixed):** G6's tab walk still treats a shadow root as an `opaqueRegion` and
-abstains — correct, but it means composite scenarios cannot verify inside web components even though
-their helpers now pierce.
+**Round 7 (three agents over the surface rounds 1-6 never touched) found 27 more, 10 of them
+false-PASSes.** Fixed, with regression tests in `test/adversarial-round6.test.ts` and
+`adversarial-round7.test.ts`. The generalisable lessons:
+
+- **Fix a class, not an instance.** Round 6 closed shadow-root blindness in G2b and G8. G7 and
+  `retarget.ts` had the identical defect and were not revisited — G7 checked 1 of 2 nodes and PASSed,
+  and the retarget guard let three ARIA-AT priority-1 assertions pass against an element whose real role
+  is `generic`, on the *majority* evidence route. When a defect is found in one gate, sweep every gate.
+- **Vary which NODE IN THE SUBTREE carries the thing.** G7's abstention list walked self-and-ancestors;
+  the same mechanisms one level down produced a confident 21.00:1 on invisible text. Its WCAG floor was
+  read off the selected element, so a 32px wrapper dropped the floor for 12px text inside it.
+- **A coverage failure is reported under its own rule id.** axe reports an unenterable frame as
+  `frame-tested`, so G1's per-rule-id filter passed every asserted rule while its violations sat
+  unexamined inside the frame.
+- **The validator and the consumer must agree on "empty".** `z.string().min(1)` accepted `' '` while
+  `rules.ts` treats a whitespace selector as absent and falls back to an unscoped whole-page scan.
+- **A zod `.default()` rewrites the object**, which breaks the `specId` content hash taken before
+  validation. Use an exported constant.
+
+**Still open (measured, not fixed):** G6's tab walk treats a shadow root as an `opaqueRegion` and
+abstains — correct, but composite scenarios cannot verify inside web components even though their
+helpers now pierce · G7 still measures `display:none` / `visibility:hidden` text (false-FAIL) · a
+roleless wrapper gives INCONCLUSIVE from G2a but FAIL from G2b, which reads as "add a role here" rather
+than "retarget the selector".
 
 **Phase 1 is done — [COMPLETENESS.md](./COMPLETENESS.md), and it redefines Phase 2.** Measured against 10
 closed Apex tickets whose human fix is in git history: **only 2 of 10 compile to a spec at all.** The

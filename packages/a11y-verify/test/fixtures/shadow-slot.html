@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>slotted host</title>
+<sv-tab id="host"><button role="tab" aria-selected="true">Maria Ahlefeldt</button></sv-tab>
+<div id="plain"><button role="tab" aria-selected="true">Maria Ahlefeldt</button></div>
+<script>
+  customElements.define('sv-tab', class extends HTMLElement {
+    connectedCallback(){ this.attachShadow({mode:'open'}).innerHTML='<div part="wrap"><slot></slot></div>'; }
+  });
+</script>

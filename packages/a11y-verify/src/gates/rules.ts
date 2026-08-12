@@ -106,6 +106,39 @@ export function createRulesGate(session: PageSession): Gate {
           continue;
         }
 
+        // Coverage failures are reported under their OWN rule id, not under the
+        // rule you asked about.
+        //
+        // `frame-tested` means axe could not enter a frame — a sandboxed
+        // iframe, a cross-origin one, a frame whose script never loaded. Every
+        // asserted rule that passed on at least one node in the parent document
+        // then returned PASS while its real violations sat unexamined inside
+        // that frame. Measured: an alt-less `<img>` and a nameless `<button>`
+        // inside a sandboxed frame, with `image-alt` reporting PASS and the
+        // gate's own detail recording `incomplete: 1`.
+        //
+        // The intended second line of defence does not exist:
+        // `regression.unresolvedIncomplete` is populated nowhere in production
+        // code (only a default and a hand-built test fixture), and G5 — which
+        // would fill it — is blocked. On a real run this filter is the only
+        // incomplete gate there is.
+        const COVERAGE_RULES = new Set(['frame-tested']);
+        const uncovered = scan.incomplete.filter((v) => COVERAGE_RULES.has(v.ruleId));
+        if (uncovered.length > 0) {
+          outcomes.push({
+            assertionId: assertion.id,
+            status: 'inconclusive',
+            expected: `no ${assertion.ruleId} violations`,
+            actual: `axe could not scan ${uncovered.length} frame(s)`,
+            reason:
+              `axe reported ${[...new Set(uncovered.map((u) => u.ruleId))].join(', ')} — part of ` +
+              `the page was never scanned, so "no ${assertion.ruleId} violations" covers only ` +
+              `the part it could reach`,
+            nodes: uncovered.map((h) => ({ selector: h.fingerprint })),
+          });
+          continue;
+        }
+
         // A rule that could neither pass nor fail is not a pass. Gradient and
         // background-image contrast lands here, so treating incomplete as clean
         // would ship contrast fixes that were never actually checked.

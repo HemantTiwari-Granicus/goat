@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>outer</title>
+<!-- The parent's own image is fine. The sandboxed frame holds an alt-less img
+     and a nameless button that axe cannot reach, reported as `frame-tested`. -->
+<div id="frame">
+  <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="ok">
+  <iframe src="./frame-inner.html" sandbox width="80" height="40" title="sandboxed"></iframe>
+</div>

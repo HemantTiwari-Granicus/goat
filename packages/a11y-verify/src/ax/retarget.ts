@@ -32,8 +32,33 @@ export async function isRetargetedToDescendant(locator: Locator, yaml: string): 
   for (let i = 0; i < count; i++) {
     parts.push((await children.nth(i).ariaSnapshot()).trim());
   }
-  const combined = parts.filter(Boolean).join('\n');
-  return combined !== '' && combined === trimmed;
+  const present = parts.filter(Boolean);
+  if (present.length === 0) return false;
+
+  // Deduplicate before comparing.
+  //
+  // `:scope > *` PIERCES shadow DOM, so a custom element with both a shadow
+  // subtree and slotted light children reports the same accessible child
+  // twice: `combined` became "X\nX" while the host's own snapshot was "X", the
+  // comparison failed, and the guard declined to fire. The wrapper's snapshot —
+  // which is really its descendant's — was then read as the wrapper's own.
+  //
+  // Measured on a roleless `<sv-tab>` wrapping a `<slot>`: three ARIA-AT
+  // priority-1 assertions (role, name, state) all PASSED against an element
+  // whose real computed role is `generic`. That is the majority evidence route
+  // — 317 of 395 assertions go through the ARIA snapshot, not CDP — and it is
+  // the component-harness shape the first adopter uses.
+  //
+  // Two identical *light-DOM* siblings cannot be confused with this: a roleless
+  // parent of two children yields two top-level lines, which the check above
+  // already catches.
+  const unique = [...new Set(present)];
+  if (unique.join('\n') === trimmed) return true;
+
+  // The retarget signature directly: the element's entire snapshot IS one of
+  // its children's. Catches a host whose shadow and slotted subtrees differ,
+  // where deduplication alone would not line the strings up.
+  return unique.some((child) => child === trimmed);
 }
 
 /** Reason string used wherever retargeting is detected, so it reads identically. */

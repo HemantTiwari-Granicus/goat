@@ -110,6 +110,13 @@ export function createContrastGate(session: PageSession): Gate {
 
 async function sampleContrast(page: Page, selector: string): Promise<ContrastSample[]> {
   return page.evaluate((sel) => {
+    // Chromium serialises modern syntaxes verbatim: `color(srgb 1 1 1)`,
+    // `oklch(1 0 0)`, `oklab(...)`, `color-mix(...)`. None matches `rgba?(`,
+    // so `parse` returned undefined and the background walk read that as
+    // "nothing painted here, keep going" — compositing the text against an
+    // ancestor's colour instead of the one actually behind it, and reporting
+    // 21.00:1 on text whose painted ratio is 1.00:1.
+    const UNREADABLE = /(^|\s)(color|oklch|oklab|lab|lch|hwb|color-mix)\(/;
     const parse = (c: string): [number, number, number, number] | undefined => {
       const m = c.match(/rgba?\(([^)]+)\)/);
       if (!m?.[1]) return undefined;
@@ -134,11 +141,54 @@ async function sampleContrast(page: Page, selector: string): Promise<ContrastSam
         ? `.${el.className.trim().split(/\s+/).join('.')}`
         : '');
 
-    return Array.from(document.querySelectorAll(sel)).map((el) => {
+    // Pierce shadow roots. `document.querySelectorAll` stops at every shadow
+    // boundary while Playwright's locator — which defines what "every matching
+    // node must satisfy" means — does not. Measured: 2 matches, 1 sampled,
+    // PASS, with the unchecked node at 1.14:1. This is the same defect round 6
+    // closed in G2b and G8; it was fixed gate-by-gate rather than swept, and
+    // G7 was the gate nobody came back to.
+    const deepAll = (root: Document | ShadowRoot, out: Set<Element>): Set<Element> => {
+      try {
+        for (const el of Array.from(root.querySelectorAll(sel))) out.add(el);
+      } catch {
+        return out;
+      }
+      for (const el of Array.from(root.querySelectorAll('*'))) {
+        if (el.shadowRoot) deepAll(el.shadowRoot, out);
+      }
+      return out;
+    };
+    return Array.from(deepAll(document, new Set<Element>())).map((el) => {
       const cs = getComputedStyle(el);
       const descriptor = describe(el);
-      const fontPx = parseFloat(cs.fontSize) || 16;
-      const bold = Number(cs.fontWeight) >= 700;
+      // Font metrics must come from the node that PAINTS the glyphs.
+      //
+      // Reading them off the selected element let a wrapper with
+      // `font-size: 32px` or `font-weight: 700` drop the WCAG floor from 4.5 to
+      // 3 for 12px regular text inside it — at which point the only thing left
+      // holding the line is `minRatio`, which the spec author controls. The
+      // gate even printed its own contradiction: "WCAG floor for 32px" on
+      // glyphs that were 12px. Take the SMALLEST/lightest text-bearing node, so
+      // the floor is the strictest the content requires.
+      let fontPx = parseFloat(cs.fontSize) || 16;
+      let bold = Number(cs.fontWeight) >= 700;
+      for (const d of Array.from(el.querySelectorAll('*'))) {
+        if ((d.textContent ?? '').trim().length === 0) continue;
+        // Only nodes that hold their own text set the floor; a wrapper whose
+        // text all lives in children is not what gets painted.
+        const ownsText = Array.from(d.childNodes).some(
+          (n) => n.nodeType === 3 && (n.textContent ?? '').trim().length > 0,
+        );
+        if (!ownsText) continue;
+        const ds = getComputedStyle(d);
+        const dPx = parseFloat(ds.fontSize) || fontPx;
+        if (dPx < fontPx) {
+          fontPx = dPx;
+          bold = Number(ds.fontWeight) >= 700;
+        } else if (dPx === fontPx && Number(ds.fontWeight) < 700) {
+          bold = false;
+        }
+      }
       const base = {
         foreground: cs.color,
         background: '',
@@ -171,6 +221,92 @@ async function sampleContrast(page: Page, selector: string): Promise<ContrastSam
           return { ...base, undeterminable: `mix-blend-mode "${s2.mixBlendMode}" on ${where}` };
         }
       }
+      // The same mechanisms, carried by a DESCENDANT.
+      //
+      // The walk above covers `el` and its ancestors, and the descendant check
+      // further down compares `color` only — so an identically-coloured
+      // `<span>` carrying `opacity: .03`, a filter, or a blend mode passed
+      // straight through and G7 reported 21.00:1 on invisible text. The axis
+      // nobody varied was WHICH NODE IN THE SUBTREE carries the mechanism.
+      for (const d of Array.from(el.querySelectorAll('*'))) {
+        if ((d.textContent ?? '').trim().length === 0) continue;
+        const ds = getComputedStyle(d);
+        const where = `descendant <${d.tagName.toLowerCase()}>`;
+        if (parseFloat(ds.opacity) < 1) {
+          return { ...base, undeterminable: `opacity ${ds.opacity} on ${where}` };
+        }
+        if (ds.filter && ds.filter !== 'none') {
+          return { ...base, undeterminable: `filter "${ds.filter}" on ${where}` };
+        }
+        if (ds.mixBlendMode && ds.mixBlendMode !== 'normal') {
+          return { ...base, undeterminable: `mix-blend-mode "${ds.mixBlendMode}" on ${where}` };
+        }
+        const dFill = (ds as unknown as Record<string, string>)['webkitTextFillColor'];
+        if (dFill && dFill !== ds.color) {
+          return { ...base, undeterminable: `-webkit-text-fill-color on ${where}` };
+        }
+      }
+
+      // Mechanisms that were on no list at all. Each produced a confident
+      // 21.00:1 on text whose true painted ratio is 1.00:1.
+      for (let n: Element | null = el; n; n = n.parentElement) {
+        const s3 = getComputedStyle(n);
+        const where = n === el ? 'this element' : `ancestor <${n.tagName.toLowerCase()}>`;
+        const backdrop = (s3 as unknown as Record<string, string>)['backdropFilter'];
+        if (backdrop && backdrop !== 'none') {
+          return { ...base, undeterminable: `backdrop-filter "${backdrop}" on ${where}` };
+        }
+        if (s3.backgroundBlendMode && s3.backgroundBlendMode !== 'normal') {
+          return { ...base, undeterminable: `background-blend-mode on ${where}` };
+        }
+        if (UNREADABLE.test(s3.backgroundColor)) {
+          return {
+            ...base,
+            undeterminable: `background "${s3.backgroundColor}" on ${where} is in a colour syntax this gate cannot read`,
+          };
+        }
+      }
+      if (UNREADABLE.test(cs.color)) {
+        return { ...base, undeterminable: `color "${cs.color}" is in a colour syntax this gate cannot read` };
+      }
+
+      // A `<canvas>` under the text paints pixels this gate cannot model, and
+      // an absolutely-positioned translucent element on top of it is invisible
+      // to any parent-chain walk.
+      if (el.querySelector('canvas') || el.closest('canvas')) {
+        return { ...base, undeterminable: 'text sits over a <canvas>, whose pixels cannot be modelled' };
+      }
+      {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          const mid = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          // `elementFromPoint` RETARGETS through shadow boundaries: for text
+          // inside a shadow root it returns the HOST, which is neither `el`
+          // nor a light-DOM ancestor of it. Treating that as an overlay made
+          // this gate abstain on every shadow-DOM text node — safe, but a
+          // false-FAIL on exactly the component-harness surface the first
+          // adopter uses. Walk `el`'s ancestry THROUGH its shadow hosts before
+          // calling anything an overlay.
+          const shelters = (candidate: Element): boolean => {
+            let n: Node | null = el;
+            while (n) {
+              if (n === candidate) return true;
+              if (n instanceof Element && candidate.contains(n)) return true;
+              const root = n.getRootNode();
+              n = root instanceof ShadowRoot ? root.host : null;
+            }
+            return false;
+          };
+          if (mid && mid !== el && !el.contains(mid) && !shelters(mid)) {
+            return {
+              ...base,
+              undeterminable:
+                `another element (<${mid.tagName.toLowerCase()}>) is painted on top of this text`,
+            };
+          }
+        }
+      }
+
       // A pseudo-element can paint behind the text; a parent-chain walk cannot see it.
       for (const pseudo of ['::before', '::after']) {
         const ps = getComputedStyle(el, pseudo);
