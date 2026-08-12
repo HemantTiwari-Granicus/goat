@@ -4,58 +4,12 @@
     "compileKey": "act:97a4e1",
     "outcome": "PR-READY",
     "step": 12,
-    "specId": "3a5cc0e2eb836985302260df4af902db",
+    "specId": "f9bb4d7abcb272f8e1d45e22b31c2878",
     "steps": [
       "1:classify:ok",
       "2:resolve:ok",
       "3:compile:ok",
       "4:open:ok",
-      "5:baseline:ok",
-      "6:scan:ok",
-      "7:fix:ok",
-      "8:scope:ok",
-      "9:verify:ok",
-      "10:vacuity:ok",
-      "11:regression:ok",
-      "12:outcome:ok"
-    ],
-    "durationMs": 747,
-    "summary": "PR-READY"
-  },
-  {
-    "key": "DMSMVR-4913",
-    "compileKey": "act:97a4e1",
-    "outcome": "PR-READY",
-    "step": 12,
-    "specId": "ba5ac000e64166ffe43b7fd689530d80",
-    "steps": [
-      "1:classify:ok",
-      "2:resolve:ok",
-      "3:compile:ok",
-      "4:open:ok",
-      "5:baseline:ok",
-      "6:scan:ok",
-      "7:fix:ok",
-      "8:scope:ok",
-      "9:verify:ok",
-      "10:vacuity:ok",
-      "11:regression:ok",
-      "12:outcome:ok"
-    ],
-    "durationMs": 677,
-    "summary": "PR-READY"
-  },
-  {
-    "key": "DMSMVR-4209",
-    "compileKey": "pattern:generic-wrapper-has-no-aria-label",
-    "outcome": "PR-READY",
-    "step": 12,
-    "specId": "38a67ee0f3a6b76f5e8435b08107f775",
-    "steps": [
-      "1:classify:ok",
-      "4:open:ok",
-      "2:resolve:ok",
-      "3:compile:ok",
       "5:baseline:ok",
       "6:scan:ok",
       "7:fix:ok",
@@ -69,11 +23,11 @@
     "summary": "PR-READY"
   },
   {
-    "key": "DMSMVR-4196",
-    "compileKey": "pattern:bypass-block-skip-link",
+    "key": "DMSMVR-4913",
+    "compileKey": "act:97a4e1",
     "outcome": "PR-READY",
     "step": 12,
-    "specId": "f177e27cb1c90b2010946a4abeb88ae7",
+    "specId": "b4a24f5f9ba2a6edcd180bfab50a0a9b",
     "steps": [
       "1:classify:ok",
       "2:resolve:ok",
@@ -88,7 +42,53 @@
       "11:regression:ok",
       "12:outcome:ok"
     ],
-    "durationMs": 953,
+    "durationMs": 631,
+    "summary": "PR-READY"
+  },
+  {
+    "key": "DMSMVR-4209",
+    "compileKey": "pattern:generic-wrapper-has-no-aria-label",
+    "outcome": "PR-READY",
+    "step": 12,
+    "specId": "711a9cfff2b492a539958f7cfd05a2fc",
+    "steps": [
+      "1:classify:ok",
+      "4:open:ok",
+      "2:resolve:ok",
+      "3:compile:ok",
+      "5:baseline:ok",
+      "6:scan:ok",
+      "7:fix:ok",
+      "8:scope:ok",
+      "9:verify:ok",
+      "10:vacuity:ok",
+      "11:regression:ok",
+      "12:outcome:ok"
+    ],
+    "durationMs": 575,
+    "summary": "PR-READY"
+  },
+  {
+    "key": "DMSMVR-4196",
+    "compileKey": "pattern:bypass-block-skip-link",
+    "outcome": "PR-READY",
+    "step": 12,
+    "specId": "e0fc7351c10009c5c4d3ae19e58049d2",
+    "steps": [
+      "1:classify:ok",
+      "2:resolve:ok",
+      "3:compile:ok",
+      "4:open:ok",
+      "5:baseline:ok",
+      "6:scan:ok",
+      "7:fix:ok",
+      "8:scope:ok",
+      "9:verify:ok",
+      "10:vacuity:ok",
+      "11:regression:ok",
+      "12:outcome:ok"
+    ],
+    "durationMs": 933,
     "summary": "PR-READY"
   },
   {
@@ -96,7 +96,7 @@
     "compileKey": "pattern:focus-moves-into-region-on-open",
     "outcome": "PR-READY",
     "step": 12,
-    "specId": "702c6544af5797f98948d4ac57a20ef2",
+    "specId": "39fd54bc69dadf55aceee0579da44fd6",
     "steps": [
       "1:classify:ok",
       "2:resolve:ok",
@@ -111,7 +111,7 @@
       "11:regression:ok",
       "12:outcome:ok"
     ],
-    "durationMs": 1123,
+    "durationMs": 1130,
     "summary": "PR-READY"
   },
   {
@@ -119,7 +119,7 @@
     "compileKey": "pattern:composite-arrow-traversal",
     "outcome": "PR-READY",
     "step": 12,
-    "specId": "22c9447e1fe1509c3082a061e8165bc7",
+    "specId": "90ca2aa2f2a0dc4769a522fdb3857f85",
     "steps": [
       "1:classify:ok",
       "2:resolve:ok",
@@ -134,7 +134,7 @@
       "11:regression:ok",
       "12:outcome:ok"
     ],
-    "durationMs": 1213,
+    "durationMs": 1189,
     "summary": "PR-READY"
   },
   {
@@ -142,7 +142,7 @@
     "compileKey": "pattern:composite-arrow-traversal",
     "outcome": "PR-READY",
     "step": 12,
-    "specId": "ca28f1393c0171fafcd9f43ba65d3408",
+    "specId": "cdda0bf89eb6d5fda3f35c13ece6c47e",
     "steps": [
       "1:classify:ok",
       "2:resolve:ok",
@@ -157,7 +157,7 @@
       "11:regression:ok",
       "12:outcome:ok"
     ],
-    "durationMs": 1218,
+    "durationMs": 1189,
     "summary": "PR-READY"
   },
   {
@@ -165,7 +165,7 @@
     "compileKey": "pattern:composite-arrow-boundary",
     "outcome": "FIX-REFUSED",
     "step": 7,
-    "specId": "416773d273ece1af228bdb037fdda383",
+    "specId": "df1a66b3f3a263e4683461ba5ea780b5",
     "steps": [
       "1:classify:ok",
       "2:resolve:ok",
@@ -183,7 +183,7 @@
     "compileKey": "pattern:pointer-activation-reaches-target",
     "outcome": "FIX-REFUSED",
     "step": 7,
-    "specId": "67f9420607541b6021a65544bd73344e",
+    "specId": "fde5e7fa62ce74ae75a6b4d8ad331170",
     "steps": [
       "1:classify:ok",
       "2:resolve:ok",
@@ -193,7 +193,7 @@
       "6:scan:ok",
       "7:fix:escalated"
     ],
-    "durationMs": 854,
+    "durationMs": 851,
     "summary": "the fixer refused: the fix is app-specific overlay state management — deciding *when* the overlay may tear down relative to the pointer sequence. No bounded pattern covers it, and a transform that guessed would be authoring logic, not applying a recipe."
   },
   {
@@ -201,7 +201,7 @@
     "compileKey": "pattern:dialog-focus-management",
     "outcome": "FIX-REFUSED",
     "step": 7,
-    "specId": "b668fee735df35fb66c7bd4e07cc160b",
+    "specId": "ae4fd783fd1a6e8bdd6fd6700ad62c50",
     "steps": [
       "1:classify:ok",
       "2:resolve:ok",
@@ -211,7 +211,7 @@
       "6:scan:ok",
       "7:fix:escalated"
     ],
-    "durationMs": 2235,
+    "durationMs": 2237,
     "summary": "the fixer refused: a browser-supplied confirm() is not an element in the page, so there is nothing to focus-manage. The human fix replaces window.confirm with a new ConfirmDialog component across 14 files — that is a component being written, not a pattern being applied."
   }
 ]
