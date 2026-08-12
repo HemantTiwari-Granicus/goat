@@ -1,0 +1,889 @@
+/**
+ * `runTicket` — the spine. Ticket in, PR-ready patch or evidenced escalation out.
+ *
+ * PHASE5 §0's twelve steps as **ordinary control flow**: no agent framework, no
+ * retry-until-success, no cleverness. CLAUDE.md settles that — fixed gates plus a
+ * bounded pipeline is a function, and a function is what can be reasoned about
+ * when it refuses.
+ *
+ * The invariant every step obeys: **a step that cannot proceed returns a typed
+ * escalation carrying the evidence it collected.** Never a guess, never a silent
+ * continue, never a default that stands in for an answer nobody gave. Seven of
+ * the ten real tickets reach PR-READY and three escalate, and the three
+ * escalations are the load-bearing half — RESULTS.md's central finding is that a
+ * codemod handles *missing* behaviour well and *wrong* behaviour not at all, and
+ * a runner that papered over that would ship the confident wrong fix instead.
+ *
+ * Only `PASS` + vacuity-guarded + G5-clean produces a patch.
+ */
+import { checkScope, type AssertionSpec, type Substrate } from '@wcag-bot/assertion-spec';
+import { compileFromKey, ACT_KEY_PREFIX, type CompileResult } from '@wcag-bot/gate0';
+import {
+  applySetup,
+  createAriaSnapshotGate,
+  createBehaviorGate,
+  createCdpAxTreeGate,
+  createDomGate,
+  createRegressionGate,
+  scanForRegression,
+  toRegression,
+  verify,
+  type GateResult,
+  type PageSession,
+  type RegressionScan,
+  type VerifyResult,
+  type RunDeclaration,
+} from '@wcag-bot/a11y-verify';
+import { resolveParams, resolutionNeedsPage } from './resolve.js';
+import { createPlaywrightOpener } from './substrate.js';
+import {
+  PIPELINE_STEPS,
+  type AssertionEvidence,
+  type Escalation,
+  type EscalationBase,
+  type FixRequest,
+  type OpenedSubstrate,
+  type Outcome,
+  type Patch,
+  type PrReady,
+  type RegressionEvidence,
+  type ResolvedParams,
+  type RunResult,
+  type RunTicketDeps,
+  type RunTicketInput,
+  type ScopeEvidence,
+  type StepName,
+  type StepRecord,
+  type TestHookEvidence,
+  type VerdictEvidence,
+} from './types.js';
+
+const stepIndex = (name: StepName): number => PIPELINE_STEPS.indexOf(name) + 1;
+
+/** Where the substrate renders. Mirrors `substrateUrl` without needing a spec. */
+function urlOf(substrate: Substrate): string {
+  return substrate.kind === 'component' ? substrate.harnessUrl : substrate.url;
+}
+
+function withUrl(substrate: Substrate, url: string): Substrate {
+  return substrate.kind === 'component'
+    ? { ...substrate, harnessUrl: url }
+    : { ...substrate, url };
+}
+
+export async function runTicket(
+  input: RunTicketInput,
+  deps: RunTicketDeps,
+): Promise<RunResult> {
+  const clock = deps.now ?? (() => Date.now());
+  const startedAt = clock();
+  const steps: StepRecord[] = [];
+  let opened: OpenedSubstrate | undefined;
+
+  let compileKey: string | null = null;
+  let specId: string | null = null;
+
+  const record = (
+    step: StepName,
+    status: StepRecord['status'],
+    detail: string,
+    since: number,
+  ): void => {
+    steps.push({ step, index: stepIndex(step), status, detail, durationMs: clock() - since });
+  };
+
+  const done = (outcome: Outcome): RunResult => ({
+    ticket: input.ticket.key,
+    compileKey,
+    specId,
+    outcome,
+    steps,
+    durationMs: clock() - startedAt,
+  });
+
+  /** Record the escalation on the step that produced it and return the result. */
+  const escalate = (esc: Escalation, since: number): RunResult => {
+    record(esc.step, 'escalated', `${esc.kind}: ${esc.summary}`, since);
+    return done(esc);
+  };
+
+  const base = (step: StepName, summary: string, action: string): EscalationBase => ({
+    step,
+    stepIndex: stepIndex(step),
+    summary,
+    action,
+  });
+
+  try {
+    /* ---- 1. classify — prose to a key + prose params ---------------------- */
+    let t = clock();
+    let classification = input.classification;
+    if (!classification) {
+      if (!deps.classify) {
+        return escalate(
+          {
+            ...base(
+              'classify',
+              'no classification was supplied and no classifier was injected',
+              'Supply `classification` (the host model\'s validated answer), or inject a classifier.',
+            ),
+            kind: 'NO-KEY',
+            reason:
+              'runTicket was called with neither `input.classification` nor `deps.classify`. ' +
+              'The runner does not classify: the model-shaped step belongs to the host ' +
+              '(PHASE3 §6), and inventing a key here is exactly the confident wrong answer ' +
+              'the abstention discipline exists to prevent.',
+          },
+          t,
+        );
+      }
+      const answer = await deps.classify(input);
+      if (!answer.ok) {
+        return escalate(
+          {
+            ...base(
+              'classify',
+              `the classifier produced no key: ${answer.reason}`,
+              'A human names the rule, or the key space gains one. An abstention is a correct ' +
+                'answer here, not a failure — a wrong key produces a confident fix to the wrong problem.',
+            ),
+            kind: 'NO-KEY',
+            reason: answer.reason,
+            ...(answer.code ? { code: answer.code } : {}),
+          },
+          t,
+        );
+      }
+      classification = answer.classification;
+    }
+    compileKey = classification.key;
+    record(
+      'classify',
+      'ok',
+      `${compileKey}${
+        Object.keys(classification.params).length
+          ? ` with ${Object.keys(classification.params).join(', ')}`
+          : ''
+      }${input.classification ? ' (caller-supplied)' : ''}`,
+      t,
+    );
+
+    /* ---- 2. resolve — prose params to selectors --------------------------- */
+    //
+    // The step that needs the page before the pipeline says it has one. Opening
+    // early is recorded as the `open` step at its own index, so a reader of the
+    // trace sees exactly when it happened rather than being told a tidier story.
+    t = clock();
+    const openSession = deps.openSession ?? createPlaywrightOpener();
+    const openSubstrate = async (why: string): Promise<Escalation | undefined> => {
+      if (opened) return undefined;
+      const at = clock();
+      try {
+        opened = await openSession(input.substrate);
+        record('open', 'ok', `${urlOf(input.substrate)}${why}`, at);
+        return undefined;
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        record('open', 'escalated', `SUBSTRATE-UNAVAILABLE: ${message}`, at);
+        return {
+          ...base(
+            'open',
+            `the substrate did not open: ${message}`,
+            'Infrastructure, not the code under test. Check the harness is running and the URL ' +
+              'is reachable, then re-run. Nothing about this ticket has been measured.',
+          ),
+          kind: 'SUBSTRATE-UNAVAILABLE',
+          url: urlOf(input.substrate),
+          error: message,
+        };
+      }
+    };
+
+    const supplied = input.selectors ?? {};
+    if (resolutionNeedsPage(compileKey, classification.params, supplied)) {
+      const failed = await openSubstrate(
+        ' (opened at step 2: resolving a prose phrase needs a live page)',
+      );
+      if (failed) return done(failed);
+    }
+
+    const resolution = await resolveParams({
+      // `null` when every slot was caller-supplied, which is the case where
+      // nothing needs asking. `resolveParams` and `resolutionNeedsPage` share
+      // one rule for that so the two cannot drift into disagreeing.
+      session: opened?.session ?? null,
+      compileKey,
+      phrases: classification.params,
+      supplied,
+    });
+
+    if (resolution.failures.length > 0) {
+      const causes = resolution.failures.map((f) => `${f.slot} (${f.cause})`).join(', ');
+      return escalate(
+        {
+          ...base(
+            'resolve',
+            `${resolution.failures.length} param(s) could not be resolved to an element: ${causes}`,
+            'Name the selector for the listed slots and re-run — a caller-supplied selector always ' +
+              'wins. Do NOT pick one of the candidates on the bot\'s behalf without checking it: ' +
+              'ambiguity here is an escalation, not a ranking problem.',
+          ),
+          kind: 'UNRESOLVABLE-SELECTOR',
+          compileKey,
+          failures: resolution.failures,
+          resolved: resolution.params,
+        },
+        t,
+      );
+    }
+    const params = resolution.params;
+    record(
+      'resolve',
+      'ok',
+      Object.keys(params).length === 0
+        ? 'no params to resolve'
+        : Object.values(params)
+            .map((p) => `${p.slot}=${JSON.stringify(p.value)} (${p.source})`)
+            .join(', '),
+      t,
+    );
+
+    /* ---- 3. compile — Gate 0 --------------------------------------------- */
+    t = clock();
+    const targetSelector = input.targetSelector ?? resolution.targetSelector;
+    const key = compileKey;
+    const compileAt = (url: string): CompileResult =>
+      compileFromKey({
+        key,
+        // An ACT template declares no params and refuses any that are passed —
+        // it is scoped by `targetSelector` alone. A resolved slot for such a key
+        // has already become that selector; it stays in `params` for provenance
+        // and must not be forwarded.
+        ...(Object.keys(params).length > 0 && !key.startsWith(ACT_KEY_PREFIX)
+          ? { params: patternParams(params) }
+          : {}),
+        ticket: {
+          key: input.ticket.key,
+          url: input.ticket.url,
+          title: input.ticket.title,
+          body: input.ticket.body,
+        },
+        substrate: withUrl(input.substrate, url),
+        ...(targetSelector ? { targetSelector } : {}),
+        ...(input.componentPath ? { componentPath: input.componentPath } : {}),
+        ...(input.scope ? { scope: input.scope } : {}),
+      });
+
+    const baselineUrl = urlOf(input.substrate);
+    const compiled = compileAt(baselineUrl);
+    if (!compiled.ok) {
+      return escalate(
+        {
+          ...base(
+            'compile',
+            `Gate 0 refused ${compileKey}: ${compiled.reason}`,
+            'The key space cannot state this ticket. Either the classification is wrong, or a ' +
+              'template is missing — both go to a human, and neither is fixable by re-running.',
+          ),
+          kind: 'GATE0-REFUSED',
+          compileKey,
+          refusal: compiled.refusal,
+          reason: compiled.reason,
+        },
+        t,
+      );
+    }
+    const spec = compiled.spec;
+    specId = spec.specId;
+
+    // The compiled criterion must agree with the one the ticket was filed under.
+    // Cheap, and it catches a template silently reclassifying a whole class of
+    // ticket — drift that is invisible in a PASS/FAIL column.
+    if (input.ticket.wcagSc && spec.criterion.wcagSc !== input.ticket.wcagSc) {
+      return escalate(
+        {
+          ...base(
+            'compile',
+            `${compileKey} compiled SC ${spec.criterion.wcagSc}; the ticket is filed under ${input.ticket.wcagSc}`,
+            'One of the two is wrong. Adjudicate before fixing: a spec verifying a different ' +
+              'criterion than the ticket reports will pass while the reported defect survives.',
+          ),
+          kind: 'CRITERION-MISMATCH',
+          compileKey,
+          compiledSc: spec.criterion.wcagSc,
+          ticketSc: input.ticket.wcagSc,
+        },
+        t,
+      );
+    }
+    record('compile', 'ok', `${spec.specId} — SC ${spec.criterion.wcagSc}, ${spec.assertions.length} assertion(s)`, t);
+
+    /* ---- 4. open --------------------------------------------------------- */
+    const failedOpen = await openSubstrate('');
+    if (failedOpen) return done(failedOpen);
+    const session = opened!.session;
+
+    const goto = async (url: string, target: AssertionSpec): Promise<void> => {
+      await session.page.goto(url, { waitUntil: 'load' });
+      await applySetup(session.page, target.substrate.setup);
+    };
+    // Every `verify()` here declares which kind of run it is. Silence used to
+    // mean "no regression", which made "I forgot" indistinguishable from
+    // "there was nothing to check"; an undeclared run that would PASS with an
+    // unmeasured regression now abstains instead.
+    const run = async (
+      url: string,
+      target: AssertionSpec,
+      declaration: RunDeclaration,
+    ): Promise<VerifyResult> => {
+      const reset = async (): Promise<void> => {
+        await goto(url, target);
+      };
+      await reset();
+      return verify({
+        spec: target,
+        run: declaration,
+        gates: [
+          createAriaSnapshotGate(session),
+          createCdpAxTreeGate(session),
+          createDomGate(session),
+          createBehaviorGate(session, { reset }),
+        ],
+      });
+    };
+
+    /* ---- 5. baseline — must FAIL ----------------------------------------- */
+    t = clock();
+    const baselineResult = await run(baselineUrl, spec, 'unpatched');
+    const baseline = evidenceOf(baselineResult, baselineUrl);
+    if (baselineResult.verdict !== 'FAIL') {
+      return escalate(
+        {
+          ...base(
+            'baseline',
+            `the spec does not reproduce the ticket — baseline verdict was ${baselineResult.verdict}, not FAIL`,
+            'Never fix on this. The ticket is stale, already fixed, or the substrate is not in the ' +
+              'state it describes. Check the substrate and the setup steps first.',
+          ),
+          kind: 'BASELINE-DID-NOT-REPRODUCE',
+          compileKey,
+          baseline,
+        },
+        t,
+      );
+    }
+    record('baseline', 'ok', `FAIL reproduced — ${summarise(baseline)}`, t);
+
+    /* ---- 6. scan — G5's "before" ----------------------------------------- */
+    //
+    // Taken here and not later: by the time the gate runs, the patch is applied
+    // and the before-state is gone. Taken AFTER the baseline verification
+    // because the scan marks the intended scope with an attribute, and a
+    // read-only gate must never observe a page a later step has written to.
+    //
+    // **Reloaded first, and that is load-bearing.** Step 5 runs G6, which
+    // clicks and presses keys; the page it leaves behind is not the page the
+    // after-scan will see, and a regression diff across two different STATES
+    // reports the state difference as a regression. Measured on DMSMVR-4195:
+    // the baseline verification opens the search overlay (`role="dialog"`), axe
+    // suppresses its page-level rules while a dialog is open, and the before
+    // scan therefore recorded 0 `landmark-one-main` and 0 `page-has-heading-one`
+    // where the freshly-loaded after-scan found 1 of each. G5 correctly reported
+    // "2 new violations outside the intended change"; both were artefacts of
+    // this runner comparing an opened page with a closed one.
+    t = clock();
+    let before: RegressionScan | undefined;
+    let beforeError: string | undefined;
+    try {
+      await goto(baselineUrl, spec);
+      before = await scanForRegression(session, input.intendedScope);
+      record(
+        'scan',
+        'ok',
+        `${before.findings.length} pre-existing finding(s); intendedScope=${JSON.stringify(
+          input.intendedScope,
+        )} matched ${before.scopeMatched} element(s)`,
+        t,
+      );
+    } catch (err) {
+      beforeError = err instanceof Error ? err.message : String(err);
+      record('scan', 'skipped', `before-scan failed: ${beforeError}`, t);
+    }
+
+    /* ---- 7. fix ---------------------------------------------------------- */
+    t = clock();
+    const fixRequest: FixRequest = {
+      ticket: input.ticket,
+      spec,
+      compileKey,
+      params,
+      baseline,
+      ...(input.fixHint !== undefined ? { hint: input.fixHint } : {}),
+    };
+    let fixOutcome;
+    try {
+      fixOutcome = await deps.fix(fixRequest);
+    } catch (err) {
+      fixOutcome = {
+        ok: false as const,
+        reason:
+          `the fixer threw rather than refusing: ${err instanceof Error ? err.message : String(err)}`,
+      };
+    }
+    if (!fixOutcome.ok) {
+      return escalate(
+        {
+          ...base(
+            'fix',
+            `the fixer refused: ${fixOutcome.reason}`,
+            'A refusal is the product working. The baseline reproduced, so this ticket comes back ' +
+              'with a verified defect and a stated reason no bounded transform covers it — that is ' +
+              'a human fix, not a retry.',
+          ),
+          kind: 'FIX-REFUSED',
+          compileKey,
+          reason: fixOutcome.reason,
+          baseline,
+        },
+        t,
+      );
+    }
+    const patch = fixOutcome.patch;
+    // A transform that reports success while changing nothing is the shape that
+    // shipped a false-PASS the first time (DMSMVR-4196: a duplicate attribute
+    // the parser discards, reported as a change). Treated as a refusal, because
+    // that is what it factually is.
+    if (patch.files.length === 0 || patch.changes.length === 0) {
+      return escalate(
+        {
+          ...base(
+            'fix',
+            'the fixer reported success with an empty patch',
+            'A fixer bug, not a ticket outcome: it claimed a change it did not make. Fix the ' +
+              'transform before re-running this ticket.',
+          ),
+          kind: 'FIX-REFUSED',
+          compileKey,
+          reason:
+            `the fixer returned ok with ${patch.files.length} file(s) and ` +
+            `${patch.changes.length} change(s) — a patch that touches nothing cannot be verified, ` +
+            `and reporting it as a fix is how a no-op transform passes as a solved ticket`,
+          baseline,
+        },
+        t,
+      );
+    }
+    record('fix', 'ok', `${patch.files.length} file(s): ${patch.changes.join('; ')}`, t);
+
+    /* ---- 8. scope — the write boundary, ON THE PATH ----------------------- */
+    //
+    // `checkScope` is not reimplemented here. It was declared in every spec
+    // since the beginning and read by nothing, which is not theoretical: a
+    // transform stripped an `aria-label` from a section its ticket never
+    // mentioned and every gate stayed green, because the oracle only inspects
+    // the subtree the assertions name.
+    t = clock();
+    const check = checkScope(spec.scope, patch.files);
+    const scopeEvidence: ScopeEvidence = {
+      ok: check.ok,
+      files: patch.files,
+      violations: check.violations,
+      reasons: check.reasons,
+      allowedWritePaths: spec.scope.allowedWritePaths,
+      maxFilesChanged: spec.scope.maxFilesChanged,
+      maxLinesChanged: spec.scope.maxLinesChanged,
+    };
+    if (!check.ok) {
+      return escalate(
+        {
+          ...base(
+            'scope',
+            `the patch left the spec's write boundary: ${check.reasons.join('; ')}`,
+            'The patch is discarded unverified. Either the fix genuinely needs those paths — in ' +
+              'which case a human widens the scope deliberately — or the transform reached ' +
+              'somewhere it should not have.',
+          ),
+          kind: 'OUT-OF-SCOPE',
+          patch,
+          scope: scopeEvidence,
+        },
+        t,
+      );
+    }
+    // Only now may anything be written. `applyPatch` is a separate injected
+    // call for exactly this reason: a fixer that wrote as it produced would put
+    // an out-of-scope patch on disk before the check above could refuse it, and
+    // a boundary enforced after the write is a report.
+    let appliedUrl: string | undefined;
+    if (deps.applyPatch) {
+      let applied;
+      try {
+        applied = await deps.applyPatch(patch, fixRequest);
+      } catch (err) {
+        applied = {
+          ok: false as const,
+          reason: `the patch applier threw: ${err instanceof Error ? err.message : String(err)}`,
+        };
+      }
+      if (!applied.ok) {
+        return escalate(
+          {
+            ...base(
+              'scope',
+              `the patch passed the write boundary and could not be written: ${applied.reason}`,
+              'Nothing was verified and nothing shipped. A stale file means someone else moved on ' +
+                'from the source the transform read — re-run from the current tree.',
+            ),
+            kind: 'PATCH-NOT-APPLIED',
+            patch,
+            reason: applied.reason,
+            ...('kind' in applied && applied.kind ? { detail: applied.kind } : {}),
+          },
+          t,
+        );
+      }
+      appliedUrl = applied.patchedSubstrateUrl;
+    }
+    record(
+      'scope',
+      'ok',
+      `${patch.files.length} file(s) within ${spec.scope.allowedWritePaths.join(', ')}` +
+        `${deps.applyPatch ? ' — written' : ''}`,
+      t,
+    );
+
+    /* ---- 9. verify the patched substrate — must PASS ---------------------- */
+    t = clock();
+    const patchedUrl = appliedUrl ?? patch.patchedSubstrateUrl ?? baselineUrl;
+    const patchedCompiled = compileAt(patchedUrl);
+    if (!patchedCompiled.ok) {
+      // Reached only if the compiler is not deterministic in its URL handling,
+      // which is a defect in Gate 0 rather than an outcome for this ticket. It
+      // still escalates rather than throwing: one broken key must not take down
+      // a batch of nine other tickets.
+      return escalate(
+        {
+          ...base(
+            'verify',
+            `Gate 0 refused the same key against the patched substrate: ${patchedCompiled.reason}`,
+            'A compiler defect, not a ticket outcome — the identical key compiled moments ago ' +
+              'against the unpatched URL. Report it with both URLs.',
+          ),
+          kind: 'GATE0-REFUSED',
+          compileKey,
+          refusal: patchedCompiled.refusal,
+          reason: patchedCompiled.reason,
+        },
+        t,
+      );
+    }
+    const patchedSpec = patchedCompiled.spec;
+    const fixedResult = await run(patchedUrl, patchedSpec, {
+      patched: true,
+      // Truthful, not a shortcut: verify() holds no before-scan at this step.
+      // Step 11 does the diff with the step-6 scan and escalates on !measured,
+      // so declaring 'patched' here would abstain every ticket for evidence
+      // that arrives two steps later.
+      acceptUnmeasuredRegression:
+        'G5 runs as pipeline step 11 (measureRegression) with the step-6 before-scan',
+    });
+    const fixed = evidenceOf(fixedResult, patchedUrl);
+    if (fixedResult.verdict !== 'PASS') {
+      return escalate(
+        {
+          ...base(
+            'verify',
+            `the patch did not satisfy the spec — verdict ${fixedResult.verdict}`,
+            'The patch is not opened as a PR. Read the failing assertions: they say what the fix ' +
+              'still has to establish. Do not re-run the same transform expecting a different answer.',
+          ),
+          kind: 'FIX-DID-NOT-VERIFY',
+          patch,
+          baseline,
+          fixed,
+        },
+        t,
+      );
+    }
+    record('verify', 'ok', `PASS — ${summarise(fixed)}`, t);
+
+    /* ---- 10. vacuity guard ------------------------------------------------ */
+    //
+    // The same spec, against the UNTOUCHED substrate, must still FAIL. Without
+    // this a spec that asserts nothing passes step 9 and looks like a fix. It is
+    // re-run rather than reusing step 5's verdict on purpose: a fixer that
+    // edited the original in place would otherwise be invisible.
+    t = clock();
+    const guardResult = await run(baselineUrl, spec, 'unpatched');
+    const vacuity = evidenceOf(guardResult, baselineUrl);
+    if (guardResult.verdict !== 'FAIL') {
+      return escalate(
+        {
+          ...base(
+            'vacuity',
+            `the unpatched substrate no longer FAILs (${guardResult.verdict}), so the PASS was not caused by the fix`,
+            'Do not ship. Either the spec asserts nothing, or the fixer wrote into the baseline ' +
+              'itself. This is an oracle defect and outranks the ticket.',
+          ),
+          kind: 'VACUOUS-PASS',
+          patch,
+          fixed,
+          vacuity,
+        },
+        t,
+      );
+    }
+    record('vacuity', 'ok', `unpatched substrate still FAILs — ${summarise(vacuity)}`, t);
+
+    /* ---- 11. regression — G5, after vs before ----------------------------- */
+    t = clock();
+    const regression = await measureRegression({
+      session,
+      before,
+      beforeError,
+      intendedScope: input.intendedScope,
+      spec: patchedSpec,
+      goto: () => goto(patchedUrl, patchedSpec),
+    });
+    if (regression.status === 'fail') {
+      return escalate(
+        {
+          ...base(
+            'regression',
+            `the patch introduced ${regression.regression?.newViolations.length ?? 0} violation(s) outside the intended change`,
+            'Not shipped. The fix is correct about its own subtree and broke something else — the ' +
+              'exact class G5 exists to catch (an a11y fix breaking another a11y feature, both axe-clean).',
+          ),
+          kind: 'REGRESSION-DETECTED',
+          patch,
+          regression,
+          fixed,
+        },
+        t,
+      );
+    }
+    if (!regression.measured) {
+      return escalate(
+        {
+          ...base(
+            'regression',
+            `no regression check ran: ${String(regression.detail['error'] ?? 'G5 abstained')}`,
+            'Not shipped. "Nothing broke" and "nobody looked" are different facts and this run has ' +
+              'the second. Supply an intendedScope that is narrower than the document and re-run.',
+          ),
+          kind: 'REGRESSION-NOT-MEASURED',
+          patch,
+          regression,
+          fixed,
+        },
+        t,
+      );
+    }
+    record('regression', 'ok', `G5 clean — ${regression.assertions.map((a) => a.actual ?? a.id).join('; ')}`, t);
+
+    /* ---- 12. outcome ------------------------------------------------------ */
+    t = clock();
+    const testHooks = await scanTestHooks(deps, patch, fixRequest);
+    const warnings: string[] = [];
+    if (!testHooks.checked) warnings.push(testHooks.note);
+    else if (testHooks.references.length > 0) {
+      warnings.push(
+        `${testHooks.references.length} test(s) locate an element by a string this patch changes ` +
+          `— CI goes red and the PR is rejected regardless of this verdict: ` +
+          `${testHooks.references.map((r) => `${r.file}${r.line ? `:${r.line}` : ''} (${r.hook})`).join(', ')}`,
+      );
+    }
+    for (const p of Object.values(params)) {
+      if (p.source === 'substrate' && p.kind === 'selector') {
+        warnings.push(
+          `${p.slot} was resolved from the phrase "${p.phrase}" against the live page, not supplied: ${p.evidence}`,
+        );
+      }
+    }
+
+    const prReady: PrReady = {
+      kind: 'PR-READY',
+      compileKey,
+      specId: spec.specId,
+      params,
+      patch,
+      baseline,
+      fixed,
+      vacuity,
+      regression,
+      scope: scopeEvidence,
+      testHooks,
+      warnings,
+    };
+    record('outcome', 'ok', `PR-READY${warnings.length ? ` with ${warnings.length} warning(s)` : ''}`, t);
+    return done(prReady);
+  } finally {
+    await opened?.dispose().catch(() => undefined);
+  }
+}
+
+/* ------------------------------------------------------------------------- *
+ * Helpers
+ * ------------------------------------------------------------------------- */
+
+/** Gate 0's `PatternParams` shape — slot to primitive, dropping the provenance. */
+function patternParams(params: ResolvedParams): Record<string, string | number> {
+  const out: Record<string, string | number> = {};
+  for (const p of Object.values(params)) out[p.slot] = p.value;
+  return out;
+}
+
+function evidenceOf(result: VerifyResult, url: string): VerdictEvidence {
+  return {
+    verdict: result.verdict,
+    specId: result.specId,
+    url,
+    assertions: result.target.map(
+      (a): AssertionEvidence => ({
+        id: a.assertionId,
+        status: a.status,
+        ...(a.expected !== undefined ? { expected: a.expected } : {}),
+        ...(a.actual !== undefined ? { actual: a.actual } : {}),
+        ...(a.reason !== undefined ? { reason: a.reason } : {}),
+      }),
+    ),
+    reasons: result.reasons,
+    gates: Object.fromEntries(
+      Object.entries(result.gates).map(([id, g]) => [id, g?.status ?? 'missing']),
+    ),
+    durationMs: result.durationMs,
+  };
+}
+
+function summarise(e: VerdictEvidence): string {
+  return e.assertions
+    .map((a) => `${a.id}:${a.status}${a.actual !== undefined ? ` ${JSON.stringify(a.actual)}` : ''}`)
+    .join(' | ');
+}
+
+interface MeasureRegressionArgs {
+  readonly session: PageSession;
+  readonly before: RegressionScan | undefined;
+  readonly beforeError: string | undefined;
+  readonly intendedScope: string | null;
+  readonly spec: AssertionSpec;
+  readonly goto: () => Promise<void>;
+}
+
+/**
+ * Run G5 on the patched page against the before-scan.
+ *
+ * The gate is consumed exactly as it is written — `scanForRegression` before the
+ * patch, `createRegressionGate` after — and this runner is `toRegression`'s
+ * caller at the runner layer. Nothing here reimplements the diff: the identity
+ * scheme is ADR 0002's and belongs to the gate.
+ *
+ * Every failure mode lands on `measured: false`, which the caller turns into an
+ * escalation rather than a pass. "We did not measure whether this patch broke
+ * anything" must never read as "this patch broke nothing".
+ */
+async function measureRegression(args: MeasureRegressionArgs): Promise<RegressionEvidence> {
+  const unmeasured = (error: string, detail: Record<string, unknown> = {}): RegressionEvidence => ({
+    measured: false,
+    status: 'inconclusive',
+    intendedScope: args.intendedScope,
+    assertions: [],
+    detail: { error, ...detail },
+    regression: null,
+  });
+
+  if (!args.before) {
+    return unmeasured(
+      args.beforeError ??
+        'no before-scan was taken, so there is nothing to compare the patched page against',
+    );
+  }
+
+  let result: GateResult;
+  try {
+    // Back to the patched page: step 10 navigated away to re-check the
+    // untouched substrate, and a regression gate reading the wrong page would
+    // compare the baseline against itself and call it clean.
+    await args.goto();
+    result = await createRegressionGate(args.session, {
+      baseline: args.before,
+      intendedScope: args.intendedScope,
+    }).run({ spec: args.spec });
+  } catch (err) {
+    return unmeasured(`G5 threw: ${err instanceof Error ? err.message : String(err)}`);
+  }
+
+  let regression = null;
+  try {
+    regression = toRegression(result);
+  } catch (err) {
+    return unmeasured(
+      `G5 produced a result its own toRegression() could not shape: ${
+        err instanceof Error ? err.message : String(err)
+      }`,
+      { gateStatus: result.status },
+    );
+  }
+
+  return {
+    measured: regression.measured,
+    status: result.status,
+    intendedScope: args.intendedScope,
+    assertions: result.assertions.map(
+      (a): AssertionEvidence => ({
+        id: a.assertionId,
+        status: a.status,
+        ...(a.expected !== undefined ? { expected: a.expected } : {}),
+        ...(a.actual !== undefined ? { actual: a.actual } : {}),
+        ...(a.reason !== undefined ? { reason: a.reason } : {}),
+      }),
+    ),
+    detail: result.detail ?? {},
+    regression,
+  };
+}
+
+/**
+ * PHASE5 §4's detection requirement: 5 of 10 real fixes had to update test
+ * selectors in lockstep, and a bot that changes an `aria-label` used as a
+ * Playwright hook turns CI red — the PR is rejected regardless of the verdict.
+ *
+ * When no scanner is injected the result says **nobody looked**. It never says
+ * "no references found", which would be the same laundering `Regression` grew a
+ * `measured` flag to stop.
+ */
+async function scanTestHooks(
+  deps: RunTicketDeps,
+  patch: Patch,
+  req: FixRequest,
+): Promise<TestHookEvidence> {
+  if (!deps.findTestReferences) {
+    return {
+      checked: false,
+      references: [],
+      note:
+        'no test-hook scanner was injected, so nothing checked whether a test locates an element ' +
+        'by a string this patch changes. Measured on the real backlog: 5 of 10 fixes had to update ' +
+        'test selectors in lockstep, and CI failing sinks the PR whatever the oracle said.',
+    };
+  }
+  try {
+    const references = await deps.findTestReferences(patch, req);
+    return {
+      checked: true,
+      references,
+      note:
+        references.length === 0
+          ? 'no test locates an element by a string this patch changes'
+          : `${references.length} test reference(s) would have to change in lockstep`,
+    };
+  } catch (err) {
+    return {
+      checked: false,
+      references: [],
+      note: `the test-hook scanner threw, so nothing was checked: ${
+        err instanceof Error ? err.message : String(err)
+      }`,
+    };
+  }
+}

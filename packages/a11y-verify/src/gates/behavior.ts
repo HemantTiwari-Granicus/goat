@@ -1,4 +1,11 @@
-import { assertionsOfKind, type AssertionSpec, type BehaviorScenario } from '@wcag-bot/assertion-spec';
+import {
+  assertionsOfKind,
+  behaviorParamsFor,
+  checkBehaviorParams,
+  REVERSE_ARROW_KEY,
+  type AssertionSpec,
+  type BehaviorScenario,
+} from '@wcag-bot/assertion-spec';
 import type { Page } from 'playwright';
 import type { Gate, GateContext, GateResult, AssertionOutcome } from '../types.js';
 import type { PageSession } from '../substrate/playwright.js';
@@ -19,6 +26,16 @@ import type { PageSession } from '../substrate/playwright.js';
  *  2. **This gate mutates the page**, so it declares `mutatesPage` and resets
  *     between assertions. Without both, the verdict depends on assertion order
  *     and the gate can create the state a later gate is asked to verify.
+ *  3. **A param name a scenario does not read is a refusal, not a shrug.** Every
+ *     scenario declares its params in `BEHAVIOR_SCENARIO_PARAMS`; anything else
+ *     abstains here, before the page is touched. Previously `need('x') ?? scope`
+ *     dropped the unrecognised name in silence and retargeted the assertion to
+ *     the spec's target selector. Measured on the ordinary MUI shape — a drawer
+ *     as the target, its confirm dialog portalled to `body` — where Escape
+ *     closes the drawer and leaves the dialog up: `escape-closes` was handed
+ *     `params.dialog`, read `params.target`, watched the DRAWER vanish, and
+ *     returned PASS. Same shape as the `matchExpectation` false-PASS, in a
+ *     different bag of keys.
  */
 
 interface FocusStop {
@@ -87,8 +104,31 @@ async function runScenario(
   scope: string,
   params: Record<string, unknown>,
 ): Promise<AssertionOutcome> {
-  const need = (key: string): string | undefined =>
-    typeof params[key] === 'string' ? (params[key] as string) : undefined;
+  // Refuse before touching the page. A name this scenario does not read used to
+  // be dropped in silence, and the assertion then evaluated against `scope` —
+  // a different element, and normally a wider one. Nothing failed, nothing
+  // abstained; the gate reported a confident PASS about something it had not
+  // been asked to look at.
+  const unusable = checkBehaviorParams(scenario, params);
+  if (unusable) return undecided(id, unusable);
+
+  // Reading an undeclared key is a defect in THIS file, not in the spec: the
+  // table is the contract both Gate 0 and this switch are held to, so a scenario
+  // that reads a name it did not declare must fail loudly rather than quietly
+  // resolve to `undefined` and fall back to the scope. `verify()` isolates the
+  // throw into a gate-level `inconclusive`, so it can never become a PASS.
+  const declared = new Set(behaviorParamsFor(scenario).map((p) => p.name));
+  const need = (key: string): string | undefined => {
+    if (!declared.has(key)) {
+      throw new Error(
+        `behaviour scenario '${scenario}' read params.${key}, which it does not declare in ` +
+          `BEHAVIOR_SCENARIO_PARAMS — add it there or the compiler cannot emit it`,
+      );
+    }
+    // `checkBehaviorParams` has already rejected a declared param carrying a
+    // non-string or blank value, so this is a presence test, not a type filter.
+    return typeof params[key] === 'string' ? (params[key] as string) : undefined;
+  };
 
   switch (scenario) {
     case 'tab-order-matches-dom': {
@@ -235,6 +275,10 @@ async function runScenario(
 
     case 'focus-returns-to-invoker': {
       const invoker = need('invoker');
+      // Unreachable — `checkBehaviorParams` refuses a missing required param
+      // with the same wording. Kept for type narrowing and as a second line of
+      // defence, because a `undefined` spliced into a selector produces the
+      // string "undefined", which matches nothing and reads as a working spec.
       if (!invoker) return undecided(id, 'scenario requires params.invoker');
       const target = need('target') ?? scope;
 
@@ -364,7 +408,13 @@ async function runScenario(
     case 'arrow-keys-traverse-composite': {
       const composite = need('composite') ?? scope;
       const key = need('key') ?? 'ArrowDown';
-      const back = key === 'ArrowDown' ? 'ArrowUp' : 'ArrowDown';
+      // The reverse of the key actually pressed. `key === 'ArrowDown' ?
+      // 'ArrowUp' : 'ArrowDown'` walked a horizontal toolbar forward with
+      // ArrowRight and back with ArrowDown — a different axis — so the
+      // round-trip check below could not pass on correct markup. The map is
+      // also what makes an unrecognised key value refusable rather than
+      // silently treated as ArrowDown.
+      const back = REVERSE_ARROW_KEY[key] ?? 'ArrowUp';
 
       const items = await countItems(page, composite);
       if (items < 0) return undecided(id, `${composite} matched no element`);
@@ -498,6 +548,9 @@ async function runScenario(
     case 'focus-moves-into-region-on-open': {
       const trigger = need('trigger');
       const region = need('region');
+      // Unreachable, as above: both are declared `required`. This scenario is
+      // the one the rest of the file was rewritten to look like — it names both
+      // of its elements outright and takes no scope fallback at all.
       if (!trigger || !region) {
         return undecided(id, `scenario requires both 'trigger' and 'region' params`);
       }

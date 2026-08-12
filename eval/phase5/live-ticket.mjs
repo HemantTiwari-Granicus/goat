@@ -1,0 +1,96 @@
+/**
+ * Solve ONE real WCAG ticket against the LIVE, RUNNING Apex.
+ *
+ * DMSMVR-4196 — "No skip to main content link". The human fix shipped, so the
+ * defect was reintroduced on a scratch branch (`wcag-bot-demo`) to get a real
+ * pre-fix app: the live page now has no skip link and "Home" as its first link.
+ *
+ * Everything else is real — the running app, the real React source, the real
+ * write boundary, the real gates.
+ */
+import { readFileSync } from 'node:fs';
+import { chromium } from 'playwright';
+import { runTicket } from '@wcag-bot/runner';
+
+const BASE = 'https://dms-test.local.granicuscrm.com';
+const STATE = '/private/tmp/claude-502/-Users-Shared-sv-kubernetes/8740d4a6-befb-4696-8f3a-cce4c1f45853/scratchpad/apex-state.json';
+const APEX = '/Users/Shared/sv-kubernetes/applications/apex';
+
+function authedOpener() {
+  let browser;
+  return async (substrate) => {
+    browser ??= await chromium.launch({ headless: true });
+    const context = await browser.newContext({
+      storageState: JSON.parse(readFileSync(STATE, 'utf8')),
+      ignoreHTTPSErrors: true,
+      viewport: { width: 1440, height: 900 },
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(45_000);
+    const url = substrate.kind === 'component' ? substrate.harnessUrl : substrate.url;
+    const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+    if (response && !response.ok()) {
+      await context.close();
+      throw new Error(`substrate did not load: HTTP ${response.status()} at ${url}`);
+    }
+    return { session: { page, engine: 'chromium', supportsCdp: true, close: () => context.close() }, dispose: async () => { await context.close(); } };
+  };
+}
+
+const { createRunnerFixer, createRunnerPatchApplier, createRunnerTestHookScanner } =
+  await import('@wcag-bot/codemod');
+const fix = createRunnerFixer();
+const applyPatch = createRunnerPatchApplier();
+const findTestReferences = createRunnerTestHookScanner();
+
+const result = await runTicket(
+  {
+    ticket: {
+      key: 'DMSMVR-4196',
+      url: 'https://jira.granicus.com/browse/DMSMVR-4196',
+      title: 'No skip to main content link',
+      body: 'There is no mechanism to bypass the repeated navigation block.',
+    },
+    substrate: { kind: 'page', url: `${BASE}/inquiries/`, setup: [{ do: 'waitFor', selector: 'button' }] },
+    classification: { key: 'pattern:bypass-block-skip-link', params: {} },
+    selectors: { link: 'a.skipLink', bypasses: 'nav' },
+    intendedScope: null,
+    scope: {
+      allowedWritePaths: ['containers/react/src/**'],
+      deniedWritePaths: ['**/node_modules/**', '**/.git/**', '**/*.test.*'],
+      maxFilesChanged: 5,
+      maxLinesChanged: 60,
+    },
+    fixHint: {
+      codemod: 'insert-skip-link',
+      repoRoot: APEX,
+      files: [
+        'containers/react/src/components/App/AppContent.tsx',
+        'containers/react/src/components/MainContent/MainContent.tsx',
+      ],
+      params: { nav: 'headerContainer', main: 'main-content' },
+    },
+  },
+  {
+    fix,
+    // WITHOUT this the runner never writes anything and then verifies the
+    // ORIGINAL page — it fails closed (FIX-DID-NOT-VERIFY, never a false
+    // PR-READY) but the diagnosis reads as "the transform was inadequate"
+    // when the truth is "the patch was never applied".
+    applyPatch,
+    findTestReferences,
+    openSession: authedOpener(),
+  },
+);
+
+console.log('='.repeat(100));
+console.log(`OUTCOME: ${result.outcome.kind}    key=${result.compileKey}    specId=${result.specId}`);
+console.log('='.repeat(100));
+if (result.outcome.summary) console.log('summary :', result.outcome.summary);
+if (result.outcome.action) console.log('action  :', result.outcome.action);
+if (result.outcome.reason) console.log('reason  :', String(result.outcome.reason).slice(0, 700));
+console.log('\nsteps:');
+for (const s of result.steps) {
+  console.log(`  ${String(s.index).padStart(2)}. ${s.step.padEnd(12)} ${s.status.padEnd(10)} ${String(s.detail).slice(0, 130)}`);
+}
+process.exit(0);

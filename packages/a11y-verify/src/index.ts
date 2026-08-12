@@ -1,13 +1,18 @@
 import { parseSpec, type AssertionSpec } from '@wcag-bot/assertion-spec';
 import {
-  EMPTY_REGRESSION,
+  UNMEASURED_REGRESSION,
   type Gate,
   type GateId,
   type GateResult,
   type Regression,
   type VerifyResult,
 } from './types.js';
-import { computeVerdict, mergeOutcomes } from './verdict.js';
+import { toRegression } from './gates/regression.js';
+import {
+  computeVerdict,
+  mergeOutcomes,
+  type RegressionExpectation,
+} from './verdict.js';
 
 export * from './types.js';
 export * from './verdict.js';
@@ -30,13 +35,141 @@ export * from './ax/read.js';
 /** Bumped on any change that could move a verdict. Recorded on every result. */
 export const VERIFIER_VERSION = '0.0.1';
 
+/**
+ * The caller's declaration of **which kind of run this is** — the fact
+ * `verify()` cannot observe for itself: whether a patch was applied to the
+ * substrate this run is looking at.
+ *
+ *  - `'unpatched'` — no patch precedes this run (a baseline run, a calibration
+ *    case, a plain scan). There is genuinely nothing to regression-check, and
+ *    an unmeasured regression may accompany a PASS.
+ *  - `'patched'` — a patch is under verification. A PASS now requires measured
+ *    regression evidence (a G5 gate with a before-scan, or `regression`);
+ *    declaring this and omitting the evidence is an INCONCLUSIVE, never a pass.
+ *  - `{ patched: true, acceptUnmeasuredRegression }` — a patch is under
+ *    verification and the caller **explicitly** accepts that this call measures
+ *    no regression, with a reason the verdict prints. For pipelines that run G5
+ *    outside `verify()` (the runner measures it as its own step 11) and for
+ *    harnesses that measure the confirm direction only. What was silent
+ *    forgetting becomes a grep-able sentence in the verdict.
+ *
+ * **Omitting the declaration is not an endorsement of the old behaviour.** An
+ * undeclared run can still FAIL — a failure is evidence and silence never
+ * suppresses it — but it can no longer PASS with an unmeasured regression:
+ * round 10 left that hole open ("the trigger is only as honest as the caller")
+ * and this type is what closes it. Undeclared-with-`baseline` still infers
+ * `'patched'`, since supplying a pre-fix result to compare against already says
+ * so; it is the *absence* of every signal that now abstains instead of passing.
+ */
+export type RunDeclaration =
+  | 'unpatched'
+  | 'patched'
+  | { readonly patched: true; readonly acceptUnmeasuredRegression: string };
+
 export interface RunOptions {
   readonly spec: AssertionSpec;
   readonly gates: readonly Gate[];
+  /**
+   * The pre-fix run this one is being compared against.
+   *
+   * Supplying it still declares this a **patch verification** (it is the field
+   * that already carried the meaning — `GateContext.baseline`: *"Absent on a
+   * baseline run"*), so a regression check stays mandatory whenever it is
+   * present. What its presence can no longer do is carry the whole burden: its
+   * *absence* used to read as "baseline run", which made forgetting it a silent
+   * PASS. That side now belongs to `run` — see `RunDeclaration`.
+   */
   readonly baseline?: VerifyResult;
-  /** Regression evidence, supplied by G5. Defaults to empty on a baseline run. */
+  /**
+   * Regression evidence the CALLER measured — visual diffs, unit tests, an
+   * engine this package does not run. G5's own evidence no longer has to come
+   * through here: when a G5 gate is in `gates`, `verify()` reads its result
+   * directly and merges the two.
+   *
+   * Absent means *not measured*, which is now distinguishable from measured and
+   * clean; it does not default to an empty-but-measured value.
+   */
   readonly regression?: Regression;
+  /**
+   * Which kind of run this is — see `RunDeclaration`.
+   *
+   * Optional in the signature so existing callers keep compiling, but not
+   * optional in effect: an undeclared run with no measured regression cannot
+   * PASS. The declaration is where "there was nothing to check" stops being
+   * inferable from silence.
+   */
+  readonly run?: RunDeclaration;
   readonly now?: () => number;
+}
+
+/**
+ * Resolve the caller's declaration into what the verdict may claim.
+ *
+ * Throws on the two caller bugs, for the same reason an invalid spec throws: a
+ * verdict implies the question was well-posed, and manufacturing one here would
+ * hide the defect at exactly the layer meant to catch it.
+ *
+ *  - `'unpatched'` alongside `baseline` is a contradiction — handing over a
+ *    pre-fix result to compare against IS the claim that this run verifies a
+ *    patch. Silently preferring either side would let the two meanings drift.
+ *  - A malformed declaration (an unknown string, a waiver without a reason)
+ *    must not be shrugged into `'undeclared'`: the caller *tried* to declare,
+ *    and downgrading a botched claim to silence is how `params: {nonesuch}`
+ *    passed nine round-9 false-PASSes.
+ */
+function resolveExpectation(
+  run: RunDeclaration | undefined,
+  hasBaseline: boolean,
+): RegressionExpectation {
+  if (run === undefined) return hasBaseline ? 'required' : 'undeclared';
+  if (run === 'unpatched') {
+    if (hasBaseline) {
+      throw new Error(
+        "verify() was told run: 'unpatched' and also given `baseline` — a pre-fix result to " +
+          'compare against is what makes a run a patch verification, so both cannot be true. ' +
+          'Drop the baseline, or declare the run patched.',
+      );
+    }
+    return 'not-expected';
+  }
+  if (run === 'patched') return 'required';
+  const patched = (run as { patched?: unknown }).patched;
+  const reason = (run as { acceptUnmeasuredRegression?: unknown }).acceptUnmeasuredRegression;
+  if (patched !== true || typeof reason !== 'string' || reason.trim() === '') {
+    throw new Error(
+      `verify() was given an invalid run declaration ${JSON.stringify(run)} — ` +
+        "expected 'unpatched', 'patched', or { patched: true, acceptUnmeasuredRegression: " +
+        "'<non-empty reason>' }. A waiver without a reason is the silent skip this field exists " +
+        'to make impossible.',
+    );
+  }
+  return { waived: reason };
+}
+
+/**
+ * Combine caller-supplied regression evidence with G5's.
+ *
+ * `measured` is a disjunction: either source having looked means somebody
+ * looked. Everything else is a union, because two sources reporting different
+ * regressions both reported real ones.
+ */
+function mergeRegression(a: Regression | undefined, b: Regression | undefined): Regression {
+  if (!a) return b ?? UNMEASURED_REGRESSION;
+  if (!b) return a;
+  return {
+    measured: a.measured || b.measured,
+    newViolations: [...a.newViolations, ...b.newViolations],
+    axTreeDiff: [...a.axTreeDiff, ...b.axTreeDiff],
+    visualDiff: [...a.visualDiff, ...b.visualDiff],
+    unresolvedIncomplete: [...a.unresolvedIncomplete, ...b.unresolvedIncomplete],
+    // A failure anywhere is a failure; 'skipped' must never overwrite a real result.
+    unitTests:
+      a.unitTests === 'fail' || b.unitTests === 'fail'
+        ? 'fail'
+        : a.unitTests === 'pass' || b.unitTests === 'pass'
+          ? 'pass'
+          : 'skipped',
+  };
 }
 
 /**
@@ -63,6 +196,11 @@ export async function verify(opts: RunOptions): Promise<VerifyResult> {
   // A malformed spec is a caller bug, so it throws rather than returning
   // INCONCLUSIVE: a verdict implies the spec was checkable, and manufacturing
   // one here would hide the defect at exactly the layer meant to catch it.
+  // Resolve the run declaration BEFORE anything runs: a contradictory or
+  // malformed declaration is a caller bug, and it should throw before a browser
+  // spins up, not after every gate has spent its budget.
+  const regressionExpectation = resolveExpectation(opts.run, opts.baseline !== undefined);
+
   let validated: AssertionSpec;
   try {
     // Use the VALIDATED value, not the original. Running the gates against the
@@ -144,11 +282,27 @@ export async function verify(opts: RunOptions): Promise<VerifyResult> {
   // Merge before deciding: G2a abstaining on what only G2b can see must not sit
   // alongside G2b's answer and block the verdict.
   const target = mergeOutcomes(Object.values(gates).flatMap((g) => g.assertions));
-  const regression = opts.regression ?? EMPTY_REGRESSION;
+
+  // Wire G5 into the verdict. `toRegression` existed and had ZERO callers
+  // repo-wide, so a G5 that ran and failed still reached `computeVerdict` as an
+  // empty regression, `VerifyResult.regression` reported clean, and
+  // `formatFeedback` printed nothing about the violations the patch introduced.
+  // Dead code shaped exactly like the missing wiring reads as done, which is why
+  // this is wired rather than deleted.
+  const g5 = gates.G5;
+  const regression = mergeRegression(opts.regression, g5 ? toRegression(g5) : undefined);
+
   const { verdict, reasons } = computeVerdict({
     gates,
     target,
     regression,
+    // What this run declared about itself — resolved up top, before the gates
+    // ran. Round 10 inferred a boolean from `baseline !== undefined` and left
+    // the residue on record: a caller that verifies a fix and simply forgets
+    // the field was indistinguishable from a baseline run, and PASSed. Now the
+    // exemption has to be said out loud (`run: 'unpatched'`, or an explicit
+    // waiver); silence plus an unmeasured regression abstains.
+    regressionExpectation,
     // Reconciling against the spec is what stops an uncovered assertion from
     // disappearing into a PASS.
     expectedAssertionIds: validated.assertions.map((a) => a.id),

@@ -169,6 +169,15 @@ export const AssertionSchema = z.discriminatedUnion('kind', [
         /** How many elements must match. Absence is a FAIL, never inapplicable. */
         count: z.number().int().nonnegative().optional(),
       })
+      // `.strict()`, for the same reason `AxExpectationSchema` has it — and it
+      // was missed here, in a gate written afterwards, exactly as the
+      // `attributePresent: {}` hole was. A non-strict `z.object` STRIPS unknown
+      // keys, so `{ attributeAbsent: ['aria-label'], attributePresnt: {…} }`
+      // validated as `{ attributeAbsent: […] }`: half the expectation vanished
+      // and the survivor decided the verdict. The `.refine` below cannot see it
+      // — it only fires when EVERY key is unrecognised, which is not how a
+      // misspelling occurs in practice.
+      .strict()
       .refine((v) => Object.keys(v).length > 0, {
         message: 'expectation must assert at least one property',
       }),

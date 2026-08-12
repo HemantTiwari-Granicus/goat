@@ -12,7 +12,7 @@ defect. Then read [COMPLETENESS.md](./COMPLETENESS.md) (why Phase 2 is what it i
 [eval/phase2/RESULTS.md](./eval/phase2/RESULTS.md) (what the bot can and cannot do today).
 
 ```bash
-pnpm install && pnpm build && pnpm test    # 255 tests, ~2 min
+pnpm install && pnpm build && pnpm test    # 280 tests, ~2 min
 node eval/phase2/run.mjs                   # the 10-ticket run: 7 solved, 3 refused
 cd packages/a11y-verify && node scripts/calibrate-full.mjs   # ACT calibration, ~4 min
 ```
@@ -55,7 +55,7 @@ not parity.
 |---|---|
 | Oracle false-PASS | **0.00%** over 106 known-failing ACT cases, stable across 8 calibration runs |
 | Gates built | **G1, G2a, G2b, G3, G4, G5, G6, G7, G8** — all of them |
-| Tests | **255** green, typecheck and build clean |
+| Tests | **280** green, typecheck and build clean — 17 `aria-at-data` · 23 `assertion-spec` · 8 `gate0` · 232 `a11y-verify`. *(Measured 2026-08-12. The figure was recorded as 255; a session verifying against that number would have chased a phantom regression.)* |
 | Real tickets solved end-to-end | **7 of 10**, 3 refused with evidence, 0 false PASSes |
 | Gate 0 coverage of ACT corpus | 28.1% |
 | Adversarial rounds | **8**, 60+ defects fixed, ~35 of them false-PASSes |

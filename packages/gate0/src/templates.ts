@@ -36,6 +36,9 @@ const named = (
   actRuleId,
   ruleName,
   wcagSc,
+  // Hardcoded because every accessible-name rule below sits under 4.1.2, 1.1.1
+  // or 1.3.1, all of which are level A. Adding a name rule under an AA
+  // criterion means giving this the same parameter `engineRule` carries.
   level: 'A',
   scope: 'component',
   applicability,
@@ -57,11 +60,17 @@ const engineRule = (
   axeRuleId: string,
   applicability = 'body',
   scope: 'component' | 'page' = 'component',
+  // Defaulted, never derived — and the default is the trap. `level` is copied
+  // verbatim into `criterion.level`, so it is not cosmetic: it is what anything
+  // downstream filters and reports by. `A` was hardcoded here, which silently
+  // misreported every spec compiled from b4f0c3 (SC 1.4.4 Resize Text is AA).
+  // Read the level off the criterion, not off this default.
+  level: 'A' | 'AA' = 'A',
 ): RuleTemplate => ({
   actRuleId,
   ruleName,
   wcagSc,
-  level: 'A',
+  level,
   scope,
   applicability,
   build: () => [{ kind: 'rule', id: axeRuleId, engine: 'axe', ruleId: axeRuleId }],
@@ -194,7 +203,11 @@ export const TEMPLATES: readonly RuleTemplate[] = [
   engineRule('b5c3f8', 'HTML page has lang attribute', '3.1.1', 'html-has-lang', 'html', 'page'),
   engineRule('bf051a', 'HTML page lang attribute has valid language tag', '3.1.1', 'html-lang-valid', 'html', 'page'),
   engineRule('2779a5', 'HTML page has non-empty title', '2.4.2', 'document-title', 'html', 'page'),
-  engineRule('b4f0c3', 'Meta viewport allows for zoom', '1.4.4', 'meta-viewport', 'html', 'page'),
+  // The one AA rule reached through a helper: SC 1.4.4 Resize Text is level AA,
+  // and every other template here is A. Verified against `scFromPage` in the ACT
+  // corpus (`packages/act-corpus/data/raw/rules-merged.json`), which is also
+  // where the rest of this file's levels were checked.
+  engineRule('b4f0c3', 'Meta viewport allows for zoom', '1.4.4', 'meta-viewport', 'html', 'page', 'AA'),
   // Flags all 4 `failed` cases when axe is measured directly. Through the full
   // oracle only 3 score, because these fixtures navigate away mid-load and
   // `page.goto` is interrupted — a harness limit, not an engine blind spot.

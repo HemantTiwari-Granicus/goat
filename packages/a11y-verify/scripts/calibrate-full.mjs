@@ -129,6 +129,11 @@ async function worker() {
         .catch(() => page.goto(url, { waitUntil: 'commit', timeout: 15_000 }));
       const result = await verify({
         spec: compiled.spec,
+        // Static corpus fixtures; nothing is ever patched here. Declared, because
+        // an undeclared run with an unmeasured regression abstains rather than
+        // PASSes — without this the 123 `passed` cases would all read
+        // INCONCLUSIVE and the confirm direction would be unmeasurable.
+        run: 'unpatched',
         gates: [
           createRulesGate(session),
           createAriaSnapshotGate(session),

@@ -72,6 +72,21 @@ export interface Violation {
 }
 
 export interface Regression {
+  /**
+   * Whether a regression check actually ran.
+   *
+   * **The three states are `measured && clean`, `measured && dirty`, and
+   * `!measured`.** They were collapsed into two: the old `EMPTY_REGRESSION` had
+   * `newViolations: []`, which is byte-identical to "we compared before and
+   * after and nothing broke". Every `verify()` call that ran no regression gate
+   * therefore reported a clean regression, and the verdict printed *"N
+   * assertion(s) passed with no regression"* from a run that measured none.
+   *
+   * An empty array is only evidence when someone looked. This flag is what says
+   * whether anyone did, and it is required rather than optional so that a new
+   * producer of `Regression` has to answer the question.
+   */
+  readonly measured: boolean;
   /** Must be empty. ~30% of LLM patches introduce new violations. */
   readonly newViolations: readonly Violation[];
   /** Tree changes outside the intended target subtree. Must be empty. */
@@ -126,10 +141,23 @@ export interface Gate {
   run(ctx: GateContext): Promise<GateResult>;
 }
 
-export const EMPTY_REGRESSION: Regression = {
+/**
+ * Nobody looked.
+ *
+ * Deliberately **not** named `EMPTY_REGRESSION` any more. That name described
+ * the shape and hid the meaning, and every read of it — in `verify()`, in the
+ * verdict's closing line, in `formatFeedback` — silently upgraded "not measured"
+ * to "measured clean". Renaming it forces every use site to state which of the
+ * three states it means.
+ */
+export const UNMEASURED_REGRESSION: Regression = {
+  measured: false,
   newViolations: [],
   axTreeDiff: [],
   visualDiff: [],
   unitTests: 'skipped',
   unresolvedIncomplete: [],
 };
+
+/** Somebody looked and found nothing. Only a gate that actually ran may claim this. */
+export const CLEAN_REGRESSION: Regression = { ...UNMEASURED_REGRESSION, measured: true };

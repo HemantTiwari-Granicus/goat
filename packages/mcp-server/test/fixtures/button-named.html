@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Named control</title>
+  </head>
+  <body>
+    <main id="content">
+      <!-- The same markup with the fix applied. Verifying this one PASS while the
+           unnamed one FAILs is what proves the tool is wired to a real oracle
+           rather than to a constant. -->
+      <button id="add" class="add" aria-label="Add activity"><span aria-hidden="true">+</span></button>
+    </main>
+  </body>
+</html>

@@ -8,7 +8,7 @@ import {
   createCdpAxTreeGate,
   verify,
   computeVerdict,
-  EMPTY_REGRESSION,
+  CLEAN_REGRESSION,
   needsCdp,
   type Gate,
   type PageSession,
@@ -101,8 +101,9 @@ describe('spec/outcome reconciliation', () => {
         { assertionId: 'a1', status: 'pass' },
         { assertionId: 'a2', status: 'inapplicable', reason: 'rule not evaluated' },
       ],
-      regression: EMPTY_REGRESSION,
+      regression: CLEAN_REGRESSION,
       expectedAssertionIds: ['a1', 'a2'],
+      regressionExpectation: 'not-expected',
     });
     expect(d.verdict).toBe('INCONCLUSIVE');
     expect(d.reasons.join(' ')).toMatch(/a2 was not verified/);
@@ -122,8 +123,9 @@ describe('spec/outcome reconciliation', () => {
         },
       },
       target: [{ assertionId: 'a1', status: 'pass' }],
-      regression: EMPTY_REGRESSION,
+      regression: CLEAN_REGRESSION,
       expectedAssertionIds: ['a1'],
+      regressionExpectation: 'not-expected',
     });
     expect(d.verdict).toBe('FAIL');
     expect(d.reasons.join(' ')).toMatch(/G5 reported failure/);
@@ -239,6 +241,7 @@ describe('state observability', () => {
 
     const result = await verify({
       spec,
+      run: 'unpatched',
       gates: [createAriaSnapshotGate(session), createCdpAxTreeGate(session)],
     });
     expect(result.verdict).toBe('PASS');

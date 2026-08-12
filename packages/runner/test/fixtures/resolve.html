@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>resolver fixture — role + accessible name</title>
+<!--
+  Built for step 2 (PHASE5 §2), one shape per resolution outcome:
+    exactly one match  — the "Main navigation" nav
+    more than one      — three elements have role=navigation
+    zero               — nothing on this page has role=tablist
+    no selector        — the third nav lives inside a shadow root, which a CSS
+                         selector cannot cross
+-->
+<nav aria-label="Main navigation"><a href="#a">Home</a></nav>
+<nav aria-label="Footer links"><a href="#b">Legal</a></nav>
+<ul id="results" aria-label="Search results">
+  <li><a href="#c">Result one</a></li>
+  <li><a href="#d">Result two</a></li>
+</ul>
+<div id="host"></div>
+<script>
+  const root = document.getElementById('host').attachShadow({ mode: 'open' });
+  root.innerHTML = '<nav aria-label="Shadow menu"><a href="#e">Deep</a></nav>';
+</script>

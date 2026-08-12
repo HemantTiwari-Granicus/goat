@@ -1,0 +1,230 @@
+/**
+ * Build a patch, check it, apply it — three separate steps, in that order.
+ *
+ * PHASE5 §0 puts `checkScope` at step 8 and the write after it, which only means
+ * anything if producing a patch and applying one are different calls. They are.
+ * `buildPatch` never touches disk; `applyPatch` refuses to write without a
+ * scope, re-runs `checkScope` itself, and verifies that what is on disk is still
+ * what the transform read.
+ */
+
+import { checkScope, type Scope, type PatchFile as ScopeFile, type ScopeCheck } from '@wcag-bot/assertion-spec';
+import { diffLines } from './diff.js';
+import { toRepoRelative, isInside } from './paths.js';
+import { refuse, type Patch, type PatchedFile, type Refusal } from './types.js';
+
+export interface BuildPatchInput {
+  readonly codemod: string;
+  readonly specId: string;
+  readonly edits: readonly { readonly path: string; readonly before: string; readonly after: string }[];
+  readonly changes: readonly string[];
+  readonly attributeChanges?: Patch['attributeChanges'];
+  readonly houseStyle: Patch['houseStyle'];
+  readonly testHookUsages?: Patch['testHookUsages'];
+  readonly notes?: readonly string[];
+}
+
+/**
+ * Turn edits into a patch, or refuse.
+ *
+ * **This is where "did not report a change it did not make" is enforced
+ * structurally.** Round 6 recorded the shape: a transform appended `tabindex` to
+ * an element that already had one, the parser silently discarded the duplicate,
+ * and the change log said it had been made. Each transform guards its own
+ * version of that, and they are all fallible; this is the backstop underneath
+ * them. An edit whose text is byte-identical to the source is dropped, and a
+ * build that claims changes while every edit is a no-op refuses instead of
+ * emitting an empty patch that a caller would read as success.
+ */
+export function buildPatch(input: BuildPatchInput): { ok: true; patch: Patch } | Refusal {
+  const files: PatchedFile[] = [];
+  const dropped: string[] = [];
+
+  for (const edit of input.edits) {
+    const rel = toRepoRelative(edit.path);
+    if (!rel.ok) return refuse('io-error', rel.reason, [edit.path]);
+    if (edit.before === edit.after) {
+      dropped.push(rel.path);
+      continue;
+    }
+    const d = diffLines(edit.before, edit.after);
+    files.push({
+      path: rel.path,
+      before: edit.before,
+      after: edit.after,
+      linesAdded: d.linesAdded,
+      linesRemoved: d.linesRemoved,
+      linesChanged: d.linesAdded + d.linesRemoved,
+      hunks: d.hunks.map((h) => ({ ...h })),
+    });
+  }
+
+  if (files.length === 0) {
+    return refuse(
+      'no-change',
+      `${input.codemod} claimed ${input.changes.length} change(s) but produced no textual difference. ` +
+        `A transform reporting a change it did not make is the DMSMVR-4196 shape that shipped a ` +
+        `false-PASS: the parser discards a duplicate attribute and the change log says otherwise.`,
+      input.changes.length ? input.changes.map((c) => `claimed: ${c}`) : [`no edits produced`],
+    );
+  }
+
+  const seen = new Set<string>();
+  for (const f of files) {
+    if (seen.has(f.path)) {
+      return refuse('io-error', `${input.codemod} produced two edits for ${f.path}; they must be merged first`, [
+        f.path,
+      ]);
+    }
+    seen.add(f.path);
+  }
+
+  const notes = [...(input.notes ?? [])];
+  if (dropped.length) {
+    notes.push(`no-op edits dropped from the patch: ${dropped.join(', ')}`);
+  }
+
+  return {
+    ok: true,
+    patch: {
+      codemod: input.codemod,
+      specId: input.specId,
+      files,
+      changes: input.changes,
+      attributeChanges: input.attributeChanges ?? [],
+      houseStyle: input.houseStyle,
+      testHookUsages: input.testHookUsages ?? [],
+      notes,
+    },
+  };
+}
+
+/**
+ * The spec's write boundary, on the patch.
+ *
+ * Deliberately a two-line wrapper around `checkScope` rather than a
+ * reimplementation — CLAUDE.md: *"wire any future runner's diff through it
+ * rather than reimplementing"*. Deny beats allow and paths are normalised there;
+ * duplicating either would be duplicating the thing most likely to drift.
+ */
+export function checkPatchScope(scope: Scope, patch: Patch): ScopeCheck {
+  const files: ScopeFile[] = patch.files.map((f) => ({ path: f.path, linesChanged: f.linesChanged }));
+  return checkScope(scope, files);
+}
+
+export interface ApplyOptions {
+  readonly repoRoot: string;
+  /**
+   * Required, not optional. An `applyPatch` that writes when handed no scope is
+   * a boundary that anyone can skip by forgetting an argument, which is how the
+   * scope fields spent the whole project declared and unread.
+   */
+  readonly scope: Scope;
+}
+
+export type ApplyResult =
+  | { readonly ok: true; readonly written: readonly string[] }
+  | { readonly ok: false; readonly kind: 'out-of-scope'; readonly reason: string; readonly reasons: readonly string[] }
+  | { readonly ok: false; readonly kind: 'stale-patch'; readonly reason: string; readonly path: string }
+  | { readonly ok: false; readonly kind: 'escapes-repo'; readonly reason: string; readonly path: string }
+  | { readonly ok: false; readonly kind: 'io-error'; readonly reason: string; readonly path: string };
+
+/**
+ * Write the patch. The only function in this package that touches disk.
+ *
+ * Three refusals before any write, and all of them before the *first* write, so
+ * a rejected patch never lands half of itself:
+ *
+ *  - the scope, re-checked here even though the runner is expected to have
+ *    checked it; this is a boundary, and a boundary that trusts its caller is a
+ *    comment
+ *  - containment, resolved against the real root — see `paths.ts` for why the
+ *    glob check does not cover this
+ *  - staleness: every file must still hold exactly the bytes the transform read.
+ *    Otherwise the patch is being applied to a file someone else has moved on
+ *    from, and `after` silently reverts their edit.
+ */
+export async function applyPatch(patch: Patch, options: ApplyOptions): Promise<ApplyResult> {
+  const { readFile, writeFile } = await import('node:fs/promises');
+  const { resolve } = await import('node:path');
+
+  const scopeCheck = checkPatchScope(options.scope, patch);
+  if (!scopeCheck.ok) {
+    return {
+      ok: false,
+      kind: 'out-of-scope',
+      reason: `the patch is outside this spec's write boundary: ${scopeCheck.reasons.join('; ')}`,
+      reasons: scopeCheck.reasons,
+    };
+  }
+
+  const root = resolve(options.repoRoot);
+  const planned: { absolute: string; text: string; path: string }[] = [];
+
+  for (const file of patch.files) {
+    const absolute = resolve(root, file.path);
+    if (!isInside(root, absolute)) {
+      return {
+        ok: false,
+        kind: 'escapes-repo',
+        reason: `${file.path} resolves to ${absolute}, which is outside ${root}`,
+        path: file.path,
+      };
+    }
+    let current: string;
+    try {
+      current = await readFile(absolute, 'utf8');
+    } catch (error) {
+      return {
+        ok: false,
+        kind: 'io-error',
+        reason: `could not read ${file.path}: ${(error as Error).message}`,
+        path: file.path,
+      };
+    }
+    if (current !== file.before) {
+      return {
+        ok: false,
+        kind: 'stale-patch',
+        reason:
+          `${file.path} has changed since the codemod read it, so applying this patch would ` +
+          `silently discard that change. Re-run the codemod against the current file.`,
+        path: file.path,
+      };
+    }
+    planned.push({ absolute, text: file.after, path: file.path });
+  }
+
+  const written: string[] = [];
+  for (const p of planned) {
+    try {
+      await writeFile(p.absolute, p.text, 'utf8');
+    } catch (error) {
+      return {
+        ok: false,
+        kind: 'io-error',
+        reason: `could not write ${p.path}: ${(error as Error).message}`,
+        path: p.path,
+      };
+    }
+    written.push(p.path);
+  }
+  return { ok: true, written };
+}
+
+/** A unified-ish rendering of the patch, for a PR body or a console report. */
+export function describePatch(patch: Patch): string {
+  const lines: string[] = [];
+  lines.push(`codemod: ${patch.codemod}  (spec ${patch.specId})`);
+  for (const change of patch.changes) lines.push(`  - ${change}`);
+  for (const file of patch.files) {
+    lines.push(`  ${file.path}  +${file.linesAdded} -${file.linesRemoved}`);
+    for (const hunk of file.hunks) {
+      lines.push(`    @@ -${hunk.beforeStart} +${hunk.afterStart} @@`);
+      for (const l of hunk.beforeLines) lines.push(`    - ${l.trim()}`);
+      for (const l of hunk.afterLines) lines.push(`    + ${l.trim()}`);
+    }
+  }
+  for (const note of patch.notes) lines.push(`  note: ${note}`);
+  return lines.join('\n');
+}

@@ -1,0 +1,10 @@
+{
+  "name": "@wcag-bot/eval-phase3",
+  "private": true,
+  "type": "module",
+  "description": "Phase 3 measurement harness: frozen ground truth (labels.json), the contamination control (strip.mjs) and the metric (score.mjs). No dependencies - node builtins only, deliberately, so the instrument cannot break for a reason unrelated to what it measures.",
+  "scripts": {
+    "test": "node score.mjs --self-test",
+    "strip": "node strip.mjs"
+  }
+}

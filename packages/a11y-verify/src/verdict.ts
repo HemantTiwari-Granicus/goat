@@ -6,6 +6,38 @@ import type {
   Verdict,
 } from './types.js';
 
+/**
+ * What this run is entitled to claim about regression, derived from the
+ * caller's declaration (`RunOptions.run`) — never from what happened to be
+ * measured.
+ *
+ * Round 10 keyed the escalation on a boolean inferred from `baseline !== undefined`
+ * and recorded the residue: *"a runner that verifies a fix and forgets `baseline`
+ * still gets no escalation"* — the forgotten case was byte-identical to the
+ * legitimate baseline run. This type is the four-way answer that makes silence
+ * its own state:
+ *
+ *  - `'required'`      — the caller declared a patch is under verification (or
+ *                        supplied `baseline`, which means the same thing). An
+ *                        unmeasured regression blocks PASS.
+ *  - `'not-expected'`  — the caller declared **no patch precedes this run**, so
+ *                        there is genuinely nothing to regress. The only state
+ *                        in which an unmeasured regression may accompany a PASS
+ *                        without further ceremony.
+ *  - `{ waived }`      — the caller declared a patch IS being verified and
+ *                        explicitly accepted the missing check, with a reason
+ *                        the verdict prints. Loud where forgetting was silent.
+ *  - `'undeclared'`    — the caller said nothing. Indistinguishable from
+ *                        forgetting, so a would-be PASS with an unmeasured
+ *                        regression abstains instead. FAIL evidence is
+ *                        unaffected — silence never suppresses a failure.
+ */
+export type RegressionExpectation =
+  | 'required'
+  | 'not-expected'
+  | 'undeclared'
+  | { readonly waived: string };
+
 export interface VerdictInput {
   readonly gates: Readonly<Partial<Record<GateId, GateResult>>>;
   readonly target: readonly AssertionOutcome[];
@@ -25,6 +57,24 @@ export interface VerdictInput {
    * explicit `[]` where a test genuinely asserts nothing.
    */
   readonly expectedAssertionIds: readonly string[];
+  /**
+   * What this run may claim about regression — see `RegressionExpectation`.
+   *
+   * Most `verify()` calls legitimately have no regression evidence: a baseline
+   * run has nothing to regress against, and the Phase 2 eval runs four gates and
+   * no G5. Forcing INCONCLUSIVE on every unmeasured run would turn 7 SOLVED into
+   * 0 — a regression, not a fix. So the escalation is conditional — but the
+   * condition is now a *declaration*, not an inference: `'not-expected'` must be
+   * said, never assumed from an absent field.
+   *
+   * **Required, not optional.** `expectedAssertionIds` used to default to `[]`
+   * and that default was fail-open; an expectation defaulting to `'not-expected'`
+   * would be the identical mistake, since every caller that forgot it would
+   * silently opt out of the check it exists to enforce. This replaced the
+   * round-10 `regressionRequired: boolean`, whose `false` collapsed "nothing to
+   * check" and "nobody said" into one value.
+   */
+  readonly regressionExpectation: RegressionExpectation;
 }
 
 export interface VerdictDecision {
@@ -89,11 +139,19 @@ export function mergeOutcomes(
  *      and poisons precision-at-merge.
  *   2. A definite failure beats uncertainty elsewhere. FAIL is actionable and is
  *      the safe direction: nothing ships on it.
- *   3. An undecidable assertion blocks PASS. The two ARIA-AT assertions that need
+ *   3. Regression evidence that was expected and never arrived blocks PASS. "We
+ *      did not look" is not "we looked and it was clean", and this is the gate
+ *      guarding the most common failure mode there is (~30% of model-authored
+ *      patches introduce a new violation).
+ *   4. An undecidable assertion blocks PASS. The two ARIA-AT assertions that need
  *      a real AT must report INCONCLUSIVE, never a vacuous pass.
- *   4. A spec where nothing was applicable cannot PASS. "No assertion failed" is
+ *   5. A spec where nothing was applicable cannot PASS. "No assertion failed" is
  *      not evidence when no assertion ran — this is the worst failure mode an
  *      oracle has, because it is silent.
+ *   6. (last) A would-be PASS from a run that never declared what kind of run it
+ *      is, with no measured regression, abstains. Last because the missing
+ *      declaration is a fact about the caller: every more specific diagnosis
+ *      outranks it, but silence must never reach the PASS line.
  */
 export function computeVerdict(input: VerdictInput): VerdictDecision {
   const reasons: string[] = [];
@@ -194,7 +252,30 @@ export function computeVerdict(input: VerdictInput): VerdictDecision {
 
   if (reasons.length > 0) return { verdict: 'FAIL', reasons };
 
-  // 3. Undecidable assertions block a pass.
+  // 3. A regression check that was expected and did not happen.
+  //
+  // Below the FAIL return on purpose: a definite failure is actionable and safe,
+  // and nothing ships on it either way, so it outranks "we could not look".
+  // Above the undecided-assertion check because it is the more specific reason.
+  //
+  // This is deliberately NOT unconditional. A baseline run has no patch to
+  // regress, and the Phase 2 eval runs four gates and no G5; escalating those
+  // would destroy 7 SOLVED verdicts to fix a defect none of them has. But the
+  // exemption must be *claimed*, not inferred: `'not-expected'` and `{waived}`
+  // are things a caller said, while `'undeclared'` is the caller saying nothing
+  // — and round 10 measured what silence buys: a runner that verifies a fix and
+  // forgets to say so gets a clean PASS from a run that compared nothing.
+  const expectation = input.regressionExpectation;
+  if (!r.measured && expectation === 'required') {
+    reasons.push(
+      'this run was verifying a patch, but no regression check ran — ' +
+        'nothing compared the page before and after, so "no new violations" is ' +
+        'unmeasured, not clean. Run G5 with a baseline scan, or supply regression evidence.',
+    );
+    return { verdict: 'INCONCLUSIVE', reasons };
+  }
+
+  // 4. Undecidable assertions block a pass.
   const undecided = input.target.filter((a) => a.status === 'inconclusive');
   if (undecided.length > 0) {
     for (const a of undecided) {
@@ -203,7 +284,7 @@ export function computeVerdict(input: VerdictInput): VerdictDecision {
     return { verdict: 'INCONCLUSIVE', reasons };
   }
 
-  // 4. Every assertion the spec asked for must have been decided.
+  // 5. Every assertion the spec asked for must have been decided.
   //
   // `inapplicable` counts as undecided: "axe did not evaluate this rule on this
   // subtree" is the absence of evidence, not evidence of absence. And an id the
@@ -226,7 +307,7 @@ export function computeVerdict(input: VerdictInput): VerdictDecision {
     return { verdict: 'INCONCLUSIVE', reasons };
   }
 
-  // 5. Nothing actually ran.
+  // 6. Nothing actually ran.
   const passed = input.target.filter((a) => a.status === 'pass');
   if (passed.length === 0) {
     reasons.push(
@@ -237,7 +318,41 @@ export function computeVerdict(input: VerdictInput): VerdictDecision {
     return { verdict: 'INCONCLUSIVE', reasons };
   }
 
-  reasons.push(`${passed.length} assertion(s) passed with no regression`);
+  // 7. A run that would PASS on its evidence, but never said what kind of run
+  // it is. LAST on purpose, unlike the 'required' escalation at step 3: a
+  // missing declaration is a fact about the CALLER, not about the page, so
+  // every more specific diagnosis above outranks it — an uncovered assertion
+  // must be reported as an uncovered assertion, not buried under boilerplate
+  // about declarations. What this step guarantees is exactly one thing: silence
+  // plus an unmeasured regression can never reach the PASS line below. "I
+  // forgot to check" and "there was nothing to check" are the same bytes from
+  // here, and round 10 measured what assuming the second one buys.
+  if (!r.measured && expectation === 'undeclared') {
+    reasons.push(
+      'every assertion passed, but nothing declared whether this run was verifying a patch, ' +
+        'and no regression check ran — from silence, "I forgot to check" and "there was ' +
+        'nothing to check" cannot be told apart, so this PASS is withheld. Declare ' +
+        "run: 'unpatched' if no patch precedes this run, run: 'patched' plus regression " +
+        'evidence if one does, or waive the check explicitly with acceptUnmeasuredRegression.',
+    );
+    return { verdict: 'INCONCLUSIVE', reasons };
+  }
+
+  // Say which state this PASS is. The old text asserted "with no regression"
+  // unconditionally, so a run that never compared anything reported the same
+  // sentence as one that did — the claim the reader most needs to distinguish,
+  // printed identically either way. An unmeasured PASS can only reach this line
+  // under an explicit claim (steps 3 blocked 'required' and 'undeclared'), so
+  // the line also says WHICH claim licensed it.
+  reasons.push(
+    r.measured
+      ? `${passed.length} assertion(s) passed, and the regression check found nothing new`
+      : typeof expectation === 'object'
+        ? `${passed.length} assertion(s) passed; regression was NOT measured on this run — ` +
+          `explicitly waived by the caller: ${expectation.waived}`
+        : `${passed.length} assertion(s) passed; regression was NOT measured on this run — ` +
+          `the caller declared it unpatched, so there was nothing to regress`,
+  );
   return { verdict: 'PASS', reasons };
 }
 

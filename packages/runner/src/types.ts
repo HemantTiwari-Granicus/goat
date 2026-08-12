@@ -1,0 +1,603 @@
+/**
+ * The runner's contract — **frozen for this round**.
+ *
+ * Track B (`packages/codemod`) implements `Fixer`. Track C (`packages/mcp-server`,
+ * `packages/cli`) renders `RunResult`. Neither may reach past these types into
+ * the runner's internals, and nothing here changes without both being told.
+ *
+ * Two shapes carry the whole design:
+ *
+ *   - **`Outcome` is a discriminated union with one variant per escalation
+ *     cause.** Not a string plus a free-text detail. A triager routes on `kind`
+ *     and reads typed evidence off the variant; adding a cause is a compile
+ *     error at every switch, which is the point. `PR-READY` is one variant of
+ *     thirteen, not the default with exceptions attached.
+ *   - **Everything the runner cannot do itself is injected** — the classifier,
+ *     the fixer, the browser session, the test-hook scanner. The runner is
+ *     twelve steps of ordinary control flow over four interfaces; that is what
+ *     lets Track B replace the fixer without touching a line of it, and what
+ *     lets the escalation paths be tested without a browser.
+ */
+import type {
+  AssertionSpec,
+  PatchFile,
+  Scope,
+  ScopeViolation,
+  Substrate,
+} from '@wcag-bot/assertion-spec';
+import type { CompileRefusal } from '@wcag-bot/gate0';
+import type { GateId, PageSession, Regression, Verdict } from '@wcag-bot/a11y-verify';
+
+/* ------------------------------------------------------------------------- *
+ * The twelve steps
+ * ------------------------------------------------------------------------- */
+
+/**
+ * PHASE5 §0, in order. Exported so a CLI can render progress and a test can
+ * assert *which* step escalated rather than matching on prose.
+ *
+ * `resolve` is listed second and **runs against an open substrate**, which the
+ * numbered pipeline does not say out loud: resolving a prose phrase by role and
+ * accessible name needs a live page, and the page cannot be opened from a spec
+ * that does not exist yet. The runner therefore opens the substrate at step 2
+ * when any slot needs resolving and reuses that session at step 4. Recorded
+ * here because it is the one place the implementation cannot follow the
+ * contract's ordering literally.
+ */
+export const PIPELINE_STEPS = [
+  'classify',
+  'resolve',
+  'compile',
+  'open',
+  'baseline',
+  'scan',
+  'fix',
+  'scope',
+  'verify',
+  'vacuity',
+  'regression',
+  'outcome',
+] as const;
+
+export type StepName = (typeof PIPELINE_STEPS)[number];
+
+export interface StepRecord {
+  readonly step: StepName;
+  /** 1-based position in `PIPELINE_STEPS`. */
+  readonly index: number;
+  readonly status: 'ok' | 'escalated' | 'skipped';
+  /** One line. What happened, in terms a triager reads without the code. */
+  readonly detail: string;
+  readonly durationMs: number;
+}
+
+/* ------------------------------------------------------------------------- *
+ * Input
+ * ------------------------------------------------------------------------- */
+
+/** The ticket, as the tracker holds it. */
+export interface RunnerTicket {
+  /** Tracker key, e.g. `DMSMVR-5110`. */
+  readonly key: string;
+  readonly url: string;
+  readonly title: string;
+  readonly body: string;
+  /**
+   * The WCAG success criterion the ticket was filed under, when the tracker
+   * records one.
+   *
+   * Cross-checked against the criterion the compiled template claims. Cheap, and
+   * it catches a template silently reclassifying a whole class of ticket — drift
+   * that is invisible in a PASS/FAIL column. Omit it and the check is skipped
+   * rather than guessed.
+   */
+  readonly wcagSc?: string;
+}
+
+/**
+ * What inference produced: a compile key and **prose** params.
+ *
+ * `params` are phrases in the ticket's own words ("the main navigation"), never
+ * CSS selectors — `@wcag-bot/inference` refuses a selector-shaped param for the
+ * reason PHASE3 §3 gives, and step 2 is what turns a phrase into a selector.
+ */
+export interface Classification {
+  readonly key: string;
+  readonly params: Readonly<Record<string, string>>;
+}
+
+export type ClassifierResult =
+  | { readonly ok: true; readonly classification: Classification }
+  /** An abstention or a refused answer. Both escalate; `code` says which. */
+  | { readonly ok: false; readonly reason: string; readonly code?: string };
+
+export type Classifier = (
+  input: RunTicketInput,
+) => Promise<ClassifierResult> | ClassifierResult;
+
+export interface RunTicketInput {
+  readonly ticket: RunnerTicket;
+  /** Where the thing under test renders. Also carries `setup`. */
+  readonly substrate: Substrate;
+  /**
+   * Skip step 1 by supplying the classification directly.
+   *
+   * The production path is host-as-classifier (PHASE3 §6): the editor's model
+   * answers, `@wcag-bot/inference` validates, and the validated answer arrives
+   * here. A caller with a key in hand does not need a classifier at all.
+   */
+  readonly classification?: Classification;
+  /**
+   * Selectors the caller already knows, per param slot. **PHASE5 §2 source 1:
+   * always allowed, always wins.**
+   *
+   * A ticket that names its own selector, or a human who has looked at the page,
+   * beats any resolution the runner could perform — and resolution is the step
+   * most likely to escalate, so this is the ordinary way a triager unblocks one.
+   */
+  readonly selectors?: Readonly<Record<string, string | number>>;
+  /** The spec's target subtree. Defaults to the pattern's own `targetParam`. */
+  readonly targetSelector?: string;
+  /**
+   * The subtree the patch is allowed to change — G5's exemption.
+   *
+   * **Required, and `null` is a real value** meaning "nothing is exempt; every
+   * new violation anywhere counts". G5 removed its own `spec.target.selector`
+   * default because that guess produced an executed vacuous PASS, and a default
+   * here would reintroduce it one layer up. The caller has to answer.
+   */
+  readonly intendedScope: string | null;
+  /** Write boundary. Defaults to Gate 0's default scope when omitted. */
+  readonly scope?: Scope;
+  readonly componentPath?: string;
+  /**
+   * Passed to the `Fixer` untouched. **The runner never reads it.**
+   *
+   * A codemod needs things no gate models — which transform to run, where the
+   * repo is checked out. Naming them here would freeze a fixer's private
+   * vocabulary into the runner's contract.
+   */
+  readonly fixHint?: unknown;
+}
+
+/* ------------------------------------------------------------------------- *
+ * Step 2 — prose params to selectors
+ * ------------------------------------------------------------------------- */
+
+/** One element the resolver looked at, in the form a triager can act on. */
+export interface ElementEvidence {
+  readonly role: string;
+  readonly name: string;
+  readonly tag: string;
+  /** A selector for this element, when one could be derived. */
+  readonly selector?: string;
+  /** The element's own opening tag, truncated. */
+  readonly snippet: string;
+}
+
+export interface ResolvedParam {
+  readonly slot: string;
+  readonly kind: 'selector' | 'count';
+  readonly value: string | number;
+  /** `caller` = supplied outright; `substrate` = resolved against the live page. */
+  readonly source: 'caller' | 'substrate';
+  /** The prose this came from, when it was resolved rather than supplied. */
+  readonly phrase?: string;
+  /** How the resolution was made, for the PR description and for review. */
+  readonly evidence?: string;
+}
+
+export type ResolvedParams = Readonly<Record<string, ResolvedParam>>;
+
+/**
+ * Why a slot could not be resolved. **Every one of these is an escalation.**
+ *
+ * PHASE5 §2 is binding: zero matches and more than one match are both
+ * escalations, and the resolver never ranks and picks. A wrong selector produces
+ * a confident fix to the wrong element, which is the worst output the system
+ * has.
+ */
+export type ParamResolutionFailure =
+  /** No selector supplied and no phrase to resolve — the key cannot compile. */
+  | {
+      readonly slot: string;
+      readonly cause: 'not-supplied';
+      readonly phrase: null;
+      readonly detail: string;
+    }
+  /** The phrase names no role this resolver knows, so there is nothing to query. */
+  | {
+      readonly slot: string;
+      readonly cause: 'no-role-in-phrase';
+      readonly phrase: string;
+      readonly detail: string;
+    }
+  /** The phrase names two different roles. Picking one would be a guess. */
+  | {
+      readonly slot: string;
+      readonly cause: 'ambiguous-role';
+      readonly phrase: string;
+      readonly roles: readonly string[];
+      readonly detail: string;
+    }
+  /** Zero elements matched. `candidates` lists what the page does have. */
+  | {
+      readonly slot: string;
+      readonly cause: 'no-match';
+      readonly phrase: string;
+      readonly role: string;
+      readonly name: string | null;
+      readonly candidates: readonly ElementEvidence[];
+      readonly detail: string;
+    }
+  /** More than one matched. Ambiguity is an escalation, not a ranking problem. */
+  | {
+      readonly slot: string;
+      readonly cause: 'ambiguous';
+      readonly phrase: string;
+      readonly role: string;
+      readonly name: string | null;
+      readonly matches: readonly ElementEvidence[];
+      readonly detail: string;
+    }
+  /** One element matched but no selector could be derived that re-finds it. */
+  | {
+      readonly slot: string;
+      readonly cause: 'unstable-selector';
+      readonly phrase: string;
+      readonly detail: string;
+    }
+  /** A `count` slot the substrate answered with zero — it would pin nothing. */
+  | {
+      readonly slot: string;
+      readonly cause: 'empty-count';
+      readonly phrase: string | null;
+      readonly detail: string;
+    }
+  /**
+   * An `act:` key given more than one element to be about.
+   *
+   * An ACT rule template declares no params and is scoped by exactly one target
+   * selector, so two named elements cannot both be it. Choosing between them is
+   * the ranking this file refuses to do.
+   */
+  | {
+      readonly slot: string;
+      readonly cause: 'multiple-target-slots';
+      readonly phrase: null;
+      readonly slots: readonly string[];
+      readonly detail: string;
+    };
+
+/* ------------------------------------------------------------------------- *
+ * Step 7 — the fixer, injected
+ * ------------------------------------------------------------------------- */
+
+/**
+ * A patch, described rather than applied.
+ *
+ * `files` is exactly what `checkScope` consumes, so the write boundary reads the
+ * fixer's own account of what it touched — the runner does not re-derive it.
+ */
+export interface Patch {
+  readonly files: readonly PatchFile[];
+  /** One line per change, for the PR body. Never empty on a successful fix. */
+  readonly changes: readonly string[];
+  /**
+   * Where the patched substrate can now be observed.
+   *
+   * Absent means "same URL" — the harness rebuilt in place, which is what a dev
+   * server does. The Phase-2 adapter writes a patched copy and returns its
+   * `file://` URL, which is the other shape.
+   */
+  readonly patchedSubstrateUrl?: string;
+}
+
+export interface FixRequest {
+  readonly ticket: RunnerTicket;
+  /** The compiled, frozen spec. The goal, not a suggestion. */
+  readonly spec: AssertionSpec;
+  readonly compileKey: string;
+  readonly params: ResolvedParams;
+  /** The reproduced defect: what the baseline verification actually saw. */
+  readonly baseline: VerdictEvidence;
+  /** `RunTicketInput.fixHint`, untouched. */
+  readonly hint?: unknown;
+}
+
+export type FixOutcome =
+  | { readonly ok: true; readonly patch: Patch }
+  /**
+   * A refusal, and the reason is load-bearing evidence, not an error string.
+   * RESULTS.md's central finding is that a codemod handles *missing* behaviour
+   * and not *wrong* behaviour; 3 of 10 real tickets refuse here, and each
+   * refusal is the product working correctly.
+   */
+  | { readonly ok: false; readonly reason: string };
+
+export type Fixer = (req: FixRequest) => Promise<FixOutcome> | FixOutcome;
+
+export type ApplyOutcome =
+  | {
+      readonly ok: true;
+      /** Where the patched substrate can now be observed, if the URL moved. */
+      readonly patchedSubstrateUrl?: string;
+      readonly written?: readonly string[];
+    }
+  | { readonly ok: false; readonly reason: string; readonly kind?: string };
+
+/**
+ * Materialise a patch — **called only after `checkScope` has passed.**
+ *
+ * Separate from `Fixer` on purpose, and this is the ordering the write boundary
+ * depends on: a fixer that wrote as it produced would put an out-of-scope patch
+ * on disk *before* step 8 could refuse it, which turns the boundary into a
+ * report. `@wcag-bot/codemod` builds this contract from the other side — a patch
+ * is data, `applyPatch` is the only function there that touches disk.
+ *
+ * Omit it when the patch is already materialised (a fixer over an in-memory
+ * fixture); the runner then verifies whatever `Patch.patchedSubstrateUrl` names.
+ */
+export type PatchApplier = (
+  patch: Patch,
+  req: FixRequest,
+) => Promise<ApplyOutcome> | ApplyOutcome;
+
+/* ------------------------------------------------------------------------- *
+ * Steps 4-11 — the substrate and the optional test-hook scan
+ * ------------------------------------------------------------------------- */
+
+export interface OpenedSubstrate {
+  readonly session: PageSession;
+  /** Close the page AND whatever launched it. Called once, in a `finally`. */
+  dispose(): Promise<void>;
+}
+
+export type SessionOpener = (substrate: Substrate) => Promise<OpenedSubstrate>;
+
+/** A place the patch's own strings are used as a test hook. */
+export interface TestHookReference {
+  readonly file: string;
+  readonly line?: number;
+  /** The string a test depends on — an `aria-label`, a `data-testid`, a name. */
+  readonly hook: string;
+  readonly detail: string;
+}
+
+/**
+ * Detect what PHASE5 §4 measured: **5 of 10 real fixes had to update test
+ * selectors in lockstep.** Change an `aria-label` a Playwright test locates by
+ * and CI goes red, and the PR is rejected whatever the oracle said.
+ *
+ * Injected, because finding those references means reading the adopter's test
+ * suite — which the runner has no business doing itself. When no scanner is
+ * supplied the runner records `checked: false` and says so in the outcome. It
+ * never records "no references found", because nobody looked.
+ */
+export type TestHookScanner = (
+  patch: Patch,
+  req: FixRequest,
+) => Promise<readonly TestHookReference[]> | readonly TestHookReference[];
+
+export interface RunTicketDeps {
+  /** Required only when `input.classification` is absent. */
+  readonly classify?: Classifier;
+  readonly fix: Fixer;
+  /** Runs between step 8 and step 9, so nothing is written before it is allowed. */
+  readonly applyPatch?: PatchApplier;
+  /** Defaults to Playwright/Chromium via `@wcag-bot/a11y-verify`. */
+  readonly openSession?: SessionOpener;
+  readonly findTestReferences?: TestHookScanner;
+  readonly now?: () => number;
+}
+
+/* ------------------------------------------------------------------------- *
+ * Evidence
+ * ------------------------------------------------------------------------- */
+
+export interface AssertionEvidence {
+  readonly id: string;
+  readonly status: 'pass' | 'fail' | 'inconclusive' | 'inapplicable';
+  readonly expected?: unknown;
+  readonly actual?: unknown;
+  readonly reason?: string;
+}
+
+/** One verification run, flattened to what an escalation has to carry. */
+export interface VerdictEvidence {
+  readonly verdict: Verdict;
+  readonly specId: string;
+  /** The substrate URL this verdict was taken against. */
+  readonly url: string;
+  readonly assertions: readonly AssertionEvidence[];
+  readonly reasons: readonly string[];
+  readonly gates: Readonly<Partial<Record<GateId, string>>>;
+  readonly durationMs: number;
+}
+
+export interface ScopeEvidence {
+  readonly ok: boolean;
+  readonly files: readonly PatchFile[];
+  readonly violations: readonly ScopeViolation[];
+  readonly reasons: readonly string[];
+  readonly allowedWritePaths: readonly string[];
+  readonly maxFilesChanged: number;
+  readonly maxLinesChanged: number;
+}
+
+/**
+ * G5's answer, with the three states kept apart.
+ *
+ * `measured` is G5's own flag, not this runner's inference. An unmeasured
+ * regression is never reported as a clean one — the laundering `Regression`
+ * gained a `measured` field to stop.
+ */
+export interface RegressionEvidence {
+  readonly measured: boolean;
+  readonly status: 'pass' | 'fail' | 'inconclusive' | 'skipped';
+  readonly intendedScope: string | null;
+  readonly assertions: readonly AssertionEvidence[];
+  readonly detail: Readonly<Record<string, unknown>>;
+  /**
+   * `toRegression(gateResult)`, when it could be built. Kept so the outcome
+   * carries the same record `verify()` consumes rather than a second dialect.
+   */
+  readonly regression: Regression | null;
+}
+
+export interface TestHookEvidence {
+  readonly checked: boolean;
+  readonly references: readonly TestHookReference[];
+  readonly note: string;
+}
+
+/* ------------------------------------------------------------------------- *
+ * Outcome
+ * ------------------------------------------------------------------------- */
+
+/**
+ * Common to every escalation. `action` is the sentence a triager acts on: who
+ * this goes to and what unblocks it.
+ */
+export interface EscalationBase {
+  readonly step: StepName;
+  readonly stepIndex: number;
+  readonly summary: string;
+  readonly action: string;
+}
+
+export interface PrReady {
+  readonly kind: 'PR-READY';
+  readonly compileKey: string;
+  readonly specId: string;
+  readonly params: ResolvedParams;
+  readonly patch: Patch;
+  readonly baseline: VerdictEvidence;
+  readonly fixed: VerdictEvidence;
+  /** The unpatched substrate, re-verified AFTER the fix. Must still FAIL. */
+  readonly vacuity: VerdictEvidence;
+  readonly regression: RegressionEvidence;
+  readonly scope: ScopeEvidence;
+  readonly testHooks: TestHookEvidence;
+  /** Non-blocking facts the reviewer needs. Never a substitute for a refusal. */
+  readonly warnings: readonly string[];
+}
+
+export type Escalation =
+  /** Step 1. No key, or the classifier abstained. */
+  | (EscalationBase & {
+      readonly kind: 'NO-KEY';
+      readonly reason: string;
+      readonly code?: string;
+    })
+  /** Step 2. A prose phrase did not resolve to exactly one element. */
+  | (EscalationBase & {
+      readonly kind: 'UNRESOLVABLE-SELECTOR';
+      readonly compileKey: string;
+      readonly failures: readonly ParamResolutionFailure[];
+      /** The slots that DID resolve, so a human only fills the gap. */
+      readonly resolved: ResolvedParams;
+    })
+  /** Step 3. Gate 0 refused — the key space cannot state this ticket. */
+  | (EscalationBase & {
+      readonly kind: 'GATE0-REFUSED';
+      readonly compileKey: string;
+      readonly refusal: CompileRefusal;
+      readonly reason: string;
+    })
+  /** Step 3. The template's criterion disagrees with the ticket's. */
+  | (EscalationBase & {
+      readonly kind: 'CRITERION-MISMATCH';
+      readonly compileKey: string;
+      readonly compiledSc: string;
+      readonly ticketSc: string;
+    })
+  /** Step 4. The substrate would not open. Infrastructure, not the code. */
+  | (EscalationBase & {
+      readonly kind: 'SUBSTRATE-UNAVAILABLE';
+      readonly url: string;
+      readonly error: string;
+    })
+  /** Step 5. The spec does not reproduce the ticket. Never fix on this. */
+  | (EscalationBase & {
+      readonly kind: 'BASELINE-DID-NOT-REPRODUCE';
+      readonly compileKey: string;
+      readonly baseline: VerdictEvidence;
+    })
+  /** Step 7. The fixer refused. The load-bearing refusal. */
+  | (EscalationBase & {
+      readonly kind: 'FIX-REFUSED';
+      readonly compileKey: string;
+      readonly reason: string;
+      readonly baseline: VerdictEvidence;
+    })
+  /** Step 8. The patch left the write boundary. */
+  | (EscalationBase & {
+      readonly kind: 'OUT-OF-SCOPE';
+      readonly patch: Patch;
+      readonly scope: ScopeEvidence;
+    })
+  /**
+   * Step 8. The patch was in scope and still could not be written — a stale
+   * file, a path escaping the repo, an IO failure. Distinct from OUT-OF-SCOPE
+   * because nothing was refused: the boundary said yes and the disk said no.
+   */
+  | (EscalationBase & {
+      readonly kind: 'PATCH-NOT-APPLIED';
+      readonly patch: Patch;
+      readonly reason: string;
+      readonly detail?: string;
+    })
+  /** Step 9. The patch applied and the assertions still do not pass. */
+  | (EscalationBase & {
+      readonly kind: 'FIX-DID-NOT-VERIFY';
+      readonly patch: Patch;
+      readonly baseline: VerdictEvidence;
+      readonly fixed: VerdictEvidence;
+    })
+  /**
+   * Step 10. The patched page PASSed and the *unpatched* page passed too, so the
+   * PASS was not caused by the fix. An oracle defect, reported as one.
+   */
+  | (EscalationBase & {
+      readonly kind: 'VACUOUS-PASS';
+      readonly patch: Patch;
+      readonly fixed: VerdictEvidence;
+      readonly vacuity: VerdictEvidence;
+    })
+  /** Step 11. G5 found a violation the patch introduced outside its scope. */
+  | (EscalationBase & {
+      readonly kind: 'REGRESSION-DETECTED';
+      readonly patch: Patch;
+      readonly regression: RegressionEvidence;
+      /** Carried because it is the context: the fix WORKED and broke something else. */
+      readonly fixed: VerdictEvidence;
+    })
+  /**
+   * Step 11. G5 could not answer. **Not a pass** — "I could not look" is never a
+   * pass, and an unmeasured regression must not ship as a clean one.
+   */
+  | (EscalationBase & {
+      readonly kind: 'REGRESSION-NOT-MEASURED';
+      readonly patch: Patch;
+      readonly regression: RegressionEvidence;
+      readonly fixed: VerdictEvidence;
+    });
+
+export type Outcome = PrReady | Escalation;
+
+export type EscalationKind = Escalation['kind'];
+
+export interface RunResult {
+  readonly ticket: string;
+  readonly compileKey: string | null;
+  readonly specId: string | null;
+  readonly outcome: Outcome;
+  /** What ran, in order. Present on every result, including escalations. */
+  readonly steps: readonly StepRecord[];
+  readonly durationMs: number;
+}
+
+export function isPrReady(result: RunResult): result is RunResult & { outcome: PrReady } {
+  return result.outcome.kind === 'PR-READY';
+}

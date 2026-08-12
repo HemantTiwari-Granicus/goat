@@ -54,6 +54,21 @@ const reset = async () => {
   await session.page.goto(FIXTURE, { waitUntil: 'load' });
 };
 
+/**
+ * The confirm-direction runs verify a page a "fix" has just been applied to, so
+ * they declare it — and explicitly waive the regression check, because THIS
+ * suite performs its own before/after comparison and G5 has dedicated coverage
+ * (regression-g5.test.ts, adversarial-round10.test.ts). An undeclared run with
+ * an unmeasured regression no longer PASSes; a silent waiver is exactly the
+ * forgetting that rule exists to make loud.
+ */
+const CONFIRM_RUN = {
+  patched: true,
+  acceptUnmeasuredRegression:
+    'this suite drives its own before/after comparison; G5 regression coverage lives in ' +
+    'regression-g5.test.ts and adversarial-round10.test.ts',
+} as const;
+
 beforeAll(async () => {
   substrate = new PlaywrightSubstrate();
   session = await substrate.open(specFor('boot', '4.1.2', 'body', []));
@@ -181,7 +196,7 @@ describe('the fix closes the ticket', () => {
       });
     });
 
-    const after = await verify({ spec, gates: gates() });
+    const after = await verify({ spec, run: CONFIRM_RUN, gates: gates() });
     expect(after.verdict).toBe('PASS');
 
     await session.page.goto(FIXTURE, { waitUntil: 'load' });
@@ -208,7 +223,7 @@ describe('the fix closes the ticket', () => {
       document.getElementById('toggle')?.setAttribute('role', 'switch');
     });
 
-    const after = await verify({ spec, gates: gates() });
+    const after = await verify({ spec, run: CONFIRM_RUN, gates: gates() });
     expect(after.verdict).toBe('PASS');
 
     // A switch that cannot report its own state is a relabelled checkbox. The
@@ -231,7 +246,7 @@ describe('the fix closes the ticket', () => {
     // exposed the vacuous-expectation hole now guarded in `matchExpectation`.
     expect((await verify({ spec: stateSpec, gates: gates() })).verdict).toBe('FAIL');
     await session.page.click('#toggle');
-    expect((await verify({ spec: stateSpec, gates: gates() })).verdict).toBe('PASS');
+    expect((await verify({ spec: stateSpec, run: CONFIRM_RUN, gates: gates() })).verdict).toBe('PASS');
 
     await session.page.goto(FIXTURE, { waitUntil: 'load' });
   });
@@ -253,7 +268,7 @@ describe('the fix closes the ticket', () => {
       document.getElementById('account')?.setAttribute('aria-describedby', 'account-help');
     });
 
-    const after = await verify({ spec, gates: gates() });
+    const after = await verify({ spec, run: CONFIRM_RUN, gates: gates() });
     expect(after.verdict).toBe('PASS');
     // G2a cannot express description, so it must still abstain on the fix — a
     // PASS from the snapshot gate here would be vacuous.
@@ -290,7 +305,7 @@ describe('the fix closes the ticket', () => {
       });
       await session.page.locator('#t4585-open').click();
     };
-    const after = await verify({ spec, gates: [createBehaviorGate(session, { reset: fixedReset })] });
+    const after = await verify({ spec, run: CONFIRM_RUN, gates: [createBehaviorGate(session, { reset: fixedReset })] });
     expect(after.verdict).toBe('PASS');
 
     // The PASS above has an obvious false-PASS shape: a drawer that never opened

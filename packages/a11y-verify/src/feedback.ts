@@ -11,7 +11,13 @@ import type { VerifyResult } from './types.js';
  * Never emit a bare count.
  */
 export function formatFeedback(result: VerifyResult): string {
-  if (result.verdict === 'PASS') return 'All assertions passed with no regression.';
+  if (result.verdict === 'PASS') {
+    // The same three-state honesty the verdict now carries. This line used to
+    // claim "with no regression" on runs where no regression gate existed.
+    return result.regression.measured
+      ? 'All assertions passed, and the regression check found nothing new.'
+      : 'All assertions passed. No regression check ran on this run — nothing compared this page before and after.';
+  }
 
   const out: string[] = [];
 

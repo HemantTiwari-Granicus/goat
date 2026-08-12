@@ -58,8 +58,13 @@ ticket→PR bot. [NEXT.md](./NEXT.md) is the short-horizon queue and the defect 
 | `packages/aria-at-data` | **Done.** 40 patterns, 539 assertions, 395 P1, per-assertion gate routing. 17 tests green. |
 | `packages/act-corpus` | **Vendored.** 1,134 ACT cases, 91 rules, fixability triage, 35-rule codemod backlog. |
 | `packages/assertion-spec` | **Done.** IR + zod validation + tamper-evident hash + **enforced write boundary** (`checkScope`). 23 tests. |
-| `packages/gate0` | **Done.** Deterministic rule→spec compiler, 23 templates (13 delegating to axe), refuses what it cannot decide. 8 tests. |
-| `packages/a11y-verify` | **Every gate built** — G1, G2a, G2b, G3, G4, **G5**, G6, G7, G8. 232 tests. |
+| `packages/gate0` | **Done.** Deterministic key→spec compiler. 23 `act:` rule templates (13 delegating to axe) + **7 `pattern:` templates** (Phase 3a), refuses what it cannot decide. 70 tests. |
+| `packages/a11y-verify` | **Every gate built** — G1, G2a, G2b, G3, G4, **G5**, G6, G7, G8. 276 tests. |
+| `packages/inference` | **Done.** 33-key catalogue (23 `act:` + 7 `pattern:` + **3 `abstain:`**), classifier prompt, server-side validator, deterministic baseline. No LLM SDK, no credential. 108 tests. |
+| `packages/runner` | **Done.** `runTicket` — PHASE5 §0's twelve steps. Outcome is a discriminated union, one variant per escalation cause. 59 tests. |
+| `packages/codemod` | **Done.** File-based transforms; a patch is data and only the runner writes. 101 tests. |
+| `packages/mcp-server` | **Done.** stdio MCP server, 5 tools, zero new deps (hand-rolled JSON-RPC). Host-as-classifier. 55 tests. |
+| `packages/cli` | **Done.** `wcag` — the same operations from a terminal, over one implementation. 17 tests. |
 
 208 tests green, typecheck and build clean. **Three adversarial review rounds have found 37 defects,
 25 of them false-PASSes**; a fourth pass (engine-rule discrimination) found 4 more, and a fifth
@@ -224,6 +229,124 @@ false-PASSes.** Fixed, with regression tests in `test/adversarial-round6.test.ts
   `rules.ts` treats a whitespace selector as absent and falls back to an unscoped whole-page scan.
 - **A zod `.default()` rewrites the object**, which breaks the `specId` content hash taken before
   validation. Use an exported constant.
+
+**Round 9 (found while integrating Phase 3a) — a param name a scenario does not read must ABSTAIN, never
+retarget.** `params` was a free-form bag and G6 read it as `need('x') ?? scope`, where `scope` falls back
+to `spec.target.selector`. So an unrecognised name was silently ignored and the assertion silently
+retargeted to the spec's target. `escape-closes` reads `target`; both `run.mjs` and Gate 0's
+`pattern:dialog-focus-management` passed `dialog`. **Nine executed false-PASSes**, demonstrated by
+stashing the fix and re-running: 21 of 27 round-9 tests fail, nine as `expected 'pass' to be
+'inconclusive'`. This is the `matchExpectation` defect above — *an `expect` with no recognised key
+asserted nothing and returned PASS* — fixed for `expect` keys and **never swept into `params`**.
+
+- **The contract now lives in one shared table**, `BEHAVIOR_SCENARIO_PARAMS` in `assertion-spec`, because
+  `gate0` emits the names and `a11y-verify` reads them and neither may import the other. Enforcement is
+  **in the gate** — `parseSpec` deliberately does not reject, because that throws, and a caller error must
+  abstain rather than crash. `need()` throws if the switch reads a key the table does not declare, so
+  drift fails loudly in both directions; Gate 0 refuses to compile a template emitting a param no scenario
+  reads.
+- **Counting the `?? scope` fallback was the wrong diagnostic.** All **13** scenarios were exposed, not
+  the 9 with a fallback: `tab-order-matches-dom`, `focus-visible-at-every-stop` and `no-keyboard-trap`
+  took no fallback and still returned `pass` with `params: { nonesuch: … }`. The defect was accepting an
+  unrecognised name at all. Only `focus-moves-into-region-on-open` was safe — the one scenario that
+  correctly declares no `within`.
+- **A containment fixture must not nest the thing under test inside the thing being hidden.** The first
+  proof-of-concept put the dialog inside the section that Escape hid, and `display:none` on an ancestor
+  removes the subtree from rendering — so the dialog really was dismissed and the *correct* param name
+  returned `pass` too. `getComputedStyle(el).display` is not evidence of visibility; `display` does not
+  cascade. The valid fixture is a dialog **portalled to `body`**, which is what MUI does anyway.
+- **A false-FAIL fixed alongside:** the reverse-arrow walk was `key === 'ArrowDown' ? 'ArrowUp' :
+  'ArrowDown'`, so a horizontal toolbar was walked back along the vertical axis and correct markup
+  reported broken.
+- **DMSMVR-4584's baseline FAIL existed only because of the retarget.** With the dialog actually opened in
+  `substrate.setup` both assertions fail for the right reasons; without it they abstain. The ticket had
+  never been reproducing.
+
+**The bot ships as an MCP server and runs with no credential.** Two ordinary tools do the classification
+— one returns the prompt and the catalogue, the host's model answers, the second validates server-side —
+because MCP *sampling* is unimplemented in both Claude Code and Cursor and *elicitation* asks the **human**,
+not the model. Configs are checked in at `.mcp.json` and `.cursor/mcp.json`.
+
+- **MCP tool input schemas are descriptive, not prescriptive.** Nothing validates the model's call before
+  it reaches the server, so `inference/validate.ts` is the *only* enforcement, and
+  `wcag_submit_classification.key` deliberately declares **no enum** — pinned by a test. An enum of the
+  valid keys cannot express "none of these apply", so it manufactures a confident wrong answer on exactly
+  the tickets that should escalate.
+- **A refusal is never returned as `isError`.** Hosts render that as a failed call, and a model's reaction
+  to a failed call is to retry with different arguments — the enum trap one layer out.
+- **`looksLikeSelector` refused ordinary prose containing ` + ` or ` > `.** `the + button on the Notes
+  card` read as a sibling combinator and was refused *terminally, with no retry* — and DMSMVR-4569 **is**
+  the "+" button ticket, while the prompt tells the model to use the ticket's own words. The Phase 3 model
+  run missed it only because that answer happened to quote the `"+"`. **The asymmetry sets the rule:**
+  refusing valid prose ends the classification, whereas letting a selector through only means the resolver
+  fails to match and escalates at step 2 — so be reluctant to refuse. A combinator now counts only between
+  two selector-shaped tokens.
+- **A tool that silently drops an argument widens the write boundary.** `wcag_run_ticket` dropped `scope`,
+  so `checkScope` fell back to Gate 0's broad default; found by reading step 8's output on a live run, not
+  by a test.
+
+**Round 9 also found four defects it did not fix.** Two are now closed (G5, below). **Still open:**
+**G4 evaluates 1 of N** (`.first()`, no `collapseNodes`, while printing `matched N element(s)`) ·
+**G2b's subset guard fails open** (`.catch(() => -1)` disables the very check added to stop "1 of 2 nodes
+checked, PASS") · `mutatesPage?: boolean` sorts `undefined` into the read-only group, the dangerous side.
+
+**Round 10 — G5's vacuous PASS and its missing wiring are both closed.** Regression suite in
+`test/adversarial-round10.test.ts`: **14 of 17 fail on the pre-fix build, five of them executed
+false-PASSes.**
+
+- **A scope that covers the document has no "outside", so G5 must abstain.** `scanForRegression` marks the
+  scope root *and every descendant*, so `body` — routine for a `page` substrate and schema-valid — emptied
+  both sides of the diff and the gate reported *"no new violations outside body (0 pre-existing,
+  unchanged)"*. The trigger is **structural** (`el.contains(document.body)`, or every element marked),
+  never a count of findings: a clean page with a real outside and zero findings in it is a legitimate
+  PASS, and a count-based rule would reject exactly that case.
+- **`intendedScope ?? spec.target.selector` was the defect, not the symptom.** Omitting it now abstains —
+  the guess is wrong in both directions (too broad passes everything, too narrow blames the fix for its
+  own change). And `??` is *nullish*, so an explicit `null` meaning "nothing is exempt" was silently
+  replaced by the target, and a real new violation inside the edit came back `pass`. **`null` is an
+  answer; `undefined` is a missing answer.**
+- **Two scans that partitioned the page differently are not comparable.** Diffing across different
+  exemptions makes everything newly exempt read as "removed" and hides anything new inside it. The scan
+  now records its own scope and the gate abstains on a mismatch. Executed false-PASS.
+- **`Regression` carries `measured`, because "not measured" was byte-identical to "measured clean".**
+  `EMPTY_REGRESSION` → `UNMEASURED_REGRESSION` (+ `CLEAN_REGRESSION`) so every use site must pick a side,
+  and the PASS line now says which one it is.
+- **`toRegression` is wired into `verify()` rather than deleted — dead code shaped exactly like the
+  missing wiring reads as done.** Wiring it exposed a live bug: it read `assertion.nodes`, which only the
+  node-granularity branch populates, so a *rule*-level regression produced zero violations.
+- **Regression is required only when a patch is being verified**, keyed on `RunOptions.baseline` — the
+  field that already meant "post-fix run". Unconditional escalation would have turned 7 SOLVED / 2 REFUSED
+  / 1 FIX-REFUSED into 0 solved. **The trigger is only as honest as the caller**: `verify()` cannot detect
+  that a patch was applied, so a runner that verifies a fix and forgets `baseline` still gets no
+  escalation. That residual hole belongs to the runner.
+- `computeVerdict` takes its regression expectation as a **required** parameter — optional-with-a-default
+  is the `expectedAssertionIds` fail-open repeated.
+
+**Round 10's two residuals are closed.** The rule-level `toRegression` path was verified **by execution**,
+not by reading: a `g5-no-rule-grew` failure with node identity unavailable produces a non-empty, *measured*
+`Regression` that reaches `computeVerdict` and flips the verdict, carrying the regression-driven reason
+line. It is guarded twice over — reinstating the nodes-only shim turns 3 round-10 tests red, and severing
+*only* the gate's `G5_VIOLATIONS` publish channel turns exactly 1 red, because that test pins the real
+ruleId the synthetic fallback cannot fake. No route was found by which a failing G5 yields an empty
+regression.
+
+**"The trigger is only as honest as the caller" no longer stands — the caller now declares.**
+`RunOptions.run: 'unpatched' | 'patched' | { patched: true, acceptUnmeasuredRegression: string }`.
+`regressionRequired: boolean` is gone: its `false` collapsed *"there was nothing to check"* and
+*"nobody said"* into one value.
+
+- **An undeclared run that would PASS with an unmeasured regression abstains** — diagnosed *last*, so it
+  never masks a more specific reason. Undeclared FAILs are untouched: silence must never suppress
+  evidence.
+- **A malformed declaration throws before any gate runs.** A botched claim must not be downgraded into
+  silence — the round-9 `params: { nonesuch }` shape.
+- The waiver is **printed in the verdict's reasons**, and waives *absence* only; measured-dirty evidence
+  still FAILs. `'unpatched'` together with a `baseline` throws, being a contradiction.
+- **Every caller had to say which run it was making, and that flushed out the honest answer in each
+  case.** The runner's step 9 takes the waiver naming step 11 — `verify()` genuinely holds no before-scan
+  there, and declaring `'patched'` would abstain every ticket for evidence that arrives two steps later.
+  Calibration declares `'unpatched'`; without it all 123 `passed` cases read INCONCLUSIVE and **the
+  confirm direction becomes unmeasurable**.
 
 **G5 is BUILT** — ADR 0002 resolved. Both positional schemes were measured against its own
 sibling-insertion attack: axe ancestry gives 3 keys for one unchanged element, xpath 2, and IBM Equal

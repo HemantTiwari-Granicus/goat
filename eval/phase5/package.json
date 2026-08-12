@@ -1,0 +1,12 @@
+{
+  "name": "@wcag-bot/eval-phase5",
+  "private": true,
+  "type": "module",
+  "description": "Drives the 10 real closed Apex tickets through packages/runner's runTicket \u2014 all twelve steps \u2014 and reports PR-READY vs escalation per ticket against eval/phase2/RESULTS.md.",
+  "dependencies": {
+    "@wcag-bot/runner": "workspace:*",
+    "@wcag-bot/codemod": "workspace:*",
+    "@wcag-bot/a11y-verify": "workspace:*",
+    "playwright": "^1.62.1"
+  }
+}

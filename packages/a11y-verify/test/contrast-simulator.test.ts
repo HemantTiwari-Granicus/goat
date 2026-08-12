@@ -43,11 +43,13 @@ afterAll(async () => {
 });
 
 const runContrast = (assertions: Assertion[], selector: string) =>
-  verify({ spec: specFor(assertions, selector), gates: [createContrastGate(session)] });
+  // Fixture scans, nothing patched — declared so unmeasured-regression PASSes stay legal here.
+  verify({ spec: specFor(assertions, selector), run: 'unpatched', gates: [createContrastGate(session)] });
 
 const runSimulator = (assertions: Assertion[], selector: string) =>
   verify({
     spec: specFor(assertions, selector),
+    run: 'unpatched',
     gates: [createSimulatorGate(session, { reset })],
   });
 

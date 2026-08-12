@@ -59,7 +59,19 @@ export async function applySetup(
         await page.keyboard.press(step.keys);
         break;
       case 'waitFor':
-        await page.locator(step.selector).waitFor({ timeout: timeoutMs });
+        // `.first()` — and deliberately NOT for click/focus/hover above.
+        //
+        // Those three act on an element, so an ambiguous selector is a real
+        // authoring error and Playwright's strict mode should raise it. But
+        // `waitFor` asks a question — "has this rendered yet?" — and the honest
+        // answer for a readiness probe is "at least one exists". A strict
+        // locator throws `strict mode violation` the moment the app renders the
+        // second button, which is to say on every real page.
+        //
+        // Measured against live Apex: `waitFor: 'button'` threw on 39 elements
+        // and `input[type="checkbox"]` on 8. Invisible against this repo's
+        // fixtures, which were written to match exactly one.
+        await page.locator(step.selector).first().waitFor({ timeout: timeoutMs });
         break;
       case 'setProp':
         // Harness convention: props are driven through the URL, so a prop change

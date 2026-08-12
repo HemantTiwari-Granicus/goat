@@ -40,7 +40,9 @@ afterAll(async () => {
 });
 
 const run = (assertions: Assertion[], selector: string, pattern: string) =>
-  verify({ spec: specFor(assertions, selector, pattern), gates: [createAriaAtGate(session)] });
+  // Fixture scans with no patch anywhere near them — declared, since an
+  // undeclared run with an unmeasured regression can no longer PASS.
+  verify({ spec: specFor(assertions, selector, pattern), run: 'unpatched', gates: [createAriaAtGate(session)] });
 
 describe('resolving corpus assertions', () => {
   it('passes a role assertion satisfied by the markup', async () => {

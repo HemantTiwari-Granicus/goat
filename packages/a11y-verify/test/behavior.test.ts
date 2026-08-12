@@ -44,7 +44,8 @@ const run = (assertions: Assertion[], selector: string, setup?: SetupStep[]) => 
     await session.page.goto(FIXTURE, { waitUntil: 'load' });
     await applySetup(session.page, spec.substrate.setup);
   };
-  return verify({ spec, gates: [createBehaviorGate(session, { reset })] });
+  // Fixture scans, nothing patched — declared so unmeasured-regression PASSes stay legal here.
+  return verify({ spec, run: 'unpatched', gates: [createBehaviorGate(session, { reset })] });
 };
 
 const OPEN_DIALOG: SetupStep[] = [{ do: 'click', selector: '#open-dialog' }];

@@ -1,0 +1,22 @@
+{
+  "name": "@wcag-bot/cli",
+  "version": "0.0.1",
+  "description": "wcag — the same operations as the MCP server, from a terminal.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "bin": { "wcag": "./dist/cli.js" },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@wcag-bot/assertion-spec": "workspace:*",
+    "@wcag-bot/inference": "workspace:*",
+    "@wcag-bot/mcp-server": "workspace:*"
+  },
+  "license": "UNLICENSED"
+}

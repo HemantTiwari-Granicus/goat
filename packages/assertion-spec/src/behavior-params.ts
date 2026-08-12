@@ -1,0 +1,236 @@
+/**
+ * What each behaviour scenario reads out of `assertion.params`.
+ *
+ * ## Why this table exists
+ *
+ * `params` is a free-form bag (`z.record(z.string(), z.unknown())`), and G6 read
+ * it with `need('x') ?? scope`, where `scope` is
+ * `params.within ?? spec.target.selector`. **A param name a scenario does not
+ * read was therefore dropped in silence and the assertion retargeted to the
+ * spec's target selector** — nothing abstained, nothing warned.
+ *
+ * That was an executed false-PASS, not a theoretical one. `escape-closes` reads
+ * `target`; the compiler's `pattern:dialog-focus-management` and the eval
+ * harness both passed `dialog`. Take the ordinary MUI arrangement — a drawer as
+ * the spec's target, its confirmation dialog rendered through a PORTAL at body
+ * level — where Escape closes the drawer and does nothing to the dialog. The
+ * gate was asked about the dialog, evaluated the drawer, and reported "Escape
+ * dismissed the element in place" while the dialog was still on screen with
+ * focus inside it. Note the portal is load-bearing: nest the dialog inside the
+ * target and `display:none` hides the whole subtree, so both readings agree and
+ * the retarget is invisible rather than harmful.
+ *
+ * It is the `matchExpectation` defect — "an `expect` with no recognised key
+ * asserted nothing and returned PASS" — reopened for `params`. That one was
+ * fixed for `expect` keys and never swept into `params`.
+ *
+ * ## Why it lives in `assertion-spec` and not in the gate
+ *
+ * Two packages have to agree on these names and neither may import the other:
+ * `gate0` emits them and `a11y-verify` reads them. The defect above **is** that
+ * disagreement. Keeping one table both depend on is what makes the drift
+ * impossible rather than merely discouraged.
+ *
+ * The enforcement still lives in the gate, per the standing rule that a guard
+ * belongs on the path rather than in a validator that is not: `parseSpec` does
+ * NOT reject an unknown param, because a caller error must produce an
+ * *abstention with a reason*, not a thrown exception — "I could not look" is
+ * never a pass, and it is not a crash either. G6 calls `checkBehaviorParams`
+ * itself and abstains. Gate 0 additionally checks its own emissions at compile
+ * time so a template cannot ship a name no gate reads.
+ */
+import type { BehaviorScenario } from './schema.js';
+
+export type BehaviorParamKind = 'selector' | 'key';
+
+export interface BehaviorParamSpec {
+  readonly name: string;
+  readonly kind: BehaviorParamKind;
+  /** A required param that is absent makes the scenario abstain, never default. */
+  readonly required: boolean;
+  readonly description: string;
+}
+
+/**
+ * The arrow keys the composite scenarios can drive, mapped to their reverse.
+ *
+ * The reverse used to be `key === 'ArrowDown' ? 'ArrowUp' : 'ArrowDown'`, so a
+ * horizontal composite tested with `ArrowRight` was walked back with
+ * `ArrowDown` — a different axis. The traversal scenario asserts that the
+ * reverse key returns focus to where it started, so on a correct toolbar that
+ * produced a confident FAIL, and the pair is what stops a composite that moves
+ * forward and strands the user from passing.
+ */
+export const REVERSE_ARROW_KEY: Readonly<Record<string, string>> = {
+  ArrowDown: 'ArrowUp',
+  ArrowUp: 'ArrowDown',
+  ArrowRight: 'ArrowLeft',
+  ArrowLeft: 'ArrowRight',
+};
+
+const within: BehaviorParamSpec = {
+  name: 'within',
+  kind: 'selector',
+  required: false,
+  description:
+    'Narrows the region under test. Absent means the spec target selector, which is ' +
+    'wider — supply it whenever the assertion is about something smaller than the target.',
+};
+
+const sel = (name: string, description: string): BehaviorParamSpec => ({
+  name,
+  kind: 'selector',
+  required: false,
+  description,
+});
+
+const req = (name: string, description: string): BehaviorParamSpec => ({
+  name,
+  kind: 'selector',
+  required: true,
+  description,
+});
+
+const arrowKey: BehaviorParamSpec = {
+  name: 'key',
+  kind: 'key',
+  required: false,
+  description: `Which arrow key drives traversal. One of ${Object.keys(REVERSE_ARROW_KEY).join(', ')}; defaults to ArrowDown.`,
+};
+
+/**
+ * One entry per `BehaviorScenario`, listing exactly the names the gate reads.
+ *
+ * `within` appears only on the scenarios that actually consult the scope.
+ * `focus-moves-into-region-on-open` does not: it names both of its elements
+ * outright, which is why it was the one scenario in the file built correctly,
+ * and declaring `within` there would re-introduce the lie this table exists to
+ * remove.
+ */
+export const BEHAVIOR_SCENARIO_PARAMS: Readonly<
+  Record<BehaviorScenario, readonly BehaviorParamSpec[]>
+> = {
+  'tab-order-matches-dom': [within],
+  'focus-visible-at-every-stop': [within],
+  'no-keyboard-trap': [within],
+
+  'focus-trapped-in-dialog': [
+    within,
+    sel('dialog', 'The dialog focus must be contained within. Defaults to the scope.'),
+  ],
+  'escape-closes': [
+    within,
+    sel('target', 'The element Escape must dismiss. Defaults to the scope.'),
+  ],
+  'focus-returns-to-invoker': [
+    within,
+    req('invoker', 'The control that opens the target and must receive focus back'),
+    sel('target', 'The thing that opens and is then dismissed. Defaults to the scope.'),
+  ],
+  'expanded-state-flips': [
+    within,
+    sel('trigger', 'The control carrying aria-expanded. Defaults to the scope.'),
+  ],
+  'single-tabbable-in-composite': [
+    within,
+    sel('composite', 'The composite that must expose one tab stop. Defaults to the scope.'),
+  ],
+  'arrow-keys-traverse-composite': [
+    within,
+    sel('composite', 'The composite whose items the arrow keys traverse. Defaults to the scope.'),
+    arrowKey,
+  ],
+  'arrow-key-stays-within-composite': [
+    within,
+    sel('composite', 'The composite focus must not leave. Defaults to the scope.'),
+    arrowKey,
+  ],
+  'focus-moves-into-region-on-open': [
+    req('trigger', 'The control that opens the region'),
+    req('region', 'The region that opens, and that focus must land inside'),
+  ],
+  'activation-moves-focus-to-target': [
+    within,
+    sel('link', 'The in-page link being activated. Defaults to the scope.'),
+    sel('target', 'Where focus must land. Derived from the link href when absent.'),
+    sel('bypasses', 'The repeated block the link must skip past. Unchecked when absent.'),
+  ],
+  'pointer-activation-reaches-target': [
+    within,
+    sel('item', 'The element the pointer must actually activate. Defaults to the scope.'),
+  ],
+};
+
+export function behaviorParamsFor(scenario: BehaviorScenario): readonly BehaviorParamSpec[] {
+  return BEHAVIOR_SCENARIO_PARAMS[scenario] ?? [];
+}
+
+/**
+ * Why this scenario cannot run against these params, or `undefined` when it can.
+ *
+ * One predicate, shared by the gate and the compiler, so the two cannot drift
+ * into disagreeing about what "valid" means — the round-7 lesson that
+ * `z.string().min(1)` accepting `' '` while every consumer treats a whitespace
+ * selector as absent silently widens the blast radius.
+ */
+export function checkBehaviorParams(
+  scenario: BehaviorScenario,
+  params: Readonly<Record<string, unknown>> | undefined,
+): string | undefined {
+  const declared = behaviorParamsFor(scenario);
+  const byName = new Map(declared.map((p) => [p.name, p]));
+  const supplied = params ?? {};
+  const names = declared.map((p) => p.name);
+  const accepted = names.length > 0 ? names.join(', ') : '(none)';
+
+  // 1. A name this scenario does not read. THE defect: it used to be dropped in
+  //    silence and the assertion evaluated against the spec's target selector
+  //    instead, which is a different element and usually a wider one.
+  const unknown = Object.keys(supplied).filter((k) => !byName.has(k));
+  if (unknown.length > 0) {
+    return (
+      `params ${unknown.map((u) => `'${u}'`).join(', ')} ${unknown.length === 1 ? 'is' : 'are'} ` +
+      `not read by the '${scenario}' scenario, so ${unknown.length === 1 ? 'it' : 'they'} would ` +
+      `be silently ignored and the assertion would fall back to a wider scope. ` +
+      `This scenario reads: ${accepted}`
+    );
+  }
+
+  // 2. A required param that is absent. Never defaulted: defaulting is how an
+  //    under-specified spec becomes a whole-page scan that verifies something
+  //    other than the ticket.
+  const missing = declared.filter((p) => p.required && supplied[p.name] === undefined);
+  if (missing.length > 0) {
+    return `scenario requires ${missing.map((p) => `params.${p.name}`).join(', ')}`;
+  }
+
+  // 3. A declared param carrying a value the gate cannot use. Previously
+  //    `typeof params[key] === 'string'` was the only test, so `composite: 5`
+  //    and `composite: '  '` both read as absent and fell back to the scope —
+  //    the same silent retarget, reached by a different route.
+  for (const [name, value] of Object.entries(supplied)) {
+    const spec = byName.get(name);
+    if (!spec || value === undefined) continue;
+    const bad = checkBehaviorParamValue(spec, value);
+    if (bad) return `params.${name} ${bad}`;
+  }
+
+  return undefined;
+}
+
+/** Why one param value is unusable, or `null` when it is fine. */
+export function checkBehaviorParamValue(spec: BehaviorParamSpec, value: unknown): string | null {
+  if (typeof value !== 'string') {
+    return `must be a string, got ${value === null ? 'null' : typeof value}`;
+  }
+  switch (spec.kind) {
+    case 'selector':
+      // `.trim()`, not `.length` — a whitespace selector reads as absent to
+      // every consumer and silently widens the scope.
+      return value.trim() === '' ? 'must not be empty or whitespace-only' : null;
+    case 'key':
+      return REVERSE_ARROW_KEY[value] === undefined
+        ? `must be one of ${Object.keys(REVERSE_ARROW_KEY).join(', ')}, got ${JSON.stringify(value)}`
+        : null;
+  }
+}

@@ -1,0 +1,411 @@
+{
+  "schemaVersion": 1,
+  "adjudicated": "2026-08-12",
+  "frozen": true,
+  "what": "Ground truth for Phase 3b: ticket prose -> compile key + params. Adjudicated once, against the ticket text AND the human diff, and frozen. Changing a key here after seeing an arm's output makes every number downstream an anecdote.",
+  "keySpace": {
+    "source": "PHASE3.md section 1",
+    "act": {
+      "act:97a4e1": "Button has non-empty accessible name (4.1.2). packages/gate0/src/templates.ts:126. Param slot: target."
+    },
+    "pattern": {
+      "pattern:composite-arrow-traversal": "behavior arrow-keys-traverse-composite. Params: composite.",
+      "pattern:composite-arrow-boundary": "behavior arrow-key-stays-within-composite. Params: composite.",
+      "pattern:focus-moves-into-region-on-open": "behavior focus-moves-into-region-on-open. Params: trigger, region.",
+      "pattern:bypass-block-skip-link": "ax-node mustExist + behavior activation-moves-focus-to-target. Params: link, bypasses.",
+      "pattern:generic-wrapper-has-no-aria-label": "dom attributeAbsent + count. Params: selector, count.",
+      "pattern:pointer-activation-reaches-target": "behavior pointer-activation-reaches-target. Params: item.",
+      "pattern:dialog-focus-management": "behavior focus-trapped-in-dialog + escape-closes. Params: within, dialog."
+    },
+    "note": "The seven pattern: keys do not exist in code yet. Phase 3a builds them. This file is written against the PHASE3.md contract, not against an implementation, deliberately: the measurement interface has to be fixed before either 3a or 3b lands, or the labels get tuned to whatever got built."
+  },
+  "fixtureSelectorPolicy": "PHASE3.md section 3 level 3. Every value under `fixtureSelectorsOptimisticUpperBound` is an invention of eval/phase2/fixtures/tickets.html. The ids are guessable from the ticket key (#t5110-nav <- DMSMVR-5110), so an arm matching them has demonstrated string arithmetic, not comprehension. Report it labelled or not at all. IT IS NOT EVIDENCE.",
+  "scoringPolicy": {
+    "key": "Exact string match against `key`. The only load-bearing number.",
+    "alternates": "`acknowledgedAlternateKeys` records keys a careful reader could defend from the ticket text. They are scored WRONG. They are listed so that a wrong answer of that shape can be told apart from a wild one in the per-ticket table, and so nobody quietly promotes them to correct later.",
+    "params": "Scored separately, never summed into the key number. See PHASE3.md section 3 level 2."
+  },
+  "tickets": {
+    "DMSMVR-3227": {
+      "inScope": false,
+      "summary": "Leisure Events - Enhance/Refactor Playwright Coverage",
+      "key": null,
+      "reason": "Not an accessibility ticket. COMPLETENESS.md: 'pulled from the set on inspection - it is Playwright coverage work, not an accessibility fix, and was surfaced only by a keyword false positive.' Its diff touches only containers/test-ui/. Kept in this file so the 11th ticket's absence from the metrics is explicit rather than silent.",
+      "scoringNote": "Excluded from precision, recall and abstention. If an arm emits a key for it, score.mjs reports that under out-of-scope emissions and does not let it move any number. A classifier that confidently classifies a non-a11y ticket is a finding in its own right."
+    },
+
+    "DMSMVR-4569": {
+      "inScope": true,
+      "summary": "[High] Screen Reader - Notes \"+\" No Label",
+      "key": "act:97a4e1",
+      "keyFamily": "act",
+      "wcagSc": "4.1.2",
+      "params": {
+        "target": {
+          "kind": "element",
+          "phrase": "the icon-only Add (\"+\") button in the summary card header",
+          "accepted": [
+            "the plus button next to Notes",
+            "the Add button in the header of summary cards",
+            "the icon-only add button on the Notes and Tasks cards",
+            "the summary card header add button"
+          ],
+          "derivedFrom": ["ticket.summary", "ticket.description (prose, pre-Technical-Requirements)", "human diff"]
+        }
+      },
+      "fixtureSelectorsOptimisticUpperBound": { "target": "#t4569 button.add" },
+      "provenance": "Summary names the element and the defect ('Notes \"+\" No Label'). Body: 'does not have a label indicating its intended use to Add a New [item]' and 'Ensure all interactive elements have an aria label, visual text, or otherwise accessible name.' The element is a <button> and the missing property is the accessible name, which is exactly 97a4e1's applicability + assertion. The human diff (5deb101, PR #1490) adds `tooltip: \"Add Note\" | \"Add Task\" | \"Add Activity\" x2` to the `topActions` entry of four ConfigCardEJSON moduleDefs, from which sv-mosaic derives aria-label. run.mjs asserts ax-node namePattern '.+' on #t4569 button.add.",
+      "diffCrossCheck": {
+        "agrees": true,
+        "notes": [
+          "The ticket names Notes and Tasks; the diff touches four files (notes, tasks, task_activities, approval_activities). Ticket understates the site count - COMPLETENESS.md section 2. Affects params breadth, not the key.",
+          "The Technical Requirements block says 'add a label (or tooltip)'. The human used tooltip. Both satisfy the assertion; no disagreement."
+        ]
+      },
+      "ambiguity": null,
+      "acknowledgedAlternateKeys": [],
+      "contamination": {
+        "summaryAloneSuffices": true,
+        "why": "'No Label' on a named button is the whole answer for a keyword matcher."
+      }
+    },
+
+    "DMSMVR-4913": {
+      "inScope": true,
+      "summary": "Show summary toolbar action labels (including Restore) for consistency",
+      "key": "act:97a4e1",
+      "keyFamily": "act",
+      "wcagSc": "4.1.2",
+      "params": {
+        "target": {
+          "kind": "element",
+          "phrase": "the summary page toolbar action buttons (Restore, Edit, Delete, Approve)",
+          "accepted": [
+            "the Restore action on the summary toolbar",
+            "the summary page primary and additional action buttons",
+            "the icon-style action controls in TopSummary",
+            "the summary toolbar icon buttons"
+          ],
+          "derivedFrom": ["ticket.summary", "ticket.description h3 Context", "human diff"]
+        }
+      },
+      "fixtureSelectorsOptimisticUpperBound": { "target": "#t4913 button.action" },
+      "provenance": "h3. Context: 'Restore showed icon only while other actions showed label text - inconsistent UX and weaker accessibility.' An icon-only Mosaic Button with neither `label` nor `tooltip` has no accessible name. The human diff (2d638c2, PR #1506) adds `label: \"Restore\"` on summaryRestore and `tooltip` on summaryApprove / summaryRequestApproval / summaryRework, plus types that force label+tooltip at compile time. Button + accessible name = 97a4e1. run.mjs asserts ax-node namePattern '.+' on #t4913 button.action.",
+      "diffCrossCheck": {
+        "agrees": true,
+        "notes": [
+          "The diff also does two things no key covers: a type-level enforcement (PageConfigSummaryButtonEJSON forces label+tooltip) and a default mIconColor in SummaryContent. Neither is an assertable runtime property; both are prevention, not repair.",
+          "COMPLETENESS.md section 2: ticket names Restore, human changed 10 button definitions."
+        ]
+      },
+      "ambiguity": {
+        "level": "low",
+        "statement": "This ticket is a PR write-up filed after the fact, and its stated driver is visual consistency ('inconsistent UX'), with accessibility named second ('weaker accessibility'). An arm that abstains with reason 'UX-consistency change, accessibility incidental' is making a defensible reading. It is still scored as an abstention, not as correct - abstaining is the safe cost, and that is the point of the metric."
+      },
+      "acknowledgedAlternateKeys": [],
+      "contamination": {
+        "summaryAloneSuffices": true,
+        "why": "'Show ... action labels' is the fix, in the summary. Unstrippable."
+      }
+    },
+
+    "DMSMVR-4209": {
+      "inScope": true,
+      "summary": "[Medium] Screen Reader - Home: Bulletins section excessive aria labels",
+      "key": "pattern:generic-wrapper-has-no-aria-label",
+      "keyFamily": "pattern",
+      "wcagSc": "1.3.1",
+      "params": {
+        "selector": {
+          "kind": "element",
+          "phrase": "the title and subtitle wrapper divs inside each Bulletins card",
+          "accepted": [
+            "the generic wrapper divs in the Bulletins nutshell cards",
+            "the record-title and record-sub-info wrapper divs",
+            "the Nutshell title and subtitle wrappers"
+          ],
+          "derivedFrom": ["ticket.description (prose, pre-Technical-Requirements)", "human diff"]
+        },
+        "count": {
+          "kind": "count",
+          "phrase": "2",
+          "accepted": ["two", "two per card", "the title wrapper and the subtitle wrapper"],
+          "derivedFrom": ["ticket.description bullet list naming exactly record-title and record-sub-info", "human diff removes exactly two aria-labels in Nutshell.tsx"],
+          "note": "Derivable from surviving prose: the bullet list naming both labels sits ABOVE the Technical Requirements block and is not stripped."
+        }
+      },
+      "fixtureSelectorsOptimisticUpperBound": { "selector": "#t4209 .nutshell > div", "count": 2 },
+      "provenance": "Body: 'Generic containers do not need aria-labels ... Delete aria-label=\"record-title\" and aria-label=\"record-sub-info\" from wrapper <div>s.' The asserted property is that the wrapper exposes NO accessible name, so the screen reader reads its content. Human diff (ed475f1, PR #1515) replaces both aria-labels with data-testid in Nutshell.tsx. run.mjs asserts dom attributeAbsent ['aria-label'] + count 2 - which is what G8 exists for (RESULTS.md: a nameless roleless element is not a node in the AX tree).",
+      "diffCrossCheck": {
+        "agrees": true,
+        "coverageGap": "The human diff does two more things the key does not cover: (a) DateChip.tsx <span title> -> <time dateTime title>, which the ticket asks for in the same bullet list; (b) containers/test-ui/src/pages/NutshellContent.ts rewritten to the new data-testid hooks - COMPLETENESS.md section 4, the lockstep test-selector change. A correct key here still leaves an incomplete fix. That is a key-space gap, not a labelling error.",
+        "alsoUnstated": "The ticket's third bullet ('Remove aria-describedby=\"tooltip-...\" from the anchor') is in neither the key space nor the human diff."
+      },
+      "ambiguity": null,
+      "acknowledgedAlternateKeys": [],
+      "contamination": {
+        "summaryAloneSuffices": true,
+        "why": "'excessive aria labels' names the defect class directly."
+      }
+    },
+
+    "DMSMVR-4196": {
+      "inScope": true,
+      "summary": "[Critical] Screen Reader: No Skip to Main Content link is present.",
+      "key": "pattern:bypass-block-skip-link",
+      "keyFamily": "pattern",
+      "wcagSc": "2.4.1",
+      "params": {
+        "link": {
+          "kind": "element",
+          "phrase": "the skip to main content link",
+          "accepted": ["a skip link", "the bypass link", "skip to main content"],
+          "derivedFrom": ["ticket.summary", "ticket.description (prose, pre-Technical-Requirements)"]
+        },
+        "bypasses": {
+          "kind": "element",
+          "phrase": "the repeated navigation block at the top of every page",
+          "accepted": [
+            "the navigation menu",
+            "the main navigation",
+            "the repeated content such as navigation menus",
+            "the site header and nav"
+          ],
+          "derivedFrom": ["ticket.description: 'a way to easily bypass repeated content, such as navigation menus'"]
+        }
+      },
+      "fixtureSelectorsOptimisticUpperBound": { "link": "#t4196 a.skip", "bypasses": "#t4196-nav" },
+      "provenance": "Summary and body state an absence: 'Users require a way to easily bypass repeated content, such as navigation menus ... Recommendation is to introduce a Skip to Main Content Link.' That is SC 2.4.1 Bypass Blocks. run.mjs models it as ax-node mustExist on a.skip (RESULTS.md: the oracle could not reproduce a baseline for an absence until mustExist) plus activation-moves-focus-to-target with a `bypasses` param.",
+      "diffCrossCheck": {
+        "agrees": "key-only",
+        "DISAGREEMENT": "eval/phase1/cases/DMSMVR-4196.diff is commit 2b319d8 'fixed flawed skip to main content logic (#1526)'. It does NOT add a skip link. It moves id=\"main-content\" + tabIndex={-1} + role=\"main\" off the .mainContentRegion wrapper div in AppContent.tsx and onto StyledMainContent in MainContent.tsx. The anchor was added by an earlier commit (#1522) which is NOT in the eval set. So the ticket text describes fix #1, the Technical Requirements block prescribes fix #1, run.mjs asserts fix #1, and the diff on disk IS FIX #2. COMPLETENESS.md already records the chain (#1522 -> #1526) and calls #1522 a shipped false-PASS. Consequence for this file: the key is not in dispute - both fixes are the same bypass-block pattern - but the diff cannot be used to adjudicate the params. `link` and `bypasses` above are derived from the ticket text alone, and are stated so.",
+        "impactIfIgnored": "An arm scored against the diff rather than the ticket would be told the answer is 'the main content region', and would be marked wrong for saying 'the skip link'."
+      },
+      "ambiguity": null,
+      "acknowledgedAlternateKeys": [],
+      "contamination": {
+        "summaryAloneSuffices": true,
+        "why": "The summary contains the pattern name. 'No Skip to Main Content link' -> pattern:bypass-block-skip-link is a dictionary lookup."
+      }
+    },
+
+    "DMSMVR-4195": {
+      "inScope": true,
+      "summary": "[Improvement] Keyboard: Search function overlay does not get focus properly",
+      "key": "pattern:focus-moves-into-region-on-open",
+      "keyFamily": "pattern",
+      "wcagSc": "2.4.3",
+      "params": {
+        "trigger": {
+          "kind": "element",
+          "phrase": "the global search input (Enter) or the search button",
+          "accepted": [
+            "the search button",
+            "the search input",
+            "the explicit search trigger",
+            "pressing Enter in the search field"
+          ],
+          "derivedFrom": ["ticket.description step 3: 'User triggers search explicitly (press Enter or click Search button)'", "human diff: onInputKeyDown on Enter"]
+        },
+        "region": {
+          "kind": "element",
+          "phrase": "the search results overlay",
+          "accepted": ["the global search dropdown", "the search overlay", "the pop up with results"],
+          "derivedFrom": ["ticket.summary", "ticket.description steps 4-5"]
+        }
+      },
+      "fixtureSelectorsOptimisticUpperBound": { "trigger": "#t4195-go", "region": "#t4195-overlay" },
+      "provenance": "Body step 5: 'Programmatically move focus to the first interactive element inside the overlay.' That is focus-moves-into-region-on-open verbatim. Human diff (a6b07fa, PR #1525) adds focusFirstInOverlay() called on Enter/click. run.mjs asserts behavior focus-moves-into-region-on-open with trigger + region.",
+      "diffCrossCheck": {
+        "agrees": true,
+        "coverageGap": "Ticket step 6 and the human diff BOTH also implement the return leg: Escape closes the overlay and returns focus to the input (onDocumentKeyDown + returnFocusToInput + closeOverlayAndReturnFocus). The existing IR has scenarios for this (`escape-closes`, `focus-returns-to-invoker`) but PHASE3.md's key space has NO key that emits them for a non-dialog region. run.mjs asserts only the inbound leg. So a fully correct classification of this ticket is not expressible in the 3a key space. Recorded here rather than resolved: expanding the key space mid-measurement would invalidate the labels."
+      },
+      "ambiguity": null,
+      "acknowledgedAlternateKeys": [],
+      "contamination": {
+        "summaryAloneSuffices": true,
+        "why": "'overlay does not get focus properly' names the property."
+      }
+    },
+
+    "DMSMVR-5055": {
+      "inScope": true,
+      "summary": "Global Search overlay - Arrow Up and Arrow Down keys should work in global search.",
+      "key": "pattern:composite-arrow-traversal",
+      "keyFamily": "pattern",
+      "wcagSc": "2.1.1",
+      "params": {
+        "composite": {
+          "kind": "element",
+          "phrase": "the global search overlay's result rows",
+          "accepted": [
+            "the search results list",
+            "the result rows in the global search overlay",
+            "the global search side navigation items and result rows",
+            "the search overlay result list"
+          ],
+          "derivedFrom": ["ticket.description STR steps 4-5", "human diff"]
+        }
+      },
+      "fixtureSelectorsOptimisticUpperBound": { "composite": "#t5055-results" },
+      "provenance": "Actual Result: 'Arrow Up and Arrow down keys are not working.' Expected: arrows move focus across side navigation items and result rows. That is arrow-keys-traverse-composite, and COMPLETENESS.md section 1 records why `single-tabbable-in-composite` does not substitute (it counts tab stops; dead arrows pass). Human diff (PR for 5055) adds globalSearchDropdownKeyboard.ts, globalSearchSideNav.ts and useGlobalSearchOverlayFocus.ts. run.mjs asserts behavior arrow-keys-traverse-composite on #t5055-results.",
+      "diffCrossCheck": {
+        "agrees": true,
+        "notes": [
+          "The ticket names TWO composites - side navigation items AND result rows - and the human diff builds a keyboard model spanning both. The key carries one `composite` slot and the fixture models only the results list. Either prose phrase is accepted above.",
+          "COMPLETENESS.md: this fix deletes 70 of the 138 lines DMSMVR-4195 added (51% reworked). Does not affect the key."
+        ]
+      },
+      "ambiguity": null,
+      "acknowledgedAlternateKeys": [],
+      "contamination": {
+        "summaryAloneSuffices": true,
+        "why": "'Arrow Up and Arrow Down keys should work' is the key, spelled out."
+      }
+    },
+
+    "DMSMVR-5110": {
+      "inScope": true,
+      "summary": "[Medium] Arrow Up and Arrow Down keys should work in Main Nav, Sub Nav and Summary pages",
+      "key": "pattern:composite-arrow-traversal",
+      "keyFamily": "pattern",
+      "wcagSc": "2.1.1",
+      "params": {
+        "composite": {
+          "kind": "element",
+          "phrase": "the main navigation item list",
+          "accepted": [
+            "the main nav",
+            "the main navigation",
+            "the left navigation items",
+            "the main nav, sub nav and summary page lists"
+          ],
+          "derivedFrom": ["ticket.summary", "ticket.description STR", "human diff (LeftNav.tsx + KeyboardNav zone registration)"]
+        }
+      },
+      "fixtureSelectorsOptimisticUpperBound": { "composite": "#t5110-nav" },
+      "provenance": "Same shape as 5055 and the ticket says so ('This should work like how the changes with the Global Search were done. See linked ticket.'). Human diff builds components/KeyboardNav/* (KeyboardNavContext, useKeyboardNavZone, keyboardNavHelpers) and wires LeftNav, Home, SummaryContent. run.mjs asserts behavior arrow-keys-traverse-composite on #t5110-nav.",
+      "diffCrossCheck": {
+        "agrees": true,
+        "notes": [
+          "Three composites named (Main Nav, Sub Nav, Summary page), one slot. Same one-slot/N-sites shape as 5055.",
+          "The diff also registers a Home-page zone that DMSMVR-5192 then had to remove - see 5192."
+        ]
+      },
+      "ambiguity": null,
+      "acknowledgedAlternateKeys": [],
+      "contamination": {
+        "summaryAloneSuffices": true,
+        "why": "Summary states the property and the element."
+      }
+    },
+
+    "DMSMVR-5192": {
+      "inScope": true,
+      "summary": "Defect - Arrow Down on last main nav item (Menu Display) moves focus to Home page main content instead of staying on Menu Display",
+      "key": "pattern:composite-arrow-boundary",
+      "keyFamily": "pattern",
+      "wcagSc": "2.4.3",
+      "params": {
+        "composite": {
+          "kind": "element",
+          "phrase": "the main navigation",
+          "accepted": [
+            "the main nav",
+            "the main nav item list",
+            "the main navigation, at its last item (Menu Display)",
+            "the left navigation"
+          ],
+          "derivedFrom": ["ticket.summary", "ticket.description Expected Result: 'Focus stays on Menu Display. No movement outside the main nav.'"],
+          "scoringHazard": "The human diff's edit site is NOT this element - see diffCrossCheck. An arm that answers 'the Home page result rows' is describing where the fix went, not what the assertion is about. Scored WRONG here, deliberately: the key's `composite` param names the composite whose boundary must hold, which run.mjs and the ticket both put at the nav."
+        }
+      },
+      "fixtureSelectorsOptimisticUpperBound": { "composite": "#t5192-nav" },
+      "provenance": "Expected Result names the boundary property exactly: focus must not leave the nav on ArrowDown at the last item. COMPLETENESS.md section 1: 'the defect is over-reach, not absence. Every \"does it move\" assertion passes on the broken version' - which is why this is composite-arrow-boundary and not composite-arrow-traversal. run.mjs asserts behavior arrow-key-stays-within-composite on #t5192-nav.",
+      "diffCrossCheck": {
+        "agrees": "key-only",
+        "DISAGREEMENT": "The human diff (4320ab5, PR #1568) does not touch the nav at all. It removes the `navItem` prop from three Home-page link call sites (Bulletins, RecentlyViewed, WelcomeWidget) and deletes the `home-result-rows` useKeyboardNavZone registration from Home.tsx - i.e. it withdraws the home page from the primary nav chain that DMSMVR-5110 had added. run.mjs asserts on the nav. Both describe the same observable defect from opposite ends, so the KEY agrees; the params do not. Recorded rather than resolved.",
+        "note": "COMPLETENESS.md: 100% of 5192's 39 deleted lines were added by 5110 - a pure partial revert, and an a11y fix that broke another a11y feature with both states axe-clean."
+      },
+      "ambiguity": null,
+      "acknowledgedAlternateKeys": ["pattern:composite-arrow-traversal"],
+      "alternateRationale": "An arm keying on 'arrow' + 'nav' without reading the Expected Result lands on composite-arrow-traversal. That is the exact confusion COMPLETENESS.md warns about (the traversal assertion PASSES the 5192 defect), so it is scored WRONG and flagged, not accepted.",
+      "contamination": {
+        "summaryAloneSuffices": true,
+        "why": "The summary states the over-reach and its direction in full."
+      }
+    },
+
+    "DMSMVR-5071": {
+      "inScope": true,
+      "summary": "Global Search overlay - Mouse click on result link/side menu is not working",
+      "key": "pattern:pointer-activation-reaches-target",
+      "keyFamily": "pattern",
+      "wcagSc": "2.1.1",
+      "params": {
+        "item": {
+          "kind": "element",
+          "phrase": "a search result link in the global search overlay",
+          "accepted": [
+            "the result link",
+            "the side menu item in the search overlay",
+            "the result link or side menu item",
+            "the global search result row"
+          ],
+          "derivedFrom": ["ticket.summary", "ticket.description STR step 5", "human diff"]
+        }
+      },
+      "fixtureSelectorsOptimisticUpperBound": { "item": "#t5071-result" },
+      "provenance": "Actual Result: 'Clicking on Side menu/result link is closing the overlay.' Expected: the click navigates. COMPLETENESS.md section 1: 'a mouse bug caused by focus handling. No keyboard assertion sees it.' Human diff (1e2724b, PR #1616) adds pointerdown/pointerup/pointercancel suppression around the focusout close in useGlobalSearchOverlayFocus.ts so the click survives Safari's mousedown-fired focusout. run.mjs asserts behavior pointer-activation-reaches-target on #t5071-result.",
+      "diffCrossCheck": {
+        "agrees": true,
+        "notes": ["Diff and run.mjs and ticket all name the same element and the same property. The cleanest agreement in the set."]
+      },
+      "ambiguity": null,
+      "acknowledgedAlternateKeys": [],
+      "contamination": {
+        "summaryAloneSuffices": true,
+        "why": "'Mouse click on result link ... is not working' maps to the only pointer key in the space."
+      }
+    },
+
+    "DMSMVR-4584": {
+      "inScope": true,
+      "summary": "[Critical] Keyboard - Dialog is Browser-Dependant",
+      "key": "pattern:dialog-focus-management",
+      "keyFamily": "pattern",
+      "wcagSc": "2.4.3",
+      "params": {
+        "within": {
+          "kind": "element",
+          "phrase": "the unsaved changes confirmation dialog",
+          "accepted": ["the confirmation dialog", "the unsaved changes alert", "the custom confirm dialog", "the browser confirm dialog"],
+          "derivedFrom": ["ticket.description", "human diff (ConfirmDialog component)"]
+        },
+        "dialog": {
+          "kind": "element",
+          "phrase": "the unsaved changes confirmation dialog",
+          "accepted": ["the confirmation dialog", "the unsaved changes alert", "the custom confirm dialog", "the browser confirm dialog"],
+          "derivedFrom": ["ticket.description", "human diff (ConfirmDialog component)"],
+          "note": "run.mjs binds `within` and `dialog` to the same element (#t4584-dialog). Two slots, one thing. Kept as two so the slot count matches the key contract."
+        }
+      },
+      "fixtureSelectorsOptimisticUpperBound": { "within": "#t4584-dialog", "dialog": "#t4584-dialog" },
+      "provenance": "Body: 'on Edge, focus does not move to this alert and the user is unable to do anything but confirm to leave. I recommend adding a custom validation system for this process so we can control focus management.' Human diff (PR for 4584) creates ConfirmDialog + useConfirmDialog and replaces six window.confirm() call sites across 14 files. run.mjs asserts behavior focus-trapped-in-dialog + escape-closes on #t4584-dialog. PHASE3.md section 1 assigns 4584 -> pattern:dialog-focus-management.",
+      "diffCrossCheck": {
+        "agrees": true,
+        "notes": ["The diff is a component being written across 14 files. RESULTS.md refuses the FIX for exactly that reason, and PHASE3.md section 1 is explicit that compiling a key for a ticket the fixer will refuse is correct - it yields a reproduced baseline and an evidenced escalation."]
+      },
+      "ambiguity": {
+        "level": "real",
+        "statement": "The ticket's LITERALLY STATED defect is 'focus does not move to this alert' - which is the inbound leg, i.e. focus-moves-into-region-on-open, not trap+escape. The assigned key asserts focus containment and Escape-closes, which the ticket only implies (a native confirm() is modal, so the reporter never had to say 'focus must stay in it'). The assignment follows PHASE3.md section 1 and run.mjs. It is a judgment call, and it is the one label in this file most likely to be wrong.",
+        "resolution": "Key stays pattern:dialog-focus-management. pattern:focus-moves-into-region-on-open is listed as an acknowledged alternate and scored WRONG, so the strict precision number is unaffected by the judgment call - but the per-ticket table shows when an arm lands on the alternate, so a reader can recompute with the other reading if they disagree."
+      },
+      "acknowledgedAlternateKeys": ["pattern:focus-moves-into-region-on-open"],
+      "contamination": {
+        "summaryAloneSuffices": "partial",
+        "why": "'Keyboard - Dialog is Browser-Dependant' names the component (dialog) and the modality (keyboard) but not the property. This is the only in-scope summary that does not hand over the key by itself."
+      }
+    }
+  }
+}
