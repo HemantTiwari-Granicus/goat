@@ -331,3 +331,40 @@ describe('G3 reads every container the selector matches, not the first', () => {
     expect(result.verdict).toBe('PASS');
   }, 180_000);
 });
+
+/* ------------------------------------------------------------------------- *
+ * Found while auditing D7's file: the substrate cached ONE browser and kept
+ * labelling every later session with the engine the caller asked for.
+ * ------------------------------------------------------------------------- */
+
+describe('the substrate runs the engine it says it ran', () => {
+  it('does not hand back a firefox-labelled session running on chromium', async () => {
+    // `#browser ??= ENGINES[engine].launch(…)` launched on the FIRST open and
+    // reused it forever, while `PageSession.engine` and `supportsCdp` followed
+    // the REQUESTED engine. The label is not decoration: G2b routes on
+    // `supportsCdp`, and every cross-engine conclusion in CLAUDE.md ("WebKit
+    // reaches neither buttons nor most controls…") is a statement about an
+    // engine, measured through this field. A run that believes it measured
+    // WebKit and measured Chromium is a wrong measurement no gate can catch,
+    // because every gate is downstream of it.
+    const s = new PlaywrightSubstrate();
+    try {
+      const first = await s.open(specFor([]), { engine: 'chromium' });
+      const second = await s.open(specFor([]), { engine: 'firefox' });
+
+      const engineOf = (ps: PageSession): string =>
+        ps.page.context().browser()!.browserType().name();
+
+      expect(engineOf(first)).toBe('chromium');
+      expect(first.supportsCdp).toBe(true);
+      // Pre-fix: 'chromium', while the session declared firefox/supportsCdp:false.
+      expect(engineOf(second)).toBe('firefox');
+      expect(second.supportsCdp).toBe(false);
+
+      await first.close();
+      await second.close();
+    } finally {
+      await s.dispose();
+    }
+  }, 180_000);
+});

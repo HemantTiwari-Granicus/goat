@@ -171,16 +171,39 @@ export async function applySetup(
 }
 
 export class PlaywrightSubstrate {
-  #browser: Browser | undefined;
+  /**
+   * One browser per (engine, headless) pair — **not one browser, full stop.**
+   *
+   * `this.#browser ??= ENGINES[engine].launch(…)` launched on the FIRST call and
+   * reused it for every later one, while the `PageSession` kept reporting the
+   * engine the caller *asked* for. So a substrate opened for chromium and then
+   * for firefox handed back a session labelled `firefox`, `supportsCdp: false`,
+   * running on Chromium — and the engine label is not decoration: G2b routes on
+   * `supportsCdp`, and CLAUDE.md's cross-engine findings ("WebKit reaches
+   * neither buttons nor most controls unless Full Keyboard Access is on") are
+   * conclusions *about an engine*, measured through this field. A run that
+   * believes it measured WebKit and measured Chromium is a wrong measurement
+   * that no gate can catch, because every gate is downstream of it.
+   *
+   * `headless` is part of the key for the same reason: it changes what is
+   * painted, and G7 and G6 both decide on pixels.
+   */
+  #browsers = new Map<string, Browser>();
 
   async open(spec: AssertionSpec, opts: OpenOptions = {}): Promise<PageSession> {
     const engine = opts.engine ?? 'chromium';
     const timeoutMs = opts.timeoutMs ?? 30_000;
+    const headless = opts.headless ?? true;
 
-    this.#browser ??= await ENGINES[engine].launch({ headless: opts.headless ?? true });
+    const key = `${engine}:${headless}`;
+    let browser = this.#browsers.get(key);
+    if (!browser) {
+      browser = await ENGINES[engine].launch({ headless });
+      this.#browsers.set(key, browser);
+    }
     // `contextOptionsFrom({})` is `{}`, so an unconfigured call is byte-identical
     // to the `newContext()` this replaced. Everything below is additive.
-    const context = await this.#browser.newContext(contextOptionsFrom(opts));
+    const context = await browser.newContext(contextOptionsFrom(opts));
     const page = await context.newPage();
     page.setDefaultTimeout(timeoutMs);
 
@@ -204,7 +227,7 @@ export class PlaywrightSubstrate {
   }
 
   async dispose(): Promise<void> {
-    await this.#browser?.close();
-    this.#browser = undefined;
+    await Promise.all([...this.#browsers.values()].map((b) => b.close()));
+    this.#browsers.clear();
   }
 }
