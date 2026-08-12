@@ -20,6 +20,8 @@ import { collapseNodes } from './collapse.js';
  */
 
 interface ContrastSample {
+  /** Not rendered, so SC 1.4.3 does not apply to it. */
+  readonly notRendered: string | undefined;
   readonly ratio: number | undefined;
   readonly foreground: string;
   readonly background: string;
@@ -62,6 +64,16 @@ export function createContrastGate(session: PageSession): Gate {
         }
 
         const perNode: AssertionOutcome[] = samples.map((s) => {
+          if (s.notRendered !== undefined) {
+            return {
+              assertionId: assertion.id,
+              status: 'inapplicable' as const,
+              expected: `contrast ratio >= ${assertion.minRatio}`,
+              actual: undefined,
+              reason: `not rendered (${s.notRendered}) — SC 1.4.3 applies to visible text`,
+              nodes: [{ selector: s.descriptor }],
+            };
+          }
           if (s.undeterminable !== undefined) {
             return {
               assertionId: assertion.id,
@@ -161,6 +173,61 @@ async function sampleContrast(page: Page, selector: string): Promise<ContrastSam
     return Array.from(deepAll(document, new Set<Element>())).map((el) => {
       const cs = getComputedStyle(el);
       const descriptor = describe(el);
+
+      // SC 1.4.3 governs text that is VISIBLE. Measuring hidden text produced a
+      // FAIL on a colour nobody can see, which sends a fixer to change styling
+      // that is working as intended — and screen-reader-only text (clipped to
+      // 1x1, or positioned off-screen) is deliberately invisible and has no
+      // contrast requirement at all.
+      //
+      // Reported as `inapplicable`, not as a pass: nothing about this element
+      // was verified, and `collapseNodes` treats undecided as undecided.
+      const hiddenBy = (() => {
+        for (let n: Element | null = el; n; n = n.parentElement) {
+          const hs = getComputedStyle(n);
+          const where = n === el ? 'this element' : `ancestor <${n.tagName.toLowerCase()}>`;
+          if (hs.display === 'none') return `display:none on ${where}`;
+          if (hs.visibility === 'hidden' || hs.visibility === 'collapse') {
+            return `visibility:${hs.visibility} on ${where}`;
+          }
+          if (parseFloat(hs.opacity) === 0) return `opacity:0 on ${where}`;
+          if (n.hasAttribute('hidden')) return `[hidden] on ${where}`;
+          if (n.getAttribute('aria-hidden') === 'true' && !n.contains(document.activeElement)) {
+            // aria-hidden alone does not hide it visually, so only treat it as
+            // out of scope when it is also not the focused subtree.
+          }
+        }
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) return 'the element has no painted box';
+
+        // The screen-reader-only idiom: a 1x1 box with `overflow:hidden` and a
+        // zero clip. It is deliberately invisible and deliberately announced,
+        // so SC 1.4.3 does not apply — but its box is 1x1, not 0x0, so the
+        // zero-size check above misses it and the gate reported a contrast
+        // FAIL on text no one can see.
+        if (r.width <= 1 && r.height <= 1) return 'a 1x1 clipped box (screen-reader-only text)';
+        const clip = cs.clip;
+        if (clip && clip !== 'auto' && /rect\(\s*0\w*[,\s]+0\w*[,\s]+0\w*[,\s]+0\w*\s*\)/.test(clip)) {
+          return 'clipped to nothing (screen-reader-only text)';
+        }
+        const clipPath = (cs as unknown as Record<string, string>)['clipPath'];
+        if (clipPath && /inset\(\s*(?:50%|100%)/.test(clipPath)) {
+          return 'clip-path hides it entirely (screen-reader-only text)';
+        }
+        return undefined;
+      })();
+      if (hiddenBy) {
+        return {
+          notRendered: hiddenBy,
+          ratio: undefined,
+          foreground: cs.color,
+          background: '',
+          fontPx: parseFloat(cs.fontSize) || 16,
+          bold: Number(cs.fontWeight) >= 700,
+          descriptor,
+          undeterminable: undefined,
+        };
+      }
       // Font metrics must come from the node that PAINTS the glyphs.
       //
       // Reading them off the selected element let a wrapper with
@@ -190,6 +257,7 @@ async function sampleContrast(page: Page, selector: string): Promise<ContrastSam
         }
       }
       const base = {
+        notRendered: undefined as string | undefined,
         foreground: cs.color,
         background: '',
         fontPx,

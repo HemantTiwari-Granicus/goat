@@ -190,3 +190,37 @@ describe('the retarget guard fires for a slotted web component', () => {
     expect(o.status).not.toBe('pass');
   });
 });
+
+describe('G7 does not measure text that is not rendered', () => {
+  /**
+   * SC 1.4.3 governs VISIBLE text. Measuring hidden text produced a contrast
+   * FAIL on a colour nobody can see, sending a fixer to change styling that
+   * works as intended — and screen-reader-only text is deliberately invisible
+   * and deliberately announced, so it has no contrast requirement at all.
+   *
+   * Reported `inapplicable`, never `pass`: nothing about the element was
+   * verified, and an undecided node must stay undecided.
+   */
+  it.each([
+    ['#h-display', /display:none/],
+    ['#h-vis', /visibility:hidden/],
+    ['#h-anc', /ancestor/],
+    ['#h-attr', /display:none/],
+    ['#h-sronly', /screen-reader-only/],
+  ])('treats %s as inapplicable', async (selector, why) => {
+    const o = await run(contrast(selector), 'contrast-hidden.html', 'contrast');
+    expect(o.status).toBe('inapplicable');
+    expect(o.reason).toMatch(why);
+  });
+
+  it('still fails visible low-contrast text', async () => {
+    // The skip must not become "skip everything", which is safe and useless.
+    const o = await run(contrast('#v-bad'), 'contrast-hidden.html', 'contrast');
+    expect(o.status).toBe('fail');
+  });
+
+  it('still passes visible high-contrast text', async () => {
+    const o = await run(contrast('#v-good'), 'contrast-hidden.html', 'contrast');
+    expect(o.status).toBe('pass');
+  });
+});

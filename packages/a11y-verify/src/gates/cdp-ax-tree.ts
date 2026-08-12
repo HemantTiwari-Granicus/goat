@@ -223,12 +223,34 @@ export function createCdpAxTreeGate(session: PageSession): Gate {
 
             const node = toAccessibleNode(nodes, valueText ?? undefined);
             const evaluation = evaluateExpectation(assertion.expect, node);
+
+            // A roleless wrapper computes to `generic`, and CDP happily reports
+            // it — so where G2a abstains with "target the element that carries
+            // the role", G2b said `role: expected "tab", got "generic"`. Both
+            // are FAIL-safe, but the second reads as "add role=tab to this
+            // wrapper", which is the wrong fix: the selector is pointed at a
+            // container and should be retargeted at the child that already has
+            // the role. Same verdict, actionable reason.
+            const roleless =
+              evaluation.status === 'fail' &&
+              assertion.expect.role !== undefined &&
+              (node?.role === 'generic' || node?.role === 'none' || node?.role === 'presentation');
+
             perNode.push({
               assertionId: assertion.id,
               status: evaluation.status,
               expected: evaluation.expected,
               actual: evaluation.actual,
-              ...(evaluation.reason ? { reason: evaluation.reason } : {}),
+              ...(roleless
+                ? {
+                    reason:
+                      `${assertion.selector} computes to "${node?.role}" — it carries no role of ` +
+                      `its own, so this is very likely a selector aimed at a container rather ` +
+                      `than a missing role on it. Retarget the element that has the role.`,
+                  }
+                : evaluation.reason
+                  ? { reason: evaluation.reason }
+                  : {}),
               nodes: [{ selector: `${assertion.selector} >> nth=${index}`, axSubtree: node }],
             });
           }

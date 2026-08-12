@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>hidden text must not be measured</title>
+<p id="h-display" style="display:none;color:#eee;background:#fff">display none</p>
+<p id="h-vis" style="visibility:hidden;color:#eee;background:#fff">visibility hidden</p>
+<div style="display:none"><p id="h-anc" style="color:#eee;background:#fff">hidden ancestor</p></div>
+<p id="h-attr" hidden style="color:#eee;background:#fff">hidden attribute</p>
+<!-- screen-reader-only: deliberately invisible, no contrast requirement -->
+<p id="h-sronly" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);color:#eee;background:#fff">sr only</p>
+<!-- controls: genuinely visible -->
+<p id="v-bad" style="color:#eee;background:#fff;font-size:12px">visible and low contrast</p>
+<p id="v-good" style="color:#000;background:#fff;font-size:12px">visible and fine</p>
