@@ -18,3 +18,11 @@ export * from './mapping.js';
 export * from './pull.js';
 export * from './report.js';
 export * from './stable-json.js';
+/**
+ * `runPullCli` / `consolePullIo` / `PullCliIo` / `USAGE` — re-exported so
+ * `packages/cli` can delegate `wcag jira-pull` to the same function
+ * `bin/pull.js` calls, rather than keeping a second copy. Mirrors
+ * `@wcag-bot/scm-adapter`'s `index.ts`, which already re-exports its own
+ * `cli.js` for the identical reason.
+ */
+export * from './bin/pull-cli.js';

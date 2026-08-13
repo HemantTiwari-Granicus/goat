@@ -140,9 +140,15 @@ importers:
       '@wcag-bot/inference':
         specifier: workspace:*
         version: link:../inference
+      '@wcag-bot/jira-adapter':
+        specifier: workspace:*
+        version: link:../jira-adapter
       '@wcag-bot/mcp-server':
         specifier: workspace:*
         version: link:../mcp-server
+      '@wcag-bot/scm-adapter':
+        specifier: workspace:*
+        version: link:../scm-adapter
 
   packages/codemod:
     dependencies:

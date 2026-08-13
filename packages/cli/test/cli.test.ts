@@ -11,7 +11,8 @@
  * pass nor a fail — collapsing them into a generic non-zero is how an
  * infrastructure problem gets attributed to the code.
  */
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -209,6 +210,199 @@ describe('wcag run', () => {
     const { io: sink, err } = io();
     expect(await run(['run', '--input', path], sink)).toBe(2);
     expect(err.join('')).toContain('intendedScope');
+  });
+});
+
+/**
+ * `wcag jira-pull` / `wcag prepare-pr` are thin delegates: `run()` hands each
+ * one's argv straight to `@wcag-bot/jira-adapter`'s `runPullCli` /
+ * `@wcag-bot/scm-adapter`'s `runCli`, unparsed by this file. So these tests
+ * are not re-proving those two packages' own logic (129 and 120 tests do
+ * that already) — they prove the WIRING: the subcommand reaches the real
+ * delegate, argv arrives intact, and the exit code comes back unmapped.
+ */
+describe('wcag jira-pull', () => {
+  const ISSUE = {
+    id: '1476350',
+    self: 'https://jira.granicus.com/rest/api/2/issue/1476350',
+    key: 'DMSMVR-4569',
+    fields: {
+      summary: 'Notes "+" button has no label',
+      description: 'The "+" button on the Notes card has no accessible name.',
+      labels: ['Apex-Accessibility'],
+      status: { id: '6', name: 'Closed' },
+    },
+  };
+
+  async function fixturesDir(): Promise<string> {
+    const root = await mkdtemp(join(tmpdir(), 'wcag-cli-jira-'));
+    const issues = join(root, 'issues');
+    await mkdir(issues, { recursive: true });
+    await writeFile(join(issues, `${ISSUE.key}.json`), JSON.stringify(ISSUE), 'utf8');
+    return issues;
+  }
+
+  it('exits 2 with no arguments, printing the DELEGATE\'s usage — not this file\'s', async () => {
+    const { io: sink, err } = io();
+    expect(await run(['jira-pull'], sink)).toBe(2);
+    // Its own USAGE (bin/pull-cli.ts), never reparsed or restated here.
+    expect(err.join('')).toContain('wcag-jira-pull');
+    expect(err.join('')).not.toBe(USAGE);
+  });
+
+  it('emits {ticket, rawRef} to stdout and exits 0 — full argv reaches the real transport', async () => {
+    const issues = await fixturesDir();
+    const { io: sink, out } = io();
+    const code = await run(
+      ['jira-pull', '--fixtures', issues, '--key', 'DMSMVR-4569', '--base-url', 'https://jira.granicus.com'],
+      sink,
+    );
+    expect(code).toBe(0);
+    const fragment = JSON.parse(out.join(''));
+    expect(fragment.ticket).toMatchObject({
+      key: 'DMSMVR-4569',
+      url: 'https://jira.granicus.com/browse/DMSMVR-4569',
+      title: 'Notes "+" button has no label',
+    });
+    expect(fragment.rawRef).toEqual({ key: 'DMSMVR-4569', id: '1476350', self: ISSUE.self });
+  });
+
+  it('exits 1, not 2, when the key has no fixture — a refusal, not a usage error', async () => {
+    const issues = await fixturesDir();
+    const { io: sink, err } = io();
+    const code = await run(
+      ['jira-pull', '--fixtures', issues, '--key', 'NOPE-1', '--base-url', 'https://jira.granicus.com'],
+      sink,
+    );
+    expect(code).toBe(1);
+    expect(err.join('')).toContain('REFUSED');
+  });
+
+  it('honours --out, including flags this file has no special knowledge of', async () => {
+    const issues = await fixturesDir();
+    const outDir = await mkdtemp(join(tmpdir(), 'wcag-cli-jira-out-'));
+    const outFile = join(outDir, 'fragment.json');
+    const { io: sink, out } = io();
+    const code = await run(
+      [
+        'jira-pull',
+        '--fixtures', issues,
+        '--key', 'DMSMVR-4569',
+        '--base-url', 'https://jira.granicus.com',
+        '--out', outFile,
+      ],
+      sink,
+    );
+    expect(code).toBe(0);
+    expect(out).toEqual([]); // written to the file, not stdout
+    const fragment = JSON.parse(await readFile(outFile, 'utf8'));
+    expect(fragment.ticket.key).toBe('DMSMVR-4569');
+  });
+});
+
+describe('wcag prepare-pr', () => {
+  const TICKET = {
+    key: 'DMSMVR-4569',
+    title: 'Notes "+" button has no label',
+    url: 'https://jira.example/DMSMVR-4569',
+    wcagSc: '4.1.2',
+  };
+
+  /** A real, minimal, well-formed `PrReady` (`@wcag-bot/runner`'s frozen shape). */
+  function prReadyOutcome(): unknown {
+    const empty = { assertions: [], reasons: [], gates: {}, durationMs: 1 };
+    return {
+      kind: 'PR-READY',
+      compileKey: 'act:97a4e1',
+      specId: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6',
+      params: {},
+      patch: {
+        files: [{ path: 'containers/react/src/fixtures/tickets.html', linesChanged: 1 }],
+        changes: ['added aria-label="Add Note" to button.add'],
+      },
+      baseline: { verdict: 'FAIL', specId: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6', url: 'file:///x', ...empty },
+      fixed: { verdict: 'PASS', specId: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6', url: 'file:///x', ...empty },
+      vacuity: { verdict: 'FAIL', specId: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6', url: 'file:///x', ...empty },
+      regression: {
+        measured: true,
+        status: 'pass',
+        intendedScope: '#t4569',
+        assertions: [],
+        detail: { granularity: 'node', intendedScope: '#t4569', before: 0, after: 0, outsideElements: 1, totalElements: 1 },
+        regression: null,
+      },
+      scope: {
+        ok: true,
+        files: [{ path: 'containers/react/src/fixtures/tickets.html', linesChanged: 1 }],
+        violations: [],
+        reasons: [],
+        allowedWritePaths: ['containers/**'],
+        maxFilesChanged: 15,
+        maxLinesChanged: 400,
+      },
+      testHooks: { checked: true, references: [], note: 'no test locates an element by a string this patch changes' },
+      warnings: [],
+    };
+  }
+
+  /** A fresh temp repo with one commit, so HEAD is a valid baseRef — setup, not the code under test. */
+  async function initRepo(): Promise<string> {
+    const dir = await mkdtemp(join(tmpdir(), 'wcag-cli-scm-'));
+    const git = (args: readonly string[]) =>
+      execFileSync('git', ['-c', 'core.autocrlf=false', ...args], { cwd: dir, encoding: 'utf8' });
+    git(['init', '-q']);
+    git(['-c', 'user.name=CLI Test', '-c', 'user.email=cli-test@example.invalid', 'commit', '-q', '--allow-empty', '-m', 'init']);
+    return dir;
+  }
+
+  it('exits 2 with no arguments', async () => {
+    const { io: sink, err } = io();
+    expect(await run(['prepare-pr'], sink)).toBe(2);
+    expect(err.join('')).toMatch(/missing required flag/i);
+  });
+
+  it('exits 1, not 0, on a non-PR-READY outcome, without touching any repo', async () => {
+    const outcomePath = await tmpFile(
+      'outcome.json',
+      JSON.stringify({
+        ticket: TICKET,
+        outcome: {
+          kind: 'FIX-REFUSED',
+          step: 'fix',
+          stepIndex: 7,
+          summary: 'the fixer refused: the composite already binds keydown',
+          action: 'a human repairs the existing handler',
+        },
+      }),
+    );
+    const dir = await mkdtemp(join(tmpdir(), 'wcag-cli-scm-out-'));
+    const { io: sink, err } = io();
+    const code = await run(
+      ['prepare-pr', '--outcome', outcomePath, '--repo', dir, '--out', join(dir, 'pr.md')],
+      sink,
+    );
+    expect(code).toBe(1);
+    expect(err.join('')).toContain('FIX-REFUSED');
+  });
+
+  it('branches, commits, and writes the local PR artifact; exits 0 — real git, real delegate', async () => {
+    const repo = await initRepo();
+    await mkdir(join(repo, 'containers/react/src/fixtures'), { recursive: true });
+    await writeFile(join(repo, 'containers/react/src/fixtures/tickets.html'), '<button aria-label="Add Note">+</button>\n', 'utf8');
+
+    const outcomePath = await tmpFile('outcome.json', JSON.stringify({ ticket: TICKET, outcome: prReadyOutcome() }));
+    const outDir = await mkdtemp(join(tmpdir(), 'wcag-cli-scm-artifact-'));
+    const outPath = join(outDir, 'pr.md');
+
+    const { io: sink, out } = io();
+    const code = await run(['prepare-pr', '--outcome', outcomePath, '--repo', repo, '--out', outPath], sink);
+
+    expect(code).toBe(0);
+    expect(out.join('\n')).toContain('branched: wcag/DMSMVR-4569-97a4e1');
+    expect(out.join('\n')).toContain('wrote local PR artifact');
+    const artifact = await readFile(outPath, 'utf8');
+    expect(artifact).toContain('DMSMVR-4569');
+    expect(artifact).toContain('act:97a4e1');
   });
 });
 

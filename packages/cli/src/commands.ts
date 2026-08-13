@@ -41,6 +41,14 @@ import {
   type RunTicketInput,
 } from '@wcag-bot/mcp-server';
 import type { AssertionSpec, Substrate } from '@wcag-bot/assertion-spec';
+// `runPullCli` / `runCli` already parse their own argv and speak this file's
+// exit-code scheme (a subset: 0/1/2, no INCONCLUSIVE) — see `cmdJiraPull` /
+// `cmdPreparePr` below for why they take raw argv instead of this file's own
+// `Args`. Aliased so neither collides with this file's own `run` (the
+// dispatcher) or its own `USAGE` / `Io` / `consoleIo`, which are unrelated
+// same-named exports on the other two packages.
+import { runPullCli } from '@wcag-bot/jira-adapter';
+import { runCli as runPrepareCli } from '@wcag-bot/scm-adapter';
 
 export interface Io {
   out(text: string): void;
@@ -115,11 +123,26 @@ export const USAGE = `wcag — WCAG fix bot, from a terminal
       carries {ticket, substrate, intendedScope, classification, ...}. The fixer
       is injected, has no default, and can also come from WCAG_BOT_FIXER.
 
+  wcag jira-pull --fixtures <dir> --key <ISSUE> --base-url <url> [--out <file>]
+      Fetch one Jira issue from a fixtures directory (no network) and emit a
+      runner-ready {ticket, rawRef} fragment — the "ticket" part of a
+      RunTicketInput for wcag run. Thin delegate to @wcag-bot/jira-adapter's
+      own runPullCli; its flags, not this file's. Exit codes 0/1/2 only — this
+      adapter has no INCONCLUSIVE-shaped outcome.
+
+  wcag prepare-pr --outcome <file> --repo <dir> --out <file> [--publish]
+                  [--base-ref <ref>] [--remote <name>] [--base <branch>]
+      Turn a PR-READY outcome (wrap wcag run --json's result as
+      {outcome, ticket: {key, title?, url?, wcagSc?}}) into a branch + commit +
+      local PR markdown artifact. --publish additionally pushes and opens a
+      draft PR (never non-draft). Thin delegate to @wcag-bot/scm-adapter's own
+      runCli; its flags, not this file's. Exit codes 0/1/2 only.
+
   wcag mcp
       Start the stdio MCP server on this process. Same operations, for an editor.
 
 Exit codes: 0 positive outcome · 1 refusal or FAIL · 3 INCONCLUSIVE / unavailable
-            · 2 usage.`;
+            · 2 usage. (jira-pull and prepare-pr use only 0/1/2 — see above.)`;
 
 /* ------------------------------------------------------------------------- *
  * commands
@@ -333,6 +356,34 @@ export async function cmdRun(args: Args, io: Io): Promise<number> {
   return outcome === 'PR-READY' ? 0 : 1;
 }
 
+/**
+ * `wcag jira-pull` / `wcag prepare-pr` — thin delegates, not commands of their
+ * own.
+ *
+ * Every other `cmdXxx` here takes this file's own `Args` (`{command, flags,
+ * params}`, from `parseArgs` above). These two do not: `@wcag-bot/jira-adapter`
+ * and `@wcag-bot/scm-adapter` each already own a complete CLI — their own flag
+ * parser, their own USAGE text, their own exit-code convention — and
+ * `runPullCli`/`runCli` already take `(argv, io)` directly. Reparsing their
+ * argv into this file's `Args` and reconstructing an argv from THAT to hand
+ * back would let this file's parsing quirks (or a future change to it) drift
+ * the two packages' flag surfaces apart from what their own tests pin, for a
+ * translation nobody asked for. `run()` below hands each command's raw argv
+ * through untouched, and the exit code is whatever the delegate returns —
+ * both already speak this file's 0/1/2 subset, so there is nothing to map.
+ *
+ * `Io` here is structurally identical to `PullCliIo` (jira-adapter) and `Io`
+ * (scm-adapter) — same two methods, same signatures — so passing this file's
+ * `io` straight through needs no adapting.
+ */
+export async function cmdJiraPull(argv: readonly string[], io: Io): Promise<number> {
+  return runPullCli(argv, io);
+}
+
+export async function cmdPreparePr(argv: readonly string[], io: Io): Promise<number> {
+  return runPrepareCli(argv, io);
+}
+
 export async function cmdMcp(_args: Args, io: Io): Promise<number> {
   // Imported here, not at module load: starting a protocol server is the only
   // command that should pay for loading one, and `wcag keys` must not.
@@ -349,6 +400,15 @@ export async function cmdMcp(_args: Args, io: Io): Promise<number> {
  * ------------------------------------------------------------------------- */
 
 export async function run(argv: readonly string[], io: Io = consoleIo): Promise<number> {
+  // jira-pull and prepare-pr are handled before `parseArgs` deliberately: they
+  // delegate to another package's own CLI (see `cmdJiraPull` / `cmdPreparePr`
+  // above), and that delegate must see the REST of argv exactly as typed —
+  // not this file's `Args`, reparsed by its own flag rules and never
+  // reconstructed. Everything else is unchanged below.
+  const [command, ...rest] = argv;
+  if (command === 'jira-pull') return cmdJiraPull(rest, io);
+  if (command === 'prepare-pr') return cmdPreparePr(rest, io);
+
   const args = parseArgs(argv);
   switch (args.command) {
     case 'keys':

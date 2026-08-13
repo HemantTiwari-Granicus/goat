@@ -5,6 +5,8 @@
   "references": [
     { "path": "../assertion-spec" },
     { "path": "../inference" },
-    { "path": "../mcp-server" }
+    { "path": "../jira-adapter" },
+    { "path": "../mcp-server" },
+    { "path": "../scm-adapter" }
   ]
 }
