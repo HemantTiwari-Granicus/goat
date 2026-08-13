@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, it, expect } from 'vitest';
 import { FileJiraTransport } from '../src/file-transport.js';
-import { JiraConfigError, JiraMappingError, JiraNotFoundError } from '../src/errors.js';
+import { JiraConfigError, JiraJournalCorruptError, JiraMappingError, JiraNotFoundError } from '../src/errors.js';
 
 const ISSUE_4569 = {
   id: '1476350',
@@ -195,5 +195,76 @@ describe('FileJiraTransport — journal: content and determinism', () => {
     const forward = await runOnce('order-a', 'a-then-b');
     const backward = await runOnce('order-b', 'b-then-a');
     expect(forward).not.toBe(backward);
+  });
+});
+
+/**
+ * Round 15 hardening A2: `readJournal` used to do `JSON.parse(raw) as
+ * JournalEntry[]` with no shape check — a journal that was hand-edited or
+ * corrupted into anything other than an array of objects made the NEXT
+ * write's `existing.push(entry)` throw a generic `existing.push is not a
+ * function`, naming neither the file nor the real problem.
+ */
+describe('FileJiraTransport — round 15 hardening A2: a corrupt journal is a typed error naming the path', () => {
+  it('refuses with JiraJournalCorruptError when the journal is valid JSON but not an array (an object)', async () => {
+    const journalPath = join(dir, 'journal.json');
+    await writeFile(journalPath, JSON.stringify({ not: 'an array' }), 'utf8');
+    const transport = new FileJiraTransport({ issuesDir: join(dir, 'issues'), journalPath });
+
+    const err: JiraJournalCorruptError = await transport.transitionIssue('DMSMVR-4569', 'Refused').catch((e) => e);
+    expect(err).toBeInstanceOf(JiraJournalCorruptError);
+    expect(err.code).toBe('JIRA_JOURNAL_CORRUPT');
+    expect(err.journalPath).toBe(journalPath);
+    expect(err.message).toContain(journalPath);
+  });
+
+  it.each(['"just a string"', '42', 'null', 'true'])(
+    'refuses with JiraJournalCorruptError when the journal top level is %s',
+    async (bad) => {
+      const journalPath = join(dir, `journal-${Buffer.from(bad).toString('hex')}.json`);
+      await writeFile(journalPath, bad, 'utf8');
+      const transport = new FileJiraTransport({ issuesDir: join(dir, 'issues'), journalPath });
+      await expect(transport.addComment('DMSMVR-4569', 'x')).rejects.toBeInstanceOf(JiraJournalCorruptError);
+    },
+  );
+
+  it('refuses with JiraJournalCorruptError when an array entry is not an object (string, number, null, nested array)', async () => {
+    const journalPath = join(dir, 'journal.json');
+    await writeFile(journalPath, JSON.stringify(['not an object']), 'utf8');
+    const transport = new FileJiraTransport({ issuesDir: join(dir, 'issues'), journalPath });
+
+    const err: JiraJournalCorruptError = await transport.addComment('DMSMVR-4569', 'x').catch((e) => e);
+    expect(err).toBeInstanceOf(JiraJournalCorruptError);
+    expect(err.message).toContain('index 0');
+    expect(err.journalPath).toBe(journalPath);
+  });
+
+  it('refuses with JiraJournalCorruptError, not a raw SyntaxError, when the journal is malformed JSON', async () => {
+    const journalPath = join(dir, 'journal.json');
+    await writeFile(journalPath, '{ not json', 'utf8');
+    const transport = new FileJiraTransport({ issuesDir: join(dir, 'issues'), journalPath });
+    const err: JiraJournalCorruptError = await transport.addComment('DMSMVR-4569', 'x').catch((e) => e);
+    expect(err).toBeInstanceOf(JiraJournalCorruptError);
+    expect(err).not.toBeInstanceOf(SyntaxError);
+  });
+
+  it('never writes over the corrupt file — the read is refused before appendJournal can push onto it', async () => {
+    const journalPath = join(dir, 'journal.json');
+    const original = JSON.stringify({ not: 'an array' });
+    await writeFile(journalPath, original, 'utf8');
+    const transport = new FileJiraTransport({ issuesDir: join(dir, 'issues'), journalPath });
+
+    await expect(transport.addComment('DMSMVR-4569', 'x')).rejects.toBeInstanceOf(JiraJournalCorruptError);
+    expect(await readFile(journalPath, 'utf8')).toBe(original);
+  });
+
+  it('a well-formed journal (including an empty array) is completely unaffected by the new validation', async () => {
+    const journalPath = join(dir, 'journal.json');
+    await writeFile(journalPath, '[]', 'utf8');
+    const transport = new FileJiraTransport({ issuesDir: join(dir, 'issues'), journalPath });
+
+    await transport.addComment('DMSMVR-4569', 'x');
+    const journal = JSON.parse(await readFile(journalPath, 'utf8'));
+    expect(journal).toEqual([{ op: 'comment', key: 'DMSMVR-4569', body: 'x' }]);
   });
 });

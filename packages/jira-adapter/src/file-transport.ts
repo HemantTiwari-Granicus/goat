@@ -14,7 +14,7 @@
  */
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { JiraConfigError, JiraMappingError, JiraNotFoundError } from './errors.js';
+import { JiraConfigError, JiraJournalCorruptError, JiraMappingError, JiraNotFoundError } from './errors.js';
 import { parseJiraIssue, type JiraIssue } from './issue.js';
 import { matchesMiniJql, parseMiniJql } from './mini-jql.js';
 import { stableJson } from './stable-json.js';
@@ -130,6 +130,18 @@ export class FileJiraTransport implements JiraTransport {
     await writeFile(this.journalPath, stableJson(existing), 'utf8');
   }
 
+  /**
+   * Round 15 hardening A2: this used to be `JSON.parse(raw) as
+   * JournalEntry[]` with no shape check at all — a journal that was hand-
+   * edited or corrupted into a non-array (or an array of non-objects) made
+   * the NEXT `appendJournal` call throw a generic `existing.push is not a
+   * function`, naming neither the file nor the actual problem. Validated the
+   * same way `readIssueFile` already validates an issue fixture: malformed
+   * JSON and a wrong top-level shape both become a typed error naming this
+   * journal's own path, checked BEFORE the (structurally minimal) per-entry
+   * shape — an object, not an array or `null` — so a caller always learns
+   * about the outermost problem first.
+   */
   private async readJournal(journalPath: string): Promise<JournalEntry[]> {
     let raw: string;
     try {
@@ -139,6 +151,29 @@ export class FileJiraTransport implements JiraTransport {
       throw err;
     }
     if (raw.trim() === '') return [];
-    return JSON.parse(raw) as JournalEntry[];
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (err) {
+      throw new JiraJournalCorruptError(journalPath, `not valid JSON (${(err as Error).message})`);
+    }
+    if (!Array.isArray(parsed)) {
+      throw new JiraJournalCorruptError(journalPath, `expected a JSON array of journal entries, got ${describeShape(parsed)}`);
+    }
+    for (let i = 0; i < parsed.length; i++) {
+      const entry: unknown = parsed[i];
+      if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
+        throw new JiraJournalCorruptError(journalPath, `entry at index ${i} is not an object (got ${describeShape(entry)})`);
+      }
+    }
+    return parsed as JournalEntry[];
   }
+}
+
+/** `typeof null === 'object'` and `typeof [] === 'object'` both lie about the shape a caller actually needs named. */
+function describeShape(value: unknown): string {
+  if (value === null) return 'null';
+  if (Array.isArray(value)) return 'an array';
+  return typeof value;
 }
