@@ -7,7 +7,7 @@
  * identity configured still runs this suite — REPO RULES' own instruction.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -59,4 +59,18 @@ export function branchExists(repoDir: string, name: string): boolean {
 /** The exact bytes git recorded for `path` at `ref`, via `git show` in binary mode — no newline translation. */
 export function showBlob(repoDir: string, ref: string, path: string): Buffer {
   return execFileSync('git', ['-c', 'core.autocrlf=false', 'show', `${ref}:${path}`], { cwd: repoDir });
+}
+
+/**
+ * Install a git hook that always rejects — the real-world shape of the
+ * round-15 reproduction: husky/lint-staged (i.e. most real repos) reject a
+ * commit via a non-zero-exiting `pre-commit` hook. A shebang script rather
+ * than relying on the executable bit alone: Git for Windows runs hooks via
+ * its bundled shell regardless of the NTFS permission model, so this is the
+ * one form that behaves the same on every platform this suite runs on.
+ */
+export function installFailingHook(repoDir: string, hookName: string): void {
+  const hookPath = join(repoDir, '.git', 'hooks', hookName);
+  writeFileSync(hookPath, `#!/bin/sh\necho "simulated ${hookName} hook rejection" >&2\nexit 1\n`, 'utf8');
+  chmodSync(hookPath, 0o755);
 }

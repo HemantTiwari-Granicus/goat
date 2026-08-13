@@ -85,6 +85,27 @@ export class JiraMappingError extends JiraAdapterError {
 }
 
 /**
+ * `FileJiraTransport`'s journal file did not parse as a JSON array of
+ * journal entries — round 15 hardening A2: `readJournal` used to do
+ * `JSON.parse(raw) as JournalEntry[]` with no shape check at all, so a
+ * journal that was hand-edited (or corrupted, or truncated by a crashed
+ * write) into anything other than an array made the NEXT `appendJournal`
+ * call throw a generic `existing.push is not a function` with no mention of
+ * which file was at fault. Named and typed the same way `readIssueFile`
+ * already handles the identical class of problem for issue fixtures — one
+ * trust boundary (a file on disk) deserves one consistent treatment, not two.
+ */
+export class JiraJournalCorruptError extends JiraAdapterError {
+  readonly code = 'JIRA_JOURNAL_CORRUPT';
+  readonly journalPath: string;
+
+  constructor(journalPath: string, detail: string) {
+    super(`journal at ${journalPath} is corrupt: ${detail}`);
+    this.journalPath = journalPath;
+  }
+}
+
+/**
  * A write partially completed — thrown when `reportOutcome`'s second step
  * fails after its first step already landed. "A writer that reports success
  * must say what it wrote" applies in reverse here: a writer that THROWS must

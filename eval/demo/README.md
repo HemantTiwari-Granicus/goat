@@ -23,13 +23,16 @@ node eval/demo/make-run-input.mjs > /tmp/run-input.json && \
 ```
 
 Verified output (step numbers and timing will vary slightly run to run; the
-outcome will not):
+outcome will not). `specId` will also vary — it's a content hash over the
+whole compiled spec, and `substrate.harnessUrl` (an absolute path this script
+resolves fresh per checkout, above) is part of what gets hashed, so no single
+value is correct for every clone:
 
 ```
-PR-READY — DMSMVR-4569 via act:97a4e1 (spec f7cc5e62bab0588f48ebc4316c2d42bf)
+PR-READY — DMSMVR-4569 via act:97a4e1 (spec <specId — varies per checkout path>)
    1 classify    ok        act:97a4e1 (caller-supplied)
    2 resolve     ok        no params to resolve
-   3 compile     ok        f7cc5e62bab0588f48ebc4316c2d42bf — SC 4.1.2, 1 assertion(s)
+   3 compile     ok        <specId — varies per checkout path> — SC 4.1.2, 1 assertion(s)
    4 open        ok        file:///.../eval/phase2/fixtures/tickets.html
    5 baseline    ok        FAIL reproduced — hasAccessibleName:fail {"role":"button","name":""}
    6 scan        ok        20 pre-existing finding(s); intendedScope="#t4569" matched 1 element(s)

@@ -8,11 +8,22 @@ import {
   EmptyPatchError,
   NotAGitWorkTreeError,
   PatchFilesMissingError,
+  PostCheckoutStepFailedError,
   ScopeRefusedError,
 } from '../src/errors.js';
 import { createFixBranch } from '../src/git.js';
-import { DEFAULT_COMMIT_IDENTITY, type Scope } from '../src/types.js';
-import { branchExists, currentBranch, execGit, headCommit, initRepo, showBlob, writeRepoFile } from './git-fixture.js';
+import { realRunProcess } from '../src/process.js';
+import { DEFAULT_COMMIT_IDENTITY, type RunProcess, type Scope } from '../src/types.js';
+import {
+  branchExists,
+  currentBranch,
+  execGit,
+  headCommit,
+  initRepo,
+  installFailingHook,
+  showBlob,
+  writeRepoFile,
+} from './git-fixture.js';
 
 const SCOPE: Scope = { allowedWritePaths: ['containers/**'], maxFilesChanged: 15, maxLinesChanged: 400 };
 
@@ -271,5 +282,152 @@ describe('createFixBranch — never touches the stash', () => {
     });
 
     expect(execGit(repo, ['stash', 'list'])).toBe(stashListBefore);
+  });
+});
+
+describe('createFixBranch — round 15 finding 3: a step after checkout -b must not strand the caller', () => {
+  it('a failing pre-commit hook (husky/lint-staged) restores the original branch, leaves the created branch in place, and the error names both refs plus the restore outcome', async () => {
+    const repo = initRepo();
+    const before = currentBranch(repo);
+    installFailingHook(repo, 'pre-commit');
+    writeRepoFile(repo, 'containers/react/src/a.tsx', 'x');
+
+    let caught: unknown;
+    try {
+      await createFixBranch(repo, {
+        baseRef: 'HEAD',
+        branchName: 'wcag/T-12-hook',
+        files: [{ path: 'containers/react/src/a.tsx', linesChanged: 1 }],
+        commitMessage: 'msg',
+        scope: SCOPE,
+      });
+    } catch (err) {
+      caught = err;
+    }
+
+    expect(caught).toBeInstanceOf(PostCheckoutStepFailedError);
+    const err = caught as PostCheckoutStepFailedError;
+    expect(err.code).toBe('POST_CHECKOUT_STEP_FAILED');
+    expect(err.branch).toBe('wcag/T-12-hook');
+    expect(err.previousRef).toEqual({ kind: 'branch', name: before });
+    expect(err.restored).toBe(true);
+    expect(err.restoreError).toBeUndefined();
+    // Both refs, named explicitly — never left for the reader to infer.
+    expect(err.message).toContain('wcag/T-12-hook');
+    expect(err.message).toContain(before);
+    // States plainly that the restore worked, not just that something failed.
+    expect(err.message).toMatch(/switched back/i);
+
+    // The user is not stranded on the bot's branch...
+    expect(currentBranch(repo)).toBe(before);
+    // ...but the created branch is NOT deleted — it may hold staged evidence.
+    expect(branchExists(repo, 'wcag/T-12-hook')).toBe(true);
+  });
+
+  it('when the restore ALSO fails, the error carries both failures verbatim (simulated via an injected runProcess)', async () => {
+    const repo = initRepo();
+    const before = currentBranch(repo);
+    writeRepoFile(repo, 'containers/react/src/a.tsx', 'x');
+
+    // Real git for everything except: (1) the commit, made to fail exactly
+    // like a rejecting pre-commit hook would, and (2) the restore checkout
+    // that follows it, made to fail too — the "restore also fails" branch
+    // the real world produces via a dirty tree or a second concurrent
+    // process, reproduced here by injection rather than by racing a real one.
+    const run: RunProcess = async (cmd, args, opts) => {
+      if (cmd === 'git' && args.includes('commit')) {
+        return { code: 1, stdout: '', stderr: 'simulated pre-commit hook rejection' };
+      }
+      if (cmd === 'git' && args.includes('checkout') && !args.includes('-b')) {
+        return { code: 1, stdout: '', stderr: 'simulated: local changes would be overwritten by checkout' };
+      }
+      return realRunProcess(cmd, args, opts);
+    };
+
+    let caught: unknown;
+    try {
+      await createFixBranch(repo, {
+        baseRef: 'HEAD',
+        branchName: 'wcag/T-13-hook-and-restore',
+        files: [{ path: 'containers/react/src/a.tsx', linesChanged: 1 }],
+        commitMessage: 'msg',
+        scope: SCOPE,
+        runProcess: run,
+      });
+    } catch (err) {
+      caught = err;
+    }
+
+    expect(caught).toBeInstanceOf(PostCheckoutStepFailedError);
+    const err = caught as PostCheckoutStepFailedError;
+    expect(err.branch).toBe('wcag/T-13-hook-and-restore');
+    expect(err.previousRef).toEqual({ kind: 'branch', name: before });
+    expect(err.restored).toBe(false);
+    expect(err.restoreError).toContain('local changes would be overwritten');
+    // Both failures verbatim, not just the first one swallowing the second.
+    expect(err.message).toContain('simulated pre-commit hook rejection');
+    expect(err.message).toContain('local changes would be overwritten');
+    expect(err.message).toContain('wcag/T-13-hook-and-restore');
+    expect(err.message).toMatch(/ALSO failed/);
+
+    // The restore really did fail — the work tree is still on the bot branch,
+    // exactly what the error says, never a claim that outruns reality.
+    expect(currentBranch(repo)).toBe('wcag/T-13-hook-and-restore');
+    expect(branchExists(repo, 'wcag/T-13-hook-and-restore')).toBe(true);
+  });
+
+  it('the ordinary happy path is unaffected: previousRef is still returned, and no restore is attempted', async () => {
+    const repo = initRepo();
+    const before = currentBranch(repo);
+    writeRepoFile(repo, 'containers/react/src/a.tsx', 'x');
+    const result = await createFixBranch(repo, {
+      baseRef: 'HEAD',
+      branchName: 'wcag/T-14-happy',
+      files: [{ path: 'containers/react/src/a.tsx', linesChanged: 1 }],
+      commitMessage: 'msg',
+      scope: SCOPE,
+    });
+    expect(result.previousRef).toEqual({ kind: 'branch', name: before });
+    expect(currentBranch(repo)).toBe('wcag/T-14-happy');
+  });
+});
+
+describe('createFixBranch — round 15 hardening A1: scope is checked against the SAME normalised paths that get staged', () => {
+  it('a `..`-bearing path is refused by scope using its normalised form, never admitted on the raw string then staged', async () => {
+    const repo = initRepo();
+    // The raw path traverses out of containers/** entirely; on disk (and to
+    // git) the file that actually changed is the normalised "evil.html" at
+    // the repo root — writeRepoFile's own path.join collapses it exactly the
+    // way the real filesystem would, so this is what a fixer reporting a
+    // traversal-shaped path would really produce.
+    writeRepoFile(repo, 'containers/x/../../evil.html', 'x');
+
+    let caught: unknown;
+    try {
+      await createFixBranch(repo, {
+        baseRef: 'HEAD',
+        branchName: 'wcag/T-15-traversal',
+        files: [{ path: 'containers/x/../../evil.html', linesChanged: 1 }],
+        commitMessage: 'msg',
+        scope: SCOPE, // allowedWritePaths: ['containers/**'] — "evil.html" at the root is not in it.
+      });
+    } catch (err) {
+      caught = err;
+    }
+
+    // Refused — either by scope (normalised to "evil.html", outside
+    // containers/**) or by PatchFilesMissingError, never silently admitted
+    // and staged past both.
+    const refusedAsExpected = caught instanceof ScopeRefusedError || caught instanceof PatchFilesMissingError;
+    expect(refusedAsExpected).toBe(true);
+    if (caught instanceof ScopeRefusedError) {
+      // checkScope is called on the same normalised list `git add` would
+      // stage, so the violation names the real, normalised location — never
+      // the raw traversal string, and never silently admitted because the
+      // raw string happened to start with 'containers/'.
+      expect(caught.violations.some((v) => 'path' in v && v.path === 'evil.html')).toBe(true);
+      expect(caught.reasons.join(' ')).not.toContain('..');
+    }
+    expect(branchExists(repo, 'wcag/T-15-traversal')).toBe(false);
   });
 });

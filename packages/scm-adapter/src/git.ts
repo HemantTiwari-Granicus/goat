@@ -21,6 +21,7 @@ import {
   EmptyPatchError,
   NotAGitWorkTreeError,
   PatchFilesMissingError,
+  PostCheckoutStepFailedError,
   ScopeRefusedError,
   StagingMismatchError,
 } from './errors.js';
@@ -145,7 +146,15 @@ export async function createFixBranch(
 
   // 3. route the file list through the EXISTING checkScope() — imported from
   //    @wcag-bot/assertion-spec, never reimplemented (HANDOFF's instruction).
-  const scopeCheck = checkScope(opts.scope, opts.files);
+  //    Checked against `patchPaths` — the SAME normalised list `git add`
+  //    stages below — never the raw `opts.files`. `checkScope` normalises
+  //    internally too, so this cannot change what it admits today, but it
+  //    was two independently-hand-written normalisers agreeing by
+  //    coincidence rather than by construction: the admitted set and the
+  //    staged set must be read off one shared value, not two copies of the
+  //    same logic that could silently drift apart.
+  const scopeCheckFiles = opts.files.map((f, i) => ({ ...f, path: patchPaths[i] as string }));
+  const scopeCheck = checkScope(opts.scope, scopeCheckFiles);
   if (!scopeCheck.ok) throw new ScopeRefusedError(scopeCheck.violations, scopeCheck.reasons);
 
   // 4. create the branch.
@@ -155,51 +164,101 @@ export async function createFixBranch(
     fail(['checkout', '-b', opts.branchName, opts.baseRef], created);
   }
 
-  // 5. git add -- <only those files>.
-  const added = await git(run, repoDir, ['add', '--', ...patchPaths]);
-  if (added.code !== 0) fail(['add', '--', ...patchPaths], added);
+  // From here on `repoDir` is no longer on `previousRef` — `checkout -b`
+  // already moved it. Any failure in the remaining steps (most commonly a
+  // pre-commit hook, husky/lint-staged, rejecting the patch — i.e. most real
+  // repos) must not strand the caller on this half-finished bot branch with
+  // no record of where they came from, so everything from here to the
+  // return is wrapped: on failure, attempt to switch back to `previousRef`
+  // and throw `PostCheckoutStepFailedError`, which states BOTH the
+  // triggering failure and whether the restore itself worked — never a
+  // guess. The branch already created is never deleted: it may hold staged
+  // evidence a triager needs.
+  try {
+    // 5. git add -- <only those files>.
+    const added = await git(run, repoDir, ['add', '--', ...patchPaths]);
+    if (added.code !== 0) fail(['add', '--', ...patchPaths], added);
 
-  // Verify the index holds exactly the intended files before committing —
-  // "a boundary that trusts its caller is a comment" applied to this
-  // package's own `add` call, not just to `checkScope`.
-  const staged = await git(run, repoDir, ['diff', '--cached', '--name-only', '-z']);
-  if (staged.code !== 0) fail(['diff', '--cached', '--name-only', '-z'], staged);
-  const stagedPaths = staged.stdout
-    .split('\0')
-    .filter((s) => s !== '')
-    .map(normalizeRelPath)
-    .sort();
-  const expectedPaths = [...uniquePatchPaths].sort();
-  if (stagedPaths.length !== expectedPaths.length || stagedPaths.some((p, i) => p !== expectedPaths[i])) {
-    throw new StagingMismatchError(expectedPaths, stagedPaths);
+    // Verify the index holds exactly the intended files before committing —
+    // "a boundary that trusts its caller is a comment" applied to this
+    // package's own `add` call, not just to `checkScope`.
+    const staged = await git(run, repoDir, ['diff', '--cached', '--name-only', '-z']);
+    if (staged.code !== 0) fail(['diff', '--cached', '--name-only', '-z'], staged);
+    const stagedPaths = staged.stdout
+      .split('\0')
+      .filter((s) => s !== '')
+      .map(normalizeRelPath)
+      .sort();
+    const expectedPaths = [...uniquePatchPaths].sort();
+    if (stagedPaths.length !== expectedPaths.length || stagedPaths.some((p, i) => p !== expectedPaths[i])) {
+      throw new StagingMismatchError(expectedPaths, stagedPaths);
+    }
+
+    // 6. commit — path-scoped again with `--`, belt-and-suspenders against a
+    //    TOCTOU race between the `add` above and this call.
+    const commitArgs = [
+      '-c',
+      `user.name=${identity.name}`,
+      '-c',
+      `user.email=${identity.email}`,
+      'commit',
+      '-m',
+      opts.commitMessage,
+      '--',
+      ...patchPaths,
+    ];
+    const committed = await git(run, repoDir, commitArgs);
+    if (committed.code !== 0) fail(commitArgs, committed);
+
+    const sha = await git(run, repoDir, ['rev-parse', 'HEAD']);
+    if (sha.code !== 0) fail(['rev-parse', 'HEAD'], sha);
+    const commit = sha.stdout.split(/\r?\n/)[0]?.trim();
+    if (!commit) fail(['rev-parse', 'HEAD'], sha);
+
+    return {
+      branch: opts.branchName,
+      commit,
+      filesCommitted: expectedPaths,
+      previousRef,
+      commitAuthor: identity,
+    };
+  } catch (err) {
+    throw await restoreAndWrapFailure(run, repoDir, opts.branchName, previousRef, err);
   }
+}
 
-  // 6. commit — path-scoped again with `--`, belt-and-suspenders against a
-  //    TOCTOU race between the `add` above and this call.
-  const commitArgs = [
-    '-c',
-    `user.name=${identity.name}`,
-    '-c',
-    `user.email=${identity.email}`,
-    'commit',
-    '-m',
-    opts.commitMessage,
-    '--',
-    ...patchPaths,
-  ];
-  const committed = await git(run, repoDir, commitArgs);
-  if (committed.code !== 0) fail(commitArgs, committed);
-
-  const sha = await git(run, repoDir, ['rev-parse', 'HEAD']);
-  if (sha.code !== 0) fail(['rev-parse', 'HEAD'], sha);
-  const commit = sha.stdout.split(/\r?\n/)[0]?.trim();
-  if (!commit) fail(['rev-parse', 'HEAD'], sha);
-
-  return {
-    branch: opts.branchName,
-    commit,
-    filesCommitted: expectedPaths,
+/**
+ * Attempt to switch back to `previousRef` after a post-checkout step failed,
+ * then wrap the original failure so the caller learns both facts at once —
+ * never left to guess whether it is safe to assume the restore worked.
+ * Never throws itself: a failed restore is reported on the returned error,
+ * not escalated into a second, uncaught throw racing the first.
+ */
+async function restoreAndWrapFailure(
+  run: RunProcess,
+  repoDir: string,
+  branch: string,
+  previousRef: PreviousRef,
+  cause: unknown,
+): Promise<PostCheckoutStepFailedError> {
+  const target = previousRef.kind === 'branch' ? previousRef.name : previousRef.commit;
+  let restored = false;
+  let restoreError: string | undefined;
+  try {
+    const restore = await git(run, repoDir, ['checkout', target]);
+    restored = restore.code === 0;
+    if (!restored) {
+      restoreError = restore.stderr.trim() || `git checkout ${target} exited ${restore.code ?? '(launch failed)'}`;
+    }
+  } catch (restoreErr) {
+    restored = false;
+    restoreError = restoreErr instanceof Error ? restoreErr.message : String(restoreErr);
+  }
+  return new PostCheckoutStepFailedError({
+    branch,
     previousRef,
-    commitAuthor: identity,
-  };
+    cause,
+    restored,
+    ...(restoreError !== undefined ? { restoreError } : {}),
+  });
 }

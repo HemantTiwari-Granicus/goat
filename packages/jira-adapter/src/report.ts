@@ -153,17 +153,57 @@ async function reportEscalation(
  * ------------------------------------------------------------------------- */
 
 /**
- * Collapses embedded newlines in a single-line field. The one real
- * injection-shaped risk for splicing bot-authored evidence strings into a
- * bullet list is a value containing its own `\n`, which could otherwise open
- * a new heading/list/macro the renderer never intended. Full wiki-markup
- * escaping has no clean universal form (Jira wiki markup has no backslash
- * escape), and these strings are developer-authored (`EscalationBase.summary`
- * etc.), not attacker-controlled ticket text — so this is the one guard that
- * is both necessary and sufficient here.
+ * The real threat model (round 15 finding 4 corrected the comment that used
+ * to sit here, which claimed the only risk was an embedded newline and that
+ * these strings are all developer-authored — both halves proved false by
+ * execution): an `Escalation`'s free-text fields are NOT all
+ * developer-authored. `EscalationBase.summary`/`action` usually are, but
+ * `escalationEvidence()` below serialises every OTHER field a variant
+ * carries too, and on the model fixer's path that includes up to 2000
+ * characters of the model's own raw reply (`fix-agent/src/provider.ts`'s
+ * `truncate()`) — untrusted, and itself shaped by whatever prose the ticket
+ * contained. Jira wiki markup has no backslash escape, so nothing here can
+ * "escape" a special character the way `\{` would in most languages; the
+ * only lever is making sure the LITERAL substrings that open live markup
+ * never appear contiguously. Two openers matter in a plain bullet line: `[`
+ * (a link `[text|url]` or, worse, a user mention `[~someUser]` that pings a
+ * real person from a bot comment) and `{` (any inline macro — `{color}`,
+ * `{quote}`, `{anchor}`, …). Neutralised the same way `breakMacroBlockTokens`
+ * does inside a {code} block: a zero-width space (U+200B) immediately after
+ * the opening character. Visually the rendered text is unchanged — a viewer
+ * still sees `[~someUser]` — but the two characters are no longer adjacent
+ * in the underlying wiki markup, so Jira's renderer never recognises the
+ * construct as a link, mention, or macro.
  */
 function wikiInline(value: string): string {
-  return value.replace(/\r\n|\r|\n/g, ' ').trim();
+  const oneLine = value.replace(/\r\n|\r|\n/g, ' ').trim();
+  return oneLine.replace(/[[{]/g, (opener) => `${opener}\u200B`);
+}
+
+/**
+ * Defuses ONLY the two macro names that can terminate a `{code}`/`{noformat}`
+ * block early — round 15's reproduction: a `{code}` token embedded inside
+ * the JSON evidence text closes the surrounding block before the renderer
+ * reaches this function's own closing `{code}` line, so everything between
+ * the two is parsed as ordinary wiki markup instead of preserved verbatim —
+ * live links, `{color}`, and `[~user]` mentions among them.
+ *
+ * Deliberately narrower than `wikiInline`'s blanket bracket-neutralisation:
+ * text embedded in a `{code:json}` block is meant to stay readable AND
+ * copy-paste-valid JSON, so this leaves every other `{`/`}`/`[`/`]`
+ * character alone (JSON's own structural punctuation, plus any OTHER inline
+ * macro name) and defuses only `{code`/`{noformat` (case-insensitive, with
+ * or without `:params` — the closing tag is the same bare token as the
+ * opener, so both shapes must be caught), the same way: a zero-width space
+ * right after the brace. `stableJson`'s own pretty-printing means `{` from
+ * JSON's OWN syntax is always immediately followed by a newline or `}`,
+ * never by the bare word "code"/"noformat" — so this can only ever match
+ * inside a string VALUE's content, never JSON structure itself.
+ */
+const MACRO_BLOCK_TOKEN = /\{(code|noformat)\b/gi;
+
+function breakMacroBlockTokens(text: string): string {
+  return text.replace(MACRO_BLOCK_TOKEN, (_match, name: string) => `{\u200B${name}`);
 }
 
 const ESCALATION_BASE_KEYS: ReadonlySet<string> = new Set(['kind', 'step', 'stepIndex', 'summary', 'action']);
@@ -195,7 +235,7 @@ export function renderEscalationComment(outcome: Escalation): string {
     '',
     'h4. Evidence',
     '{code:json}',
-    stableJson(evidence).trimEnd(),
+    breakMacroBlockTokens(stableJson(evidence).trimEnd()),
     '{code}',
   ];
   return lines.join('\n');

@@ -233,6 +233,127 @@ describe('renderEscalationComment — determinism and content', () => {
   });
 });
 
+/**
+ * Round 15 finding 4. The old comment on `wikiInline` claimed the only risk
+ * was an embedded newline and that these strings are all developer-authored
+ * — both proved false by execution: a `{code}` token inside escalation
+ * evidence terminates the Jira code block early, and on the model fixer's
+ * path the `reason` field carries up to 2000 characters of the model's own
+ * raw reply (untrusted, shaped by ticket prose).
+ */
+describe('renderEscalationComment — round 15 finding 4: {code} block cannot be terminated early by embedded evidence', () => {
+  const BREAKOUT_PAYLOAD =
+    'refuses: composite already binds keydown {code} then [Click here|http://evil.example/phish] ' +
+    'and [~admin] gets pinged, plus {color:red}INJECTED{color}';
+
+  /** Everything between this function's OWN opening/closing {code} lines — never trusts a single indexOf. */
+  function codeBlockOf(text: string): string {
+    const openMarker = '{code:json}\n';
+    const openIdx = text.indexOf(openMarker);
+    const closeIdx = text.lastIndexOf('{code}');
+    expect(openIdx).toBeGreaterThanOrEqual(0);
+    expect(closeIdx).toBeGreaterThan(openIdx);
+    return text.slice(openIdx + openMarker.length, closeIdx);
+  }
+
+  it('the round-15 payload verbatim: zero characters render outside the block, no live link, no live mention', () => {
+    const withBreakout: Escalation = { ...FIX_REFUSED, reason: BREAKOUT_PAYLOAD };
+    const text = renderEscalationComment(withBreakout);
+    const insideBlock = codeBlockOf(text);
+
+    // No un-neutralised {code or {noformat token survives inside the block —
+    // the ONLY two occurrences of the literal 6-character token in the WHOLE
+    // comment are the deliberate opening/closing lines this function writes
+    // itself (asserted by codeBlockOf() above finding exactly one closing
+    // marker at the very end).
+    expect(insideBlock).not.toMatch(/\{code\b/i);
+    expect(insideBlock).not.toMatch(/\{noformat\b/i);
+
+    // The payload's link/mention/color text is still THERE (breakMacroBlockTokens
+    // is deliberately narrower than wikiInline — it only defuses the block
+    // terminator) but it never left the one contiguous, still-open code
+    // block, so none of it is live: "zero characters render outside the
+    // block" is exactly the property that a code block, once not prematurely
+    // closed, preserves its content verbatim rather than parsing it as wiki
+    // markup.
+    expect(insideBlock).toContain('[Click here|http://evil.example/phish]');
+    expect(insideBlock).toContain('[~admin]');
+    expect(insideBlock).toContain('{color:red}INJECTED{color}');
+
+    // Round-trips back to the exact original payload once the zero-width
+    // markers are stripped — proving nothing but the {code} token itself was
+    // touched.
+    const restored = insideBlock.replace(/\u200B/g, '');
+    const parsed = JSON.parse(restored) as { reason: string };
+    expect(parsed.reason).toBe(BREAKOUT_PAYLOAD);
+  });
+
+  it.each([
+    '{code}',
+    '{CODE}',
+    '{Code:xml}',
+    '{code:title=x|borderStyle=solid}',
+    '{noformat}',
+    '{NoFormat}',
+    '{NOFORMAT:nopanel=true}',
+  ])('property sweep: breaks the macro token %s wherever it appears, case-insensitively and with or without params', (token) => {
+    const withToken: Escalation = { ...FIX_REFUSED, reason: `before ${token} after` };
+    const text = renderEscalationComment(withToken);
+    const insideBlock = codeBlockOf(text);
+    expect(insideBlock).not.toMatch(/\{code\b/i);
+    expect(insideBlock).not.toMatch(/\{noformat\b/i);
+    // The token's own name and params are still present — just no longer contiguous with the opening brace.
+    expect(insideBlock.replace(/\u200B/g, '')).toContain(token);
+  });
+
+  it('two renders of the same breakout payload are byte-identical', () => {
+    const a = renderEscalationComment({ ...FIX_REFUSED, reason: BREAKOUT_PAYLOAD });
+    const b = renderEscalationComment({ ...FIX_REFUSED, reason: BREAKOUT_PAYLOAD });
+    expect(a).toBe(b);
+  });
+
+  it('a clean payload with no macro tokens is completely unaffected (no stray zero-width markers)', () => {
+    const text = renderEscalationComment(FIX_REFUSED);
+    expect(text).not.toContain('\u200B');
+  });
+});
+
+describe('renderEscalationComment — round 15 finding 4: inline link/mention/macro openers are neutralised in summary/action', () => {
+  it('neutralises a [~user] mention, a [text|url] link, and a {color} macro — visually unchanged, syntactically inert', () => {
+    const dangerousSummary = 'ping [~admin] and click [here|http://evil.example] then {color:red}see{color}';
+    const dangerous: Escalation = { ...FIX_REFUSED, summary: dangerousSummary };
+    const text = renderEscalationComment(dangerous);
+
+    // Syntactically inert: the exact live-markup-triggering substrings are gone...
+    expect(text).not.toContain('[~admin]');
+    expect(text).not.toContain('[here|http://evil.example]');
+    expect(text).not.toContain('{color:red}');
+
+    // ...but visually unchanged: stripping the invisible marker recovers the
+    // original text exactly, on the labelled Summary line.
+    const summaryLine = text.split('\n').find((l) => l.startsWith('* *Summary:*')) ?? '';
+    expect(summaryLine.replace(/\u200B/g, '')).toBe(`* *Summary:* ${dangerousSummary}`);
+  });
+
+  it.each(['[~user]', '[text|http://evil.example]', '{color:red}x{color}', '{quote}x{quote}', '{anchor:x}', '[unterminated', '{unterminated'])(
+    'property sweep: every [ and { opener in %s gets a zero-width space right after it',
+    (payload) => {
+      const withPayload: Escalation = { ...FIX_REFUSED, summary: payload };
+      const text = renderEscalationComment(withPayload);
+      const summaryLine = text.split('\n').find((l) => l.startsWith('* *Summary:*')) ?? '';
+      const openerCount = (payload.match(/[[{]/g) ?? []).length;
+      const neutralisedCount = (summaryLine.match(/[[{]\u200B/g) ?? []).length;
+      expect(neutralisedCount).toBe(openerCount);
+      expect(summaryLine.replace(/\u200B/g, '')).toBe(`* *Summary:* ${payload}`);
+    },
+  );
+
+  it('two renders of the same dangerous summary are byte-identical', () => {
+    const dangerous: Escalation = { ...FIX_REFUSED, summary: 'ping [~admin] {color:red}x{color}' };
+    expect(renderEscalationComment(dangerous)).toBe(renderEscalationComment({ ...dangerous }));
+  });
+});
+
 describe('renderPrReadyComment — determinism and content', () => {
   it('is a pure function: the same (outcome, pr) renders byte-identically every time', () => {
     const pr = { branch: 'ws/jira-adapter', url: 'https://example.com/pr/1' };
@@ -250,5 +371,36 @@ describe('renderPrReadyComment — determinism and content', () => {
   it('renders "(no changes recorded)" rather than an empty section for an empty changes list', () => {
     const text = renderPrReadyComment({ ...PR_READY, patch: { ...PR_READY.patch, changes: [] } }, { branch: 'b' });
     expect(text).toContain('(no changes recorded)');
+  });
+});
+
+/**
+ * Round 15 finding 7 (Jira half): `outcome.patch.changes` can be
+ * model-authored text (an AI fixer's own free-text description of what it
+ * did) — untrusted the same way ticket prose is. Fixed through the SAME
+ * hardened `wikiInline` finding 4 already routes every change line through
+ * (`report.ts`'s `for (const change of outcome.patch.changes) lines.push(\`*
+ * ${wikiInline(change)}\`)`), so this is a regression test proving that wire,
+ * not a second mechanism.
+ */
+describe('renderPrReadyComment — round 15 finding 7: model-authored patch.changes render as inert text, not live markup', () => {
+  it('neutralises a {color} macro, a [~mention], and a backtick in a change description', () => {
+    const payload = 'looks {color:red}dangerous{color} and pings [~admin] plus a ` backtick';
+    const withChange: PrReady = { ...PR_READY, patch: { ...PR_READY.patch, changes: [payload] } };
+    const text = renderPrReadyComment(withChange, { branch: 'b' });
+
+    expect(text).not.toContain('{color:red}');
+    expect(text).not.toContain('[~admin]');
+
+    const changeLine = text.split('\n').find((l) => l.startsWith('* ') && l.includes('dangerous'));
+    expect(changeLine).toBeDefined();
+    expect((changeLine ?? '').replace(/\u200B/g, '')).toBe(`* ${payload}`);
+  });
+
+  it('two renders of the same payload are byte-identical', () => {
+    const payload = '{color}x{color} [~user] `y`';
+    const a = renderPrReadyComment({ ...PR_READY, patch: { ...PR_READY.patch, changes: [payload] } }, { branch: 'b' });
+    const b = renderPrReadyComment({ ...PR_READY, patch: { ...PR_READY.patch, changes: [payload] } }, { branch: 'b' });
+    expect(a).toBe(b);
   });
 });
