@@ -124,6 +124,12 @@ const result = await runTicket(
     // Without this the run still refuses rather than shipping, but it refuses
     // with a verdict that cannot tell "the fixer wrote into the baseline" from
     // "there is only one instance". This is what makes it a measurement.
+    //
+    // Both of step 10's writes then SETTLE — the runner re-runs the spec until
+    // the served app agrees, rather than trusting that the write landing means
+    // webpack has rebuilt. `deps.substrateSettleMs` defaults to 10 s and Apex
+    // recompiles in ~500-800 ms, so the default is an order of magnitude of
+    // headroom; raise it here if a heavier page or a colder cache needs it.
     revertPatch,
     findTestReferences,
     openSession: authedOpener(),

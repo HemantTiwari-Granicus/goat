@@ -2,18 +2,18 @@
 
 The current entry point. `ROADMAP.md` is stale below its first section; `NEXT.md` was superseded long ago.
 
-**Every defect D1–D15 is closed.** What is left is reach (more transforms, the two adapters) and one
-decision: nothing is merged to `main`.
+**Every defect D1–D15 is closed, and so is D9's residual.** What is left is reach (more transforms, the
+two adapters) and one decision: nothing is merged to `main`.
 
 ---
 
 ## Where things are
 
-**Branch `integrate-defects`** — 32 commits ahead of `phase3-5-spine`, which is 2 ahead of `main`.
-The last 12 commits are this session, `4615a1d..82a20dc`.
+**Branch `integrate-defects`** — 33 commits ahead of `phase3-5-spine`, which is 2 ahead of `main`.
+The last 13 commits are the last two sessions, `4615a1d..2b4799d`.
 
 ```bash
-pnpm install && pnpm build && pnpm test          # 882 tests, ~3 min
+pnpm install && pnpm build && pnpm test          # 886 tests, ~3 min
 node eval/phase2/run.mjs                         # 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED
 node eval/phase5/run.mjs                         # 7 PR-READY / 3 escalated / 0 false PASSes
 cd packages/a11y-verify && node scripts/calibrate-full.mjs   # 0/106 false-PASS, 92/106 correctly FAILed
@@ -39,22 +39,26 @@ cd packages/a11y-verify && node scripts/calibrate-full.mjs   # 0/106 false-PASS,
 
 ## START HERE — the next moves, in order
 
-### 1. Decide whether to merge to `main`
-32 commits, 882 tests, three green eval/calibration gates. Nothing is merged and that is the one
-decision no agent should make for you. If you want a reviewable unit first, `4615a1d..82a20dc` is a
-coherent slice: round-12 verification, D9, D11's residual, D15.
+### 1. Decide whether to merge to `main` — STILL THE ONLY OPEN DECISION
+33 commits, 886 tests, three green eval/calibration gates. Nothing is merged and that is the one
+decision no agent should make for you. If you want a reviewable unit first, `4615a1d..2b4799d` is a
+coherent slice: round-12 verification, D9 and its residual, D11's residual, D15.
 
-### 2. Close the two small gaps D9 left (≈1 hour)
-Both are named in `DEFECTS.md` under D9. In priority order:
+### 2. ✅ DONE — D9's two gaps are closed (`2b4799d`)
+Both, plus a third the list did not name. See `DEFECTS.md` → *D9 residual*.
 
-- **A reverter that waits for the app, not the disk.** Revert-and-recheck currently waits for the
-  *write* to land, not for the served app to reflect it. On live Apex it won — ~500–800 ms rebuild — but
-  the ordering is unsynchronised and a slower rebuild loses it. It fails **closed** when it does
-  (`VACUOUS-PASS`, never a bad PR), so this is robustness, not safety. The fix is a post-revert
-  poll: re-check the substrate until the defect is observable, with a timeout that escalates.
-- **`{alreadyApplied}` + a reverter is designed-not-proven.** That combination escalates
-  `SUBSTRATE-LEFT-REVERTED` — the runner reverted something it cannot put back and refuses to pretend
-  otherwise. Reasoned through, never executed. One test in `packages/runner/test/defect-d9.test.ts`.
+- **The reverter waits for the app now, not the disk** — both of step 10's writes settle, bounded by
+  `deps.substrateSettleMs` (default 10 s; `0` re-checks once, the old behaviour). Not a sleep: each
+  attempt is a real spec run, so it ends the moment the app agrees.
+- **`{alreadyApplied}` + a reverter is now proven, not designed** — it escalates
+  `SUBSTRATE-LEFT-REVERTED`, and it did so unchanged on `1ba93c1`. The test records a correct design
+  rather than a fixed defect.
+- **The re-apply side of the same race was fail-OPEN, and nothing had it written down.** The handoff
+  called the revert gap "robustness, not safety" — true of that half. The other half: step 11 diffs the
+  patched URL against the step-6 before-scan, so an app still serving the *reverted* build gets compared
+  with a scan of the same unpatched page, finds nothing new, reports G5 clean and **ships**. Demonstrated
+  on `1ba93c1` — the new case returns `PR-READY` where it must return the new
+  `REAPPLY-NOT-OBSERVED`. 886 tests; both eval gates re-run and unchanged.
 
 ### 3. Reach — the actual product work
 `packages/act-corpus/data/derived/codemod-backlog.json` ranks the remaining 29 transforms by
@@ -165,7 +169,13 @@ git checkout <original-branch> && git branch -D <scratch>
   seeing a passing "unpatched" page means *either* the fixer clobbered the baseline *or* the substrate
   has one instance. Naming the safer reading would have softened a real oracle defect.
 - **A writer that reports success must say what it wrote** — and so must the writer that puts things
-  back (`RevertOutcome.restored`).
+  back (`RevertOutcome.restored`). And a write that landed is still not a page the app is serving:
+  poll the substrate until it agrees rather than reading it once.
+- **A race has two sides; the one that gets written down is the one that fails safely.** Step 10's
+  revert-side race was named in three documents as an open hardening because it produces a loud
+  `VACUOUS-PASS`. The identical race on the re-apply side failed *open* — G5 clean on a page the patch
+  never reached — and appeared in none of them. When you go to harden the noisy half, look for the quiet
+  one first.
 - **Worktrees share one `git stash` stack.** Three parallel agents collided on it. For before/after use
   `git checkout <base-sha> -- <path>` then `git checkout HEAD -- <path>`. **Never `git stash`** — and
   **commit before the red-before demo**, or the restore takes your uncommitted fix with it (done once

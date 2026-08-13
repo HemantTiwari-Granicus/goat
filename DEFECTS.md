@@ -11,7 +11,7 @@ must clear. The tiers are by *risk*, not effort.
 
 ---
 
-## Status — 2026-08-13, after round 12, an independent re-run, and round 13
+## Status — 2026-08-13, after round 12, an independent re-run, round 13, and D9's residual
 
 **Closed:** D1 · D2 · D3 · D4 · D5 · D6 · D7 · D8 · **D9** · **D10** · **D11 (both halves)** · D12 · D13 · D14 · all six merge seams.
 **Open:** Tier 4 reach only — every defect D1–D14 is closed.
@@ -22,9 +22,9 @@ rather than re-running the author's test, closed the seams, and found **three de
 
 | Check | Result |
 |---|---|
-| `pnpm build && pnpm test` | **879 passed, 0 failed** — 863 re-verified, +16 for D9 and D11 (17 · 29 · 71 · 118 · **378** · 57 · **81** · **111** · 17) |
-| `eval/phase2/run.mjs` | 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED |
-| `eval/phase5/run.mjs` | **7 PR-READY / 3 escalated / 0 false PASSes** |
+| `pnpm build && pnpm test` | **886 passed, 0 failed** — 879 through round 13, +3 for D9's adversarial round and D15, **+4 for D9's residual** (17 · 29 · 71 · 118 · **378** · 57 · **88** · **111** · 17) |
+| `eval/phase2/run.mjs` | 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED — re-run after D9's residual, unchanged |
+| `eval/phase5/run.mjs` | **7 PR-READY / 3 escalated / 0 false PASSes** — re-run after D9's residual, unchanged |
 | `calibrate-full.mjs` **× 14** | false-PASS **0/106 every run**; **0 unscoreable every run**; false-FAIL 11/123; correctly PASSed 96/123; coverage 319/1134. Since run 13, **`correctly FAILed` 92 and the reports byte-identical** |
 
 The bar D11 set was two consecutive runs producing identical numbers. That is met and exceeded: since
@@ -331,13 +331,61 @@ was reproduced *after the fix was physically taken off disk*, then the fix was p
 
 **The hot-reload race did not bite.** Apex recompiles in ~500–800 ms and the re-check saw the reverted
 state — had it read a stale build it would have seen PASS and escalated. That is one observation, not a
-guarantee: the ordering is still unsynchronised, and a slower rebuild or a heavier page could lose it.
-It fails closed when it does (`VACUOUS-PASS`, never a PR), and the escalation now names the
-not-caught-up reading. **A reverter that waits for the app to reflect the write, rather than for the
-write to land, would remove the race rather than survive it** — the obvious next hardening.
+guarantee: the ordering was still unsynchronised, and a slower rebuild or a heavier page could lose it.
+**Closed below.**
 
 Run on a scratch branch off `DMSMVR-3695` with the skip link removed; branch deleted and the tree
 restored byte-identical afterwards.
+
+### D9 residual — the guard read the disk's word for what the app was serving ✅ CLOSED, 2026-08-13
+
+> Both writes now **settle**: re-run the spec until the substrate agrees, bounded by
+> `deps.substrateSettleMs` (default 10 s; `0` re-checks once, which is the old behaviour). +4 tests,
+> **all four red on `1ba93c1`.**
+
+Step 10 writes twice — the revert, then the re-apply — and read the substrate **once, immediately**,
+after each. A write lands on *disk*; the page is served by an app that rebuilds on its own schedule.
+
+**The half that was named, and the half that was not.** The two sides lose the race in opposite
+directions, and the one that gets noticed is the one that fails safely:
+
+| Side | Stale read | Verdict | Direction |
+|---|---|---|---|
+| after the revert | app still serving the patched build → PASS | `VACUOUS-PASS` | fails **closed** — costs a correct fix |
+| after the re-apply | app still serving the reverted build | **`PR-READY`** | fails **open** |
+
+The second one is the finding. Step 11 navigates to the patched URL and diffs against the step-6
+before-scan; an app that has not rebuilt gets compared with a scan of *the same unpatched page*, so
+nothing is new, G5 reports clean, and the run ships. Every fix verdict on that PR is honestly earned —
+baseline FAILed, the fix PASSed, the defect reproduced with the fix off disk — and the **regression**
+verdict measured a page the patch was never in. That is *"nobody looked"* wearing *"nothing broke"*: the
+exact distinction `REGRESSION-NOT-MEASURED` exists to keep, arriving through the guard meant to protect
+it. **Demonstrated, not deduced** — on `1ba93c1` the new case returns `PR-READY`:
+
+```
+× refuses to let step 11 measure a page the re-applied fix never reached
+  → expected 'PR-READY' to be 'REAPPLY-NOT-OBSERVED'
+× waits for the reverted app to catch up instead of blaming the fix
+  → expected 'VACUOUS-PASS' not to be 'VACUOUS-PASS'
+```
+
+**It is not a sleep.** Every attempt is a full spec run, so the wait ends the moment the app agrees and
+costs nothing on an app that was already ready. What a *spent* budget buys is the thing round 13 left
+open — a **measured bound** on the escalation. `VACUOUS-PASS` said *"the re-check may have read the
+still-patched build"*; it now says the spec was re-run N times over X ms, which tells a triager what to
+compare their app's rebuild against and what to raise if it is slower.
+
+New kind `REAPPLY-NOT-OBSERVED` carries the re-apply side. The finding survives it — the defect *did*
+reproduce with the fix off disk, so the patch is real and worth opening by hand — and `substrateLeft` is
+reported as **the applier's claim**, because the claim is precisely what went unobserved.
+
+### D9's `{ alreadyApplied }` + reverter path — designed-not-proven, now executed ✅
+
+A caller whose patch is already materialised supplies no `PatchApplier`, so step 10 can take the fix away
+and has nothing to put it back with. The runner escalates `SUBSTRATE-LEFT-REVERTED` rather than returning
+a success flag for an action nobody took. **Reasoned through when D9 was built and never run until now;
+it passes on `1ba93c1` unchanged** — the test proves a design rather than fixing a defect, which is the
+honest way to record it.
 
 ---
 

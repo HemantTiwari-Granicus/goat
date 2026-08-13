@@ -93,6 +93,18 @@ ticket→PR bot. [NEXT.md](./NEXT.md) is the short-horizon queue and the defect 
   so the escalation names both and stays `VACUOUS-PASS` — promoting it to a missing-capability error would
   soften the dangerous reading into "inject a dependency". `deps.revertPatch` is what settles it, by
   taking the fix away and seeing whether the defect returns.
+- **A race has two sides, and the one you notice is the one that fails safely.** Step 10 writes twice and
+  read the substrate once, immediately, after each. The revert side was named in three documents as an
+  open hardening because losing it produces a loud `VACUOUS-PASS`; the **re-apply** side — same race, no
+  guard, and step 11 then diffing a page the patch never reached against a scan of that same page, so G5
+  reports clean and the run **ships** — was written down nowhere. Fixing the noisy half without looking
+  for the quiet one leaves the fail-open half in place. Both settle now
+  (`deps.substrateSettleMs`).
+- **A write landing is not the app serving it.** Every writer here reports the *disk*; the oracle reads a
+  *served page*, and a dev server rebuilds on its own schedule. Poll the substrate until it agrees rather
+  than reading it once — each attempt is a real verification, so it costs nothing when the app was already
+  ready, and a spent budget converts "it may not have caught up" into "re-run N times over X ms", which is
+  a sentence a triager can act on.
 
 ## State
 
