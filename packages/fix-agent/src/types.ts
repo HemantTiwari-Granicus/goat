@@ -169,6 +169,28 @@ export const DEFAULT_MODEL_TIMEOUT_MS = 300_000;
 export const KILL_GRACE_MS = 5_000;
 
 /**
+ * 500 ms. How long after the child **exits** the invoker keeps reading stdio.
+ *
+ * The invocation used to settle only from `close`, which waits for stdio EOF —
+ * and EOF never comes if the launcher backgrounded anything holding the
+ * inherited pipe, which is the ordinary shape of an agent CLI wrapper. Measured:
+ * `exit` at t+2005 ms after SIGTERM, `close` never, the promise still pending at
+ * t+12 s. So the invoker settles on `exit` and gives whatever is still in flight
+ * this long to arrive.
+ *
+ * It is a *cap*, not a wait: `close` still short-circuits it the moment stdio
+ * really does EOF, so a well-behaved binary is unaffected. The one thing it can
+ * truncate is a reply from a process that exits, leaves a descendant holding the
+ * pipe, **and** has more than half a second of unflushed output — and half a
+ * second of an already-dead process's backlog is a far better failure than an
+ * unbounded hang.
+ *
+ * With it, the invocation's worst case is a stated number:
+ * `timeoutMs + KILL_GRACE_MS + DRAIN_GRACE_MS`.
+ */
+export const DRAIN_GRACE_MS = 500;
+
+/**
  * Two attempts: the answer, and **one** re-ask, spent only on a reply that could
  * not be *read*. `@wcag-bot/inference`'s `MAX_ATTEMPTS` is the same number for
  * the same reason — re-asking a model that asserted something converts a refusal

@@ -22,16 +22,36 @@
  * - **resolved by name through `PATH`**, overridable with `WCAG_BOT_CURSOR_BIN`,
  *   never an absolute path baked in — the binary lives somewhere different on
  *   macOS, on Linux and inside WSL2.
- * - **SIGTERM, then SIGKILL after a grace period.** A timeout that only asks is
- *   a timeout that leaks a process per ticket.
+ * - **SIGTERM, then SIGKILL after a grace period, to the process GROUP.** A
+ *   timeout that only asks is a timeout that leaks a process per ticket — and a
+ *   timeout that only asks *the child* leaks whatever the child backgrounded.
  * - **stdout and stderr are captured whole**, because on failure they are the
  *   evidence attached to the refusal, and an escalation without evidence sends a
  *   human to reproduce it by hand.
+ *
+ * ## The invocation settles on `exit`, never on `close`
+ *
+ * `close` fires when the child has exited **and** its stdio has reached EOF.
+ * Those come apart the moment a launcher backgrounds a helper, because the
+ * helper inherits the pipe and holds it open — and an agent CLI wrapper
+ * backgrounding a helper is ordinary, not pathological. Measured on a fake
+ * launcher of exactly that shape: `exit` at t+2005 ms after SIGTERM, `close`
+ * never, the promise still pending at t+12 s with the helper alive. End to end
+ * that was `wcag run` printing nothing until a watchdog killed it at 75 s,
+ * leaving a zombie pair reparented to init — the 300 s budget was armed the
+ * whole time and could never be *reported*, because reporting it was on the
+ * event that never came.
+ *
+ * So: settle on `exit`, take whatever stdio arrived within `DRAIN_GRACE_MS`
+ * after it, and kill the whole process group rather than one pid. `close` is
+ * still honoured when it comes — it means EOF really was reached, which is every
+ * well-behaved binary, and it skips the drain entirely.
  */
 import { spawn } from 'node:child_process';
 import {
   CURSOR_BIN_ENV,
   DEFAULT_CURSOR_BIN,
+  DRAIN_GRACE_MS,
   KILL_GRACE_MS,
   type ModelInvocation,
   type ModelInvokeResult,
@@ -63,6 +83,8 @@ export interface SpawnOptions {
   readonly env?: NodeJS.ProcessEnv;
   /** SIGTERM → grace → SIGKILL. Exposed so a test does not wait 5 s. */
   readonly killGraceMs?: number;
+  /** How long after `exit` stdio may still arrive. Defaults to `DRAIN_GRACE_MS`. */
+  readonly drainGraceMs?: number;
 }
 
 export function resolveCursorBinary(
@@ -77,6 +99,7 @@ export function createCursorInvoker(options: SpawnOptions = {}): ModelInvoker {
   const env = options.env ?? process.env;
   const binary = resolveCursorBinary(options.binary, env);
   const graceMs = options.killGraceMs ?? KILL_GRACE_MS;
+  const drainMs = options.drainGraceMs ?? DRAIN_GRACE_MS;
 
   return (invocation: ModelInvocation): Promise<ModelInvokeResult> =>
     new Promise<ModelInvokeResult>((resolve) => {
@@ -86,6 +109,8 @@ export function createCursorInvoker(options: SpawnOptions = {}): ModelInvoker {
         settled = true;
         clearTimeout(timer);
         if (killTimer !== undefined) clearTimeout(killTimer);
+        if (drainTimer !== undefined) clearTimeout(drainTimer);
+        release();
         resolve(result);
       };
 
@@ -98,6 +123,12 @@ export function createCursorInvoker(options: SpawnOptions = {}): ModelInvoker {
         // timeout and report as "the model is slow".
         stdio: ['ignore', 'pipe', 'pipe'],
         env,
+        // POSIX only. The child leads its own process group, which is the whole
+        // reason `killGroup` can reach a helper the launcher backgrounded. Not
+        // set on win32, where it means "new console window" rather than "new
+        // process group" and would change behaviour for no benefit — see
+        // `killGroup` for the WSL2-first decision.
+        detached: process.platform !== 'win32',
       });
 
       let stdout = '';
@@ -111,16 +142,103 @@ export function createCursorInvoker(options: SpawnOptions = {}): ModelInvoker {
         stderr += chunk;
       });
 
+      /**
+       * Let go of the child, once, after the promise has its answer.
+       *
+       * Settling on `exit` means a descendant may still be holding our end of
+       * the pipe. Left attached, that handle keeps the Node event loop alive
+       * after the answer was already resolved — the hang, one layer up. The
+       * `error` handler is *replaced* rather than removed: an EventEmitter that
+       * emits `error` with no listener throws, and destroying a pipe under a
+       * live writer is exactly when a late EPIPE arrives.
+       */
+      const release = (): void => {
+        for (const event of ['exit', 'close', 'error'] as const) child.removeAllListeners(event);
+        child.on('error', () => {});
+        for (const stream of [child.stdout, child.stderr]) {
+          stream?.removeAllListeners('data');
+          stream?.on('error', () => {});
+          stream?.destroy();
+        }
+        child.unref?.();
+      };
+
+      /**
+       * The signal goes to the process **group**, not to one pid.
+       *
+       * `child.kill` reaches the launcher and nothing it started, so the helper
+       * outlived both SIGTERM and SIGKILL and kept the pipe open — measured as a
+       * zombie pair reparented to init after every timed-out ticket. A negative
+       * pid is the group, and `detached` above is what makes the child lead one.
+       *
+       * **Windows falls back to `child.kill`.** It has no POSIX process groups,
+       * `process.kill(-pid)` is not meaningful there, and this project's
+       * supported Windows path is WSL2 — where the POSIX branch is what runs. So
+       * the group kill is written POSIX-first and native win32 keeps exactly the
+       * behaviour it had, including the descendant leak, rather than acquiring an
+       * untested `taskkill /T` path nothing here can exercise.
+       */
+      const killGroup = (signal: 'SIGTERM' | 'SIGKILL'): void => {
+        const pid = child.pid;
+        if (pid !== undefined && process.platform !== 'win32') {
+          try {
+            process.kill(-pid, signal);
+            return;
+          } catch {
+            // ESRCH: the group is already gone. Fall through — killing the child
+            // directly is then a no-op, and costs nothing.
+          }
+        }
+        child.kill(signal);
+      };
+
       let killedWith: 'SIGTERM' | 'SIGKILL' = 'SIGTERM';
       let timedOut = false;
+      let exited = false;
+      let exitCode: number | null = null;
+      let exitSignal: NodeJS.Signals | null = null;
       let killTimer: NodeJS.Timeout | undefined;
+      let drainTimer: NodeJS.Timeout | undefined;
+
+      const settleFromExit = (): void => {
+        if (timedOut) {
+          finish({
+            ok: false,
+            kind: 'timeout',
+            timeoutMs: invocation.timeoutMs,
+            stdout,
+            stderr,
+            killedWith,
+          });
+          return;
+        }
+        if (exitCode === 0) {
+          finish({ ok: true, stdout, stderr });
+          return;
+        }
+        finish({ ok: false, kind: 'nonzero-exit', code: exitCode, signal: exitSignal, stdout, stderr });
+      };
+
+      /** Bounded, and armed once: whatever stdio is still in flight has this long. */
+      const drainThenSettle = (): void => {
+        if (drainTimer !== undefined) return;
+        drainTimer = setTimeout(settleFromExit, drainMs);
+        drainTimer.unref?.();
+      };
 
       const timer = setTimeout(() => {
         timedOut = true;
-        child.kill('SIGTERM');
+        killGroup('SIGTERM');
         killTimer = setTimeout(() => {
+          if (exited) return;
           killedWith = 'SIGKILL';
-          child.kill('SIGKILL');
+          killGroup('SIGKILL');
+          // A SIGKILLed process exits, so `exit` normally settles this. The
+          // backstop is for the one case where it cannot — nothing kills a
+          // process in uninterruptible sleep — because a budget that can fail to
+          // be *reported* is not a budget. Worst case is now stated:
+          // timeoutMs + graceMs + drainMs.
+          drainThenSettle();
         }, graceMs);
         killTimer.unref?.();
       }, invocation.timeoutMs);
@@ -138,23 +256,24 @@ export function createCursorInvoker(options: SpawnOptions = {}): ModelInvoker {
         });
       });
 
+      // The process is gone. That is the fact the result is about — whether its
+      // stdio has also reached EOF is a fact about everything it started.
+      child.on('exit', (code, signal) => {
+        exited = true;
+        exitCode = code;
+        exitSignal = signal;
+        drainThenSettle();
+      });
+
+      // EOF on both pipes: everything that will ever be said has been said, so
+      // there is nothing left to drain for. This is the well-behaved binary's
+      // path and it is unchanged — including its timing.
       child.on('close', (code, signal) => {
-        if (timedOut) {
-          finish({
-            ok: false,
-            kind: 'timeout',
-            timeoutMs: invocation.timeoutMs,
-            stdout,
-            stderr,
-            killedWith,
-          });
-          return;
+        if (!exited) {
+          exitCode = code;
+          exitSignal = signal;
         }
-        if (code === 0) {
-          finish({ ok: true, stdout, stderr });
-          return;
-        }
-        finish({ ok: false, kind: 'nonzero-exit', code, signal, stdout, stderr });
+        settleFromExit();
       });
     });
 }
