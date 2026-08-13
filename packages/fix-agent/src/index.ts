@@ -43,6 +43,7 @@ export {
 export { createCursorInvoker, resolveCursorBinary, CURSOR_ARGS, type SpawnOptions } from './cursor.js';
 export {
   createCursorFixProvider,
+  buildPromptWithSkills,
   renderRefusal,
   SCRATCH_PREFIX,
   type ModelFixOutcome,

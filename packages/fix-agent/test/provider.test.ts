@@ -81,13 +81,16 @@ function fake(
 
 const provider = (
   invoke: (i: ModelInvocation) => Promise<ModelInvokeResult>,
-  over: { files?: readonly string[]; scope?: typeof SCOPE } = {},
+  over: { files?: readonly string[]; scope?: typeof SCOPE; skills?: 'on' | 'off' } = {},
 ) =>
   createCursorFixProvider({
     sources: fixedSources({ repoRoot, files: over.files ?? [SOURCE_REL] }),
     invoke,
     scratchRoot,
     timeoutMs: 1234,
+    // Existing cases assert provenance `model:cursor-agent` without a skills
+    // suffix. Skill A/B is covered in skills.test.ts; keep this suite skill-off.
+    skills: over.skills ?? 'off',
   });
 
 const refusalOf = (outcome: ModelFixOutcome): ModelRefusal => {

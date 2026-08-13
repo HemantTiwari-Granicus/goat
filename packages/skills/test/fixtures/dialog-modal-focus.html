@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>dialog-modal-focus skill calibration</title>
+  <style>:focus-visible { outline: 3px solid #05c; }</style>
+</head>
+<body>
+  <!-- testableClaim: trap-while-open, escape-dismisses, focus-on-open -->
+  <button id="open-good" type="button">Open dialog</button>
+  <div id="good-dialog" role="dialog" aria-modal="true" aria-label="Confirm" hidden>
+    <button id="good-a" type="button">A</button>
+    <button id="good-b" type="button">B</button>
+  </div>
+
+  <!-- testableClaim: aria-hidden-focusable (FAIL shape) -->
+  <div id="hidden-focusable" aria-hidden="true">
+    <button id="ghost" type="button">Ghost</button>
+  </div>
+
+  <!-- lore only: popover is NOT a dialog (no trap fixture asserted) -->
+  <button id="open-pop" type="button" popovertarget="light-pop">Open popover</button>
+  <div id="light-pop" popover>Not a dialog</div>
+
+  <script>
+    const dlg = document.getElementById('good-dialog');
+    const opener = document.getElementById('open-good');
+    opener.addEventListener('click', () => {
+      dlg.hidden = false;
+      document.getElementById('good-a').focus();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || dlg.hidden) return;
+      dlg.hidden = true;
+      opener.focus();
+    });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const items = [...dlg.querySelectorAll('button')];
+      const i = items.indexOf(document.activeElement);
+      e.preventDefault();
+      const next = e.shiftKey ? (i - 1 + items.length) % items.length : (i + 1) % items.length;
+      items[next].focus();
+    });
+  </script>
+</body>
+</html>

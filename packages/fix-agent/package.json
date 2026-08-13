@@ -17,7 +17,8 @@
   },
   "dependencies": {
     "@wcag-bot/assertion-spec": "workspace:*",
-    "@wcag-bot/codemod": "workspace:*"
+    "@wcag-bot/codemod": "workspace:*",
+    "@wcag-bot/skills": "workspace:*"
   },
   "license": "UNLICENSED",
   "devDependencies": {
