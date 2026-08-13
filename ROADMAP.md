@@ -32,6 +32,64 @@ churn was wrong, and `specId` was never part of it.
 
 ---
 
+## The goal, and where each step of it stands
+
+The product this is meant to be, stated as the five steps it has to perform:
+
+| | Step | State |
+|---|---|---|
+| 1 | **A WCAG ticket enters the sprint and triggers the bot** | ⬜ **NOT BUILT** — no Jira adapter |
+| 2 | **AI analyses the ticket** | ✅ **BUILT** — host model classifies, answer validated |
+| 3 | **AI fixes the issue** | ⚠️ **DIVERGED** — 17 deterministic codemods, no model in the fix path |
+| 4 | **Verify with Playwright / Guidepup and whatever else is possible** | ✅ **BUILT** — 9 gates, exceeds the brief |
+| 5 | **Raise a PR** | ⬜ **NOT BUILT** — `PR-READY` is a rendered string |
+
+**Two of five built, one deliberately changed, two never started.** Everything below elaborates
+those rows; read this table first, because the rest of this document used to describe the middle of
+the pipeline as though it were the whole product.
+
+### Step 3 is the divergence, and it deserves re-deciding rather than defending
+
+The fix path was closed to the model on measured evidence: on `DMSMVR-5192` a generated-shaped fix
+that *added* a keyboard handler beside an existing one left focus escaping exactly as before **while
+reporting success**. That is the failure mode of an authored patch — plausible, well-formed,
+silently ineffective — and at the time there was nothing that could catch it.
+
+**That argument is weaker now than when it was made.** The oracle since built reproduces the defect
+in a real browser, re-checks after the fix, *reverts the fix and requires the defect to return*,
+diffs the rest of the page for collateral damage, and has 0 false-PASSes across 106 known-failing
+W3C cases. **None of that machinery cares who wrote the patch.** The expensive half of "let AI fix
+it safely" is already built and measured.
+
+So the honest statement of the gap is not "AI cannot be trusted to fix" but: *nothing yet routes a
+ticket to a model for authoring, and nothing feeds its patch back into steps 8–12.* The deterministic
+codemods are best understood as **the subset of fixes that need no model at all** — the safe floor,
+not the ceiling.
+
+**The shape that gets to the stated goal**, with the pipeline unchanged: at step 7, when no codemod
+fits, hand the ticket plus the collected evidence to headless Cursor, take its patch, and run it
+through steps 8–12 exactly as a codemod's patch is run. Fail any proof, escalate as today. It is a
+second fix *provider* behind the same gate, not a new pipeline.
+
+Three decisions are needed before that is built, and they are product decisions rather than
+technical ones:
+
+- may an AI-authored patch ever auto-merge, or does it always go to a human PR?
+- is it the fallback for the 3-in-10 the codemods refuse, or the default path?
+- should Guidepup drive **real** NVDA/VoiceOver? `PLAN.md` descoped the Dual-AT gate in favour of
+  the Virtual Screen Reader simulator plus CDP's native tree. That was a cost decision, and it is
+  reversible.
+
+### Step 4 is the part that is ahead of the brief
+
+"Verify with Playwright, Guidepup, whatever is possible" was the requirement, and what exists is
+nine gates: axe rules, ARIA snapshot, CDP accessibility tree, contrast, behaviour/keyboard,
+regression, DOM, ARIA-AT assertions, and the Guidepup Virtual Screen Reader simulator
+(`a11y-verify/src/gates/simulator.ts`). Plus the vacuity guard, which is the one nobody asks for and
+the one that catches a fix that "passes" for the wrong reason.
+
+---
+
 ## 0. What "100%" can and cannot mean
 
 Two different numbers get called accuracy, and conflating them produces an unreachable target.
@@ -172,7 +230,7 @@ Two carve-outs stand: `strengthen-text-contrast` always changes a visible brand 
 goes to a PR with design sign-off and never auto-merges; `23a2a8` (missing alt text) stays human,
 because ground truth is in pixels.
 
-## Phase 5 — the autonomous loop · **THE RUNNER IS BUILT; BOTH ADAPTERS ARE NOT**
+## Phase 5 — steps 1, 3 and 5 of the goal · **THE MIDDLE IS BUILT; BOTH ENDS AND THE AI FIX PATH ARE NOT**
 
 `runTicket` is PHASE5 §0's twelve steps as **ordinary control flow** — no agent framework, no
 retry-until-success. Every step that cannot proceed returns a typed escalation carrying its evidence.
@@ -185,8 +243,15 @@ A `PR-READY` outcome today is *rendered* and nothing more — a string in the MC
 from the CLI. So the loop in practice is:
 
 ```
-human pastes ticket  →  bot verifies, patches disk, proves the fix  →  human opens the PR
+GOAL:  Jira ticket ──▶ AI analyses ──▶ AI fixes ──▶ verify ──▶ PR
+TODAY: human pastes ──▶ AI analyses ──▶ codemod fixes ──▶ verify ──▶ human opens PR
+                ▲                            ▲                            ▲
+          no adapter                  no model in the             no adapter
+                                        fix path
 ```
+
+Three gaps, and the middle one is a decision rather than a missing capability — see
+[The goal, and where each step of it stands](#the-goal-and-where-each-step-of-it-stands).
 
 Neither adapter is large next to the oracle work already done, and until they exist the phrase
 "autonomous bot that solves a ticket completely" describes the middle of the pipeline only.
@@ -207,6 +272,34 @@ Design notes that still stand, from the original plan:
   PR. With one, step 10 measures instead of guessing.
 
 **Exit:** N tickets end-to-end with no human intervention, PR acceptance rate measured per rule class.
+
+### The headless-Cursor route, checked against the code
+
+Driving Cursor headlessly is what makes steps 1–5 run unattended, and it needs no new architecture —
+`inference` was built host-as-classifier precisely so the model could be swapped. It also **keeps the
+"no LLM SDK, no credential in this repo" property**, because Cursor owns the credential.
+
+What exists already: `wcag prompt` renders the classifier prompt and catalogue, `wcag classify`
+validates a returned key with a retry budget, `wcag run` executes the twelve steps, and the MCP server
+speaks stdio.
+
+```bash
+wcag prompt --ticket ./ticket.json | cursor-agent -p --output-format text | wcag classify --stdin \
+  && wcag run --ticket ./ticket.json
+```
+
+**One architectural constraint, measured rather than assumed.** There are two ways to attach a model
+and only one works unattended:
+
+- **MCP** (`wcag mcp`) — Cursor calls the bot. This is the interactive path and it works today. It
+  cannot be driven headlessly from this side: PHASE3 §6 records that MCP *sampling*, the mechanism
+  that would let the server ask the host's model a question, is **not implemented in either host and
+  deprecated in the current spec revision**.
+- **CLI** — the bot's driver calls Cursor. Inverting control this way is what a cron or webhook
+  trigger needs.
+
+So the headless pipeline uses the CLI path and the interactive demo uses MCP. That is a real fork to
+choose deliberately, not to discover during integration.
 
 ---
 

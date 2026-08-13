@@ -42,6 +42,25 @@ cd packages/a11y-verify && node scripts/calibrate-full.mjs   # 0/106 false-PASS,
 
 ---
 
+## The goal, in one table
+
+| | Step | State |
+|---|---|---|
+| 1 | A WCAG ticket enters the sprint and triggers the bot | ⬜ **NOT BUILT** — no Jira adapter |
+| 2 | AI analyses the ticket | ✅ **BUILT** — host model classifies, answer validated against 33 keys |
+| 3 | AI fixes the issue | ⚠️ **DIVERGED** — 17 deterministic codemods; no model in the fix path |
+| 4 | Verify with Playwright / Guidepup | ✅ **BUILT** — 9 gates, ahead of the brief |
+| 5 | Raise a PR | ⬜ **NOT BUILT** — `PR-READY` is a rendered string |
+
+**Step 3 is the one to re-decide, not defend.** It was closed to the model because a generated fix on
+`DMSMVR-5192` reported success while the defect remained. The oracle built since then reverts a fix
+and requires the defect to return, and does not care who wrote the patch — so the expensive half of
+"let AI fix it safely" is already done. The route to the stated goal is a second fix *provider* at
+step 7 whose patch runs through steps 8–12 unchanged. ROADMAP §"The goal" has the three product
+decisions that blocks on.
+
+---
+
 ## START HERE — the next moves, in order
 
 ### 1. ✅ MERGED to `main` — 2026-08-13
