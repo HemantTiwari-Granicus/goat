@@ -130,6 +130,15 @@ export type ModelRefusalCause =
   | 'model-output-unparseable'
   /** The scratch cwd was not empty afterwards: the model wrote something. */
   | 'model-wrote-to-scratch'
+  /**
+   * The scratch cwd was **gone** afterwards: the model removed it.
+   *
+   * The same family as `model-wrote-to-scratch` and for a stronger reason —
+   * deleting the directory is a bigger filesystem action than writing a file
+   * into it. Separated only so a triager can tell the two apart on the cause,
+   * which is what they route on.
+   */
+  | 'model-removed-scratch'
   /** The model named a file it was not given. This provider rewrites; it does not create. */
   | 'patch-unknown-file'
   /** The model declined, or returned no files. Its own words are the evidence. */
@@ -167,6 +176,28 @@ export const DEFAULT_MODEL_TIMEOUT_MS = 300_000;
 
 /** SIGTERM, then this long, then SIGKILL. A killed process must actually die. */
 export const KILL_GRACE_MS = 5_000;
+
+/**
+ * 500 ms. How long after the child **exits** the invoker keeps reading stdio.
+ *
+ * The invocation used to settle only from `close`, which waits for stdio EOF —
+ * and EOF never comes if the launcher backgrounded anything holding the
+ * inherited pipe, which is the ordinary shape of an agent CLI wrapper. Measured:
+ * `exit` at t+2005 ms after SIGTERM, `close` never, the promise still pending at
+ * t+12 s. So the invoker settles on `exit` and gives whatever is still in flight
+ * this long to arrive.
+ *
+ * It is a *cap*, not a wait: `close` still short-circuits it the moment stdio
+ * really does EOF, so a well-behaved binary is unaffected. The one thing it can
+ * truncate is a reply from a process that exits, leaves a descendant holding the
+ * pipe, **and** has more than half a second of unflushed output — and half a
+ * second of an already-dead process's backlog is a far better failure than an
+ * unbounded hang.
+ *
+ * With it, the invocation's worst case is a stated number:
+ * `timeoutMs + KILL_GRACE_MS + DRAIN_GRACE_MS`.
+ */
+export const DRAIN_GRACE_MS = 500;
 
 /**
  * Two attempts: the answer, and **one** re-ask, spent only on a reply that could

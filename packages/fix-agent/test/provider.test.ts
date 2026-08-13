@@ -156,6 +156,45 @@ describe('the scratch working directory', () => {
     await provider(invoke)(makeRequest());
     await expect(stat(seen[0]?.cwd as string)).rejects.toThrow();
   });
+
+  it('refuses — does not crash — when the model REMOVED the directory', async () => {
+    // The emptiness check read `readdir(cwd)` as "what did it leave behind",
+    // and a removed directory answers that question with ENOENT. The throw
+    // escaped as "the fixer threw", which the fallback deliberately does not
+    // catch and the runner reports as a defect in this repository rather than
+    // as a statement about the ticket. It is a statement about the ticket: a
+    // model that deleted its own cwd touched the filesystem at least as hard as
+    // one that wrote a file into it.
+    const { invoke } = fake([replyFixing(FIXED_TEXT)], async (invocation) => {
+      await rm(invocation.cwd, { recursive: true, force: true });
+    });
+    const outcome = (await provider(invoke)(makeRequest())) as ModelFixOutcome;
+
+    const refusal = refusalOf(outcome);
+    expect(refusal.cause).toBe('model-removed-scratch');
+    expect(refusal.evidence.join(' ')).toContain(scratchRoot);
+    expect(refusal.reason).toContain('discarded unread');
+  });
+
+  it.skipIf(process.platform === 'win32')(
+    'still throws on a readdir failure that is NOT a removal',
+    async () => {
+      // Only ENOENT means "the model removed it". Anything else — a permission
+      // change, a path that stopped being a directory — is an environment fault
+      // this code has no business converting into a statement about a ticket,
+      // and swallowing the whole class is how a broken scratch root would read
+      // as ten models misbehaving.
+      //
+      // ENOTDIR from a real filesystem rather than a mock, so what is measured
+      // is the code path production takes. POSIX-only because Windows does not
+      // report a file-where-a-directory-was the same way.
+      const { invoke } = fake([replyFixing(FIXED_TEXT)], async (invocation) => {
+        await rm(invocation.cwd, { recursive: true, force: true });
+        await writeFile(invocation.cwd, 'not a directory any more', 'utf8');
+      });
+      await expect(provider(invoke)(makeRequest())).rejects.toThrow(/ENOTDIR/);
+    },
+  );
 });
 
 describe('the retry budget — one re-ask, and only for an unreadable reply', () => {

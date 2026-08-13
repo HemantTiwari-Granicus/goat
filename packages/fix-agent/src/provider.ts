@@ -27,6 +27,11 @@
  * - **the scratch directory is not empty afterwards** → refusal. The model was
  *   given a fresh empty directory as its cwd; if it wrote something, the promise
  *   "the fixer never writes" is false and the patch is not trusted.
+ * - **the scratch directory is GONE afterwards** → the same refusal family. A
+ *   model that deleted its own cwd touched the filesystem harder than one that
+ *   left a file in it — and the check meant to notice used to *crash* on it,
+ *   which is the one outcome that is neither a patch nor a statement about the
+ *   ticket.
  *
  * ## What it never does
  *
@@ -45,7 +50,7 @@ import type { FixOutcome, FixRequest, Fixer, Patch } from '@wcag-bot/runner';
 import { createCursorInvoker, resolveCursorBinary } from './cursor.js';
 import { parseModelReply, type ModelPatchDocument } from './parse.js';
 import { renderFixPrompt, renderRetryPrompt } from './prompt.js';
-import { applyEol, detectEol, readSources } from './sources.js';
+import { detectEol, reconcileEol, readSources } from './sources.js';
 import {
   DEFAULT_MODEL_TIMEOUT_MS,
   MAX_MODEL_ATTEMPTS,
@@ -194,6 +199,10 @@ type Invoked =
  * the prompt, writing anything at all is both harmless and **visible** — which
  * is why the directory is listed afterwards and a non-empty one refuses the
  * whole patch rather than warning about it.
+ *
+ * **The listing has three outcomes, not two:** empty, non-empty, and *absent*.
+ * Missing the third made a model that removed its own cwd crash the check that
+ * exists to catch it.
  */
 async function invokeInScratch(
   invoke: NonNullable<CursorFixProviderConfig['invoke']>,
@@ -207,7 +216,31 @@ async function invokeInScratch(
 
     // Checked before the result is even looked at: a model that wrote is not
     // trusted about what it returned either.
-    const left = (await readdir(cwd)).sort();
+    //
+    // **A missing directory is an answer to this question, not a failure to
+    // ask it.** `readdir` throws ENOENT when the model removed its own cwd, and
+    // that throw escaped as "the fixer threw" — which `createFallbackFixer`
+    // deliberately does not catch and the runner reports as a defect in this
+    // repository. It is not: it is the same finding as a file left behind, and
+    // a stronger one. Only ENOENT is converted; every other errno is an
+    // environment fault that must stay a throw, because swallowing the class
+    // would make one broken scratch root read as ten models misbehaving.
+    let left: readonly string[];
+    try {
+      left = (await readdir(cwd)).sort();
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      return {
+        ok: false,
+        refusal: refuse(
+          'model-removed-scratch',
+          `the model removed its own scratch working directory. This provider produces a patch as ` +
+            `DATA and only the runner writes; a model that deleted a directory may have deleted ` +
+            `more than this one, so the patch is discarded unread.`,
+          [`scratch directory gone: ${cwd}`],
+        ),
+      };
+    }
     if (left.length > 0) {
       return {
         ok: false,
@@ -305,9 +338,20 @@ function finishPatch(
 
   // EOL first, then the diff. Re-punctuating after the diff would count every
   // line of a CRLF file as changed and exhaust `maxLinesChanged` on punctuation.
+  //
+  // `reconcileEol`, never a whole-file re-punctuation: it keeps the original
+  // bytes of every line the model did not change, so the only lines that can
+  // differ on disk are the lines `buildPatch` is about to count. Re-punctuating
+  // the whole file instead moved every minority-EOL line of a mixed-EOL file
+  // *invisibly* — `diffLines` splits on `/\r?\n/` and cannot see an EOL-only
+  // change — which is how round 15 measured a 2002-line git diff reported as 2.
   const edits = document.files.map((file) => {
     const source = byPath.get(file.path) as SourceFile;
-    return { path: file.path, before: source.text, after: applyEol(file.content, detectEol(source.text)) };
+    return {
+      path: file.path,
+      before: source.text,
+      after: reconcileEol(source.text, file.content, detectEol(source.text)),
+    };
   });
 
   const built = buildPatch({

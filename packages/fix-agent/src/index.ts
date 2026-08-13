@@ -16,13 +16,22 @@
  * provider or read the environment.
  */
 export * from './types.js';
-export { sourcesFromHint, fixedSources, readSources, detectEol, applyEol, type ReadSourcesResult } from './sources.js';
+export {
+  sourcesFromHint,
+  fixedSources,
+  readSources,
+  detectEol,
+  reconcileEol,
+  type ReadSourcesResult,
+} from './sources.js';
 export {
   renderFixPrompt,
   renderRetryPrompt,
   stableJson,
+  ticketFence,
   OUTPUT_CONTRACT,
   PATCH_FENCE,
+  TICKET_FENCE_TOKEN,
   type PromptInput,
 } from './prompt.js';
 export {
