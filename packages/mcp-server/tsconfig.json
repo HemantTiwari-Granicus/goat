@@ -6,6 +6,7 @@
     { "path": "../assertion-spec" },
     { "path": "../gate0" },
     { "path": "../inference" },
-    { "path": "../a11y-verify" }
+    { "path": "../a11y-verify" },
+    { "path": "../ledger" }
   ]
 }

@@ -17,6 +17,7 @@
     "@wcag-bot/assertion-spec": "workspace:*",
     "@wcag-bot/inference": "workspace:*",
     "@wcag-bot/jira-adapter": "workspace:*",
+    "@wcag-bot/ledger": "workspace:*",
     "@wcag-bot/mcp-server": "workspace:*",
     "@wcag-bot/scm-adapter": "workspace:*"
   },

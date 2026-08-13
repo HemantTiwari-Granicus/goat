@@ -417,4 +417,45 @@ describe('usage', () => {
     expect(USAGE).toContain('0 positive outcome');
     expect(USAGE).toContain('3 INCONCLUSIVE');
   });
+
+  it('documents ledger activation as never defaulted on', () => {
+    expect(USAGE).toContain('--ledger');
+    expect(USAGE).toContain('ledger: off');
+    expect(USAGE).toContain('wcag ledger stats');
+  });
+});
+
+describe('wcag ledger stats', () => {
+  it('exits 2 when no store is named (never invents ./ledger)', async () => {
+    const { io: sink, err } = io();
+    const prev = process.env['WCAG_BOT_LEDGER'];
+    delete process.env['WCAG_BOT_LEDGER'];
+    try {
+      expect(await run(['ledger', 'stats'], sink)).toBe(2);
+      expect(err.join('')).toMatch(/never defaulted/i);
+    } finally {
+      if (prev !== undefined) process.env['WCAG_BOT_LEDGER'] = prev;
+    }
+  });
+
+  it('reports counts from a store', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'wcag-cli-ledger-'));
+    const { createLedgerWriter, buildLedgerRecord } = await import('@wcag-bot/ledger');
+    const writer = createLedgerWriter({ rootDir: dir, targetRepo: 'apex' });
+    await writer.append(
+      buildLedgerRecord({
+        snapshot: {
+          ticket: 'T-1',
+          compileKey: 'act:97a4e1',
+          specId: 's1',
+          outcome: { kind: 'PR-READY', patch: { files: [], changes: ['x'], provenance: 'codemod:x' } },
+        },
+        now: () => new Date('2026-08-13T12:00:00.000Z'),
+      }),
+    );
+    const { io: sink, out } = io();
+    expect(await run(['ledger', 'stats', '--ledger', dir, '--target-repo', 'apex'], sink)).toBe(0);
+    expect(out.join('\n')).toContain('1 record');
+    expect(out.join('\n')).toContain('act:97a4e1');
+  });
 });

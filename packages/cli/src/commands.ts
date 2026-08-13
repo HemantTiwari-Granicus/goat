@@ -41,6 +41,14 @@ import {
   type RunTicketInput,
 } from '@wcag-bot/mcp-server';
 import type { AssertionSpec, Substrate } from '@wcag-bot/assertion-spec';
+import {
+  collectLedgerStats,
+  createLedgerSink,
+  formatLedgerStats,
+  ledgerStatusLine,
+  resolveLedgerActivation,
+  type LedgerActivation,
+} from '@wcag-bot/ledger';
 // `runPullCli` / `runCli` already parse their own argv and speak this file's
 // exit-code scheme (a subset: 0/1/2, no INCONCLUSIVE) — see `cmdJiraPull` /
 // `cmdPreparePr` below for why they take raw argv instead of this file's own
@@ -118,10 +126,15 @@ export const USAGE = `wcag — WCAG fix bot, from a terminal
       Run the oracle against the spec's substrate. Every applicable gate except
       G5, which needs a before/after pair a single run does not have.
 
-  wcag run --input <file> [--fixer <module>] [--json]
+  wcag run --input <file> [--fixer <module>] [--ledger <dir>] [--target-repo <slug>] [--json]
       The full 12-step pipeline (packages/runner, owned by Track A). The input
       carries {ticket, substrate, intendedScope, classification, ...}. The fixer
       is injected, has no default, and can also come from WCAG_BOT_FIXER.
+      --ledger / WCAG_BOT_LEDGER records the outcome under ledger/<targetRepo>/;
+      absent means off (prints "ledger: off"). Never defaulted on.
+
+  wcag ledger stats [--ledger <dir>] [--target-repo <slug>] [--json]
+      Read-only counts by ruleKey / outcome / provenance. Same activation as run.
 
   wcag jira-pull --fixtures <dir> --key <ISSUE> --base-url <url> [--out <file>]
       Fetch one Jira issue from a fixtures directory (no network) and emit a
@@ -312,7 +325,9 @@ export async function cmdRun(args: Args, io: Io): Promise<number> {
     io.err('run requires --input <file> containing {ticket, substrate, intendedScope, classification}');
     return 2;
   }
-  const input = JSON.parse(await readFile(resolvePath(inputFile), 'utf8')) as RunTicketInput;
+  const input = JSON.parse(await readFile(resolvePath(inputFile), 'utf8')) as RunTicketInput & {
+    targetRepo?: string;
+  };
   if (!('intendedScope' in input)) {
     io.err(
       'the input needs "intendedScope": the subtree the patch may change, or null for "nothing ' +
@@ -331,8 +346,45 @@ export async function cmdRun(args: Args, io: Io): Promise<number> {
     return 2;
   }
 
+  let activation: LedgerActivation;
+  try {
+    const ledgerFlag = args.flags['ledger'];
+    const targetRepoFlag = args.flags['target-repo'];
+    const targetRepoInput = input.targetRepo;
+    activation = resolveLedgerActivation({
+      env: process.env,
+      ...(ledgerFlag !== undefined ? { flag: ledgerFlag } : {}),
+      ...(targetRepoFlag !== undefined ? { targetRepoFlag } : {}),
+      ...(targetRepoInput !== undefined ? { targetRepoInput } : {}),
+    });
+  } catch (err) {
+    io.err(err instanceof Error ? err.message : String(err));
+    return 2;
+  }
+  io.out(ledgerStatusLine(activation));
+
+  const ledger =
+    activation.enabled
+      ? createLedgerSink({
+          rootDir: activation.rootDir,
+          targetRepo: activation.targetRepo,
+          ...(input.componentPath !== undefined ? { componentPath: input.componentPath } : {}),
+        })
+      : undefined;
+
   const fixerModule = args.flags['fixer'];
-  const result = await runTicket(input, { ...(fixerModule ? { fixerModule } : {}) });
+  const result = await runTicket(input, {
+    ...(fixerModule ? { fixerModule } : {}),
+    ...(ledger
+      ? {
+          ledger: async (runResult: unknown) => {
+            const wrote = await ledger.sink(runResult as Parameters<typeof ledger.sink>[0]);
+            if (!wrote.ok) io.err(`ledger write failed: ${wrote.reason}`);
+            else io.out(`ledger: wrote ${wrote.path}`);
+          },
+        }
+      : {}),
+  });
 
   if (result.status === 'unavailable') {
     io.err(`PIPELINE UNAVAILABLE — ${result.reason}`);
@@ -354,6 +406,32 @@ export async function cmdRun(args: Args, io: Io): Promise<number> {
   }
   const outcome = (result.result as { outcome?: { kind?: string } } | null)?.outcome?.kind;
   return outcome === 'PR-READY' ? 0 : 1;
+}
+
+export async function cmdLedgerStats(args: Args, io: Io): Promise<number> {
+  // Read-only. Still never defaulted: a missing store path is usage, not `./ledger`.
+  const flag = args.flags['ledger'];
+  const envDir = process.env['WCAG_BOT_LEDGER']?.trim();
+  if ((!flag || flag === 'true') && !envDir) {
+    io.err(
+      'ledger stats requires --ledger <dir> or WCAG_BOT_LEDGER (read-only; still never defaulted).',
+    );
+    return 2;
+  }
+  try {
+    const rootDir = resolvePath(flag && flag !== 'true' ? flag : envDir!);
+    const target = args.flags['target-repo'] ?? process.env['WCAG_BOT_TARGET_REPO'];
+    const stats = await collectLedgerStats(rootDir, target?.trim() || undefined);
+    if (args.flags['json'] === 'true') {
+      io.out(JSON.stringify(stats, null, 2));
+    } else {
+      io.out(formatLedgerStats(stats));
+    }
+    return 0;
+  } catch (err) {
+    io.err(err instanceof Error ? err.message : String(err));
+    return 1;
+  }
 }
 
 /**
@@ -408,6 +486,12 @@ export async function run(argv: readonly string[], io: Io = consoleIo): Promise<
   const [command, ...rest] = argv;
   if (command === 'jira-pull') return cmdJiraPull(rest, io);
   if (command === 'prepare-pr') return cmdPreparePr(rest, io);
+  if (command === 'ledger') {
+    const [sub, ...ledgerRest] = rest;
+    if (sub === 'stats') return cmdLedgerStats(parseArgs(['stats', ...ledgerRest]), io);
+    io.err('usage: wcag ledger stats [--ledger <dir>] [--target-repo <slug>] [--json]');
+    return 2;
+  }
 
   const args = parseArgs(argv);
   switch (args.command) {

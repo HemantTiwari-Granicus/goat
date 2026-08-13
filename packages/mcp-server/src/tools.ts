@@ -634,6 +634,18 @@ export function createTools(store: SessionStore): ToolDefinition[] {
               'pipeline, and this server will not pick one on your behalf. WCAG_BOT_FIXER does ' +
               'the same job from the environment.',
           },
+          ledgerDir: {
+            type: 'string',
+            description:
+              'Experience ledger store root. Absent (and WCAG_BOT_LEDGER unset) means off ' +
+              '(prints "ledger: off"). Never defaulted on. Requires targetRepo / WCAG_BOT_TARGET_REPO.',
+          },
+          targetRepo: {
+            type: 'string',
+            description:
+              'Per-tenant namespace inside the ledger store (ledger/<targetRepo>/records.jsonl). ' +
+              'Required when ledgerDir or WCAG_BOT_LEDGER is set.',
+          },
           fixHint: {
             type: 'object',
             description:
@@ -665,6 +677,8 @@ export function createTools(store: SessionStore): ToolDefinition[] {
         const targetSelector = str(args, 'targetSelector');
         const componentPath = str(args, 'componentPath');
         const fixerModule = str(args, 'fixerModule');
+        const ledgerDir = str(args, 'ledgerDir');
+        const targetRepo = str(args, 'targetRepo');
         // The write boundary. Dropping it silently would widen what the patch is
         // allowed to touch to Gate 0's deliberately broad default, which is the
         // opposite of what a caller who passed one meant.
@@ -684,8 +698,35 @@ export function createTools(store: SessionStore): ToolDefinition[] {
           ...(args['fixHint'] === undefined ? {} : { fixHint: args['fixHint'] }),
         };
 
+        const { resolveLedgerActivation, createLedgerSink, ledgerStatusLine } = await import(
+          '@wcag-bot/ledger'
+        );
+        let ledgerLine = 'ledger: off';
+        let ledgerSink: ((result: unknown) => Promise<void>) | undefined;
+        try {
+          const activation = resolveLedgerActivation({
+            ...(ledgerDir !== undefined ? { flag: ledgerDir } : {}),
+            ...(targetRepo !== undefined ? { targetRepoFlag: targetRepo } : {}),
+            env: process.env,
+          });
+          ledgerLine = ledgerStatusLine(activation);
+          if (activation.enabled) {
+            const sink = createLedgerSink({
+              rootDir: activation.rootDir,
+              targetRepo: activation.targetRepo,
+              ...(componentPath !== undefined ? { componentPath } : {}),
+            });
+            ledgerSink = async (runResult: unknown) => {
+              await sink.sink(runResult as Parameters<typeof sink.sink>[0]);
+            };
+          }
+        } catch (err) {
+          return badCall(err instanceof Error ? err.message : String(err));
+        }
+
         const result = await runTicketWithSession(store, input, {
           ...(fixerModule === undefined ? {} : { fixerModule }),
+          ...(ledgerSink ? { ledger: ledgerSink } : {}),
         });
 
         if (result.status === 'unclassified') {
@@ -708,9 +749,10 @@ export function createTools(store: SessionStore): ToolDefinition[] {
           );
         }
         return text(
-          renderRunResult(result.result),
+          `${ledgerLine}\n${renderRunResult(result.result)}`,
           json({
             status: 'ran',
+            ledger: ledgerLine,
             fixer: result.fixer,
             fixerProvides: result.fixerProvides,
             result: result.result,
