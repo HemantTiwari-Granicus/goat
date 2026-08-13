@@ -10,7 +10,7 @@ The current entry point. `ROADMAP.md` is stale below its first section; `NEXT.md
 Nothing is merged to `main` yet — that is a decision waiting for you.
 
 ```bash
-pnpm install && pnpm build && pnpm test          # 879 tests, ~3 min
+pnpm install && pnpm build && pnpm test          # 882 tests, ~3 min
 node eval/phase2/run.mjs                         # 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED
 node eval/phase5/run.mjs                         # 7 PR-READY / 3 escalated / 0 false PASSes
 cd packages/a11y-verify && node scripts/calibrate-full.mjs   # 0/106 false-PASS, 92/106 correctly FAILed
@@ -119,7 +119,7 @@ fixer wrote into the baseline"* and *"this app has one instance"* are the **same
 missing-capability error would have softened a real oracle defect into "inject a dependency". The kind
 stays `VACUOUS-PASS`; the reverter is what turns the guess into a measurement.
 
-6 tests, **all six red on `4615a1d`**. Every branch states where it left the substrate — this writes to a
+9 tests, **all red on the pre-fix build**, plus an adversarial pass over five misbehaving reverters that found two real defects (a throwing dependency rejected the whole run instead of escalating; the hot-reload race blamed the spec). **No unearned PR-READY is reachable** — measured, not argued. Detail in `DEFECTS.md`. Every branch states where it left the substrate — this writes to a
 live tree. **Left open deliberately:** with no reverter the run still refuses. It never guesses.
 
 **Not yet wired:** nothing supplies a `revertPatch` yet — `packages/codemod` owns the applier, so the

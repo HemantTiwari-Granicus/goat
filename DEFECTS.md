@@ -288,6 +288,35 @@ Every branch states where it left the substrate, because this writes to somebody
 **Still open, and it is deliberate:** on a substrate this ambiguous the runner will not guess. A caller
 that supplies no reverter still gets a refusal, not a PR.
 
+### D9 — verified adversarially, 2026-08-13
+
+The question that decides whether revert-and-recheck is safe is not "does the happy path work" — it is
+**can any reverter buy a PR-READY that was not earned?** Five misbehaving reverters, measured:
+
+| Reverter | Outcome | |
+|---|---|---|
+| honest | **PR-READY** | the happy path genuinely completes — *"not VACUOUS-PASS"* is a weaker claim and was all the unit tests checked |
+| claims `restored`, writes nothing | VACUOUS-PASS | ✅ fails closed |
+| restores the file, served app still patched (**the hot-reload race**) | VACUOUS-PASS | ✅ fails closed |
+| throws | ~~uncaught exception~~ → REVERT-FAILED | ❌ **was a defect** |
+| honest, re-apply throws | ~~uncaught exception~~ → SUBSTRATE-LEFT-REVERTED | ❌ **was a defect** |
+
+**No unearned PR-READY is reachable.** Two real defects found and fixed:
+
+1. **A throwing dependency rejected the run.** The runner's convention — a dependency that throws becomes
+   a typed refusal — covers `deps.fix` and the step-8 applier, and covered neither call D9 added. Worse
+   here than for either: the reverter runs *after* a write, so the exception left the substrate patched
+   **and** removed the escalation that would have said so.
+2. **The hot-reload race blamed the spec.** A revert that lands on disk while the served app has not
+   rebuilt yet is the live-Apex condition. It fails closed, but the action said "the spec asserts
+   nothing" — the same misdiagnosis D9 itself started as. It now names the not-caught-up reading and
+   says what to check.
+
+**Not yet verified against live Apex.** The app is running and reachable, but the defect is no longer
+reproduced in the working tree (`AppContent.tsx:86` has the skip link), so a live run would escalate at
+step 5 and never reach the guard. Reaching it needs the defect reintroduced on a branch — a decision for
+whoever owns that tree, not a thing to do unasked.
+
 ### D10 — host configs use relative paths
 
 `.mcp.json` and `.cursor/mcp.json` point at `packages/mcp-server/dist/server.js`, which resolves only when
