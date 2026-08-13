@@ -54,6 +54,53 @@ export interface PatchFile {
  */
 export type PatchProvenance = `codemod:${string}` | `model:${string}`;
 
+/**
+ * Skill ids ride `PatchProvenance` as a suffix: `model:cursor-agent+skills:id1,id2`.
+ *
+ * Sorted, comma-joined, deterministic. The SCM classifier only cares whether the
+ * string starts with `codemod:`; the skills suffix stays on the model-authored
+ * (human PR) side. Absence of the marker means no skill was in the prompt.
+ */
+export const SKILLS_PROVENANCE_MARKER = '+skills:';
+
+/**
+ * Stamp skill ids onto an author provenance. Empty input is a no-op. Re-stamping
+ * replaces any prior `+skills:` suffix so the field stays idempotent.
+ */
+export function withSkillIds(
+  provenance: PatchProvenance,
+  skillIds: readonly string[],
+): PatchProvenance {
+  const ids = [
+    ...new Set(
+      skillIds
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0),
+    ),
+  ].sort();
+  const base = (
+    provenance.includes(SKILLS_PROVENANCE_MARKER)
+      ? provenance.slice(0, provenance.indexOf(SKILLS_PROVENANCE_MARKER))
+      : provenance
+  ) as PatchProvenance;
+  if (ids.length === 0) return base;
+  return `${base}${SKILLS_PROVENANCE_MARKER}${ids.join(',')}` as PatchProvenance;
+}
+
+/** Skill ids recorded on a provenance string, or empty when none. */
+export function skillIdsFromProvenance(
+  provenance: string | undefined,
+): readonly string[] {
+  if (typeof provenance !== 'string' || provenance.trim() === '') return [];
+  const i = provenance.indexOf(SKILLS_PROVENANCE_MARKER);
+  if (i < 0) return [];
+  return provenance
+    .slice(i + SKILLS_PROVENANCE_MARKER.length)
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+}
+
 export type ScopeViolation =
   | { kind: 'path-not-allowed'; path: string }
   | { kind: 'path-denied'; path: string; pattern: string }
