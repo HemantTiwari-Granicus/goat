@@ -1,11 +1,10 @@
 {
   "id": "live-regions-announcements",
   "reviewStatus": "DRAFT",
-  "reviewNote": "DRAFT pending human review (LEARNING.md §8 decision 4). Catalogue has no compile key (sc-4.1.3-status-messages). Skill loads for escalation on that near-miss label and abstain:no-key when the reason names it.",
+  "reviewNote": "DRAFT pending human review (LEARNING.md §8 decision 4). Catalogue has no compile key; appliesTo uses the near-miss label sc-4.1.3-status-messages so escalation can match on reason text.",
   "appliesTo": {
     "ruleKeys": [
-      "sc-4.1.3-status-messages",
-      "abstain:no-key"
+      "sc-4.1.3-status-messages"
     ]
   },
   "sources": [

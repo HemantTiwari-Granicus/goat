@@ -1,26 +1,31 @@
 #!/usr/bin/env node
 /**
- * Skills A/B comparison entry point (LEARNING.md §4 / §6).
+ * Skills A/B comparison entry point (LEARNING.md §4 / §6 / §7 S1).
  *
- * Renders the fix prompt for the standing hard-tier tickets (4584 / 5192) with
- * skills on vs off. Live model deltas require cursor-agent and are recorded as
- * pending — this harness proves the toggle and reports prompt byte sizes so a
- * later live run has a stable instrument.
+ * Renders the fix prompt for the standing hard-tier tickets with skills on vs
+ * off, and reports **per skill** (not only overall). Live model deltas require
+ * cursor-agent and stay pending — this harness proves the toggle and reports
+ * prompt byte sizes so a later live run has a stable instrument.
  *
  * Usage:
  *   node eval/skills/ab.mjs
  *   WCAG_BOT_SKILLS=off node eval/skills/ab.mjs   # still prints both sides
  */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { measureHouseStyle } from '@wcag-bot/codemod';
 import { buildPromptWithSkills, MAX_PROMPT_BYTES } from '@wcag-bot/fix-agent';
 import { withSpecId } from '@wcag-bot/assertion-spec';
-import { skillIdsForRuleKey, loadSkillCatalog, defaultSkillsDir } from '@wcag-bot/skills';
+import {
+  skillIdsForRuleKey,
+  skillsForRuleKey,
+  loadSkillCatalog,
+  defaultSkillsDir,
+  renderSkillsSection,
+} from '@wcag-bot/skills';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, '../..');
 const outDir = join(here, 'results');
 
 const TICKETS = [
@@ -36,6 +41,12 @@ const TICKETS = [
     title: 'ArrowDown on last nav item escapes the nav',
     body: 'Arrow Down on the last main nav item moves focus to the page content.',
   },
+  {
+    key: 'DMSMVR-5071',
+    compileKey: 'pattern:pointer-activation-reaches-target',
+    title: 'Mouse click on result closes overlay first',
+    body: 'Clicking a search result closes the overlay before the click lands.',
+  },
 ];
 
 const SOURCE_REL = 'containers/react/src/fixtures/tickets.html';
@@ -45,6 +56,18 @@ const SOURCE_TEXT = [
 ].join('\n');
 
 function makeReq(t) {
+  const scenario =
+    t.compileKey === 'pattern:dialog-focus-management'
+      ? 'focus-trapped-in-dialog'
+      : t.compileKey === 'pattern:pointer-activation-reaches-target'
+        ? 'pointer-activation-reaches-target'
+        : 'arrow-key-stays-within-composite';
+  const params =
+    t.compileKey === 'pattern:dialog-focus-management'
+      ? { within: '#fixture' }
+      : t.compileKey === 'pattern:pointer-activation-reaches-target'
+        ? { item: '#fixture' }
+        : { composite: '#fixture' };
   const spec = withSpecId({
     specVersion: 1,
     ticket: {
@@ -65,14 +88,8 @@ function makeReq(t) {
       {
         kind: 'behavior',
         id: 'a',
-        scenario:
-          t.compileKey === 'pattern:dialog-focus-management'
-            ? 'focus-trapped-in-dialog'
-            : 'arrow-key-stays-within-composite',
-        params:
-          t.compileKey === 'pattern:dialog-focus-management'
-            ? { within: '#fixture' }
-            : { composite: '#fixture' },
+        scenario,
+        params,
       },
     ],
     scope: {
@@ -113,27 +130,61 @@ for (const t of TICKETS) {
   const req = makeReq(t);
   const on = buildPromptWithSkills(req, sources, houseStyle, 'on');
   const off = buildPromptWithSkills(req, sources, houseStyle, 'off');
-  const ids = skillIdsForRuleKey(t.compileKey, catalog);
+  const matched = skillsForRuleKey(t.compileKey, catalog);
+  const perSkill = matched.map((skill) => {
+    const alone = renderSkillsSection([skill], 120_000);
+    return {
+      skillId: skill.id,
+      guidanceBytes: Buffer.byteLength(skill.guidance, 'utf8'),
+      sectionBytesAlone: alone.bytes,
+      reviewStatus: skill.reviewStatus,
+    };
+  });
+  const combined = renderSkillsSection(matched, 120_000);
   rows.push({
     ticket: t.key,
     compileKey: t.compileKey,
-    skillIds: [...ids],
+    skillIds: [...skillIdsForRuleKey(t.compileKey, catalog)],
     promptBytesOn: Buffer.byteLength(on.prompt, 'utf8'),
     promptBytesOff: Buffer.byteLength(off.prompt, 'utf8'),
     skillIdsInPrompt: [...on.skillIds],
     deltaBytes: Buffer.byteLength(on.prompt, 'utf8') - Buffer.byteLength(off.prompt, 'utf8'),
     underBudget: Buffer.byteLength(on.prompt, 'utf8') <= MAX_PROMPT_BYTES,
+    skillsSectionBytes: combined.bytes,
+    perSkill,
     liveModelDelta: 'pending',
   });
+}
+
+/** One row per skill id across the catalogue (S1 exit: per-skill A/B report). */
+const bySkill = {};
+for (const skill of catalog.skills) {
+  const tickets = rows.filter((r) => r.skillIds.includes(skill.id));
+  bySkill[skill.id] = {
+    skillId: skill.id,
+    reviewStatus: skill.reviewStatus,
+    guidanceBytes: Buffer.byteLength(skill.guidance, 'utf8'),
+    appliesTo: [...skill.appliesTo.ruleKeys],
+    tickets: tickets.map((r) => ({
+      ticket: r.ticket,
+      compileKey: r.compileKey,
+      promptDeltaBytes: r.deltaBytes,
+      skillsSectionBytes: r.skillsSectionBytes,
+      coLoadedSkillIds: r.skillIds,
+      underBudget: r.underBudget,
+    })),
+    liveModelDelta: 'pending',
+  };
 }
 
 mkdirSync(outDir, { recursive: true });
 const report = {
   generatedNote:
-    'Prompt-only A/B. Live model first-attempt / wall-clock deltas require cursor-agent — live A/B pending.',
+    'Prompt-only A/B with per-skill breakdown (S1). Live model first-attempt / wall-clock deltas require cursor-agent — live A/B pending.',
   maxPromptBytes: MAX_PROMPT_BYTES,
   catalogSize: catalog.skills.length,
   rows,
+  bySkill,
 };
 const outPath = join(outDir, 'ab.json');
 writeFileSync(outPath, JSON.stringify(report, null, 2) + '\n');
