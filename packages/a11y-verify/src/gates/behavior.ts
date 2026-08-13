@@ -1156,9 +1156,9 @@ async function tabOutOfScope(page: Page, scope: string): Promise<TrapOutcome> {
     .catch(() => false);
 
   const visited = new Set<string>();
-  for (let i = 0; i < MAX_TAB_STOPS; i++) {
-    await page.keyboard.press('Tab');
-    const state = await page.evaluate(
+  /** Where focus is now, relative to the scope, with a stable per-node identity. */
+  const sample = (): Promise<{ inside: boolean; body?: boolean; identity?: string }> =>
+    page.evaluate(
       new Function('sel', `${PIERCE_HELPERS}
         // \`document.activeElement\` RETARGETS to the shadow host, so every tab
         // stop inside a shadow root looked like the SAME node — and the second
@@ -1191,7 +1191,11 @@ async function tabOutOfScope(page: Page, scope: string): Promise<TrapOutcome> {
         return { inside: true, identity: el['__a11yTrapStamp'] };
       `) as (sel: string) => { inside: boolean; body?: boolean; identity?: string },
       scope,
-    ) as { inside: boolean; body?: boolean; identity?: string };
+    ) as Promise<{ inside: boolean; body?: boolean; identity?: string }>;
+
+  for (let i = 0; i < MAX_TAB_STOPS; i++) {
+    await page.keyboard.press('Tab');
+    let state = await sample();
 
     // Chromium's native `<dialog>.showModal()` focus cycle passes THROUGH
     // `document.body` at its wrap point. Treating body as outside reported the
@@ -1211,24 +1215,25 @@ async function tabOutOfScope(page: Page, scope: string): Promise<TrapOutcome> {
       // which is a PASS on a genuine trap. Only pay the settle cost here, on the
       // one transition where it can change the answer.
       await page.waitForTimeout(60);
-      const stillOut = await page.evaluate(
-        new Function('sel', `${PIERCE_HELPERS}
-          const el = __deepActive();
-          const root = __deepQuery(sel)[0];
-          if (!el || el === document.body) return true;
-          if (!root) return true;
-          let n = el;
-          while (n) {
-            if (n === root) return false;
-            const r = n.getRootNode();
-            n = r instanceof ShadowRoot ? r.host : (n.parentElement || null);
-          }
-          return true;
-        `) as (sel: string) => boolean,
-        scope,
-      );
-      if (stillOut) return 'escaped';
-      continue;
+      const settled = await sample();
+      if (!settled.inside) return 'escaped';
+
+      // Focus was pulled BACK inside. **That is an observation, not a
+      // non-event**, and discarding it is what made this case flip run to run
+      // (D11's residual). The old code re-sampled only a boolean and then
+      // `continue`d, so a trap that reasserts itself asynchronously stamped
+      // nothing into `visited` — every iteration burned a press and recorded
+      // no node, and 200 of them reported `budget-exhausted`, i.e. INCONCLUSIVE
+      // on a genuine trap. Whether that happened at all depended on whether the
+      // sample immediately after Tab caught focus mid-transit on `body`, which
+      // is a race against the trap's own timer.
+      //
+      // Re-sampling the full state instead means the node focus landed back on
+      // is subject to the same cycle detection as any other stop — which is
+      // exactly what it is. Same family as the three early returns in
+      // `evaluateExpectation`: an abstention that throws away evidence it had
+      // already collected.
+      state = settled;
     }
     const identity = state.identity;
     if (identity === undefined) continue;
