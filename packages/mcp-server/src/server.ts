@@ -11,6 +11,7 @@
  * and the host reports an unexplained connection failure, so every diagnostic
  * goes to stderr.
  */
+import { pathToFileURL } from 'node:url';
 import { McpProtocol, serveStdio } from './jsonrpc.js';
 import { SessionStore } from './sessions.js';
 import { createTools } from './tools.js';
@@ -31,9 +32,31 @@ export async function main(): Promise<void> {
   await serveStdio(protocol, { input: process.stdin, output: process.stdout });
 }
 
+/**
+ * True when this module is the process entry point — `node dist/server.js`,
+ * or the `wcag-mcp` bin — rather than being imported by the CLI or a test.
+ *
+ * Concatenating a `file://` prefix onto `argv1` by hand and letting `new URL`
+ * parse the result relies on the parser's own leniency (it happens to
+ * percent-encode a bare space and normalise a Windows `\` for the special
+ * `file` scheme) rather than on a real contract — and it is not lenient
+ * everywhere: any URL-reserved character in the path (`#`, `?`, `%`, …) that
+ * this naive construction does not percent-encode desyncs the comparison from
+ * `import.meta.url`, which Node built correctly for the real entry point. The
+ * predicate then reads "imported", `main()` never runs, and the server exits
+ * immediately with no diagnostic — a host reports that as an unexplained
+ * connection failure. `pathToFileURL` is the dedicated, spec-correct
+ * conversion on every platform, which is the comparison Node's own docs
+ * recommend for "is this the entry module". Exported so the predicate is
+ * testable without spawning a process (`server-process.test.ts` covers the
+ * spawned case).
+ */
+export function isMainModule(argv1: string | undefined, moduleUrl: string): boolean {
+  return argv1 !== undefined && moduleUrl === pathToFileURL(argv1).href;
+}
+
 // Run only when executed, not when imported by the CLI or a test.
-const invokedDirectly =
-  process.argv[1] !== undefined && import.meta.url === new URL(`file://${process.argv[1]}`).href;
+const invokedDirectly = isMainModule(process.argv[1], import.meta.url);
 
 if (invokedDirectly) {
   main().catch((err: unknown) => {
