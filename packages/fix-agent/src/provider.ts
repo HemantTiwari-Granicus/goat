@@ -27,6 +27,11 @@
  * - **the scratch directory is not empty afterwards** → refusal. The model was
  *   given a fresh empty directory as its cwd; if it wrote something, the promise
  *   "the fixer never writes" is false and the patch is not trusted.
+ * - **the scratch directory is GONE afterwards** → the same refusal family. A
+ *   model that deleted its own cwd touched the filesystem harder than one that
+ *   left a file in it — and the check meant to notice used to *crash* on it,
+ *   which is the one outcome that is neither a patch nor a statement about the
+ *   ticket.
  *
  * ## What it never does
  *
@@ -194,6 +199,10 @@ type Invoked =
  * the prompt, writing anything at all is both harmless and **visible** — which
  * is why the directory is listed afterwards and a non-empty one refuses the
  * whole patch rather than warning about it.
+ *
+ * **The listing has three outcomes, not two:** empty, non-empty, and *absent*.
+ * Missing the third made a model that removed its own cwd crash the check that
+ * exists to catch it.
  */
 async function invokeInScratch(
   invoke: NonNullable<CursorFixProviderConfig['invoke']>,
@@ -207,7 +216,31 @@ async function invokeInScratch(
 
     // Checked before the result is even looked at: a model that wrote is not
     // trusted about what it returned either.
-    const left = (await readdir(cwd)).sort();
+    //
+    // **A missing directory is an answer to this question, not a failure to
+    // ask it.** `readdir` throws ENOENT when the model removed its own cwd, and
+    // that throw escaped as "the fixer threw" — which `createFallbackFixer`
+    // deliberately does not catch and the runner reports as a defect in this
+    // repository. It is not: it is the same finding as a file left behind, and
+    // a stronger one. Only ENOENT is converted; every other errno is an
+    // environment fault that must stay a throw, because swallowing the class
+    // would make one broken scratch root read as ten models misbehaving.
+    let left: readonly string[];
+    try {
+      left = (await readdir(cwd)).sort();
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      return {
+        ok: false,
+        refusal: refuse(
+          'model-removed-scratch',
+          `the model removed its own scratch working directory. This provider produces a patch as ` +
+            `DATA and only the runner writes; a model that deleted a directory may have deleted ` +
+            `more than this one, so the patch is discarded unread.`,
+          [`scratch directory gone: ${cwd}`],
+        ),
+      };
+    }
     if (left.length > 0) {
       return {
         ok: false,

@@ -130,6 +130,15 @@ export type ModelRefusalCause =
   | 'model-output-unparseable'
   /** The scratch cwd was not empty afterwards: the model wrote something. */
   | 'model-wrote-to-scratch'
+  /**
+   * The scratch cwd was **gone** afterwards: the model removed it.
+   *
+   * The same family as `model-wrote-to-scratch` and for a stronger reason —
+   * deleting the directory is a bigger filesystem action than writing a file
+   * into it. Separated only so a triager can tell the two apart on the cause,
+   * which is what they route on.
+   */
+  | 'model-removed-scratch'
   /** The model named a file it was not given. This provider rewrites; it does not create. */
   | 'patch-unknown-file'
   /** The model declined, or returned no files. Its own words are the evidence. */
