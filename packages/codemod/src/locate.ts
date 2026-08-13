@@ -13,6 +13,7 @@
  * matches) would be exactly the guess this layer exists not to make.
  */
 
+import { splitLines } from './text.js';
 import { refuse, type Refusal, type SourceFile } from './types.js';
 
 export interface Match {
@@ -21,11 +22,18 @@ export interface Match {
   readonly text: string;
 }
 
-/** All matches of `pattern` across the file set, in `files` order. */
+/**
+ * All matches of `pattern` across the file set, in `files` order.
+ *
+ * Split is EOL-agnostic (`splitLines`) — ANALYSIS only, matching a pattern per
+ * line. A CRLF target file must locate exactly as its LF twin would; the line
+ * *number* is identical either way (one line ending is one array boundary
+ * regardless of whether it carries a `\r`), so only the comparison changes.
+ */
 export function findAll(files: readonly SourceFile[], pattern: RegExp): Match[] {
   const out: Match[] = [];
   for (const file of files) {
-    const lines = file.text.split('\n');
+    const lines = splitLines(file.text);
     for (let i = 0; i < lines.length; i++) {
       const text = lines[i] as string;
       if (fresh(pattern).test(text)) out.push({ path: file.path, line: i + 1, text: text.trim() });

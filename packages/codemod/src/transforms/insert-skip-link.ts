@@ -21,6 +21,7 @@
 import { getAttribute, idAttrSource, rx, setAttribute } from '../html/attrs.js';
 import { applyEdits, elementExtent, type RangeEdit } from '../html/edit.js';
 import { locateUnique } from '../locate.js';
+import { detectEol } from '../text.js';
 import { refuse, type AttributeChange, type SourceFile } from '../types.js';
 import { isRefusal, param, type Transform } from './kit.js';
 
@@ -188,12 +189,19 @@ export const insertSkipLink: Transform = (context) => {
   // Match the anchor's own indentation. Splicing the link in with no newline
   // put it and the block on one line and destroyed the indent — technically
   // fine, and the first thing a reviewer would reject.
+  //
+  // Searching for a bare '\n' to find the line start is correct even on a CRLF
+  // file — CRLF always contains '\n', so this lands right after it either way.
+  // The line WRITTEN back is the reconstruction site: a hard-coded '\n' here
+  // would insert the one LF line in an otherwise-CRLF file, so the separator
+  // matches whatever this file already uses (`detectEol`, `text.ts`).
   const lineStart = navFile.file.text.lastIndexOf('\n', navMatch.index) + 1;
   const indent = /^[\t ]*/.exec(navFile.file.text.slice(lineStart, navMatch.index))?.[0] ?? '';
+  const eol = detectEol(navFile.file.text);
   push(navFile.file, {
     start: navMatch.index,
     end: navMatch.index,
-    replacement: `${skipLink}\n${indent}`,
+    replacement: `${skipLink}${eol}${indent}`,
   });
   if (!mainAlreadyFocusable) {
     push(mainFile.file, { start: mainMatch.index, end: mainMatch.index + mainTag.length, replacement: withBoth.tag });

@@ -13,6 +13,8 @@
  * count when a file is too large — a wrong hunk list would be worse than none.
  */
 
+import { splitLines } from './text.js';
+
 export interface LineDiff {
   readonly linesAdded: number;
   readonly linesRemoved: number;
@@ -36,9 +38,15 @@ export interface LineDiff {
  */
 const LCS_LINE_CEILING = 2000;
 
+/**
+ * Split for ANALYSIS, not reconstruction — see `text.ts`. A target file can be
+ * CRLF throughout regardless of the host OS running this bot, and it must diff
+ * exactly as its LF twin would rather than reporting a changed line for every
+ * one a stray `\r` happened to land on.
+ */
 export function diffLines(before: string, after: string): LineDiff {
-  const a = before.split('\n');
-  const b = after.split('\n');
+  const a = splitLines(before);
+  const b = splitLines(after);
 
   let head = 0;
   while (head < a.length && head < b.length && a[head] === b[head]) head++;

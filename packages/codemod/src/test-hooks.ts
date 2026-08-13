@@ -19,6 +19,7 @@
  * the word does not match.
  */
 
+import { splitLines } from './text.js';
 import type { AttributeChange, SourceFile, TestHookScan, TestHookUsage } from './types.js';
 
 const TEST_FILE = /\.(spec|test|cy|e2e)\.[cm]?[jt]sx?$/;
@@ -51,6 +52,7 @@ export function looksLikeTestFile(path: string): boolean {
  */
 export async function discoverTestFiles(repoRoot: string): Promise<{ paths: string[]; truncated: boolean }> {
   const { readdir } = await import('node:fs/promises');
+  const { join } = await import('node:path');
   const found: string[] = [];
   let truncated = false;
 
@@ -58,7 +60,13 @@ export async function discoverTestFiles(repoRoot: string): Promise<{ paths: stri
     if (truncated) return;
     let entries;
     try {
-      entries = await readdir(relative === '' ? repoRoot : `${repoRoot}/${relative}`, { withFileTypes: true });
+      // `join` for the real filesystem call — `repoRoot` is an absolute OS path,
+      // and a template-literal `/` join reads correctly on Windows only because
+      // its fs layer tolerates a foreign separator, which is a coincidence, not
+      // a contract. `rel` below stays a template-literal join deliberately: it
+      // is the repo-relative, POSIX-style identifier this package hands back
+      // (`SourceFile.path`'s own convention), never passed to `fs` directly.
+      entries = await readdir(relative === '' ? repoRoot : join(repoRoot, relative), { withFileTypes: true });
     } catch {
       return;
     }
@@ -95,7 +103,9 @@ export function detectTestHooks(
 
   const usages: TestHookUsage[] = [];
   for (const file of testFiles) {
-    const lines = file.text.split('\n');
+    // ANALYSIS split (`text.ts`) — a CRLF test file (real on a Windows-authored
+    // Playwright/Cypress suite) must scan exactly as its LF twin would.
+    const lines = splitLines(file.text);
     for (let i = 0; i < lines.length; i++) {
       const text = lines[i] as string;
       if (isComment(text)) continue; // a comment cannot break a build
