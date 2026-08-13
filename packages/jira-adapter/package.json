@@ -1,0 +1,20 @@
+{
+  "name": "@wcag-bot/jira-adapter",
+  "version": "0.0.1",
+  "description": "Jira adapter — step 1 (pull an actionable ticket) and the refusal write-back path. Server/DC REST API v2, no LLM SDK, no credential on disk.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "bin": { "wcag-jira-pull": "./dist/bin/pull.js" },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@wcag-bot/runner": "workspace:*"
+  },
+  "license": "UNLICENSED"
+}
