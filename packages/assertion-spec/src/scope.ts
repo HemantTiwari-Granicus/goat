@@ -30,6 +30,30 @@ export interface PatchFile {
   readonly linesChanged: number;
 }
 
+/**
+ * **Who authored a patch.** Read downstream — by the SCM adapter that opens the
+ * PR — never by a gate.
+ *
+ * Two producers, and the distinction is a product decision rather than a
+ * technical one: *an AI-authored patch never auto-merges; it always ends in a
+ * human PR.* A deterministic transform is `codemod:<transform-name>`; a patch a
+ * model wrote is `model:<host>`, e.g. `model:cursor-agent`. Nothing about
+ * verification changes — the oracle does not care who wrote the patch, which is
+ * the whole reason a second provider could be added behind one seam — so this
+ * field exists for the **merge** decision and for the PR body, and for nothing
+ * else.
+ *
+ * It lives here, in the package with no dependencies, because the runner emits
+ * it and the SCM adapter consumes it and neither may import the other.
+ *
+ * **Absent is not "codemod".** A patch carrying no provenance is a patch from a
+ * provider that predates this field or forgot to set it, and the safe reading of
+ * an unknown author is the one that cannot auto-merge — so a consumer treats
+ * absence as model-authored. Stating that here rather than in each consumer is
+ * what keeps the fail-safe direction from being re-decided per adapter.
+ */
+export type PatchProvenance = `codemod:${string}` | `model:${string}`;
+
 export type ScopeViolation =
   | { kind: 'path-not-allowed'; path: string }
   | { kind: 'path-denied'; path: string; pattern: string }

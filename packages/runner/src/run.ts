@@ -44,6 +44,7 @@ import {
   type RevertOutcome,
   type Escalation,
   type EscalationBase,
+  type FixAttempt,
   type FixRequest,
   type OpenedSubstrate,
   type Outcome,
@@ -501,6 +502,13 @@ export async function runTicket(
           `the fixer threw rather than refusing: ${err instanceof Error ? err.message : String(err)}`,
       };
     }
+    // A composed fixer (codemod first, model second) is still one `deps.fix`, so
+    // the runner cannot see that two providers ran — it is told. Folded into the
+    // reason and the step line rather than stored unread: an optional field
+    // nothing consumes is the `ApplyOutcome.written?` shape, and here it is the
+    // difference between "no codemod covers this" and "no codemod covers this
+    // and the model refused too", which are different tickets.
+    const chain = describeAttempts(fixOutcome.attempted);
     if (!fixOutcome.ok) {
       return escalate(
         {
@@ -513,7 +521,7 @@ export async function runTicket(
           ),
           kind: 'FIX-REFUSED',
           compileKey,
-          reason: fixOutcome.reason,
+          reason: `${fixOutcome.reason}${chain}`,
           baseline,
         },
         t,
@@ -544,7 +552,14 @@ export async function runTicket(
         t,
       );
     }
-    record('fix', 'ok', `${patch.files.length} file(s): ${patch.changes.join('; ')}`, t);
+    record(
+      'fix',
+      'ok',
+      `${patch.files.length} file(s): ${patch.changes.join('; ')}` +
+        (patch.provenance ? ` [${patch.provenance}]` : '') +
+        chain,
+      t,
+    );
 
     /* ---- 8. scope — the write boundary, ON THE PATH ----------------------- */
     //
@@ -1132,6 +1147,16 @@ export async function runTicket(
 /* ------------------------------------------------------------------------- *
  * Helpers
  * ------------------------------------------------------------------------- */
+
+/**
+ * The provider chain, appended to the one line step 7 already prints and to the
+ * refusal that already carries the last provider's reason. Empty when the fixer
+ * is a single provider, which is every fixer that existed before this field.
+ */
+function describeAttempts(attempted: readonly FixAttempt[] | undefined): string {
+  if (!attempted || attempted.length === 0) return '';
+  return ` [providers: ${attempted.map((a) => `${a.provider}=${a.outcome} (${a.detail})`).join(' → ')}]`;
+}
 
 /** Gate 0's `PatternParams` shape — slot to primitive, dropping the provenance. */
 function patternParams(params: ResolvedParams): Record<string, string | number> {

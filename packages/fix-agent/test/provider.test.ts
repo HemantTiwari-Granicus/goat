@@ -1,0 +1,381 @@
+/**
+ * The model provider, with the model replaced by a function double.
+ *
+ * **No `cursor-agent` runs here, ever.** A test that spawns a model measures the
+ * model; these measure the code around it, which is the part that has to be
+ * right on every reply the model might produce. The real binary is exercised
+ * once, deliberately, by `eval/fix-agent/smoke.mjs` behind
+ * `RUN_CURSOR_INTEGRATION=1`.
+ *
+ * The `FakeInvoker` is the same seam the real spawn uses, so everything under
+ * test — the scratch directory, the retry budget, the parse, the EOL handling,
+ * the scope pre-check — is the code that runs in production.
+ */
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { mkdtemp, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { createCursorFixProvider } from '../src/provider.js';
+import { fixedSources } from '../src/sources.js';
+import type { ModelInvocation, ModelInvokeResult, ModelRefusal } from '../src/types.js';
+import type { ModelFixOutcome } from '../src/provider.js';
+import {
+  FIXED_TEXT,
+  SCOPE,
+  SOURCE_REL,
+  SOURCE_TEXT,
+  SOURCE_TEXT_CRLF,
+  makeRequest,
+  makeSpec,
+  replyFixing,
+} from './fixture.js';
+
+let root: string;
+let repoRoot: string;
+let scratchRoot: string;
+
+beforeEach(async () => {
+  root = await mkdtemp(join(tmpdir(), 'fix-agent-test-'));
+  repoRoot = join(root, 'repo');
+  scratchRoot = join(root, 'scratch');
+  await mkdir(join(repoRoot, dirname(SOURCE_REL)), { recursive: true });
+  await mkdir(scratchRoot, { recursive: true });
+  await writeFile(join(repoRoot, SOURCE_REL), SOURCE_TEXT, 'utf8');
+});
+
+afterEach(async () => {
+  await rm(root, { recursive: true, force: true });
+});
+
+/** What each fake invocation saw, so a test can assert about the cwd it was given. */
+interface Seen {
+  readonly prompt: string;
+  readonly cwd: string;
+  readonly timeoutMs: number;
+  /** The directory listing **at the moment the model was called.** */
+  readonly cwdEntriesAtCall: readonly string[];
+}
+
+function fake(
+  replies: readonly (string | ModelInvokeResult)[],
+  onCall?: (invocation: ModelInvocation) => Promise<void> | void,
+): { invoke: (i: ModelInvocation) => Promise<ModelInvokeResult>; seen: Seen[] } {
+  const seen: Seen[] = [];
+  let n = 0;
+  return {
+    seen,
+    invoke: async (invocation: ModelInvocation): Promise<ModelInvokeResult> => {
+      seen.push({
+        prompt: invocation.prompt,
+        cwd: invocation.cwd,
+        timeoutMs: invocation.timeoutMs,
+        cwdEntriesAtCall: await readdir(invocation.cwd),
+      });
+      await onCall?.(invocation);
+      const reply = replies[n++] ?? replies[replies.length - 1];
+      if (reply === undefined) throw new Error('the fake invoker was given no replies');
+      return typeof reply === 'string' ? { ok: true, stdout: reply, stderr: '' } : reply;
+    },
+  };
+}
+
+const provider = (
+  invoke: (i: ModelInvocation) => Promise<ModelInvokeResult>,
+  over: { files?: readonly string[]; scope?: typeof SCOPE } = {},
+) =>
+  createCursorFixProvider({
+    sources: fixedSources({ repoRoot, files: over.files ?? [SOURCE_REL] }),
+    invoke,
+    scratchRoot,
+    timeoutMs: 1234,
+  });
+
+const refusalOf = (outcome: ModelFixOutcome): ModelRefusal => {
+  expect(outcome.ok).toBe(false);
+  const refusal = outcome.refusal;
+  if (!refusal) throw new Error(`expected a typed refusal, got ${JSON.stringify(outcome)}`);
+  return refusal;
+};
+
+describe('a patch that arrives', () => {
+  it('is built from the model reply and stamped with its provenance', async () => {
+    const { invoke, seen } = fake([replyFixing(FIXED_TEXT)]);
+    const outcome = (await provider(invoke)(makeRequest())) as ModelFixOutcome;
+
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok) return;
+    expect(outcome.patch.provenance).toBe('model:cursor-agent');
+    expect(outcome.patch.files).toHaveLength(1);
+    expect(outcome.patch.files[0]?.path).toBe(SOURCE_REL);
+    // One line replaced: added + removed, not the whole file.
+    expect(outcome.patch.files[0]?.linesChanged).toBe(2);
+    expect(outcome.patch.changes).toEqual(['hold the boundary at the last nav item']);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.timeoutMs).toBe(1234);
+  });
+
+  it('carries the before/after text the codemod applier needs', async () => {
+    const { invoke } = fake([replyFixing(FIXED_TEXT)]);
+    const outcome = (await provider(invoke)(makeRequest())) as ModelFixOutcome;
+    if (!outcome.ok) throw new Error('expected a patch');
+    const file = (outcome.patch as unknown as { files: { before: string; after: string }[] }).files[0];
+    expect(file?.before).toBe(SOURCE_TEXT);
+    expect(file?.after).toBe(FIXED_TEXT);
+  });
+});
+
+describe('the scratch working directory', () => {
+  it('is a fresh empty directory, and is gone afterwards', async () => {
+    const { invoke, seen } = fake([replyFixing(FIXED_TEXT)]);
+    await provider(invoke)(makeRequest());
+
+    expect(seen).toHaveLength(1);
+    const cwd = seen[0]?.cwd as string;
+    expect(seen[0]?.cwdEntriesAtCall).toEqual([]);
+    expect(cwd.startsWith(scratchRoot)).toBe(true);
+    expect(cwd).not.toContain(repoRoot);
+    await expect(stat(cwd)).rejects.toThrow();
+  });
+
+  it('refuses the whole patch when the model wrote a file into it', async () => {
+    // The check that makes "the fixer never writes" a measurement instead of a
+    // promise. A model that touched the filesystem may have touched more than
+    // this directory, so its patch is discarded unread.
+    const { invoke } = fake([replyFixing(FIXED_TEXT)], async (invocation) => {
+      await writeFile(join(invocation.cwd, 'notes.md'), 'I made a note', 'utf8');
+    });
+    const outcome = (await provider(invoke)(makeRequest())) as ModelFixOutcome;
+
+    const refusal = refusalOf(outcome);
+    expect(refusal.cause).toBe('model-wrote-to-scratch');
+    expect(refusal.evidence.join(' ')).toContain('notes.md');
+  });
+
+  it('is cleaned up even when the model fails', async () => {
+    const { invoke, seen } = fake([{ ok: false, kind: 'spawn-failed', detail: 'ENOENT' }]);
+    await provider(invoke)(makeRequest());
+    await expect(stat(seen[0]?.cwd as string)).rejects.toThrow();
+  });
+});
+
+describe('the retry budget — one re-ask, and only for an unreadable reply', () => {
+  it('re-asks once when the reply does not parse, and accepts the second', async () => {
+    const { invoke, seen } = fake(['I would hold the boundary.', replyFixing(FIXED_TEXT)]);
+    const outcome = (await provider(invoke)(makeRequest())) as ModelFixOutcome;
+
+    expect(outcome.ok).toBe(true);
+    expect(seen).toHaveLength(2);
+    expect(seen[1]?.prompt).toContain('could not be read');
+    expect(seen[1]?.prompt).toContain('no ```wcag-patch block');
+    // The re-ask asks for the same answer in the right shape. Telling a model
+    // its answer was rejected makes it substitute a more confident one.
+    expect(seen[1]?.prompt).toContain('Do not');
+    expect(seen[1]?.prompt).toContain('reconsider');
+  });
+
+  it('refuses after the budget, carrying the raw reply as evidence', async () => {
+    const { invoke, seen } = fake(['nope', 'still nope']);
+    const outcome = (await provider(invoke)(makeRequest())) as ModelFixOutcome;
+
+    const refusal = refusalOf(outcome);
+    expect(refusal.cause).toBe('model-output-unparseable');
+    expect(refusal.evidence.join('\n')).toContain('still nope');
+    expect(seen).toHaveLength(2);
+  });
+
+  it('does NOT re-ask a model that asserted something — an out-of-scope patch is terminal', async () => {
+    // The `@wcag-bot/inference` rule, one layer over: re-asking a model that
+    // asserted something converts a refusal into eventual compliance.
+    const spec = makeSpec({ scope: { ...SCOPE, allowedWritePaths: ['services/**'] } });
+    const { invoke, seen } = fake([replyFixing(FIXED_TEXT)]);
+    const outcome = (await provider(invoke)(makeRequest({ spec }))) as ModelFixOutcome;
+
+    expect(refusalOf(outcome).cause).toBe('patch-out-of-scope');
+    expect(seen).toHaveLength(1);
+  });
+});
+
+describe('validation, before anything is written', () => {
+  it('refuses a patch outside the write boundary, quoting the boundary', async () => {
+    const spec = makeSpec({ scope: { ...SCOPE, allowedWritePaths: ['services/**'] } });
+    const { invoke } = fake([replyFixing(FIXED_TEXT)]);
+    const refusal = refusalOf((await provider(invoke)(makeRequest({ spec }))) as ModelFixOutcome);
+    expect(refusal.cause).toBe('patch-out-of-scope');
+    expect(refusal.evidence.join(' ')).toContain('outside the spec');
+  });
+
+  it('refuses a patch that changes more lines than the spec allows', async () => {
+    const spec = makeSpec({ scope: { ...SCOPE, maxLinesChanged: 1 } });
+    const { invoke } = fake([replyFixing(FIXED_TEXT)]);
+    const refusal = refusalOf((await provider(invoke)(makeRequest({ spec }))) as ModelFixOutcome);
+    expect(refusal.cause).toBe('patch-out-of-scope');
+    expect(refusal.evidence.join(' ')).toContain('this spec allows 1');
+  });
+
+  it('refuses a file it was never given — this provider rewrites, it does not create', async () => {
+    const reply = [
+      '```wcag-patch',
+      JSON.stringify({
+        changes: ['add a helper'],
+        files: [{ path: 'containers/react/src/NewThing.tsx', content: 'export const x = 1;\n' }],
+      }),
+      '```',
+    ].join('\n');
+    const { invoke } = fake([reply]);
+    const refusal = refusalOf((await provider(invoke)(makeRequest())) as ModelFixOutcome);
+    expect(refusal.cause).toBe('patch-unknown-file');
+    expect(refusal.evidence.join(' ')).toContain('NewThing.tsx');
+    expect(refusal.evidence.join(' ')).toContain(SOURCE_REL);
+  });
+
+  it('refuses an empty patch, carrying the model’s own reason', async () => {
+    // The runner has the identical guard one step later, and it caught a real
+    // false-PASS class. Meeting it here keeps the model's stated reason, which
+    // the runner's version cannot know.
+    const reply = [
+      '```wcag-patch',
+      JSON.stringify({ changes: ['the handler that leaks is not in the files I was given'], files: [] }),
+      '```',
+    ].join('\n');
+    const { invoke, seen } = fake([reply]);
+    const refusal = refusalOf((await provider(invoke)(makeRequest())) as ModelFixOutcome);
+
+    expect(refusal.cause).toBe('patch-empty');
+    expect(refusal.evidence.join(' ')).toContain('not in the files I was given');
+    expect(seen).toHaveLength(1);
+  });
+
+  it('refuses content byte-identical to the source', async () => {
+    const { invoke } = fake([replyFixing(SOURCE_TEXT, ['fixed the boundary'])]);
+    const refusal = refusalOf((await provider(invoke)(makeRequest())) as ModelFixOutcome);
+    expect(refusal.cause).toBe('patch-no-change');
+    expect(refusal.evidence.join(' ')).toContain('claimed: fixed the boundary');
+  });
+});
+
+describe('the model process failing is a refusal, never a crash', () => {
+  it('reports a timeout with what it had said by then', async () => {
+    const { invoke } = fake([
+      { ok: false, kind: 'timeout', timeoutMs: 1234, stdout: 'thinking…', stderr: 'warn: slow', killedWith: 'SIGKILL' },
+    ]);
+    const refusal = refusalOf((await provider(invoke)(makeRequest())) as ModelFixOutcome);
+    expect(refusal.cause).toBe('model-timeout');
+    expect(refusal.reason).toContain('1234 ms');
+    expect(refusal.reason).toContain('SIGKILL');
+    expect(refusal.evidence.join(' ')).toContain('warn: slow');
+  });
+
+  it('reports a non-zero exit with its stderr', async () => {
+    const { invoke } = fake([
+      { ok: false, kind: 'nonzero-exit', code: 2, signal: null, stdout: '', stderr: 'not logged in' },
+    ]);
+    const refusal = refusalOf((await provider(invoke)(makeRequest())) as ModelFixOutcome);
+    expect(refusal.cause).toBe('model-nonzero-exit');
+    expect(refusal.evidence.join(' ')).toContain('not logged in');
+  });
+
+  it('reports a missing binary as unavailable, not as a verdict about the code', async () => {
+    const { invoke } = fake([
+      { ok: false, kind: 'spawn-failed', detail: 'cursor-agent is not on PATH' },
+    ]);
+    const refusal = refusalOf((await provider(invoke)(makeRequest())) as ModelFixOutcome);
+    expect(refusal.cause).toBe('model-unavailable');
+    expect(refusal.reason).toContain('never attempted');
+  });
+
+  it('refuses when nobody said which repository this is', async () => {
+    const { invoke, seen } = fake([replyFixing(FIXED_TEXT)]);
+    const bare = createCursorFixProvider({
+      sources: () => ({ ok: false, reason: 'no repoRoot: nobody named a repository' }),
+      invoke,
+      scratchRoot,
+    });
+    const outcome = (await bare(makeRequest())) as ModelFixOutcome;
+    expect(refusalOf(outcome).cause).toBe('no-sources');
+    expect(seen).toHaveLength(0);
+  });
+
+  it('refuses when a file it was told to fix cannot be read', async () => {
+    const { invoke, seen } = fake([replyFixing(FIXED_TEXT)]);
+    const outcome = (await provider(invoke, { files: ['containers/missing.html'] })(
+      makeRequest(),
+    )) as ModelFixOutcome;
+    expect(refusalOf(outcome).cause).toBe('source-unreadable');
+    expect(seen).toHaveLength(0);
+  });
+});
+
+describe('line endings', () => {
+  it('preserves CRLF, so the diff is the change and not the punctuation', async () => {
+    await writeFile(join(repoRoot, SOURCE_REL), SOURCE_TEXT_CRLF, 'utf8');
+    // The model returns LF, as a model always will.
+    const { invoke } = fake([replyFixing(FIXED_TEXT)]);
+    const outcome = (await provider(invoke)(makeRequest())) as ModelFixOutcome;
+
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok) return;
+    const file = (outcome.patch as unknown as { files: { after: string }[] }).files[0];
+    expect(file?.after).toBe(FIXED_TEXT.split('\n').join('\r\n'));
+    expect(file?.after).not.toMatch(/[^\r]\n/);
+    // Two lines, not the whole file: without this, every line reads as changed
+    // and `maxLinesChanged` refuses a one-line fix.
+    expect(outcome.patch.files[0]?.linesChanged).toBe(2);
+  });
+
+  it('leaves an LF file alone when the model returns CRLF', async () => {
+    const { invoke } = fake([replyFixing(FIXED_TEXT.split('\n').join('\r\n'))]);
+    const outcome = (await provider(invoke)(makeRequest())) as ModelFixOutcome;
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok) return;
+    const file = (outcome.patch as unknown as { files: { after: string }[] }).files[0];
+    expect(file?.after).toBe(FIXED_TEXT);
+  });
+});
+
+describe('the prompt', () => {
+  it('is byte-identical for the same request', async () => {
+    const a = fake([replyFixing(FIXED_TEXT)]);
+    const b = fake([replyFixing(FIXED_TEXT)]);
+    await provider(a.invoke)(makeRequest());
+    await provider(b.invoke)(makeRequest());
+    expect(a.seen[0]?.prompt).toBe(b.seen[0]?.prompt);
+  });
+
+  it('names no absolute path — not the repo, not the scratch directory', async () => {
+    const { invoke, seen } = fake([replyFixing(FIXED_TEXT)]);
+    await provider(invoke)(makeRequest());
+    const prompt = seen[0]?.prompt as string;
+    expect(prompt).not.toContain(repoRoot);
+    expect(prompt).not.toContain(scratchRoot);
+    expect(prompt).toContain(SOURCE_REL);
+  });
+
+  it('carries the failing assertions only, the spec, the source and the boundary', async () => {
+    const { invoke, seen } = fake([replyFixing(FIXED_TEXT)]);
+    await provider(invoke)(makeRequest());
+    const prompt = seen[0]?.prompt as string;
+
+    expect(prompt).toContain('DMSMVR-5192');
+    expect(prompt).toContain('Arrow Down on the last main nav item');
+    expect(prompt).toContain('arrow-key-stays-within-composite');
+    expect(prompt).toContain('**boundary** — FAIL');
+    expect(prompt).toContain('focus moved to #t5192-content');
+    // The passing assertion is not feedback. ARCHITECTURE's contract is the
+    // `status === 'fail'` projection, never a count and never the whole result.
+    expect(prompt).not.toContain('unrelated');
+    expect(prompt).toContain('containers/**');
+    expect(prompt).toContain("if (next >= items.length)");
+    expect(prompt).toContain('```wcag-patch');
+  });
+
+  it('refuses before calling the model when the prompt would exceed one argv element', async () => {
+    // Linux caps a single argv element at 131 072 bytes, so this fails at exec
+    // there and works on macOS. A stated refusal beats a platform-dependent
+    // crash.
+    await writeFile(join(repoRoot, SOURCE_REL), 'x'.repeat(130_000), 'utf8');
+    const { invoke, seen } = fake([replyFixing(FIXED_TEXT)]);
+    const refusal = refusalOf((await provider(invoke)(makeRequest())) as ModelFixOutcome);
+    expect(refusal.cause).toBe('prompt-too-large');
+    expect(seen).toHaveLength(0);
+  });
+});
