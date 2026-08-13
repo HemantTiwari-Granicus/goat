@@ -99,4 +99,48 @@ describe('the ticket-bearing form', () => {
     const req = buildClassificationRequest('x');
     expect(req.startsWith(CLASSIFIER_PROMPT)).toBe(true);
   });
+
+  it('is byte-identical with no exemplars section (default path)', () => {
+    const a = buildClassificationRequest('same ticket');
+    const b = buildClassificationRequest('same ticket', {});
+    const c = buildClassificationRequest('same ticket', { exemplarsSection: '' });
+    expect(a).toBe(b);
+    expect(a).toBe(c);
+  });
+
+  it('injects fenced exemplars without changing the catalogue contract', () => {
+    const section = [
+      '## Worked examples from prior verified tickets',
+      '',
+      'Catalogue validation is unchanged: your answer must still be one of the 33 keys.',
+      '',
+      '<<<EXEMPLAR',
+      'key: act:bogus-not-in-catalogue',
+      'EXEMPLAR',
+      '',
+    ].join('\n');
+    const req = buildClassificationRequest('button has no name', { exemplarsSection: section });
+    expect(req).toContain('<<<EXEMPLAR');
+    expect(req).toContain('act:bogus-not-in-catalogue');
+    // The catalogue section still advertises only real keys as valid answers.
+    expect(req).toContain('Nothing outside this list is a valid answer');
+  });
+});
+
+describe('exemplars cannot push an answer outside the 33-key namespace', () => {
+  it('validateAnswer still refuses a key an exemplar invented', async () => {
+    const { validateAnswer } = await import('../src/validate.js');
+    // Even if the prompt showed a worked example with a fake key, the validator
+    // is the only enforcement and it has never heard of that key.
+    const result = validateAnswer({
+      key: 'act:bogus-not-in-catalogue',
+      params: {},
+      abstained: false,
+      reason: null,
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.refusal.kind).toBe('unknown-key');
+    }
+  });
 });

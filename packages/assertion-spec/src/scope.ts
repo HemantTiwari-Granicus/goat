@@ -64,6 +64,13 @@ export type PatchProvenance = `codemod:${string}` | `model:${string}`;
 export const SKILLS_PROVENANCE_MARKER = '+skills:';
 
 /**
+ * Recalled exemplar ticket keys ride provenance as `+recall:T1,T2` (LEARNING.md
+ * §5). Sorted, comma-joined, deterministic. Visible in the step-7 line and the
+ * PR body via the existing provenance renderer.
+ */
+export const RECALL_PROVENANCE_MARKER = '+recall:';
+
+/**
  * Stamp skill ids onto an author provenance. Empty input is a no-op. Re-stamping
  * replaces any prior `+skills:` suffix so the field stays idempotent.
  */
@@ -78,11 +85,7 @@ export function withSkillIds(
         .filter((s) => s.length > 0),
     ),
   ].sort();
-  const base = (
-    provenance.includes(SKILLS_PROVENANCE_MARKER)
-      ? provenance.slice(0, provenance.indexOf(SKILLS_PROVENANCE_MARKER))
-      : provenance
-  ) as PatchProvenance;
+  const base = stripMarker(provenance, SKILLS_PROVENANCE_MARKER);
   if (ids.length === 0) return base;
   return `${base}${SKILLS_PROVENANCE_MARKER}${ids.join(',')}` as PatchProvenance;
 }
@@ -91,11 +94,52 @@ export function withSkillIds(
 export function skillIdsFromProvenance(
   provenance: string | undefined,
 ): readonly string[] {
+  return idsFromMarker(provenance, SKILLS_PROVENANCE_MARKER);
+}
+
+/** Stamp recalled ticket keys onto provenance. Idempotent. */
+export function withRecallTickets(
+  provenance: PatchProvenance,
+  tickets: readonly string[],
+): PatchProvenance {
+  const ids = [
+    ...new Set(
+      tickets
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0),
+    ),
+  ].sort();
+  const base = stripMarker(provenance, RECALL_PROVENANCE_MARKER);
+  if (ids.length === 0) return base;
+  return `${base}${RECALL_PROVENANCE_MARKER}${ids.join(',')}` as PatchProvenance;
+}
+
+/** Recalled ticket keys on a provenance string, or empty when none. */
+export function recallTicketsFromProvenance(
+  provenance: string | undefined,
+): readonly string[] {
+  return idsFromMarker(provenance, RECALL_PROVENANCE_MARKER);
+}
+
+function stripMarker(provenance: PatchProvenance, marker: string): PatchProvenance {
+  const i = provenance.indexOf(marker);
+  if (i < 0) return provenance;
+  const after = provenance.slice(i + marker.length);
+  const next = after.indexOf('+');
+  const without =
+    next < 0 ? provenance.slice(0, i) : `${provenance.slice(0, i)}${after.slice(next)}`;
+  return without.replace(/\+$/, '') as PatchProvenance;
+}
+
+function idsFromMarker(provenance: string | undefined, marker: string): readonly string[] {
   if (typeof provenance !== 'string' || provenance.trim() === '') return [];
-  const i = provenance.indexOf(SKILLS_PROVENANCE_MARKER);
+  const i = provenance.indexOf(marker);
   if (i < 0) return [];
-  return provenance
-    .slice(i + SKILLS_PROVENANCE_MARKER.length)
+  // Stop at the next `+` marker so skills and recall can coexist in either order.
+  const rest = provenance.slice(i + marker.length);
+  const next = rest.indexOf('+');
+  const payload = next < 0 ? rest : rest.slice(0, next);
+  return payload
     .split(',')
     .map((s) => s.trim())
     .filter((s) => s.length > 0);

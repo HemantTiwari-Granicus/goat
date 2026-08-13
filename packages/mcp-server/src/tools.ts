@@ -192,16 +192,45 @@ export function createTools(store: SessionStore): ToolDefinition[] {
               'prompt is self-contained and already fenced as untrusted data. The text is never ' +
               'edited by this server.',
           },
+          ledgerDir: {
+            type: 'string',
+            description:
+              'Optional experience ledger store root. When set (with targetRepo), injects up to 2 ' +
+              'oracle-verified few-shot exemplars into the prompt (§3a). Absent means no injection.',
+          },
+          targetRepo: {
+            type: 'string',
+            description:
+              'Per-tenant namespace inside the ledger store. Required when ledgerDir is set.',
+          },
         },
         required: ['ticketKey'],
       },
-      handle(args) {
+      async handle(args) {
         const ticketKey = str(args, 'ticketKey');
         if (!ticketKey) return badCall('wcag_classify_ticket requires a non-empty "ticketKey".');
         const ticketText = str(args, 'ticketText');
+        const ledgerDir = str(args, 'ledgerDir');
+        const targetRepo = str(args, 'targetRepo');
+
+        let exemplarsSection: string | undefined;
+        if (ledgerDir && targetRepo) {
+          try {
+            const { loadClassificationExemplarsSection } = await import('@wcag-bot/ledger');
+            const loaded = await loadClassificationExemplarsSection({
+              rootDir: ledgerDir,
+              targetRepo,
+            });
+            if (loaded.section.trim() !== '') exemplarsSection = loaded.section;
+          } catch {
+            // Broken ledger must not crash classification.
+          }
+        }
+
         const result = classifyTicket(store, {
           ticketKey,
           ...(ticketText === undefined ? {} : { ticketText }),
+          ...(exemplarsSection !== undefined ? { exemplarsSection } : {}),
         });
 
         if (result.status === 'closed') {

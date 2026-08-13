@@ -44,7 +44,7 @@
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { checkScope, withSkillIds, type PatchFile } from '@wcag-bot/assertion-spec';
+import { checkScope, withSkillIds, withRecallTickets, type PatchFile } from '@wcag-bot/assertion-spec';
 import { buildPatch, measureHouseStyle, type HouseStyle } from '@wcag-bot/codemod';
 import type { FixOutcome, FixRequest, Fixer, Patch } from '@wcag-bot/runner';
 import {
@@ -112,6 +112,7 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
   const binary = resolveCursorBinary(config.binary);
   const invoke = config.invoke ?? createCursorInvoker({ binary });
   const skillsOpt = config.skills;
+  const exemplarsOpt = config.exemplars;
 
   return async (req: FixRequest): Promise<ModelFixOutcome> => {
     const resolved = await config.sources(req);
@@ -130,15 +131,13 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
     }
     const sources = read.files;
 
-    // Measured over the same files the model is shown, and shown to it — never
-    // inferred. A repo that spells screen-reader text one way and gets a patch
-    // spelling it the other passes every gate and is rejected in review.
     const houseStyle = measureHouseStyle(sources);
-    const { prompt: basePrompt, skillIds } = buildPromptWithSkills(
+    const { prompt: basePrompt, skillIds, recallTickets } = buildPromptWithSkills(
       req,
       sources,
       houseStyle,
       skillsOpt,
+      exemplarsOpt,
     );
 
     const promptBytes = Buffer.byteLength(basePrompt, 'utf8');
@@ -191,6 +190,7 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
         houseStyle,
         invocation.reply.length,
         skillIds,
+        recallTickets,
       );
     }
 
@@ -200,23 +200,92 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
 }
 
 /**
- * Render the fix prompt, injecting skills under the remaining byte budget.
+ * Render the fix prompt, injecting skills and ledger exemplars under the
+ * remaining byte budget.
  *
- * Skills truncate first: the bare prompt (ticket + assertions + sources) is
- * rendered, then skills fill whatever is left under `MAX_PROMPT_BYTES`. If the
- * splice would still overflow, skills are dropped entirely — never the ticket.
+ * Truncation precedence (Decision A / LEARNING.md §3b), most-protected first:
+ *   1. ticket + failing assertions + sources (never truncated here)
+ *   2. skills (curated, human-reviewed)
+ *   3. exemplars (auto-accumulated; yield first when the budget is tight)
  */
 export function buildPromptWithSkills(
   req: FixRequest,
   sources: readonly SourceFile[],
   houseStyle: HouseStyle,
   skillsOpt: CursorFixProviderConfig['skills'],
-): { readonly prompt: string; readonly skillIds: readonly string[] } {
+  exemplarsOpt?: CursorFixProviderConfig['exemplars'],
+): {
+  readonly prompt: string;
+  readonly skillIds: readonly string[];
+  readonly recallTickets: readonly string[];
+} {
   const bare = renderFixPrompt({ req, sources, houseStyle });
+  const bareBytes = Buffer.byteLength(bare, 'utf8');
+
+  const skillsSection = resolveSkillsSection(req, skillsOpt, MAX_PROMPT_BYTES - bareBytes);
+  const withSkills =
+    skillsSection.section === ''
+      ? bare
+      : renderFixPrompt({
+          req,
+          sources,
+          houseStyle,
+          skillsSection: skillsSection.section,
+        });
+
+  const afterSkillsBytes = Buffer.byteLength(withSkills, 'utf8');
+  let exemplarsSection = '';
+  let recallTickets: readonly string[] = [];
+  if (exemplarsOpt && exemplarsOpt.section.trim() !== '') {
+    const remaining = MAX_PROMPT_BYTES - afterSkillsBytes;
+    if (remaining > 0 && Buffer.byteLength(exemplarsOpt.section, 'utf8') <= remaining) {
+      exemplarsSection = exemplarsOpt.section;
+      recallTickets = exemplarsOpt.tickets;
+    }
+    // else: exemplars yield — skills kept, exemplars dropped (Decision A)
+  }
+
+  const full =
+    exemplarsSection === ''
+      ? withSkills
+      : renderFixPrompt({
+          req,
+          sources,
+          houseStyle,
+          ...(skillsSection.section !== '' ? { skillsSection: skillsSection.section } : {}),
+          exemplarsSection,
+        });
+
+  if (Buffer.byteLength(full, 'utf8') > MAX_PROMPT_BYTES) {
+    // Final backstop: drop exemplars first, then skills — never the bare prompt.
+    if (exemplarsSection !== '') {
+      const withoutEx = withSkills;
+      if (Buffer.byteLength(withoutEx, 'utf8') <= MAX_PROMPT_BYTES) {
+        return { prompt: withoutEx, skillIds: skillsSection.ids, recallTickets: [] };
+      }
+    }
+    if (skillsSection.section !== '') {
+      return { prompt: bare, skillIds: [], recallTickets: [] };
+    }
+    return { prompt: bare, skillIds: [], recallTickets: [] };
+  }
+
+  return {
+    prompt: full,
+    skillIds: skillsSection.ids,
+    recallTickets,
+  };
+}
+
+function resolveSkillsSection(
+  req: FixRequest,
+  skillsOpt: CursorFixProviderConfig['skills'],
+  remainingBytes: number,
+): { readonly section: string; readonly ids: readonly string[] } {
   const mode = resolveSkillsMode(
     typeof skillsOpt === 'object' && skillsOpt !== null ? skillsOpt.mode : skillsOpt,
   );
-  if (mode === 'off') return { prompt: bare, skillIds: [] };
+  if (mode === 'off' || remainingBytes <= 0) return { section: '', ids: [] };
 
   const dir =
     typeof skillsOpt === 'object' && skillsOpt !== null && skillsOpt.dir !== undefined
@@ -226,28 +295,15 @@ export function buildPromptWithSkills(
   try {
     catalog = loadSkillCatalog(dir);
   } catch {
-    // A missing or broken skills dir must not crash the fixer — author without
-    // skills rather than refuse the ticket.
-    return { prompt: bare, skillIds: [] };
+    return { section: '', ids: [] };
   }
 
   const matched = skillsForRuleKey(req.compileKey, catalog);
-  if (matched.length === 0) return { prompt: bare, skillIds: [] };
+  if (matched.length === 0) return { section: '', ids: [] };
 
-  const remaining = MAX_PROMPT_BYTES - Buffer.byteLength(bare, 'utf8');
-  const rendered = renderSkillsSection(matched, Math.max(0, remaining));
-  if (rendered.section === '') return { prompt: bare, skillIds: [] };
-
-  const withSkills = renderFixPrompt({
-    req,
-    sources,
-    houseStyle,
-    skillsSection: rendered.section,
-  });
-  if (Buffer.byteLength(withSkills, 'utf8') > MAX_PROMPT_BYTES) {
-    return { prompt: bare, skillIds: [] };
-  }
-  return { prompt: withSkills, skillIds: rendered.includedIds };
+  const rendered = renderSkillsSection(matched, Math.max(0, remainingBytes));
+  if (rendered.section === '') return { section: '', ids: [] };
+  return { section: rendered.section, ids: rendered.includedIds };
 }
 
 /* ------------------------------------------------------------------------- *
@@ -376,6 +432,7 @@ function finishPatch(
   houseStyle: HouseStyle,
   replyLength: number,
   skillIds: readonly string[] = [],
+  recallTickets: readonly string[] = [],
 ): ModelFixOutcome {
   // The model's own decline. Its reason is the escalation's reason: nothing is
   // gained by paraphrasing it, and a refusal with its author's words is what a
@@ -473,10 +530,13 @@ function finishPatch(
     );
   }
 
-  // Skill ids ride provenance (LEARNING.md §4) so efficacy is auditable per PR.
+  // Skill ids and recall tickets ride provenance (LEARNING.md §4 / §5) so
+  // efficacy is auditable per PR and visible on the step-7 line.
+  let provenance = withSkillIds(MODEL_PROVENANCE, skillIds);
+  provenance = withRecallTickets(provenance, recallTickets);
   const patch: Patch = {
     ...built.patch,
-    provenance: withSkillIds(MODEL_PROVENANCE, skillIds),
+    provenance,
   };
   return { ok: true, patch };
 }

@@ -153,9 +153,21 @@ export interface PromptInput {
    * skills truncate before the ticket or failing assertions ever do.
    */
   readonly skillsSection?: string;
+  /**
+   * Pre-rendered ledger exemplars section (fenced DATA, LEARNING.md §3b).
+   * Decision A: when skills and exemplars compete for the same budget,
+   * exemplars yield first.
+   */
+  readonly exemplarsSection?: string;
 }
 
-export function renderFixPrompt({ req, sources, houseStyle, skillsSection }: PromptInput): string {
+export function renderFixPrompt({
+  req,
+  sources,
+  houseStyle,
+  skillsSection,
+  exemplarsSection,
+}: PromptInput): string {
   const spec = req.spec;
   const failing = req.baseline.assertions.filter((a) => a.status === 'fail');
   const out: string[] = [];
@@ -231,10 +243,6 @@ export function renderFixPrompt({ req, sources, houseStyle, skillsSection }: Pro
     for (const slot of Object.keys(req.params).sort()) {
       const p = req.params[slot];
       if (!p) continue;
-      // `phrase` is the fragment of *ticket prose* this slot was resolved from,
-      // so it is untrusted for the same reason the body is. JSON-encoded like
-      // `value` beside it: a phrase carrying a newline used to break its own
-      // line and could open a section header of its own choosing.
       out.push(
         `- \`${p.slot}\` = ${JSON.stringify(p.value)} (${p.source}${
           p.phrase ? `, from ${JSON.stringify(p.phrase)}` : ''
@@ -251,14 +259,18 @@ export function renderFixPrompt({ req, sources, houseStyle, skillsSection }: Pro
     out.push('');
   }
 
+  // Ledger exemplars (LEARNING.md §3b). Also fenced DATA. Decision A: these
+  // yield first when the prompt budget is tight — skills stay preferred.
+  if (exemplarsSection !== undefined && exemplarsSection.trim() !== '') {
+    out.push(exemplarsSection.replace(/\n+$/, ''));
+    out.push('');
+  }
+
   out.push('## WHAT THE ORACLE SAW — the reproduced defect');
   out.push('');
   out.push(`baseline verdict: ${req.baseline.verdict}`);
   out.push('');
   if (failing.length === 0) {
-    // Never reached through the runner — step 5 escalates a baseline that did
-    // not reproduce — but the projection is stated rather than assumed, because
-    // a fix agent given no failing assertion has no goal and must say so.
     out.push(
       'No assertion is listed as failing. Do not guess at a defect: return the empty-files answer',
       'and say that the baseline evidence carried no failure.',

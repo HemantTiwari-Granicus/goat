@@ -249,6 +249,19 @@ export interface CursorFixProviderConfig {
     readonly mode?: boolean | 'on' | 'off';
     readonly dir?: string;
   };
+  /**
+   * Ledger fix-prompt exemplars (LEARNING.md §3b). Absent means no injection —
+   * the default path stays byte-identical. The caller (CLI/MCP) loads and
+   * renders; this package does not import `@wcag-bot/ledger` so verification
+   * stays off the ledger graph via the fixer too when unused.
+   *
+   * Decision A: when skills and exemplars compete under MAX_PROMPT_BYTES,
+   * exemplars yield first.
+   */
+  readonly exemplars?: {
+    readonly section: string;
+    readonly tickets: readonly string[];
+  };
 }
 
 /** The provider's own identity, and the value it stamps on every patch it makes. */

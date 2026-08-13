@@ -103,9 +103,11 @@ export const USAGE = `wcag — WCAG fix bot, from a terminal
   wcag keys [--json]
       The 33-key namespace: 23 act:*, 7 pattern:*, 3 abstain:*.
 
-  wcag prompt [--ticket <file>]
+  wcag prompt [--ticket <file>] [--ledger <dir>] [--target-repo <slug>]
       Print the classifier prompt — the exact text the MCP tool hands to the
       host's model. With --ticket, append that ticket, fenced as untrusted data.
+      With --ledger, inject up to 2 oracle-verified few-shot exemplars (§3a).
+      Absent --ledger means no injection (byte-identical to today).
 
   wcag classify --ticket-key <id> --answer <file|-> [--ticket <file>] [--json]
       Validate one classifier answer server-side, with the real retry budget
@@ -182,7 +184,36 @@ export async function cmdPrompt(args: Args, io: Io): Promise<number> {
     return 0;
   }
   const text = await readFile(resolvePath(file), 'utf8');
-  io.out(buildClassificationRequest(text));
+
+  // Optional ledger few-shot (§3a). Absent --ledger → byte-identical to today.
+  let exemplarsSection: string | undefined;
+  try {
+    const ledgerFlag = args.flags['ledger'];
+    const targetRepoFlag = args.flags['target-repo'];
+    const activation = resolveLedgerActivation({
+      env: process.env,
+      ...(ledgerFlag !== undefined ? { flag: ledgerFlag } : {}),
+      ...(targetRepoFlag !== undefined ? { targetRepoFlag } : {}),
+    });
+    if (activation.enabled) {
+      const { loadClassificationExemplarsSection } = await import('@wcag-bot/ledger');
+      const loaded = await loadClassificationExemplarsSection({
+        rootDir: activation.rootDir,
+        targetRepo: activation.targetRepo,
+      });
+      if (loaded.section.trim() !== '') exemplarsSection = loaded.section;
+    }
+  } catch (err) {
+    io.err(err instanceof Error ? err.message : String(err));
+    return 2;
+  }
+
+  io.out(
+    buildClassificationRequest(
+      text,
+      exemplarsSection !== undefined ? { exemplarsSection } : {},
+    ),
+  );
   return 0;
 }
 

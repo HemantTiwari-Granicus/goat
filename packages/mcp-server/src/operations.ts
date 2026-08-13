@@ -78,6 +78,12 @@ export interface ClassifyTicketInput {
   readonly ticketKey: string;
   /** The ticket verbatim. Optional: a host that already holds it needs only the prompt. */
   readonly ticketText?: string;
+  /**
+   * Pre-rendered ledger few-shot section (§3a). Absent/empty means no injection
+   * — default path stays byte-identical. Loaded by the CLI/MCP boundary, never
+   * by verification.
+   */
+  readonly exemplarsSection?: string;
 }
 
 export interface ClassifyTicketReady {
@@ -148,7 +154,16 @@ export function classifyTicket(store: SessionStore, input: ClassifyTicketInput):
   }
 
   const text = record.ticketText ?? input.ticketText;
-  const prompt = text !== undefined && text.trim() !== '' ? buildClassificationRequest(text) : CLASSIFIER_PROMPT;
+  const exemplarsSection = input.exemplarsSection;
+  const prompt =
+    text !== undefined && text.trim() !== ''
+      ? buildClassificationRequest(
+          text,
+          exemplarsSection !== undefined && exemplarsSection.trim() !== ''
+            ? { exemplarsSection }
+            : {},
+        )
+      : CLASSIFIER_PROMPT;
 
   return {
     status: 'ready',

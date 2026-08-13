@@ -2,7 +2,10 @@ import { describe, it, expect } from 'vitest';
 import {
   skillIdsFromProvenance,
   withSkillIds,
+  withRecallTickets,
+  recallTicketsFromProvenance,
   SKILLS_PROVENANCE_MARKER,
+  RECALL_PROVENANCE_MARKER,
 } from '../src/scope.js';
 
 describe('skill ids ride PatchProvenance', () => {
@@ -38,5 +41,21 @@ describe('skill ids ride PatchProvenance', () => {
     const stamped = withSkillIds('model:cursor-agent', ['dialog-modal-focus']);
     expect(stamped.startsWith('codemod:')).toBe(false);
     expect(stamped.startsWith('model:')).toBe(true);
+  });
+});
+
+describe('recall tickets ride PatchProvenance', () => {
+  it('stamps alongside skills without clobbering either', () => {
+    const withSkills = withSkillIds('model:cursor-agent', ['dialog-modal-focus']);
+    const both = withRecallTickets(withSkills, ['DMSMVR-4584', 'DMSMVR-5192']);
+    expect(skillIdsFromProvenance(both)).toEqual(['dialog-modal-focus']);
+    expect(recallTicketsFromProvenance(both)).toEqual(['DMSMVR-4584', 'DMSMVR-5192']);
+    expect(both).toContain(SKILLS_PROVENANCE_MARKER);
+    expect(both).toContain(RECALL_PROVENANCE_MARKER);
+    expect(both.startsWith('model:')).toBe(true);
+  });
+
+  it('is a no-op when no tickets are given', () => {
+    expect(withRecallTickets('model:cursor-agent', [])).toBe('model:cursor-agent');
   });
 });
