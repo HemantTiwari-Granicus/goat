@@ -117,29 +117,36 @@ const run = (deps: Partial<RunTicketDeps>): Promise<RunResult> => {
 };
 
 describe('D9 — one substrate, and the guard has nothing left to read', () => {
-  it('names the missing capability instead of calling a real fix vacuous', async () => {
+  it('still refuses without a reverter, but names the D9 reading it cannot rule out', async () => {
     // The live-Apex run, exactly: patch applied in place, step 9 PASSes, and the
-    // guard re-reads a URL the patch has already overwritten. Before the fix this
-    // was VACUOUS-PASS — "the spec asserts nothing, or the fixer wrote into the
-    // baseline" — and both readings send a triager to rewrite a correct fix.
+    // guard re-reads a URL the patch has already overwritten.
+    //
+    // The KIND stays `VACUOUS-PASS`, deliberately. "The fixer wrote into the
+    // baseline" and "this app has one instance" are the same observation from
+    // here, and promoting this to a missing-capability escalation would soften a
+    // fixer that clobbered the baseline — a real oracle defect — into "inject a
+    // dependency". What must change is the diagnosis: the third reading has to be on
+    // the page, with the remedy, or a triager rewrites a correct fix.
     const result = await run({ revertPatch: undefined });
 
-    expect(result.outcome.kind).toBe('VACUITY-UNCHECKABLE');
-    expect(result.outcome.kind).not.toBe('VACUOUS-PASS');
-    if (result.outcome.kind !== 'VACUITY-UNCHECKABLE') throw new Error(result.outcome.summary);
+    expect(result.outcome.kind).toBe('VACUOUS-PASS');
+    if (result.outcome.kind !== 'VACUOUS-PASS') throw new Error(result.outcome.summary);
 
-    // The remedy has to be actionable without reading this file.
-    expect(result.outcome.sharedUrl).toBe(url(live));
+    // Both original readings survive — this is still an oracle defect until proven otherwise.
+    expect(result.outcome.action).toContain('Do not ship');
+    expect(result.outcome.action).toContain('the fixer wrote into the baseline');
+    // And the D9 reading, with the remedy, actionable without reading this file.
+    expect(result.outcome.action).toContain('D9');
+    expect(result.outcome.action).toContain(url(live));
     expect(result.outcome.action).toContain('revertPatch');
-    // And it must not have shipped: no patch leaves step 10 unguarded.
-    expect(result.outcome.kind).not.toBe('PR-READY');
+    // It was NOT reverted: nothing was asked to revert it.
+    expect(result.outcome.afterRevert).toBeUndefined();
   }, 60_000);
 
   it('reverts, reproduces the defect, re-applies, and lets the run continue', async () => {
     const result = await run({ revertPatch: reverter });
 
     // The guard answered, so the run is no longer stuck at step 10.
-    expect(result.outcome.kind).not.toBe('VACUITY-UNCHECKABLE');
     expect(result.outcome.kind).not.toBe('VACUOUS-PASS');
 
     const vacuity = result.steps.find((s) => s.step === 'vacuity');

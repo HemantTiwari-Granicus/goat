@@ -397,9 +397,16 @@ export type RevertOutcome =
  * live tree instead of another instance.
  *
  * **The runner never reverts without being handed this.** Absence is not a
- * silent skip — it is `VACUITY-UNCHECKABLE`, an escalation naming the remedy,
- * because a guard that quietly stops guarding is the fail-open default this
+ * silent skip: the guard still refuses, as `VACUOUS-PASS`, and that escalation
+ * names this dependency as one of the three readings it cannot choose between. A
+ * guard that quietly stopped guarding would be the fail-open default this
  * codebase keeps paying for.
+ *
+ * **The ambiguity is the point.** *"The fixer wrote into the baseline"* and
+ * *"this substrate has one instance"* are the **same observation** — one URL
+ * whose bytes have already changed — and nothing the runner can read tells them
+ * apart. Giving it a reverter is what turns that guess into a measurement: take
+ * the fix away, and see whether the defect comes back.
  */
 export type PatchReverter = (
   patch: Patch,
@@ -710,25 +717,6 @@ export type Escalation =
         readonly restored: readonly string[];
         readonly substrateLeft: 'reverted';
       };
-    })
-  /**
-   * Step 10, D9. The patched page PASSed, the guard did not see the defect, and
-   * **the baseline URL and the patched URL are the same string** — one instance,
-   * whose source the patch has already overwritten. So the guard is not reporting
-   * a vacuous spec; it is reporting that it had nothing left to look at.
-   *
-   * Its own kind because `VACUOUS-PASS` here is a *misdiagnosis*: it tells a
-   * triager the spec asserts nothing or the fixer wrote into the baseline, and on
-   * a live hot-reloading app both are wrong and both send someone to rewrite
-   * working code. Supply `deps.revertPatch` and the guard can answer.
-   */
-  | (EscalationBase & {
-      readonly kind: 'VACUITY-UNCHECKABLE';
-      readonly patch: Patch;
-      readonly fixed: VerdictEvidence;
-      readonly vacuity: VerdictEvidence;
-      /** The one URL that is serving as both baseline and patched substrate. */
-      readonly sharedUrl: string;
     })
   /**
    * Step 10, D9. The reverter was asked to put the patch back and could not, or

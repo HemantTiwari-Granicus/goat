@@ -740,28 +740,6 @@ export async function runTicket(
       const singleSubstrate = patchedUrl === baselineUrl;
       const reverter = deps.revertPatch;
 
-      if (singleSubstrate && reverter === undefined) {
-        return escalate(
-          {
-            ...base(
-              'vacuity',
-              `the vacuity guard cannot run: ${baselineUrl} is both the baseline and the patched ` +
-                `substrate, and the patch has already overwritten it`,
-              'Not a ticket defect and not an oracle defect — a missing capability. Inject ' +
-                '`deps.revertPatch` so the guard can take the fix away, reproduce the defect, and ' +
-                'put it back. Without it a single-instance live substrate can never produce a PR, ' +
-                'because a PASS with no vacuity guard is not evidence.',
-            ),
-            kind: 'VACUITY-UNCHECKABLE',
-            patch,
-            fixed,
-            vacuity,
-            sharedUrl: baselineUrl,
-          },
-          t,
-        );
-      }
-
       if (singleSubstrate && reverter !== undefined) {
         // Revert → re-check → re-apply. Every branch below leaves the substrate
         // in a stated condition, because this is somebody's live working tree.
@@ -867,13 +845,27 @@ export async function runTicket(
         );
         t = clock();
       } else {
+        // No reverter. **The runner cannot tell the two causes apart from here**
+        // — "the fixer wrote into the baseline" and "this substrate has one
+        // instance" produce the identical observation, one URL whose bytes have
+        // already changed. So it reports the conservative kind and names both
+        // readings rather than asserting the one it cannot establish. Softening a
+        // fixer that clobbered the baseline into "inject a dependency" would be a
+        // misdiagnosis in the more dangerous direction.
         return escalate(
           {
             ...base(
               'vacuity',
               `the unpatched substrate no longer FAILs (${guardResult.verdict}), so the PASS was not caused by the fix`,
               'Do not ship. Either the spec asserts nothing, or the fixer wrote into the baseline ' +
-                'itself. This is an oracle defect and outranks the ticket.',
+                'itself. This is an oracle defect and outranks the ticket.' +
+                (singleSubstrate
+                  ? ` THIRD READING (D9): ${baselineUrl} is serving as both the baseline and the ` +
+                    'patched substrate, so if this app has one instance — a hostPath mount that ' +
+                    'hot-reloads, say — the guard did not find a vacuous spec, it found that the ' +
+                    'patch had already overwritten what it re-reads. Inject `deps.revertPatch` and ' +
+                    'the guard measures which of the three it is instead of leaving you to guess.'
+                  : ''),
             ),
             kind: 'VACUOUS-PASS',
             patch,
