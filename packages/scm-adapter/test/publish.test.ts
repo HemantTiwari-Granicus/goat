@@ -1,0 +1,211 @@
+import { describe, expect, it } from 'vitest';
+import { publishDraft } from '../src/publish.js';
+import { realRunProcess } from '../src/process.js';
+import { preparePullRequest } from '../src/render.js';
+import type { PreparedPullRequest, ProcessResult, RunProcess } from '../src/types.js';
+import { makePrReady } from './fixtures.js';
+
+const prepared: PreparedPullRequest = preparePullRequest(makePrReady(), {
+  ticket: { key: 'DMSMVR-4569', title: 'Notes "+" button has no label' },
+});
+
+interface Call {
+  readonly cmd: string;
+  readonly args: readonly string[];
+  readonly cwd: string;
+}
+
+/** Replies in call order; extra calls beyond the script get an ok:0/empty default. */
+function scriptedRun(responses: readonly ProcessResult[]): { run: RunProcess; calls: Call[] } {
+  const calls: Call[] = [];
+  let i = 0;
+  const run: RunProcess = (cmd, args, opts) => {
+    calls.push({ cmd, args, cwd: opts.cwd });
+    const r = responses[i] ?? { code: 0, stdout: '', stderr: '' };
+    i += 1;
+    return Promise.resolve(r);
+  };
+  return { run, calls };
+}
+
+const ok = (stdout = ''): ProcessResult => ({ code: 0, stdout, stderr: '' });
+const fail = (stderr = 'boom'): ProcessResult => ({ code: 1, stderr, stdout: '' });
+
+describe('publishDraft — opt-in gate, re-checked internally', () => {
+  it('refuses immediately when opts.publish is not exactly true, and probes nothing', async () => {
+    const { run, calls } = scriptedRun([]);
+    const result = await publishDraft('/repo', prepared, { publish: false as unknown as true, runProcess: run });
+    expect(result).toEqual({
+      ok: false,
+      kind: 'not-requested',
+      reason: expect.stringContaining('opts.publish === true'),
+    });
+    expect(calls).toHaveLength(0);
+  });
+});
+
+describe('publishDraft — probes, each a typed refusal, never a throw', () => {
+  it('refuses with gh-not-found when gh cannot be run, and never probes the remote', async () => {
+    const { run, calls } = scriptedRun([{ code: null, stdout: '', stderr: 'spawn gh ENOENT' }]);
+    const result = await publishDraft('/repo', prepared, { publish: true, runProcess: run });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.kind).toBe('gh-not-found');
+      expect(result.reason).toMatch(/gh/i);
+    }
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toEqual({ cmd: 'gh', args: ['--version'], cwd: '/repo' });
+  });
+
+  it('refuses with no-remote when the remote is not configured, and never checks the branch', async () => {
+    const { run, calls } = scriptedRun([ok('gh version 2.0.0'), fail("fatal: No such remote 'origin'")]);
+    const result = await publishDraft('/repo', prepared, { publish: true, runProcess: run });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.kind).toBe('no-remote');
+    expect(calls).toHaveLength(2);
+    expect(calls[1]).toEqual({ cmd: 'git', args: ['-c', 'core.autocrlf=false', 'remote', 'get-url', 'origin'], cwd: '/repo' });
+  });
+
+  it('honours a custom remote name in the probe', async () => {
+    const { run, calls } = scriptedRun([ok(), fail()]);
+    await publishDraft('/repo', prepared, { publish: true, remote: 'upstream', runProcess: run });
+    expect(calls[1]?.args).toEqual(['-c', 'core.autocrlf=false', 'remote', 'get-url', 'upstream']);
+  });
+
+  it('refuses with branch-mismatch when HEAD is not the prepared branch, and never pushes', async () => {
+    const { run, calls } = scriptedRun([ok(), ok('git@github.com:x/y.git'), ok('some-other-branch\n')]);
+    const result = await publishDraft('/repo', prepared, { publish: true, runProcess: run });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.kind).toBe('branch-mismatch');
+    expect(calls).toHaveLength(3);
+  });
+
+  it('refuses with push-failed when git push fails, and never calls gh pr create', async () => {
+    const { run, calls } = scriptedRun([
+      ok(),
+      ok('git@github.com:x/y.git'),
+      ok(`${prepared.branchName}\n`),
+      fail('! [remote rejected]'),
+    ]);
+    const result = await publishDraft('/repo', prepared, { publish: true, runProcess: run });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.kind).toBe('push-failed');
+      expect(result.detail?.['stderr']).toContain('remote rejected');
+    }
+    expect(calls).toHaveLength(4);
+  });
+
+  it('refuses with gh-pr-create-failed when gh pr create exits non-zero', async () => {
+    const { run } = scriptedRun([
+      ok(),
+      ok('git@github.com:x/y.git'),
+      ok(`${prepared.branchName}\n`),
+      ok(),
+      fail('pull request create failed: GraphQL error'),
+    ]);
+    const result = await publishDraft('/repo', prepared, { publish: true, runProcess: run });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.kind).toBe('gh-pr-create-failed');
+  });
+
+  it('refuses with gh-pr-create-failed when gh exits 0 but prints no URL', async () => {
+    const { run } = scriptedRun([ok(), ok('x'), ok(`${prepared.branchName}\n`), ok(), ok('   \n  \n')]);
+    const result = await publishDraft('/repo', prepared, { publish: true, runProcess: run });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.kind).toBe('gh-pr-create-failed');
+      expect(result.reason).toMatch(/no URL/);
+    }
+  });
+});
+
+describe('publishDraft — success path: exact argv, never a merge command, always --draft', () => {
+  it('pushes the fix branch, opens a draft PR, and returns its URL', async () => {
+    const { run, calls } = scriptedRun([
+      ok('gh version 2.0.0'),
+      ok('git@github.com:acme/widgets.git'),
+      ok(`${prepared.branchName}\n`),
+      ok(),
+      ok('https://github.com/acme/widgets/pull/42\n'),
+    ]);
+    const result = await publishDraft('/repo', prepared, { publish: true, runProcess: run });
+
+    expect(result).toEqual({
+      ok: true,
+      prUrl: 'https://github.com/acme/widgets/pull/42',
+      remote: 'origin',
+      branch: prepared.branchName,
+      draft: true,
+    });
+
+    expect(calls).toHaveLength(5);
+    expect(calls[0]).toEqual({ cmd: 'gh', args: ['--version'], cwd: '/repo' });
+    expect(calls[1]).toEqual({ cmd: 'git', args: ['-c', 'core.autocrlf=false', 'remote', 'get-url', 'origin'], cwd: '/repo' });
+    expect(calls[2]).toEqual({ cmd: 'git', args: ['-c', 'core.autocrlf=false', 'symbolic-ref', '--short', '-q', 'HEAD'], cwd: '/repo' });
+    expect(calls[3]).toEqual({
+      cmd: 'git',
+      args: ['-c', 'core.autocrlf=false', 'push', '--', 'origin', `${prepared.branchName}:${prepared.branchName}`],
+      cwd: '/repo',
+    });
+    expect(calls[4]).toEqual({
+      cmd: 'gh',
+      args: ['pr', 'create', '--draft', '--title', prepared.title, '--body', prepared.body, '--head', prepared.branchName],
+      cwd: '/repo',
+    });
+
+    // The whole point: unconditionally draft, and nothing here is a merge command.
+    expect(calls[4]?.args).toContain('--draft');
+    for (const call of calls) {
+      expect(call.args.join(' ')).not.toMatch(/\bmerge\b/i);
+    }
+  });
+
+  it('appends --base only when opts.base is given, and honours a custom remote throughout', async () => {
+    const { run, calls } = scriptedRun([
+      ok(),
+      ok('git@github.com:acme/widgets.git'),
+      ok(`${prepared.branchName}\n`),
+      ok(),
+      ok('https://github.com/acme/widgets/pull/7\n'),
+    ]);
+    await publishDraft('/repo', prepared, { publish: true, remote: 'upstream', base: 'develop', runProcess: run });
+
+    expect(calls[1]?.args).toContain('upstream');
+    expect(calls[3]?.args).toEqual([
+      '-c',
+      'core.autocrlf=false',
+      'push',
+      '--',
+      'upstream',
+      `${prepared.branchName}:${prepared.branchName}`,
+    ]);
+    expect(calls[4]?.args.slice(-2)).toEqual(['--base', 'develop']);
+  });
+
+  it('omits --base entirely when not given, letting gh infer the default branch', async () => {
+    const { run, calls } = scriptedRun([
+      ok(),
+      ok('x'),
+      ok(`${prepared.branchName}\n`),
+      ok(),
+      ok('https://github.com/acme/widgets/pull/9\n'),
+    ]);
+    await publishDraft('/repo', prepared, { publish: true, runProcess: run });
+    expect(calls[4]?.args).not.toContain('--base');
+  });
+});
+
+describe('publishDraft — probe test against the real environment (no injection)', () => {
+  it('never throws, and refuses politely: this repo has gh installed but no configured remote', async () => {
+    // Empirically: `gh` is present in this environment but `git remote -v` in
+    // this worktree prints nothing — DECISIONS' own premise, exercised for
+    // real rather than assumed. Tolerant of either refusal kind so this test
+    // stays true on a machine where gh is ALSO absent.
+    const result = await publishDraft(process.cwd(), prepared, { publish: true, runProcess: realRunProcess });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(['gh-not-found', 'no-remote']).toContain(result.kind);
+    }
+  });
+});
