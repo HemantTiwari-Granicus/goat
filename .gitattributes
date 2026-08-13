@@ -1,0 +1,25 @@
+# Keep this repo's SOURCE LF on every platform, regardless of the cloning
+# machine's own git config (core.autocrlf, Git for Windows' installer default,
+# …).
+#
+# The codemod layer this bot uses to edit TARGET repos is deliberately
+# CRLF-safe — a repo being fixed can legitimately carry CRLF files on any host
+# OS. This repo's OWN source is a different question: source is LF throughout
+# today, and a Windows-side clone that silently rewrites it to CRLF turns
+# every file into a diff against upstream for no reason. `text=auto` defers to
+# git's own binary-content sniffing per path, so this does not touch the
+# images/audio/video fixtures under packages/act-corpus/data/ on its own.
+* text=auto eol=lf
+
+# Vendored / captured data is a different case, and normalizing it would be
+# the exact "wholesale silent conversion" this repo's own CLAUDE.md warns
+# against for a different reason: it is not prose to reformat, it is bytes a
+# calibration or a fixture depends on being exactly what was fetched/captured.
+# Verified with `git add --renormalize .` before adding this file — without
+# these three lines it silently rewrites a real captured git diff (28 CRLF
+# lines out of 497, from the actual target repo's own line endings) and a
+# 100%-CRLF upstream CSV export to LF. `-text` leaves them untouched on every
+# platform rather than blessing them as either convention.
+packages/act-corpus/data/** -text
+packages/aria-at-data/data/** -text
+eval/phase1/cases/** -text
