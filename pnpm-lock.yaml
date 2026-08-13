@@ -181,6 +181,16 @@ importers:
         specifier: ^1.62.1
         version: 1.62.1
 
+  packages/scm-adapter:
+    dependencies:
+      '@wcag-bot/assertion-spec':
+        specifier: workspace:*
+        version: link:../assertion-spec
+    devDependencies:
+      '@wcag-bot/runner':
+        specifier: workspace:*
+        version: link:../runner
+
 packages:
 
   '@axe-core/playwright@4.12.1':
