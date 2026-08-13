@@ -78,7 +78,14 @@ ticket→PR bot. [NEXT.md](./NEXT.md) is the short-horizon queue and the defect 
 - **A writer that reports success must say what it wrote.** `ApplyOutcome.written` was optional and read
   by nothing, so an applier returning `{ok:true}` having written nothing was byte-identical to one that
   wrote — step 8 logged " — written", step 9 verified the *unpatched* page, and the run blamed a
-  transform that never reached disk. Required and checked non-empty now.
+  transform that never reached disk. Required and checked non-empty now. Applies to
+  `RevertOutcome.restored` for the same reason: the writer that puts things back is still a writer.
+- **When one observation has two causes, measure — do not pick the friendlier one.** Step 10's guard
+  seeing a passing "unpatched" page means *either* the fixer clobbered the baseline (a real oracle defect)
+  *or* the substrate has one instance (D9, and the fix is fine). They are indistinguishable from the URLs,
+  so the escalation names both and stays `VACUOUS-PASS` — promoting it to a missing-capability error would
+  soften the dangerous reading into "inject a dependency". `deps.revertPatch` is what settles it, by
+  taking the fix away and seeing whether the defect returns.
 
 ## State
 

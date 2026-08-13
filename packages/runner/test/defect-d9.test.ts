@@ -16,9 +16,11 @@
  * the property that matters — `baselineUrl === patchedUrl`, and whoever wrote
  * last owns what the next navigation sees.
  *
- * **Red on the pre-fix build**, where every case in the first two describes
- * returns `VACUOUS-PASS`, and the last three cannot be expressed at all because
- * `deps.revertPatch` does not exist.
+ * **All six are red on the pre-fix build** (`4615a1d`), where every one of them
+ * returns `VACUOUS-PASS`: the first because the escalation cannot name the D9
+ * reading, and the rest because `deps.revertPatch` does not exist, so nothing
+ * ever reverts. Restore with `git checkout 4615a1d -- packages/runner/src`,
+ * rebuild, run — never `git stash`, which is shared across worktrees here.
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { dirname, join } from 'node:path';

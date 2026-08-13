@@ -10,7 +10,7 @@ The current entry point. `ROADMAP.md` is stale below its first section; `NEXT.md
 Nothing is merged to `main` yet — that is a decision waiting for you.
 
 ```bash
-pnpm install && pnpm build && pnpm test          # 863 tests, ~3 min
+pnpm install && pnpm build && pnpm test          # 869 tests, ~3 min
 node eval/phase2/run.mjs                         # 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED
 node eval/phase5/run.mjs                         # 7 PR-READY / 3 escalated / 0 false PASSes
 cd packages/a11y-verify && node scripts/calibrate-full.mjs   # false-PASS 0.00% over 106
@@ -101,12 +101,24 @@ never, and in 20 hours respectively.
 fixes were sound.** The rule is now in `CLAUDE.md`: *markup declares; only the browser acts.*
 `calibrate-full.mjs`'s own header comment has been corrected to the measured mechanism.
 
-### 2. D9 — the vacuity guard cannot run on a live single substrate
-**Proven, not theoretical.** The bot fixed DMSMVR-4196 on live Apex, step 9 verified PASS with real
-evidence, and step 10 returned `VACUOUS-PASS` — because the source is hostPath-mounted and hot-reloads, so
-patching the app destroys the baseline the guard re-checks. **There is only one Apex.** Without a vacuity
-guard a PASS is not evidence, so **a live single-instance substrate can never produce a PR.** Needs a
-decision: a second deployment, revert-and-recheck, or a staged copy. This blocks unattended Phase 5.
+### 2. D9 — the vacuity guard on a live single substrate ✅ CLOSED
+**Decision taken 2026-08-13: revert-and-recheck**, over a second deployment and a staged copy.
+
+Step 10 gains an injected `deps.revertPatch`. When the guard does not see the defect *and*
+`patchedUrl === baselineUrl`, the runner reverts the patch, re-runs the spec — which must FAIL — and
+re-applies before step 11. Same evidence a second deployment would give, for two extra writes.
+
+**Read the design note in `DEFECTS.md` before changing this.** The first cut added a
+`VACUITY-UNCHECKABLE` kind for "one substrate, no reverter" and the repo's own tests caught it: *"the
+fixer wrote into the baseline"* and *"this app has one instance"* are the **same observation**, so a
+missing-capability error would have softened a real oracle defect into "inject a dependency". The kind
+stays `VACUOUS-PASS`; the reverter is what turns the guess into a measurement.
+
+6 tests, **all six red on `4615a1d`**. Every branch states where it left the substrate — this writes to a
+live tree. **Left open deliberately:** with no reverter the run still refuses. It never guesses.
+
+**Not yet wired:** nothing supplies a `revertPatch` yet — `packages/codemod` owns the applier, so the
+reverter belongs beside it, and the live-Apex harness in `eval/phase5` is where it would first be used.
 
 ### 3. D10 — host configs use relative paths — repo side done, one step left
 `node packages/mcp-server/scripts/print-host-config.mjs` now emits the global entry with the absolute

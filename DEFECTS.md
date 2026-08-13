@@ -13,8 +13,8 @@ must clear. The tiers are by *risk*, not effort.
 
 ## Status — 2026-08-13, after round 12 and an independent re-run
 
-**Closed:** D1 · D2 · D3 · D4 · D5 · D6 · D7 · D8 · D11's error half · all six merge seams.
-**Open:** D11's reproducibility residual (bounded and named) · D9 (needs a decision) · D10 · Tier 4 reach.
+**Closed:** D1 · D2 · D3 · D4 · D5 · D6 · D7 · D8 · **D9** · **D10** · D11's error half · all six merge seams.
+**Open:** D11's reproducibility residual (bounded and named) · Tier 4 reach.
 
 Round 12 was an adversarial pass over the six merged fixes. It attacked each with an *independent* case
 rather than re-running the author's test, closed the seams, and found **three defects nobody had listed**
@@ -22,7 +22,7 @@ rather than re-running the author's test, closed the seams, and found **three de
 
 | Check | Result |
 |---|---|
-| `pnpm build && pnpm test` | **863 passed, 0 failed** (17 · 29 · 71 · 118 · 376 · 57 · 75 · 103 · 17) |
+| `pnpm build && pnpm test` | **869 passed, 0 failed** — 863 re-verified, +6 for D9 (17 · 29 · 71 · 118 · 376 · 57 · **81** · 103 · 17) |
 | `eval/phase2/run.mjs` | 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED |
 | `eval/phase5/run.mjs` | **7 PR-READY / 3 escalated / 0 false PASSes** |
 | `calibrate-full.mjs` **× 8** | false-PASS **0/106 every run**; **0 unscoreable every run**; false-FAIL 11/123; correctly PASSed 96/123; coverage 319/1134 |
@@ -253,14 +253,40 @@ adjudicating a held-out set against answers you have already read is how it stop
 
 ### D9 — the vacuity guard cannot run on a single live substrate
 
-Proven today. The bot fixed DMSMVR-4196 on live Apex, step 9 verified PASS with real evidence, and step 10
+> **CLOSED — revert-and-recheck**, chosen 2026-08-13 over a second deployment and a staged copy.
+> `deps.revertPatch`, 6 tests, all red on `4615a1d`.
+
+Proven. The bot fixed DMSMVR-4196 on live Apex, step 9 verified PASS with real evidence, and step 10
 returned `VACUOUS-PASS` — because the source is hostPath-mounted and hot-reloads, so patching the app
 destroys the very baseline the guard re-checks. **There is only one Apex.**
 
-The runner is right to refuse: without a vacuity guard a PASS is not evidence. But it means **a live
-single-instance substrate can never produce a PR**. Options, none free: a second deployment for the
-baseline; revert-and-recheck around the guard; or a staged copy as the fixture harness uses. This needs a
-decision before Phase 5 can run unattended against a real app.
+The runner is right to refuse: without a vacuity guard a PASS is not evidence. But it meant **a live
+single-instance substrate could never produce a PR**.
+
+**The fix.** Step 10 gains an injected `PatchReverter`. When the guard does not see the defect *and*
+`patchedUrl === baselineUrl`, the runner reverts the patch, re-runs the spec — which must FAIL — and
+re-applies before step 11. That is the evidence a second deployment would give, bought with two extra
+writes to a live tree instead of another instance.
+
+**The design decision worth keeping.** The first cut added a `VACUITY-UNCHECKABLE` escalation for "one
+substrate, no reverter". That was wrong, and the repo's own tests caught it: *"the fixer wrote into the
+baseline"* and *"this app has one instance"* are **the same observation** — one URL whose bytes have
+already changed — and nothing the runner can read tells them apart. Promoting it to a missing-capability
+error would soften a fixer that clobbered the baseline, a real oracle defect, into "inject a dependency".
+So the kind stays `VACUOUS-PASS`, its `action` now names all three readings and the remedy, and **the
+reverter is what converts the guess into a measurement**.
+
+Every branch states where it left the substrate, because this writes to somebody's live tree:
+
+| Kind | Meaning | Substrate left |
+|---|---|---|
+| guard `ok` | reverted, defect reproduced, patch re-applied | **patched** (step 11 needs it) |
+| `VACUOUS-PASS` + `afterRevert` | fix physically removed and the defect still did not come back — the strong reading | **reverted** |
+| `REVERT-FAILED` | the reverter refused, or reported ok having restored nothing (D14's rule, applied to the writer that puts things back) | **patched** — an unreviewed change is live |
+| `SUBSTRATE-LEFT-REVERTED` | guard passed, re-apply failed. The fix is proven and this run cannot continue | **reverted** |
+
+**Still open, and it is deliberate:** on a substrate this ambiguous the runner will not guess. A caller
+that supplies no reverter still gets a refusal, not a PR.
 
 ### D10 — host configs use relative paths
 
