@@ -1,0 +1,26 @@
+{
+  "ticket": {
+    "key": "DMSMVR-4569",
+    "url": "https://jira.example/browse/DMSMVR-4569",
+    "title": "Notes \"+\" button has no label",
+    "body": "The \"+\" button on the Notes card has no accessible name. A screen reader announces only \"button\".",
+    "wcagSc": "4.1.2"
+  },
+  "substrate": {
+    "kind": "component",
+    "harnessUrl": "PLACEHOLDER — absolute file:// URL, resolved per checkout. Do not hand-edit: run `node eval/demo/make-run-input.mjs` instead, which fills this in via pathToFileURL(...).href for the machine it runs on.",
+    "component": "DMSMVR-4569",
+    "fixture": "default"
+  },
+  "classification": { "key": "act:97a4e1", "params": {} },
+  "targetSelector": "#t4569 button.add",
+  "intendedScope": "#t4569",
+  "scope": { "allowedWritePaths": ["containers/**"], "maxFilesChanged": 15, "maxLinesChanged": 400 },
+  "fixHint": {
+    "codemod": "name-card-icon-buttons",
+    "repoRoot": "PLACEHOLDER — absolute path to a STAGED working copy, not this checkout itself. Do not hand-edit: run `node eval/demo/make-run-input.mjs`, which stages a fresh copy under eval/demo/.work/repo/ and fills this in.",
+    "files": ["containers/react/src/fixtures/tickets.html"],
+    "substratePath": "containers/react/src/fixtures/tickets.html",
+    "params": { "section": "t4569" }
+  }
+}
