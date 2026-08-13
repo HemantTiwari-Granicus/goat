@@ -13,6 +13,7 @@ import {
   skillFence,
   skillIdsForRuleKey,
   skillsForRuleKey,
+  skillsForEscalation,
   SKILL_FENCE_TOKEN,
 } from '../src/index.js';
 
@@ -96,6 +97,28 @@ describe('rule-key loader', () => {
     for (const s of skills) {
       expect(Buffer.byteLength(s.guidance, 'utf8')).toBeLessThanOrEqual(8 * 1024);
     }
+  });
+
+  it('skillsForEscalation matches compileKey and near-miss substrings', () => {
+    const catalog = loadSkillCatalog(defaultSkillsDir());
+    const byKey = skillsForEscalation(
+      { compileKey: 'pattern:pointer-activation-reaches-target' },
+      catalog,
+    );
+    expect(byKey.map((s) => s.id)).toEqual(['event-timing-teardown']);
+    const byText = skillsForEscalation(
+      { texts: ['abstained: sc-4.1.3-status-messages toast'] },
+      catalog,
+    );
+    expect(byText.map((s) => s.id)).toEqual(['live-regions-announcements']);
+    const overlap = skillsForEscalation(
+      { compileKey: 'pattern:composite-arrow-boundary' },
+      catalog,
+    );
+    expect(overlap.map((s) => s.id)).toEqual([
+      'composite-widget-keyboard',
+      'dialog-modal-focus',
+    ]);
   });
 
   it('returns nothing for codemod-owned keys even if a skill listed them', () => {

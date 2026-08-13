@@ -15,6 +15,13 @@ import { JiraConfigError, JiraPartialWriteError } from './errors.js';
 import { stableJson } from './stable-json.js';
 import type { CommentResult, JiraTransport } from './transport.js';
 import type { Escalation, Outcome, PrReady } from '@wcag-bot/runner';
+import {
+  defaultSkillsDir,
+  loadSkillCatalog,
+  skillsForEscalation,
+  type Skill,
+  type SkillCatalog,
+} from '@wcag-bot/skills';
 
 /** The branch/PR reference — supplied by whatever opened the PR, never derived here. */
 export interface PrReference {
@@ -31,6 +38,11 @@ export interface ReportOutcomeConfig {
   readonly solvedTransition?: string;
   /** Required when `outcome.kind === 'PR-READY'`; ignored otherwise. */
   readonly pr?: PrReference;
+  /**
+   * Skills catalog for escalation write-back (LEARNING.md §4). Default: repo
+   * `skills/` via `loadSkillCatalog`. Pass `{ dir: '', skills: [] }` to omit.
+   */
+  readonly skillsCatalog?: SkillCatalog;
 }
 
 /** "A writer that reports success must say what it wrote" — exactly what was transitioned and posted. */
@@ -119,7 +131,8 @@ async function reportEscalation(
   outcome: Escalation,
   config: ReportOutcomeConfig,
 ): Promise<ReportOutcomeResult> {
-  const body = renderEscalationComment(outcome);
+  const catalog = config.skillsCatalog ?? loadSkillCatalog(defaultSkillsDir());
+  const body = renderEscalationComment(outcome, { skillsCatalog: catalog });
 
   let transitioned: { readonly to: string };
   try {
@@ -217,15 +230,42 @@ function escalationEvidence(outcome: Escalation): Record<string, unknown> {
   return evidence;
 }
 
+export interface RenderEscalationCommentOptions {
+  /** Skills to cite; when omitted, resolve from `skillsCatalog` + outcome keys/text. */
+  readonly skills?: readonly Skill[];
+  /** Catalog used when `skills` is omitted. Default: repo skills dir. */
+  readonly skillsCatalog?: SkillCatalog;
+}
+
 /**
  * `kind` + `summary` + `action` is the escalation cause in the triager's own
  * terms (`EscalationBase`'s stated purpose). The `{code:json}` block is the
  * complete evidence record — sorted-key, no timestamps — so nothing is lost
  * to a hand-picked subset of a thirteen-variant union going stale as the
  * runner's escalation types evolve.
+ *
+ * When the refusal's rule key (or near-miss label in the reason text) has a
+ * skill, a `{noformat}` appendix carries that skill's distilled guidance so a
+ * human inheriting the ticket is not starting from zero (LEARNING.md §4).
  */
-export function renderEscalationComment(outcome: Escalation): string {
+export function renderEscalationComment(
+  outcome: Escalation,
+  options: RenderEscalationCommentOptions = {},
+): string {
   const evidence = escalationEvidence(outcome);
+  const skills =
+    options.skills ??
+    skillsForEscalation(
+      {
+        compileKey: 'compileKey' in outcome ? outcome.compileKey : null,
+        texts: [
+          outcome.summary,
+          outcome.action,
+          'reason' in outcome && typeof outcome.reason === 'string' ? outcome.reason : null,
+        ],
+      },
+      options.skillsCatalog ?? loadSkillCatalog(defaultSkillsDir()),
+    );
   const lines: string[] = [
     `h3. WCAG bot escalation — ${outcome.kind}`,
     '',
@@ -238,6 +278,39 @@ export function renderEscalationComment(outcome: Escalation): string {
     breakMacroBlockTokens(stableJson(evidence).trimEnd()),
     '{code}',
   ];
+  const appendix = renderSkillGuidanceAppendix(skills);
+  if (appendix) {
+    lines.push('', appendix);
+  }
+  return lines.join('\n');
+}
+
+/**
+ * Distilled skill guidance for a human triager. Uses `{noformat}` so it cannot
+ * collide with the evidence `{code:json}` block's closing token.
+ */
+export function renderSkillGuidanceAppendix(skills: readonly Skill[]): string {
+  if (skills.length === 0) return '';
+  const lines: string[] = [
+    'h4. Applicable skill guidance',
+    '',
+    'Prepared knowledge for this rule class (DRAFT skills are not yet human-reviewed).',
+    'It does not override the escalation cause above.',
+  ];
+  for (const skill of skills) {
+    lines.push('');
+    lines.push(`* *skill:* {{${wikiInline(skill.id)}}} (${wikiInline(skill.reviewStatus)})`);
+    lines.push(`* *appliesTo:* {{${wikiInline(skill.appliesTo.ruleKeys.join(', '))}}}`);
+    lines.push('{noformat}');
+    lines.push(breakMacroBlockTokens(skill.guidance.trim()));
+    lines.push('{noformat}');
+    if (skill.antiPatterns.length > 0) {
+      lines.push('* *antiPatterns:*');
+      for (const ap of skill.antiPatterns) {
+        lines.push(`** [${wikiInline(ap.id)}] ${wikiInline(ap.summary)}`);
+      }
+    }
+  }
   return lines.join('\n');
 }
 

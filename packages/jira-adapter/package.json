@@ -14,7 +14,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@wcag-bot/runner": "workspace:*"
+    "@wcag-bot/runner": "workspace:*",
+    "@wcag-bot/skills": "workspace:*"
   },
   "license": "UNLICENSED"
 }

@@ -122,6 +122,10 @@ describe('reportOutcome — escalation path (every non-PR-READY outcome)', () =>
     expect(result.transitioned).toEqual({ to: 'Needs Human Review' });
     expect(result.comment.body).toContain('FIX-REFUSED');
     expect(result.comment.body).toContain('The composite already binds keydown');
+    // S1: refusal whose compileKey has skills cites them for the human.
+    expect(result.comment.body).toContain('Applicable skill guidance');
+    expect(result.comment.body).toContain('composite-widget-keyboard');
+    expect(result.comment.body).toContain('dialog-modal-focus');
 
     const journal = JSON.parse(await readFile(journalPath, 'utf8'));
     expect(journal).toEqual([
@@ -230,6 +234,27 @@ describe('renderEscalationComment — determinism and content', () => {
   it('never throws for a minimal escalation shape (NO-KEY) or a maximal one (FIX_REFUSED)', () => {
     expect(() => renderEscalationComment(NO_KEY)).not.toThrow();
     expect(() => renderEscalationComment(FIX_REFUSED)).not.toThrow();
+  });
+
+  it('cites skills for a compileKey that has them, and for a near-miss label in the reason', () => {
+    const refused = renderEscalationComment(FIX_REFUSED);
+    expect(refused).toContain('h4. Applicable skill guidance');
+    expect(refused).toContain('composite-widget-keyboard');
+    expect(refused).toContain('{noformat}');
+
+    const live: Escalation = {
+      ...NO_KEY,
+      reason: 'no-key: sc-4.1.3-status-messages (toast never announced)',
+      summary: 'Status toast is never announced to the screen reader.',
+    };
+    const liveText = renderEscalationComment(live);
+    expect(liveText).toContain('live-regions-announcements');
+    expect(liveText).toMatch(/role=status|aria-live/);
+
+    const empty = renderEscalationComment(FIX_REFUSED, {
+      skillsCatalog: { dir: '', skills: [] },
+    });
+    expect(empty).not.toContain('Applicable skill guidance');
   });
 });
 

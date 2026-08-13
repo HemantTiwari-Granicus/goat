@@ -40,3 +40,7 @@ export {
   type RenderSkillsResult,
 } from './render.js';
 export { resolveSkillsMode, SKILLS_MODE_ENV, type SkillsMode } from './mode.js';
+export {
+  skillsForEscalation,
+  type EscalationSkillMatchInput,
+} from './escalation.js';

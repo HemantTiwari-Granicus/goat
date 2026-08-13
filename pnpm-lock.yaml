@@ -217,6 +217,9 @@ importers:
       '@wcag-bot/runner':
         specifier: workspace:*
         version: link:../runner
+      '@wcag-bot/skills':
+        specifier: workspace:*
+        version: link:../skills
 
   packages/mcp-server:
     dependencies:
