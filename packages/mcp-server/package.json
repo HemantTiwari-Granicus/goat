@@ -1,0 +1,26 @@
+{
+  "name": "@wcag-bot/mcp-server",
+  "version": "0.0.1",
+  "description": "The stdio MCP server: host-as-classifier classification, key compilation, spec verification, and the full ticket pipeline. No API key, no LLM SDK.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./server": { "types": "./dist/server.d.ts", "default": "./dist/server.js" }
+  },
+  "bin": { "wcag-mcp": "./dist/server.js" },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@wcag-bot/a11y-verify": "workspace:*",
+    "@wcag-bot/assertion-spec": "workspace:*",
+    "@wcag-bot/gate0": "workspace:*",
+    "@wcag-bot/inference": "workspace:*"
+  },
+  "license": "UNLICENSED"
+}

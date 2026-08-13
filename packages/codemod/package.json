@@ -1,0 +1,29 @@
+{
+  "name": "@wcag-bot/codemod",
+  "version": "0.0.1",
+  "description": "File-based codemods: read source, transform, report a patch as data. Applying is a separate, scope-checked step.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@wcag-bot/assertion-spec": "workspace:*"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@wcag-bot/runner": "workspace:*"
+  }
+}

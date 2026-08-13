@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./src",
+    // `deriveSelector` runs inside the page: its callback is serialised and
+    // executed by the browser, so it legitimately references DOM globals. Same
+    // exemption `a11y-verify` takes, and for the same reason.
+    "lib": ["ES2023", "DOM"]
+  },
+  "include": ["src/**/*"],
+  "references": [
+    { "path": "../assertion-spec" },
+    { "path": "../gate0" },
+    { "path": "../a11y-verify" }
+  ]
+}

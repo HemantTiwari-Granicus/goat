@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Round 12 — seams between the six merged fixes</title>
+    <style>
+      body { background: #fff; color: #111; font: 16px/1.4 system-ui, sans-serif; }
+      button { background: #fff; color: #111; border: 1px solid #333; }
+    </style>
+  </head>
+  <body>
+    <h1>Round 12</h1>
+
+    <!-- A collapsed disclosure. `aria-expanded="false"` is the canonical case
+         the ARIA snapshot cannot express: it renders the states it carries only
+         when TRUE, so absent and false look identical to it. G2b decides it. -->
+    <button id="one" aria-expanded="false" aria-controls="panel">Details</button>
+    <div id="panel" hidden>Panel body</div>
+
+    <!-- TWO regions matching one selector, where only the FIRST announces its
+         name. G3 used to read `elementHandles()[0]` and report the assertion's
+         verdict from it, certifying the second having never entered it. -->
+    <nav class="region" aria-label="Primary">
+      <a href="#one">First link</a>
+    </nav>
+    <section class="region">
+      <a href="#panel">Second link</a>
+    </section>
+
+    <!-- Two containers that DO both announce the same thing, so the conjunctive
+         rule can be shown to still pass what it should. -->
+    <ul class="item-list">
+      <li>Alpha</li>
+    </ul>
+    <ul class="item-list">
+      <li>Beta</li>
+    </ul>
+  </body>
+</html>

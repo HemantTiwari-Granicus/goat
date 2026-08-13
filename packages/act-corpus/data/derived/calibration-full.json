@@ -1,25 +1,25 @@
 [
  {
-  "id": "bd673776fddce4f81a3f7ec43c5986ee21983341",
-  "ruleId": "5f99a7",
-  "ruleName": "ARIA attribute is defined in WAI-ARIA",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "aria-valid-attr:pass"
-  ]
- },
- {
   "id": "9a417788dfd68b83820b01deb71e427f8d8edc3a",
   "ruleId": "5f99a7",
   "ruleName": "ARIA attribute is defined in WAI-ARIA",
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "aria-valid-attr:pass"
+  ]
+ },
+ {
+  "id": "bd673776fddce4f81a3f7ec43c5986ee21983341",
+  "ruleId": "5f99a7",
+  "ruleName": "ARIA attribute is defined in WAI-ARIA",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-valid-attr:pass"
@@ -32,7 +32,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-valid-attr:pass"
@@ -52,6 +52,19 @@
   ]
  },
  {
+  "id": "bc5dc64fa7070b8eeb02023dbcdf6699fca53b77",
+  "ruleId": "5f99a7",
+  "ruleName": "ARIA attribute is defined in WAI-ARIA",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "aria-valid-attr:pass"
+  ]
+ },
+ {
   "id": "8a920a0a51a6eecba025b59d037e46f6a1d775ea",
   "ruleId": "5f99a7",
   "ruleName": "ARIA attribute is defined in WAI-ARIA",
@@ -62,19 +75,6 @@
   ],
   "statuses": [
    "aria-valid-attr:fail"
-  ]
- },
- {
-  "id": "bc5dc64fa7070b8eeb02023dbcdf6699fca53b77",
-  "ruleId": "5f99a7",
-  "ruleName": "ARIA attribute is defined in WAI-ARIA",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "aria-valid-attr:pass"
   ]
  },
  {
@@ -91,52 +91,26 @@
   ]
  },
  {
-  "id": "46416c73f816af91f446e6056c96e89ac7882edb",
-  "ruleId": "6cfa84",
-  "ruleName": "Element with aria-hidden has no content in sequential focus navigation",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "aria-hidden-focus:pass"
-  ]
- },
- {
   "id": "6993d0144f7c3ba330666daf9f0b077fb61894f1",
   "ruleId": "6cfa84",
   "ruleName": "Element with aria-hidden has no content in sequential focus navigation",
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-hidden-focus:pass"
   ]
  },
  {
-  "id": "a613606d901cbdb0a83d62107647bbd3a2beaad8",
+  "id": "46416c73f816af91f446e6056c96e89ac7882edb",
   "ruleId": "6cfa84",
   "ruleName": "Element with aria-hidden has no content in sequential focus navigation",
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "aria-hidden-focus:pass"
-  ]
- },
- {
-  "id": "0567a6c937cc508606af0ab2854d8a7d059ea2e2",
-  "ruleId": "6cfa84",
-  "ruleName": "Element with aria-hidden has no content in sequential focus navigation",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-hidden-focus:pass"
@@ -156,16 +130,29 @@
   ]
  },
  {
-  "id": "8028b91449bd3f9f607dcc91be3b559035bf719c",
+  "id": "a613606d901cbdb0a83d62107647bbd3a2beaad8",
   "ruleId": "6cfa84",
   "ruleName": "Element with aria-hidden has no content in sequential focus navigation",
-  "expected": "failed",
-  "verdict": "FAIL",
+  "expected": "passed",
+  "verdict": "PASS",
   "reasons": [
-   "assertion aria-hidden-focus failed: expected \"no aria-hidden-focus violations\", got \"1 violation(s)\""
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
-   "aria-hidden-focus:fail"
+   "aria-hidden-focus:pass"
+  ]
+ },
+ {
+  "id": "0567a6c937cc508606af0ab2854d8a7d059ea2e2",
+  "ruleId": "6cfa84",
+  "ruleName": "Element with aria-hidden has no content in sequential focus navigation",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "aria-hidden-focus:pass"
   ]
  },
  {
@@ -182,7 +169,7 @@
   ]
  },
  {
-  "id": "2749b82af024c1f878272013d7bb8a961e662d7a",
+  "id": "8028b91449bd3f9f607dcc91be3b559035bf719c",
   "ruleId": "6cfa84",
   "ruleName": "Element with aria-hidden has no content in sequential focus navigation",
   "expected": "failed",
@@ -208,16 +195,16 @@
   ]
  },
  {
-  "id": "237081473ffc97a08ded45307d2b2c99660c1380",
+  "id": "2749b82af024c1f878272013d7bb8a961e662d7a",
   "ruleId": "6cfa84",
   "ruleName": "Element with aria-hidden has no content in sequential focus navigation",
   "expected": "failed",
-  "verdict": "INCONCLUSIVE",
+  "verdict": "FAIL",
   "reasons": [
-   "assertion aria-hidden-focus is undecidable: axe could not determine this — resolve or waive explicitly"
+   "assertion aria-hidden-focus failed: expected \"no aria-hidden-focus violations\", got \"1 violation(s)\""
   ],
   "statuses": [
-   "aria-hidden-focus:inconclusive"
+   "aria-hidden-focus:fail"
   ]
  },
  {
@@ -231,6 +218,19 @@
   ],
   "statuses": [
    "aria-hidden-focus:fail"
+  ]
+ },
+ {
+  "id": "237081473ffc97a08ded45307d2b2c99660c1380",
+  "ruleId": "6cfa84",
+  "ruleName": "Element with aria-hidden has no content in sequential focus navigation",
+  "expected": "failed",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion aria-hidden-focus is undecidable: axe could not determine this — resolve or waive explicitly"
+  ],
+  "statuses": [
+   "aria-hidden-focus:inconclusive"
   ]
  },
  {
@@ -260,19 +260,6 @@
   ]
  },
  {
-  "id": "2ee41d28e834ecedcd8ad33a7298707e5439df7a",
-  "ruleId": "bc4a75",
-  "ruleName": "ARIA required owned elements",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "aria-required-children:pass"
-  ]
- },
- {
   "id": "21498af9b02caf76133b59775aa7abab2942e7fd",
   "ruleId": "6cfa84",
   "ruleName": "Element with aria-hidden has no content in sequential focus navigation",
@@ -286,13 +273,26 @@
   ]
  },
  {
+  "id": "2ee41d28e834ecedcd8ad33a7298707e5439df7a",
+  "ruleId": "bc4a75",
+  "ruleName": "ARIA required owned elements",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "aria-required-children:pass"
+  ]
+ },
+ {
   "id": "b2d47a491cf45c05994eea84bdfc219dfd3c6d16",
   "ruleId": "bc4a75",
   "ruleName": "ARIA required owned elements",
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-required-children:pass"
@@ -305,7 +305,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-required-children:pass"
@@ -318,7 +318,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-required-children:pass"
@@ -331,7 +331,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-required-children:pass"
@@ -357,7 +357,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-required-children:pass"
@@ -442,19 +442,6 @@
   ]
  },
  {
-  "id": "08cc7a024982a7fc21ad20c1fe9c945a1e7c30d9",
-  "ruleId": "bc4a75",
-  "ruleName": "ARIA required owned elements",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion aria-required-children was not verified (inapplicable): axe did not evaluate aria-required-children on this subtree"
-  ],
-  "statuses": [
-   "aria-required-children:inapplicable"
-  ]
- },
- {
   "id": "a7a314ced1f32dcfec0b00c0defd7858e2c77415",
   "ruleId": "bc4a75",
   "ruleName": "ARIA required owned elements",
@@ -465,6 +452,19 @@
   ],
   "statuses": [
    "aria-required-children:fail"
+  ]
+ },
+ {
+  "id": "08cc7a024982a7fc21ad20c1fe9c945a1e7c30d9",
+  "ruleId": "bc4a75",
+  "ruleName": "ARIA required owned elements",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion aria-required-children was not verified (inapplicable): axe did not evaluate aria-required-children on this subtree"
+  ],
+  "statuses": [
+   "aria-required-children:inapplicable"
   ]
  },
  {
@@ -500,7 +500,7 @@
   "expected": "inapplicable",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-required-children:pass"
@@ -520,26 +520,26 @@
   ]
  },
  {
-  "id": "97ef7e7f7816732e5f564b71d93ffa4ae27473d1",
-  "ruleId": "5c01ea",
-  "ruleName": "ARIA state or property is permitted",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "aria-allowed-attr:pass"
-  ]
- },
- {
   "id": "797e195f77480efbf1817c09b9cea1dc42f79a4c",
   "ruleId": "5c01ea",
   "ruleName": "ARIA state or property is permitted",
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "aria-allowed-attr:pass"
+  ]
+ },
+ {
+  "id": "97ef7e7f7816732e5f564b71d93ffa4ae27473d1",
+  "ruleId": "5c01ea",
+  "ruleName": "ARIA state or property is permitted",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-allowed-attr:pass"
@@ -552,7 +552,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-allowed-attr:pass"
@@ -565,7 +565,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-allowed-attr:pass"
@@ -578,7 +578,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-allowed-attr:pass"
@@ -591,7 +591,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-allowed-attr:pass"
@@ -604,7 +604,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-allowed-attr:pass"
@@ -617,7 +617,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-allowed-attr:pass"
@@ -630,7 +630,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-allowed-attr:pass"
@@ -643,20 +643,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "aria-allowed-attr:pass"
-  ]
- },
- {
-  "id": "1268e399d9de5fe1dd344947d716648605af7ef1",
-  "ruleId": "5c01ea",
-  "ruleName": "ARIA state or property is permitted",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-allowed-attr:pass"
@@ -669,23 +656,23 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
   ]
  },
  {
-  "id": "770a924ca441324dd186a5a58d705af40393504a",
-  "ruleId": "97a4e1",
-  "ruleName": "Button has non-empty accessible name",
+  "id": "1268e399d9de5fe1dd344947d716648605af7ef1",
+  "ruleId": "5c01ea",
+  "ruleName": "ARIA state or property is permitted",
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
-   "hasAccessibleName:pass"
+   "aria-allowed-attr:pass"
   ]
  },
  {
@@ -702,26 +689,26 @@
   ]
  },
  {
-  "id": "a332f002fb7a207cc9739fe4fb9538adfc0d6ede",
+  "id": "770a924ca441324dd186a5a58d705af40393504a",
   "ruleId": "97a4e1",
   "ruleName": "Button has non-empty accessible name",
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
   ]
  },
  {
-  "id": "0e280108dbf0bd9a9f7790c0b1ad55d67de653ff",
+  "id": "a332f002fb7a207cc9739fe4fb9538adfc0d6ede",
   "ruleId": "97a4e1",
   "ruleName": "Button has non-empty accessible name",
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -741,19 +728,6 @@
   ]
  },
  {
-  "id": "3b85f76d3bb6a9266944e3d90c8ffe0fda73df02",
-  "ruleId": "97a4e1",
-  "ruleName": "Button has non-empty accessible name",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "hasAccessibleName:pass"
-  ]
- },
- {
   "id": "1351feb7b90c6ac6b92150a79b203414abd540bf",
   "ruleId": "5c01ea",
   "ruleName": "ARIA state or property is permitted",
@@ -767,13 +741,39 @@
   ]
  },
  {
+  "id": "0e280108dbf0bd9a9f7790c0b1ad55d67de653ff",
+  "ruleId": "97a4e1",
+  "ruleName": "Button has non-empty accessible name",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "hasAccessibleName:pass"
+  ]
+ },
+ {
+  "id": "3b85f76d3bb6a9266944e3d90c8ffe0fda73df02",
+  "ruleId": "97a4e1",
+  "ruleName": "Button has non-empty accessible name",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "hasAccessibleName:pass"
+  ]
+ },
+ {
   "id": "55660f4bda3d09bcb71301ab8c592d5108a3a03e",
   "ruleId": "97a4e1",
   "ruleName": "Button has non-empty accessible name",
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -786,7 +786,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -845,19 +845,6 @@
   ]
  },
  {
-  "id": "3251186b0dde2577c5bd3c8760ff60416051d6a4",
-  "ruleId": "97a4e1",
-  "ruleName": "Button has non-empty accessible name",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion hasAccessibleName was not verified (inapplicable): no element matched button, [role=\"button\"], input[type=\"button\"], input[type=\"submit\"], input[type=\"reset\"]"
-  ],
-  "statuses": [
-   "hasAccessibleName:inapplicable"
-  ]
- },
- {
   "id": "dd67d60b965d8304888ade8e4619de6b08e705ca",
   "ruleId": "97a4e1",
   "ruleName": "Button has non-empty accessible name",
@@ -871,7 +858,7 @@
   ]
  },
  {
-  "id": "577ffff2ede7faace8ac10e77e14e3bbb442fbd5",
+  "id": "3251186b0dde2577c5bd3c8760ff60416051d6a4",
   "ruleId": "97a4e1",
   "ruleName": "Button has non-empty accessible name",
   "expected": "inapplicable",
@@ -881,19 +868,6 @@
   ],
   "statuses": [
    "hasAccessibleName:inapplicable"
-  ]
- },
- {
-  "id": "46a07f5e7ad1db02e255f3d6c7d7b0e1ecf3b1fd",
-  "ruleId": "5c01ea",
-  "ruleName": "ARIA state or property is permitted",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion aria-allowed-attr failed: expected \"no aria-allowed-attr violations\", got \"1 violation(s)\""
-  ],
-  "statuses": [
-   "aria-allowed-attr:fail"
   ]
  },
  {
@@ -910,13 +884,39 @@
   ]
  },
  {
+  "id": "46a07f5e7ad1db02e255f3d6c7d7b0e1ecf3b1fd",
+  "ruleId": "5c01ea",
+  "ruleName": "ARIA state or property is permitted",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion aria-allowed-attr failed: expected \"no aria-allowed-attr violations\", got \"1 violation(s)\""
+  ],
+  "statuses": [
+   "aria-allowed-attr:fail"
+  ]
+ },
+ {
+  "id": "577ffff2ede7faace8ac10e77e14e3bbb442fbd5",
+  "ruleId": "97a4e1",
+  "ruleName": "Button has non-empty accessible name",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion hasAccessibleName was not verified (inapplicable): no element matched button, [role=\"button\"], input[type=\"button\"], input[type=\"submit\"], input[type=\"reset\"]"
+  ],
+  "statuses": [
+   "hasAccessibleName:inapplicable"
+  ]
+ },
+ {
   "id": "abfff53dac0f85dab8d6f30a1f4d89d25efa0219",
   "ruleId": "97a4e1",
   "ruleName": "Button has non-empty accessible name",
   "expected": "inapplicable",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -942,7 +942,7 @@
   "expected": "passed",
   "verdict": "INCONCLUSIVE",
   "reasons": [
-   "assertion noKeyboardTrap is undecidable: no focusable elements inside body"
+   "assertion noKeyboardTrap is undecidable: 2 element(s) inside body can take focus programmatically, but the Tab key reached none of them. This engine's default tab order excludes them (WebKit does this unless macOS Full Keyboard Access is on), so keyboard behaviour cannot be measured here — it is not evidence the markup is wrong."
   ],
   "statuses": [
    "noKeyboardTrap:inconclusive"
@@ -955,7 +955,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "noKeyboardTrap:pass"
@@ -968,14 +968,14 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "noKeyboardTrap:pass"
   ]
  },
  {
-  "id": "9cbd326c6e3bd9cce222aeb4bdcff198148f4637",
+  "id": "41acf83c704b6b58127fd683ab18ce5c96d9a57d",
   "ruleId": "80af7b",
   "ruleName": "Focusable element has no keyboard trap",
   "expected": "passed",
@@ -988,7 +988,7 @@
   ]
  },
  {
-  "id": "41acf83c704b6b58127fd683ab18ce5c96d9a57d",
+  "id": "9cbd326c6e3bd9cce222aeb4bdcff198148f4637",
   "ruleId": "80af7b",
   "ruleName": "Focusable element has no keyboard trap",
   "expected": "passed",
@@ -1027,7 +1027,7 @@
   ]
  },
  {
-  "id": "ce578151c85ddd26c0f3cacef3b54135eab4afa3",
+  "id": "1c8bf3082c6d56fc05eaa7eb05cc5ddd207996f9",
   "ruleId": "80af7b",
   "ruleName": "Focusable element has no keyboard trap",
   "expected": "failed",
@@ -1040,7 +1040,7 @@
   ]
  },
  {
-  "id": "1c8bf3082c6d56fc05eaa7eb05cc5ddd207996f9",
+  "id": "ce578151c85ddd26c0f3cacef3b54135eab4afa3",
   "ruleId": "80af7b",
   "ruleName": "Focusable element has no keyboard trap",
   "expected": "failed",
@@ -1059,33 +1059,7 @@
   "expected": "inapplicable",
   "verdict": "INCONCLUSIVE",
   "reasons": [
-   "assertion noKeyboardTrap is undecidable: no focusable elements inside body"
-  ],
-  "statuses": [
-   "noKeyboardTrap:inconclusive"
-  ]
- },
- {
-  "id": "ea58acdb645a4dc64a4a67dd9344dc60931368f3",
-  "ruleId": "80af7b",
-  "ruleName": "Focusable element has no keyboard trap",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion noKeyboardTrap is undecidable: no focusable elements inside body"
-  ],
-  "statuses": [
-   "noKeyboardTrap:inconclusive"
-  ]
- },
- {
-  "id": "f4c9fd61be712b081a0f4324ca20c6338005bc0b",
-  "ruleId": "80af7b",
-  "ruleName": "Focusable element has no keyboard trap",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion noKeyboardTrap is undecidable: no focusable elements inside body"
+   "assertion noKeyboardTrap is undecidable: 1 element(s) inside body can take focus programmatically, but the Tab key reached none of them. This engine's default tab order excludes them (WebKit does this unless macOS Full Keyboard Access is on), so keyboard behaviour cannot be measured here — it is not evidence the markup is wrong."
   ],
   "statuses": [
    "noKeyboardTrap:inconclusive"
@@ -1105,29 +1079,16 @@
   ]
  },
  {
-  "id": "8c9c6e2841101aceeef9687edbffbf6e937fd81d",
+  "id": "ea58acdb645a4dc64a4a67dd9344dc60931368f3",
   "ruleId": "80af7b",
   "ruleName": "Focusable element has no keyboard trap",
   "expected": "inapplicable",
   "verdict": "INCONCLUSIVE",
   "reasons": [
-   "assertion noKeyboardTrap is undecidable: no focusable elements inside body"
+   "assertion noKeyboardTrap is undecidable: 1 element(s) inside body can take focus programmatically, but the Tab key reached none of them. This engine's default tab order excludes them (WebKit does this unless macOS Full Keyboard Access is on), so keyboard behaviour cannot be measured here — it is not evidence the markup is wrong."
   ],
   "statuses": [
    "noKeyboardTrap:inconclusive"
-  ]
- },
- {
-  "id": "3b4e297ca20e30ab0d1bbf68edd6218a3263ca5d",
-  "ruleId": "e086e5",
-  "ruleName": "Form field has non-empty accessible name",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "hasAccessibleName:pass"
   ]
  },
  {
@@ -1144,13 +1105,52 @@
   ]
  },
  {
+  "id": "f4c9fd61be712b081a0f4324ca20c6338005bc0b",
+  "ruleId": "80af7b",
+  "ruleName": "Focusable element has no keyboard trap",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion noKeyboardTrap is undecidable: 1 element(s) inside body can take focus programmatically, but the Tab key reached none of them. This engine's default tab order excludes them (WebKit does this unless macOS Full Keyboard Access is on), so keyboard behaviour cannot be measured here — it is not evidence the markup is wrong."
+  ],
+  "statuses": [
+   "noKeyboardTrap:inconclusive"
+  ]
+ },
+ {
+  "id": "3b4e297ca20e30ab0d1bbf68edd6218a3263ca5d",
+  "ruleId": "e086e5",
+  "ruleName": "Form field has non-empty accessible name",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "hasAccessibleName:pass"
+  ]
+ },
+ {
+  "id": "8c9c6e2841101aceeef9687edbffbf6e937fd81d",
+  "ruleId": "80af7b",
+  "ruleName": "Focusable element has no keyboard trap",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion noKeyboardTrap is undecidable: 1 element(s) inside body can take focus programmatically, but the Tab key reached none of them. This engine's default tab order excludes them (WebKit does this unless macOS Full Keyboard Access is on), so keyboard behaviour cannot be measured here — it is not evidence the markup is wrong."
+  ],
+  "statuses": [
+   "noKeyboardTrap:inconclusive"
+  ]
+ },
+ {
   "id": "e71ccce6c5750132902bdaeccd223da5619cf2a0",
   "ruleId": "e086e5",
   "ruleName": "Form field has non-empty accessible name",
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -1163,7 +1163,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -1202,7 +1202,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -1215,7 +1215,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -1248,6 +1248,19 @@
   ]
  },
  {
+  "id": "1547b7ef694cffb1d6c097c593fedcc5c4a9a18a",
+  "ruleId": "e086e5",
+  "ruleName": "Form field has non-empty accessible name",
+  "expected": "failed",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion hasAccessibleName was not verified (inapplicable): no element matched input:not([type=\"hidden\"]):not([type=\"button\"]):not([type=\"submit\"]):not([type=\"reset\"]), select, textarea"
+  ],
+  "statuses": [
+   "hasAccessibleName:inapplicable"
+  ]
+ },
+ {
   "id": "84e492b81cec73eb4b9996290cc34fb01a911d0c",
   "ruleId": "e086e5",
   "ruleName": "Form field has non-empty accessible name",
@@ -1258,19 +1271,6 @@
   ],
   "statuses": [
    "hasAccessibleName:fail"
-  ]
- },
- {
-  "id": "5891d23a51ac07d7b85d2b469f970637d45a6382",
-  "ruleId": "e086e5",
-  "ruleName": "Form field has non-empty accessible name",
-  "expected": "failed",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion hasAccessibleName was not verified (inapplicable): no element matched input:not([type=\"hidden\"]):not([type=\"button\"]):not([type=\"submit\"]):not([type=\"reset\"]), select, textarea"
-  ],
-  "statuses": [
-   "hasAccessibleName:inapplicable"
   ]
  },
  {
@@ -1287,7 +1287,7 @@
   ]
  },
  {
-  "id": "1547b7ef694cffb1d6c097c593fedcc5c4a9a18a",
+  "id": "5891d23a51ac07d7b85d2b469f970637d45a6382",
   "ruleId": "e086e5",
   "ruleName": "Form field has non-empty accessible name",
   "expected": "failed",
@@ -1358,7 +1358,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -1371,7 +1371,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -1384,7 +1384,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -1397,7 +1397,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -1410,23 +1410,10 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
-  ]
- },
- {
-  "id": "6b7942054af60bfa6ee5265f750e53979367a90c",
-  "ruleId": "ffd0e9",
-  "ruleName": "Heading has non-empty accessible name",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"heading\",\"name\":\"\",\"states\":{\"level\":1}}"
-  ],
-  "statuses": [
-   "hasAccessibleName:fail"
   ]
  },
  {
@@ -1443,33 +1430,20 @@
   ]
  },
  {
+  "id": "6b7942054af60bfa6ee5265f750e53979367a90c",
+  "ruleId": "ffd0e9",
+  "ruleName": "Heading has non-empty accessible name",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"heading\",\"name\":\"\",\"states\":{\"level\":1}}"
+  ],
+  "statuses": [
+   "hasAccessibleName:fail"
+  ]
+ },
+ {
   "id": "bf179de06bda7f9b3e3adcbd6ad0eb413d8bcd51",
-  "ruleId": "ffd0e9",
-  "ruleName": "Heading has non-empty accessible name",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"heading\",\"name\":\"\",\"states\":{\"level\":1}}"
-  ],
-  "statuses": [
-   "hasAccessibleName:fail"
-  ]
- },
- {
-  "id": "3adf9351567b2e293705311c1c3236b59b2b7867",
-  "ruleId": "ffd0e9",
-  "ruleName": "Heading has non-empty accessible name",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"heading\",\"name\":\"\",\"states\":{\"level\":1}}"
-  ],
-  "statuses": [
-   "hasAccessibleName:fail"
-  ]
- },
- {
-  "id": "844509125cecc49eac42403d1fbbc84f49a74ca2",
   "ruleId": "ffd0e9",
   "ruleName": "Heading has non-empty accessible name",
   "expected": "failed",
@@ -1508,7 +1482,20 @@
   ]
  },
  {
-  "id": "0af782abf9e6314ec4bd46d60b140e6f94b818b2",
+  "id": "844509125cecc49eac42403d1fbbc84f49a74ca2",
+  "ruleId": "ffd0e9",
+  "ruleName": "Heading has non-empty accessible name",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"heading\",\"name\":\"\",\"states\":{\"level\":1}}"
+  ],
+  "statuses": [
+   "hasAccessibleName:fail"
+  ]
+ },
+ {
+  "id": "3adf9351567b2e293705311c1c3236b59b2b7867",
   "ruleId": "ffd0e9",
   "ruleName": "Heading has non-empty accessible name",
   "expected": "failed",
@@ -1534,6 +1521,19 @@
   ]
  },
  {
+  "id": "0af782abf9e6314ec4bd46d60b140e6f94b818b2",
+  "ruleId": "ffd0e9",
+  "ruleName": "Heading has non-empty accessible name",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"heading\",\"name\":\"\",\"states\":{\"level\":1}}"
+  ],
+  "statuses": [
+   "hasAccessibleName:fail"
+  ]
+ },
+ {
   "id": "02156af5ed0fd0b6ffb49e8ff87649cd199ad9bc",
   "ruleId": "ffd0e9",
   "ruleName": "Heading has non-empty accessible name",
@@ -1547,6 +1547,19 @@
   ]
  },
  {
+  "id": "9e6fd0d4112ad490218f17263e36ec33f8adb8db",
+  "ruleId": "b5c3f8",
+  "ruleName": "HTML page has lang attribute",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "html-has-lang:pass"
+  ]
+ },
+ {
   "id": "2f3f2c774ba3e0ac44c37bdb43a34c85bf73e484",
   "ruleId": "b5c3f8",
   "ruleName": "HTML page has lang attribute",
@@ -1557,19 +1570,6 @@
   ],
   "statuses": [
    "html-has-lang:fail"
-  ]
- },
- {
-  "id": "9e6fd0d4112ad490218f17263e36ec33f8adb8db",
-  "ruleId": "b5c3f8",
-  "ruleName": "HTML page has lang attribute",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "html-has-lang:pass"
   ]
  },
  {
@@ -1638,26 +1638,26 @@
   ]
  },
  {
-  "id": "420078615633798993938edd512033d9a88020bb",
-  "ruleId": "bf051a",
-  "ruleName": "HTML page lang attribute has valid language tag",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "html-lang-valid:pass"
-  ]
- },
- {
   "id": "73848bd985bde636a3d21962036d1541cad24a9e",
   "ruleId": "bf051a",
   "ruleName": "HTML page lang attribute has valid language tag",
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "html-lang-valid:pass"
+  ]
+ },
+ {
+  "id": "420078615633798993938edd512033d9a88020bb",
+  "ruleId": "bf051a",
+  "ruleName": "HTML page lang attribute has valid language tag",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "html-lang-valid:pass"
@@ -1735,10 +1735,23 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "document-title:pass"
+  ]
+ },
+ {
+  "id": "de433a9bc062d2d05ee37ee005afca18c8e13cae",
+  "ruleId": "80af7b",
+  "ruleName": "Focusable element has no keyboard trap",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion noKeyboardTrap failed: expected \"focus can leave the region\", got \"focus cycled back to an element already visited inside body without escaping\""
+  ],
+  "statuses": [
+   "noKeyboardTrap:fail"
   ]
  },
  {
@@ -1748,7 +1761,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "document-title:pass"
@@ -1761,20 +1774,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "document-title:pass"
-  ]
- },
- {
-  "id": "1533146d80e1436c93eb9aae92e509027b329113",
-  "ruleId": "2779a5",
-  "ruleName": "HTML page has non-empty title",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "document-title:pass"
@@ -1787,7 +1787,20 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "document-title:pass"
+  ]
+ },
+ {
+  "id": "1533146d80e1436c93eb9aae92e509027b329113",
+  "ruleId": "2779a5",
+  "ruleName": "HTML page has non-empty title",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "document-title:pass"
@@ -1820,6 +1833,32 @@
   ]
  },
  {
+  "id": "00d0ca6f65fac3fda16eefab537af52f2f3ad1bb",
+  "ruleId": "cae760",
+  "ruleName": "Iframe element has non-empty accessible name",
+  "expected": "passed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"iframe\",\"name\":\"\"}"
+  ],
+  "statuses": [
+   "hasAccessibleName:fail"
+  ]
+ },
+ {
+  "id": "2813dd16dbc09fc3c554133cb3bc5ff2e27cd1bf",
+  "ruleId": "cae760",
+  "ruleName": "Iframe element has non-empty accessible name",
+  "expected": "passed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"iframe\",\"name\":\"\"}"
+  ],
+  "statuses": [
+   "hasAccessibleName:fail"
+  ]
+ },
+ {
   "id": "55c70bff5756ba6287b4f3096baf6ffcc22cac23",
   "ruleId": "2779a5",
   "ruleName": "HTML page has non-empty title",
@@ -1833,10 +1872,23 @@
   ]
  },
  {
-  "id": "00d0ca6f65fac3fda16eefab537af52f2f3ad1bb",
+  "id": "9d6c71a7f9d0e01551fd56c559dd665755881a08",
   "ruleId": "cae760",
   "ruleName": "Iframe element has non-empty accessible name",
   "expected": "passed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"iframe\",\"name\":\"\"}"
+  ],
+  "statuses": [
+   "hasAccessibleName:fail"
+  ]
+ },
+ {
+  "id": "5a15849f8c4be14525f19699608c7de01e95c3ff",
+  "ruleId": "cae760",
+  "ruleName": "Iframe element has non-empty accessible name",
+  "expected": "failed",
   "verdict": "FAIL",
   "reasons": [
    "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"iframe\",\"name\":\"\"}"
@@ -1882,45 +1934,6 @@
   ],
   "statuses": [
    "document-title:fail"
-  ]
- },
- {
-  "id": "2813dd16dbc09fc3c554133cb3bc5ff2e27cd1bf",
-  "ruleId": "cae760",
-  "ruleName": "Iframe element has non-empty accessible name",
-  "expected": "passed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"iframe\",\"name\":\"\"}"
-  ],
-  "statuses": [
-   "hasAccessibleName:fail"
-  ]
- },
- {
-  "id": "9d6c71a7f9d0e01551fd56c559dd665755881a08",
-  "ruleId": "cae760",
-  "ruleName": "Iframe element has non-empty accessible name",
-  "expected": "passed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"iframe\",\"name\":\"\"}"
-  ],
-  "statuses": [
-   "hasAccessibleName:fail"
-  ]
- },
- {
-  "id": "5a15849f8c4be14525f19699608c7de01e95c3ff",
-  "ruleId": "cae760",
-  "ruleName": "Iframe element has non-empty accessible name",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"iframe\",\"name\":\"\"}"
-  ],
-  "statuses": [
-   "hasAccessibleName:fail"
   ]
  },
  {
@@ -2002,26 +2015,26 @@
   ]
  },
  {
-  "id": "bd1c895bd29e87165b7e3bb21d7a3412975893c3",
-  "ruleId": "59796f",
-  "ruleName": "Image button has non-empty accessible name",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "input-image-alt:pass"
-  ]
- },
- {
   "id": "0b219e427b84db4c85edc337a456f482a0b0cf0d",
   "ruleId": "59796f",
   "ruleName": "Image button has non-empty accessible name",
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "input-image-alt:pass"
+  ]
+ },
+ {
+  "id": "bd1c895bd29e87165b7e3bb21d7a3412975893c3",
+  "ruleId": "59796f",
+  "ruleName": "Image button has non-empty accessible name",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "input-image-alt:pass"
@@ -2034,7 +2047,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "input-image-alt:pass"
@@ -2047,7 +2060,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "input-image-alt:pass"
@@ -2067,7 +2080,7 @@
   ]
  },
  {
-  "id": "e270162cd127ee4276c4b66f272879aab3d9573c",
+  "id": "f11d77fb406c27bc8889222f421cdd5e190de735",
   "ruleId": "59796f",
   "ruleName": "Image button has non-empty accessible name",
   "expected": "inapplicable",
@@ -2079,7 +2092,20 @@
   "statuses": []
  },
  {
-  "id": "f11d77fb406c27bc8889222f421cdd5e190de735",
+  "id": "f77e42583860e422fd19a03fc3a3d49749c11074",
+  "ruleId": "59796f",
+  "ruleName": "Image button has non-empty accessible name",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion input-image-alt failed: expected \"no input-image-alt violations\", got \"1 violation(s)\""
+  ],
+  "statuses": [
+   "input-image-alt:fail"
+  ]
+ },
+ {
+  "id": "e270162cd127ee4276c4b66f272879aab3d9573c",
   "ruleId": "59796f",
   "ruleName": "Image button has non-empty accessible name",
   "expected": "inapplicable",
@@ -2115,42 +2141,16 @@
   "statuses": []
  },
  {
-  "id": "f77e42583860e422fd19a03fc3a3d49749c11074",
-  "ruleId": "59796f",
-  "ruleName": "Image button has non-empty accessible name",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion input-image-alt failed: expected \"no input-image-alt violations\", got \"1 violation(s)\""
-  ],
-  "statuses": [
-   "input-image-alt:fail"
-  ]
- },
- {
   "id": "3d88001b930f22492878469bdcf7589f3aa3094d",
   "ruleId": "23a2a8",
   "ruleName": "Image has non-empty accessible name",
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
-  ]
- },
- {
-  "id": "e5ca3711c3a3ce76e765dbc52b2d0ce370df2042",
-  "ruleId": "59796f",
-  "ruleName": "Image button has non-empty accessible name",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion input-image-alt failed: expected \"no input-image-alt violations\", got \"1 violation(s)\""
-  ],
-  "statuses": [
-   "input-image-alt:fail"
   ]
  },
  {
@@ -2160,20 +2160,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "hasAccessibleName:pass"
-  ]
- },
- {
-  "id": "8c00e249b0d8cbbb17b01a5e7d9d482a1214207b",
-  "ruleId": "23a2a8",
-  "ruleName": "Image has non-empty accessible name",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -2190,6 +2177,32 @@
   ],
   "statuses": [
    "hasAccessibleName:inapplicable"
+  ]
+ },
+ {
+  "id": "8c00e249b0d8cbbb17b01a5e7d9d482a1214207b",
+  "ruleId": "23a2a8",
+  "ruleName": "Image has non-empty accessible name",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "hasAccessibleName:pass"
+  ]
+ },
+ {
+  "id": "e5ca3711c3a3ce76e765dbc52b2d0ce370df2042",
+  "ruleId": "59796f",
+  "ruleName": "Image button has non-empty accessible name",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion input-image-alt failed: expected \"no input-image-alt violations\", got \"1 violation(s)\""
+  ],
+  "statuses": [
+   "input-image-alt:fail"
   ]
  },
  {
@@ -2232,19 +2245,6 @@
   ]
  },
  {
-  "id": "7bf5216283e689e97550c18f5bcab90a8e65cf2d",
-  "ruleId": "23a2a8",
-  "ruleName": "Image has non-empty accessible name",
-  "expected": "failed",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion hasAccessibleName was not verified (inapplicable): no element matched img[alt]:not([alt=\"\"]), [role=\"img\"]"
-  ],
-  "statuses": [
-   "hasAccessibleName:inapplicable"
-  ]
- },
- {
   "id": "3a62cd2f89ce3ba11c288c38ae5ae10c168ff15b",
   "ruleId": "23a2a8",
   "ruleName": "Image has non-empty accessible name",
@@ -2271,7 +2271,7 @@
   ]
  },
  {
-  "id": "d08f71c9a0b65d318a9d442f5fb0e8b21c7cd2e5",
+  "id": "7bf5216283e689e97550c18f5bcab90a8e65cf2d",
   "ruleId": "23a2a8",
   "ruleName": "Image has non-empty accessible name",
   "expected": "failed",
@@ -2284,23 +2284,10 @@
   ]
  },
  {
-  "id": "0ff974acaa04b13774d731e66b0ac93335325e38",
+  "id": "d08f71c9a0b65d318a9d442f5fb0e8b21c7cd2e5",
   "ruleId": "23a2a8",
   "ruleName": "Image has non-empty accessible name",
   "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"img\",\"name\":\"\"}"
-  ],
-  "statuses": [
-   "hasAccessibleName:fail"
-  ]
- },
- {
-  "id": "dca0fbd9962861f98bb8c61a6f379dcee50f436f",
-  "ruleId": "23a2a8",
-  "ruleName": "Image has non-empty accessible name",
-  "expected": "inapplicable",
   "verdict": "INCONCLUSIVE",
   "reasons": [
    "assertion hasAccessibleName was not verified (inapplicable): no element matched img[alt]:not([alt=\"\"]), [role=\"img\"]"
@@ -2336,7 +2323,46 @@
   ]
  },
  {
+  "id": "0ff974acaa04b13774d731e66b0ac93335325e38",
+  "ruleId": "23a2a8",
+  "ruleName": "Image has non-empty accessible name",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"img\",\"name\":\"\"}"
+  ],
+  "statuses": [
+   "hasAccessibleName:fail"
+  ]
+ },
+ {
+  "id": "dca0fbd9962861f98bb8c61a6f379dcee50f436f",
+  "ruleId": "23a2a8",
+  "ruleName": "Image has non-empty accessible name",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion hasAccessibleName was not verified (inapplicable): no element matched img[alt]:not([alt=\"\"]), [role=\"img\"]"
+  ],
+  "statuses": [
+   "hasAccessibleName:inapplicable"
+  ]
+ },
+ {
   "id": "58f2fc4ecaee890180b53ec4e4afa24834ebd8a2",
+  "ruleId": "23a2a8",
+  "ruleName": "Image has non-empty accessible name",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion hasAccessibleName was not verified (inapplicable): no element matched img[alt]:not([alt=\"\"]), [role=\"img\"]"
+  ],
+  "statuses": [
+   "hasAccessibleName:inapplicable"
+  ]
+ },
+ {
+  "id": "1a5b1327fd34c16cff7c5a1e5ad54425a49c1fb8",
   "ruleId": "23a2a8",
   "ruleName": "Image has non-empty accessible name",
   "expected": "inapplicable",
@@ -2362,19 +2388,6 @@
   ]
  },
  {
-  "id": "1a5b1327fd34c16cff7c5a1e5ad54425a49c1fb8",
-  "ruleId": "23a2a8",
-  "ruleName": "Image has non-empty accessible name",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion hasAccessibleName was not verified (inapplicable): no element matched img[alt]:not([alt=\"\"]), [role=\"img\"]"
-  ],
-  "statuses": [
-   "hasAccessibleName:inapplicable"
-  ]
- },
- {
   "id": "0f773d7c780fa768eaba86aff6392d3e8dd7f239",
   "ruleId": "23a2a8",
   "ruleName": "Image has non-empty accessible name",
@@ -2394,7 +2407,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -2407,7 +2420,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -2420,7 +2433,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -2433,20 +2446,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "hasAccessibleName:pass"
-  ]
- },
- {
-  "id": "03653844ceb8f6cd95af81672123ea98323ce5c8",
-  "ruleId": "c487ae",
-  "ruleName": "Link has non-empty accessible name",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -2459,33 +2459,20 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
   ]
  },
  {
-  "id": "2917b821f0e317de992cad191ed67aeedb9f34c9",
+  "id": "03653844ceb8f6cd95af81672123ea98323ce5c8",
   "ruleId": "c487ae",
   "ruleName": "Link has non-empty accessible name",
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "hasAccessibleName:pass"
-  ]
- },
- {
-  "id": "014295a8bd7213fdbd69bc1c8ee44c48268370ec",
-  "ruleId": "c487ae",
-  "ruleName": "Link has non-empty accessible name",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -2498,7 +2485,33 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "hasAccessibleName:pass"
+  ]
+ },
+ {
+  "id": "2917b821f0e317de992cad191ed67aeedb9f34c9",
+  "ruleId": "c487ae",
+  "ruleName": "Link has non-empty accessible name",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "hasAccessibleName:pass"
+  ]
+ },
+ {
+  "id": "014295a8bd7213fdbd69bc1c8ee44c48268370ec",
+  "ruleId": "c487ae",
+  "ruleName": "Link has non-empty accessible name",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -2524,7 +2537,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -2532,19 +2545,6 @@
  },
  {
   "id": "113298e42bd5a240371affac3747a470c617610b",
-  "ruleId": "c487ae",
-  "ruleName": "Link has non-empty accessible name",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"link\",\"name\":\"\"}"
-  ],
-  "statuses": [
-   "hasAccessibleName:fail"
-  ]
- },
- {
-  "id": "43516ed6280651bc0bb5c4fe83ba5312bca2b58b",
   "ruleId": "c487ae",
   "ruleName": "Link has non-empty accessible name",
   "expected": "failed",
@@ -2583,6 +2583,19 @@
   ]
  },
  {
+  "id": "43516ed6280651bc0bb5c4fe83ba5312bca2b58b",
+  "ruleId": "c487ae",
+  "ruleName": "Link has non-empty accessible name",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"link\",\"name\":\"\"}"
+  ],
+  "statuses": [
+   "hasAccessibleName:fail"
+  ]
+ },
+ {
   "id": "51db96f8a86e965c58617540df61b15b8ba2aee3",
   "ruleId": "c487ae",
   "ruleName": "Link has non-empty accessible name",
@@ -2596,33 +2609,7 @@
   ]
  },
  {
-  "id": "7453d6a6491ddfe546eabb9f9cf1f01a96b9a805",
-  "ruleId": "c487ae",
-  "ruleName": "Link has non-empty accessible name",
-  "expected": "failed",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion hasAccessibleName was not verified (inapplicable): no element matched a[href], [role=\"link\"]"
-  ],
-  "statuses": [
-   "hasAccessibleName:inapplicable"
-  ]
- },
- {
   "id": "e1c9b4f7702d04de31ba52d5af5c63dd6863804a",
-  "ruleId": "c487ae",
-  "ruleName": "Link has non-empty accessible name",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"link\",\"name\":\"\"}"
-  ],
-  "statuses": [
-   "hasAccessibleName:fail"
-  ]
- },
- {
-  "id": "a139aa4402ef782bf321751276333b10aafd8e26",
   "ruleId": "c487ae",
   "ruleName": "Link has non-empty accessible name",
   "expected": "failed",
@@ -2648,7 +2635,46 @@
   ]
  },
  {
+  "id": "7453d6a6491ddfe546eabb9f9cf1f01a96b9a805",
+  "ruleId": "c487ae",
+  "ruleName": "Link has non-empty accessible name",
+  "expected": "failed",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion hasAccessibleName was not verified (inapplicable): no element matched a[href], [role=\"link\"]"
+  ],
+  "statuses": [
+   "hasAccessibleName:inapplicable"
+  ]
+ },
+ {
   "id": "8130b961773da8671837e6a633ca879d1edd28d0",
+  "ruleId": "c487ae",
+  "ruleName": "Link has non-empty accessible name",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"link\",\"name\":\"\"}"
+  ],
+  "statuses": [
+   "hasAccessibleName:fail"
+  ]
+ },
+ {
+  "id": "a139aa4402ef782bf321751276333b10aafd8e26",
+  "ruleId": "c487ae",
+  "ruleName": "Link has non-empty accessible name",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"link\",\"name\":\"\"}"
+  ],
+  "statuses": [
+   "hasAccessibleName:fail"
+  ]
+ },
+ {
+  "id": "8b39de5e01179f2ca0b55e8aae65a18766530003",
   "ruleId": "c487ae",
   "ruleName": "Link has non-empty accessible name",
   "expected": "failed",
@@ -2667,23 +2693,10 @@
   "expected": "inapplicable",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
-  ]
- },
- {
-  "id": "8b39de5e01179f2ca0b55e8aae65a18766530003",
-  "ruleId": "c487ae",
-  "ruleName": "Link has non-empty accessible name",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"link\",\"name\":\"\"}"
-  ],
-  "statuses": [
-   "hasAccessibleName:fail"
   ]
  },
  {
@@ -2697,6 +2710,19 @@
   ],
   "statuses": [
    "hasAccessibleName:fail"
+  ]
+ },
+ {
+  "id": "5116f124fc0436a5aed081a2a58362b9eb408575",
+  "ruleId": "c487ae",
+  "ruleName": "Link has non-empty accessible name",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion hasAccessibleName was not verified (inapplicable): no element matched a[href], [role=\"link\"]"
+  ],
+  "statuses": [
+   "hasAccessibleName:inapplicable"
   ]
  },
  {
@@ -2726,19 +2752,6 @@
   ]
  },
  {
-  "id": "5116f124fc0436a5aed081a2a58362b9eb408575",
-  "ruleId": "c487ae",
-  "ruleName": "Link has non-empty accessible name",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion hasAccessibleName was not verified (inapplicable): no element matched a[href], [role=\"link\"]"
-  ],
-  "statuses": [
-   "hasAccessibleName:inapplicable"
-  ]
- },
- {
   "id": "ea39aebd180dea8f516b21f6f1978c9266f94bba",
   "ruleId": "c487ae",
   "ruleName": "Link has non-empty accessible name",
@@ -2758,7 +2771,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -2771,7 +2784,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -2784,33 +2797,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "hasAccessibleName:pass"
-  ]
- },
- {
-  "id": "548c732a168369abdd8f84381574c7793ea0c2ce",
-  "ruleId": "m6b1q3",
-  "ruleName": "Menuitem has non-empty accessible name",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"menuitem\",\"name\":\"\"}"
-  ],
-  "statuses": [
-   "hasAccessibleName:fail"
-  ]
- },
- {
-  "id": "1dc4b6a2c8fc35f7a27d8bba22005ae862bda3d8",
-  "ruleId": "m6b1q3",
-  "ruleName": "Menuitem has non-empty accessible name",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "hasAccessibleName:pass"
@@ -2827,6 +2814,32 @@
   ],
   "statuses": [
    "hasAccessibleName:inapplicable"
+  ]
+ },
+ {
+  "id": "1dc4b6a2c8fc35f7a27d8bba22005ae862bda3d8",
+  "ruleId": "m6b1q3",
+  "ruleName": "Menuitem has non-empty accessible name",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "hasAccessibleName:pass"
+  ]
+ },
+ {
+  "id": "548c732a168369abdd8f84381574c7793ea0c2ce",
+  "ruleId": "m6b1q3",
+  "ruleName": "Menuitem has non-empty accessible name",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion hasAccessibleName failed: expected {\"namePattern\":\".+\"}, got {\"role\":\"menuitem\",\"name\":\"\"}"
+  ],
+  "statuses": [
+   "hasAccessibleName:fail"
   ]
  },
  {
@@ -2880,13 +2893,43 @@
   "statuses": []
  },
  {
+  "id": "f2a48cafddd30c8b9a918fe0fe664c44db253b0d",
+  "ruleId": "bc659a",
+  "ruleName": "Meta element has no refresh delay",
+  "expected": "failed",
+  "verdict": "ERROR",
+  "reasons": [
+   "page.goto: Navigation to \"http://127.0.0.1:54669/cases/f2a48cafddd30c8b9a918fe0fe664c44db253b0d.html\" is interrupted by "
+  ]
+ },
+ {
+  "id": "20c0295b10134c62b78994d3c952cbbfbf838030",
+  "ruleId": "bc659a",
+  "ruleName": "Meta element has no refresh delay",
+  "expected": "inapplicable",
+  "verdict": "ERROR",
+  "reasons": [
+   "page.goto: Navigation to \"http://127.0.0.1:54669/cases/20c0295b10134c62b78994d3c952cbbfbf838030.html\" is interrupted by "
+  ]
+ },
+ {
+  "id": "84b7a46e7e9cb736cc9327bce10240e943801ba6",
+  "ruleId": "bc659a",
+  "ruleName": "Meta element has no refresh delay",
+  "expected": "inapplicable",
+  "verdict": "ERROR",
+  "reasons": [
+   "page.goto: Navigation to \"http://127.0.0.1:54669/cases/84b7a46e7e9cb736cc9327bce10240e943801ba6.html\" is interrupted by "
+  ]
+ },
+ {
   "id": "4a37117137ddae558eb09d671f605fa2ad8d5367",
   "ruleId": "bc659a",
   "ruleName": "Meta element has no refresh delay",
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "meta-refresh:pass"
@@ -2906,16 +2949,13 @@
   ]
  },
  {
-  "id": "f2a48cafddd30c8b9a918fe0fe664c44db253b0d",
+  "id": "0cf51395718454dabba4bbad975f41fd51f33f4a",
   "ruleId": "bc659a",
   "ruleName": "Meta element has no refresh delay",
-  "expected": "failed",
-  "verdict": "FAIL",
+  "expected": "inapplicable",
+  "verdict": "ERROR",
   "reasons": [
-   "assertion meta-refresh failed: expected \"no meta-refresh violations\", got \"1 violation(s)\""
-  ],
-  "statuses": [
-   "meta-refresh:fail"
+   "page.goto: Navigation to \"http://127.0.0.1:54669/cases/0cf51395718454dabba4bbad975f41fd51f33f4a.html\" is interrupted by "
   ]
  },
  {
@@ -2929,6 +2969,16 @@
   ],
   "statuses": [
    "meta-refresh:fail"
+  ]
+ },
+ {
+  "id": "2cf5502b5807593934392d51f7500b0637a83d81",
+  "ruleId": "bc659a",
+  "ruleName": "Meta element has no refresh delay",
+  "expected": "inapplicable",
+  "verdict": "ERROR",
+  "reasons": [
+   "page.goto: Navigation to \"http://127.0.0.1:54669/cases/2cf5502b5807593934392d51f7500b0637a83d81.html\" is interrupted by "
   ]
  },
  {
@@ -2958,52 +3008,13 @@
   ]
  },
  {
-  "id": "20c0295b10134c62b78994d3c952cbbfbf838030",
-  "ruleId": "bc659a",
-  "ruleName": "Meta element has no refresh delay",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion meta-refresh was not verified (inapplicable): axe did not evaluate meta-refresh on this subtree"
-  ],
-  "statuses": [
-   "meta-refresh:inapplicable"
-  ]
- },
- {
-  "id": "84b7a46e7e9cb736cc9327bce10240e943801ba6",
-  "ruleId": "bc659a",
-  "ruleName": "Meta element has no refresh delay",
-  "expected": "inapplicable",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "meta-refresh:pass"
-  ]
- },
- {
-  "id": "0cf51395718454dabba4bbad975f41fd51f33f4a",
-  "ruleId": "bc659a",
-  "ruleName": "Meta element has no refresh delay",
-  "expected": "inapplicable",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "meta-refresh:pass"
-  ]
- },
- {
   "id": "26966d81745c8ab45553c3c305eacba632f4b11f",
   "ruleId": "bc659a",
   "ruleName": "Meta element has no refresh delay",
   "expected": "inapplicable",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "meta-refresh:pass"
@@ -3016,20 +3027,7 @@
   "expected": "inapplicable",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "meta-refresh:pass"
-  ]
- },
- {
-  "id": "2cf5502b5807593934392d51f7500b0637a83d81",
-  "ruleId": "bc659a",
-  "ruleName": "Meta element has no refresh delay",
-  "expected": "inapplicable",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "meta-refresh:pass"
@@ -3042,23 +3040,10 @@
   "expected": "inapplicable",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "meta-refresh:pass"
-  ]
- },
- {
-  "id": "83fc038ee6995b0318fc97bc2750d9604b544c82",
-  "ruleId": "b4f0c3",
-  "ruleName": "Meta viewport allows for zoom",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "meta-viewport:pass"
   ]
  },
  {
@@ -3068,7 +3053,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "meta-viewport:pass"
@@ -3081,7 +3066,20 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "meta-viewport:pass"
+  ]
+ },
+ {
+  "id": "83fc038ee6995b0318fc97bc2750d9604b544c82",
+  "ruleId": "b4f0c3",
+  "ruleName": "Meta viewport allows for zoom",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "meta-viewport:pass"
@@ -3159,7 +3157,7 @@
   "expected": "inapplicable",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "meta-viewport:pass"
@@ -3172,7 +3170,7 @@
   "expected": "inapplicable",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "meta-viewport:pass"
@@ -3185,7 +3183,7 @@
   "expected": "inapplicable",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "meta-viewport:pass"
@@ -3198,7 +3196,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-roles:pass"
@@ -3211,7 +3209,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-roles:pass"
@@ -3224,23 +3222,10 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-roles:pass"
-  ]
- },
- {
-  "id": "de433a9bc062d2d05ee37ee005afca18c8e13cae",
-  "ruleId": "80af7b",
-  "ruleName": "Focusable element has no keyboard trap",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion noKeyboardTrap failed: expected \"focus can leave the region\", got \"focus cycled back to an element already visited inside body without escaping\""
-  ],
-  "statuses": [
-   "noKeyboardTrap:fail"
   ]
  },
  {
@@ -3341,7 +3326,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-required-attr:pass"
@@ -3354,7 +3339,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-required-attr:pass"
@@ -3367,7 +3352,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-required-attr:pass"
@@ -3419,10 +3404,36 @@
   "expected": "inapplicable",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "aria-required-attr:pass"
+  ]
+ },
+ {
+  "id": "e64f0e222ab0002455b45f08a887c3226a7b4d71",
+  "ruleId": "oj04fd",
+  "ruleName": "Element in sequential focus order has visible focus",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "focusVisible:pass"
+  ]
+ },
+ {
+  "id": "1b7a2ed4290e55f4130c1dc715c4123dff398871",
+  "ruleId": "oj04fd",
+  "ruleName": "Element in sequential focus order has visible focus",
+  "expected": "passed",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "focusVisible:pass"
   ]
  },
  {
@@ -3436,58 +3447,6 @@
   ],
   "statuses": [
    "aria-required-attr:inapplicable"
-  ]
- },
- {
-  "id": "b3fe5c5105b3553e06cbe80a2c95eef5914a2b0d",
-  "ruleId": "oj04fd",
-  "ruleName": "Element in sequential focus order has visible focus",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion focusVisible is undecidable: no focusable elements inside body"
-  ],
-  "statuses": [
-   "focusVisible:inconclusive"
-  ]
- },
- {
-  "id": "1b7a2ed4290e55f4130c1dc715c4123dff398871",
-  "ruleId": "oj04fd",
-  "ruleName": "Element in sequential focus order has visible focus",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "focusVisible:pass"
-  ]
- },
- {
-  "id": "af1ec85ed52818990bc95f50677336f575d05ce1",
-  "ruleId": "oj04fd",
-  "ruleName": "Element in sequential focus order has visible focus",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion focusVisible is undecidable: no focusable elements inside body"
-  ],
-  "statuses": [
-   "focusVisible:inconclusive"
-  ]
- },
- {
-  "id": "e64f0e222ab0002455b45f08a887c3226a7b4d71",
-  "ruleId": "oj04fd",
-  "ruleName": "Element in sequential focus order has visible focus",
-  "expected": "passed",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "focusVisible:pass"
   ]
  },
  {
@@ -3510,10 +3469,36 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "focusVisible:pass"
+  ]
+ },
+ {
+  "id": "b3fe5c5105b3553e06cbe80a2c95eef5914a2b0d",
+  "ruleId": "oj04fd",
+  "ruleName": "Element in sequential focus order has visible focus",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion focusVisible is undecidable: 1 element(s) inside body can take focus programmatically, but the Tab key reached none of them. This engine's default tab order excludes them (WebKit does this unless macOS Full Keyboard Access is on), so keyboard behaviour cannot be measured here — it is not evidence the markup is wrong."
+  ],
+  "statuses": [
+   "focusVisible:inconclusive"
+  ]
+ },
+ {
+  "id": "af1ec85ed52818990bc95f50677336f575d05ce1",
+  "ruleId": "oj04fd",
+  "ruleName": "Element in sequential focus order has visible focus",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion focusVisible is undecidable: 3 element(s) inside body can take focus programmatically, but the Tab key reached none of them. This engine's default tab order excludes them (WebKit does this unless macOS Full Keyboard Access is on), so keyboard behaviour cannot be measured here — it is not evidence the markup is wrong."
+  ],
+  "statuses": [
+   "focusVisible:inconclusive"
   ]
  },
  {
@@ -3523,20 +3508,7 @@
   "expected": "inapplicable",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "focusVisible:pass"
-  ]
- },
- {
-  "id": "0a492595c81007ffe1ff2ca2a4a57fc24fe10635",
-  "ruleId": "oj04fd",
-  "ruleName": "Element in sequential focus order has visible focus",
-  "expected": "inapplicable",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "focusVisible:pass"
@@ -3549,7 +3521,20 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "focusVisible:pass"
+  ]
+ },
+ {
+  "id": "0a492595c81007ffe1ff2ca2a4a57fc24fe10635",
+  "ruleId": "oj04fd",
+  "ruleName": "Element in sequential focus order has visible focus",
+  "expected": "inapplicable",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "focusVisible:pass"
@@ -3562,7 +3547,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "td-headers-attr:pass"
@@ -3575,7 +3560,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "td-headers-attr:pass"
@@ -3588,7 +3573,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "td-headers-attr:pass"
@@ -3601,7 +3586,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "td-headers-attr:pass"
@@ -3614,7 +3599,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "td-headers-attr:pass"
@@ -3627,7 +3612,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "td-headers-attr:pass"
@@ -3640,7 +3625,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "td-headers-attr:pass"
@@ -3666,7 +3651,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "td-headers-attr:pass"
@@ -3674,6 +3659,19 @@
  },
  {
   "id": "5299339c3196acea1ca2091e1ecefc8678ab8e50",
+  "ruleId": "a25f45",
+  "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion td-headers-attr failed: expected \"no td-headers-attr violations\", got \"1 violation(s)\""
+  ],
+  "statuses": [
+   "td-headers-attr:fail"
+  ]
+ },
+ {
+  "id": "a376cd9a2dab75096ea41cf3178cfce91e803cea",
   "ruleId": "a25f45",
   "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
   "expected": "failed",
@@ -3698,19 +3696,6 @@
   "statuses": []
  },
  {
-  "id": "a376cd9a2dab75096ea41cf3178cfce91e803cea",
-  "ruleId": "a25f45",
-  "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion td-headers-attr failed: expected \"no td-headers-attr violations\", got \"1 violation(s)\""
-  ],
-  "statuses": [
-   "td-headers-attr:fail"
-  ]
- },
- {
   "id": "48a474d8339827ca31a341e784a6ebbc2b52ab10",
   "ruleId": "a25f45",
   "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
@@ -3730,7 +3715,7 @@
   "expected": "passed",
   "verdict": "PASS",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
    "minimumContrast:pass"
@@ -3750,6 +3735,19 @@
   ]
  },
  {
+  "id": "98f8a6a4387e780e8fbcd8201244750091df857a",
+  "ruleId": "a25f45",
+  "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
+  "expected": "inapplicable",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "td-headers-attr:pass"
+  ]
+ },
+ {
   "id": "b09119e2816b6b59ed986cf7659cbfb0834ae42a",
   "ruleId": "afw4f7",
   "ruleName": "Text has minimum contrast",
@@ -3763,42 +3761,16 @@
   ]
  },
  {
-  "id": "98f8a6a4387e780e8fbcd8201244750091df857a",
-  "ruleId": "a25f45",
-  "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
-  "expected": "inapplicable",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "td-headers-attr:pass"
-  ]
- },
- {
   "id": "b84e9e1a57fce9aeba150ee3b3f9284c6a86620b",
   "ruleId": "afw4f7",
   "ruleName": "Text has minimum contrast",
   "expected": "passed",
   "verdict": "INCONCLUSIVE",
   "reasons": [
-   "assertion minimumContrast is undecidable: contrast cannot be computed for this element (background is an image or gradient (url(\"http://127.0.0.1:60737/test-assets/contrast/black-hole.)) — resolve or waive it explicitly"
+   "assertion minimumContrast is undecidable: contrast cannot be computed for this element (background is an image or gradient (url(\"http://127.0.0.1:54669/test-assets/contrast/black-hole.)) — resolve or waive it explicitly"
   ],
   "statuses": [
    "minimumContrast:inconclusive"
-  ]
- },
- {
-  "id": "3501cb7303834d272bc333b973995e9a9ae0f0e8",
-  "ruleId": "afw4f7",
-  "ruleName": "Text has minimum contrast",
-  "expected": "passed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"3.66:1 (rgb(0, 0, 0) on rgb(102, 102, 102), 24px, large text)\""
-  ],
-  "statuses": [
-   "minimumContrast:fail"
   ]
  },
  {
@@ -3815,19 +3787,6 @@
   ]
  },
  {
-  "id": "0b212e48dbb2517256ee6f8235ad550ac8d5ba64",
-  "ruleId": "afw4f7",
-  "ruleName": "Text has minimum contrast",
-  "expected": "passed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"3.66:1 (rgb(0, 0, 0) on rgb(102, 102, 102), 16px)\""
-  ],
-  "statuses": [
-   "minimumContrast:fail"
-  ]
- },
- {
   "id": "d496254239c30419f2d57ea643dae036d1151832",
   "ruleId": "a25f45",
   "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
@@ -3838,6 +3797,45 @@
   ],
   "statuses": [
    "td-headers-attr:inapplicable"
+  ]
+ },
+ {
+  "id": "3501cb7303834d272bc333b973995e9a9ae0f0e8",
+  "ruleId": "afw4f7",
+  "ruleName": "Text has minimum contrast",
+  "expected": "passed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"3.66:1 (rgb(0, 0, 0) on rgb(102, 102, 102), 24px, large text)\""
+  ],
+  "statuses": [
+   "minimumContrast:fail"
+  ]
+ },
+ {
+  "id": "c762c64d2fad555db40034d643e8f12cd5bcddc4",
+  "ruleId": "a25f45",
+  "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
+  "expected": "inapplicable",
+  "verdict": "PASS",
+  "reasons": [
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "statuses": [
+   "td-headers-attr:pass"
+  ]
+ },
+ {
+  "id": "0b212e48dbb2517256ee6f8235ad550ac8d5ba64",
+  "ruleId": "afw4f7",
+  "ruleName": "Text has minimum contrast",
+  "expected": "passed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"3.66:1 (rgb(0, 0, 0) on rgb(102, 102, 102), 16px)\""
+  ],
+  "statuses": [
+   "minimumContrast:fail"
   ]
  },
  {
@@ -3867,19 +3865,6 @@
   ]
  },
  {
-  "id": "c762c64d2fad555db40034d643e8f12cd5bcddc4",
-  "ruleId": "a25f45",
-  "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
-  "expected": "inapplicable",
-  "verdict": "PASS",
-  "reasons": [
-   "1 assertion(s) passed with no regression"
-  ],
-  "statuses": [
-   "td-headers-attr:pass"
-  ]
- },
- {
   "id": "25998b8737470e28b6a3de8bb775f1d7acc81008",
   "ruleId": "afw4f7",
   "ruleName": "Text has minimum contrast",
@@ -3890,6 +3875,45 @@
   ],
   "statuses": [
    "minimumContrast:fail"
+  ]
+ },
+ {
+  "id": "76cfbf9680b3ecc83029d8eefc6e037bd5075fab",
+  "ruleId": "afw4f7",
+  "ruleName": "Text has minimum contrast",
+  "expected": "failed",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion minimumContrast is undecidable: contrast cannot be computed for this element (background is an image or gradient (linear-gradient(to right, rgb(255, 255, 255), rgb(0, 0, 255))) — resolve or waive it explicitly"
+  ],
+  "statuses": [
+   "minimumContrast:inconclusive"
+  ]
+ },
+ {
+  "id": "3da68fb99173bb3e1f102d6da9a1f0e397694907",
+  "ruleId": "a25f45",
+  "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
+  "expected": "inapplicable",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion td-headers-attr was not verified (inapplicable): axe did not evaluate td-headers-attr on this subtree"
+  ],
+  "statuses": [
+   "td-headers-attr:inapplicable"
+  ]
+ },
+ {
+  "id": "11ec274fc1fdac1792436368e7ad1b25bfa50370",
+  "ruleId": "afw4f7",
+  "ruleName": "Text has minimum contrast",
+  "expected": "failed",
+  "verdict": "INCONCLUSIVE",
+  "reasons": [
+   "assertion minimumContrast is undecidable: contrast cannot be computed for this element (background is an image or gradient (url(\"http://127.0.0.1:54669/test-assets/contrast/black-hole.)) — resolve or waive it explicitly"
+  ],
+  "statuses": [
+   "minimumContrast:inconclusive"
   ]
  },
  {
@@ -3916,45 +3940,6 @@
   ],
   "statuses": [
    "minimumContrast:inconclusive"
-  ]
- },
- {
-  "id": "76cfbf9680b3ecc83029d8eefc6e037bd5075fab",
-  "ruleId": "afw4f7",
-  "ruleName": "Text has minimum contrast",
-  "expected": "failed",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion minimumContrast is undecidable: contrast cannot be computed for this element (background is an image or gradient (linear-gradient(to right, rgb(255, 255, 255), rgb(0, 0, 255))) — resolve or waive it explicitly"
-  ],
-  "statuses": [
-   "minimumContrast:inconclusive"
-  ]
- },
- {
-  "id": "11ec274fc1fdac1792436368e7ad1b25bfa50370",
-  "ruleId": "afw4f7",
-  "ruleName": "Text has minimum contrast",
-  "expected": "failed",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion minimumContrast is undecidable: contrast cannot be computed for this element (background is an image or gradient (url(\"http://127.0.0.1:60737/test-assets/contrast/black-hole.)) — resolve or waive it explicitly"
-  ],
-  "statuses": [
-   "minimumContrast:inconclusive"
-  ]
- },
- {
-  "id": "3da68fb99173bb3e1f102d6da9a1f0e397694907",
-  "ruleId": "a25f45",
-  "ruleName": "Headers attribute specified on a cell refers to cells in the same table element",
-  "expected": "inapplicable",
-  "verdict": "INCONCLUSIVE",
-  "reasons": [
-   "assertion td-headers-attr was not verified (inapplicable): axe did not evaluate td-headers-attr on this subtree"
-  ],
-  "statuses": [
-   "td-headers-attr:inapplicable"
   ]
  },
  {
@@ -3997,19 +3982,6 @@
   ]
  },
  {
-  "id": "8edb54199f19f6b983aafe6dfd04a4710f23c3ea",
-  "ruleId": "afw4f7",
-  "ruleName": "Text has minimum contrast",
-  "expected": "failed",
-  "verdict": "FAIL",
-  "reasons": [
-   "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"3.86:1 (rgb(119, 119, 119) on rgb(238, 238, 238), 16px)\""
-  ],
-  "statuses": [
-   "minimumContrast:fail"
-  ]
- },
- {
   "id": "d8f7599e8226f12a4414539f655bf6b36fa15f10",
   "ruleId": "afw4f7",
   "ruleName": "Text has minimum contrast",
@@ -4020,6 +3992,19 @@
   ],
   "statuses": [
    "minimumContrast:inconclusive"
+  ]
+ },
+ {
+  "id": "8edb54199f19f6b983aafe6dfd04a4710f23c3ea",
+  "ruleId": "afw4f7",
+  "ruleName": "Text has minimum contrast",
+  "expected": "failed",
+  "verdict": "FAIL",
+  "reasons": [
+   "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"3.86:1 (rgb(119, 119, 119) on rgb(238, 238, 238), 16px)\""
+  ],
+  "statuses": [
+   "minimumContrast:fail"
   ]
  },
  {
@@ -4062,16 +4047,16 @@
   ]
  },
  {
-  "id": "ae9c5ac945546b60ea8bb7bba64680da26dfe7e4",
+  "id": "28a2fa1fbe147515d4abd03996e6d481616282da",
   "ruleId": "afw4f7",
   "ruleName": "Text has minimum contrast",
   "expected": "inapplicable",
-  "verdict": "PASS",
+  "verdict": "FAIL",
   "reasons": [
-   "1 assertion(s) passed with no regression"
+   "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"3.54:1 (rgb(136, 136, 136) on rgb(255, 255, 255), 16px)\""
   ],
   "statuses": [
-   "minimumContrast:pass"
+   "minimumContrast:fail"
   ]
  },
  {
@@ -4088,20 +4073,20 @@
   ]
  },
  {
-  "id": "9573b85ae25b158899fcba32685475efe8e97a96",
+  "id": "ae9c5ac945546b60ea8bb7bba64680da26dfe7e4",
   "ruleId": "afw4f7",
   "ruleName": "Text has minimum contrast",
   "expected": "inapplicable",
-  "verdict": "FAIL",
+  "verdict": "PASS",
   "reasons": [
-   "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"3.54:1 (rgb(136, 136, 136) on rgb(255, 255, 255), 16px)\""
+   "1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
   ],
   "statuses": [
-   "minimumContrast:fail"
+   "minimumContrast:pass"
   ]
  },
  {
-  "id": "28a2fa1fbe147515d4abd03996e6d481616282da",
+  "id": "9573b85ae25b158899fcba32685475efe8e97a96",
   "ruleId": "afw4f7",
   "ruleName": "Text has minimum contrast",
   "expected": "inapplicable",

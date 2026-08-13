@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>A selector whose matches straddle a shadow boundary</title>
+
+<!--
+  `#panel .gauge` matches TWO elements the way Playwright's locator sees the
+  page: one in the light DOM, one inside <sv-gauge>'s shadow root.
+
+  G2b's piercing resolver re-runs the selector at each shadow root, where
+  `#panel .gauge` matches nothing (there is no #panel inside the shadow tree) —
+  the `#scope .thing` shape every real spec uses. So it resolves exactly one of
+  the two.
+
+  The two carry DIFFERENT values on purpose: the resolvable one satisfies the
+  expectation and the unreachable one does not, so evaluating the subset while
+  claiming "every match satisfies" is a false-PASS rather than a harmless
+  shortcut.
+-->
+<div id="panel">
+  <div class="gauge" role="slider" aria-label="Light"
+       aria-valuenow="70" aria-valuetext="70 percent" tabindex="0">70</div>
+  <sv-gauge></sv-gauge>
+</div>
+
+<script>
+  customElements.define('sv-gauge', class extends HTMLElement {
+    connectedCallback() {
+      this.attachShadow({ mode: 'open' }).innerHTML =
+        '<div class="gauge" role="slider" aria-label="Shadow" ' +
+        'aria-valuenow="20" aria-valuetext="20 percent" tabindex="0">20</div>';
+    }
+  });
+</script>

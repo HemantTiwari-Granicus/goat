@@ -29,9 +29,29 @@ importers:
       '@wcag-bot/assertion-spec':
         specifier: workspace:*
         version: link:../../packages/assertion-spec
+      '@wcag-bot/codemod':
+        specifier: workspace:*
+        version: link:../../packages/codemod
       '@wcag-bot/gate0':
         specifier: workspace:*
         version: link:../../packages/gate0
+
+  eval/phase3: {}
+
+  eval/phase5:
+    dependencies:
+      '@wcag-bot/a11y-verify':
+        specifier: workspace:*
+        version: link:../../packages/a11y-verify
+      '@wcag-bot/codemod':
+        specifier: workspace:*
+        version: link:../../packages/codemod
+      '@wcag-bot/runner':
+        specifier: workspace:*
+        version: link:../../packages/runner
+      playwright:
+        specifier: ^1.62.1
+        version: 1.62.1
 
   packages/a11y-verify:
     dependencies:
@@ -73,11 +93,72 @@ importers:
         specifier: ^4.0.3
         version: 4.0.3
 
+  packages/cli:
+    dependencies:
+      '@wcag-bot/assertion-spec':
+        specifier: workspace:*
+        version: link:../assertion-spec
+      '@wcag-bot/inference':
+        specifier: workspace:*
+        version: link:../inference
+      '@wcag-bot/mcp-server':
+        specifier: workspace:*
+        version: link:../mcp-server
+
+  packages/codemod:
+    dependencies:
+      '@wcag-bot/assertion-spec':
+        specifier: workspace:*
+        version: link:../assertion-spec
+    devDependencies:
+      '@wcag-bot/runner':
+        specifier: workspace:*
+        version: link:../runner
+
   packages/gate0:
     dependencies:
       '@wcag-bot/assertion-spec':
         specifier: workspace:*
         version: link:../assertion-spec
+
+  packages/inference:
+    dependencies:
+      '@wcag-bot/assertion-spec':
+        specifier: workspace:*
+        version: link:../assertion-spec
+      '@wcag-bot/gate0':
+        specifier: workspace:*
+        version: link:../gate0
+
+  packages/mcp-server:
+    dependencies:
+      '@wcag-bot/a11y-verify':
+        specifier: workspace:*
+        version: link:../a11y-verify
+      '@wcag-bot/assertion-spec':
+        specifier: workspace:*
+        version: link:../assertion-spec
+      '@wcag-bot/gate0':
+        specifier: workspace:*
+        version: link:../gate0
+      '@wcag-bot/inference':
+        specifier: workspace:*
+        version: link:../inference
+
+  packages/runner:
+    dependencies:
+      '@wcag-bot/a11y-verify':
+        specifier: workspace:*
+        version: link:../a11y-verify
+      '@wcag-bot/assertion-spec':
+        specifier: workspace:*
+        version: link:../assertion-spec
+      '@wcag-bot/gate0':
+        specifier: workspace:*
+        version: link:../gate0
+      playwright:
+        specifier: ^1.62.1
+        version: 1.62.1
 
 packages:
 

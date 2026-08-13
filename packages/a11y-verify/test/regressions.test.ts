@@ -8,7 +8,7 @@ import {
   createCdpAxTreeGate,
   verify,
   computeVerdict,
-  EMPTY_REGRESSION,
+  CLEAN_REGRESSION,
   needsCdp,
   type Gate,
   type PageSession,
@@ -78,6 +78,7 @@ describe('spec/outcome reconciliation', () => {
     ]);
     const typo: Gate = {
       id: 'G1',
+      mutatesPage: false,
       appliesTo: () => true,
       run: async () => ({
         gate: 'G1',
@@ -101,8 +102,9 @@ describe('spec/outcome reconciliation', () => {
         { assertionId: 'a1', status: 'pass' },
         { assertionId: 'a2', status: 'inapplicable', reason: 'rule not evaluated' },
       ],
-      regression: EMPTY_REGRESSION,
+      regression: CLEAN_REGRESSION,
       expectedAssertionIds: ['a1', 'a2'],
+      regressionExpectation: 'not-expected',
     });
     expect(d.verdict).toBe('INCONCLUSIVE');
     expect(d.reasons.join(' ')).toMatch(/a2 was not verified/);
@@ -122,8 +124,9 @@ describe('spec/outcome reconciliation', () => {
         },
       },
       target: [{ assertionId: 'a1', status: 'pass' }],
-      regression: EMPTY_REGRESSION,
+      regression: CLEAN_REGRESSION,
       expectedAssertionIds: ['a1'],
+      regressionExpectation: 'not-expected',
     });
     expect(d.verdict).toBe('FAIL');
     expect(d.reasons.join(' ')).toMatch(/G5 reported failure/);
@@ -139,6 +142,7 @@ describe('gate registration', () => {
     ]);
     const g = (status: 'pass' | 'fail'): Gate => ({
       id: 'G2a',
+      mutatesPage: false,
       appliesTo: () => true,
       run: async () => ({
         gate: 'G2a',
@@ -157,6 +161,7 @@ describe('gate registration', () => {
     ]);
     const malformed = {
       id: 'G1',
+      mutatesPage: false,
       appliesTo: () => true,
       run: async () => ({ gate: 'G1', status: 'pass', durationMs: 1 }),
     } as unknown as Gate;
@@ -239,6 +244,7 @@ describe('state observability', () => {
 
     const result = await verify({
       spec,
+      run: 'unpatched',
       gates: [createAriaSnapshotGate(session), createCdpAxTreeGate(session)],
     });
     expect(result.verdict).toBe('PASS');

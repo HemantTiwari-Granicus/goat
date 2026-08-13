@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>runner fixture — the defect</title>
+<!--
+  DMSMVR-4209's shape, minimised: an aria-label on a generic wrapper, so a
+  screen reader announces the hook instead of the content. Decided by G8, which
+  keeps these tests off the behaviour gate and therefore fast.
+-->
+<section id="edit">
+  <div class="wrap"><div aria-label="record-title">Quarterly Review</div></div>
+</section>
+<section id="other">
+  <button id="ok" aria-label="Save">S</button>
+</section>

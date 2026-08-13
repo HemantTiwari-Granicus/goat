@@ -13,6 +13,30 @@ import { z } from 'zod';
 export const PrioritySchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
 
 /**
+ * Does this announcement phrase contain a segment that is blank once trimmed?
+ *
+ * **This is the contract between the schema and G3, and it lives in one place
+ * on purpose.** The two previously disagreed about "empty": `min(1)` accepted
+ * `' '`, the gate normalised it to `''`, and an empty needle matches an empty
+ * announcement segment — an assertion that cannot fail, measured as a PASS on
+ * the announcement `"link, Ada, , Lovelace"`. Round 7 fixed the identical
+ * disagreement for `target.selector`; two copies of "empty" is how it recurs.
+ *
+ * Segments, not the whole string, because segments are what G3 compares:
+ * announcements are comma-delimited (`"role, name, state"`) and a phrase may
+ * span several of them. A whole-string trim would still admit `'Ada, , Lovelace'`
+ * — what `${first}, ${middle}, ${last}` renders with no middle name — whose
+ * empty middle asserts nothing while the phrase looks specific.
+ *
+ * Emptiness is decided by `trim()` alone, matching the gate's normaliser
+ * (`trim().toLowerCase().replace(/\s+/g, ' ')`), which lower-casing and
+ * whitespace-collapsing cannot change.
+ */
+export function hasBlankPhraseSegment(phrase: string): boolean {
+  return phrase.split(',').some((segment) => segment.trim() === '');
+}
+
+/**
  * Drives a component to the state under test. Mounting alone is not enough —
  * many accessibility bugs are stateful (dialog open, menu expanded, error shown).
  * Mirrors ARIA-AT's own `setupScript` column, which solves the same problem.
@@ -169,6 +193,15 @@ export const AssertionSchema = z.discriminatedUnion('kind', [
         /** How many elements must match. Absence is a FAIL, never inapplicable. */
         count: z.number().int().nonnegative().optional(),
       })
+      // `.strict()`, for the same reason `AxExpectationSchema` has it — and it
+      // was missed here, in a gate written afterwards, exactly as the
+      // `attributePresent: {}` hole was. A non-strict `z.object` STRIPS unknown
+      // keys, so `{ attributeAbsent: ['aria-label'], attributePresnt: {…} }`
+      // validated as `{ attributeAbsent: […] }`: half the expectation vanished
+      // and the survivor decided the verdict. The `.refine` below cannot see it
+      // — it only fires when EVERY key is unrecognised, which is not how a
+      // misspelling occurs in practice.
+      .strict()
       .refine((v) => Object.keys(v).length > 0, {
         message: 'expectation must assert at least one property',
       }),
@@ -184,7 +217,26 @@ export const AssertionSchema = z.discriminatedUnion('kind', [
     kind: z.literal('announcement'),
     id: z.string().min(1),
     steps: z.array(SetupStepSchema),
-    expectPhrases: z.array(z.string().min(1)).min(1),
+    /**
+     * Phrases a screen reader must announce, in order.
+     *
+     * Segment-non-blank, not just non-empty. `z.string().min(1)` accepted `' '`,
+     * G3 normalises before matching, and an empty needle matches an empty
+     * announcement segment — **an assertion that cannot fail**. That is the same
+     * validator-vs-consumer disagreement round 7 fixed for `target.selector`.
+     *
+     * The rule is stated in the vocabulary the consumer actually uses: G3
+     * matches whole comma-delimited SEGMENTS, so a whole-string trim would still
+     * admit `'Ada, , Lovelace'` — the shape `${first}, ${middle}, ${last}`
+     * produces with no middle name, and the shape that made the measured
+     * false-PASS. The predicate is shared with the gate rather than restated,
+     * because two copies of "empty" are exactly how the two drifted apart.
+     */
+    expectPhrases: z.array(z.string().refine((v) => !hasBlankPhraseSegment(v), {
+      message:
+        'announcement phrase segments must not be empty or whitespace-only — an empty ' +
+        'segment matches an empty announcement segment, so the phrase cannot fail',
+    })).min(1),
   }),
   z.object({
     kind: z.literal('behavior'),

@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "outDir": "./dist", "rootDir": "./src" },
+  "include": ["src/**/*"],
+  "references": [
+    { "path": "../assertion-spec" },
+    { "path": "../gate0" },
+    { "path": "../inference" },
+    { "path": "../a11y-verify" }
+  ]
+}

@@ -7,7 +7,7 @@ import {
   formatFeedback,
   madeProgress,
   countFailing,
-  EMPTY_REGRESSION,
+  CLEAN_REGRESSION,
   type Gate,
   type GateResult,
   type AssertionOutcome,
@@ -36,11 +36,17 @@ const outcome = (o: Partial<AssertionOutcome> & { assertionId: string }): Assert
 
 const gate = (id: Gate['id'], result: Partial<GateResult>): Gate => ({
   id,
+  // These stubs return canned results and never reach a page, so read-only is
+  // the honest declaration whatever the id says.
+  mutatesPage: false,
   appliesTo: () => true,
   run: async () => ({ gate: id, status: 'pass', assertions: [], durationMs: 1, ...result }),
 });
 
-const regression = (r: Partial<Regression> = {}): Regression => ({ ...EMPTY_REGRESSION, ...r });
+// Measured and clean by default: these cases are about verdict precedence, and
+// each of them means "somebody looked". The unmeasured state is a third value
+// now, exercised in adversarial-round10.test.ts.
+const regression = (r: Partial<Regression> = {}): Regression => ({ ...CLEAN_REGRESSION, ...r });
 
 describe('verdict precedence', () => {
   it('PASSes when assertions pass and nothing regressed', () => {
@@ -49,6 +55,7 @@ describe('verdict precedence', () => {
       target: [outcome({ assertionId: 'a1', status: 'pass' })],
       regression: regression(),
       expectedAssertionIds: ['a1'],
+      regressionExpectation: 'not-expected',
     });
     expect(d.verdict).toBe('PASS');
   });
@@ -62,6 +69,7 @@ describe('verdict precedence', () => {
       target: [outcome({ assertionId: 'a1', status: 'pass' })],
       regression: regression(),
       expectedAssertionIds: ['a1', 'a2-no-gate-covers-this'],
+      regressionExpectation: 'not-expected',
     });
     expect(d.verdict).toBe('INCONCLUSIVE');
     expect(d.reasons.join(' ')).toMatch(/a2-no-gate-covers-this/);
@@ -81,6 +89,7 @@ describe('verdict precedence', () => {
       target: [outcome({ assertionId: 'a1', status: 'fail' })],
       regression: regression(),
       expectedAssertionIds: ['a1'],
+      regressionExpectation: 'not-expected',
     });
     expect(d.verdict).toBe('INCONCLUSIVE');
     expect(d.reasons.join(' ')).toMatch(/harness did not load/);
@@ -93,6 +102,7 @@ describe('verdict precedence', () => {
       target: [outcome({ assertionId: 'a1', status: 'fail', expected: 'button', actual: '' })],
       regression: regression(),
       expectedAssertionIds: ['a1'],
+      regressionExpectation: 'not-expected',
     });
     expect(d.verdict).toBe('FAIL');
   });
@@ -107,6 +117,7 @@ describe('verdict precedence', () => {
         newViolations: [{ engine: 'axe', ruleId: 'duplicate-id', fingerprint: 'body>div[2]' }],
       }),
       expectedAssertionIds: ['a1'],
+      regressionExpectation: 'not-expected',
     });
     expect(d.verdict).toBe('FAIL');
     expect(d.reasons.join(' ')).toMatch(/duplicate-id/);
@@ -118,6 +129,7 @@ describe('verdict precedence', () => {
       target: [outcome({ assertionId: 'a1', status: 'pass' })],
       regression: regression({ axTreeDiff: [{ selector: 'nav', change: 'role removed' }] }),
       expectedAssertionIds: ['a1'],
+      regressionExpectation: 'not-expected',
     });
     expect(d.verdict).toBe('FAIL');
   });
@@ -131,6 +143,7 @@ describe('verdict precedence', () => {
         unresolvedIncomplete: [{ engine: 'axe', ruleId: 'color-contrast', fingerprint: '.hero h1' }],
       }),
       expectedAssertionIds: ['a1'],
+      regressionExpectation: 'not-expected',
     });
     expect(d.verdict).toBe('FAIL');
     expect(d.reasons.join(' ')).toMatch(/resolve or waive/);
@@ -150,6 +163,7 @@ describe('verdict precedence', () => {
       ],
       regression: regression(),
       expectedAssertionIds: ['a1', 'changeModeFromReading'],
+      regressionExpectation: 'not-expected',
     });
     expect(d.verdict).toBe('INCONCLUSIVE');
     expect(d.reasons.join(' ')).toMatch(/requires a real assistive technology/);
@@ -161,13 +175,20 @@ describe('verdict precedence', () => {
       target: [outcome({ assertionId: 'a1', status: 'inapplicable' })],
       regression: regression(),
       expectedAssertionIds: ['a1'],
+      regressionExpectation: 'not-expected',
     });
     expect(d.verdict).toBe('INCONCLUSIVE');
     expect(d.reasons.join(' ')).toMatch(/nothing was verified|a1/);
   });
 
   it('refuses to PASS when no assertions ran at all', () => {
-    const d = computeVerdict({ gates: {}, target: [], regression: regression(), expectedAssertionIds: [] });
+    const d = computeVerdict({
+      gates: {},
+      target: [],
+      regression: regression(),
+      expectedAssertionIds: [],
+      regressionExpectation: 'not-expected',
+    });
     expect(d.verdict).toBe('INCONCLUSIVE');
   });
 });
@@ -188,6 +209,7 @@ describe('gate isolation', () => {
   it('turns a throwing gate into INCONCLUSIVE rather than taking down the run', async () => {
     const boom: Gate = {
       id: 'G3',
+      mutatesPage: false,
       appliesTo: () => true,
       run: async () => {
         throw new Error('simulator crashed');
@@ -200,9 +222,10 @@ describe('gate isolation', () => {
   });
 
   it('skips gates with nothing to decide', async () => {
-    const skipped: Gate = { id: 'G7', appliesTo: () => false, run: async () => ({ gate: 'G7', status: 'pass', assertions: [], durationMs: 0 }) };
+    const skipped: Gate = { id: 'G7', mutatesPage: false, appliesTo: () => false, run: async () => ({ gate: 'G7', status: 'pass', assertions: [], durationMs: 0 }) };
     const result = await verify({
       spec,
+      run: 'unpatched',
       gates: [skipped, gate('G1', { assertions: [outcome({ assertionId: 'a1' })] })],
     });
     expect(result.gates.G7?.status).toBe('skipped');

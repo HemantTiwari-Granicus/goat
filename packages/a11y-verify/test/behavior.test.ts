@@ -44,7 +44,8 @@ const run = (assertions: Assertion[], selector: string, setup?: SetupStep[]) => 
     await session.page.goto(FIXTURE, { waitUntil: 'load' });
     await applySetup(session.page, spec.substrate.setup);
   };
-  return verify({ spec, gates: [createBehaviorGate(session, { reset })] });
+  // Fixture scans, nothing patched — declared so unmeasured-regression PASSes stay legal here.
+  return verify({ spec, run: 'unpatched', gates: [createBehaviorGate(session, { reset })] });
 };
 
 const OPEN_DIALOG: SetupStep[] = [{ do: 'click', selector: '#open-dialog' }];
@@ -307,4 +308,82 @@ describe('review regressions', () => {
     const gate = createBehaviorGate(session, { reset: async () => {} });
     expect(gate.mutatesPage).toBe(true);
   });
+});
+
+/**
+ * D11's residual — the one calibration number that would not sit still.
+ *
+ * `correctly FAILed` was 91 **or** 92 across runs, and the case that moved was
+ * always ACT `80af7b` / `de433a9bc062…`:
+ *
+ *     <a href="#">Link 1</a>
+ *     <button onblur="setTimeout(() => this.focus(), 10)">Button1</button>
+ *
+ * A genuine trap, expected `failed`, that reported FAIL sometimes and
+ * INCONCLUSIVE ("focus had not left body after 200 presses") the rest of the
+ * time. It was recorded as unfixable without relaxing the oracle's timing
+ * semantics. It was not: the walk was **discarding an observation**.
+ *
+ * When Tab lands focus on `body` mid-transit and the trap yanks it back inside
+ * during the 60 ms settle, the old code confirmed "still inside" with a boolean
+ * and then `continue`d — stamping nothing into `visited`. Every iteration burned
+ * a press and recorded no node, so 200 of them reported `budget-exhausted`.
+ * Whether that path was taken at all depended on whether the sample immediately
+ * after Tab beat the trap's 10 ms timer, which is the race.
+ *
+ * The refocus is the trap's signature. Recording where focus landed subjects it
+ * to the same cycle detection as any other stop, and the verdict stops moving.
+ * Same family as `evaluateExpectation`'s early returns: an abstention throwing
+ * away evidence it had already collected.
+ *
+ * **Red before the fix**, non-deterministically — which is the point, so it is
+ * asserted over repeated runs rather than one.
+ */
+describe('D11 residual — an async trap that reasserts itself', () => {
+  const ASYNC_TRAP = `
+    <a href="#" id="lnk">Link 1</a>
+    <button id="trap" onblur="setTimeout(() => this.focus(), 10)">Button1</button>
+  `;
+
+  it('reports FAIL, and reports it on every run', async () => {
+    const verdicts: string[] = [];
+
+    // Ten runs. A single run passing proves nothing here: the defect WAS a
+    // verdict that came out right most of the time.
+    for (let i = 0; i < 10; i++) {
+      await session.page.goto(FIXTURE, { waitUntil: 'load' });
+      await session.page.evaluate((html) => {
+        document.body.innerHTML = html;
+      }, ASYNC_TRAP);
+
+      const r = await verify({
+        spec: specFor(
+          [{ kind: 'behavior', id: 'trap', scenario: 'no-keyboard-trap', params: { within: 'body' } }],
+          'body',
+        ),
+        run: 'unpatched',
+        gates: [createBehaviorGate(session, { reset: async () => {} })],
+      });
+      verdicts.push(r.verdict);
+    }
+
+    // Deterministic, and deterministically the CORRECT answer — the fixture is
+    // a real trap, so INCONCLUSIVE was never the right stable answer either.
+    expect(new Set(verdicts).size).toBe(1);
+    expect(verdicts[0]).toBe('FAIL');
+    // 300s, not because the fixed path is slow — it is ~2s for all ten — but so
+    // that the PRE-fix build reaches its assertion instead of dying on the clock.
+    // Burning 200 presses at a 60 ms settle each is ~12 s per run, and a timeout
+    // is a much weaker red than a wrong verdict.
+  }, 300_000);
+
+  it('still lets focus out of a region that does not trap', async () => {
+    // The guard on the fix: recording the settled node must not turn an ordinary
+    // walk into a cycle. `#kb-good` has no trap and must stay a PASS.
+    const r = await run(
+      [{ kind: 'behavior', id: 'trap', scenario: 'no-keyboard-trap', params: { within: '#kb-good' } }],
+      '#kb-good',
+    );
+    expect(r.verdict).toBe('PASS');
+  }, 60_000);
 });

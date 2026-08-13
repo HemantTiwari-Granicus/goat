@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>runner fixture — the defect</title>
+<!--
+  The same fix, plus collateral: an image with no alt text in the section the
+  ticket never mentioned. Every target assertion passes and G5 is the only thing
+  that sees it — which is the whole reason step 11 exists.
+-->
+<section id="edit">
+  <div class="wrap"><div>Quarterly Review</div></div>
+</section>
+<section id="other">
+  <button id="ok" aria-label="Save">S</button>
+  <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+</section>

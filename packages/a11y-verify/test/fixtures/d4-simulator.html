@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><title>D4 — G3's two holes</title>
+
+<!--
+  Fixture for DEFECTS.md D4. Three deliberate shapes, each pinning one half.
+
+  1. #sim-light-nav — a correct landmark in the light DOM. The control: a green
+     result on (2) cannot be explained by the gate having read this instead.
+
+  2. #sim-shadow-nav — the SAME correct landmark, rendered by a web component.
+     `document.querySelector('#sim-shadow-nav')` returns null here while the
+     markup is entirely right, and G3 was the one gate that turned that null
+     into a FAIL. Web components are the first adopter's surface, so this is
+     not a corner.
+
+  3. #sim-names — a link whose accessible name has an EMPTY middle segment,
+     which is what a name assembled from `${first}, ${middle}, ${last}` looks
+     like when the middle field is blank. It is the announcement that makes
+     `expectPhrases: [' ']` an assertion that cannot fail: the phrase
+     normalises to '' and matches that empty segment. Ordinary markup — the
+     defect is in the spec, not in the page.
+-->
+<nav id="sim-light-nav" aria-label="Primary"><a href="#a">Alpha</a><a href="#b">Beta</a></nav>
+
+<sv-panel id="panel"></sv-panel>
+
+<nav id="sim-names" aria-label="People">
+  <a href="#p" aria-label="Ada, , Lovelace">profile</a>
+</nav>
+
+<script>
+  customElements.define('sv-panel', class extends HTMLElement {
+    connectedCallback() {
+      this.attachShadow({ mode: 'open' }).innerHTML =
+        '<nav id="sim-shadow-nav" aria-label="Secondary">' +
+        '<a href="#c">Delta</a><a href="#d">Epsilon</a></nav>';
+    }
+  });
+</script>

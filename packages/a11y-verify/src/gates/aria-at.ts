@@ -6,9 +6,11 @@ import {
 } from '@wcag-bot/aria-at-data';
 import type { Gate, GateContext, GateResult, AssertionOutcome } from '../types.js';
 import type { PageSession } from '../substrate/playwright.js';
-import { readAccessibleNode } from '../ax/read.js';
+import { readAccessibleNodes } from '../ax/read.js';
 import { evaluateExpectation } from '../ax/node.js';
-import { isRetargetedToDescendant, RETARGET_REASON } from '../ax/retarget.js';
+import { RETARGET_REASON } from '../ax/retarget.js';
+import { collapseNodes } from './collapse.js';
+import { needsCdp } from './cdp-ax-tree.js';
 
 /**
  * G4 — ARIA-AT conformance.
@@ -27,6 +29,11 @@ import { isRetargetedToDescendant, RETARGET_REASON } from '../ax/retarget.js';
 export function createAriaAtGate(session: PageSession): Gate {
   return {
     id: 'G4',
+    // Reads only: a locator count, then the shared AX reader (CDP queries or an
+    // ARIA snapshot). ARIA-AT scenarios that need the widget *driven* into a
+    // state are not run here — they are the VSR bucket, handed to G3, which is
+    // the gate that declares itself mutating.
+    mutatesPage: false,
 
     appliesTo(spec: AssertionSpec) {
       return assertionsOfKind(spec, 'aria-at').length > 0;
@@ -148,59 +155,166 @@ async function resolve(
         `a stale or mistargeted selector is a fact about the spec, not evidence of a defect`,
     };
   }
+  // A count that could not be taken is UNKNOWN, not one and not zero. Falling
+  // through on it would evaluate whatever the reader happened to resolve while
+  // having no idea how much of the page that was.
+  if (matched < 0) {
+    return {
+      assertionId: assertion.id,
+      status: 'inconclusive',
+      expected: record.statement,
+      reason:
+        `could not count the elements matching ${spec.target.selector}, so this gate does ` +
+        `not know how much of the page it would be certifying`,
+    };
+  }
 
-  const node = await readAccessibleNode(session, spec.target.selector, {
-    preferCdp: record.evidence === 'cdp-ax-tree',
+  const requiresCdp = requiresCdpRoute(record, expectation);
+
+  const read = await readAccessibleNodes(session, spec.target.selector, {
+    preferCdp: requiresCdp,
   });
 
-  // The element exists but no accessible node could be read. Two causes, and
-  // they need opposite verdicts:
-  //
-  //  - the snapshot RETARGETED to a descendant, so this gate genuinely does not
-  //    know which node it is looking at → abstain. Deciding either way here is
-  //    how three priority-1 assertions once passed against a plain <div>.
-  //  - the element is simply not exposed. For an ARIA-AT assertion of the form
-  //    "the role of the checkbox is conveyed", NOT being exposed is precisely
-  //    the reported defect → FAIL.
-  //
-  // The earlier code collapsed both into FAIL carrying a message that asserted
-  // the DOM match ("matched in the DOM but is not present in the accessibility
-  // tree") even when the selector had matched nothing at all, and discarded the
-  // retarget reason entirely.
-  if (!node) {
-    const retargeted = await isRetargetedToDescendant(
-      session.page.locator(spec.target.selector).first(),
-      await session.page.locator(spec.target.selector).first().ariaSnapshot().catch(() => ''),
-    ).catch(() => false);
+  // EVERY match must satisfy the assertion, exactly as G2a and G2b require.
+  // Resolving `.first()` while reporting `matched N element(s)` certified N
+  // elements from one: three <div>s where only the first carries role="tab"
+  // came back PASS. WCAG conformance is conjunctive and `collapseNodes` is where
+  // that is enforced.
+  const perNode: AssertionOutcome[] = [];
+  const expected = `${record.statement} → ${JSON.stringify(expectation)}`;
 
-    return retargeted
-      ? {
-          assertionId: assertion.id,
-          status: 'inconclusive',
-          expected: record.statement,
-          reason: `${spec.target.selector}: ${RETARGET_REASON}`,
-        }
-      : {
-          assertionId: assertion.id,
-          status: 'fail',
-          expected: record.statement,
-          actual: 'the element is not exposed in the accessibility tree at all',
-          reason:
-            `${spec.target.selector} matched ${matched} element(s), none of which appears in ` +
-            `the accessibility tree — so the property this assertion requires is not conveyed`,
-          nodes: [{ selector: spec.target.selector }],
-        };
+  for (const entry of read.nodes) {
+    const nodeSelector =
+      read.matched === 1
+        ? spec.target.selector
+        : `${spec.target.selector} >> nth=${entry.index}`;
+
+    // The element exists but no accessible node could be read. Two causes, and
+    // they need opposite verdicts:
+    //
+    //  - the snapshot RETARGETED to a descendant, so this gate genuinely does
+    //    not know which node it is looking at → abstain. Deciding either way is
+    //    how three priority-1 assertions once passed against a plain <div>.
+    //  - the element is simply not exposed. For an ARIA-AT assertion of the form
+    //    "the role of the checkbox is conveyed", NOT being exposed is precisely
+    //    the reported defect → FAIL.
+    if (entry.retargeted) {
+      perNode.push({
+        assertionId: assertion.id,
+        status: 'inconclusive',
+        expected,
+        reason: `${nodeSelector}: ${RETARGET_REASON}`,
+        nodes: [{ selector: nodeSelector }],
+      });
+      continue;
+    }
+
+    if (!entry.node) {
+      perNode.push({
+        assertionId: assertion.id,
+        status: 'fail',
+        expected,
+        actual: 'the element is not exposed in the accessibility tree at all',
+        reason:
+          `${nodeSelector} does not appear in the accessibility tree — so the property ` +
+          `this assertion requires is not conveyed`,
+        nodes: [{ selector: nodeSelector }],
+      });
+      continue;
+    }
+
+    const evaluation = evaluateExpectation(expectation, entry.node);
+
+    // "I used a weaker instrument and it was fine" must never be reported as "I
+    // used the right instrument and it was fine". The ARIA snapshot carries no
+    // accessible description, no range values, no posinset/setsize/editable and
+    // no aria-required/current, and renders the states it does carry only when
+    // true — so a pass it produces for a CDP-requiring assertion is a pass on
+    // evidence that could not have failed.
+    //
+    // A FAIL from the weaker route stands: a definite failure is evidence, and
+    // suppressing it because the instrument was second-best is how a real defect
+    // disappears. Only the PASS is withdrawn.
+    if (evaluation.status === 'pass' && requiresCdp && entry.node.source !== 'cdp-ax-tree') {
+      perNode.push({
+        assertionId: assertion.id,
+        status: 'inconclusive',
+        expected,
+        actual: evaluation.actual,
+        reason:
+          `this assertion requires the accessibility tree (CDP), but it was answered from ` +
+          `the ${entry.node.source} route` +
+          (read.downgradeReason ? ` — ${read.downgradeReason}` : '') +
+          `. The snapshot cannot express what this assertion asks about, so a pass from it ` +
+          `would be vacuous.`,
+        nodes: [{ selector: nodeSelector, axSubtree: entry.node }],
+      });
+      continue;
+    }
+
+    // A roleless wrapper computes to `generic`, and CDP reports it faithfully —
+    // so where the snapshot route abstains with "target the element that carries
+    // the role", this route would say `role: expected "tab", got "generic"`,
+    // which reads as "add role=tab to this wrapper". Same verdict, actionable
+    // reason. `gates/cdp-ax-tree.ts` says the identical thing for the identical
+    // input; two gates disagreeing about one element is a verifier bug.
+    const roleless =
+      evaluation.status === 'fail' &&
+      expectation['role'] !== undefined &&
+      (entry.node.role === 'generic' ||
+        entry.node.role === 'none' ||
+        entry.node.role === 'presentation');
+
+    perNode.push({
+      assertionId: assertion.id,
+      status: evaluation.status,
+      expected,
+      actual: evaluation.actual,
+      ...(roleless
+        ? {
+            reason:
+              `${nodeSelector} computes to "${entry.node.role}" — it carries no role of its ` +
+              `own, so this is very likely a selector aimed at a container rather than a ` +
+              `missing role on it. Retarget the element that has the role.`,
+          }
+        : evaluation.reason
+          ? { reason: evaluation.reason }
+          : {}),
+      nodes: [{ selector: nodeSelector, axSubtree: entry.node }],
+    });
   }
-  const evaluation = evaluateExpectation(expectation, node);
 
-  return {
-    assertionId: assertion.id,
-    status: evaluation.status,
-    expected: `${record.statement} → ${JSON.stringify(expectation)}`,
-    actual: evaluation.actual,
-    ...(evaluation.reason ? { reason: evaluation.reason } : {}),
-    nodes: [{ selector: spec.target.selector, axSubtree: node }],
-  };
+  return collapseNodes(assertion.id, perNode);
+}
+
+/**
+ * Which instrument this assertion needs, from BOTH sources of that fact.
+ *
+ *  - The corpus's own routing (`evidence`), which pins the 78 of 395 priority-1
+ *    assertions that require CDP.
+ *  - What the derived expectation actually asks for. The two disagree today for
+ *    **5 derivable priority-1 assertions** — `checkbox/stateNotChecked` plus the
+ *    `stateCollapsed` / `stateButtonCollapsed` siblings in `accordion`, `banner`,
+ *    `disclosure-faq` and `disclosure-navigation`. The corpus routes those to
+ *    `aria-snapshot`, and the snapshot renders the states it carries **only when
+ *    true**, so it cannot distinguish `aria-checked="false"` from no
+ *    `aria-checked` at all. Asking the corpus alone left all five permanently
+ *    INCONCLUSIVE — G4 has no G2b counterpart to hand them on to, so nothing
+ *    else was ever going to decide them.
+ *
+ * Asking the expectation alone would be the mirror-image mistake: it cannot see
+ * the requirement of an assertion whose derived shape looks innocuous. Both
+ * sources, OR'd, or the routing is only as good as whichever one is wrong.
+ */
+export function requiresCdpRoute(
+  record: AriaAtAssertion,
+  expectation: Record<string, unknown> | undefined = toExpectation(record),
+): boolean {
+  if (record.evidence === 'cdp-ax-tree') return true;
+  if (!expectation) return false;
+  return needsCdp(
+    expectation as { description?: unknown; value?: unknown; state?: Record<string, unknown> },
+  );
 }
 
 /**

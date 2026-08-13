@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { AssertionSpecSchema, type AssertionSpec, type Assertion } from './schema.js';
 
 export * from './schema.js';
+export * from './behavior-params.js';
 
 /** Stable stringify — key order must not change the hash. */
 function canonical(value: unknown): string {

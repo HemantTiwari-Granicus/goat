@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>D1 / D5 fixture</title>
+  </head>
+  <body>
+    <!--
+      D1 — the shape from DEFECTS.md: N matching nodes where only the FIRST
+      satisfies the assertion. A gate resolving `.first()` certifies all three.
+    -->
+    <div id="partial">
+      <div class="condiment" role="checkbox" aria-checked="false" tabindex="0">Lettuce</div>
+      <div class="condiment" tabindex="0">Tomato</div>
+      <div class="condiment" tabindex="0">Mustard</div>
+    </div>
+
+    <!-- D1 control: every matching node carries the role, so PASS is correct. -->
+    <div id="whole">
+      <div class="ok-condiment" role="checkbox" aria-checked="false" tabindex="0">Lettuce</div>
+      <div class="ok-condiment" role="checkbox" aria-checked="false" tabindex="0">Tomato</div>
+      <div class="ok-condiment" role="checkbox" aria-checked="false" tabindex="0">Mustard</div>
+    </div>
+
+    <!--
+      D5 — `state: {checked:false}` is renderable by the ARIA snapshot only when
+      TRUE, so the snapshot can never decide either of these. One is correct, one
+      is the defect the assertion exists to catch.
+    -->
+    <div id="unchecked" role="checkbox" aria-checked="false" tabindex="0">Lettuce</div>
+    <div id="checked" role="checkbox" aria-checked="true" tabindex="0">Lettuce</div>
+
+    <!--
+      D5 — a slider CDP's non-piercing `DOM.querySelector` cannot reach, while
+      Playwright's locator can. The value is correct, so any verdict other than
+      PASS is the instrument failing, not the page.
+    -->
+    <sv-seek id="shadow-only"></sv-seek>
+
+    <!--
+      D1 through the CDP route: two matches for `.vol`, the second behind a
+      shadow boundary and carrying a DIFFERENT value. Reading only the first
+      certifies both.
+    -->
+    <div
+      class="vol"
+      role="slider"
+      aria-valuenow="0"
+      aria-valuemin="0"
+      aria-valuemax="255"
+      aria-label="Red"
+    ></div>
+    <sv-vol id="shadow-vol"></sv-vol>
+
+    <script>
+      customElements.define(
+        'sv-seek',
+        class extends HTMLElement {
+          connectedCallback() {
+            this.attachShadow({ mode: 'open' }).innerHTML =
+              '<div class="seek" role="slider" aria-valuenow="0" aria-valuemin="0" aria-valuemax="255" aria-label="Seek"></div>';
+          }
+        },
+      );
+      customElements.define(
+        'sv-vol',
+        class extends HTMLElement {
+          connectedCallback() {
+            this.attachShadow({ mode: 'open' }).innerHTML =
+              '<div class="vol" role="slider" aria-valuenow="128" aria-valuemin="0" aria-valuemax="255" aria-label="Green"></div>';
+          }
+        },
+      );
+    </script>
+  </body>
+</html>

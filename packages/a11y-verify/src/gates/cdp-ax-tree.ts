@@ -8,6 +8,11 @@ import {
   type AccessibleNode,
 } from '../ax/node.js';
 import { collapseNodes } from './collapse.js';
+// One resolver, shared with `ax/read.ts`. This gate carried a private copy with
+// the same body; two copies of a query whose *subset* results are a false-PASS
+// is how round 7's "fix a class, not an instance" gets re-earned, so they were
+// merged rather than kept in step by hand.
+import { resolvePiercingNodes, errorText, type CdpLike } from '../ax/resolve.js';
 
 /** Shape of the bits of CDP's AXNode we consume. */
 interface AXValue {
@@ -62,6 +67,12 @@ export function needsCdp(expect: {
 export function createCdpAxTreeGate(session: PageSession): Gate {
   return {
     id: 'G2b',
+    // Every CDP call this gate makes is a read: `Accessibility.enable`,
+    // `DOM.getDocument`, `getPartialAXTree`, `DOM.getAttributes`. The piercing
+    // resolver does run a `Runtime.evaluate` in page context, but the expression
+    // only collects nodes matching the selector — it assigns nothing, and its
+    // one side effect, the retained object handle, is released.
+    mutatesPage: false,
 
     appliesTo(spec: AssertionSpec) {
       return assertionsOfKind(spec, 'ax-node').some((a) => needsCdp(a.expect));
@@ -113,10 +124,15 @@ export function createCdpAxTreeGate(session: PageSession): Gate {
           // Playwright's locator does. On a web component that meant this gate
           // reported "no element matched" for an element that plainly exists —
           // safe in direction, but a confident lie that sends a fixer hunting
-          // for a missing element. `resolveNodeIds` runs a piercing query in
-          // page context and converts each result to a CDP nodeId, so the two
+          // for a missing element. `resolvePiercingNodes` runs a piercing query
+          // in page context and converts each result to a CDP nodeId, so the two
           // agree; anything it still cannot resolve is reported as what it is.
-          const nodeIds = await resolveNodeIds(client, root.nodeId, assertion.selector);
+          const resolved = await resolvePiercingNodes(
+            client as unknown as CdpLike,
+            root.nodeId,
+            assertion.selector,
+          );
+          const nodeIds = resolved.ids;
 
           // The contract above is "every match must satisfy the expectation".
           // Resolution can legitimately see FEWER nodes than Playwright does —
@@ -126,19 +142,55 @@ export function createCdpAxTreeGate(session: PageSession): Gate {
           // nodes checked, PASS, with the unchecked node holding a different
           // value. If the counts disagree, this gate cannot honour its contract
           // and says so.
-          const domCount = await session.page
-            .locator(assertion.selector)
-            .count()
-            .catch(() => -1);
-          if (domCount > 0 && nodeIds.length > 0 && nodeIds.length !== domCount) {
+          //
+          // The count is therefore the guard's only evidence that it resolved
+          // the WHOLE set, and a count that could not be taken is *unknown* —
+          // not zero, and not permission to skip the comparison. This read used
+          // to be `.catch(() => -1)`, and `-1` made the guard's own `domCount > 0`
+          // test false: a failing count silently disabled the check on precisely
+          // the runs where the page was least well understood, re-opening the
+          // false-PASS round 6 added this guard to close. "I could not look" is
+          // never a pass, so the assertion abstains with the cause named.
+          let domCount: number;
+          try {
+            domCount = await session.page.locator(assertion.selector).count();
+          } catch (err) {
+            outcomes.push({
+              assertionId: assertion.id,
+              status: 'inconclusive',
+              expected: assertion.expect,
+              reason:
+                `could not count the elements matching ${assertion.selector} ` +
+                `(${errorText(err)}), so the ${nodeIds.length} element(s) this gate resolved ` +
+                `cannot be shown to be every match — and "every match satisfies" cannot be ` +
+                `established from a set of unknown size`,
+            });
+            continue;
+          }
+
+          // Any disagreement abstains, including "resolved none of N".
+          //
+          // The `nodeIds.length > 0` qualifier this condition used to carry was
+          // the same fail-open one step along: when the resolver came back empty
+          // while the locator saw matches, the comparison was skipped and the
+          // branch below reported `no element matched ${selector}` — a confident
+          // statement about a page that plainly does match, and a FAIL rather
+          // than an abstention whenever `mustExist` is set. Resolving nothing
+          // where something exists is a failure to look, not an absence.
+          if (nodeIds.length !== domCount) {
             outcomes.push({
               assertionId: assertion.id,
               status: 'inconclusive',
               expected: assertion.expect,
               reason:
                 `resolved ${nodeIds.length} of ${domCount} element(s) matching ` +
-                `${assertion.selector} — the rest are behind a shadow boundary this gate ` +
-                `could not cross, and "every match satisfies" cannot be established from a subset`,
+                `${assertion.selector} — ` +
+                (resolved.degradedTo !== undefined
+                  ? `the piercing query could not run (${resolved.degradedTo}), so this gate ` +
+                    `fell back to DOM.querySelectorAll, which stops at every shadow boundary`
+                  : `this gate could not reach the remainder (a shadow boundary it cannot ` +
+                    `cross, or a selector its piercing query cannot run)`) +
+                `, and "every match satisfies" cannot be established from a subset`,
             });
             continue;
           }
@@ -169,7 +221,6 @@ export function createCdpAxTreeGate(session: PageSession): Gate {
             continue;
           }
 
-          const locator = session.page.locator(assertion.selector);
           const perNode: AssertionOutcome[] = [];
 
           for (const [index, nodeId] of nodeIds.entries()) {
@@ -314,75 +365,4 @@ function str(v: AXValue | undefined): string | undefined {
 function numOrStr(v: AXValue | undefined): string | number | undefined {
   const raw = v?.value;
   return typeof raw === 'string' || typeof raw === 'number' ? raw : undefined;
-}
-
-/**
- * Resolve a selector to CDP nodeIds, piercing shadow roots.
- *
- * `DOM.querySelectorAll` stops at every shadow boundary, so a web component's
- * internals were invisible to this gate even though Playwright's locator
- * resolves them. The result was "no element matched" for elements that exist —
- * the safe direction, but a diagnosis that sends a fixer to the wrong file.
- *
- * The query runs in page context (where shadow roots can be walked), returns a
- * real Array of elements, and each element is converted to a nodeId via
- * `DOM.requestNode`. Falls back to the non-piercing CDP query if anything in
- * that path is unavailable, so a failure here degrades to the previous
- * behaviour rather than taking the gate down.
- */
-async function resolveNodeIds(
-  client: { send: (m: never, p?: never) => Promise<unknown> },
-  rootNodeId: number,
-  selector: string,
-): Promise<number[]> {
-  const send = (method: string, params?: unknown): Promise<unknown> =>
-    (client.send as unknown as (m: string, p?: unknown) => Promise<unknown>)(method, params);
-  try {
-    const { result } = (await send('Runtime.evaluate', {
-      expression: `(() => {
-        const out = [];
-        const visit = (root) => {
-          try { out.push(...root.querySelectorAll(${JSON.stringify(selector)})); } catch { return; }
-          const walker = root.querySelectorAll('*');
-          for (const el of walker) if (el.shadowRoot) visit(el.shadowRoot);
-        };
-        visit(document);
-        return Array.from(new Set(out));
-      })()`,
-      returnByValue: false,
-    })) as { result?: { objectId?: string } };
-
-    if (!result?.objectId) return fallback();
-
-    const { result: props } = (await send('Runtime.getProperties', {
-      objectId: result.objectId,
-      ownProperties: true,
-    })) as { result: { name: string; value?: { objectId?: string } }[] };
-
-    const ids: number[] = [];
-    for (const p of props) {
-      // Own properties include `length` and the array indices; only the latter
-      // carry element objectIds.
-      if (!/^\d+$/.test(p.name) || !p.value?.objectId) continue;
-      const { nodeId } = (await send('DOM.requestNode', {
-        objectId: p.value.objectId,
-      })) as { nodeId: number };
-      if (nodeId) ids.push(nodeId);
-    }
-    await send('Runtime.releaseObject', { objectId: result.objectId }).catch(() => undefined);
-
-    // An empty piercing result is authoritative: the element genuinely is not
-    // there. Only fall back when the evaluation itself failed.
-    return ids;
-  } catch {
-    return fallback();
-  }
-
-  async function fallback(): Promise<number[]> {
-    const { nodeIds } = (await send('DOM.querySelectorAll', {
-      nodeId: rootNodeId,
-      selector,
-    })) as { nodeIds: number[] };
-    return nodeIds ?? [];
-  }
 }

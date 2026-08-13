@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Round 9 — behaviour param contract</title>
+  <style>
+    :focus-visible { outline: 3px solid #05c; }
+    ul { list-style: none; padding: 0; }
+  </style>
+</head>
+<body>
+
+<!--
+  1. The executed false-PASS.
+
+  #outer is the drawer the ticket is about, and the spec's target selector.
+  #dlg is its confirmation dialog, rendered through a PORTAL at body level —
+  which is what MUI does, and Apex is MUI, so this is the ordinary shape rather
+  than a contrived one.
+
+  The app's Escape handler closes the drawer and does nothing to the dialog. So
+  after Escape the drawer is gone and the dialog is still on screen with focus
+  inside it: the user is stuck.
+
+  Ask the gate about #dlg through a param name `escape-closes` does not read
+  (`dialog` — what Gate 0's pattern emitted and what eval/phase2/run.mjs passes)
+  and it silently retargets to the spec's target selector, watches the DRAWER
+  vanish, and reports "Escape dismissed the element in place".
+
+  Nesting the dialog inside #outer would NOT demonstrate this: `display:none` on
+  an ancestor hides the whole subtree, so both readings agree and the retarget
+  is harmless. The portal is what makes the wrong answer differ from the right
+  one, which is the only thing that makes it a false-PASS rather than a smell.
+-->
+<section id="outer">
+  <h2>Bulletin</h2>
+  <button id="outer-edit" type="button">Edit</button>
+</section>
+
+<div id="dlg" role="dialog" aria-modal="true" aria-label="Unsaved changes">
+  <p>Discard your changes?</p>
+  <button id="dlg-ok" type="button">OK</button>
+  <button id="dlg-cancel" type="button">Cancel</button>
+</div>
+
+<!--
+  2. A VERTICAL composite whose arrow keys work correctly.
+
+  Stands in for the other half of the same defect: a declared param carrying a
+  non-string value read as absent, so the assertion fell back to the scope. Point
+  `composite` at something unusable while the spec's target is this working
+  widget and the gate certifies the widget it was not asked about.
+-->
+<ul id="good-composite" role="menu">
+  <li><a href="#g1" id="g1" role="menuitem" tabindex="0">One</a></li>
+  <li><a href="#g2" id="g2" role="menuitem" tabindex="-1">Two</a></li>
+  <li><a href="#g3" id="g3" role="menuitem" tabindex="-1">Three</a></li>
+</ul>
+
+<!--
+  3. A HORIZONTAL toolbar, driven by ArrowRight/ArrowLeft.
+
+  The reverse key used to be `key === 'ArrowDown' ? 'ArrowUp' : 'ArrowDown'`, so
+  a correct toolbar walked forward with ArrowRight was walked back with
+  ArrowDown — a different axis, which this widget ignores — and the round-trip
+  check reported "traversal is not reversible" about working markup.
+-->
+<div id="toolbar" role="toolbar" aria-label="Formatting">
+  <button id="tb1" type="button" tabindex="0">Bold</button>
+  <button id="tb2" type="button" tabindex="-1">Italic</button>
+  <button id="tb3" type="button" tabindex="-1">Underline</button>
+</div>
+
+<script>
+  // Escape closes the DRAWER. The portalled dialog is untouched and stays open.
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') document.getElementById('outer').style.display = 'none';
+  });
+
+  function roving(rootId, itemSelector, forward, backward) {
+    var root = document.getElementById(rootId);
+    var items = Array.prototype.slice.call(root.querySelectorAll(itemSelector));
+    root.addEventListener('keydown', function (e) {
+      var i = items.indexOf(document.activeElement);
+      if (i < 0) return;
+      var next;
+      if (e.key === forward) next = Math.min(i + 1, items.length - 1);
+      else if (e.key === backward) next = Math.max(i - 1, 0);
+      else return;
+      e.preventDefault();
+      items.forEach(function (el) { el.setAttribute('tabindex', '-1'); });
+      items[next].setAttribute('tabindex', '0');
+      items[next].focus();
+    });
+  }
+
+  roving('good-composite', 'a', 'ArrowDown', 'ArrowUp');
+  roving('toolbar', 'button', 'ArrowRight', 'ArrowLeft');
+</script>
+</body>
+</html>

@@ -17,6 +17,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { compileFromRule, hasTemplate } from '@wcag-bot/gate0';
+import { summarise, formatReport } from './calibration-report.mjs';
 import {
   createRulesGate,
   createAriaSnapshotGate,
@@ -60,75 +61,115 @@ const browser = await chromium.launch();
 const results = [];
 let done = 0;
 
-async function worker() {
+/**
+ * One case, in a browser context of its own.
+ *
+ * **The isolation is the fix for D11, and "one page per worker" was the defect.**
+ *
+ * The mechanism, **measured in a browser rather than read off the markup** — the
+ * latter is how three separate rounds each recorded a different wrong cause:
+ * loading all 27 meta-refresh fixtures and recording every main-frame navigation
+ * actually attempted shows only **6 navigate at all, and every one is
+ * off-origin. The corpus contains no same-origin refresh, no empty URL, and
+ * nothing that self-refreshes.** Four fire at ~5 ms, so they can only ever
+ * interrupt their own `page.goto`. The two that outlive their case are
+ * `0c9b0abdee64` and `bcf969320f87` — both `content="30; URL='https://w3.org'"`,
+ * firing at exactly 30 s, which at ~4.5 s per case is roughly **six cases
+ * later**.
+ *
+ * The delay is the whole mechanism, and blocking off-origin requests never
+ * addressed it: `route.abort()` stops a navigation *completing*, not *starting*,
+ * and Playwright rejects a pending `goto` the moment another navigation begins.
+ * So the victim was whichever unrelated case happened to be loading — which is
+ * why casualties scattered across `b4f0c3` viewport fixtures containing no
+ * refresh at all, and why the count swung 9, 14, 0, 0 across runs. The
+ * `page.goto('about:blank')` disarm worked whenever it won that race.
+ *
+ * A context per case makes it structurally impossible rather than
+ * probabilistically unlikely: a refresh timer belongs to a document, a document
+ * to a page, and the page is closed before the next case exists — so a
+ * 30-second timer has nothing left to interrupt.
+ *
+ * Two policies still apply *within* a case:
+ *
+ *  1. **No off-origin request.** Six fixtures point a refresh off-origin.
+ *     Blocking preserves what is under test: `bc659a` and `b4f0c3` assert about
+ *     the meta element's *markup*, which axe reads from the DOM.
+ *  2. **No main-frame navigation this script did not ask for.** Otherwise a
+ *     refresh interrupts its own `page.goto`. The permission is consumed by the
+ *     first main-frame navigation request, so a document that arms one finds
+ *     none left.
+ */
+async function runCase(tc) {
+  const url = `${ORIGIN}/cases/${tc.testcaseId}.html`;
+  const compiled = compileFromRule({
+    actRuleId: tc.ruleId,
+    ticket: { key: tc.testcaseId, url: tc.url, title: tc.ruleName, body: '' },
+    substrate: { kind: 'component', harnessUrl: url, component: tc.ruleId, fixture: 'act' },
+  });
+  if (!compiled.ok) return { ...base(tc), verdict: 'REFUSED', reasons: [compiled.reason] };
+
   const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    page.setDefaultTimeout(15_000);
 
-  // Block every off-origin request.
-  //
-  // Seven corpus fixtures carry `<meta http-equiv="refresh">` pointing at
-  // w3.org, some with a DELAY (`72000;`, `+5;`, `-00.12 foo`). A worker reuses
-  // one page across cases, so a deferred refresh armed by one case fires while
-  // a LATER, unrelated case is loading and interrupts its `page.goto`. That is
-  // why the 33 navigation errors were scattered across rules with no navigation
-  // of their own — a plain `<input role="searchbox">` case was collateral.
-  //
-  // Blocking preserves what is under test: `bc659a` and `b4f0c3` are assertions
-  // about the meta element's markup, which axe reads from the DOM. The corpus
-  // serves every legitimate asset from ORIGIN, so nothing else is affected.
-  await context.route('**/*', (route) =>
-    route.request().url().startsWith(ORIGIN) ? route.continue() : route.abort(),
-  );
-
-  const page = await context.newPage();
-  page.setDefaultTimeout(15_000);
-
-  for (;;) {
-    const tc = queue.shift();
-    if (!tc) break;
-    const url = `${ORIGIN}/cases/${tc.testcaseId}.html`;
-
-    // Disarm anything the PREVIOUS case left pending before navigating.
-    //
-    // Blocking off-origin requests stops refreshes that point off-origin; a
-    // same-origin or relative `<meta http-equiv="refresh" content="1;...">`
-    // still fires, and because a worker reuses one page it lands in a later,
-    // unrelated case's `page.goto` — which then reports "interrupted by".
-    // A meta-refresh timer belongs to its document, so replacing the document
-    // cancels it. Measured: 14 cases errored this way, 4 of them in the
-    // `failed` bucket, which silently dropped the correctly-FAILed count from
-    // 92 to 88 and looked like an oracle regression.
-    await page.goto('about:blank', { waitUntil: 'commit' }).catch(() => undefined);
-
-    const compiled = compileFromRule({
-      actRuleId: tc.ruleId,
-      ticket: { key: tc.testcaseId, url: tc.url, title: tc.ruleName, body: '' },
-      substrate: { kind: 'component', harnessUrl: url, component: tc.ruleId, fixture: 'act' },
+    let expectNavigation = false;
+    await page.route('**/*', (route) => {
+      const request = route.request();
+      if (!request.url().startsWith(ORIGIN)) return route.abort();
+      if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
+        if (!expectNavigation) return route.abort();
+        expectNavigation = false;
+      }
+      return route.continue();
     });
-    if (!compiled.ok) {
-      results.push({ ...base(tc), verdict: 'REFUSED', reasons: [compiled.reason] });
-      done++;
-      continue;
-    }
 
-    const session = {
-      page,
-      engine: 'chromium',
-      supportsCdp: true,
-      close: async () => {},
+    /** The only way this script navigates the main frame. */
+    const go = async (target, waitUntil) => {
+      expectNavigation = true;
+      try {
+        return await page.goto(target, { waitUntil, timeout: 15_000 });
+      } finally {
+        expectNavigation = false;
+      }
     };
+
+    /**
+     * `route.abort()` stops a refresh from *completing*, but the navigation
+     * still *starts* — and Playwright rejects a pending `goto` the moment
+     * another navigation begins, aborted or not. Each armed timer can therefore
+     * interrupt one attempt, and can only arm again on a load that the route
+     * refuses, so a bounded retry converges.
+     */
+    const gotoCase = async (target) => {
+      let last;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          return await go(target, attempt === 0 ? 'load' : 'commit');
+        } catch (err) {
+          last = err;
+        }
+      }
+      throw last;
+    };
+
+    const session = { page, engine: 'chromium', supportsCdp: true, close: async () => {} };
+    // G6 reloads between assertions. It must go through `go()` too, or the route
+    // refuses the reset and the gate abstains on every behaviour assertion.
     const reset = async () => {
-      await page.goto(url, { waitUntil: 'load', timeout: 15_000 });
+      await go(url, 'load');
     };
 
     try {
-      // `meta refresh` / `meta viewport` fixtures navigate away during load.
-      // Discarding those cases would silently drop them from the denominator —
-      // 10 of them were `failed` cases, so the headline would flatter itself.
-      await page
-        .goto(url, { waitUntil: 'load', timeout: 15_000 })
-        .catch(() => page.goto(url, { waitUntil: 'commit', timeout: 15_000 }));
+      await gotoCase(url);
       const result = await verify({
         spec: compiled.spec,
+        // Static corpus fixtures; nothing is ever patched here. Declared, because
+        // an undeclared run with an unmeasured regression abstains rather than
+        // PASSes — without this the 123 `passed` cases would all read
+        // INCONCLUSIVE and the confirm direction would be unmeasurable.
+        run: 'unpatched',
         gates: [
           createRulesGate(session),
           createAriaSnapshotGate(session),
@@ -137,18 +178,32 @@ async function worker() {
           createBehaviorGate(session, { reset }),
         ],
       });
-      results.push({
+      return {
         ...base(tc),
         verdict: result.verdict,
         reasons: result.reasons.slice(0, 3),
         statuses: result.target.map((t) => `${t.assertionId}:${t.status}`),
-      });
+      };
     } catch (err) {
-      results.push({ ...base(tc), verdict: 'ERROR', reasons: [String(err.message).slice(0, 120)] });
+      // 300, not 120. Playwright's navigation error is
+      // `Navigation to "A" is interrupted by another navigation to "B"`, and 120
+      // characters truncate it just before B — which is the only part that says
+      // WHICH document interrupted. An unscoreable case is now a first-class
+      // output, so its cause has to survive into the report.
+      return { ...base(tc), verdict: 'ERROR', reasons: [String(err.message).slice(0, 300)] };
     }
+  } finally {
+    await context.close();
+  }
+}
+
+async function worker() {
+  for (;;) {
+    const tc = queue.shift();
+    if (!tc) break;
+    results.push(await runCase(tc));
     if (++done % 50 === 0) console.log(`  ${done}/${inScope.length}`);
   }
-  await context.close();
 }
 
 const base = (tc) => ({
@@ -165,39 +220,12 @@ server.close();
 writeFileSync(join(corpus, 'derived/calibration-full.json'), JSON.stringify(results, null, 1));
 
 // ---------- report ----------
-const scored = results.filter((r) => r.verdict !== 'REFUSED');
-const failed = scored.filter((r) => r.expected === 'failed');
-const passed = scored.filter((r) => r.expected === 'passed');
-const inapplicable = scored.filter((r) => r.expected === 'inapplicable');
-
-// The only error class that reaches production.
-const falsePass = failed.filter((r) => r.verdict === 'PASS');
-const falseFail = passed.filter((r) => r.verdict === 'FAIL');
-const abstained = failed.filter((r) => r.verdict === 'INCONCLUSIVE');
-const errors = scored.filter((r) => r.verdict === 'ERROR');
-const pct = (n, d) => (d === 0 ? '—' : `${((n / d) * 100).toFixed(2)}%`);
-
-console.log('\n========== PHASE 0c — FULL ORACLE CALIBRATION ==========');
-console.log(`Gate 0 compiled ${scored.length}/${testcases.length} cases (${pct(scored.length, testcases.length)} of corpus)`);
-console.log(`  failed ${failed.length} · passed ${passed.length} · inapplicable ${inapplicable.length} · errors ${errors.length}`);
-
-console.log('\n--- GATE: false-PASS on cases known to FAIL ---');
-console.log(`  ${falsePass.length}/${failed.length} = ${pct(falsePass.length, failed.length)}   (must be < 1%)`);
-console.log(`  -> ${failed.length && falsePass.length / failed.length < 0.01 ? 'PASS' : 'FAIL'}`);
-
-console.log('\n--- other classes ---');
-console.log(`  correctly FAILed        : ${failed.filter((r) => r.verdict === 'FAIL').length}/${failed.length} = ${pct(failed.filter((r) => r.verdict === 'FAIL').length, failed.length)}`);
-console.log(`  abstained on a failure  : ${abstained.length}/${failed.length} = ${pct(abstained.length, failed.length)}  (safe, costs an escalation)`);
-console.log(`  false-FAIL on \`passed\`  : ${falseFail.length}/${passed.length} = ${pct(falseFail.length, passed.length)}`);
-console.log(`  correctly PASSed        : ${passed.filter((r) => r.verdict === 'PASS').length}/${passed.length} = ${pct(passed.filter((r) => r.verdict === 'PASS').length, passed.length)}`);
-
-if (falsePass.length) {
-  console.log('\n--- FALSE PASSES (each one is a defect) ---');
-  const byRule = {};
-  for (const r of falsePass) (byRule[r.ruleId] ??= []).push(r.id);
-  for (const [ruleId, ids] of Object.entries(byRule).sort((a, b) => b[1].length - a[1].length)) {
-    const name = results.find((r) => r.ruleId === ruleId)?.ruleName ?? '';
-    console.log(`  ${ruleId}  ${String(ids.length).padStart(3)}  ${name.slice(0, 55)}`);
-  }
-}
+//
+// Bucketing lives in `calibration-report.mjs` so it can be tested without a
+// browser. It was inline here, and inline it carried D11: an ERRORed case stayed
+// in `failed`/`passed` while leaving the numerator, so a harness failure was
+// reported as an oracle miss — `correctly FAILed 88/106` where the truth was
+// `89/103` — and it silently held the false-PASS denominator open over cases
+// nobody measured.
+for (const line of formatReport(summarise(results, testcases.length))) console.log(line);
 console.log('\nwrote derived/calibration-full.json');

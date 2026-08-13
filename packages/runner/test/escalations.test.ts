@@ -1,0 +1,549 @@
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { mkdtempSync, copyFileSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { PlaywrightSubstrate, type PageSession } from '@wcag-bot/a11y-verify';
+import type { AssertionSpec } from '@wcag-bot/assertion-spec';
+import {
+  runTicket,
+  PIPELINE_STEPS,
+  type Fixer,
+  type RunResult,
+  type RunTicketDeps,
+  type RunTicketInput,
+} from '../src/index.js';
+
+/**
+ * Every escalation path, attacked in three directions.
+ *
+ * 1. **It fires** on the condition it names.
+ * 2. **It does not fire** when that condition is absent — the neighbouring run
+ *    with one thing changed reaches PR-READY, or at least gets past this step.
+ *    A guard that always fires is indistinguishable from a broken pipeline.
+ * 3. **Its evidence is exact.** A triager acts on the outcome without reading
+ *    the code, so the assertions here pin the fields they would read.
+ *
+ * The pipeline is driven with a DOM assertion (G8) rather than a behaviour one,
+ * so these tests measure the runner rather than the keyboard gate.
+ */
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const BROKEN = join(HERE, 'fixtures/broken.html');
+const FIXED = join(HERE, 'fixtures/fixed.html');
+const REGRESSED = join(HERE, 'fixtures/fixed-with-regression.html');
+
+const url = (path: string): string => pathToFileURL(path).href;
+
+let substrate: PlaywrightSubstrate;
+let session: PageSession;
+let scratch: string;
+
+beforeAll(async () => {
+  substrate = new PlaywrightSubstrate();
+  session = await substrate.open({ substrate: { kind: 'page', url: url(BROKEN) } } as AssertionSpec);
+  scratch = mkdtempSync(join(tmpdir(), 'wcag-runner-'));
+}, 60_000);
+
+afterAll(async () => {
+  await session?.close();
+  await substrate?.dispose();
+  if (scratch) rmSync(scratch, { recursive: true, force: true });
+});
+
+/** One browser for the whole file; `runTicket` never owns this session's life. */
+const sharedOpener = () => async () => ({ session, dispose: async () => {} });
+
+const KEY = 'pattern:generic-wrapper-has-no-aria-label';
+
+const baseInput = (over: Partial<RunTicketInput> = {}): RunTicketInput => ({
+  ticket: {
+    key: 'TEST-1',
+    url: 'https://example.test/browse/TEST-1',
+    title: 'aria-label used as a test hook on a wrapper',
+    body: '',
+    wcagSc: '1.3.1',
+  },
+  substrate: {
+    kind: 'component',
+    harnessUrl: url(BROKEN),
+    component: 'Fixture',
+    fixture: 'default',
+  },
+  classification: { key: KEY, params: {} },
+  selectors: { selector: '#edit .wrap > div' },
+  targetSelector: '#edit .wrap > div',
+  intendedScope: '#edit',
+  scope: { allowedWritePaths: ['containers/**'], maxFilesChanged: 5, maxLinesChanged: 100 },
+  ...over,
+});
+
+/** A fixer that "patches" by pointing the runner at another copy of the page. */
+const fixerServing = (path: string, files = [{ path: 'containers/app/x.html', linesChanged: 1 }]): Fixer =>
+  () => ({
+    ok: true,
+    patch: {
+      files,
+      changes: ['removed aria-label="record-title" from a generic <div>'],
+      patchedSubstrateUrl: url(path),
+    },
+  });
+
+/**
+ * The declaration these fixtures need, stated once.
+ *
+ * `fixerServing` does not write anything — it points the runner at a second copy
+ * of the page that is already on disk. That is a legitimate way to run the
+ * pipeline, and since D6 it is something the caller **says** rather than
+ * something the runner infers from an absent `applyPatch`.
+ */
+const SERVED = {
+  alreadyApplied: 'the fixer serves a pre-built patched fixture at patchedSubstrateUrl',
+} as const;
+
+const run = (input: RunTicketInput, deps: Partial<RunTicketDeps> = {}): Promise<RunResult> =>
+  runTicket(input, {
+    fix: fixerServing(FIXED),
+    openSession: sharedOpener(),
+    applyPatch: SERVED,
+    ...deps,
+  });
+
+const stepOf = (result: RunResult, name: string) => result.steps.find((s) => s.step === name);
+
+describe('the happy path — what every escalation is measured against', () => {
+  it('reaches PR-READY with all twelve steps and evidence from each', async () => {
+    const result = await run(baseInput());
+    expect(result.outcome.kind).toBe('PR-READY');
+    if (result.outcome.kind !== 'PR-READY') throw new Error(result.outcome.summary);
+
+    expect(result.outcome.baseline.verdict).toBe('FAIL');
+    expect(result.outcome.fixed.verdict).toBe('PASS');
+    expect(result.outcome.vacuity.verdict).toBe('FAIL');
+    expect(result.outcome.regression.measured).toBe(true);
+    expect(result.outcome.regression.status).toBe('pass');
+    expect(result.outcome.scope.ok).toBe(true);
+    expect(result.specId).toHaveLength(32);
+
+    // The trace names every step it ran, in execution order, with none failed.
+    expect(result.steps.map((s) => s.step)).toEqual([
+      'classify',
+      'open',
+      'resolve',
+      'compile',
+      'baseline',
+      'scan',
+      'fix',
+      'scope',
+      'verify',
+      'vacuity',
+      'regression',
+      'outcome',
+    ]);
+    expect(result.steps.filter((s) => s.status === 'ok')).toHaveLength(12);
+    expect(PIPELINE_STEPS).toHaveLength(12);
+  }, 120_000);
+
+  it('counts the `count` param off the substrate and says so', async () => {
+    const result = await run(baseInput());
+    if (result.outcome.kind !== 'PR-READY') throw new Error(result.outcome.summary);
+    expect(result.outcome.params['count']).toMatchObject({ value: 1, source: 'substrate' });
+  }, 120_000);
+
+  it('records that nobody checked for test hooks when no scanner is injected', async () => {
+    // "No references found" and "nothing looked" must not read alike — the same
+    // laundering `Regression.measured` exists to stop.
+    const result = await run(baseInput());
+    if (result.outcome.kind !== 'PR-READY') throw new Error(result.outcome.summary);
+    expect(result.outcome.testHooks.checked).toBe(false);
+    expect(result.outcome.testHooks.references).toHaveLength(0);
+    // Two warnings, not one: the second is D6's, and it is a *new fact* rather
+    // than a relaxed assertion — this run wrote nothing, and the reviewer of a
+    // PR-READY is told so instead of it being inferred from an absent dependency.
+    expect(result.outcome.warnings).toHaveLength(2);
+    expect(result.outcome.warnings[0]).toContain('no test-hook scanner was injected');
+    expect(result.outcome.warnings[1]).toContain('this run wrote nothing');
+  }, 120_000);
+
+  it('reports the hooks a scanner finds, without refusing the patch', async () => {
+    const result = await run(baseInput(), {
+      findTestReferences: () => [
+        { file: 'containers/test-ui/src/pages/Nutshell.ts', line: 7, hook: 'record-title', detail: 'getByLabel' },
+      ],
+    });
+    if (result.outcome.kind !== 'PR-READY') throw new Error(result.outcome.summary);
+    expect(result.outcome.testHooks.checked).toBe(true);
+    expect(result.outcome.testHooks.references).toHaveLength(1);
+    expect(result.outcome.warnings[0]).toContain('1 test(s) locate an element by a string this patch changes');
+  }, 120_000);
+});
+
+describe('NO-KEY — step 1', () => {
+  it('fires when nothing classified the ticket', async () => {
+    const input = { ...baseInput() };
+    delete (input as { classification?: unknown }).classification;
+    const result = await run(input as RunTicketInput);
+    expect(result.outcome.kind).toBe('NO-KEY');
+    expect(result.compileKey).toBeNull();
+    expect(result.steps).toHaveLength(1);
+  });
+
+  it('carries the classifier\'s own abstention reason and code', async () => {
+    const input = { ...baseInput() };
+    delete (input as { classification?: unknown }).classification;
+    const result = await run(input as RunTicketInput, {
+      classify: () => ({ ok: false, reason: 'no key covers a visible-label consistency defect', code: 'no-key' }),
+    });
+    if (result.outcome.kind !== 'NO-KEY') throw new Error('expected NO-KEY');
+    expect(result.outcome.code).toBe('no-key');
+    expect(result.outcome.reason).toContain('visible-label consistency');
+    expect(result.outcome.stepIndex).toBe(1);
+  });
+
+  it('does not fire when the classifier answers', async () => {
+    const input = { ...baseInput() };
+    delete (input as { classification?: unknown }).classification;
+    const result = await run(input as RunTicketInput, {
+      classify: () => ({ ok: true, classification: { key: KEY, params: {} } }),
+    });
+    expect(result.outcome.kind).toBe('PR-READY');
+    expect(result.compileKey).toBe(KEY);
+  }, 120_000);
+});
+
+describe('UNRESOLVABLE-SELECTOR — step 2', () => {
+  it('fires on a phrase that matches nothing, and never opens the fixer', async () => {
+    let fixerCalled = 0;
+    const result = await run(
+      baseInput({ selectors: {}, classification: { key: KEY, params: { selector: 'the toolbar' } } }),
+      {
+        fix: () => {
+          fixerCalled += 1;
+          return { ok: false, reason: 'unreachable' };
+        },
+      },
+    );
+    expect(result.outcome.kind).toBe('UNRESOLVABLE-SELECTOR');
+    expect(fixerCalled).toBe(0);
+  }, 60_000);
+
+  it('names the slot, the cause and what the page does have', async () => {
+    const result = await run(
+      baseInput({ selectors: {}, classification: { key: KEY, params: { selector: 'the toolbar' } } }),
+    );
+    if (result.outcome.kind !== 'UNRESOLVABLE-SELECTOR') throw new Error('expected UNRESOLVABLE-SELECTOR');
+    expect(result.outcome.failures).toHaveLength(1);
+    expect(result.outcome.failures[0]!.slot).toBe('selector');
+    expect(result.outcome.failures[0]!.cause).toBe('no-match');
+    expect(result.outcome.stepIndex).toBe(2);
+    expect(result.outcome.action).toContain('caller-supplied selector always');
+  }, 60_000);
+
+  it('does not fire when the caller supplies the selector for the same phrase', async () => {
+    const result = await run(
+      baseInput({ classification: { key: KEY, params: { selector: 'the toolbar' } } }),
+    );
+    expect(result.outcome.kind).toBe('PR-READY');
+  }, 120_000);
+});
+
+describe('GATE0-REFUSED and CRITERION-MISMATCH — step 3', () => {
+  it('fires when the key names a pattern that does not exist', async () => {
+    const result = await run(baseInput({ classification: { key: 'pattern:no-such-thing', params: {} } }));
+    if (result.outcome.kind !== 'GATE0-REFUSED') throw new Error('expected GATE0-REFUSED');
+    expect(result.outcome.refusal.kind).toBe('no-pattern');
+    expect(result.outcome.stepIndex).toBe(3);
+  });
+
+  it('fires when a declared param was never supplied', async () => {
+    const result = await run(baseInput({ selectors: { count: 2 } }));
+    if (result.outcome.kind !== 'UNRESOLVABLE-SELECTOR') throw new Error('expected UNRESOLVABLE-SELECTOR');
+    // Caught one step earlier than Gate 0 would: the runner knows the slot is
+    // unfilled before it compiles, and says which one.
+    expect(result.outcome.failures[0]!.cause).toBe('not-supplied');
+    expect(result.outcome.failures[0]!.slot).toBe('selector');
+  });
+
+  it('fires when the template disagrees with the ticket about the criterion', async () => {
+    const result = await run(
+      baseInput({ ticket: { ...baseInput().ticket, wcagSc: '4.1.2' } }),
+    );
+    if (result.outcome.kind !== 'CRITERION-MISMATCH') throw new Error('expected CRITERION-MISMATCH');
+    expect(result.outcome.compiledSc).toBe('1.3.1');
+    expect(result.outcome.ticketSc).toBe('4.1.2');
+  });
+
+  it('does not fire when the ticket states no criterion at all', async () => {
+    const ticket = { ...baseInput().ticket };
+    delete (ticket as { wcagSc?: string }).wcagSc;
+    const result = await run(baseInput({ ticket }));
+    expect(result.outcome.kind).toBe('PR-READY');
+  }, 120_000);
+});
+
+describe('SUBSTRATE-UNAVAILABLE — step 4', () => {
+  it('fires when the substrate will not open, and reports it as infrastructure', async () => {
+    const result = await runTicket(baseInput(), {
+      fix: fixerServing(FIXED),
+      openSession: () => Promise.reject(new Error('net::ERR_CONNECTION_REFUSED at http://localhost:6006')),
+    });
+    if (result.outcome.kind !== 'SUBSTRATE-UNAVAILABLE') throw new Error('expected SUBSTRATE-UNAVAILABLE');
+    expect(result.outcome.error).toContain('ERR_CONNECTION_REFUSED');
+    expect(result.outcome.action).toContain('Infrastructure');
+    expect(stepOf(result, 'open')?.status).toBe('escalated');
+  });
+
+  it('does not swallow the failure into a ticket outcome', async () => {
+    const result = await runTicket(baseInput(), {
+      fix: fixerServing(FIXED),
+      openSession: () => Promise.reject(new Error('boom')),
+    });
+    // Nothing about the code was measured, so no verdict is claimed.
+    expect(JSON.stringify(result.outcome)).not.toContain('FAIL');
+    expect(result.specId).toBeNull();
+  });
+});
+
+describe('BASELINE-DID-NOT-REPRODUCE — step 5', () => {
+  it('fires when the spec passes on the unpatched substrate', async () => {
+    const result = await run(
+      baseInput({
+        substrate: { kind: 'component', harnessUrl: url(FIXED), component: 'Fixture', fixture: 'default' },
+      }),
+    );
+    if (result.outcome.kind !== 'BASELINE-DID-NOT-REPRODUCE') throw new Error('expected BASELINE-DID-NOT-REPRODUCE');
+    expect(result.outcome.baseline.verdict).toBe('PASS');
+    expect(result.outcome.action).toContain('Never fix on this');
+  }, 60_000);
+
+  it('never calls the fixer on a ticket that did not reproduce', async () => {
+    let called = 0;
+    await run(
+      baseInput({
+        substrate: { kind: 'component', harnessUrl: url(FIXED), component: 'Fixture', fixture: 'default' },
+      }),
+      {
+        fix: () => {
+          called += 1;
+          return { ok: false, reason: 'unreachable' };
+        },
+      },
+    );
+    expect(called).toBe(0);
+  }, 60_000);
+
+  it('carries the assertion-level evidence, not just the verdict', async () => {
+    const result = await run(
+      baseInput({
+        substrate: { kind: 'component', harnessUrl: url(FIXED), component: 'Fixture', fixture: 'default' },
+      }),
+    );
+    if (result.outcome.kind !== 'BASELINE-DID-NOT-REPRODUCE') throw new Error('expected BASELINE-DID-NOT-REPRODUCE');
+    expect(result.outcome.baseline.assertions).toHaveLength(1);
+    expect(result.outcome.baseline.assertions[0]).toMatchObject({ id: 'noname', status: 'pass' });
+  }, 60_000);
+});
+
+describe('FIX-REFUSED — step 7, the load-bearing refusal', () => {
+  it('fires on a refusal and keeps the reason verbatim', async () => {
+    const reason =
+      'existing-behaviour: #t5192-nav already binds keydown. This transform only ADDS behaviour.';
+    const result = await run(baseInput(), { fix: () => ({ ok: false, reason }) });
+    if (result.outcome.kind !== 'FIX-REFUSED') throw new Error('expected FIX-REFUSED');
+    expect(result.outcome.reason).toBe(reason);
+    expect(result.outcome.baseline.verdict).toBe('FAIL');
+    expect(result.outcome.action).toContain('A refusal is the product working');
+  }, 60_000);
+
+  it('treats a patch that changes nothing as a refusal, not a fix', async () => {
+    // A transform reporting success while changing nothing is how DMSMVR-4196
+    // shipped a false-PASS the first time.
+    const result = await run(baseInput(), {
+      fix: () => ({ ok: true, patch: { files: [], changes: [] } }),
+    });
+    if (result.outcome.kind !== 'FIX-REFUSED') throw new Error('expected FIX-REFUSED');
+    expect(result.outcome.reason).toContain('0 file(s) and 0 change(s)');
+  }, 60_000);
+
+  it('reports a fixer that threw as a fixer bug rather than as a refusal', async () => {
+    const result = await run(baseInput(), {
+      fix: () => {
+        throw new TypeError('cannot read properties of undefined');
+      },
+    });
+    if (result.outcome.kind !== 'FIX-REFUSED') throw new Error('expected FIX-REFUSED');
+    expect(result.outcome.reason).toContain('the fixer threw rather than refusing');
+  }, 60_000);
+});
+
+describe('OUT-OF-SCOPE and PATCH-NOT-APPLIED — step 8, the write boundary', () => {
+  it('fires on a path the spec does not admit, and nothing is written', async () => {
+    let applied = 0;
+    const result = await run(baseInput(), {
+      fix: fixerServing(FIXED, [{ path: 'docs/notes.md', linesChanged: 1 }]),
+      applyPatch: () => {
+        applied += 1;
+        return { ok: true };
+      },
+    });
+    if (result.outcome.kind !== 'OUT-OF-SCOPE') throw new Error('expected OUT-OF-SCOPE');
+    expect(applied).toBe(0);
+    expect(result.outcome.scope.violations).toEqual([{ kind: 'path-not-allowed', path: 'docs/notes.md' }]);
+    expect(result.outcome.scope.allowedWritePaths).toEqual(['containers/**']);
+  }, 60_000);
+
+  it('fires on a patch that exceeds the line ceiling', async () => {
+    const result = await run(baseInput(), {
+      fix: fixerServing(FIXED, [{ path: 'containers/app/x.html', linesChanged: 500 }]),
+    });
+    if (result.outcome.kind !== 'OUT-OF-SCOPE') throw new Error('expected OUT-OF-SCOPE');
+    expect(result.outcome.scope.violations).toEqual([
+      { kind: 'too-many-lines', changed: 500, limit: 100 },
+    ]);
+  }, 60_000);
+
+  it('separates "the disk said no" from "the boundary said no"', async () => {
+    const result = await run(baseInput(), {
+      applyPatch: () => ({
+        ok: false,
+        kind: 'stale-patch',
+        reason: 'x.html has changed since the codemod read it',
+      }),
+    });
+    if (result.outcome.kind !== 'PATCH-NOT-APPLIED') throw new Error('expected PATCH-NOT-APPLIED');
+    expect(result.outcome.detail).toBe('stale-patch');
+    expect(result.outcome.reason).toContain('changed since the codemod read it');
+  }, 60_000);
+
+  it('applies the patch only after the boundary passes, and verifies what it applied', async () => {
+    const order: string[] = [];
+    const result = await run(baseInput(), {
+      fix: (req) => {
+        order.push('fix');
+        return fixerServing(FIXED)(req);
+      },
+      applyPatch: () => {
+        order.push('apply');
+        return { ok: true, patchedSubstrateUrl: url(FIXED), written: ['containers/app/x.html'] };
+      },
+    });
+    expect(order).toEqual(['fix', 'apply']);
+    expect(result.outcome.kind).toBe('PR-READY');
+  }, 120_000);
+});
+
+describe('FIX-DID-NOT-VERIFY — step 9', () => {
+  it('fires when the patched substrate still fails the spec', async () => {
+    const result = await run(baseInput(), { fix: fixerServing(BROKEN) });
+    if (result.outcome.kind !== 'FIX-DID-NOT-VERIFY') throw new Error('expected FIX-DID-NOT-VERIFY');
+    expect(result.outcome.fixed.verdict).toBe('FAIL');
+    expect(result.outcome.baseline.verdict).toBe('FAIL');
+  }, 60_000);
+
+  it('carries both verdicts so a reader can see nothing moved', async () => {
+    const result = await run(baseInput(), { fix: fixerServing(BROKEN) });
+    if (result.outcome.kind !== 'FIX-DID-NOT-VERIFY') throw new Error('expected FIX-DID-NOT-VERIFY');
+    expect(result.outcome.fixed.assertions[0]).toMatchObject({ id: 'noname', status: 'fail' });
+    expect(result.outcome.patch.changes).toHaveLength(1);
+  }, 60_000);
+
+  it('does not fire when the patch does satisfy the spec', async () => {
+    const result = await run(baseInput());
+    expect(result.outcome.kind).toBe('PR-READY');
+  }, 120_000);
+});
+
+describe('VACUOUS-PASS — step 10', () => {
+  /**
+   * The declaration for a fixer that wrote in place.
+   *
+   * Accurate rather than borrowed: this fixer really does put the patched bytes
+   * on disk at the substrate's own URL, so there is nothing for a `PatchApplier`
+   * to do — and the vacuity guard is what catches that it wrote them over the
+   * BASELINE. D6's declaration is about who materialised the patch; it is not a
+   * claim that doing so was correct, and step 10 is unaffected by it.
+   */
+  const WROTE_IN_PLACE = {
+    alreadyApplied: 'the fixer writes the patched bytes at the substrate URL itself',
+  } as const;
+
+  /** A fixer that edits the baseline itself — the shape the guard exists for. */
+  const overwriteBaseline = (file: string): Fixer => () => {
+    writeFileSync(file, readFileSync(FIXED, 'utf8'));
+    return {
+      ok: true,
+      patch: {
+        files: [{ path: 'containers/app/x.html', linesChanged: 1 }],
+        changes: ['removed the aria-label'],
+      },
+    };
+  };
+
+  it('fires when the unpatched substrate stops failing', async () => {
+    const file = join(scratch, 'vacuous.html');
+    copyFileSync(BROKEN, file);
+    const result = await run(
+      baseInput({
+        substrate: { kind: 'component', harnessUrl: url(file), component: 'Fixture', fixture: 'default' },
+      }),
+      { fix: overwriteBaseline(file), applyPatch: WROTE_IN_PLACE },
+    );
+    if (result.outcome.kind !== 'VACUOUS-PASS') throw new Error(`expected VACUOUS-PASS, got ${result.outcome.kind}`);
+    expect(result.outcome.fixed.verdict).toBe('PASS');
+    expect(result.outcome.vacuity.verdict).toBe('PASS');
+    expect(result.outcome.action).toContain('Do not ship');
+  }, 120_000);
+
+  it('re-runs the guard rather than reusing the step-5 verdict', async () => {
+    // The step-5 verdict was FAIL for this very file. Only a re-run after the
+    // fix can see that the fixer edited the baseline out from under it.
+    const file = join(scratch, 'vacuous2.html');
+    copyFileSync(BROKEN, file);
+    const result = await run(
+      baseInput({
+        substrate: { kind: 'component', harnessUrl: url(file), component: 'Fixture', fixture: 'default' },
+      }),
+      { fix: overwriteBaseline(file), applyPatch: WROTE_IN_PLACE },
+    );
+    if (result.outcome.kind !== 'VACUOUS-PASS') throw new Error('expected VACUOUS-PASS');
+    expect(stepOf(result, 'baseline')?.detail).toContain('FAIL reproduced');
+    expect(stepOf(result, 'vacuity')?.status).toBe('escalated');
+  }, 120_000);
+
+  it('does not fire when the patch is a separate file', async () => {
+    const result = await run(baseInput());
+    if (result.outcome.kind !== 'PR-READY') throw new Error(result.outcome.summary);
+    expect(result.outcome.vacuity.verdict).toBe('FAIL');
+  }, 120_000);
+});
+
+describe('REGRESSION-DETECTED and REGRESSION-NOT-MEASURED — step 11', () => {
+  it('fires when the patch adds a violation outside the intended change', async () => {
+    const result = await run(baseInput(), { fix: fixerServing(REGRESSED) });
+    if (result.outcome.kind !== 'REGRESSION-DETECTED') throw new Error(`expected REGRESSION-DETECTED, got ${result.outcome.kind}`);
+    // The fix itself worked. That is the point of the outcome: correct about its
+    // own subtree, and it broke something the target assertions cannot see.
+    expect(result.outcome.fixed.verdict).toBe('PASS');
+    expect(result.outcome.regression.measured).toBe(true);
+    expect(result.outcome.regression.status).toBe('fail');
+    expect(result.outcome.regression.regression?.newViolations.length).toBeGreaterThan(0);
+    expect(JSON.stringify(result.outcome.regression)).toContain('image-alt');
+  }, 120_000);
+
+  it('does not fire for the same patch without the collateral', async () => {
+    const result = await run(baseInput());
+    if (result.outcome.kind !== 'PR-READY') throw new Error(result.outcome.summary);
+    expect(result.outcome.regression.status).toBe('pass');
+    expect(result.outcome.regression.regression?.newViolations).toHaveLength(0);
+  }, 120_000);
+
+  it('refuses to ship an unmeasured regression as a clean one', async () => {
+    // `intendedScope: 'body'` exempts the whole document, so there is no
+    // "outside" left to compare — G5 abstains, and an abstention is not a pass.
+    const result = await run(baseInput({ intendedScope: 'body' }), { fix: fixerServing(REGRESSED) });
+    if (result.outcome.kind !== 'REGRESSION-NOT-MEASURED') throw new Error(`expected REGRESSION-NOT-MEASURED, got ${result.outcome.kind}`);
+    expect(result.outcome.regression.measured).toBe(false);
+    expect(result.outcome.fixed.verdict).toBe('PASS');
+    expect(String(result.outcome.regression.detail['error'])).toContain('entire scanned document');
+  }, 120_000);
+});

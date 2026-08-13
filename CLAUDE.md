@@ -50,6 +50,61 @@ ticket→PR bot. [NEXT.md](./NEXT.md) is the short-horizon queue and the defect 
   ships `getDiffResults`/`assertCompliance` — it owns the regression gate.
 - **Missing alt text stays HUMAN** despite being the most common failure in the wild. Ground truth is in
   pixels; a wrong "decorative" call silently hides real content.
+- **Markup declares; only the browser acts.** Three separate rounds diagnosed the calibration
+  contamination by *reading* the `<meta refresh>` fixtures, and all three readings were wrong — the
+  delays blamed in run 7 never navigate, the colon-separated forms never navigate, and the fixture round
+  12 named as an infinite self-refresh navigates once, off-origin, at 5 ms. Each round's *fix* was sound
+  anyway, which is exactly why nobody checked. **For anything timing-shaped, observe it in a browser
+  before writing down a cause.** (`probe/meta-refresh.mjs` is the one-liner that settles it.)
+- **An errored case must leave the denominator, not just the numerator.** Calibration counted an
+  unscoreable case inside its expected bucket's denominator while it left the numerator, so a *harness*
+  fault read as an *oracle* miss (`88/106`; the truth was `89/103`) — and on the safety gate the same
+  arithmetic let an error silently shrink the set that could produce a false-PASS, flattering the
+  headline. Exclude unscoreable cases from every bucket **and name them**; a denominator that moves must
+  be visible on the line above the rate.
+- **Run calibration twice and diff the two runs — never against a recorded number.** D11 was live for
+  eleven rounds and invisible because every run was compared to this file instead of to another run. The
+  report prints the abstained bucket by member so the case that moved names itself. **Six consecutive
+  runs are byte-identical as of run 13** — a moved number is now unambiguously a finding.
+- **A number that moves is a defect in the instrument until proven otherwise — never a law of the
+  world.** Both halves of D11 were first written down as unfixable properties of the fixtures ("a 10 ms
+  timer races the walk; determinism would mean relaxing the oracle") and both were ordinary discarded
+  observations: an errored case left in a denominator, and a tab walk that confirmed an async refocus and
+  then recorded nothing about it. The refocus *was* the trap's signature. If a verdict is unstable, look
+  for what the code saw and threw away before concluding the world is unstable.
+- **An early `return` that abstains must carry the mismatches already collected.** Three such returns in
+  `evaluateExpectation`; one had the guard and two did not, so a definite role mismatch plus an
+  unobservable state reported INCONCLUSIVE while holding real evidence. Round 7's "fix a class, not an
+  instance", inside a single function.
+- **A cached browser is not a cached engine.** `#browser ??= launch(engine)` reused the first browser for
+  every later session while `engine`/`supportsCdp` kept reporting the engine the *caller asked for* —
+  so open-chromium-then-firefox yields a session claiming `firefox`/`supportsCdp:false` running on
+  Chromium. G2b routes on that field, and **every cross-engine claim in this file is measured through
+  it**. Key the cache on `(engine, headless)`; headless belongs in the key because G6 and G7 decide on
+  pixels.
+- **A writer that reports success must say what it wrote.** `ApplyOutcome.written` was optional and read
+  by nothing, so an applier returning `{ok:true}` having written nothing was byte-identical to one that
+  wrote — step 8 logged " — written", step 9 verified the *unpatched* page, and the run blamed a
+  transform that never reached disk. Required and checked non-empty now. Applies to
+  `RevertOutcome.restored` for the same reason: the writer that puts things back is still a writer.
+- **When one observation has two causes, measure — do not pick the friendlier one.** Step 10's guard
+  seeing a passing "unpatched" page means *either* the fixer clobbered the baseline (a real oracle defect)
+  *or* the substrate has one instance (D9, and the fix is fine). They are indistinguishable from the URLs,
+  so the escalation names both and stays `VACUOUS-PASS` — promoting it to a missing-capability error would
+  soften the dangerous reading into "inject a dependency". `deps.revertPatch` is what settles it, by
+  taking the fix away and seeing whether the defect returns.
+- **A race has two sides, and the one you notice is the one that fails safely.** Step 10 writes twice and
+  read the substrate once, immediately, after each. The revert side was named in three documents as an
+  open hardening because losing it produces a loud `VACUOUS-PASS`; the **re-apply** side — same race, no
+  guard, and step 11 then diffing a page the patch never reached against a scan of that same page, so G5
+  reports clean and the run **ships** — was written down nowhere. Fixing the noisy half without looking
+  for the quiet one leaves the fail-open half in place. Both settle now
+  (`deps.substrateSettleMs`).
+- **A write landing is not the app serving it.** Every writer here reports the *disk*; the oracle reads a
+  *served page*, and a dev server rebuilds on its own schedule. Poll the substrate until it agrees rather
+  than reading it once — each attempt is a real verification, so it costs nothing when the app was already
+  ready, and a spent budget converts "it may not have caught up" into "re-run N times over X ms", which is
+  a sentence a triager can act on.
 
 ## State
 
@@ -58,8 +113,13 @@ ticket→PR bot. [NEXT.md](./NEXT.md) is the short-horizon queue and the defect 
 | `packages/aria-at-data` | **Done.** 40 patterns, 539 assertions, 395 P1, per-assertion gate routing. 17 tests green. |
 | `packages/act-corpus` | **Vendored.** 1,134 ACT cases, 91 rules, fixability triage, 35-rule codemod backlog. |
 | `packages/assertion-spec` | **Done.** IR + zod validation + tamper-evident hash + **enforced write boundary** (`checkScope`). 23 tests. |
-| `packages/gate0` | **Done.** Deterministic rule→spec compiler, 23 templates (13 delegating to axe), refuses what it cannot decide. 8 tests. |
-| `packages/a11y-verify` | **Every gate built** — G1, G2a, G2b, G3, G4, **G5**, G6, G7, G8. 232 tests. |
+| `packages/gate0` | **Done.** Deterministic key→spec compiler. 23 `act:` rule templates (13 delegating to axe) + **7 `pattern:` templates** (Phase 3a), refuses what it cannot decide. 70 tests. |
+| `packages/a11y-verify` | **Every gate built** — G1, G2a, G2b, G3, G4, **G5**, G6, G7, G8. 276 tests. |
+| `packages/inference` | **Done.** 33-key catalogue (23 `act:` + 7 `pattern:` + **3 `abstain:`**), classifier prompt, server-side validator, deterministic baseline. No LLM SDK, no credential. 108 tests. |
+| `packages/runner` | **Done.** `runTicket` — PHASE5 §0's twelve steps. Outcome is a discriminated union, one variant per escalation cause. 59 tests. |
+| `packages/codemod` | **Done.** File-based transforms; a patch is data and only the runner writes. 101 tests. |
+| `packages/mcp-server` | **Done.** stdio MCP server, 5 tools, zero new deps (hand-rolled JSON-RPC). Host-as-classifier. 55 tests. |
+| `packages/cli` | **Done.** `wcag` — the same operations from a terminal, over one implementation. 17 tests. |
 
 208 tests green, typecheck and build clean. **Three adversarial review rounds have found 37 defects,
 25 of them false-PASSes**; a fourth pass (engine-rule discrimination) found 4 more, and a fifth
@@ -99,9 +159,14 @@ measure disjoint things.** A green calibration after a review round means "no re
 "verified".
 
 **Two traps from re-running it**, both of which looked like oracle regressions and were not:
-- **Harness contamination reads as a gate defect.** A same-origin `<meta refresh>` armed by one case
-  fires during a later case's `page.goto`; 4 of the 14 errors landed in the `failed` bucket and dropped
-  correctly-FAILed from 92 to 88. The worker now goes to `about:blank` between cases.
+- **Harness contamination reads as a gate defect.** A `<meta refresh>` armed by one case fires during a
+  later case's `page.goto`; 4 of the 14 errors landed in the `failed` bucket and dropped correctly-FAILed
+  from 92 to 88. Fixed for good in round 12 with **one browser context per case** — a refresh timer
+  belongs to a document and a document to a page, so closing the page before the next case exists makes
+  it structurally impossible. `about:blank` alone lost a race and the contamination recurred.
+  (This bullet used to say *same-origin*. Measured in a browser: **the corpus contains zero same-origin
+  refreshes**; all six that navigate are off-origin, and the two that outlive their own case are
+  `content="30; URL='https://w3.org'"`. See CALIBRATION.md run 12.)
 - **Calibration caught an over-reach 217 unit tests did not.** The native-`<dialog>` fix (body sits in
   Chromium's modal focus cycle) inverted `no-keyboard-trap` on a whole-page scope, where body is exactly
   where focus goes on leaving the content. **Re-run calibration after every review round** — the unit
@@ -224,6 +289,124 @@ false-PASSes.** Fixed, with regression tests in `test/adversarial-round6.test.ts
   `rules.ts` treats a whitespace selector as absent and falls back to an unscoped whole-page scan.
 - **A zod `.default()` rewrites the object**, which breaks the `specId` content hash taken before
   validation. Use an exported constant.
+
+**Round 9 (found while integrating Phase 3a) — a param name a scenario does not read must ABSTAIN, never
+retarget.** `params` was a free-form bag and G6 read it as `need('x') ?? scope`, where `scope` falls back
+to `spec.target.selector`. So an unrecognised name was silently ignored and the assertion silently
+retargeted to the spec's target. `escape-closes` reads `target`; both `run.mjs` and Gate 0's
+`pattern:dialog-focus-management` passed `dialog`. **Nine executed false-PASSes**, demonstrated by
+stashing the fix and re-running: 21 of 27 round-9 tests fail, nine as `expected 'pass' to be
+'inconclusive'`. This is the `matchExpectation` defect above — *an `expect` with no recognised key
+asserted nothing and returned PASS* — fixed for `expect` keys and **never swept into `params`**.
+
+- **The contract now lives in one shared table**, `BEHAVIOR_SCENARIO_PARAMS` in `assertion-spec`, because
+  `gate0` emits the names and `a11y-verify` reads them and neither may import the other. Enforcement is
+  **in the gate** — `parseSpec` deliberately does not reject, because that throws, and a caller error must
+  abstain rather than crash. `need()` throws if the switch reads a key the table does not declare, so
+  drift fails loudly in both directions; Gate 0 refuses to compile a template emitting a param no scenario
+  reads.
+- **Counting the `?? scope` fallback was the wrong diagnostic.** All **13** scenarios were exposed, not
+  the 9 with a fallback: `tab-order-matches-dom`, `focus-visible-at-every-stop` and `no-keyboard-trap`
+  took no fallback and still returned `pass` with `params: { nonesuch: … }`. The defect was accepting an
+  unrecognised name at all. Only `focus-moves-into-region-on-open` was safe — the one scenario that
+  correctly declares no `within`.
+- **A containment fixture must not nest the thing under test inside the thing being hidden.** The first
+  proof-of-concept put the dialog inside the section that Escape hid, and `display:none` on an ancestor
+  removes the subtree from rendering — so the dialog really was dismissed and the *correct* param name
+  returned `pass` too. `getComputedStyle(el).display` is not evidence of visibility; `display` does not
+  cascade. The valid fixture is a dialog **portalled to `body`**, which is what MUI does anyway.
+- **A false-FAIL fixed alongside:** the reverse-arrow walk was `key === 'ArrowDown' ? 'ArrowUp' :
+  'ArrowDown'`, so a horizontal toolbar was walked back along the vertical axis and correct markup
+  reported broken.
+- **DMSMVR-4584's baseline FAIL existed only because of the retarget.** With the dialog actually opened in
+  `substrate.setup` both assertions fail for the right reasons; without it they abstain. The ticket had
+  never been reproducing.
+
+**The bot ships as an MCP server and runs with no credential.** Two ordinary tools do the classification
+— one returns the prompt and the catalogue, the host's model answers, the second validates server-side —
+because MCP *sampling* is unimplemented in both Claude Code and Cursor and *elicitation* asks the **human**,
+not the model. Configs are checked in at `.mcp.json` and `.cursor/mcp.json`.
+
+- **MCP tool input schemas are descriptive, not prescriptive.** Nothing validates the model's call before
+  it reaches the server, so `inference/validate.ts` is the *only* enforcement, and
+  `wcag_submit_classification.key` deliberately declares **no enum** — pinned by a test. An enum of the
+  valid keys cannot express "none of these apply", so it manufactures a confident wrong answer on exactly
+  the tickets that should escalate.
+- **A refusal is never returned as `isError`.** Hosts render that as a failed call, and a model's reaction
+  to a failed call is to retry with different arguments — the enum trap one layer out.
+- **`looksLikeSelector` refused ordinary prose containing ` + ` or ` > `.** `the + button on the Notes
+  card` read as a sibling combinator and was refused *terminally, with no retry* — and DMSMVR-4569 **is**
+  the "+" button ticket, while the prompt tells the model to use the ticket's own words. The Phase 3 model
+  run missed it only because that answer happened to quote the `"+"`. **The asymmetry sets the rule:**
+  refusing valid prose ends the classification, whereas letting a selector through only means the resolver
+  fails to match and escalates at step 2 — so be reluctant to refuse. A combinator now counts only between
+  two selector-shaped tokens.
+- **A tool that silently drops an argument widens the write boundary.** `wcag_run_ticket` dropped `scope`,
+  so `checkScope` fell back to Gate 0's broad default; found by reading step 8's output on a live run, not
+  by a test.
+
+**Round 9 also found four defects it did not fix.** Two are now closed (G5, below). **Still open:**
+**G4 evaluates 1 of N** (`.first()`, no `collapseNodes`, while printing `matched N element(s)`) ·
+**G2b's subset guard fails open** (`.catch(() => -1)` disables the very check added to stop "1 of 2 nodes
+checked, PASS") · `mutatesPage?: boolean` sorts `undefined` into the read-only group, the dangerous side.
+
+**Round 10 — G5's vacuous PASS and its missing wiring are both closed.** Regression suite in
+`test/adversarial-round10.test.ts`: **14 of 17 fail on the pre-fix build, five of them executed
+false-PASSes.**
+
+- **A scope that covers the document has no "outside", so G5 must abstain.** `scanForRegression` marks the
+  scope root *and every descendant*, so `body` — routine for a `page` substrate and schema-valid — emptied
+  both sides of the diff and the gate reported *"no new violations outside body (0 pre-existing,
+  unchanged)"*. The trigger is **structural** (`el.contains(document.body)`, or every element marked),
+  never a count of findings: a clean page with a real outside and zero findings in it is a legitimate
+  PASS, and a count-based rule would reject exactly that case.
+- **`intendedScope ?? spec.target.selector` was the defect, not the symptom.** Omitting it now abstains —
+  the guess is wrong in both directions (too broad passes everything, too narrow blames the fix for its
+  own change). And `??` is *nullish*, so an explicit `null` meaning "nothing is exempt" was silently
+  replaced by the target, and a real new violation inside the edit came back `pass`. **`null` is an
+  answer; `undefined` is a missing answer.**
+- **Two scans that partitioned the page differently are not comparable.** Diffing across different
+  exemptions makes everything newly exempt read as "removed" and hides anything new inside it. The scan
+  now records its own scope and the gate abstains on a mismatch. Executed false-PASS.
+- **`Regression` carries `measured`, because "not measured" was byte-identical to "measured clean".**
+  `EMPTY_REGRESSION` → `UNMEASURED_REGRESSION` (+ `CLEAN_REGRESSION`) so every use site must pick a side,
+  and the PASS line now says which one it is.
+- **`toRegression` is wired into `verify()` rather than deleted — dead code shaped exactly like the
+  missing wiring reads as done.** Wiring it exposed a live bug: it read `assertion.nodes`, which only the
+  node-granularity branch populates, so a *rule*-level regression produced zero violations.
+- **Regression is required only when a patch is being verified**, keyed on `RunOptions.baseline` — the
+  field that already meant "post-fix run". Unconditional escalation would have turned 7 SOLVED / 2 REFUSED
+  / 1 FIX-REFUSED into 0 solved. **The trigger is only as honest as the caller**: `verify()` cannot detect
+  that a patch was applied, so a runner that verifies a fix and forgets `baseline` still gets no
+  escalation. That residual hole belongs to the runner.
+- `computeVerdict` takes its regression expectation as a **required** parameter — optional-with-a-default
+  is the `expectedAssertionIds` fail-open repeated.
+
+**Round 10's two residuals are closed.** The rule-level `toRegression` path was verified **by execution**,
+not by reading: a `g5-no-rule-grew` failure with node identity unavailable produces a non-empty, *measured*
+`Regression` that reaches `computeVerdict` and flips the verdict, carrying the regression-driven reason
+line. It is guarded twice over — reinstating the nodes-only shim turns 3 round-10 tests red, and severing
+*only* the gate's `G5_VIOLATIONS` publish channel turns exactly 1 red, because that test pins the real
+ruleId the synthetic fallback cannot fake. No route was found by which a failing G5 yields an empty
+regression.
+
+**"The trigger is only as honest as the caller" no longer stands — the caller now declares.**
+`RunOptions.run: 'unpatched' | 'patched' | { patched: true, acceptUnmeasuredRegression: string }`.
+`regressionRequired: boolean` is gone: its `false` collapsed *"there was nothing to check"* and
+*"nobody said"* into one value.
+
+- **An undeclared run that would PASS with an unmeasured regression abstains** — diagnosed *last*, so it
+  never masks a more specific reason. Undeclared FAILs are untouched: silence must never suppress
+  evidence.
+- **A malformed declaration throws before any gate runs.** A botched claim must not be downgraded into
+  silence — the round-9 `params: { nonesuch }` shape.
+- The waiver is **printed in the verdict's reasons**, and waives *absence* only; measured-dirty evidence
+  still FAILs. `'unpatched'` together with a `baseline` throws, being a contradiction.
+- **Every caller had to say which run it was making, and that flushed out the honest answer in each
+  case.** The runner's step 9 takes the waiver naming step 11 — `verify()` genuinely holds no before-scan
+  there, and declaring `'patched'` would abstain every ticket for evidence that arrives two steps later.
+  Calibration declares `'unpatched'`; without it all 123 `passed` cases read INCONCLUSIVE and **the
+  confirm direction becomes unmeasurable**.
 
 **G5 is BUILT** — ADR 0002 resolved. Both positional schemes were measured against its own
 sibling-insertion attack: axe ancestry gives 3 keys for one unchanged element, xpath 2, and IBM Equal

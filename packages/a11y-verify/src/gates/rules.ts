@@ -74,6 +74,10 @@ export async function scanWithAxe(session: PageSession, spec: AssertionSpec): Pr
 export function createRulesGate(session: PageSession): Gate {
   return {
     id: 'G1',
+    // axe injects its own script and evaluates the DOM; it issues no click, key
+    // press, focus move or navigation, and it writes no attribute the other
+    // gates read. `analyze()` is a scan.
+    mutatesPage: false,
 
     appliesTo(spec: AssertionSpec) {
       return assertionsOfKind(spec, 'rule').length > 0;

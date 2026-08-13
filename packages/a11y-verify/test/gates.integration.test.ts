@@ -56,7 +56,7 @@ describe('G2a — aria snapshot', () => {
         expect: { role: 'button', namePattern: '.+' },
       },
     ]);
-    const result = await verify({ spec, gates: [createAriaSnapshotGate(session)] });
+    const result = await verify({ spec, run: 'unpatched', gates: [createAriaSnapshotGate(session)] });
 
     expect(result.verdict).toBe('FAIL');
     const outcome = result.target.find((a) => a.assertionId === 'nameNotEmpty');
@@ -76,7 +76,7 @@ describe('G2a — aria snapshot', () => {
         expect: { role: 'button', name: 'Save document' },
       },
     ]);
-    const result = await verify({ spec, gates: [createAriaSnapshotGate(session)] });
+    const result = await verify({ spec, run: 'unpatched', gates: [createAriaSnapshotGate(session)] });
     expect(result.verdict).toBe('PASS');
   });
 
@@ -91,7 +91,7 @@ describe('G2a — aria snapshot', () => {
         expect: { role: 'button', namePattern: '.+' },
       },
     ]);
-    const result = await verify({ spec, gates: [createAriaSnapshotGate(session)] });
+    const result = await verify({ spec, run: 'unpatched', gates: [createAriaSnapshotGate(session)] });
     expect(result.verdict).toBe('FAIL');
   });
 
@@ -116,7 +116,7 @@ describe('G2a — aria snapshot', () => {
 
     const opened = await substrate.open(spec);
     try {
-      const result = await verify({ spec, gates: [createAriaSnapshotGate(opened)] });
+      const result = await verify({ spec, run: 'unpatched', gates: [createAriaSnapshotGate(opened)] });
       expect(result.verdict).toBe('PASS');
     } finally {
       await opened.close();
@@ -135,7 +135,7 @@ describe('G2a — aria snapshot', () => {
         expect: { role: 'button', state: { expanded: false } },
       },
     ]);
-    const result = await verify({ spec, gates: [createAriaSnapshotGate(session)] });
+    const result = await verify({ spec, run: 'unpatched', gates: [createAriaSnapshotGate(session)] });
 
     expect(result.verdict).toBe('INCONCLUSIVE');
     expect(result.target[0]?.status).toBe('inconclusive');
@@ -153,7 +153,7 @@ describe('G2a — aria snapshot', () => {
         expect: { value: '70 percent' },
       },
     ]);
-    const result = await verify({ spec, gates: [createAriaSnapshotGate(session)] });
+    const result = await verify({ spec, run: 'unpatched', gates: [createAriaSnapshotGate(session)] });
 
     expect(result.verdict).toBe('INCONCLUSIVE');
     const outcome = result.target.find((a) => a.assertionId === 'volumeValue');
@@ -167,7 +167,7 @@ describe('G2a — aria snapshot', () => {
     const spec = specFor([
       { kind: 'ax-node', id: 'missing', selector: '.does-not-exist', expect: { role: 'button' } },
     ]);
-    const result = await verify({ spec, gates: [createAriaSnapshotGate(session)] });
+    const result = await verify({ spec, run: 'unpatched', gates: [createAriaSnapshotGate(session)] });
     // Nothing matched, so nothing was verified — escalate rather than blame the code.
     expect(result.verdict).toBe('INCONCLUSIVE');
     expect(result.target[0]?.status).toBe('inapplicable');
@@ -179,7 +179,7 @@ describe('G2b — CDP accessibility tree', () => {
     const spec = specFor([
       { kind: 'ax-node', id: 'volumeValue', selector: '#volume', expect: { value: '70 percent' } },
     ]);
-    const result = await verify({ spec, gates: [createCdpAxTreeGate(session)] });
+    const result = await verify({ spec, run: 'unpatched', gates: [createCdpAxTreeGate(session)] });
     expect(result.verdict).toBe('PASS');
   });
 
@@ -192,7 +192,7 @@ describe('G2b — CDP accessibility tree', () => {
         expect: { description: 'We will never share your address.' },
       },
     ]);
-    const result = await verify({ spec, gates: [createCdpAxTreeGate(session)] });
+    const result = await verify({ spec, run: 'unpatched', gates: [createCdpAxTreeGate(session)] });
     expect(result.verdict).toBe('PASS');
   });
 
@@ -200,7 +200,7 @@ describe('G2b — CDP accessibility tree', () => {
     const spec = specFor([
       { kind: 'ax-node', id: 'volumeValue', selector: '#volume', expect: { value: '30 percent' } },
     ]);
-    const result = await verify({ spec, gates: [createCdpAxTreeGate(session)] });
+    const result = await verify({ spec, run: 'unpatched', gates: [createCdpAxTreeGate(session)] });
     expect(result.verdict).toBe('FAIL');
   });
 
@@ -219,7 +219,7 @@ describe('G1 — axe', () => {
       [{ kind: 'rule', id: 'buttonName', engine: 'axe', ruleId: 'button-name' }],
       '.ribbon',
     );
-    const result = await verify({ spec, gates: [createRulesGate(session)] });
+    const result = await verify({ spec, run: 'unpatched', gates: [createRulesGate(session)] });
     expect(result.verdict).toBe('FAIL');
     expect(result.gates.G1?.detail?.['violations']).toBeGreaterThan(0);
   });
@@ -229,8 +229,8 @@ describe('G1 — axe', () => {
       [{ kind: 'rule', id: 'buttonName', engine: 'axe', ruleId: 'button-name' }],
       '.ribbon',
     );
-    const a = await verify({ spec, gates: [createRulesGate(session)] });
-    const b = await verify({ spec, gates: [createRulesGate(session)] });
+    const a = await verify({ spec, run: 'unpatched', gates: [createRulesGate(session)] });
+    const b = await verify({ spec, run: 'unpatched', gates: [createRulesGate(session)] });
     const fps = (r: typeof a) => r.target.flatMap((t) => (t.nodes ?? []).map((n) => n.selector));
     expect(fps(a)).toEqual(fps(b));
     expect(fps(a).length).toBeGreaterThan(0);
@@ -241,7 +241,7 @@ describe('G1 — axe', () => {
       [{ kind: 'rule', id: 'buttonName', engine: 'axe', ruleId: 'button-name' }],
       '.widgets',
     );
-    const result = await verify({ spec, gates: [createRulesGate(session)] });
+    const result = await verify({ spec, run: 'unpatched', gates: [createRulesGate(session)] });
     expect(['PASS', 'INCONCLUSIVE']).toContain(result.verdict);
     // Whatever the verdict, it must not be a silent pass on an unevaluated rule.
     const outcome = result.target[0];
@@ -263,6 +263,7 @@ describe('gates composed', () => {
     ]);
     const result = await verify({
       spec,
+      run: 'unpatched',
       gates: [createAriaSnapshotGate(session), createCdpAxTreeGate(session)],
     });
 
@@ -297,7 +298,7 @@ describe('substrate', () => {
 
     const stateful = await substrate.open(spec);
     try {
-      const result = await verify({ spec, gates: [createAriaSnapshotGate(stateful)] });
+      const result = await verify({ spec, run: 'unpatched', gates: [createAriaSnapshotGate(stateful)] });
       expect(result.verdict).toBe('PASS');
     } finally {
       await stateful.close();

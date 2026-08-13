@@ -163,12 +163,27 @@ export function evaluateExpectation(
     try {
       re = new RegExp(expect.namePattern);
     } catch {
-      return {
-        status: 'inconclusive',
-        expected: expect,
-        actual: summarise(node),
-        reason: `namePattern is not a valid regular expression: ${expect.namePattern}`,
-      };
+      // Third instance of the same shape in this one function, and the last:
+      // an early `return` that throws away mismatches already collected. A
+      // malformed pattern means the NAME cannot be checked; it says nothing
+      // about the role, and `{ role: 'tab', namePattern: '([' }` against a
+      // `<button>` reported "I could not look" while holding a definite role
+      // failure. `parseSpec` does not reject an uncompilable pattern — verified
+      // by execution — so this is reachable from every hand-built spec.
+      const cannotCheck = `namePattern is not a valid regular expression: ${expect.namePattern}`;
+      return mismatches.length > 0
+        ? {
+            status: 'fail',
+            expected: expect,
+            actual: summarise(node),
+            reason: `${mismatches.join('; ')} (additionally, ${cannotCheck})`,
+          }
+        : {
+            status: 'inconclusive',
+            expected: expect,
+            actual: summarise(node),
+            reason: cannotCheck,
+          };
     }
     if (!re.test(node.name)) {
       mismatches.push(`name: expected to match /${expect.namePattern}/, got ${JSON.stringify(node.name)}`);
@@ -215,15 +230,34 @@ export function evaluateExpectation(
         // …and it renders those seven only when true, so it cannot distinguish
         // aria-expanded="false" from no aria-expanded. Those differ to a screen
         // reader — "collapsed" versus silence — so absence is not evidence of false.
+        //
+        // Collected mismatches survive this abstention, exactly as they survive
+        // the unrenderable-key one above. Round 12 found the guard had been
+        // added to one of these two branches and not the other — the same
+        // function, six lines apart — so `{ role: 'tab', state: { expanded:
+        // false } }` against a `<button aria-expanded="false">` reported
+        // INCONCLUSIVE and threw away a definite, actionable role failure. That
+        // is round 7's "fix a class, not an instance" reoccurring inside a
+        // single `if`. A definite failure outranks "I could not check one part
+        // of this"; suppressing it turns evidence into an escalation.
         if (want === false || want === 'false') {
+          const cannotCheck =
+            `aria-snapshot renders state "${key}" only when true, so a false ` +
+            `expectation cannot be distinguished from an absent state — ` +
+            `it must be decided against CDP`;
+          if (mismatches.length > 0) {
+            return {
+              status: 'fail',
+              expected: expect,
+              actual: summarise(node),
+              reason: `${mismatches.join('; ')} (additionally, ${cannotCheck})`,
+            };
+          }
           return {
             status: 'inconclusive',
             expected: expect,
             actual: summarise(node),
-            reason:
-              `aria-snapshot renders state "${key}" only when true, so a false ` +
-              `expectation cannot be distinguished from an absent state — ` +
-              `it must be decided against CDP`,
+            reason: cannotCheck,
           };
         }
       }

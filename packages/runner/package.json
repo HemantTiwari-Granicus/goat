@@ -1,0 +1,22 @@
+{
+  "name": "@wcag-bot/runner",
+  "version": "0.0.1",
+  "description": "The spine: ticket in, PR-ready patch or evidenced escalation out. Twelve steps, ordinary control flow, one typed outcome per escalation cause.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@wcag-bot/a11y-verify": "workspace:*",
+    "@wcag-bot/assertion-spec": "workspace:*",
+    "@wcag-bot/gate0": "workspace:*",
+    "playwright": "^1.62.1"
+  },
+  "license": "UNLICENSED"
+}

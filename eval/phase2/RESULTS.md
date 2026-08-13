@@ -127,7 +127,11 @@ all. Of the ten, three were repairs of existing logic — and all three refused.
   `pointer-activation-reaches-target`.
 - **22 adversarial tests** (`packages/a11y-verify/test/composites.test.ts`), each scenario attacked in
   three directions — detect, confirm, abstain.
-- **6 deterministic transforms** (`eval/phase2/fix.mjs`), no model on the path.
+- **6 deterministic transforms**, no model on the path. *(They lived in
+  `eval/phase2/fix.mjs`, which took an HTML string and returned one. Phase 5 Track B moved them to
+  `packages/codemod` as file-based codemods — read, transform, report a patch, apply under `checkScope` —
+  and deleted the string version rather than keeping two copies of six transforms to drift apart. The
+  refusals below are carried forward unweakened and are tested in three directions each.)*
 - **`mustExist`** on `ax-node`, and **G8** — a DOM-attribute gate — closing the two classes above.
 - **9 more adversarial tests** for those (`test/dom-gate.test.ts`). Suite is **208 green**, up from 174.
 
