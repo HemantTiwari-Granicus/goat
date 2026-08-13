@@ -21,7 +21,7 @@
  * refactor — it is what a catcher branches on) plus whatever structured
  * evidence a triager needs, not just a message.
  */
-import type { Escalation, ScopeViolation } from './types.js';
+import type { Escalation, PreviousRef, ScopeViolation } from './types.js';
 
 export abstract class ScmAdapterError extends Error {
   abstract readonly code: string;
@@ -180,5 +180,66 @@ export class GitCommandFailedError extends ScmAdapterError {
     this.command = command;
     this.exitCode = exitCode;
     this.stderr = stderr;
+  }
+}
+
+function describePreviousRef(ref: PreviousRef): string {
+  return ref.kind === 'branch' ? `branch '${ref.name}'` : `detached HEAD at ${ref.commit}`;
+}
+
+/**
+ * A step AFTER `git checkout -b` (add, the staging check, commit, or the
+ * final `rev-parse HEAD`) failed — most commonly a pre-commit hook (husky /
+ * lint-staged, i.e. most real repos) rejecting the patch. `createFixBranch`
+ * already moved HEAD off `previousRef` by the time any of these can fail, so
+ * leaving the throw unhandled would strand the caller on the bot's
+ * half-finished branch with no record of where they came from.
+ *
+ * `createFixBranch` responds by attempting `git checkout <previousRef>`
+ * before throwing this — but a restore attempt is itself a git command that
+ * can fail (a dirty tree, a second concurrent process, ...), so this never
+ * assumes it worked. Both facts are carried explicitly, never implied:
+ * `restored` and, when it is `false`, `restoreError` verbatim. "A writer
+ * that reports success must say what it wrote" (CLAUDE.md) applies to an
+ * un-writer just the same — a restore that claims success must have actually
+ * moved HEAD, and one that failed must say so rather than go silent.
+ *
+ * The branch `createFixBranch` created is deliberately left in place either
+ * way and is never deleted here — it may hold staged evidence (the patch,
+ * the attempted commit) a triager needs, and this package does not destroy
+ * work to tidy up after itself.
+ */
+export class PostCheckoutStepFailedError extends ScmAdapterError {
+  readonly code = 'POST_CHECKOUT_STEP_FAILED';
+  readonly branch: string;
+  readonly previousRef: PreviousRef;
+  /** Whether `git checkout <previousRef>` succeeded after the triggering failure. */
+  readonly restored: boolean;
+  /** The restore's own failure, verbatim — present exactly when `restored` is `false`. */
+  readonly restoreError: string | undefined;
+
+  constructor(info: {
+    readonly branch: string;
+    readonly previousRef: PreviousRef;
+    readonly cause: unknown;
+    readonly restored: boolean;
+    readonly restoreError?: string;
+  }) {
+    const causeMessage = info.cause instanceof Error ? info.cause.message : String(info.cause);
+    const target = describePreviousRef(info.previousRef);
+    const restoreMessage = info.restored
+      ? `The work tree was switched back to ${target}.`
+      : `Switching back to ${target} ALSO failed (${info.restoreError ?? 'unknown error'}) — the work tree is ` +
+        `still on ${info.branch}. Switch back manually.`;
+    super(
+      `createFixBranch failed on ${info.branch} after 'checkout -b' had already run: ${causeMessage} ` +
+        `The branch was left in place (it may hold staged evidence) and was never deleted. ${restoreMessage}`,
+    );
+    this.name = 'PostCheckoutStepFailedError';
+    this.branch = info.branch;
+    this.previousRef = info.previousRef;
+    this.restored = info.restored;
+    this.restoreError = info.restoreError;
+    if (info.cause !== undefined) this.cause = info.cause;
   }
 }
