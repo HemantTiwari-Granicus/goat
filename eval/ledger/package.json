@@ -1,0 +1,6 @@
+{
+  "name": "@wcag-bot/eval-ledger",
+  "private": true,
+  "type": "module",
+  "description": "Ledger A/B harness: ledger-on vs ledger-off on the same tickets (LEARNING.md §6). Standing ledger-off baselines are pinned; live delta pending without a model run."
+}

@@ -35,3 +35,4 @@ probe/
 # a second, stale copy of the fixtures next to the authoritative ones.
 packages/act-corpus/data/cases-patched/
 eval/skills/results/
+eval/ledger/results/
