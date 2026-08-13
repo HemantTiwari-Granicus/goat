@@ -33,6 +33,32 @@ function authedOpener() {
       await context.close();
       throw new Error(`substrate did not load: HTTP ${response.status()} at ${url}`);
     }
+
+    // **An expired session lands on the OAuth login page, and that page returns
+    // 200.** So `response.ok()` — the only check this opener used to make — says
+    // yes, and the whole run then measures the login form: the baseline "FAIL
+    // reproduced (no element matched)" is true of a page with no skip link, the
+    // fix verifies FAIL for the same reason, and the run reports
+    // FIX-DID-NOT-VERIFY against a transform that was never given a chance.
+    // Every step reads as a real measurement and none of them touched Apex.
+    //
+    // Observed on 2026-08-13 with a storageState 13 hours stale. This is D7's
+    // family — `live-apex-findings.test.ts` already pins *"measures the LOGIN
+    // page and reports a confident FAIL without one"* for the oracle; the
+    // harness that supplies the session needs the same guard, because it is the
+    // only layer that knows where the substrate was supposed to be.
+    const landed = new URL(page.url());
+    const expected = new URL(url);
+    if (landed.origin !== expected.origin) {
+      const where = landed.href.slice(0, 120);
+      await context.close();
+      throw new Error(
+        `the session is not authenticated: ${url} redirected off-origin to ${where}. ` +
+          `Nothing has been measured — a login page returns 200 and answers every assertion ` +
+          `"no element matched", which reads exactly like a reproduced defect. ` +
+          `Refresh ${STATE} with a logged-in storageState and re-run.`,
+      );
+    }
     return { session: { page, engine: 'chromium', supportsCdp: true, close: () => context.close() }, dispose: async () => { await context.close(); } };
   };
 }
@@ -105,6 +131,18 @@ console.log('='.repeat(100));
 if (result.outcome.summary) console.log('summary :', result.outcome.summary);
 if (result.outcome.action) console.log('action  :', result.outcome.action);
 if (result.outcome.reason) console.log('reason  :', String(result.outcome.reason).slice(0, 700));
+// The failing assertions themselves — without these, "verdict FAIL" at step 9 is
+// indistinguishable between "the transform is wrong" and "the app had not
+// rebuilt yet", which is exactly the question a live hot-reloading substrate
+// raises.
+for (const [label, ev] of [['baseline', result.outcome.baseline], ['fixed', result.outcome.fixed], ['vacuity', result.outcome.vacuity]]) {
+  if (!ev) continue;
+  console.log(`\n${label}: verdict=${ev.verdict}  @ ${ev.url ?? '(no url)'}`);
+  for (const a of ev.assertions ?? []) {
+    console.log(`   ${String(a.id).padEnd(10)} ${String(a.status).padEnd(13)} ${String(a.actual ?? a.reason ?? '').slice(0, 150)}`);
+  }
+}
+
 console.log('\nsteps:');
 for (const s of result.steps) {
   console.log(`  ${String(s.index).padStart(2)}. ${s.step.padEnd(12)} ${s.status.padEnd(10)} ${String(s.detail).slice(0, 130)}`);

@@ -312,10 +312,55 @@ The question that decides whether revert-and-recheck is safe is not "does the ha
    nothing" — the same misdiagnosis D9 itself started as. It now names the not-caught-up reading and
    says what to check.
 
-**Not yet verified against live Apex.** The app is running and reachable, but the defect is no longer
-reproduced in the working tree (`AppContent.tsx:86` has the skip link), so a live run would escalate at
-step 5 and never reach the guard. Reaching it needs the defect reintroduced on a branch — a decision for
-whoever owns that tree, not a thing to do unasked.
+**Live-Apex verification attempted 2026-08-13 — BLOCKED, and the attempt found D15.**
+
+The defect was reintroduced on a scratch branch off `DMSMVR-3695`, Apex was up, the pod picked the edit
+up (hostPath mount confirmed, webpack recompiled in ~500 ms), and the run produced a complete,
+plausible-looking trace ending in `FIX-DID-NOT-VERIFY` at step 9.
+
+**None of it touched Apex.** The `storageState` was 13 hours stale, so every navigation redirected to
+the OAuth login page — see D15. Baseline "FAIL reproduced — no element matched" and the step-9 failure
+were both true statements *about a login form*. The scratch branch has been deleted and the tree
+restored; `AppContent.tsx` is byte-identical to where it started.
+
+**So the one condition D9 exists for is still unproven**: whether revert → re-check → re-apply behaves
+against a hot-reloading substrate. It needs a fresh authenticated `storageState`, which only a human can
+produce. Everything else about D9 is verified above.
+
+---
+
+## D15 — the live harness measures the login page and calls it a reproduced defect
+
+**Where:** `eval/phase5/live-ticket.mjs`, `authedOpener`
+
+**What happens.** An expired `storageState` redirects every navigation to the OAuth login page, **which
+returns HTTP 200**. The opener's only check was `response.ok()`, so the run proceeded and measured the
+login form for all twelve steps.
+
+**Why it matters — this is the most dangerous shape in the project.** Every step reported success and
+the trace is indistinguishable from a real run:
+
+| Step | Reported | Actually |
+|---|---|---|
+| 4 open | `ok` — the substrate URL | the auth server |
+| 5 baseline | `FAIL reproduced — exists:fail "no element matched"` | a login form has no skip link |
+| 8 scope | `wrote 1: AppContent.tsx` | true, and irrelevant |
+| 9 verify | `FIX-DID-NOT-VERIFY` | the transform was never given a chance |
+
+A triager reads step 9 and goes to debug a working transform. It cannot produce a false PR-READY — the
+guard still holds — but "confidently wrong about which code is broken" is exactly what D6 was raised to
+stop, and this is a louder version of it. It is D7's family: `live-apex-findings.test.ts` already pins
+*"measures the LOGIN page and reports a confident FAIL without one"* **for the oracle**. The harness that
+supplies the session had no equivalent guard, and it is the only layer that knows where the substrate was
+supposed to be.
+
+**Fixed.** The opener compares the landed origin against the requested one and throws, which the runner
+turns into `SUBSTRATE-UNAVAILABLE` at step 4 — *"Nothing about this ticket has been measured"*, which is
+the truth. Verified by execution: the same run now stops at step 4 naming the redirect and the stale
+state file.
+
+**Left open:** the same hole exists for any caller that supplies its own `openSession` and forgets this
+check. A shared authenticated-opener helper would close the class rather than the instance.
 
 ### D10 — host configs use relative paths
 
