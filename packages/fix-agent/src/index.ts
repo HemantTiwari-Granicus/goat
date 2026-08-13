@@ -28,8 +28,10 @@ export {
   renderFixPrompt,
   renderRetryPrompt,
   stableJson,
+  ticketFence,
   OUTPUT_CONTRACT,
   PATCH_FENCE,
+  TICKET_FENCE_TOKEN,
   type PromptInput,
 } from './prompt.js';
 export {
