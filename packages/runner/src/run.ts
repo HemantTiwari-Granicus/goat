@@ -106,6 +106,23 @@ export async function runTicket(
   input: RunTicketInput,
   deps: RunTicketDeps,
 ): Promise<RunResult> {
+  // Ledger is called once the run has a result; never consulted for control
+  // flow. A sink failure must not change the outcome verification produced.
+  const result = await runTicketBody(input, deps);
+  if (deps.ledger) {
+    try {
+      await deps.ledger(result);
+    } catch {
+      // Opaque sink: the CLI/MCP boundary owns logging. Verification stays clean.
+    }
+  }
+  return result;
+}
+
+async function runTicketBody(
+  input: RunTicketInput,
+  deps: RunTicketDeps,
+): Promise<RunResult> {
   const clock = deps.now ?? (() => Date.now());
   const settleBudgetMs = deps.substrateSettleMs ?? DEFAULT_SUBSTRATE_SETTLE_MS;
   const startedAt = clock();
@@ -523,6 +540,7 @@ export async function runTicket(
           compileKey,
           reason: `${fixOutcome.reason}${chain}`,
           baseline,
+          ...(fixOutcome.attempted ? { attempted: fixOutcome.attempted } : {}),
         },
         t,
       );
@@ -548,6 +566,7 @@ export async function runTicket(
             `${patch.changes.length} change(s) — a patch that touches nothing cannot be verified, ` +
             `and reporting it as a fix is how a no-op transform passes as a solved ticket`,
           baseline,
+          ...(fixOutcome.attempted ? { attempted: fixOutcome.attempted } : {}),
         },
         t,
       );
@@ -1129,6 +1148,7 @@ export async function runTicket(
       specId: spec.specId,
       params,
       patch,
+      ...(fixOutcome.attempted ? { attempted: fixOutcome.attempted } : {}),
       baseline,
       fixed,
       vacuity,

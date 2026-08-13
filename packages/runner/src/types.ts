@@ -573,6 +573,13 @@ export interface RunTicketDeps {
   readonly openSession?: SessionOpener;
   readonly findTestReferences?: TestHookScanner;
   readonly now?: () => number;
+  /**
+   * Experience ledger sink (LEARNING.md §2). Injected at the CLI boundary;
+   * **absent means off.** The runner calls it once with the completed result and
+   * never reads a record back. Verification (`a11y-verify`, Gate 0, this control
+   * flow) imports nothing from the ledger package; this is an opaque callback.
+   */
+  readonly ledger?: (result: RunResult) => void | Promise<void>;
 }
 
 /* ------------------------------------------------------------------------- *
@@ -656,6 +663,8 @@ export interface PrReady {
   readonly specId: string;
   readonly params: ResolvedParams;
   readonly patch: Patch;
+  /** Provider chain when the fixer is a composition. */
+  readonly attempted?: readonly FixAttempt[];
   readonly baseline: VerdictEvidence;
   readonly fixed: VerdictEvidence;
   /** The unpatched substrate, re-verified AFTER the fix. Must still FAIL. */
@@ -714,6 +723,8 @@ export type Escalation =
       readonly compileKey: string;
       readonly reason: string;
       readonly baseline: VerdictEvidence;
+      /** Provider chain when the fixer is a composition. */
+      readonly attempted?: readonly FixAttempt[];
     })
   /** Step 8. The patch left the write boundary. */
   | (EscalationBase & {
