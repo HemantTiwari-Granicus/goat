@@ -77,6 +77,21 @@ describe('the runner adapter', () => {
     expect(await readFile(join(repo, SRC), 'utf8')).toBe(MARKUP);
   });
 
+  it('stamps provenance itself — a DIRECT createRunnerFixer run, not composed through fix-agent\'s stampCodemodProvenance', async () => {
+    // @wcag-bot/fix-agent's stampCodemodProvenance only runs when something
+    // composes through it (createFallbackFixer). Pointing --fixer straight at
+    // this package's own createFixer/createRunnerFixer — which its own doc
+    // comment invites — used to leave the patch unstamped, which
+    // PatchProvenance's own contract reads as "unknown author, model-authored,
+    // human PR only": the safe reading, but the wrong one for a patch that
+    // unambiguously came from a named transform.
+    const fix = createRunnerFixer();
+    const out = await fix(request({ hint: hint() }));
+    expect(out.ok).toBe(true);
+    if (!out.ok) return;
+    expect(out.patch.provenance).toBe('codemod:strip-generic-aria-label');
+  });
+
   it('folds the refusal kind and evidence into the single reason string the contract allows', async () => {
     const fix = createRunnerFixer();
     const out = await fix(request({ hint: hint({ params: { section: 'nope' } }) }));

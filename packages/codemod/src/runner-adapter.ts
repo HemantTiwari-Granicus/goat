@@ -82,6 +82,17 @@ export function isCodemodPatch(patch: RunnerPatch): patch is Patch {
  *
  * `defaults` lets a caller fix the repo root and file set once — the eval and a
  * CLI both know them up front — while a per-ticket `fixHint` names the transform.
+ *
+ * **Stamps `patch.provenance = 'codemod:<transform>'` itself, additively.**
+ * `@wcag-bot/fix-agent`'s `stampCodemodProvenance` does the same thing one
+ * layer up, for the composed `createFallbackFixer(codemod, model)` path — but
+ * that layer only runs when something composes through it. A caller that
+ * points `--fixer`/`WCAG_BOT_FIXER` straight at this package (exactly what
+ * `createFixer`'s own doc comment below invites) used to get an unstamped
+ * patch, which `PatchProvenance`'s own contract reads as *unknown author,
+ * treat as model-authored* — the safe reading, but the wrong one for a patch
+ * that unambiguously came from a named transform. Stamping here means both
+ * paths agree without one having to know the other ran.
  */
 export function createRunnerFixer(
   defaults: Partial<CodemodFixHint> = {},
@@ -110,8 +121,30 @@ export function createRunnerFixer(
       const evidence = outcome.evidence.length ? `\n  ${outcome.evidence.join('\n  ')}` : '';
       return { ok: false, reason: `[${outcome.kind}] ${outcome.reason}${evidence}` };
     }
-    return { ok: true, patch: outcome.patch };
+    return { ok: true, patch: stampProvenance(outcome.patch, hint.value.codemod) };
   };
+}
+
+/**
+ * `codemod:<transform>` — additive, never overwriting a provenance the patch
+ * already carries.
+ *
+ * The name comes from the patch's own account of itself (`patch.codemod`,
+ * which `buildPatch` always sets from the transform that produced it) first,
+ * falling back to `fixHint.codemod` — the value that SELECTED the transform
+ * for this call — only if that were ever absent. That is the same two-step
+ * `stampCodemodProvenance`'s own `nameFor` fallback uses, kept identical
+ * deliberately: for this function the two routes can never disagree (the
+ * patch just above was built from `hint.value.codemod` two lines up), but a
+ * fallback that only fires when the primary is silent, rather than one that
+ * is trusted first, is the discipline this field exists to enforce — a name
+ * that did not decide what ran must never be allowed to overrule one that did.
+ */
+function stampProvenance(patch: Patch, hintCodemod: string): RunnerPatch {
+  if ((patch as { readonly provenance?: unknown }).provenance !== undefined) return patch;
+  const name = patch.codemod.trim() !== '' ? patch.codemod : hintCodemod;
+  if (name.trim() === '') return patch;
+  return { ...patch, provenance: `codemod:${name}` };
 }
 
 /**
