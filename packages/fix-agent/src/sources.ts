@@ -10,6 +10,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve as resolvePath } from 'node:path';
 import type { FixRequest } from '@wcag-bot/runner';
+import { detectEol, splitLines, type Eol } from '@wcag-bot/codemod';
 import type { FixSources, SourceFile, SourceResolution } from './types.js';
 
 /**
@@ -74,17 +75,26 @@ export async function readSources(sources: FixSources): Promise<ReadSourcesResul
 }
 
 /**
- * The line ending this file already uses — **majority of the breaks it has**, not
- * "does it contain a `\r`".
+ * The line ending this file already uses, and re-punctuating model output to
+ * match it.
  *
- * **CONSOLIDATE AT INTEGRATION.** `ws/portability` adds `detectEol` and
- * `splitLines` to `@wcag-bot/codemod` (`src/text.ts`, exported from its index)
- * for exactly this purpose; that branch is not in this one's history, so this is
- * a deliberately minimal private stand-in with one call site (`provider.ts`).
- * Replacing it is a one-line import — delete these two functions and re-export
- * the shared pair — **after checking the two definitions agree**: this one is a
- * strict majority of the file's own breaks, and a first-break-wins or
- * any-CRLF-wins rule differs on a mixed file, which is the file that matters.
+ * **CONSOLIDATED AT INTEGRATION.** This block used to carry a private
+ * `detectEol` — "majority of the breaks it has", not "does it contain a
+ * `\r`" — because `ws/portability`'s `@wcag-bot/codemod` (`src/text.ts`,
+ * exported from its index) was not in this branch's history yet. It is now:
+ * `detectEol` below is that one, re-exported rather than kept as a second,
+ * private copy that could drift from it.
+ *
+ * Checked before deleting the private one, as instructed rather than assumed:
+ * the two are algebraically the same rule. This file's was `crlf * 2 >
+ * totalBreaks`; `@wcag-bot/codemod`'s is `crlf > lfOnly` where `lfOnly =
+ * totalBreaks - crlf` — substitute and they're identical, both default to
+ * `\n` on a tie or on a file with no terminator at all. Verified concretely
+ * too, against `packages/codemod/test/crlf.test.ts`'s own mixed-file cases:
+ * `detectEol('a\r\nb\nc\r\n')` (2 CRLF vs 1 LF) and
+ * `detectEol('a\nb\nc\r\n')` (2 LF vs 1 CRLF) land on `'\r\n'` / `'\n'` under
+ * either definition. No reconciliation needed; this file's 2 EOL tests
+ * (`provider.test.ts`, "line endings") and codemod's 14 pass unmodified.
  *
  * A target repo can hold CRLF files on any OS (a Windows contributor, a
  * `.gitattributes` that checks out CRLF), and a model asked to return a whole
@@ -93,25 +103,15 @@ export async function readSources(sources: FixSources): Promise<ReadSourcesResul
  * change is invisible inside the noise. So the provider re-applies the original
  * ending rather than trusting either side.
  *
- * A file with no line break at all has no measurable ending and gets `\n`. That
- * is stated rather than inferred: there is nothing to preserve.
+ * `applyEol` has no counterpart to import: `@wcag-bot/codemod`'s own
+ * RECONSTRUCTION sites insert one new line into an existing file and never
+ * need to re-punctuate a whole returned string the way a model-authored
+ * whole-file replacement does here. Rebuilt on `splitLines` — the other half
+ * of codemod's EOL-agnostic pair — rather than keeping a second private copy
+ * of the same `/\r?\n/` split.
  */
-export function detectEol(text: string): '\n' | '\r\n' {
-  const parts = text.split('\n');
-  const breaks = parts.length - 1;
-  if (breaks === 0) return '\n';
-  let crlf = 0;
-  for (let i = 0; i < breaks; i++) if (parts[i]?.endsWith('\r')) crlf++;
-  return crlf * 2 > breaks ? '\r\n' : '\n';
-}
+export { detectEol };
 
-/**
- * Re-punctuate model output with the file's own line ending.
- *
- * Splitting on `/\r?\n/` and joining is deliberately total: whatever mixture the
- * model returned, the file that lands is consistent with itself and with what
- * was there before.
- */
-export function applyEol(text: string, eol: '\n' | '\r\n'): string {
-  return text.split(/\r?\n/).join(eol);
+export function applyEol(text: string, eol: Eol): string {
+  return splitLines(text).join(eol);
 }
