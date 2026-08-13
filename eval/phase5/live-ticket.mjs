@@ -155,7 +155,13 @@ for (const [label, ev] of [['baseline', result.outcome.baseline], ['fixed', resu
 }
 
 console.log('\nsteps:');
+// 130 chars used to cut here, and it cut the wrong thing: step 10 now reports
+// how many re-checks each of its two writes needed before the SERVED app agreed
+// ("…the defect reproduced after 3 re-check(s) over 640ms"), and that number is
+// the only evidence of whether the settle is doing work on this substrate or
+// merely not getting in the way. A truncated measurement reads exactly like an
+// absent one.
 for (const s of result.steps) {
-  console.log(`  ${String(s.index).padStart(2)}. ${s.step.padEnd(12)} ${s.status.padEnd(10)} ${String(s.detail).slice(0, 130)}`);
+  console.log(`  ${String(s.index).padStart(2)}. ${s.step.padEnd(12)} ${s.status.padEnd(10)} ${String(s.detail).slice(0, 400)}`);
 }
 process.exit(0);

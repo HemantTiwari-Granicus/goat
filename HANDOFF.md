@@ -59,6 +59,12 @@ Both, plus a third the list did not name. See `DEFECTS.md` → *D9 residual*.
   with a scan of the same unpatched page, finds nothing new, reports G5 clean and **ships**. Demonstrated
   on `1ba93c1` — the new case returns `PR-READY` where it must return the new
   `REAPPLY-NOT-OBSERVED`. 886 tests; both eval gates re-run and unchanged.
+- **Verified live: 2 runs of DMSMVR-4196, both `PR-READY`, and neither settle needed a second
+  re-check.** Apex recompiles in 394–575 ms; one re-check is a navigation plus gates over a
+  727-element SPA. The rebuild finishes *inside* the navigation meant to catch it stale — so on this
+  substrate the old single read was winning by margin, not by luck. The hole is real (fixture-proven,
+  and reachable by any app that rebuilds slower than a page load); here the settle is insurance that
+  costs nothing. Tree restored byte-identical, scratch branch deleted, credential deleted.
 
 ### 3. Reach — the actual product work
 `packages/act-corpus/data/derived/codemod-backlog.json` ranks the remaining 29 transforms by
@@ -190,15 +196,16 @@ git checkout <original-branch> && git branch -D <scratch>
 
 ## Housekeeping
 
-- **A captured Apex session is on disk** at
-  `/private/tmp/claude-502/-Users-Shared-sv-kubernetes/11b3bb3f-4b63-4da8-9f4c-a53830e1bb23/scratchpad/apex-state.json`
-  — 4 real cookies for `dms-test`. Session-scoped temp, but it is a live credential. **Delete it when
-  the live loop is done.**
+- **No credential is on disk.** Both the previous session's `apex-state.json` and the one captured for
+  this round's live verification have been deleted. `capture-session.mjs` makes a fresh one cheap, and a
+  stale one is D15 — never reuse.
 - **7 git worktrees** are still registered under `.claude/worktrees/` from the parallel-agent rounds
-  (`git worktree list`). They are stale; prune when convenient.
+  (`git worktree list`). They are stale; prune when convenient. They also **shadow every repo-wide
+  grep** with duplicate hits from six old copies of the source, which is a real tax on any search here.
 - `probe/` is gitignored scratch; `probe/d9-adversarial.mjs` (the five-reverter attack) is worth keeping
   locally. Two probes were promoted to tracked scripts because the docs cite them:
   `eval/phase5/capture-session.mjs` and
   `packages/a11y-verify/scripts/probe-meta-refresh.mjs` because three documents cite its evidence.
 - The Apex tree at `/Users/Shared/sv-kubernetes/applications/apex` is **clean**, on
-  `DMSMVR-3695-Fulfill-Brochures-in-Bulk-Using-Grid-Actions`, byte-identical to where this session found it.
+  `DMSMVR-3695-Fulfill-Brochures-in-Bulk-Using-Grid-Actions` at `304819fb6`, byte-identical to where
+  this session found it — verified after two live runs, both of which leave the tree patched by design.

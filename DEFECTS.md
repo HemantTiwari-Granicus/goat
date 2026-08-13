@@ -379,6 +379,31 @@ New kind `REAPPLY-NOT-OBSERVED` carries the re-apply side. The finding survives 
 reproduce with the fix off disk, so the patch is real and worth opening by hand — and `substrateLeft` is
 reported as **the applier's claim**, because the claim is precisely what went unobserved.
 
+**Verified on live Apex, and the measurement qualifies the fix.** Two runs of DMSMVR-4196 on a scratch
+branch, both `PR-READY`, step 10 reading in full:
+
+```
+10. vacuity  ok  reverted 1 file(s) and the defect reproduced — exists:fail "no element matched"
+                 | skip:inconclusive; patch re-applied to 1 file(s) and the fix was observable again
+```
+
+**Neither settle printed a re-check count, because neither needed one** — `settleNote()` is empty at one
+attempt. So on this substrate the race was being won by *margin*, not by luck: Apex recompiles in
+394–575 ms (measured in the react pod across both runs) while one re-check is a full navigation plus
+gate evaluation of a 727-element SPA, which is seconds. **The rebuild finishes inside the navigation
+that was supposed to catch it stale.**
+
+Say the honest version of both halves, then:
+
+- The hole is **real and proven** — four tests red on `1ba93c1`, and any substrate whose rebuild
+  outlasts a page load reaches it. A `PR-READY` whose G5 verdict measured an unpatched page is not
+  hypothetical.
+- On **this** app it was not firing. The settle here is insurance that costs nothing: zero extra
+  re-checks on the happy path, and it converts "we got lucky twice" into a bounded guarantee.
+
+That is the useful form of the result. A live run that had needed three re-checks would have said the
+old code was losing; this one says it was winning, and now says so with a number instead of a hope.
+
 ### D9's `{ alreadyApplied }` + reverter path — designed-not-proven, now executed ✅
 
 A caller whose patch is already materialised supplies no `PatchApplier`, so step 10 can take the fix away
