@@ -40,6 +40,8 @@ import {
   PIPELINE_STEPS,
   type ApplyOutcome,
   type AssertionEvidence,
+  type PatchApplier,
+  type RevertOutcome,
   type Escalation,
   type EscalationBase,
   type FixRequest,
@@ -743,7 +745,22 @@ export async function runTicket(
       if (singleSubstrate && reverter !== undefined) {
         // Revert → re-check → re-apply. Every branch below leaves the substrate
         // in a stated condition, because this is somebody's live working tree.
-        const reverted = await reverter(patch, fixRequest);
+        // A dependency that throws becomes a typed refusal, never an exception —
+        // the same handling `deps.fix` and the step-8 applier already get. It
+        // matters more here than for either of them: the reverter runs *after* a
+        // write, so an escaping exception leaves the substrate patched AND takes
+        // away the escalation that would have said so.
+        let reverted: RevertOutcome;
+        try {
+          reverted = await reverter(patch, fixRequest);
+        } catch (err) {
+          reverted = {
+            ok: false,
+            reason: `the reverter threw rather than refusing: ${
+              err instanceof Error ? err.message : String(err)
+            }`,
+          };
+        }
         const restored = reverted.ok ? reverted.restored : undefined;
         if (!reverted.ok || restored === undefined || restored.length === 0) {
           return escalate(
@@ -782,7 +799,12 @@ export async function runTicket(
                   'so the PASS was not caused by the fix',
                 'Do not ship. The fix was taken off disk and the defect did not come back, so the ' +
                   'spec asserts nothing the patch changed. This is an oracle defect and outranks ' +
-                  'the ticket. The substrate has been left REVERTED — i.e. as it was before the run.',
+                  'the ticket. The substrate has been left REVERTED — i.e. as it was before the run. ' +
+                  'BEFORE concluding that, rule out the substrate not having caught up: the revert ' +
+                  `restored ${restored.length} file(s) on disk, and a served app rebuilds on its own ` +
+                  'schedule. If this is a dev server that recompiles, the re-check may have read the ' +
+                  'still-patched build — check that the reverter waits for the app to reflect the ' +
+                  'write, not merely for the write to land.',
               ),
               kind: 'VACUOUS-PASS',
               patch,
@@ -802,9 +824,21 @@ export async function runTicket(
         // `{ ok: true }` here would be the defect this file exists to prevent —
         // a success flag standing in for an action nobody took — so the absence
         // is reported as what it is.
+        const reapply = async (): Promise<ApplyOutcome> => {
+          try {
+            return await (application as PatchApplier)(patch, fixRequest);
+          } catch (err) {
+            return {
+              ok: false,
+              reason: `the applier threw while re-applying: ${
+                err instanceof Error ? err.message : String(err)
+              }`,
+            };
+          }
+        };
         const reapplied: ApplyOutcome =
           typeof application === 'function'
-            ? await application(patch, fixRequest)
+            ? await reapply()
             : {
                 ok: false,
                 reason:

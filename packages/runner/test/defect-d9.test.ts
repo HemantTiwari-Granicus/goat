@@ -209,6 +209,67 @@ describe('D9 — one substrate, and the guard has nothing left to read', () => {
     expect(result.outcome.afterRevert?.restored).toEqual(['containers/app/x.html']);
   }, 60_000);
 
+  it('turns a THROWING reverter into REVERT-FAILED, not an exception', async () => {
+    // Found by adversarial probe, not by this file's own first draft. The runner
+    // already wraps `deps.fix` and the step-8 applier so a throwing dependency
+    // becomes a typed refusal; the reverter was not wrapped, so `runTicket`
+    // REJECTED. That is worse here than for either of them: the reverter runs
+    // after a write, so the exception left the substrate patched AND took away
+    // the escalation that would have said so.
+    const result = await run({
+      revertPatch: () => {
+        throw new Error('read-only filesystem');
+      },
+    });
+
+    expect(result.outcome.kind).toBe('REVERT-FAILED');
+    if (result.outcome.kind !== 'REVERT-FAILED') throw new Error(result.outcome.summary);
+    expect(result.outcome.reason).toContain('threw rather than refusing');
+    expect(result.outcome.reason).toContain('read-only filesystem');
+    expect(result.outcome.substrateLeft).toBe('patched');
+    expect(readFileSync(live, 'utf8')).toBe(FIXED_HTML);
+  }, 60_000);
+
+  it('turns a THROWING re-apply into SUBSTRATE-LEFT-REVERTED, not an exception', async () => {
+    // Same gap, the other side of the guard. Here the finding is good news — the
+    // defect DID reproduce without the fix — and an escaping exception would
+    // have thrown that away along with the fact that the app is now unpatched.
+    let applies = 0;
+    const throwsSecondTime: PatchApplier = () => {
+      applies += 1;
+      if (applies === 1) {
+        writeFileSync(live, FIXED_HTML);
+        return { ok: true, written: ['containers/app/x.html'] };
+      }
+      throw new Error('disk full');
+    };
+
+    const result = await run({ applyPatch: throwsSecondTime, revertPatch: reverter });
+
+    expect(result.outcome.kind).toBe('SUBSTRATE-LEFT-REVERTED');
+    if (result.outcome.kind !== 'SUBSTRATE-LEFT-REVERTED') throw new Error(result.outcome.summary);
+    expect(result.outcome.reason).toContain('threw while re-applying');
+    expect(result.outcome.vacuity.verdict).toBe('FAIL');
+    expect(readFileSync(live, 'utf8')).toBe(BROKEN_HTML);
+  }, 60_000);
+
+  it('names the not-caught-up reading before blaming the spec', async () => {
+    // A reverter that restores the FILE but leaves the SERVED app patched is the
+    // live hot-reload race: webpack has not rebuilt yet, so the re-check reads a
+    // still-passing page. It fails closed (VACUOUS-PASS, never a PR) — but on
+    // live Apex the honest cause is "the app had not caught up", and a message
+    // that only says "the spec asserts nothing" sends someone to rewrite a
+    // correct fix. That is the same misdiagnosis this defect started as.
+    const result = await run({
+      revertPatch: () => ({ ok: true, restored: ['containers/app/x.html'] }),
+    });
+
+    expect(result.outcome.kind).toBe('VACUOUS-PASS');
+    if (result.outcome.kind !== 'VACUOUS-PASS') throw new Error(result.outcome.summary);
+    expect(result.outcome.action).toContain('caught up');
+    expect(result.outcome.action).toContain('rebuilds on its own schedule');
+  }, 60_000);
+
   it('reports SUBSTRATE-LEFT-REVERTED when the guard passed and the re-apply failed', async () => {
     // Good news attached to a broken write path: the fix is proven and the app no
     // longer has it. Separate kind from REVERT-FAILED because the substrate is in
