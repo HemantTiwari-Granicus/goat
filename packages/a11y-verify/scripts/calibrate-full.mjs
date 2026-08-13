@@ -217,7 +217,27 @@ const queue = [...inScope];
 await Promise.all(Array.from({ length: 6 }, worker));
 await browser.close();
 server.close();
-writeFileSync(join(corpus, 'derived/calibration-full.json'), JSON.stringify(results, null, 1));
+// Two things made this file churn on every run while the *report* over it stayed byte-identical,
+// and both are properties of the harness rather than of the oracle:
+//
+//   1. `results` is pushed in COMPLETION order by six concurrent workers, so 319 entries came out
+//      in a different order each run. Sorted by testcase id, which is stable and unique.
+//   2. Seven ERROR reasons quote a Playwright navigation message containing the harness origin,
+//      whose port is ephemeral. The port identifies nothing — every case is served by this same
+//      server — so it is replaced by a fixed token. WHICH document interrupted still survives,
+//      which is the whole reason the message is kept at 300 characters.
+//
+// Sorting is not cosmetic. The advice this churn produced was "keep derived/calibration-full.json
+// out of commits", and a file nobody may commit cannot be diffed against the previous run — which
+// is exactly the check that this project says caught D11 after eleven rounds missed it.
+const stable = [...results]
+  .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  .map((r) =>
+    r.reasons === undefined
+      ? r
+      : { ...r, reasons: r.reasons.map((x) => String(x).split(ORIGIN).join('http://harness')) },
+  );
+writeFileSync(join(corpus, 'derived/calibration-full.json'), JSON.stringify(stable, null, 1));
 
 // ---------- report ----------
 //

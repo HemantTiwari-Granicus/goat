@@ -191,9 +191,15 @@ git checkout <original-branch> && git branch -D <scratch>
   `git checkout <base-sha> -- <path>` then `git checkout HEAD -- <path>`. **Never `git stash`** — and
   **commit before the red-before demo**, or the restore takes your uncommitted fix with it (done once
   this session).
-- **`eval/phase5/results.json` and `derived/calibration-full.json` churn on every run** — phase-5
-  `specId`s hash the `harnessUrl` and calibration ids hash a random port. ~478 lines of hash noise that
-  reads like a moved number. Keep both out of commits.
+- ~~`eval/phase5/results.json` and `derived/calibration-full.json` churn on every run — keep both out of
+  commits.~~ **FIXED 2026-08-13, and the stated cause was wrong.** Measured instead of assumed: phase-5
+  `specId`s are **stable** (10 of 10 identical across consecutive runs — `specId` is a content hash over
+  the spec, and the harness URL is not in it), and calibration ids never hashed a port. The real causes
+  were a wall-clock `durationMs` written into the phase-5 artifact, and calibration results pushed in
+  **completion order by six concurrent workers** plus seven error strings quoting the ephemeral harness
+  port. Both files are now reproducible — verified byte-identical across two consecutive runs each —
+  so **a diff in either is a finding**, which is strictly better than a rule saying don't commit them.
+  The rule it violated is this file's own: *a number that moves is a defect in the instrument.*
 - **Calibration cannot see G4** — `calibrate-full.mjs` never instantiates it. Green calibration after a
   G4 change means "not measured", not "no regression".
 
@@ -204,9 +210,11 @@ git checkout <original-branch> && git branch -D <scratch>
 - **No credential is on disk.** Both the previous session's `apex-state.json` and the one captured for
   this round's live verification have been deleted. `capture-session.mjs` makes a fresh one cheap, and a
   stale one is D15 — never reuse.
-- **7 git worktrees** are still registered under `.claude/worktrees/` from the parallel-agent rounds
-  (`git worktree list`). They are stale; prune when convenient. They also **shadow every repo-wide
-  grep** with duplicate hits from six old copies of the source, which is a real tax on any search here.
+- ~~**7 git worktrees** still registered under `.claude/worktrees/`~~ **DONE 2026-08-13.** Six were
+  registered (the seventh was the main checkout). Each was verified clean and fully merged into `main`
+  before removal — `git status --porcelain` empty and `git log main..<branch>` empty for all six — then
+  the worktrees, their branches, and **708 MB** were removed. `.claude/` is now **gitignored**, which
+  was the one-line fix that closed the `git add -A` hazard.
 - `probe/` is gitignored scratch; `probe/d9-adversarial.mjs` (the five-reverter attack) is worth keeping
   locally. Two probes were promoted to tracked scripts because the docs cite them:
   `eval/phase5/capture-session.mjs` and

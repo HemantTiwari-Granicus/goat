@@ -24,8 +24,10 @@ cd packages/a11y-verify && node scripts/calibrate-full.mjs   # ~4 min
 ```
 
 **On `main` as of 2026-08-13** (`c783659`, a `--no-ff` merge of 38 commits). No remote exists; nothing is
-published. `eval/phase5/results.json` and `derived/calibration-full.json` churn on every run — hash noise
-that reads like a moved number. Keep both out of commits.
+published. `eval/phase5/results.json` and `derived/calibration-full.json` **used to** churn on every run;
+both are now reproducible (verified byte-identical across two consecutive runs each), so commit them and
+treat any diff as a finding. See HANDOFF's housekeeping note — the cause three documents gave for the
+churn was wrong, and `specId` was never part of it.
 
 ---
 
@@ -211,9 +213,9 @@ Read this before trusting any number above.
   with passing tests. D9's residual was found *while verifying D9's own fix*, and the half that mattered —
   the fail-open one — was named in none of the three documents that discussed the race.
 - **`sv-mosaic` is still not checked out**, so there is no held-out set for a per-ticket completeness rate.
-- **7 stale git worktrees** under `.claude/worktrees/`, and `.claude/` is **not gitignored** — it holds six
-  full copies of the source, so a single `git add -A` would commit the tree six times over. They also
-  shadow every repo-wide grep with duplicate hits.
+- ~~**7 stale git worktrees**, and `.claude/` is not gitignored~~ **CLOSED 2026-08-13.** Six worktrees,
+  all verified clean and fully merged before removal; 708 MB and the duplicate grep hits are gone, and
+  `.claude/` is gitignored.
 
 ---
 

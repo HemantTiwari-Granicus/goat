@@ -25,3 +25,7 @@ packages/act-corpus/data/test-assets/**/*.webm
 # Adversarial review scratch — never committed.
 probe/
 *.tmp.mjs
+
+# Agent worktrees. Each is a full copy of the source, so an unguarded `git add -A`
+# would commit the tree once per worktree. Six were registered here at once.
+.claude/

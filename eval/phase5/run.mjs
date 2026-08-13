@@ -198,7 +198,7 @@ console.log('='.repeat(RULE));
 console.log('TEN REAL CLOSED APEX TICKETS THROUGH runTicket — all 12 steps');
 console.log('='.repeat(RULE));
 console.log(
-  `${w('TICKET', 14)}${w('COMPILE KEY', 42)}${w('BASELINE', 10)}${w('FIXED', 8)}${w('G5', 8)}${w('OUTCOME', 26)}TITLE`,
+  `${w('TICKET', 14)}${w('COMPILE KEY', 42)}${w('BASELINE', 10)}${w('FIXED', 8)}${w('G5', 8)}${w('OUTCOME', 26)}${w('TOOK', 10)}TITLE`,
 );
 console.log('-'.repeat(RULE));
 
@@ -214,7 +214,7 @@ for (const { ticket, result } of results) {
         : undefined;
   console.log(
     `${w(ticket.key, 14)}${w(ticket.compileKey, 42)}${w(baseline ?? '-', 10)}${w(fixed ?? '-', 8)}` +
-      `${w(g5 ?? '-', 8)}${w(o.kind, 26)}${ticket.title}`,
+      `${w(g5 ?? '-', 8)}${w(o.kind, 26)}${w(`${result.durationMs}ms`, 10)}${ticket.title}`,
   );
 }
 
@@ -260,6 +260,13 @@ for (const { ticket, result } of results) {
 }
 if (!resolvedAny) console.log('  (none)');
 
+// No wall-clock in the artifact. `durationMs` was the ONLY field that moved between two
+// consecutive runs — measured, 10 of 10 tickets, every other field byte-identical including
+// `specId`, which three documents blamed instead. Twenty lines of timing noise in the diff is
+// enough to make a real change unreadable, and the advice it produced ("keep results.json out of
+// commits") is a discipline no tool enforces. With it gone the file is reproducible, so a diff
+// here is a finding — which is the rule this repo already applies to calibration.
+// Durations are still measured; they print to the console above.
 const summary = results.map(({ ticket, result }) => ({
   key: ticket.key,
   compileKey: ticket.compileKey,
@@ -267,7 +274,6 @@ const summary = results.map(({ ticket, result }) => ({
   step: result.outcome.kind === 'PR-READY' ? 12 : result.outcome.stepIndex,
   specId: result.specId,
   steps: result.steps.map((s) => `${s.index}:${s.step}:${s.status}`),
-  durationMs: result.durationMs,
   summary: result.outcome.kind === 'PR-READY' ? 'PR-READY' : result.outcome.summary,
 }));
 writeFileSync(join(HERE, 'results.json'), JSON.stringify(summary, null, 2));
