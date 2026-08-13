@@ -196,6 +196,41 @@ describe('publishDraft — success path: exact argv, never a merge command, alwa
   });
 });
 
+describe('publishDraft — round 15 finding 5: a sanitised title reaches gh pr create as one argv element', () => {
+  it('an embedded newline in ticket.title never reaches --title as raw multi-line text', async () => {
+    // render.ts already collapsed this (test/render.test.ts covers that in
+    // isolation) — this test's own job is to prove it stays collapsed all
+    // the way through to the real spawn boundary, not just in the returned
+    // string a caller might re-process before using it.
+    const dirty = preparePullRequest(makePrReady(), {
+      ticket: { key: 'DMSMVR-4569', title: 'line one\nline two\r\nline three' },
+    });
+    expect(dirty.title).not.toMatch(/[\r\n]/);
+
+    const { run, calls } = scriptedRun([
+      ok('gh version 2.0.0'),
+      ok('git@github.com:acme/widgets.git'),
+      ok(`${dirty.branchName}\n`),
+      ok(),
+      ok('https://github.com/acme/widgets/pull/1\n'),
+    ]);
+    const result = await publishDraft('/repo', dirty, { publish: true, runProcess: run });
+    expect(result.ok).toBe(true);
+
+    const ghCall = calls[4];
+    expect(ghCall?.cmd).toBe('gh');
+    const titleIndex = ghCall?.args.indexOf('--title') ?? -1;
+    expect(titleIndex).toBeGreaterThanOrEqual(0);
+    const titleArg = ghCall?.args[titleIndex + 1];
+    expect(titleArg).toBeDefined();
+    expect(titleArg as string).not.toMatch(/[\r\n]/);
+    expect(titleArg as string).toContain('line one line two line three');
+    // Exactly one argv element for --title — an embedded newline never
+    // fools this into becoming two.
+    expect(ghCall?.args.filter((a) => a === '--title')).toHaveLength(1);
+  });
+});
+
 describe('publishDraft — probe test against the real environment (no injection)', () => {
   it('never throws, and refuses politely: this repo has gh installed but no configured remote', async () => {
     // Empirically: `gh` is present in this environment but `git remote -v` in

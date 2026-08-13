@@ -111,18 +111,74 @@ function nonEmpty(s: string | undefined): string | undefined {
   return t ? t : undefined;
 }
 
+/** Documented cap (round 15 finding 5) for a single-line, ticket-derived field this package renders. */
+const MAX_SUBJECT_LENGTH = 200;
+
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHARS = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]/g;
+
+/**
+ * `ticket.title` is untrusted, ticket-authored prose (a Jira issue's own
+ * free-text summary), and it reaches two contexts that must stay a single
+ * line: the PR title, handed to `gh pr create --title` as one argv element
+ * (`publish.ts`), and the commit message's subject line. Round 15 reproduced
+ * an embedded newline riding straight through both unmodified — a raw
+ * `\n`/`\r\n` splits either into extra "lines" the caller never wrote, and
+ * in the commit message that means forging fake trailers below the real
+ * ones. Collapsed here to one safe line: every whitespace run (including
+ * `\r\n`) becomes a single space, C0/C1 control characters are stripped
+ * outright (they carry no word-boundary meaning, so collapsing them to a
+ * space would be wrong), the result is trimmed, and capped at
+ * `MAX_SUBJECT_LENGTH` with a single-character ellipsis so a pathological
+ * ticket title cannot blow up either rendered line. Applied to the whole
+ * computed subject regardless of source (ticket-authored or this package's
+ * own fallback text) rather than branching on where it came from — a no-op
+ * on already-clean text either way.
+ */
+function sanitizeSubject(value: string): string {
+  const stripped = value.replace(CONTROL_CHARS, '');
+  const collapsed = stripped.replace(/\s+/g, ' ').trim();
+  return collapsed.length > MAX_SUBJECT_LENGTH ? `${collapsed.slice(0, MAX_SUBJECT_LENGTH - 1)}…` : collapsed;
+}
+
+/**
+ * `ticket.url` is untrusted ticket-authored data reaching markdown link
+ * syntax and a commit-trailer's parenthetical text. Round 15 reproduced a
+ * `javascript:` URL rendering as a live, clickable link in the PR body. Only
+ * an absolute, PARSEABLE http/https URL is ever used; anything else (a
+ * non-URL string, a `javascript:`/`data:`/`vbscript:` scheme, a
+ * protocol-relative `//host/path`) returns `undefined` so the caller falls
+ * back to plain text — the raw string is never echoed either way, safe or
+ * not. Returning `parsed.href` rather than the original string matters too:
+ * it is the URL parser's own canonical re-serialisation, which is what keeps
+ * a raw newline or space embedded in an otherwise-valid URL from reaching
+ * the rendered output unescaped.
+ */
+function safeHttpUrl(url: string | undefined): string | undefined {
+  const trimmed = url?.trim();
+  if (!trimmed) return undefined;
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return undefined;
+  }
+  return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : undefined;
+}
+
 function renderTitle(ticket: TicketMeta, compileKey: string): string {
-  const subject = nonEmpty(ticket.title) ?? `apply ${compileKey}`;
+  const subject = sanitizeSubject(nonEmpty(ticket.title) ?? `apply ${compileKey}`);
   return `WCAG fix: ${ticket.key} — ${subject}`;
 }
 
 function renderCommitMessage(outcome: PrReady, ticket: TicketMeta, provenance: ProvenanceInfo): string {
-  const subject = nonEmpty(ticket.title) ?? outcome.compileKey;
+  const subject = sanitizeSubject(nonEmpty(ticket.title) ?? outcome.compileKey);
   const changes = outcome.patch.changes.length
     ? outcome.patch.changes.map((c) => `- ${c}`).join('\n')
     : '- (the fixer reported no change descriptions)';
+  const safeUrl = safeHttpUrl(ticket.url);
   const trailers = [
-    `Ticket: ${ticket.key}${nonEmpty(ticket.url) ? ` (${ticket.url})` : ''}`,
+    `Ticket: ${ticket.key}${safeUrl ? ` (${safeUrl})` : ''}`,
     `Rule: ${outcome.compileKey}`,
     `Spec: ${outcome.specId}`,
     `Provenance: ${provenance.raw ?? 'not recorded (treated as model-authored)'}`,
@@ -152,7 +208,12 @@ function renderBody(outcome: PrReady, ticket: TicketMeta, provenance: Provenance
 }
 
 function renderSummary(outcome: PrReady, ticket: TicketMeta): string {
-  const linkedKey = nonEmpty(ticket.url) ? `[${ticket.key}](${ticket.url})` : ticket.key;
+  // Round 15 finding 5: a `javascript:` (or any other non-http(s)) ticket.url
+  // must never become a live markdown link target — safeHttpUrl() refuses
+  // anything that is not an absolute, parseable http/https URL, and the
+  // fallback is the bare key text, never the raw url string either way.
+  const safeUrl = safeHttpUrl(ticket.url);
+  const linkedKey = safeUrl ? `[${ticket.key}](${safeUrl})` : ticket.key;
   const titlePart = nonEmpty(ticket.title) ? `: ${ticket.title}` : '';
   const lines = [
     `Opened automatically by the WCAG fix bot for **${linkedKey}**${titlePart}.`,
@@ -165,8 +226,17 @@ function renderSummary(outcome: PrReady, ticket: TicketMeta): string {
 }
 
 function renderWhatChanged(outcome: PrReady): string {
+  // Round 15 finding 7: `outcome.patch.changes` can be model-authored text
+  // (an AI fixer's own free-text description of what it did) — untrusted the
+  // same way ticket prose is. Each line goes through the SAME codeSpan()
+  // helper already used for compileKey/specId/file paths below, so a
+  // `{color}` token, a `[text](url)` link, or any other markdown special
+  // renders as inert text inside a code span rather than live markup —
+  // codeSpan() already escapes an embedded backtick by widening the fence,
+  // so this reuses one neutralisation mechanism rather than inventing a
+  // second one.
   const changes = outcome.patch.changes.length
-    ? outcome.patch.changes.map((c) => `- ${c}`).join('\n')
+    ? outcome.patch.changes.map((c) => `- ${codeSpan(c)}`).join('\n')
     : '_(the fixer reported no change descriptions)_';
   return `## What changed\n\n${changes}`;
 }
