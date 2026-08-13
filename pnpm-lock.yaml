@@ -42,6 +42,8 @@ importers:
         specifier: ^1.62.1
         version: 1.62.1
 
+  eval/ledger: {}
+
   eval/phase2:
     dependencies:
       '@wcag-bot/a11y-verify':

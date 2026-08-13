@@ -28,6 +28,12 @@ const baseSnapshot = {
   ticket: 'DMSMVR-5192',
   compileKey: 'pattern:focus-trap',
   specId: 'abc123',
+  nodeFacts: {
+    tag: 'div',
+    role: 'dialog',
+    attributeNames: ['aria-modal'],
+    parentLandmark: 'main' as string | null,
+  },
   outcome: {
     kind: 'PR-READY' as const,
     baseline: { verdict: 'FAIL', assertions: [{ id: 'a', status: 'fail', actual: { role: 'dialog' } }] },
@@ -66,15 +72,32 @@ describe('fingerprint', () => {
 
   it('does not change when a checkout path would', () => {
     const fp = fingerprintFromEvidence({
-      snippet: '<button class="x" aria-pressed="true" type="button">',
+      tag: 'button',
       role: 'button',
+      attributeNames: ['aria-pressed', 'type', 'class'],
       parentLandmark: 'navigation',
     });
     expect(fp).not.toMatch(/Users|file:|http/i);
+    // class is noise and must not mint identity
+    expect(fp).toMatch(/^button\|role=button\|attrs=aria-pressed,type\|landmark=navigation#/);
     expect(attributeNamesFromSnippet('<button aria-pressed="true" type="button">')).toEqual([
       'aria-pressed',
       'type',
     ]);
+  });
+
+  it('never parses prose or snippets on the fingerprint path (Decision B)', () => {
+    // Passing only structured fields; a hypothetical snippet argument is ignored
+    // because the function no longer accepts one.
+    const fromStructured = fingerprintFromEvidence({
+      tag: 'button',
+      role: 'button',
+      attributeNames: ['type'],
+      parentLandmark: null,
+    });
+    const unknown = fingerprintFromEvidence({});
+    expect(unknown).toMatch(/^unknown\|role=-\|attrs=-\|landmark=-#/);
+    expect(fromStructured).not.toBe(unknown);
   });
 
   it('survives moving the same structural node', () => {
@@ -169,6 +192,49 @@ describe('writer: append-only + namespacing', () => {
     expect(parsed.attempts).toHaveLength(2);
     expect(parsed.recordedAt).toBe('2026-08-13T12:00:00.000Z');
     expect(parsed.fingerprint).not.toMatch(/Users|file:|http/i);
+    // Decision C: patch files always carry a hunks array (empty when unknown).
+    expect(parsed.patch?.files[0]?.hunks).toEqual([]);
+  });
+
+  it('stores minimal before→after hunks, never whole files (Decision C)', () => {
+    const record = buildLedgerRecord({
+      snapshot: {
+        ...baseSnapshot,
+        nodeFacts: {
+          tag: 'dialog',
+          role: 'dialog',
+          attributeNames: ['aria-modal'],
+          parentLandmark: 'main',
+        },
+        outcome: {
+          ...baseSnapshot.outcome,
+          patch: {
+            files: [
+              {
+                path: 'containers/react/src/Dialog.tsx',
+                linesChanged: 2,
+                before: 'line1\nold\nline3\n',
+                after: 'line1\nnew\nline3\n',
+              },
+            ],
+            changes: ['trap focus'],
+            provenance: 'model:cursor-agent',
+          },
+        },
+      },
+      now: () => new Date('2026-08-13T12:00:00.000Z'),
+    });
+    expect(record.patch?.files[0]?.hunks).toEqual([
+      {
+        beforeStart: 2,
+        afterStart: 2,
+        beforeLines: ['old'],
+        afterLines: ['new'],
+      },
+    ]);
+    // Whole-file text must not appear in the record.
+    expect(JSON.stringify(record)).not.toContain('line1');
+    expect(JSON.stringify(record)).not.toContain('line3');
   });
 
   it('keeps tenants isolated', async () => {
@@ -191,7 +257,7 @@ describe('writer: append-only + namespacing', () => {
     await expect(
       writer.append({
         ...good,
-        patch: { files: [{ path: '/abs/X.tsx', linesChanged: 1 }], summary: 'x' },
+        patch: { files: [{ path: '/abs/X.tsx', linesChanged: 1, hunks: [] }], summary: 'x' },
       }),
     ).rejects.toThrow(/absolute/i);
   });

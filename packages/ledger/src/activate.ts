@@ -97,6 +97,8 @@ export function createLedgerSink(opts: {
     writer,
     sink: async (snapshot) => {
       try {
+        // Prefer structured facts on the snapshot (Decision B). opts.node is a
+        // CLI override for fixtures that never opened a page.
         const record = buildLedgerRecord({
           snapshot,
           ...(opts.componentPath !== undefined ? { componentPath: opts.componentPath } : {}),

@@ -17,13 +17,28 @@ export const LedgerAttemptSchema = z.object({
 });
 export type LedgerAttempt = z.infer<typeof LedgerAttemptSchema>;
 
+/**
+ * One contiguous before→after hunk. Lines only — never a whole file.
+ * LEARNING.md §2: the minimal patch, load-bearing for L2 replay.
+ */
+export const LedgerHunkSchema = z.object({
+  beforeStart: z.number().int().positive(),
+  afterStart: z.number().int().positive(),
+  beforeLines: z.array(z.string()),
+  afterLines: z.array(z.string()),
+});
+export type LedgerHunk = z.infer<typeof LedgerHunkSchema>;
+
+export const LedgerPatchFileSchema = z.object({
+  path: z.string().min(1),
+  linesChanged: z.number().int().nonnegative(),
+  /** Minimal hunks. Empty when the writer had no before/after (pre-L1 records). */
+  hunks: z.array(LedgerHunkSchema),
+});
+export type LedgerPatchFile = z.infer<typeof LedgerPatchFileSchema>;
+
 export const LedgerPatchSchema = z.object({
-  files: z.array(
-    z.object({
-      path: z.string().min(1),
-      linesChanged: z.number().int().nonnegative(),
-    }),
-  ),
+  files: z.array(LedgerPatchFileSchema),
   summary: z.string(),
 });
 export type LedgerPatch = z.infer<typeof LedgerPatchSchema>;

@@ -36,6 +36,7 @@ import {
 } from '@wcag-bot/a11y-verify';
 import { resolveParams, resolutionNeedsPage } from './resolve.js';
 import { createPlaywrightOpener } from './substrate.js';
+import { captureNodeFacts } from './node-facts.js';
 import {
   PIPELINE_STEPS,
   type ApplyOutcome,
@@ -131,6 +132,7 @@ async function runTicketBody(
 
   let compileKey: string | null = null;
   let specId: string | null = null;
+  let nodeFacts: import('./node-facts.js').NodeFacts | null = null;
 
   const record = (
     step: StepName,
@@ -148,6 +150,7 @@ async function runTicketBody(
     outcome,
     steps,
     durationMs: clock() - startedAt,
+    ...(nodeFacts ? { nodeFacts } : {}),
   });
 
   /** Record the escalation on the step that produced it and return the result. */
@@ -462,6 +465,13 @@ async function runTicketBody(
       );
     }
     record('baseline', 'ok', `FAIL reproduced — ${summarise(baseline)}`, t);
+
+    // Structured node facts for the ledger fingerprint (Decision B). Kept off
+    // VerdictEvidence so calibration / eval baselines stay byte-identical.
+    const targetSel = spec.target?.selector?.trim();
+    if (targetSel) {
+      nodeFacts = await captureNodeFacts(session.page, targetSel);
+    }
 
     /* ---- 6. scan — G5's "before" ----------------------------------------- */
     //

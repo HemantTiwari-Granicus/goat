@@ -886,6 +886,13 @@ export interface RunResult {
   /** What ran, in order. Present on every result, including escalations. */
   readonly steps: readonly StepRecord[];
   readonly durationMs: number;
+  /**
+   * Structured failing-node facts for the ledger fingerprint (Decision B).
+   * Absent when step 5 never ran or the selector matched nothing. **Not part of
+   * the oracle verdict** — eval baselines and calibration must not serialize it
+   * into standing artifacts.
+   */
+  readonly nodeFacts?: import('./node-facts.js').NodeFacts | null;
 }
 
 export function isPrReady(result: RunResult): result is RunResult & { outcome: PrReady } {
