@@ -26,14 +26,14 @@
  * safe default to paper over (REPO RULES: "optional with a safe-looking default
  * is a defect smell").
  *
- * ### Provenance — anticipated, not yet real
+ * ### Provenance — typed and real
  *
- * `Patch.provenance` does not exist on `@wcag-bot/runner`'s `Patch` as of the
- * commit this package was built against (8f34671) — a parallel workstream is
- * adding it. Reading it through `readProvenance` (`provenance.ts`) rather than
- * a typed field means this package works unchanged before and after that field
- * lands: absent today, honoured the moment it exists, and until then every
- * patch renders as model-authored — the safe side, stated in the PR body.
+ * `Patch.provenance` is a real, typed field on `@wcag-bot/runner`'s `Patch`
+ * (`provenance?: PatchProvenance`), populated by `@wcag-bot/fix-agent`.
+ * `readProvenance` (`provenance.ts`) still reads it defensively at runtime
+ * rather than trusting the type outright: absent or malformed reads as
+ * "unknown author," which renders as model-authored — the safe side, stated
+ * in the PR body.
  */
 import type {
   AssertionEvidence,
