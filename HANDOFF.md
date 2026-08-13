@@ -106,7 +106,7 @@ never, and in 20 hours respectively.
 fixes were sound.** The rule is now in `CLAUDE.md`: *markup declares; only the browser acts.*
 `calibrate-full.mjs`'s own header comment has been corrected to the measured mechanism.
 
-### 2. D9 — the vacuity guard on a live single substrate ✅ CLOSED
+### 2. D9 — the vacuity guard on a live single substrate ✅ CLOSED & VERIFIED LIVE
 **Decision taken 2026-08-13: revert-and-recheck**, over a second deployment and a staged copy.
 
 Step 10 gains an injected `deps.revertPatch`. When the guard does not see the defect *and*
@@ -122,8 +122,10 @@ stays `VACUOUS-PASS`; the reverter is what turns the guess into a measurement.
 9 tests, **all red on the pre-fix build**, plus an adversarial pass over five misbehaving reverters that found two real defects (a throwing dependency rejected the whole run instead of escalating; the hot-reload race blamed the spec). **No unearned PR-READY is reachable** — measured, not argued. Detail in `DEFECTS.md`. Every branch states where it left the substrate — this writes to a
 live tree. **Left open deliberately:** with no reverter the run still refuses. It never guesses.
 
-**Not yet wired:** nothing supplies a `revertPatch` yet — `packages/codemod` owns the applier, so the
-reverter belongs beside it, and the live-Apex harness in `eval/phase5` is where it would first be used.
+**Verified on live Apex 2026-08-13: `PR-READY`**, the first time a live single-instance substrate has
+produced a PR here. Step 10 reverted the patch, watched the defect reproduce on the running app, and
+re-applied; step 11 G5 clean. The same run returned `VACUOUS-PASS` before D9. `packages/codemod`
+supplies the reverter and `eval/phase5/live-ticket.mjs` injects it.
 
 ### 3. D10 — host configs use relative paths ✅ CLOSED
 `node packages/mcp-server/scripts/print-host-config.mjs` now emits the global entry with the absolute

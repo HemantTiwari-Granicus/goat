@@ -312,20 +312,32 @@ The question that decides whether revert-and-recheck is safe is not "does the ha
    nothing" — the same misdiagnosis D9 itself started as. It now names the not-caught-up reading and
    says what to check.
 
-**Live-Apex verification attempted 2026-08-13 — BLOCKED, and the attempt found D15.**
+**VERIFIED ON LIVE APEX, 2026-08-13 — `PR-READY`.** The condition D9 exists for, measured end to end
+against the running app rather than a fixture:
 
-The defect was reintroduced on a scratch branch off `DMSMVR-3695`, Apex was up, the pod picked the edit
-up (hostPath mount confirmed, webpack recompiled in ~500 ms), and the run produced a complete,
-plausible-looking trace ending in `FIX-DID-NOT-VERIFY` at step 9.
+```
+ 5. baseline   ok  FAIL reproduced — exists:fail "no element matched" | skip:inconclusive
+ 9. verify     ok  PASS — exists:pass {"role":"link","name":"Skip to main content"}
+                        | skip:pass "focus moved to #main-content and the next tab stop was outside nav"
+10. vacuity    ok  reverted 1 file(s) and the defect reproduced — exists:fail "no element matched";
+                        patch re-applied to 1 file(s)
+11. regression ok  G5 clean — 727 of 727 element(s) outside the intended change
+12. outcome    ok  PR-READY
+```
 
-**None of it touched Apex.** The `storageState` was 13 hours stale, so every navigation redirected to
-the OAuth login page — see D15. Baseline "FAIL reproduced — no element matched" and the step-9 failure
-were both true statements *about a login form*. The scratch branch has been deleted and the tree
-restored; `AppContent.tsx` is byte-identical to where it started.
+**This exact run returned `VACUOUS-PASS` before D9.** It is the first time a live single-instance
+substrate has produced a PR in this project, and the claim it now supports is the strong one: the defect
+was reproduced *after the fix was physically taken off disk*, then the fix was put back.
 
-**So the one condition D9 exists for is still unproven**: whether revert → re-check → re-apply behaves
-against a hot-reloading substrate. It needs a fresh authenticated `storageState`, which only a human can
-produce. Everything else about D9 is verified above.
+**The hot-reload race did not bite.** Apex recompiles in ~500–800 ms and the re-check saw the reverted
+state — had it read a stale build it would have seen PASS and escalated. That is one observation, not a
+guarantee: the ordering is still unsynchronised, and a slower rebuild or a heavier page could lose it.
+It fails closed when it does (`VACUOUS-PASS`, never a PR), and the escalation now names the
+not-caught-up reading. **A reverter that waits for the app to reflect the write, rather than for the
+write to land, would remove the race rather than survive it** — the obvious next hardening.
+
+Run on a scratch branch off `DMSMVR-3695` with the skip link removed; branch deleted and the tree
+restored byte-identical afterwards.
 
 ---
 

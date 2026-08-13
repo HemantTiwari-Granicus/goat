@@ -13,7 +13,12 @@ import { chromium } from 'playwright';
 import { runTicket } from '@wcag-bot/runner';
 
 const BASE = 'https://dms-test.local.granicuscrm.com';
-const STATE = '/private/tmp/claude-502/-Users-Shared-sv-kubernetes/8740d4a6-befb-4696-8f3a-cce4c1f45853/scratchpad/apex-state.json';
+// Overridable, because the default points into a long-dead session's scratchpad
+// and a stale state file is D15 — it does not fail loudly, it measures the login
+// page and reports a confident FIX-DID-NOT-VERIFY.
+const STATE =
+  process.env.APEX_STATE ??
+  '/private/tmp/claude-502/-Users-Shared-sv-kubernetes/8740d4a6-befb-4696-8f3a-cce4c1f45853/scratchpad/apex-state.json';
 const APEX = '/Users/Shared/sv-kubernetes/applications/apex';
 
 function authedOpener() {
