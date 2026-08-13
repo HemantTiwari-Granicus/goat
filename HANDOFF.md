@@ -238,6 +238,33 @@ channel (not verification — §0's rule stands: nothing here feeds back into th
    simulator's PASS did not catch are the measured evidence that would reopen decision 3 of
    [decisions/0003](./decisions/0003-fix-path-and-at-decisions.md).
 
+**First live-Apex run — 2026-08-13 evening.** Rung A executed: three historical tickets replayed
+against the running Apex app, sequentially, scratch-branch protocol, the user's branch restored clean
+after each run. **3/3 PR-READY, 0 escalations.** Local review branches, never pushed:
+
+- `wcag/DMSMVR-4196-bypass-block-skip-link` — `codemod:insert-skip-link`, 27.1s.
+- `wcag/DMSMVR-4569-97a4e1` — `model:cursor-agent`, 110.1s. The codemod refused: Apex renders these
+  cards from TypeScript config objects, not the HTML idiom the transform expects. The model fixed all
+  four `moduleDef` files, labels byte-identical to the human fix.
+- `wcag/DMSMVR-5192-composite-arrow-boundary` — `model:cursor-agent`, 82.9s. Resulting `Home.tsx`
+  byte-identical to the human's post-fix file.
+
+Jira write-back exercised via file transport only (journal, 6 entries); session credential deleted
+after the run.
+
+**Two round-16 findings, both with evidence in the session scratchpad:**
+
+1. The model systematically corrupted whitespace at three sites (`\n` for `\t`, same sites across two
+   independent runs) inside JSON-escaped full-file content — semantically inert in TS, so no gate sees
+   it. The `4569` review branch deliberately retains it as the reviewer's first real catch. Designed
+   fix: a whitespace-only-hunk guard in `fix-agent`.
+2. A substrate that **restarts** on write (`tsnd --respawn`, 6–8s dead) instead of hot-reloading escaped
+   `runTicket` as an uncaught `TimeoutError` — not a typed escalation — with no restore. Readiness
+   timeout is hard-coded 5000ms and step 9 has no settle. Designed fix: runner hardening.
+
+**One honest limitation:** the contacts summary page renders only 2 of the 4 affected modules — 2 of
+the model's 4 label fixes were oracle-verified, 2 verified by inspection only.
+
 ### 2. Name-free target resolution
 
 For rules whose whole premise is a missing name (§4 above), resolution needs a path that doesn't depend
