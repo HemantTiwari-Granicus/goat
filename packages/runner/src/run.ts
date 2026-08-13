@@ -63,6 +63,33 @@ import {
 
 const stepIndex = (name: StepName): number => PIPELINE_STEPS.indexOf(name) + 1;
 
+/**
+ * Step 10's two writes each get this long for the *served app* to reflect them —
+ * see `RunTicketDeps.substrateSettleMs`, which overrides it, and `0` re-checks
+ * once. Sized against the substrate this defect was measured on: live Apex
+ * recompiles in ~500–800 ms, so 10 s is more than an order of magnitude of
+ * headroom and still bounds a genuinely vacuous spec to one budget.
+ */
+const DEFAULT_SUBSTRATE_SETTLE_MS = 10_000;
+/** Between re-checks. The re-check itself reloads, so this is only anti-spin. */
+const SETTLE_INTERVAL_MS = 250;
+/** Backstop against a frozen injected clock, never the intended stopping rule. */
+const MAX_SETTLE_ATTEMPTS = 40;
+
+/** What a settle cost, so the step trace and the escalations can state it. */
+interface SettleResult {
+  readonly result: VerifyResult;
+  readonly attempts: number;
+  readonly elapsedMs: number;
+  /** Whether the substrate ever said the awaited thing. */
+  readonly settled: boolean;
+}
+
+/** "…after 3 re-check(s) over 640ms" — only when it actually took waiting. */
+function settleNote(s: SettleResult): string {
+  return s.attempts === 1 ? '' : ` after ${s.attempts} re-check(s) over ${s.elapsedMs}ms`;
+}
+
 /** Where the substrate renders. Mirrors `substrateUrl` without needing a spec. */
 function urlOf(substrate: Substrate): string {
   return substrate.kind === 'component' ? substrate.harnessUrl : substrate.url;
@@ -79,6 +106,7 @@ export async function runTicket(
   deps: RunTicketDeps,
 ): Promise<RunResult> {
   const clock = deps.now ?? (() => Date.now());
+  const settleBudgetMs = deps.substrateSettleMs ?? DEFAULT_SUBSTRATE_SETTLE_MS;
   const startedAt = clock();
   const steps: StepRecord[] = [];
   let opened: OpenedSubstrate | undefined;
@@ -353,6 +381,46 @@ export async function runTicket(
           createBehaviorGate(session, { reset }),
         ],
       });
+    };
+
+    /**
+     * Re-run a spec until the substrate says what step 10 is waiting for, or
+     * until the budget is spent. **D9's residual.**
+     *
+     * A write lands on *disk*; the page under test is served by an app that
+     * rebuilds on its own schedule, and step 10 used to read the substrate once,
+     * immediately, after each of its two writes. On live Apex that won by
+     * ~500–800 ms of webpack — one observation, not a guarantee.
+     *
+     * This is not a sleep: every attempt is a real verification, so the wait ends
+     * the moment the app agrees and costs nothing on an app that was already
+     * ready. What a *spent* budget buys is the thing the escalations were missing
+     * — a measured bound. "Re-checked 6 times over 10 s and the defect never came
+     * back" rules out the not-caught-up reading; "it may not have rebuilt yet"
+     * only names it.
+     */
+    const settleFor = async (
+      url: string,
+      target: AssertionSpec,
+      declaration: RunDeclaration,
+      wanted: (r: VerifyResult) => boolean,
+    ): Promise<SettleResult> => {
+      const startedAt = clock();
+      let attempts = 1;
+      let result = await run(url, target, declaration);
+      // The attempt cap is a backstop, not a policy: `deps.now` is injectable and
+      // a frozen clock would spin here forever. It is reported alongside the
+      // attempts, so hitting it is visible rather than silent.
+      while (
+        !wanted(result) &&
+        clock() - startedAt < settleBudgetMs &&
+        attempts < MAX_SETTLE_ATTEMPTS
+      ) {
+        await session.page.waitForTimeout(SETTLE_INTERVAL_MS);
+        result = await run(url, target, declaration);
+        attempts += 1;
+      }
+      return { result, attempts, elapsedMs: clock() - startedAt, settled: wanted(result) };
     };
 
     /* ---- 5. baseline — must FAIL ----------------------------------------- */
@@ -675,7 +743,10 @@ export async function runTicket(
       );
     }
     const patchedSpec = patchedCompiled.spec;
-    const fixedResult = await run(patchedUrl, patchedSpec, {
+    // Hoisted because step 10 re-runs this same check after re-applying the
+    // patch, and a different declaration there would make the two verdicts
+    // incomparable — "the fix is back" has to mean what it meant here.
+    const patchedRun: RunDeclaration = {
       patched: true,
       // Truthful, not a shortcut: verify() holds no before-scan at this step.
       // Step 11 does the diff with the step-6 scan and escalates on !measured,
@@ -683,7 +754,8 @@ export async function runTicket(
       // that arrives two steps later.
       acceptUnmeasuredRegression:
         'G5 runs as pipeline step 11 (measureRegression) with the step-6 before-scan',
-    });
+    };
+    const fixedResult = await run(patchedUrl, patchedSpec, patchedRun);
     const fixed = evidenceOf(fixedResult, patchedUrl);
     if (fixedResult.verdict !== 'PASS') {
       return escalate(
@@ -785,9 +857,15 @@ export async function runTicket(
           );
         }
 
-        const recheck = await run(baselineUrl, spec, 'unpatched');
-        vacuity = evidenceOf(recheck, baselineUrl);
-        if (recheck.verdict !== 'FAIL') {
+        // **Waited for, not read once.** The reverter reports that the write
+        // landed on DISK; what this guard needs is the defect visible in the
+        // SERVED app, and a dev server rebuilds on its own schedule. Reading
+        // immediately made the verdict a race — it fails closed, so losing it
+        // costs a correct fix rather than shipping a bad one, but a VACUOUS-PASS
+        // blaming a correct fix is the misdiagnosis D9 itself began as.
+        const recheck = await settleFor(baselineUrl, spec, 'unpatched', (r) => r.verdict === 'FAIL');
+        vacuity = evidenceOf(recheck.result, baselineUrl);
+        if (!recheck.settled) {
           // Now this IS the vacuous reading, and it is a stronger one than the
           // two-substrate case: the fix was physically removed and the defect
           // still does not reproduce.
@@ -795,16 +873,16 @@ export async function runTicket(
             {
               ...base(
                 'vacuity',
-                `with the patch reverted the substrate still does not FAIL (${recheck.verdict}), ` +
-                  'so the PASS was not caused by the fix',
+                `with the patch reverted the substrate still does not FAIL ` +
+                  `(${recheck.result.verdict}${settleNote(recheck)}), so the PASS was not caused by the fix`,
                 'Do not ship. The fix was taken off disk and the defect did not come back, so the ' +
                   'spec asserts nothing the patch changed. This is an oracle defect and outranks ' +
                   'the ticket. The substrate has been left REVERTED — i.e. as it was before the run. ' +
-                  'BEFORE concluding that, rule out the substrate not having caught up: the revert ' +
-                  `restored ${restored.length} file(s) on disk, and a served app rebuilds on its own ` +
-                  'schedule. If this is a dev server that recompiles, the re-check may have read the ' +
-                  'still-patched build — check that the reverter waits for the app to reflect the ' +
-                  'write, not merely for the write to land.',
+                  'The substrate not having caught up is the competing reading, and it is now BOUNDED ' +
+                  `rather than open: the revert restored ${restored.length} file(s) on disk, and the ` +
+                  `spec was then re-run ${recheck.attempts} time(s) over ${recheck.elapsedMs}ms — a ` +
+                  'served app rebuilds on its own schedule, so if this one is slower than that budget, ' +
+                  'raise `deps.substrateSettleMs` and re-run before believing the oracle defect.',
               ),
               kind: 'VACUOUS-PASS',
               patch,
@@ -870,11 +948,52 @@ export async function runTicket(
             t,
           );
         }
+        // **The same race, the other way round — and this side used to fail
+        // OPEN.** The re-apply lands on disk; step 11 then navigates to
+        // `patchedUrl` and diffs against the step-6 before-scan. An app still
+        // serving the REVERTED build gets compared with a scan of the unpatched
+        // page, so nothing is new, G5 reports clean, and the run ships a
+        // regression verdict that measured a page without the patch in it. The
+        // fix verdicts would all be honestly earned; the regression one would be
+        // "nobody looked" wearing "nothing broke" — which is the distinction
+        // REGRESSION-NOT-MEASURED exists to keep. So the fix has to be visible
+        // again before step 11 is allowed to measure anything.
+        const back = await settleFor(patchedUrl, patchedSpec, patchedRun, (r) => r.verdict === 'PASS');
+        if (!back.settled) {
+          return escalate(
+            {
+              ...base(
+                'vacuity',
+                `the vacuity guard PASSED, the patch was re-applied, and the substrate never showed ` +
+                  `the fix again (${back.result.verdict}${settleNote(back)})`,
+                'Not shipped, and the finding survives: the defect DID reproduce with the fix off ' +
+                  'disk, so the fix is real and the patch is worth opening by hand. What cannot be ' +
+                  'established is anything step 11 would have said — it measures the regression ' +
+                  'against a patched page, and this run could not confirm it has one. CHECK THE ' +
+                  'WORKING TREE: the applier reported re-writing the files, so the substrate is ' +
+                  'left PATCHED by its account, but that account is exactly what went unobserved. ' +
+                  'Either the re-write did not land, or the app rebuilds slower than ' +
+                  '`deps.substrateSettleMs`.',
+              ),
+              kind: 'REAPPLY-NOT-OBSERVED',
+              patch,
+              fixed,
+              vacuity,
+              afterReapply: evidenceOf(back.result, patchedUrl),
+              reason:
+                `the applier reported re-writing ${reapplied.written.length} file(s) and ` +
+                `${back.attempts} re-check(s) over ${back.elapsedMs}ms never saw the spec PASS again`,
+              substrateLeft: 'patched',
+            },
+            t,
+          );
+        }
         record(
           'vacuity',
           'ok',
-          `reverted ${restored.length} file(s) and the defect reproduced — ${summarise(vacuity)}; ` +
-            `patch re-applied to ${reapplied.written.length} file(s)`,
+          `reverted ${restored.length} file(s) and the defect reproduced${settleNote(recheck)} — ` +
+            `${summarise(vacuity)}; patch re-applied to ${reapplied.written.length} file(s) and the ` +
+            `fix was observable again${settleNote(back)}`,
           t,
         );
         t = clock();

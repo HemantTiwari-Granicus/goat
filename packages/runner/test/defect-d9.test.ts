@@ -118,6 +118,28 @@ const run = (deps: Partial<RunTicketDeps>): Promise<RunResult> => {
   } as RunTicketDeps);
 };
 
+/**
+ * Enough to exhaust deliberately, small enough not to slow the suite. Every case
+ * below that expects a settle to RUN OUT states it; the cases that expect the
+ * substrate to catch up state `LATE_SETTLE` instead.
+ */
+const SHORT_SETTLE = 1_200;
+/** A budget comfortably longer than `LANDS_AFTER_MS`, so catching up can happen. */
+const LATE_SETTLE = 15_000;
+/**
+ * How long a write takes to become visible in the "served app". Chosen to be
+ * longer than one verification of this fixture (which is well under a second, or
+ * the nine cases here could not run in ~12 s), so the FIRST re-check reliably
+ * reads the stale state and the settle is genuinely exercised rather than
+ * accidentally satisfied.
+ */
+const LANDS_AFTER_MS = 1_200;
+
+/** A write that lands on "disk" now and in the "served app" later. */
+const landsLate = (contents: string): void => {
+  setTimeout(() => writeFileSync(live, contents), LANDS_AFTER_MS).unref?.();
+};
+
 describe('D9 — one substrate, and the guard has nothing left to read', () => {
   it('still refuses without a reverter, but names the D9 reading it cannot rule out', async () => {
     // The live-Apex run, exactly: patch applied in place, step 9 PASSes, and the
@@ -194,7 +216,13 @@ describe('D9 — one substrate, and the guard has nothing left to read', () => {
     // A reverter that claims to restore but writes the FIXED file: the defect
     // cannot come back, so the guard must still refuse. This is the case the
     // whole step exists for, and revert-and-recheck must not weaken it.
+    //
+    // The budget is stated rather than defaulted because this case SPENDS it in
+    // full — the defect never comes back, so every re-check the settle is willing
+    // to make gets made. A run that has to wait 10 s to say so is correct and
+    // slow; here the number is small so the suite is not.
     const result = await run({
+      substrateSettleMs: SHORT_SETTLE,
       revertPatch: () => {
         writeFileSync(live, FIXED_HTML);
         return { ok: true, restored: ['containers/app/x.html'] };
@@ -261,6 +289,7 @@ describe('D9 — one substrate, and the guard has nothing left to read', () => {
     // that only says "the spec asserts nothing" sends someone to rewrite a
     // correct fix. That is the same misdiagnosis this defect started as.
     const result = await run({
+      substrateSettleMs: SHORT_SETTLE,
       revertPatch: () => ({ ok: true, restored: ['containers/app/x.html'] }),
     });
 
@@ -268,6 +297,14 @@ describe('D9 — one substrate, and the guard has nothing left to read', () => {
     if (result.outcome.kind !== 'VACUOUS-PASS') throw new Error(result.outcome.summary);
     expect(result.outcome.action).toContain('caught up');
     expect(result.outcome.action).toContain('rebuilds on its own schedule');
+
+    // And the reading is now BOUNDED, which is the half round 13 left open. "It
+    // may not have rebuilt yet" is a possibility a triager cannot act on; "the
+    // spec was re-run N times over Xms" tells them what to compare their app's
+    // rebuild against, and what to raise if it is slower.
+    expect(result.outcome.action).toMatch(/re-run \d+ time\(s\) over \d+ms/);
+    expect(result.outcome.action).toContain('substrateSettleMs');
+    expect(result.outcome.summary).toMatch(/after \d+ re-check\(s\)/);
   }, 60_000);
 
   it('reports SUBSTRATE-LEFT-REVERTED when the guard passed and the re-apply failed', async () => {
@@ -293,6 +330,149 @@ describe('D9 — one substrate, and the guard has nothing left to read', () => {
     expect(result.outcome.reason).toContain('disk full');
     // The finding survives the failure: the defect DID reproduce without the fix.
     expect(result.outcome.vacuity.verdict).toBe('FAIL');
+    expect(readFileSync(live, 'utf8')).toBe(BROKEN_HTML);
+  }, 60_000);
+});
+
+/**
+ * D9's residual — **a write lands on disk; the app serves it when it feels like
+ * it.** Step 10 writes twice and used to read the substrate once, immediately,
+ * after each. On live Apex that won by ~500–800 ms of webpack, which is one
+ * observation and not a guarantee.
+ *
+ * Both cases below make the lag explicit: the writer reports success at once and
+ * the "served app" catches up `LANDS_AFTER_MS` later, which is what a dev server
+ * that recompiles does. **The two sides fail in opposite directions**, and that
+ * is why the re-apply half matters more than the half the handoff named:
+ *
+ * - revert side — reads a still-patched app, sees PASS, blames the fix.
+ *   `VACUOUS-PASS`: fails **closed**, costs a correct fix.
+ * - re-apply side — step 11 diffs a page that never had the patch against a
+ *   before-scan of the same page, finds nothing new, and reports G5 clean.
+ *   Fails **open**: a PR-READY whose regression verdict measured nothing.
+ */
+describe("D9 residual — waiting for the app, not for the write", () => {
+  it('waits for the reverted app to catch up instead of blaming the fix', async () => {
+    // Read once, this is a PASS on the "unpatched" substrate — the exact shape
+    // the round-13 probe named as still-open, and a `VACUOUS-PASS` against a fix
+    // that is real.
+    const result = await run({
+      substrateSettleMs: LATE_SETTLE,
+      revertPatch: () => {
+        landsLate(BROKEN_HTML);
+        return { ok: true, restored: ['containers/app/x.html'] };
+      },
+    });
+
+    expect(result.outcome.kind).not.toBe('VACUOUS-PASS');
+    const vacuity = result.steps.find((s) => s.step === 'vacuity');
+    expect(vacuity?.status).toBe('ok');
+    // It did not merely pass — it passed BY WAITING, which is the whole claim.
+    // A first-attempt success here would mean the lag never happened and this
+    // case measured nothing.
+    expect(vacuity?.detail).toMatch(/reproduced after \d+ re-check\(s\) over \d+ms/);
+  }, 60_000);
+
+  it('refuses to let step 11 measure a page the re-applied fix never reached', async () => {
+    // The applier claims to have re-written the file and does not. Step 11 would
+    // then navigate to the REVERTED page, diff it against the step-6 scan of that
+    // same page, find nothing new and report G5 clean — so before this guard the
+    // run reached PR-READY carrying a regression verdict that never saw the patch.
+    let applies = 0;
+    const claimsSecondTime: PatchApplier = () => {
+      applies += 1;
+      if (applies === 1) writeFileSync(live, FIXED_HTML);
+      return { ok: true, written: ['containers/app/x.html'] };
+    };
+
+    const result = await run({
+      substrateSettleMs: SHORT_SETTLE,
+      applyPatch: claimsSecondTime,
+      revertPatch: reverter,
+    });
+
+    expect(result.outcome.kind).toBe('REAPPLY-NOT-OBSERVED');
+    if (result.outcome.kind !== 'REAPPLY-NOT-OBSERVED') throw new Error(result.outcome.summary);
+
+    // The finding is good news and must survive: the defect DID come back once
+    // the fix was off disk, so the patch is real and worth opening by hand.
+    expect(result.outcome.vacuity.verdict).toBe('FAIL');
+    expect(result.outcome.afterReapply.verdict).not.toBe('PASS');
+    expect(result.outcome.reason).toMatch(/\d+ re-check\(s\) over \d+ms/);
+    // `substrateLeft` is the applier's claim and the escalation has to say so —
+    // this run could not observe the state it is reporting.
+    expect(result.outcome.substrateLeft).toBe('patched');
+    expect(result.outcome.action).toContain('CHECK THE WORKING TREE');
+    // And on disk it is not patched at all, which is exactly why the claim is
+    // reported as a claim.
+    expect(readFileSync(live, 'utf8')).toBe(BROKEN_HTML);
+  }, 60_000);
+
+  it('continues once a slow re-apply becomes observable', async () => {
+    // Same lag, honest applier: the fix comes back `LANDS_AFTER_MS` later. The
+    // run must wait for it rather than escalate — a guard that refuses every app
+    // slower than instant would make the D9 path unusable on the substrate it
+    // was built for.
+    let applies = 0;
+    const landsLateSecondTime: PatchApplier = () => {
+      applies += 1;
+      if (applies === 1) writeFileSync(live, FIXED_HTML);
+      else landsLate(FIXED_HTML);
+      return { ok: true, written: ['containers/app/x.html'] };
+    };
+
+    const result = await run({
+      substrateSettleMs: LATE_SETTLE,
+      applyPatch: landsLateSecondTime,
+      revertPatch: reverter,
+    });
+
+    expect(result.outcome.kind).not.toBe('REAPPLY-NOT-OBSERVED');
+    const vacuity = result.steps.find((s) => s.step === 'vacuity');
+    expect(vacuity?.status).toBe('ok');
+    expect(vacuity?.detail).toMatch(/observable again after \d+ re-check\(s\) over \d+ms/);
+    // Step 11 ran against a page that really does carry the patch.
+    expect(readFileSync(live, 'utf8')).toBe(FIXED_HTML);
+  }, 60_000);
+});
+
+/**
+ * The `{ alreadyApplied }` + reverter combination — **reasoned through when D9
+ * was built, never executed until now.**
+ *
+ * A caller whose patch is already materialised supplies no `PatchApplier`, so
+ * step 10 can take the fix away and has nothing to put it back with. The runner
+ * refuses to pretend otherwise: it escalates `SUBSTRATE-LEFT-REVERTED` and says
+ * the substrate is now missing a fix this run did not write. Saying `{ ok: true }`
+ * there would be the defect this file exists to prevent — a success flag standing
+ * in for an action nobody took.
+ */
+describe('D9 — a reverter with no applier to undo it', () => {
+  it('escalates SUBSTRATE-LEFT-REVERTED, and names what it cannot put back', async () => {
+    // The caller's own pipeline materialises the patch, which is what
+    // `{ alreadyApplied }` is for: the fixer writes as it fixes, so by step 8
+    // there is nothing left for the runner to do.
+    const materialisingFixer: Fixer = (req) => {
+      writeFileSync(live, FIXED_HTML);
+      return fixer(req);
+    };
+
+    const result = await run({
+      fix: materialisingFixer,
+      applyPatch: { alreadyApplied: 'the fixer wrote it as it produced it' },
+      revertPatch: reverter,
+    });
+
+    expect(result.outcome.kind).toBe('SUBSTRATE-LEFT-REVERTED');
+    if (result.outcome.kind !== 'SUBSTRATE-LEFT-REVERTED') throw new Error(result.outcome.summary);
+
+    // The guard did its job first — this is a proven fix, not a failed one.
+    expect(result.outcome.vacuity.verdict).toBe('FAIL');
+    // And the reason points at the missing capability, not at the transform.
+    expect(result.outcome.reason).toContain('already-applied');
+    expect(result.outcome.reason).toContain('applyPatch');
+    expect(result.outcome.substrateLeft).toBe('reverted');
+    // The fix really is off disk. The caller has to put its own patch back.
     expect(readFileSync(live, 'utf8')).toBe(BROKEN_HTML);
   }, 60_000);
 });

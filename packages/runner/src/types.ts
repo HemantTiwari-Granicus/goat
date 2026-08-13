@@ -507,6 +507,27 @@ export interface RunTicketDeps {
    * ticket does not have.
    */
   readonly revertPatch?: PatchReverter;
+  /**
+   * How long the served app is given to **reflect** a write step 10 made, in ms.
+   * Default `10_000`; `0` re-checks exactly once, which is what step 10 did
+   * before D9's residual was closed.
+   *
+   * **A write lands on disk; a page is served by an app that rebuilds on its own
+   * schedule.** Step 10 writes twice — the revert, then the re-apply — and used
+   * to read the substrate once, immediately, after each. On live Apex that won by
+   * ~500–800 ms of webpack. That is one observation, not a guarantee: a slower
+   * rebuild loses it, and the two sides lose it in opposite directions. The
+   * revert side fails **closed** (`VACUOUS-PASS` blaming a correct fix); the
+   * re-apply side failed **open**, because step 11 would then diff a page that
+   * never had the patch against a before-scan of the same page and report G5
+   * clean — *"nobody looked"* arriving as *"nothing broke"*.
+   *
+   * This is not a sleep. Each attempt is a full spec run, so the wait ends the
+   * moment the app agrees, and what a spent budget buys is a **measured bound**
+   * on the escalation — "re-checked 6 times over 10 s" instead of "it may not
+   * have caught up".
+   */
+  readonly substrateSettleMs?: number;
   /** Defaults to Playwright/Chromium via `@wcag-bot/a11y-verify`. */
   readonly openSession?: SessionOpener;
   readonly findTestReferences?: TestHookScanner;
@@ -749,6 +770,38 @@ export type Escalation =
       readonly vacuity: VerdictEvidence;
       readonly reason: string;
       readonly substrateLeft: 'reverted';
+    })
+  /**
+   * Step 10, D9's residual. The guard **passed**, the patch was re-applied, and
+   * the served app never showed the fix again before `substrateSettleMs` ran out.
+   *
+   * **This is the one branch of step 10 that used to fail open.** The other three
+   * refuse; this one continued. Step 11 navigates to the patched URL and diffs
+   * against the step-6 before-scan, so an app still serving the *reverted* build
+   * gets compared with a scan of the unpatched page, finds nothing new, and
+   * reports G5 clean. The fix verdicts would all be honestly earned and the
+   * regression verdict would be vacuous — the distinction `REGRESSION-NOT-MEASURED`
+   * exists to keep, arriving through the guard that was supposed to protect it.
+   *
+   * The finding is intact: the defect reproduced with the fix off disk, so the fix
+   * is real. What cannot be established from here is anything step 11 would say.
+   */
+  | (EscalationBase & {
+      readonly kind: 'REAPPLY-NOT-OBSERVED';
+      readonly patch: Patch;
+      readonly fixed: VerdictEvidence;
+      /** The re-check that proved the fix was load-bearing, before the re-apply. */
+      readonly vacuity: VerdictEvidence;
+      /** What the substrate said at the end of the budget, instead of PASS. */
+      readonly afterReapply: VerdictEvidence;
+      readonly reason: string;
+      /**
+       * **The applier's claim, not this run's observation** — that is the whole
+       * escalation. It reported re-writing the files and the app never showed the
+       * fix, so either the write did not land or the rebuild is slower than the
+       * budget, and nothing here can tell those apart.
+       */
+      readonly substrateLeft: 'patched';
     })
   /** Step 11. G5 found a violation the patch introduced outside its scope. */
   | (EscalationBase & {
