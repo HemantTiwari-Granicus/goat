@@ -10,7 +10,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve as resolvePath } from 'node:path';
 import type { FixRequest } from '@wcag-bot/runner';
-import { detectEol, splitLines, type Eol } from '@wcag-bot/codemod';
+import { detectEol, diffLines, splitLines, type Eol } from '@wcag-bot/codemod';
 import type { FixSources, SourceFile, SourceResolution } from './types.js';
 
 /**
@@ -100,18 +100,117 @@ export async function readSources(sources: FixSources): Promise<ReadSourcesResul
  * `.gitattributes` that checks out CRLF), and a model asked to return a whole
  * file will return `\n`. Writing that back rewrites every line of the file: the
  * diff is 100% of it, `maxLinesChanged` refuses the patch, and the one real
- * change is invisible inside the noise. So the provider re-applies the original
- * ending rather than trusting either side.
+ * change is invisible inside the noise. So the provider re-punctuates rather
+ * than trusting either side.
  *
- * `applyEol` has no counterpart to import: `@wcag-bot/codemod`'s own
- * RECONSTRUCTION sites insert one new line into an existing file and never
- * need to re-punctuate a whole returned string the way a model-authored
- * whole-file replacement does here. Rebuilt on `splitLines` — the other half
- * of codemod's EOL-agnostic pair — rather than keeping a second private copy
- * of the same `/\r?\n/` split.
+ * **But re-punctuating the WHOLE file was a defect of its own, and the worse
+ * one.** `applyEol` used to split the reply and re-join it on the majority
+ * ending — which rewrites every *minority*-ending line in a mixed-EOL file.
+ * Those rewrites are real bytes on disk and `diffLines` cannot see them: it
+ * splits on `/\r?\n/`, by design, so an EOL-only change is never a reported
+ * line change. Round 15 reproduced the consequence end to end — a **2002-line**
+ * git diff reported as `linesChanged = 2`, `checkScope` green against a
+ * 400-line ceiling, and the PR body printing "2" beside "boundary satisfied".
+ * A whole-file conversion is loud enough to be caught; a *partial* one is
+ * structurally invisible to the instrument that is supposed to catch it.
+ *
+ * `reconcileEol` fixes the direction rather than the symptom: **a line whose
+ * content did not change re-emits its original bytes, terminator included.**
+ * Only a line the model actually changed takes the majority ending, because a
+ * changed line has no original terminator to preserve (n lines can become m).
+ * That restores the rule the portability branch states for every
+ * RECONSTRUCTION site — an untouched line re-emits identical bytes — and it
+ * makes `linesChanged` honest by construction: the only lines that can differ
+ * byte-wise are the lines the diff counted.
+ *
+ * The alignment comes from `diffLines`, not from a second line-matcher written
+ * here. That is deliberate and it is the load-bearing part: the alignment that
+ * decides *which lines keep their bytes* is then the same alignment that
+ * decides *how many lines changed*, so the two cannot drift into disagreeing
+ * again. A private matcher would be a second source of truth about the same
+ * question — the mistake CLAUDE.md records as "do not restate the oracle's
+ * data", one layer down.
  */
 export { detectEol };
 
-export function applyEol(text: string, eol: Eol): string {
-  return splitLines(text).join(eol);
+/**
+ * A model's whole-file reply, re-punctuated **only where it changed anything**.
+ *
+ * `original` supplies the bytes; `replacement` supplies the content; `eol` is
+ * the file's majority ending, for lines that are genuinely new.
+ */
+export function reconcileEol(original: string, replacement: string, eol: Eol): string {
+  const originalLines = splitWithTerminators(original);
+  const replacementLines = splitLines(replacement);
+  const unchanged = unchangedLineMap(original, replacement, originalLines.length, replacementLines.length);
+
+  const last = replacementLines.length - 1;
+  let out = '';
+  for (let j = 0; j <= last; j++) {
+    out += replacementLines[j];
+    // The final line carries no terminator — `splitLines` yields n+1 parts for
+    // n terminators, so the last part is whatever followed the last break,
+    // including the empty string when the file ends with one.
+    if (j === last) break;
+    const i = unchanged.get(j);
+    const original_ = i === undefined ? '' : (originalLines[i]?.eol ?? '');
+    // `''` means that line was the original's last and had no terminator; it
+    // needs one now, and the majority is the only defensible answer.
+    out += original_ === '' ? eol : original_;
+  }
+  return out;
+}
+
+/**
+ * Split for RECONSTRUCTION — content and the terminator that followed it.
+ *
+ * The counterpart `@wcag-bot/codemod` has no reason to own: its RECONSTRUCTION
+ * sites insert one new break into an existing file and never take a whole
+ * returned string apart. `content` matches `splitLines` element for element
+ * (`/\r\n|\n/` and `/\r?\n/` accept exactly the same strings), which is what
+ * lets the diff's indices address this array.
+ */
+function splitWithTerminators(text: string): readonly { readonly content: string; readonly eol: string }[] {
+  const parts: { content: string; eol: string }[] = [];
+  const breaks = /\r\n|\n/g;
+  let index = 0;
+  let match: RegExpExecArray | null;
+  while ((match = breaks.exec(text)) !== null) {
+    parts.push({ content: text.slice(index, match.index), eol: match[0] });
+    index = breaks.lastIndex;
+  }
+  parts.push({ content: text.slice(index), eol: '' });
+  return parts;
+}
+
+/**
+ * `replacement` line index → `original` line index, for every pair the diff
+ * calls unchanged.
+ *
+ * Derived from `diffLines`' hunks: what is *not* in a hunk is, by that
+ * function's own construction, a run of identical lines aligned one to one.
+ * Reading it back out this way keeps a single alignment in the system.
+ *
+ * Deliberately tolerant rather than assertive. If the two sides of a hunk ever
+ * disagreed about where it starts, this maps fewer pairs and those lines fall
+ * back to the majority ending — the old behaviour, for that file only. A throw
+ * here would convert a cosmetic disagreement into a failed ticket.
+ */
+function unchangedLineMap(
+  original: string,
+  replacement: string,
+  originalCount: number,
+  replacementCount: number,
+): ReadonlyMap<number, number> {
+  const pairs = new Map<number, number>();
+  let ai = 0;
+  let bi = 0;
+  for (const hunk of diffLines(original, replacement).hunks) {
+    const same = Math.max(0, Math.min(hunk.beforeStart - 1 - ai, hunk.afterStart - 1 - bi));
+    for (let k = 0; k < same; k++) pairs.set(bi + k, ai + k);
+    ai += same + hunk.beforeLines.length;
+    bi += same + hunk.afterLines.length;
+  }
+  for (let k = 0; ai + k < originalCount && bi + k < replacementCount; k++) pairs.set(bi + k, ai + k);
+  return pairs;
 }

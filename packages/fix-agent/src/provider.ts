@@ -45,7 +45,7 @@ import type { FixOutcome, FixRequest, Fixer, Patch } from '@wcag-bot/runner';
 import { createCursorInvoker, resolveCursorBinary } from './cursor.js';
 import { parseModelReply, type ModelPatchDocument } from './parse.js';
 import { renderFixPrompt, renderRetryPrompt } from './prompt.js';
-import { applyEol, detectEol, readSources } from './sources.js';
+import { detectEol, reconcileEol, readSources } from './sources.js';
 import {
   DEFAULT_MODEL_TIMEOUT_MS,
   MAX_MODEL_ATTEMPTS,
@@ -305,9 +305,20 @@ function finishPatch(
 
   // EOL first, then the diff. Re-punctuating after the diff would count every
   // line of a CRLF file as changed and exhaust `maxLinesChanged` on punctuation.
+  //
+  // `reconcileEol`, never a whole-file re-punctuation: it keeps the original
+  // bytes of every line the model did not change, so the only lines that can
+  // differ on disk are the lines `buildPatch` is about to count. Re-punctuating
+  // the whole file instead moved every minority-EOL line of a mixed-EOL file
+  // *invisibly* — `diffLines` splits on `/\r?\n/` and cannot see an EOL-only
+  // change — which is how round 15 measured a 2002-line git diff reported as 2.
   const edits = document.files.map((file) => {
     const source = byPath.get(file.path) as SourceFile;
-    return { path: file.path, before: source.text, after: applyEol(file.content, detectEol(source.text)) };
+    return {
+      path: file.path,
+      before: source.text,
+      after: reconcileEol(source.text, file.content, detectEol(source.text)),
+    };
   });
 
   const built = buildPatch({
