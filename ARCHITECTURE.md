@@ -628,7 +628,7 @@ verdicts non-reproducible, which breaks the eval harness.
 Three shipping modes, in increasing order of commitment. Build them in this order — each is a superset of
 the last, and mode 1 is what the eval harness uses forever.
 
-**Mode 1 — CLI (build first).** `npx wcag-bot run --ticket ./ticket.json` against a local checkout, with
+**Mode 1 — CLI (build first).** `npx wcag-bot run --input ./run-input.json` against a local checkout, with
 tracker `file` and scm `patch-out`. No service, no database, no webhooks, no network beyond the model API.
 This is the integration-test mode, the eval-harness mode, and the lowest-friction way for any new host to
 try the bot.

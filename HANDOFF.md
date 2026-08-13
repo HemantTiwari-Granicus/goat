@@ -56,8 +56,8 @@ credential in this repo" property — Cursor owns the credential. `wcag prompt`,
 retry budget) and `wcag run` already exist:
 
 ```bash
-wcag prompt --ticket ./ticket.json | cursor-agent -p --output-format text | wcag classify --stdin \
-  && wcag run --ticket ./ticket.json
+wcag prompt --ticket ./ticket.json | cursor-agent -p --output-format text | wcag classify --ticket-key <id> --answer - \
+  && wcag run --input ./run-input.json --fixer <module>
 ```
 
 **One constraint that decides its shape, measured not assumed:** there are two ways to attach a model

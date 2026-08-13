@@ -284,8 +284,8 @@ validates a returned key with a retry budget, `wcag run` executes the twelve ste
 speaks stdio.
 
 ```bash
-wcag prompt --ticket ./ticket.json | cursor-agent -p --output-format text | wcag classify --stdin \
-  && wcag run --ticket ./ticket.json
+wcag prompt --ticket ./ticket.json | cursor-agent -p --output-format text | wcag classify --ticket-key <id> --answer - \
+  && wcag run --input ./run-input.json --fixer <module>
 ```
 
 **One architectural constraint, measured rather than assumed.** There are two ways to attach a model
