@@ -2,19 +2,23 @@
 
 The current entry point. `ROADMAP.md` is stale below its first section; `NEXT.md` was superseded long ago.
 
+**Every defect D1–D15 is closed.** What is left is reach (more transforms, the two adapters) and one
+decision: nothing is merged to `main`.
+
 ---
 
 ## Where things are
 
-**Branch `integrate-defects`** (15 commits ahead of `phase3-5-spine`, which is 2 ahead of `main`).
-Nothing is merged to `main` yet — that is a decision waiting for you.
+**Branch `integrate-defects`** — 32 commits ahead of `phase3-5-spine`, which is 2 ahead of `main`.
+The last 12 commits are this session, `4615a1d..82a20dc`.
 
 ```bash
 pnpm install && pnpm build && pnpm test          # 882 tests, ~3 min
 node eval/phase2/run.mjs                         # 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED
 node eval/phase5/run.mjs                         # 7 PR-READY / 3 escalated / 0 false PASSes
 cd packages/a11y-verify && node scripts/calibrate-full.mjs   # 0/106 false-PASS, 92/106 correctly FAILed
-#   run it TWICE and diff the reports — they are byte-identical now, so any move is a finding
+#   Run it TWICE and diff the two reports. They are byte-identical now, so any move is a finding.
+#   Comparing one run against a number in a file is what hid D11 for eleven rounds.
 ```
 
 | Package | What it is |
@@ -23,157 +27,168 @@ cd packages/a11y-verify && node scripts/calibrate-full.mjs   # 0/106 false-PASS,
 | `a11y-verify` | the oracle — G1, G2a, G2b, G3, G4, G5, G6, G7, G8 |
 | `gate0` | `compileFromKey` — 23 `act:` + 7 `pattern:` templates |
 | `inference` | prose → key. 33-key namespace incl. 3 `abstain:` keys. No LLM SDK, no credential |
-| `codemod` | 6 file-based transforms; a patch is data, only the runner writes |
+| `codemod` | 6 file-based transforms; a patch is data, only the runner writes — and now un-writes |
 | `runner` | `runTicket` — PHASE5 §0's twelve steps, one escalation variant per cause |
 | `mcp-server` · `cli` | the shipping form: 5 MCP tools, host-as-classifier; `wcag` on the CLI |
 
 **Read in this order:** `CLAUDE.md` (fully — every line was paid for by a measured defect) ·
-`DEFECTS.md` (what is open, with evidence) · `PHASE3.md` (inference + why 10 tickets can't support a
-precision rate) · `PHASE5.md` (the spine + the live-Apex run) · `DEMO.md` (how to run it).
+`DEFECTS.md` (the full record, D1–D15, with evidence) · `CALIBRATION.md` (runs 12 and 13 matter most) ·
+`PHASE3.md` · `PHASE5.md` · `DEMO.md`.
 
 ---
 
-## The verification round (round 12) landed — `92c20bb`, `fa4b866`, `972367a`
+## START HERE — the next moves, in order
 
-Adversarial pass over the merged tree. **Verified by execution, then fixed seven things**, three of which
-nobody had listed:
+### 1. Decide whether to merge to `main`
+32 commits, 882 tests, three green eval/calibration gates. Nothing is merged and that is the one
+decision no agent should make for you. If you want a reviewable unit first, `4615a1d..82a20dc` is a
+coherent slice: round-12 verification, D9, D11's residual, D15.
 
-- **D11's contamination, fixed structurally** — a browser context per case plus a route refusing
-  unrequested main-frame navigation. **0 errors over eight consecutive runs**, all 319 verdicts
-  byte-identical to the pristine pre-fix run. The `about:blank` disarm was **defeated, not absent**: six
-  workers sharing one page let a refresh outlive its own case, and 4 of the 9 casualties were `b4f0c3`
-  viewport fixtures containing no refresh at all.
-  ⚠️ **The cause this round recorded — `cbf6409b0d` carrying an empty-URL self-refresh — is wrong.**
-  See §1b: measured in a browser, it navigates once, off-origin, and the fixtures that actually outlive
-  their case are the two 30-second ones. The fix stands; the explanation did not.
-- **D11's arithmetic.** An `ERROR` left the numerator but stayed in the denominator, so a harness fault
-  read as an oracle miss (`88/106`; the truth was `89/103`) and the false-PASS denominator stayed open
-  over cases nobody measured. Unscoreable cases are now excluded from every bucket **and named**.
-- **`evaluateExpectation` discarded definite failures in 2 of its 3 early returns** — a wrong role plus an
-  unobservable state reported INCONCLUSIVE while holding real evidence. One branch had the guard, two did
-  not.
-- **The substrate ran one browser and mislabelled every later session.** `#browser ??= launch(engine)`
-  while `engine`/`supportsCdp` followed the *requested* engine — so open-chromium-then-firefox returns a
-  session claiming `firefox`/`supportsCdp:false` while running on Chromium. **Every cross-engine
-  conclusion in `CLAUDE.md` is measured through that field.**
-- **`ApplyOutcome.written` was optional and read by nothing** — D6 with a success flag on it. Now required
-  and checked non-empty.
-- **G3 now reads every matching container** (D4's deferred decision, taken: conjunctive like every sibling).
-- **Seam 1 closed** — the duplicate piercing resolver in `cdp-ax-tree.ts` is deleted.
+### 2. Close the two small gaps D9 left (≈1 hour)
+Both are named in `DEFECTS.md` under D9. In priority order:
 
-**Checked and explicitly clean**, each by an executed check: D5's honesty claim (46 CDP-required
-assertions, **0** the snapshot could ever pass) · the G2b/`mergeOutcomes` collision (not constructible —
-`AssertionSpecSchema` rejects two assertions sharing an id) · gate order under a hostile input order ·
-D3's premise (read-only gates leave `outerHTML`, `activeElement` and scroll byte-identical) · the `kind`
-divergence · D8's slot rename · and `ignoreHTTPSErrors` now has a real end-to-end test.
+- **A reverter that waits for the app, not the disk.** Revert-and-recheck currently waits for the
+  *write* to land, not for the served app to reflect it. On live Apex it won — ~500–800 ms rebuild — but
+  the ordering is unsynchronised and a slower rebuild loses it. It fails **closed** when it does
+  (`VACUOUS-PASS`, never a bad PR), so this is robustness, not safety. The fix is a post-revert
+  poll: re-check the substrate until the defect is observable, with a timeout that escalates.
+- **`{alreadyApplied}` + a reverter is designed-not-proven.** That combination escalates
+  `SUBSTRATE-LEFT-REVERTED` — the runner reverted something it cannot put back and refuses to pretend
+  otherwise. Reasoned through, never executed. One test in `packages/runner/test/defect-d9.test.ts`.
+
+### 3. Reach — the actual product work
+`packages/act-corpus/data/derived/codemod-backlog.json` ranks the remaining 29 transforms by
+frequency × ease; **6 of 35 are built.** No Jira adapter, no PR adapter — the two ends of the Phase 5
+loop. Phase 3 is k=1 with no variance estimate, and PHASE3 §8 explains why 10 tickets cannot support a
+precision *rate* regardless.
 
 ---
 
-## What is open, in priority order
+## What this session established
 
-Full detail and evidence for each is in **`DEFECTS.md`**. Short form:
+### D9 — the vacuity guard on a live single substrate ✅ CLOSED, VERIFIED LIVE
+Decision taken: **revert-and-recheck**, over a second deployment and a staged copy. Step 10 takes an
+injected `deps.revertPatch`; when the guard does not see the defect *and* `patchedUrl === baselineUrl`,
+the runner reverts, re-runs the spec (which must FAIL), and re-applies before step 11.
 
-### 1. D11 — CLOSED, both halves ✅
-The error half (0 unscoreable) closed in round 12. The reproducibility half is now closed too, and
-round 12's "deliberately not fixed" verdict on it was wrong.
+**Verified end to end against running Apex — `PR-READY`.** The first time a live single-instance
+substrate produced a PR in this project, and the same run returned `VACUOUS-PASS` before this work:
 
-`correctly FAILed` moved between 91 and 92 on one case — `80af7b`/`de433a9bc0…`,
-`<button onblur="setTimeout(() => this.focus(), 10)">` — and that was recorded as unfixable without
-relaxing the gate's timing semantics. It was not a timing law. The tab walk settles 60 ms when focus
-appears to leave, and on finding focus pulled **back inside** it confirmed that with a boolean and
-`continue`d, **recording nothing** — so each iteration spent a press, stamped no node, and 200 of them
-returned INCONCLUSIVE on a genuine trap. The refocus *is* the trap's signature; it was the one
-observation being discarded (D12's shape).
-
-**Six consecutive runs: 92 every time, reports byte-identical, `false-FAIL` and `correctly PASSed`
-unchanged.** Regression test asserts over ten runs, red before with `expected 'INCONCLUSIVE' to be
-'FAIL'`. 60× faster on this shape (130 s → 2.2 s). **Calibration is fully reproducible for the first
-time in the project.**
-
-### 1b. Round 12's stated CAUSE for D11 was wrong — corrected ⚠️
-The fix is sound and the measurement holds; the *explanation* was not. Round 12 recorded that
-`cbf6409b0d` carries `content="0; URL="` — an empty URL meaning the document's own address, reloading
-forever. **The file reads `content="0; URL='https://github.com'"` and it navigates once, off-origin, at
-5 ms. No fixture in the corpus has an empty URL, and none self-refreshes.**
-
-Measured in a browser over all 27 meta-refresh fixtures (`scripts/probe-meta-refresh.mjs`): only **6 navigate at
-all, every one off-origin — the corpus contains zero same-origin refreshes.** The two that can outlive
-their own case are `0c9b0abdee64` and `bcf969320f87`, both `content="30; URL='https://w3.org'"`, firing
-at exactly 30 s ≈ 6 cases later. Run 7's stated culprits (`+5;`, `-00.12 foo`, `72000;`) navigate never,
-never, and in 20 hours respectively.
-
-**Three rounds each explained this class by reading markup, and all three were wrong, while all three
-fixes were sound.** The rule is now in `CLAUDE.md`: *markup declares; only the browser acts.*
-`calibrate-full.mjs`'s own header comment has been corrected to the measured mechanism.
-
-### 2. D9 — the vacuity guard on a live single substrate ✅ CLOSED & VERIFIED LIVE
-**Decision taken 2026-08-13: revert-and-recheck**, over a second deployment and a staged copy.
-
-Step 10 gains an injected `deps.revertPatch`. When the guard does not see the defect *and*
-`patchedUrl === baselineUrl`, the runner reverts the patch, re-runs the spec — which must FAIL — and
-re-applies before step 11. Same evidence a second deployment would give, for two extra writes.
+```
+ 5. baseline   FAIL reproduced — exists:fail "no element matched"
+ 9. verify     PASS — {"role":"link","name":"Skip to main content"}
+                    | skip:pass "focus moved to #main-content, next tab stop outside nav"
+10. vacuity    reverted 1 file(s) and the defect reproduced; patch re-applied to 1 file(s)
+11. regression G5 clean — 727 of 727 element(s) outside the intended change
+12. outcome    PR-READY
+```
 
 **Read the design note in `DEFECTS.md` before changing this.** The first cut added a
-`VACUITY-UNCHECKABLE` kind for "one substrate, no reverter" and the repo's own tests caught it: *"the
-fixer wrote into the baseline"* and *"this app has one instance"* are the **same observation**, so a
-missing-capability error would have softened a real oracle defect into "inject a dependency". The kind
-stays `VACUOUS-PASS`; the reverter is what turns the guess into a measurement.
+`VACUITY-UNCHECKABLE` kind for "one substrate, no reverter", and the repo's own tests killed it:
+*"the fixer wrote into the baseline"* and *"this app has one instance"* are the **same observation** —
+one URL whose bytes have already changed — so a missing-capability error would have softened a real
+oracle defect into "inject a dependency". The kind stays `VACUOUS-PASS`; **the reverter is what turns
+the guess into a measurement.**
 
-9 tests, **all red on the pre-fix build**, plus an adversarial pass over five misbehaving reverters that found two real defects (a throwing dependency rejected the whole run instead of escalating; the hot-reload race blamed the spec). **No unearned PR-READY is reachable** — measured, not argued. Detail in `DEFECTS.md`. Every branch states where it left the substrate — this writes to a
-live tree. **Left open deliberately:** with no reverter the run still refuses. It never guesses.
+Adversarially verified: five misbehaving reverters (lying, throwing, stale, re-apply failing), and
+**no unearned PR-READY is reachable.** That pass found two real defects — a throwing dependency
+rejected the whole run instead of escalating, and the hot-reload race blamed the spec.
 
-**Verified on live Apex 2026-08-13: `PR-READY`**, the first time a live single-instance substrate has
-produced a PR here. Step 10 reverted the patch, watched the defect reproduce on the running app, and
-re-applied; step 11 G5 clean. The same run returned `VACUOUS-PASS` before D9. `packages/codemod`
-supplies the reverter and `eval/phase5/live-ticket.mjs` injects it.
+### D11 — CLOSED, both halves ✅
+The error half (0 unscoreable) closed in round 12. **Round 12's "deliberately not fixed" verdict on the
+other half was wrong**, and the way it was wrong is the lesson: `correctly FAILed` moved between 91 and
+92, and that was attributed to the gate's timing semantics — a law of the world — when it was a
+discarded observation. The tab walk settles 60 ms when focus appears to leave; on finding focus pulled
+**back inside** it confirmed with a boolean and `continue`d, recording nothing. Each iteration spent a
+press, stamped no node, and 200 of them returned INCONCLUSIVE on a genuine trap.
 
-### 3. D10 — host configs use relative paths ✅ CLOSED
-`node packages/mcp-server/scripts/print-host-config.mjs` now emits the global entry with the absolute
-path **derived from the checkout's own location**, so it cannot go stale the way DEMO.md's hand-typed
-path could. It refuses if `dist/server.js` has not been built.
+The refocus **is** the trap's signature. Six runs now, 92 every time, reports byte-identical, and 60×
+faster on that shape (130 s → 2.2 s). **Calibration is fully reproducible for the first time.**
 
-**Merged into `~/.cursor/mcp.json`** on 2026-08-13 with the owner's approval — the `wcag-bot` key added
-alongside the five servers already there, backup at `~/.cursor/mcp.json.bak-2026-08-13`. Verified by
-starting the server and reading back its tool list. `~/.claude.json` was deliberately left alone.
+### Round 12's stated cause for the `<meta refresh>` contamination was wrong ⚠️
+The fix is sound; the explanation was not, and it was the third consecutive round to get it wrong by
+reading markup instead of watching a browser. Measured with `packages/a11y-verify/scripts/probe-meta-refresh.mjs`
+over all 27 meta-refresh fixtures: only **6 navigate at all, every one off-origin — the corpus contains
+zero same-origin refreshes.** The two that outlive their own case are `0c9b0abdee64` and `bcf969320f87`,
+both `content="30; URL='https://w3.org'"`, firing at 30 s ≈ 6 cases later. Run 7's named culprits
+(`+5;`, `-00.12 foo`, `72000;`) navigate never, never, and in 20 hours.
 
-### 4. Reach, not correctness
-6 transforms of the 35-rule backlog · no Jira adapter · no PR adapter · the one live defect found belongs
-to **sv-mosaic**, which is not checked out · Phase 3 is k=1 with no variance estimate.
+### D15 — the live harness measured the login page and called it a reproduced defect ✅ CLOSED
+Found while verifying D9. A stale `storageState` redirects to the OAuth login page, **which returns
+200**, so the opener's only check passed and the run measured the login form for all twelve steps —
+producing a complete, plausible trace ending in `FIX-DID-NOT-VERIFY` against a transform that was never
+given a chance. Now the opener compares landed origin to requested origin and the runner escalates
+`SUBSTRATE-UNAVAILABLE` at step 4. **The same hole exists for any caller supplying its own
+`openSession`;** a shared authenticated-opener helper would close the class rather than the instance.
+
+### D10 ✅ CLOSED
+`node packages/mcp-server/scripts/print-host-config.mjs` emits the global MCP entry with the absolute
+path derived from the checkout's own location. Merged into `~/.cursor/mcp.json` with the owner's
+approval (backup: `~/.cursor/mcp.json.bak-2026-08-13`); `~/.claude.json` deliberately untouched.
 
 ---
 
-## Rules this session paid for
+## Running the live-Apex loop
 
-- **Every defect fixed this round was a fail-open default** — `.catch(() => -1)`, `mutatesPage?`,
-  `applyPatch?`, `min(1)` accepting `' '`, a silent instrument downgrade. That is the fourth, fifth and
-  sixth field to default to the wrong side after `expectedAssertionIds: []` and `EMPTY_REGRESSION`.
-  **Treat "optional with a safe-looking default" as a defect smell in this codebase.**
-- **Worktrees share one `git stash` stack.** Three parallel agents collided on it; one agent's `pop` took
-  another's source files and a third's work was orphaned. For before/after use
-  `git checkout <base-sha> -- <path>` and `git checkout HEAD -- <path>`. Never `git stash`.
+```bash
+# 1. A fresh session — the state file expires and a stale one is D15.
+#    Someone must sign in by hand; nothing here should ever type a credential.
+OUT=/path/to/apex-state.json node eval/phase5/capture-session.mjs   # headed browser, waits for the redirect
+
+# 2. Reproduce the defect on a SCRATCH branch, never on someone's feature branch.
+cd /Users/Shared/sv-kubernetes/applications/apex
+git checkout -b wcag-verify-$(date +%s)          # tree must be clean first
+#   …remove the skip link from containers/react/src/components/App/AppContent.tsx…
+#   webpack recompiles in ~500-800ms; check `kubectl logs apex-react-<pod> --tail=3`
+
+# 3. Run it.
+APEX_STATE=/path/to/apex-state.json node eval/phase5/live-ticket.mjs
+
+# 4. Restore. The run ends with the tree PATCHED by design — step 11 needs it.
+git checkout -- containers/react/src/components/App/AppContent.tsx
+git checkout <original-branch> && git branch -D <scratch>
+```
+
+---
+
+## Rules this codebase paid for
+
+- **Treat "optional with a safe-looking default" as a defect smell.** Six fields have now defaulted to
+  the wrong side: `expectedAssertionIds: []`, `EMPTY_REGRESSION`, `.catch(() => -1)`, `mutatesPage?`,
+  `applyPatch?`, `ApplyOutcome.written?`.
+- **A number that moves is a defect in the instrument until proven otherwise, never a law of the
+  world.** Both halves of D11 were first written down as unfixable properties of the fixtures. Both were
+  ordinary discarded observations.
+- **Markup declares; only the browser acts.** For anything timing-shaped, observe it before writing
+  down a cause. Three rounds in a row failed this on one fixture class.
+- **When one observation has two causes, measure — do not pick the friendlier one.** Step 10's guard
+  seeing a passing "unpatched" page means *either* the fixer clobbered the baseline *or* the substrate
+  has one instance. Naming the safer reading would have softened a real oracle defect.
+- **A writer that reports success must say what it wrote** — and so must the writer that puts things
+  back (`RevertOutcome.restored`).
+- **Worktrees share one `git stash` stack.** Three parallel agents collided on it. For before/after use
+  `git checkout <base-sha> -- <path>` then `git checkout HEAD -- <path>`. **Never `git stash`** — and
+  **commit before the red-before demo**, or the restore takes your uncommitted fix with it (done once
+  this session).
 - **`eval/phase5/results.json` and `derived/calibration-full.json` churn on every run** — phase-5
-  `specId`s hash the `harnessUrl` (worktree path) and calibration ids hash a random port. ~478 lines of
-  hash noise that reads like a moved number. Keep both out of commits.
-- **Calibration cannot see G4** — `calibrate-full.mjs` never instantiates it. Green calibration after a G4
-  change means "not measured", not "no regression".
-- **Run calibration twice before trusting it.** D11 existed for the whole project and was invisible because
-  every run was compared to a recorded number rather than to another run.
+  `specId`s hash the `harnessUrl` and calibration ids hash a random port. ~478 lines of hash noise that
+  reads like a moved number. Keep both out of commits.
+- **Calibration cannot see G4** — `calibrate-full.mjs` never instantiates it. Green calibration after a
+  G4 change means "not measured", not "no regression".
 
 ---
 
-## Docs — done (2026-08-13)
+## Housekeeping
 
-Round 12's findings are now in the files, with its one wrong claim corrected rather than copied:
-
-- `CLAUDE.md` — five new rules in *Traps*: **markup declares, only the browser acts** · an errored case
-  must leave the denominator, not just the numerator · run calibration twice and diff the **runs** ·
-  an early `return` that abstains must carry the mismatches already collected · a cached browser is not
-  a cached engine · a writer that reports success must say what it wrote. The old *same-origin*
-  `<meta refresh>` bullet is corrected — there are no same-origin refreshes in the corpus.
-- `DEFECTS.md` — status block up front; D1–D8 annotated CLOSED; the six seams tabulated with outcomes;
-  D11 split into its closed arithmetic half and its open residual; **D12–D14** recorded (the three
-  defects round 12 found that nobody had listed).
-- `CALIBRATION.md` — headline restated as `91–92/106`; run-12 section with the measured navigation
-  table; run 7's mechanism paragraph corrected in place; run history extended to 12.
-- `DEMO.md` — the hand-typed absolute path replaced by the generator.
-- `calibrate-full.mjs` — header comment corrected to the measured mechanism.
+- **A captured Apex session is on disk** at
+  `/private/tmp/claude-502/-Users-Shared-sv-kubernetes/11b3bb3f-4b63-4da8-9f4c-a53830e1bb23/scratchpad/apex-state.json`
+  — 4 real cookies for `dms-test`. Session-scoped temp, but it is a live credential. **Delete it when
+  the live loop is done.**
+- **7 git worktrees** are still registered under `.claude/worktrees/` from the parallel-agent rounds
+  (`git worktree list`). They are stale; prune when convenient.
+- `probe/` is gitignored scratch; `probe/d9-adversarial.mjs` (the five-reverter attack) is worth keeping
+  locally. Two probes were promoted to tracked scripts because the docs cite them:
+  `eval/phase5/capture-session.mjs` and
+  `packages/a11y-verify/scripts/probe-meta-refresh.mjs` because three documents cite its evidence.
+- The Apex tree at `/Users/Shared/sv-kubernetes/applications/apex` is **clean**, on
+  `DMSMVR-3695-Fulfill-Brochures-in-Bulk-Using-Grid-Actions`, byte-identical to where this session found it.
