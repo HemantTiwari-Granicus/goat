@@ -187,6 +187,96 @@ describe('preparePullRequest — body content', () => {
     expect(body).toContain('NOT CHECKED');
     expect(body).not.toMatch(/no references found/);
   });
+
+  /**
+   * Three states, not two — `packages/runner/src/run.ts`'s `scanTestHooks`
+   * produces all three and this package must not read any two of them alike:
+   *
+   *   checked, references.length > 0   "here is what would break"
+   *   checked, references.length === 0 "a real scan ran and found nothing"
+   *   !checked                         "nobody looked" — reason required
+   *
+   * Collapsing "checked and none" into "not checked" would read a clean scan
+   * as a skipped one; collapsing "not checked" into "none" is the specific
+   * lie CLAUDE.md names ("nothing found" and "nobody looked" must not read
+   * alike) and is what the single pre-existing test above already guarded for
+   * the generic case. These three make the guard exhaustive rather than
+   * one-sided, and the model-authored case below is the realistic shape —
+   * `@wcag-bot/fix-agent`'s `findTestReferences` (`loadable.ts`) throwing,
+   * which is exactly what `scanTestHooks`'s `catch` folds into `note` — not
+   * an invented string.
+   */
+  describe('test hooks — the three states stay distinct', () => {
+    it('checked-and-found: renders the reference list, and is not mistaken for NOT CHECKED', () => {
+      const checkedFound = makePrReady({
+        testHooks: {
+          checked: true,
+          references: [
+            {
+              file: 'containers/test-ui/src/pages/NutshellContent.ts',
+              line: 42,
+              hook: 'aria-label="record-title"',
+              detail: 'breaks this selector',
+            },
+          ],
+          note: '1 test reference(s) would have to change in lockstep',
+        },
+      });
+      const { body } = preparePullRequest(checkedFound, opts());
+      expect(body).not.toContain('NOT CHECKED');
+      expect(body).toContain('1 test reference(s) would have to change in lockstep');
+      expect(body).toContain('containers/test-ui/src/pages/NutshellContent.ts:42');
+      expect(body).toContain('aria-label="record-title"');
+      expect(body).toContain('breaks this selector');
+    });
+
+    it('checked-and-none: a real scan that found nothing renders distinctly from NOT CHECKED', () => {
+      const checkedNone = makePrReady({
+        testHooks: {
+          checked: true,
+          references: [],
+          note: 'no test locates an element by a string this patch changes',
+        },
+      });
+      const { body } = preparePullRequest(checkedNone, opts());
+      expect(body).not.toContain('NOT CHECKED');
+      expect(body).toContain('no test locates an element by a string this patch changes');
+    });
+
+    it('a model-authored patch plainly says test references were not scanned and selectors may need lockstep updates', () => {
+      // The real shape: @wcag-bot/fix-agent's findTestReferences (loadable.ts)
+      // deliberately throws on a model-authored patch rather than returning
+      // [], and packages/runner's scanTestHooks catches exactly that throw and
+      // folds its message into `note` verbatim — this is that message, not an
+      // invented one.
+      const modelAuthoredUnscanned = makePrReady({
+        patch: { ...makePrReady().patch, ...({ provenance: 'model:cursor-agent' } as object) },
+        testHooks: {
+          checked: false,
+          references: [],
+          note:
+            'the test-hook scanner threw, so nothing was checked: model:cursor-agent authored this patch as ' +
+            'whole-file replacements, so there is no attribute-level record to scan test files against. ' +
+            'Reporting zero references would say "nothing depends on this change" from a scan that never ran ' +
+            '— and 5 of 10 real fixes had to update a Playwright selector in lockstep. Review the diff for ' +
+            'changed `aria-label`, `data-testid` and accessible-name strings by hand.',
+        },
+      });
+      const { body } = preparePullRequest(modelAuthoredUnscanned, opts());
+
+      // Plainly, not merely technically: the bolded label a reviewer cannot
+      // skim past, plus the propagated reason — never silently downgraded to
+      // "no references found" (this package's own render.ts must not shorten
+      // or paraphrase the note away).
+      expect(body).toContain('## Test hooks');
+      expect(body).toContain('**NOT CHECKED**');
+      expect(body).toMatch(/scan(?:ner)? threw|scan that never ran/i);
+      expect(body).toMatch(/lockstep/i);
+      expect(body).toMatch(/selector/i);
+      expect(body).not.toMatch(/no references found/i);
+      expect(body).not.toContain('no test locates an element by a string this patch changes');
+    });
+  });
 });
 
 describe('preparePullRequest — commit message', () => {
