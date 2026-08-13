@@ -265,6 +265,39 @@ after the run.
 **One honest limitation:** the contacts summary page renders only 2 of the 4 affected modules — 2 of
 the model's 4 label fixes were oracle-verified, 2 verified by inspection only.
 
+**Rung B — live defect hunt on the global search overlay, same evening.**
+
+- **The uncontaminated test:** no replay, no history to copy. The current live search overlay was
+  swept — axe, keyboard walks, the APG combobox contract, CDP AX, announcements — and 5 real defects
+  found, 5 honest tickets synthesized, live-classified, run. **Result: 0 fixed / 5 refused / 0 wrong
+  outcomes.** Apex never dirtied; zero branches left; credential deleted.
+- **Classifier: 5/5 agreement with expert triage, one attempt each** — including refusing to compile
+  APEXSEARCH-4 (7 tab stops inside an arrow-composite) because a spec built on either arrow key would
+  PASS on the defective widget. It declined the trap unprompted.
+- **A real Apex bug, root-caused in passing, worth a human ticket:**
+  `containers/react/src/components/Link/Link.tsx` spreads `anchorProps` (carrying `aria-describedby`)
+  unconditionally but renders `Tooltip` conditionally — every tooltip-less `Link` app-wide advertises a
+  description that is never rendered (**13/13** dangling on search results, **16/16** on the landing
+  page). Class is ACT `6a7281` = `KNOWN_ENGINE_GAPS`, so the bot correctly abstains; the fix is a
+  one-component human change that closes the violation app-wide.
+- **THE BLOCKING FINDING (round-16, the big one).** `runTicket` wires only **4** gates
+  (`run.ts:378-383`: G2a/G2b/G8/G6) while the MCP server's `gatesFor` wires **8** (`operations.ts:440`:
+  +G1, G7, ARIA-AT, simulator). `act:afw4f7` compiled a contrast assertion no wired gate could
+  evaluate → step-5 escalation, mislabelled `BASELINE-DID-NOT-REPRODUCE` (the substrate was measured
+  healthy). The same spec through the 8-gate set: **FAIL 3.91:1** (`rgb(0,141,168)` on white, needs
+  4.5) — the oracle decides it, `strengthen-text-contrast` exists for it, only the wiring is missing.
+  **Any G1/G7/ARIA-AT/simulator-dependent key currently dies at step 5.**
+- **Negative results that prevented five false filings:** the result-count live region exists and
+  updates; Escape closes and restores focus from inside and outside; ArrowDown holds at the boundary;
+  "No results." is `aria-hidden` because the live region already announces it; non-modal focus behavior
+  is correct. Three of our own pattern keys (`focus-moves-into-region-on-open`,
+  `dialog-focus-management`, `composite-arrow-boundary`) would have **FAILED this correct widget** —
+  direct input for the planned tooling-FP abstain class (LEARNING.md §4). One genuine axe FP observed
+  (`aria-controls` flagged unresolvable while the ID exists).
+- **Out-of-scope live defects seen in passing, unfiled:** critical missing labels on the inquiries grid
+  bulk-select checkboxes; empty table header.
+- **Evidence:** session scratchpad `rung-b/` (escalations, tickets, probe logs, the G7 FAIL proof).
+
 ### 2. Name-free target resolution
 
 For rules whose whole premise is a missing name (§4 above), resolution needs a path that doesn't depend
