@@ -1,5 +1,14 @@
 \
 import json
+import os
+
+# See build.py's header comment: these used to be hard-coded into one dead
+# session's scratchpad. `rule-classification.json` is build.py's own output
+# (run that first), and `rules-merged.json` is the real upstream data this
+# package ships in data/raw/ — same file build.py now reads.
+BASE = os.path.dirname(os.path.abspath(__file__))
+DATA_RAW = os.path.join(BASE, '..', 'data', 'raw')
+DATA_DERIVED = os.path.join(BASE, '..', 'data', 'derived')
 
 # freq (1-5, 5=most common in real-world audits) and ease (1-5, 5=easiest to implement)
 # for the 35 CODEMOD rules, based on general accessibility-audit domain knowledge.
@@ -16,8 +25,16 @@ FE = {
 FREQ_LABEL = {5:'Very High', 4:'High', 3:'Medium', 2:'Low', 1:'Very Low'}
 EASE_LABEL = {5:'Trivial', 4:'Easy', 3:'Moderate', 2:'Involved', 1:'Hard'}
 
-R = json.load(open('/private/tmp/claude-502/-Users-Shared-sv-kubernetes/82710327-17e8-4242-9ad7-258db3e98b9b/scratchpad/wcag/classify/partial.json'))
-M = json.load(open('/private/tmp/claude-502/-Users-Shared-sv-kubernetes/82710327-17e8-4242-9ad7-258db3e98b9b/scratchpad/wcag/rules_merged.json'))
+rule_classification_path = os.path.join(DATA_DERIVED, 'rule-classification.json')
+if not os.path.exists(rule_classification_path):
+    raise SystemExit(
+        f'error: {rule_classification_path} does not exist.\n'
+        'Run build.py first — this script ranks its output.'
+    )
+with open(rule_classification_path, encoding='utf-8') as f:
+    R = json.load(f)
+with open(os.path.join(DATA_RAW, 'rules-merged.json'), encoding='utf-8') as f:
+    M = json.load(f)
 byid = {m['ruleId']: m for m in M}
 
 def sc_display(rid):
@@ -50,7 +67,10 @@ codemod_rows.sort(key=lambda r: (-r['score'], -r['freq'], r['ruleId']))
 for i,r in enumerate(codemod_rows,1):
     print(i, r['ruleId'], r['ruleName'], '| score', r['score'], '| freq', r['freqLabel'], '| ease', r['easeLabel'], '| webaim', r['webaim'])
 
-json.dump(codemod_rows, open('/private/tmp/claude-502/-Users-Shared-sv-kubernetes/82710327-17e8-4242-9ad7-258db3e98b9b/scratchpad/wcag/classify/codemod_ranked.json','w'), indent=2)
+codemod_backlog_path = os.path.join(DATA_DERIVED, 'codemod-backlog.json')
+with open(codemod_backlog_path, 'w', encoding='utf-8') as f:
+    json.dump(codemod_rows, f, indent=2)
+print('wrote', codemod_backlog_path)
 print()
 print('total codemod rows:', len(codemod_rows))
 assert len(codemod_rows) == 35, len(codemod_rows)
