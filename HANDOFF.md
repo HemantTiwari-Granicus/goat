@@ -9,8 +9,10 @@ two adapters) and one decision: nothing is merged to `main`.
 
 ## Where things are
 
-**Branch `integrate-defects`** — 33 commits ahead of `phase3-5-spine`, which is 2 ahead of `main`.
-The last 13 commits are the last two sessions, `4615a1d..2b4799d`.
+**Branch `integrate-defects`** — 36 commits ahead of `phase3-5-spine`, which is 2 ahead of `main`;
+**38 from `main`**, counted, not carried. (The previous handoff said 32 and the true count was 33 —
+a small number nobody re-measured, in a repo whose own rule is that a number that moves is a finding.)
+The last 15 commits are the last two sessions, `4615a1d..38dbd8d`.
 
 ```bash
 pnpm install && pnpm build && pnpm test          # 886 tests, ~3 min
@@ -39,10 +41,11 @@ cd packages/a11y-verify && node scripts/calibrate-full.mjs   # 0/106 false-PASS,
 
 ## START HERE — the next moves, in order
 
-### 1. Decide whether to merge to `main` — STILL THE ONLY OPEN DECISION
-33 commits, 886 tests, three green eval/calibration gates. Nothing is merged and that is the one
-decision no agent should make for you. If you want a reviewable unit first, `4615a1d..2b4799d` is a
-coherent slice: round-12 verification, D9 and its residual, D11's residual, D15.
+### 1. ✅ MERGED to `main` — 2026-08-13
+38 commits, 886 tests, both eval gates green, D9's residual verified on live Apex. Merged `--no-ff`
+so the integration stays reviewable and revertable as one unit (`git revert -m 1 <merge>`) — worth one
+merge commit in a history that is otherwise linear. **There is no remote:** this is local only, and
+publishing it is a separate decision nobody has made.
 
 ### 2. ✅ DONE — D9's two gaps are closed (`2b4799d`)
 Both, plus a third the list did not name. See `DEFECTS.md` → *D9 residual*.
