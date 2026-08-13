@@ -20,6 +20,9 @@ Round 12 was an adversarial pass over the six merged fixes. It attacked each wit
 rather than re-running the author's test, closed the seams, and found **three defects nobody had listed**
 — recorded as D12–D14 below. Re-verified here by execution, not from its report:
 
+**These are round 12/13's numbers, recorded as measured then.** Current state after Phase 4 and its
+review round is **954 tests** and phase-4's own gate at 38/38 — see ROADMAP §Phase 4.
+
 | Check | Result |
 |---|---|
 | `pnpm build && pnpm test` | **886 passed, 0 failed** — 879 through round 13, +3 for D9's adversarial round and D15, **+4 for D9's residual** (17 · 29 · 71 · 118 · **378** · 57 · **88** · **111** · 17) |

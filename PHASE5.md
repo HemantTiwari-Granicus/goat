@@ -67,13 +67,17 @@ needs a CSS selector. Nothing resolves one to the other.
 
 ## 3. What "real source" means for the codemods
 
+**Since updated: `packages/codemod` now holds 17 transforms** — the original 6 plus 11 added in Phase 4,
+each verified against the W3C ACT corpus by `eval/phase4/verify-transforms.mjs`. The paragraph below
+describes the original generalisation and still holds.
+
 `eval/phase2/fix.mjs` *held* 6 working transforms taking an **HTML string** and a fixture section id.
 They were correct and adversarially tested; they were also not codemods. Track B generalised them to
 operate on **files** — read, transform, write, report a patch — with `checkScope` enforced on the path,
 and **deleted `fix.mjs`** rather than leaving a second implementation beside the package. There is now
 one implementation of the transforms; `packages/codemod` is it.
 
-The fixture must keep working: the same 6 transforms, driven through the file-based layer against
+The fixture must keep working: those 6 transforms, driven through the file-based layer against
 `eval/phase2/fixtures/tickets.html`, must still produce **7 SOLVED / 2 REFUSED / 1 FIX-REFUSED**.
 
 **Carry the refusals forward, unweakened.** RESULTS.md's central finding is that a codemod handles

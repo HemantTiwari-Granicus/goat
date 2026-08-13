@@ -158,6 +158,33 @@ cases**, because no fixture has a name like `"Sort by: Name"`. **Calibration and
 measure disjoint things.** A green calibration after a review round means "no regression", never
 "verified".
 
+**Phase 4 proved this again, on the fix side, and more expensively.** Eleven transforms passed **38 of
+38 decidable ACT corpus cases**; adversarial review then found **ten critical defects, every one
+reproduced by execution**. The corpus is simple static HTML — **no JSX, no nested tables, no `>`
+inside an attribute value, no DPUB/Graphics roles, and none of the modern `:focus-visible` idiom** —
+so it structurally could not contain any of them. Apex is React, so all of them were live:
+
+- `<button onClick={() => go()}>` → `<button onClick={() = tabindex="-1"> go()}>`, a syntax error in a
+  `.tsx` file. The tag regex truncated at the `>` inside the arrow, and `setAttribute` inserts before
+  the tag's last character. **The docstring argued the truncation was safe because a truncated tag
+  "fails the attribute lookup rather than matching the wrong element" — which is true of REMOVALS
+  only.** A safety argument that holds for one direction is not a safety argument.
+- A self-closing `<span aria-hidden="true" />` took a *visible* button out of the tab order, because
+  `elementExtent` counted from depth 1 and ran to the parent's close tag.
+- `:focus:not(:focus-visible){outline:none}` was deleted — the idiom that *preserves* the keyboard
+  ring, on a page with no defect at all.
+
+**And the structural lesson, which generalises past this repo: do not restate the oracle's data.**
+`ARIA_ROLES` and the role→attribute table were hand-written and disagreed with axe on **46 roles,
+every disagreement in the deleting direction** — `aria-expanded` was omitted from 43 roles axe allows
+it on, so an ordinary disclosure `<li>` had its state stripped and the deletion reported as a fix.
+Both now derive from `axe.commons.aria` at runtime. axe *is* the oracle grading these rules, so any
+table maintained beside it is a second source of truth that can only drift, and drift in a removal
+transform deletes live semantics from working widgets. **Import the oracle's data; never restate it.**
+
+So: **run a transform against the real codebase's idiom before trusting it.** A green corpus run means
+"no regression on what the corpus contains".
+
 **Two traps from re-running it**, both of which looked like oracle regressions and were not:
 - **Harness contamination reads as a gate defect.** A `<meta refresh>` armed by one case fires during a
   later case's `page.goto`; 4 of the 14 errors landed in the `failed` bucket and dropped correctly-FAILed
@@ -503,8 +530,14 @@ broken.
 ```bash
 pnpm install
 pnpm --filter @wcag-bot/aria-at-data build:data   # regenerate corpus JSON
-pnpm test                                          # all packages
+pnpm test                                          # all packages — 954, ~3 min
 pnpm typecheck
+
+# The four gates. Each asserts measured numbers exactly; a move is a finding.
+node eval/phase2/run.mjs                           # 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED
+node eval/phase5/run.mjs                           # 7 PR-READY / 3 escalated / 0 false PASSes
+node eval/phase4/verify-transforms.mjs             # 38/38 decidable ACT failures; non-zero exit
+cd packages/a11y-verify && node scripts/calibrate-full.mjs   # 0/106 false-PASS, 92/106 FAILed
 ```
 
 Tests assert measured numbers **exactly**, not approximately. If one moves, that is a finding to

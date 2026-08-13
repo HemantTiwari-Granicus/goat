@@ -70,6 +70,10 @@ finding in one line: the ticket systematically understates the fix.
 
 ```bash
 node eval/phase5/run.mjs
+
+# And the fix side: every transform against the W3C ACT corpus, FAIL must become PASS.
+# Exits non-zero on any regression.
+node eval/phase4/verify-transforms.mjs
 ```
 
 ```

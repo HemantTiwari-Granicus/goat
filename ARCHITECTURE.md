@@ -184,8 +184,25 @@ Two properties of this picture are load-bearing, both learned from measured fals
 
 ### What does not exist yet
 
-`ORCHESTRATOR` · `RUNNER` · `FIX AGENT` · codemods · `G8 reviewer` · tracker/SCM adapters · CLI · MCP
-server. Sections 6–11 below specify these; none are built. Read them as design, not as description.
+**Updated 2026-08-13 — most of this list has since been built.** Read the status, not the prose:
+
+| Component | State |
+|---|---|
+| `RUNNER` | ✅ built — `packages/runner`, the twelve steps |
+| codemods | ✅ built — `packages/codemod`, **17 transforms**, every oracle-decidable ACT rule |
+| `G8 reviewer` | ✅ built — the DOM gate, plus G5 regression over the rest of the page |
+| CLI · MCP server | ✅ built — `packages/cli`, `packages/mcp-server` |
+| `ORCHESTRATOR` | ⬜ not built — no queue, no worktree-per-ticket |
+| **`FIX AGENT`** | ⬜ **not built** — this is the "AI fixes the issue" step of the goal |
+| tracker / SCM adapters | ⬜ not built — the Jira trigger and the PR at either end |
+
+**Worth stating plainly, because it settles an argument about intent:** this document has always
+specified `FIX AGENT` as a component and "fixer (codemod **or** model)" as step 5 of the loop. The
+model-authored fix path was never descoped by design — it simply has not been built, and the
+deterministic codemods are the subset that needs no model. ROADMAP §"The goal" carries the three
+product decisions that gate building it.
+
+Sections 6–11 below specify the unbuilt components. Read those as design, not as description.
 
 The target shape: orchestrator dequeues a ticket → runner takes a git worktree → Gate 0 compiles →
 baseline must FAIL → fixer (codemod or model) patches → the oracle above returns a verdict → G8 reviews

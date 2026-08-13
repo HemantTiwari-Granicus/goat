@@ -378,13 +378,15 @@ Read this before trusting any number above.
 ## Critical path
 
 ```
-Phases 0-2 ─┬─▶ Phase 3 (ticket→rule)  BUILT ──┐
-            └─▶ Phase 4 (codemods)  6 of 35 ───┴─▶ Phase 5 ──▶ Phase 6 (direct merge)
-            Phase 4 (codemods)  every decidable rule covered
-                                                    runner BUILT
-                                                    adapters NOT BUILT  ◀── the gap
+Phases 0-2 ─┬─▶ Phase 3 (ticket→rule)         BUILT ──┐
+            └─▶ Phase 4 (codemods)  17, every ─────────┴─▶ Phase 5 ──▶ Phase 6 (direct merge)
+                    decidable rule covered                    runner BUILT
+                                                              step 1 (Jira)     NOT BUILT ◀─┐
+                                                              step 3 (AI fix)   NOT BUILT ◀─┤ the gap
+                                                              step 5 (PR)       NOT BUILT ◀─┘
 ```
 
-Phase 4's remaining rules and Phase 5's two adapters are **independent**, and neither blocks the
-other. The adapters are the shorter path to a loop that runs unattended; the transforms are the longer
-path to one that runs often. Phase 6 needs both, plus merged-PR evidence nobody has yet.
+Phase 4 is no longer on the critical path: every rule the oracle can decide has a transform, and the
+remaining 22 are blocked on **checks**, not on fixes. What is left is the three unbuilt steps of the
+goal, and they are independent of each other. Phase 6 needs all of them plus merged-PR evidence
+nobody has yet.
