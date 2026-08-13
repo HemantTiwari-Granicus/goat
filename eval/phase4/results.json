@@ -1,0 +1,127 @@
+[
+  {
+    "codemod": "allow-viewport-zoom",
+    "id": "31f334557a025bf43ca166fc34a28fdcfcae5aab",
+    "outcome": "FIXED",
+    "before": "FAIL",
+    "after": "PASS"
+  },
+  {
+    "codemod": "allow-viewport-zoom",
+    "id": "c5f798530233fd0eebd7cf6b5261b84dba732204",
+    "outcome": "FIXED",
+    "before": "FAIL",
+    "after": "PASS"
+  },
+  {
+    "codemod": "allow-viewport-zoom",
+    "id": "52463746d10d2bf67ea6f0e579a2f76bde9346ca",
+    "outcome": "FIXED",
+    "before": "FAIL",
+    "after": "PASS"
+  },
+  {
+    "codemod": "allow-viewport-zoom",
+    "id": "94bfda6abb6966e3681e234b88daf04c095ff3be",
+    "outcome": "FIXED",
+    "before": "FAIL",
+    "after": "PASS"
+  },
+  {
+    "codemod": "set-html-lang",
+    "id": "2f3f2c774ba3e0ac44c37bdb43a34c85bf73e484",
+    "outcome": "FIXED",
+    "before": "FAIL",
+    "after": "PASS"
+  },
+  {
+    "codemod": "set-html-lang",
+    "id": "71b6d84f72e6a65150e8bf82a6b3f8ad090dea39",
+    "outcome": "FIXED",
+    "before": "FAIL",
+    "after": "PASS"
+  },
+  {
+    "codemod": "set-html-lang",
+    "id": "1b7bd1aaf28209779a14e227ed6b04602f3988b4",
+    "outcome": "FIXED",
+    "before": "FAIL",
+    "after": "PASS"
+  },
+  {
+    "codemod": "set-html-lang",
+    "id": "474d1225bab283228455fbee4f7df67f1ec21ace",
+    "outcome": "FIXED",
+    "before": "FAIL",
+    "after": "PASS"
+  },
+  {
+    "codemod": "hide-focusable-from-aria-hidden",
+    "id": "8028b91449bd3f9f607dcc91be3b559035bf719c",
+    "outcome": "FIXED",
+    "before": "FAIL",
+    "after": "PASS"
+  },
+  {
+    "codemod": "hide-focusable-from-aria-hidden",
+    "id": "8e728d4484e9a796f142c6edb4545a3b8c15f88b",
+    "outcome": "FIXED",
+    "before": "FAIL",
+    "after": "PASS"
+  },
+  {
+    "codemod": "hide-focusable-from-aria-hidden",
+    "id": "2749b82af024c1f878272013d7bb8a961e662d7a",
+    "outcome": "FIXED",
+    "before": "FAIL",
+    "after": "PASS"
+  },
+  {
+    "codemod": "hide-focusable-from-aria-hidden",
+    "id": "c7b59d766471afb67d9d5e5dc6492b1a0f3421c1",
+    "outcome": "FIXED",
+    "before": "FAIL",
+    "after": "PASS"
+  },
+  {
+    "codemod": "hide-focusable-from-aria-hidden",
+    "id": "1d19581eebfa0f92c17dd772ca67623cb3ad3bdb",
+    "outcome": "FIXED",
+    "before": "FAIL",
+    "after": "PASS"
+  },
+  {
+    "codemod": "hide-focusable-from-aria-hidden",
+    "id": "237081473ffc97a08ded45307d2b2c99660c1380",
+    "outcome": "UNREPRODUCED",
+    "before": "INCONCLUSIVE"
+  },
+  {
+    "codemod": "strip-invalid-role",
+    "id": "e13183529116f26df6f6b3904d4b38db148752f3",
+    "outcome": "FIXED-RULE-INAPPLICABLE",
+    "before": "FAIL",
+    "after": "INCONCLUSIVE"
+  },
+  {
+    "codemod": "strip-invalid-role",
+    "id": "158817a3dd84625f5c228b4b818b3a2ef10837db",
+    "outcome": "FIXED-RULE-INAPPLICABLE",
+    "before": "FAIL",
+    "after": "INCONCLUSIVE"
+  },
+  {
+    "codemod": "strip-undefined-aria-attrs",
+    "id": "5552a82ba7fd830b212b4e858205521f1b52d5ee",
+    "outcome": "FIXED-RULE-INAPPLICABLE",
+    "before": "FAIL",
+    "after": "INCONCLUSIVE"
+  },
+  {
+    "codemod": "strip-undefined-aria-attrs",
+    "id": "8a920a0a51a6eecba025b59d037e46f6a1d775ea",
+    "outcome": "FIXED",
+    "before": "FAIL",
+    "after": "PASS"
+  }
+]

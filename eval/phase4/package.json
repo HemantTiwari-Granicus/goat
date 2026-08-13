@@ -1,0 +1,13 @@
+{
+  "name": "@wcag-bot/eval-phase4",
+  "private": true,
+  "type": "module",
+  "description": "Runs Phase 4's exit criterion: every new codemod is applied to the W3C ACT corpus cases its rule labels `failed`, and the shipped oracle must turn each one from FAIL to PASS. The corpus is the authority, not fixtures written next to the transform.",
+  "dependencies": {
+    "@wcag-bot/gate0": "workspace:*",
+    "@wcag-bot/assertion-spec": "workspace:*",
+    "@wcag-bot/codemod": "workspace:*",
+    "@wcag-bot/a11y-verify": "workspace:*",
+    "playwright": "^1.62.1"
+  }
+}

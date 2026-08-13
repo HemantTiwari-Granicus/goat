@@ -54,3 +54,32 @@ export function param(context: TransformContext, name: string): { ok: true; valu
 }
 
 export const isRefusal = (r: { ok: boolean }): r is Refusal => r.ok === false;
+
+/**
+ * The window a transform may rewrite: one `<section id="…">`, or the whole file.
+ *
+ * `param()` above refuses when a required name is missing, and that stays right
+ * for a transform whose job is *this button*. It is wrong for the rules whose
+ * applicability is the document — `html-has-lang`'s target is `<html>`, and
+ * `aria-valid-attr`'s is every element that carries a bad attribute. Compiling
+ * those rules produces a `html` or `body` selector precisely because there is
+ * nothing narrower to name.
+ *
+ * So `section` is *optional* here, and its absence is not a defaulted target:
+ * the target is "every defective element in this file", which is complete and
+ * checkable, not a guess at which one the author meant. When a caller does pass
+ * a section the rewrite narrows to it, which is what a real repo wants.
+ */
+export function scopeWindow(
+  context: TransformContext,
+  text: string,
+  sectionWindow: (html: string, id: string) => { ok: true; body: string; start: number } | { ok: false; kind: 'target-not-found' | 'ambiguous-target'; reason: string },
+): { ok: true; body: string; start: number; label: string } | Refusal {
+  const id = context.params['section'];
+  if (id === undefined || id.trim() === '') {
+    return { ok: true, body: text, start: 0, label: 'the whole file' };
+  }
+  const w = sectionWindow(text, id);
+  if (!w.ok) return refuse(w.kind, w.reason);
+  return { ok: true, body: w.body, start: w.start, label: `<section id="${id}">` };
+}

@@ -38,6 +38,24 @@ importers:
 
   eval/phase3: {}
 
+  eval/phase4:
+    dependencies:
+      '@wcag-bot/a11y-verify':
+        specifier: workspace:*
+        version: link:../../packages/a11y-verify
+      '@wcag-bot/assertion-spec':
+        specifier: workspace:*
+        version: link:../../packages/assertion-spec
+      '@wcag-bot/codemod':
+        specifier: workspace:*
+        version: link:../../packages/codemod
+      '@wcag-bot/gate0':
+        specifier: workspace:*
+        version: link:../../packages/gate0
+      playwright:
+        specifier: ^1.62.1
+        version: 1.62.1
+
   eval/phase5:
     dependencies:
       '@wcag-bot/a11y-verify':
