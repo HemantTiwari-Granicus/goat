@@ -95,11 +95,12 @@ Read in full from `packages/runner/src/run.ts` and `types.ts`, not assumed:
   whatever is already on disk (the runner leaves the tree patched by design),
   so the PR body's "What changed" section comes from `Patch.changes` (the
   fixer's own prose) rather than a reconstructed diff.
-- **`Patch.provenance` does not exist yet.** A parallel workstream is adding
-  it. `provenance.ts` reads it defensively (an inline cast, not a typed
-  field) so this package renders correctly today (everything is "not
-  recorded — treated as model-authored") and continues to render correctly,
-  unchanged, the moment the field lands.
+- **`Patch.provenance` is no longer a gap.** It is typed
+  (`readonly provenance?: PatchProvenance`) on `@wcag-bot/runner`'s `Patch`,
+  populated by `@wcag-bot/fix-agent`, and rendered in every PR body.
+  `provenance.ts` still reads it defensively at runtime rather than trusting
+  the type outright: absent or malformed reads as "unknown author," which
+  renders as model-authored — the safe side.
 
 ## What this package will not do
 

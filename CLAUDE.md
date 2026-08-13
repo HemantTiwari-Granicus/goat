@@ -530,7 +530,7 @@ broken.
 ```bash
 pnpm install
 pnpm --filter @wcag-bot/aria-at-data build:data   # regenerate corpus JSON
-pnpm test                                          # all packages — 954, ~3 min
+pnpm test                                          # all packages — 1391, ~1 min
 pnpm typecheck
 
 # The four gates. Each asserts measured numbers exactly; a move is a finding.

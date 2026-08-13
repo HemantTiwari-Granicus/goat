@@ -1,15 +1,13 @@
 /**
- * Provenance — read defensively, because the field is not real yet.
+ * Provenance — read defensively, on principle, not because the field is unusual.
  *
  * DECISIONS (this session): a patch may carry `provenance` — `'codemod:<transform>'`
  * or `'model:<agent>'` — and it must be rendered prominently in the PR body. If
- * it is absent, treat the patch as model-authored: the safe side. As of the
- * commit this package was built against (8f34671), `@wcag-bot/runner`'s `Patch`
- * type carries no such field — grepped, confirmed absent — because a parallel
- * workstream owns adding it. This module is the one place that fact matters:
- * it reads `provenance` off the patch value at runtime rather than off the
- * type, so this package renders correctly today (always "not recorded") and
- * continues to render correctly, unchanged, the moment the field exists.
+ * it is absent, treat the patch as model-authored: the safe side. `@wcag-bot/runner`'s
+ * `Patch` type carries `provenance?: PatchProvenance`, populated by
+ * `@wcag-bot/fix-agent`. This module still reads it defensively at runtime rather
+ * than trusting the type outright: absence (or a malformed value) means "unknown
+ * author," and unknown must stay on the safe side no matter what the type promises.
  *
  * The classification is deliberately asymmetric and stays on the safe side
  * whenever there is any doubt:
@@ -37,16 +35,15 @@ export interface ProvenanceInfo {
 }
 
 /**
- * Read `provenance` off a patch value without the type carrying it.
+ * Read `provenance` off a patch value, defensively.
  *
- * `RunnerPatch` (from `@wcag-bot/runner`, type-only) has no `provenance`
- * field today, so this reads through a narrow inline cast rather than
- * `patch.provenance` — the cast is the one line that has to change, to
- * nothing, once the parallel workstream's field lands and this package picks
- * up the new `@wcag-bot/runner` types.
+ * `RunnerPatch` (from `@wcag-bot/runner`) types `provenance` as
+ * `PatchProvenance | undefined`, but this still validates at runtime rather
+ * than trusting the type outright — a malformed value (wrong type, empty,
+ * whitespace-only) is read as absent, same as if the field were never set.
  */
 export function readProvenance(patch: RunnerPatch): string | undefined {
-  const raw = (patch as { readonly provenance?: unknown }).provenance;
+  const raw = patch.provenance;
   return typeof raw === 'string' && raw.trim() !== '' ? raw.trim() : undefined;
 }
 
