@@ -1,0 +1,97 @@
+{
+  "id": "composite-widget-keyboard",
+  "reviewStatus": "DRAFT",
+  "reviewNote": "DRAFT pending human review. Overlaps dialog-modal-focus on composite-arrow keys by design (S0 open question); both skills apply until a human picks one owner.",
+  "appliesTo": {
+    "ruleKeys": [
+      "pattern:composite-arrow-traversal",
+      "pattern:composite-arrow-boundary"
+    ]
+  },
+  "sources": [
+    {
+      "title": "WAI-ARIA APG: Keyboard Interface patterns (roving tabindex)",
+      "url": "https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/",
+      "retrieved": "2026-08-13"
+    },
+    {
+      "title": "WAI-ARIA APG: Menu Button Actions Active Descendant example",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/examples/menu-button-actions-active-descendant/",
+      "retrieved": "2026-08-13"
+    },
+    {
+      "title": "W3C ARIA-AT menu-button-actions-active-descendant / radiogroup-roving-tabindex (vendored)",
+      "retrieved": "2026-08-13",
+      "vendorRef": "@wcag-bot/aria-at-data patterns menu-button-actions-active-descendant, radiogroup-roving-tabindex"
+    },
+    {
+      "title": "MDN: aria-posinset / aria-setsize",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-setsize",
+      "retrieved": "2026-08-13"
+    },
+    {
+      "title": "axe-core#4914 scrollable-region-focusable vs aria-activedescendant",
+      "url": "https://github.com/dequelabs/axe-core/issues/4914",
+      "retrieved": "2026-08-13"
+    }
+  ],
+  "guidance": "Composite-widget keyboard patterns (roving tabindex / activedescendant).\n\n1. APG composites use either roving tabindex (one tab stop; arrows move tabindex and DOM focus) or aria-activedescendant (DOM focus stays on the owner; arrows update the active id). Both are valid. G6 arrow-keys-traverse-composite and arrow-key-stays-within-composite decide either shape.\n\n2. Boundary: Arrow at the last/first item must not escape the composite into page content. Over-reach (DMSMVR-5192) is a different defect from missing arrows (5055/5110). Do not treat \"arrows move\" as proof the boundary holds.\n\n3. Refuse additive recipes when the composite already binds keydown. Injecting a second listener leaves the broken handler in place and can report success while focus still escapes. Repair existing logic or escalate (see antiPatterns).\n\n4. aria-activedescendant menus that scroll options under a focused owner are correct APG. axe scrollable-region-focusable may still fire. Do NOT \"fix\" by making every option a Tab stop — that breaks the composite. Treat as tooling FP / escalate unless the region has neither focusable descendants nor an activedescendant owner owning IDs inside it (UNIQUE-CASES §1.2).\n\n5. Virtualized lists: aria-posinset / aria-setsize (and grid rowindex/rowcount) must match the LOGICAL list, updated synchronously before the recycled cell's text swaps. useEffect / rAF updates let AT read stale indices (UNIQUE-CASES §6.2). This repo routes posinset/setsize to CDP (G2b).\n\n6. Home/End, typeahead, and orientation (horizontal vs vertical arrows) follow the APG pattern in play; do not hard-code ArrowDown/ArrowUp on a toolbar that APG wires to ArrowLeft/Right.",
+  "antiPatterns": [
+    {
+      "id": "second-keydown-on-composite",
+      "summary": "Stacking apply-roving-tabindex (or a second keydown) beside an existing handler. Focus still escapes; transform reports success. Refuse and escalate.",
+      "evidence": "DMSMVR-5192; apply-roving-tabindex refusal guard"
+    },
+    {
+      "id": "tabbable-activedescendant-children",
+      "summary": "Responding to scrollable-region-focusable by making every option tabindex=0 inside an aria-activedescendant composite. Breaks APG; turns one tab stop into N.",
+      "evidence": "UNIQUE-CASES §1.2; axe-core#4914; APG menu-button active-descendant"
+    },
+    {
+      "id": "async-posinset-update",
+      "summary": "Updating aria-posinset/setsize in useEffect or requestAnimationFrame after recycling cell text. AT announces stale position.",
+      "evidence": "UNIQUE-CASES §6.2"
+    },
+    {
+      "id": "wrong-arrow-axis",
+      "summary": "Wiring vertical ArrowDown/Up on a horizontal toolbar (or the reverse). Correct markup then fails traversal checks.",
+      "evidence": "G6 reverse-arrow walk false-FAIL history (adversarial round 9)"
+    }
+  ],
+  "atNotes": [
+    "Import ARIA-AT P1 for menu-button-actions-active-descendant and radiogroup-roving-tabindex from @wcag-bot/aria-at-data; do not restate assertion CSV.",
+    "aria-activedescendant is meaningless once DOM focus leaves the composite owner (round 6 finding); escape detectors must require focus inside first.",
+    "No live AT re-check in this draft (UNIQUE-CASES §10)."
+  ],
+  "testableClaims": [
+    {
+      "id": "arrows-traverse",
+      "claim": "Arrow keys move between items inside a roving or activedescendant composite.",
+      "oracle": "G6 arrow-keys-traverse-composite"
+    },
+    {
+      "id": "arrows-stay-within",
+      "claim": "Arrow at the last/first item does not move focus out of the composite.",
+      "oracle": "G6 arrow-key-stays-within-composite"
+    },
+    {
+      "id": "activedescendant-import",
+      "claim": "ARIA-AT menu-button-actions-active-descendant priority-1 assertions exist to import, not restate.",
+      "oracle": "@wcag-bot/aria-at-data getRequiredAssertions"
+    }
+  ],
+  "lore": [
+    {
+      "id": "scrollable-region-fp",
+      "claim": "Official APG activedescendant menu-button example can fail axe scrollable-region-focusable. Escalating to make the list tabbable would break the pattern. Catalogue tooling-fp abstain family still open (LEARNING §4)."
+    },
+    {
+      "id": "virtualized-stale-posinset",
+      "claim": "Sync posinset/setsize before textContent swap; useLayoutEffect not useEffect. Virtualization absent from ACT fixtures; keep authoring lore until a virtualized calibration harness exists."
+    },
+    {
+      "id": "overlap-with-dialog-skill",
+      "claim": "pattern:composite-arrow-* also listed on dialog-modal-focus (5192 class / second-handler). Both skills apply until human review picks an owner."
+    }
+  ]
+}

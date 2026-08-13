@@ -1,0 +1,77 @@
+{
+  "id": "event-timing-teardown",
+  "reviewStatus": "DRAFT",
+  "reviewNote": "DRAFT pending human review (LEARNING.md §8 decision 4). Do not treat as REVIEWED until signed off.",
+  "appliesTo": {
+    "ruleKeys": [
+      "pattern:pointer-activation-reaches-target"
+    ]
+  },
+  "sources": [
+    {
+      "title": "WCAG 2.2 Understanding SC 2.1.1 Keyboard",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html",
+      "retrieved": "2026-08-13"
+    },
+    {
+      "title": "UI Events: mousedown / mouseup / click sequencing",
+      "url": "https://www.w3.org/TR/uievents/#event-type-click",
+      "retrieved": "2026-08-13"
+    },
+    {
+      "title": "HTML: focus / blur firing order with pointer activation",
+      "url": "https://html.spec.whatwg.org/multipage/interaction.html#focus-management-apis",
+      "retrieved": "2026-08-13"
+    },
+    {
+      "title": "DMSMVR-5071 measured fixture (mousedown tears overlay before click)",
+      "retrieved": "2026-08-13",
+      "vendorRef": "eval/phase2/fixtures/tickets.html #t5071; G6 pointer-activation-reaches-target"
+    }
+  ],
+  "guidance": "Event timing and teardown on interactive controls (DMSMVR-5071 class).\n\n1. A full pointer activation is mousedown → (optional move) → mouseup → click on the SAME element. If a blur, focusout, or mousedown handler removes or disables the target between mousedown and mouseup, the click never reaches it. Sighted mouse users see \"click does nothing\"; the keyboard path may still work. That is still a 2.1.1 failure for pointer users.\n\n2. Prefer suppressing dismiss-on-focusout while a pointer gesture is in flight (pointerdown/pointerup/pointercancel guards), not deleting the overlay on mousedown. Safari often fires focusout from mousedown before click; Chrome timing differs — fix the sequence, do not browser-sniff.\n\n3. Do not \"fix\" by switching the control to keyboard-only. The oracle asserts the pointer sequence lands (G6 pointer-activation-reaches-target). A keyboard-only workaround leaves the measured defect.\n\n4. Synthetic locator.click() in tests is not evidence the page is fixed: it dispatches to the element regardless of teardown. Authoring must preserve the real hit target through mouseup.\n\n5. When the overlay must close after activation, close on click (after navigation / selection commits) or on pointerup that completed on the item — never on the opening mousedown that began the gesture.",
+  "antiPatterns": [
+    {
+      "id": "teardown-on-mousedown",
+      "summary": "Removing or hiding the overlay (or the hit target) inside a mousedown / blur / focusout handler before mouseup. Click never fires on the item.",
+      "evidence": "DMSMVR-5071; phase2 fixture #t5071"
+    },
+    {
+      "id": "keyboard-only-workaround",
+      "summary": "Leaving the pointer path broken and documenting that keyboard Enter works. Fails SC 2.1.1 for pointer activation; G6 still FAILs.",
+      "evidence": "pattern:pointer-activation-reaches-target catalogue discriminators"
+    },
+    {
+      "id": "trust-synthetic-click",
+      "summary": "Treating a Playwright/locator synthetic click() as proof the gesture survives. Synthetic click skips the torn-down-between-down-and-up failure mode.",
+      "evidence": "G6 pointer-activation-reaches-target implementation notes"
+    }
+  ],
+  "atNotes": [
+    "This class is pointer/focus timing, not AT announcement. No ARIA-AT pattern owns it; verify with G6 pointer-activation-reaches-target.",
+    "Safari focusout-on-mousedown is a common trigger; the durable fix is gesture-aware dismiss suppression, not a Safari branch.",
+    "No live NVDA/JAWS/VO re-check in this draft (UNIQUE-CASES §10)."
+  ],
+  "testableClaims": [
+    {
+      "id": "pointer-reaches-stable-target",
+      "claim": "A real mousedown/mouseup sequence aimed at the item produces a click on that item when nothing tears it down mid-gesture.",
+      "oracle": "G6 pointer-activation-reaches-target"
+    },
+    {
+      "id": "teardown-mid-gesture-fails",
+      "claim": "If mousedown removes the overlay before mouseup, pointer-activation-reaches-target FAILs.",
+      "oracle": "G6 pointer-activation-reaches-target"
+    }
+  ],
+  "lore": [
+    {
+      "id": "safari-focusout-timing",
+      "claim": "Safari commonly fires focusout from mousedown before click; other engines differ. Treat as authoring lore for when to suppress dismiss, not as a gate discriminator."
+    },
+    {
+      "id": "pointercancel-guard",
+      "claim": "Production fix shape (DMSMVR-5071 human PR) used pointerdown/up/cancel flags around focusout close. Exact hook names vary by framework; keep as lore until a shared recipe graduates to a codemod."
+    }
+  ]
+}

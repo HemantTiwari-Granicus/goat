@@ -1,0 +1,82 @@
+{
+  "id": "live-regions-announcements",
+  "reviewStatus": "DRAFT",
+  "reviewNote": "DRAFT pending human review (LEARNING.md §8 decision 4). Catalogue has no compile key (sc-4.1.3-status-messages). Skill loads for escalation on that near-miss label and abstain:no-key when the reason names it.",
+  "appliesTo": {
+    "ruleKeys": [
+      "sc-4.1.3-status-messages",
+      "abstain:no-key"
+    ]
+  },
+  "sources": [
+    {
+      "title": "WCAG 2.2 Understanding SC 4.1.3 Status Messages",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+      "retrieved": "2026-08-13"
+    },
+    {
+      "title": "ARIA22: Using role=status to present status messages",
+      "url": "https://www.w3.org/WAI/WCAG21/Techniques/aria/ARIA22.html",
+      "retrieved": "2026-08-13"
+    },
+    {
+      "title": "ARIA19: Using ARIA role=alert or Live Regions to Identify Errors",
+      "url": "https://www.w3.org/WAI/WCAG21/Techniques/aria/ARIA19.html",
+      "retrieved": "2026-08-13"
+    },
+    {
+      "title": "WAI-ARIA 1.2: aria-live / status / alert",
+      "url": "https://www.w3.org/TR/wai-aria-1.2/#aria-live",
+      "retrieved": "2026-08-13"
+    }
+  ],
+  "guidance": "Live regions and status announcements (SC 4.1.3). No Gate 0 template; escalate with this guidance.\n\n1. Status messages must be programmatically determinable without moving focus. Prefer a persistent container with role=status (implicit aria-live=polite, aria-atomic=true) or role=alert for time-critical errors (implicit assertive). Bare aria-live is fine when the host role cannot change.\n\n2. Create the live region in the DOM empty BEFORE injecting the message. ARIA22 checks the status container exists before the message occurs. Same-tick create+fill often announces nothing in real AT.\n\n3. Default to polite/status for saves, toast confirmations, result counts. Reserve assertive/alert for errors that must interrupt. Over-using assertive is itself a barrier.\n\n4. Do not hide the live region with display:none / visibility:hidden while expecting announcements; clear text after a delay so a later identical message can fire again.\n\n5. Form-field errors: associating the message with the control (aria-describedby) and moving focus is often more reliable than a page-level live region alone. Still expose the message via role/properties when focus does not move.\n\n6. There is no autonomous codemod for this class. Author a product-level persistent polite region; refuse plausible one-off aria-live attributes bolted onto ephemeral toast roots that unmount immediately.",
+  "antiPatterns": [
+    {
+      "id": "same-tick-create-and-fill",
+      "summary": "Creating the live region and setting its text in the same turn. Many AT/browser pairs announce nothing. Region must pre-exist empty.",
+      "evidence": "edgecases.md Status messages; ARIA22 procedure step 1"
+    },
+    {
+      "id": "assertive-for-routine-toast",
+      "summary": "Using role=alert / aria-live=assertive for routine success toasts. Interrupts speech constantly.",
+      "evidence": "WCAG Understanding 4.1.3; ARIA19 reserved for errors"
+    },
+    {
+      "id": "ephemeral-toast-root",
+      "summary": "Mounting a toast node with aria-live, announcing once, then immediately unmounting. Unreliable; prefer a persistent status region that receives textContent updates.",
+      "evidence": "edgecases.md disposition NO KEY sc-4.1.3-status-messages"
+    }
+  ],
+  "atNotes": [
+    "Real AT announcement reliability is product- and timing-dependent; UNIQUE-CASES §10: no live AT re-check in this draft. atNotes stay lore until a reviewer logs a dated VO/NVDA/JAWS observation.",
+    "role=status is not treated as atomic by default in some environments; ARIA22 advises explicit aria-atomic=true when the whole container must be spoken.",
+    "Shadow DOM live regions have additional timing quirks (edgecases SO triage); prefer a light-DOM status sink when possible."
+  ],
+  "testableClaims": [
+    {
+      "id": "status-region-preexists",
+      "claim": "A role=status (or aria-live) container is present in the DOM before the status text is injected.",
+      "oracle": "G8 dom attributePresent on the empty region, then content update"
+    },
+    {
+      "id": "status-role-or-live",
+      "claim": "The status container exposes role=status or an explicit aria-live value.",
+      "oracle": "G8 dom attributePresent"
+    }
+  ],
+  "lore": [
+    {
+      "id": "same-tick-silent",
+      "claim": "Same-tick inject+content often announces nothing in real AT. Simulator may not reproduce every AT miss; keep as lore for authoring."
+    },
+    {
+      "id": "clear-to-refire",
+      "claim": "Clearing the live region text after a few seconds lets an identical later message announce again. Timing is product-specific."
+    },
+    {
+      "id": "no-compile-key",
+      "claim": "Catalogue near-miss sc-4.1.3-status-messages: no Gate 0 template. Classification should abstain:no-key naming that label; this skill is for human write-back and any future key."
+    }
+  ]
+}
