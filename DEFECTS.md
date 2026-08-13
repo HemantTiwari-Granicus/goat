@@ -388,7 +388,7 @@ refusing any main-frame navigation the script did not ask for. **0 errors on 8 c
 9/0/14/0), all 319 verdicts byte-identical to the pre-fix run.
 
 **The stated cause has been wrong in three successive rounds, and each was derived from reading markup
-rather than observing a browser.** Measured with `probe/meta-refresh.mjs` over all 27 meta-refresh
+rather than observing a browser.** Measured with `scripts/probe-meta-refresh.mjs` over all 27 meta-refresh
 fixtures, recording every main-frame navigation actually attempted:
 
 - Run 7 blamed delays `72000;`, `+5;`, `-00.12 foo`. Measured: the latter two **never navigate at all**;

@@ -37,13 +37,14 @@ precision rate) · `PHASE5.md` (the spine + the live-Apex run) · `DEMO.md` (how
 Adversarial pass over the merged tree. **Verified by execution, then fixed seven things**, three of which
 nobody had listed:
 
-- **D11's real cause, named.** The `<meta refresh>` contamination has **one** source: case `cbf6409b0d`
-  (`bc659a`) is `content="0; URL="` — delay zero, empty URL, which per HTML targets *the document's own
-  address*. An infinite self-refresh that re-arms on every load, so the `about:blank` disarm was
-  **defeated, not absent**, and six workers sharing one page let the loop hit *later* cases — 4 of the 9
-  casualties were `b4f0c3` viewport fixtures containing no refresh at all. Fixed with a browser context
-  per case plus a route refusing unrequested main-frame navigation. **0 errors over five consecutive
-  runs**, all 319 verdicts byte-identical to the pristine pre-fix run.
+- **D11's contamination, fixed structurally** — a browser context per case plus a route refusing
+  unrequested main-frame navigation. **0 errors over eight consecutive runs**, all 319 verdicts
+  byte-identical to the pristine pre-fix run. The `about:blank` disarm was **defeated, not absent**: six
+  workers sharing one page let a refresh outlive its own case, and 4 of the 9 casualties were `b4f0c3`
+  viewport fixtures containing no refresh at all.
+  ⚠️ **The cause this round recorded — `cbf6409b0d` carrying an empty-URL self-refresh — is wrong.**
+  See §1b: measured in a browser, it navigates once, off-origin, and the fixtures that actually outlive
+  their case are the two 30-second ones. The fix stands; the explanation did not.
 - **D11's arithmetic.** An `ERROR` left the numerator but stayed in the denominator, so a harness fault
   read as an oracle miss (`88/106`; the truth was `89/103`) and the false-PASS denominator stayed open
   over cases nobody measured. Unscoreable cases are now excluded from every bucket **and named**.
@@ -91,7 +92,7 @@ The fix is sound and the measurement holds; the *explanation* was not. Round 12 
 forever. **The file reads `content="0; URL='https://github.com'"` and it navigates once, off-origin, at
 5 ms. No fixture in the corpus has an empty URL, and none self-refreshes.**
 
-Measured in a browser over all 27 meta-refresh fixtures (`probe/meta-refresh.mjs`): only **6 navigate at
+Measured in a browser over all 27 meta-refresh fixtures (`scripts/probe-meta-refresh.mjs`): only **6 navigate at
 all, every one off-origin — the corpus contains zero same-origin refreshes.** The two that can outlive
 their own case are `0c9b0abdee64` and `bcf969320f87`, both `content="30; URL='https://w3.org'"`, firing
 at exactly 30 s ≈ 6 cases later. Run 7's stated culprits (`+5;`, `-00.12 foo`, `72000;`) navigate never,

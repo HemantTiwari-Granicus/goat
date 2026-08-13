@@ -45,7 +45,7 @@ excluded from every bucket **and named in the output**.
 
 **2. The navigation contamination — and the cause is not what rounds 7, 11 or 12 recorded.** Each
 round explained it by *reading the fixtures' markup*, and all three readings are refuted by watching
-the browser. Measured directly (`probe/meta-refresh.mjs`: load all 27 meta-refresh fixtures, record
+the browser. Measured directly (`scripts/probe-meta-refresh.mjs`: load all 27 meta-refresh fixtures, record
 every main-frame navigation the browser actually attempts):
 
 | Claim on record | Measured |
