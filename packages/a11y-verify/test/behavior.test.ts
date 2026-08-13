@@ -371,7 +371,11 @@ describe('D11 residual — an async trap that reasserts itself', () => {
     // a real trap, so INCONCLUSIVE was never the right stable answer either.
     expect(new Set(verdicts).size).toBe(1);
     expect(verdicts[0]).toBe('FAIL');
-  }, 120_000);
+    // 300s, not because the fixed path is slow — it is ~2s for all ten — but so
+    // that the PRE-fix build reaches its assertion instead of dying on the clock.
+    // Burning 200 presses at a 60 ms settle each is ~12 s per run, and a timeout
+    // is a much weaker red than a wrong verdict.
+  }, 300_000);
 
   it('still lets focus out of a region that does not trap', async () => {
     // The guard on the fix: recording the settled node must not turn an ordinary

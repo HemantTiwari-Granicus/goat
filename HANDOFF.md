@@ -10,10 +10,11 @@ The current entry point. `ROADMAP.md` is stale below its first section; `NEXT.md
 Nothing is merged to `main` yet — that is a decision waiting for you.
 
 ```bash
-pnpm install && pnpm build && pnpm test          # 869 tests, ~3 min
+pnpm install && pnpm build && pnpm test          # 879 tests, ~3 min
 node eval/phase2/run.mjs                         # 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED
 node eval/phase5/run.mjs                         # 7 PR-READY / 3 escalated / 0 false PASSes
-cd packages/a11y-verify && node scripts/calibrate-full.mjs   # false-PASS 0.00% over 106
+cd packages/a11y-verify && node scripts/calibrate-full.mjs   # 0/106 false-PASS, 92/106 correctly FAILed
+#   run it TWICE and diff the reports — they are byte-identical now, so any move is a finding
 ```
 
 | Package | What it is |
@@ -72,19 +73,22 @@ divergence · D8's slot rename · and `ignoreHTTPSErrors` now has a real end-to-
 
 Full detail and evidence for each is in **`DEFECTS.md`**. Short form:
 
-### 1. D11's reproducibility half — bounded, named, and now documented ✅
-The error half is closed (0 unscoreable, now **8** consecutive runs, first two byte-identical). What
-remains: **`correctly FAILed` is 91 *or* 92**, because case `80af7b`/`de433a9bc0…` is
-`<button onblur="setTimeout(() => this.focus(), 10)">` — its trap is a 10 ms self-refocus racing the
-tab-press loop, so the walk either observes a cycle (FAIL) or exhausts its budget (INCONCLUSIVE).
+### 1. D11 — CLOSED, both halves ✅
+The error half (0 unscoreable) closed in round 12. The reproducibility half is now closed too, and
+round 12's "deliberately not fixed" verdict on it was wrong.
 
-**Measured independently: 91 six times, 92 twice over 8 runs**, and the flip is exactly that case — so
-the claim is now a measurement rather than an assertion. It flips on the pre-fix script too (92, 92, 92,
-91), so it is neither new nor the `<meta refresh>` class. Making it deterministic means changing the
-gate's timing semantics — relaxing the oracle — so it was deliberately not done.
+`correctly FAILed` moved between 91 and 92 on one case — `80af7b`/`de433a9bc0…`,
+`<button onblur="setTimeout(() => this.focus(), 10)">` — and that was recorded as unfixable without
+relaxing the gate's timing semantics. It was not a timing law. The tab walk settles 60 ms when focus
+appears to leave, and on finding focus pulled **back inside** it confirmed that with a boolean and
+`continue`d, **recording nothing** — so each iteration spent a press, stamped no node, and 200 of them
+returned INCONCLUSIVE on a genuine trap. The refocus *is* the trap's signature; it was the one
+observation being discarded (D12's shape).
 
-**Done:** `CALIBRATION.md` now states `91–92/106, 0 unscoreable` and names the case. The safety gate
-never moved: **0/106 false-PASS on every run.**
+**Six consecutive runs: 92 every time, reports byte-identical, `false-FAIL` and `correctly PASSed`
+unchanged.** Regression test asserts over ten runs, red before with `expected 'INCONCLUSIVE' to be
+'FAIL'`. 60× faster on this shape (130 s → 2.2 s). **Calibration is fully reproducible for the first
+time in the project.**
 
 ### 1b. Round 12's stated CAUSE for D11 was wrong — corrected ⚠️
 The fix is sound and the measurement holds; the *explanation* was not. Round 12 recorded that
@@ -121,14 +125,14 @@ live tree. **Left open deliberately:** with no reverter the run still refuses. I
 **Not yet wired:** nothing supplies a `revertPatch` yet — `packages/codemod` owns the applier, so the
 reverter belongs beside it, and the live-Apex harness in `eval/phase5` is where it would first be used.
 
-### 3. D10 — host configs use relative paths — repo side done, one step left
+### 3. D10 — host configs use relative paths ✅ CLOSED
 `node packages/mcp-server/scripts/print-host-config.mjs` now emits the global entry with the absolute
 path **derived from the checkout's own location**, so it cannot go stale the way DEMO.md's hand-typed
 path could. It refuses if `dist/server.js` has not been built.
 
-**Left to do, and it is yours to approve:** merging that entry into `~/.cursor/mcp.json` — which already
-exists with other servers in it — and/or `~/.claude.json`. That is a change to your global editor
-config outside this repo, so it was not made unasked.
+**Merged into `~/.cursor/mcp.json`** on 2026-08-13 with the owner's approval — the `wcag-bot` key added
+alongside the five servers already there, backup at `~/.cursor/mcp.json.bak-2026-08-13`. Verified by
+starting the server and reading back its tool list. `~/.claude.json` was deliberately left alone.
 
 ### 4. Reach, not correctness
 6 transforms of the 35-rule backlog · no Jira adapter · no PR adapter · the one live defect found belongs

@@ -64,7 +64,14 @@ ticket→PR bot. [NEXT.md](./NEXT.md) is the short-horizon queue and the defect 
   be visible on the line above the rate.
 - **Run calibration twice and diff the two runs — never against a recorded number.** D11 was live for
   eleven rounds and invisible because every run was compared to this file instead of to another run. The
-  report prints the abstained bucket by member so the case that moved names itself.
+  report prints the abstained bucket by member so the case that moved names itself. **Six consecutive
+  runs are byte-identical as of run 13** — a moved number is now unambiguously a finding.
+- **A number that moves is a defect in the instrument until proven otherwise — never a law of the
+  world.** Both halves of D11 were first written down as unfixable properties of the fixtures ("a 10 ms
+  timer races the walk; determinism would mean relaxing the oracle") and both were ordinary discarded
+  observations: an errored case left in a denominator, and a tab walk that confirmed an async refocus and
+  then recorded nothing about it. The refocus *was* the trap's signature. If a verdict is unstable, look
+  for what the code saw and threw away before concluding the world is unstable.
 - **An early `return` that abstains must carry the mismatches already collected.** Three such returns in
   `evaluateExpectation`; one had the guard and two did not, so a definite role mismatch plus an
   unobservable state reported INCONCLUSIVE while holding real evidence. Round 7's "fix a class, not an

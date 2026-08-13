@@ -7,26 +7,59 @@
 | Measure | Result | Gate |
 |---|---|---|
 | **False-PASS on cases known to FAIL** | **0/106 = 0.00%** | **< 1% ✅** |
-| Correctly FAILed | **91–92/106 = 85.9–86.8%** | one case moves; named below |
-| Abstained on a failure | 14–15/106 = 13.2–14.2% | safe; costs an escalation |
+| Correctly FAILed | **92/106 = 86.8%** | stable — see run 13 |
+| Abstained on a failure | 14/106 = 13.2% | safe; costs an escalation |
 | False-FAIL on `passed` | 11/123 = 8.9% | cheap, but real reviewer friction |
 | Correctly PASSed | 96/123 = 78.1% | — |
 | **Coverage** — cases Gate 0 can compile | **319/1134 = 28.1%** | — |
 | Unscoreable | **0** | was 33, then recurred; closed in run 12 |
 | **Rules clean in BOTH directions** | **15 of 23** | detect *and* confirm |
 
-**Read `correctly FAILed` as a range, not a number.** One case — `80af7b` /
-`de433a9bc062…`, `<button onblur="setTimeout(() => this.focus(), 10)">` — races the tab-press loop
-with a 10 ms self-refocus, so the walk either observes a cycle (FAIL) or exhausts its budget
-(INCONCLUSIVE, *"focus had not left body after 200 presses"*). **Measured over 8 consecutive runs on
-one tree: 91 six times, 92 twice.** It flips on the pre-fix harness too (92, 92, 92, 91), so it is
-neither new nor related to the navigation contamination below. Making it deterministic means changing
-the gate's timing semantics — relaxing the oracle to stabilise a number — so it has deliberately not
-been done. The report names the members of the abstained bucket precisely so two runs are diffable
-and this case is *identified* rather than inferred from a count.
+**Every number above is now reproducible run to run.** Six consecutive runs on one tree produce
+**byte-identical reports**, including the named members of the abstained bucket. That was not true for
+the first eleven rounds of this project, and the two defects that made it untrue are recorded in runs
+12 and 13.
 
-**The safety gate never moved: 0/106 false-PASS on every run ever recorded here**, including the 8
-consecutive runs above and the 12 across rounds 11 and 12.
+**The safety gate has never moved: 0/106 false-PASS on every run ever recorded here.**
+
+## Run 13 — the last moving number was a discarded observation, not a timing law
+
+`correctly FAILed` was **91 or 92** — 91 six times and 92 twice over eight runs — and run 12 recorded
+the residual as unfixable, because *"making it deterministic means changing the gate's timing
+semantics, i.e. relaxing the oracle"*. That was wrong, and worth writing down as an instance of a
+general mistake: **a number that moves was diagnosed as a property of the world rather than a defect
+in the instrument.** It is the same error the meta-refresh story made three times in run 12.
+
+The case that moved was always ACT `80af7b` / `de433a9bc062…`:
+
+```html
+<a href="#">Link 1</a>
+<button onblur="setTimeout(() => this.focus(), 10)">Button1</button>
+```
+
+A real trap, expected `failed`. The tab walk already settles 60 ms on the one transition where focus
+appears to leave, precisely so an async trap cannot report "escaped" — run 8 added that. But when the
+settle found focus had been pulled **back inside**, the walk confirmed it with a *boolean* and then
+`continue`d, **stamping nothing into the visited set**. Every such iteration burned one of the 200
+presses and recorded no node, so the walk ran out of budget and returned `INCONCLUSIVE`
+(*"focus had not left body after 200 presses"*). Whether that path was taken at all depended on whether
+the sample immediately after Tab beat the trap's 10 ms timer — that race was the flake.
+
+**The refocus is the trap's signature, and it was the one observation being thrown away.** Re-sampling
+the full state after the settle, so the node focus landed back on is subject to the same cycle
+detection as any other stop, makes the walk decide on the second landing. Same family as
+`evaluateExpectation`'s early returns (D12): an abstention discarding evidence it had already
+collected.
+
+**Measured: six consecutive runs, `correctly FAILed` 92 every time, reports byte-identical**, with
+`false-FAIL 11/123` and `correctly PASSed 96/123` unchanged — so the two `80af7b` cases that correctly
+PASS did not invert, which is the failure mode run 8's native-`<dialog>` fix caused and the reason to
+check. The regression test asserts over **ten** runs, not one, because the defect was a verdict that
+came out right most of the time. It is red on the pre-fix build with
+`expected 'INCONCLUSIVE' to be 'FAIL'`.
+
+It is also **60× faster on this shape**: ten runs took 130 s before and 2.2 s after, because burning
+200 presses at a 60 ms settle each is ~12 s that produced no information.
 
 ## Run 12 — the harness was never reproducible, and three rounds mis-explained why
 
@@ -154,6 +187,7 @@ the two together, and treat a green calibration after a review round as
 | **8** | **0.00%** | Re-run after adversarial rounds 6-8 (60+ defects, 10 false-PASSes). **Every number identical to run 7.** |
 | 9–11 | 0.00% | The contamination recurs (`errors` 10, then 5) — invisible until two runs were compared to *each other* rather than to this table |
 | **12** | **0.00%** | Context per case + unscoreable cases excluded and named. **0 errors over 8 consecutive runs**, 319 verdicts byte-identical to pre-fix |
+| **13** | **0.00%** | The tab walk stopped discarding the async-refocus observation. **`correctly FAILed` stable at 92 over 6 runs, reports byte-identical.** First fully reproducible calibration in the project |
 
 ## Run 6 — the audit of what `engineRule` templates actually verify
 

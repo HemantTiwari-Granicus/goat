@@ -11,10 +11,10 @@ must clear. The tiers are by *risk*, not effort.
 
 ---
 
-## Status — 2026-08-13, after round 12 and an independent re-run
+## Status — 2026-08-13, after round 12, an independent re-run, and round 13
 
-**Closed:** D1 · D2 · D3 · D4 · D5 · D6 · D7 · D8 · **D9** · **D10** · D11's error half · all six merge seams.
-**Open:** D11's reproducibility residual (bounded and named) · Tier 4 reach.
+**Closed:** D1 · D2 · D3 · D4 · D5 · D6 · D7 · D8 · **D9** · **D10** · **D11 (both halves)** · D12 · D13 · D14 · all six merge seams.
+**Open:** Tier 4 reach only — every defect D1–D14 is closed.
 
 Round 12 was an adversarial pass over the six merged fixes. It attacked each with an *independent* case
 rather than re-running the author's test, closed the seams, and found **three defects nobody had listed**
@@ -22,13 +22,13 @@ rather than re-running the author's test, closed the seams, and found **three de
 
 | Check | Result |
 |---|---|
-| `pnpm build && pnpm test` | **869 passed, 0 failed** — 863 re-verified, +6 for D9 (17 · 29 · 71 · 118 · 376 · 57 · **81** · 103 · 17) |
+| `pnpm build && pnpm test` | **879 passed, 0 failed** — 863 re-verified, +16 for D9 and D11 (17 · 29 · 71 · 118 · **378** · 57 · **81** · **111** · 17) |
 | `eval/phase2/run.mjs` | 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED |
 | `eval/phase5/run.mjs` | **7 PR-READY / 3 escalated / 0 false PASSes** |
-| `calibrate-full.mjs` **× 8** | false-PASS **0/106 every run**; **0 unscoreable every run**; false-FAIL 11/123; correctly PASSed 96/123; coverage 319/1134 |
+| `calibrate-full.mjs` **× 14** | false-PASS **0/106 every run**; **0 unscoreable every run**; false-FAIL 11/123; correctly PASSed 96/123; coverage 319/1134. Since run 13, **`correctly FAILed` 92 and the reports byte-identical** |
 
-The first two calibration runs were **byte-identical reports**, which is the bar D11 set. `correctly
-FAILed` came out 91 six times and 92 twice — the residual below, now measured rather than asserted.
+The bar D11 set was two consecutive runs producing identical numbers. That is met and exceeded: since
+run 13 **six consecutive runs are byte-identical**, `correctly FAILed` included.
 
 **One claim in round 12 did not survive re-checking:** its stated *cause* for the navigation
 contamination is refuted by the fixtures and by the browser. The fix is sound and the measurement holds;
@@ -407,14 +407,33 @@ firing at exactly 30 s — about 6 cases later at the old ~4.5 s/case. Blocking 
 helped, because `route.abort()` stops a navigation *completing*, not *starting*, and Playwright rejects a
 pending `goto` the instant another navigation begins.
 
-**Still open — the reproducibility residual.** `correctly FAILed` is **91 or 92**. Measured here over 8
-consecutive runs: 91 six times, 92 twice. The case that moves is `80af7b` / `de433a9bc062…`,
-`<button onblur="setTimeout(() => this.focus(), 10)">` — a 10 ms self-refocus racing the tab-press loop,
-so the walk either observes a cycle (FAIL) or exhausts its budget (INCONCLUSIVE: *"focus had not left body
-after 200 presses"*). It flips on the pre-fix script too (92, 92, 92, 91), so it is neither new nor part of
-the navigation class. **Deliberately not fixed:** determinism here means changing the gate's timing
-semantics, i.e. relaxing the oracle to stabilise a number. The report names the abstained bucket's members
-so two runs are diffable. `CALIBRATION.md` now states the range.
+**c) The reproducibility residual — CLOSED, and the "deliberately not fixed" verdict was wrong.**
+
+`correctly FAILed` was **91 or 92** (91 six times, 92 twice over 8 runs), always moving on `80af7b` /
+`de433a9bc062…`, `<button onblur="setTimeout(() => this.focus(), 10)">`. This entry previously recorded
+it as unfixable, because determinism *"means changing the gate's timing semantics, i.e. relaxing the
+oracle"*. **That was a misdiagnosis of the same kind as the meta-refresh story above: a number that moved
+was attributed to the world instead of to the instrument.**
+
+The tab walk already settles 60 ms on the one transition where focus appears to leave, so an async trap
+cannot report "escaped". But when that settle found focus had been pulled **back inside**, it confirmed
+so with a *boolean* and then `continue`d — **stamping nothing into the visited set.** Each such iteration
+spent one of the 200 presses and recorded no node, so the walk exhausted its budget and returned
+INCONCLUSIVE on a genuine trap. Whether that path ran at all depended on whether the sample immediately
+after Tab beat the trap's 10 ms timer, and *that* race was the flake.
+
+The refocus **is** the trap's signature, and it was the single observation being discarded — the same
+shape as D12's early returns. Re-sampling the full state after the settle subjects the node focus landed
+back on to the ordinary cycle detection, and the walk decides on the second landing.
+
+**Bar met.** Six consecutive runs, `correctly FAILed` 92 every time, reports byte-identical, with
+`false-FAIL 11/123` and `correctly PASSed 96/123` unchanged — so the two `80af7b` cases that correctly
+PASS did not invert, which is exactly the failure mode run 8's native-`<dialog>` fix caused. The
+regression test asserts over ten runs rather than one, since the defect was a verdict that came out right
+most of the time; it is red on the pre-fix build with `expected 'INCONCLUSIVE' to be 'FAIL'`. Also 60×
+faster on this shape — 130 s to 2.2 s for ten runs.
+
+**Calibration is now fully reproducible for the first time in the project.**
 
 ---
 
