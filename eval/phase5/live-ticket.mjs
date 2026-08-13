@@ -8,18 +8,50 @@
  * Everything else is real — the running app, the real React source, the real
  * write boundary, the real gates.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { runTicket } from '@wcag-bot/runner';
 
+/**
+ * `APEX_STATE` and `APEX` used to be "optional" env vars with a hard-coded
+ * fallback — a specific, expired session's scratchpad for one, a single
+ * machine's checkout path for the other. Neither fallback works for anyone
+ * but the one person on the one machine that wrote it, and D15 is exactly
+ * this: a stale or missing state file does not fail loudly, it measures the
+ * OAuth login page (which returns HTTP 200) and reports a confident
+ * FIX-DID-NOT-VERIFY against a transform that was never given a chance.
+ * "Optional with a safe-looking default" is the defect shape this repo's own
+ * rule names — so both are required, with a refusal that says exactly what to
+ * set.
+ */
+function requireEnv(name, why) {
+  const value = process.env[name];
+  if (value === undefined || value.trim() === '') {
+    console.error(`error: ${name} is not set. ${why}`);
+    process.exit(1);
+  }
+  return value;
+}
+
 const BASE = 'https://dms-test.local.granicuscrm.com';
-// Overridable, because the default points into a long-dead session's scratchpad
-// and a stale state file is D15 — it does not fail loudly, it measures the login
-// page and reports a confident FIX-DID-NOT-VERIFY.
-const STATE =
-  process.env.APEX_STATE ??
-  '/private/tmp/claude-502/-Users-Shared-sv-kubernetes/8740d4a6-befb-4696-8f3a-cce4c1f45853/scratchpad/apex-state.json';
-const APEX = '/Users/Shared/sv-kubernetes/applications/apex';
+const STATE = requireEnv(
+  'APEX_STATE',
+  'This run needs a live, authenticated Apex session — capture one with ' +
+    '`OUT=/tmp/apex-state.json node eval/phase5/capture-session.mjs`, then set ' +
+    'APEX_STATE=/tmp/apex-state.json. There is no safe default: a stale or missing ' +
+    'state file lands on the OAuth login page, which returns HTTP 200, and the run ' +
+    'reports a confident result against a page that was never Apex.',
+);
+const APEX = requireEnv(
+  'APEX',
+  'This run reads and writes the real Apex checkout under test — set it to the ' +
+    'absolute path of that checkout (e.g. APEX=/path/to/apex). There is no safe ' +
+    'default: one machine\'s checkout path is not another\'s.',
+);
+if (!existsSync(APEX)) {
+  console.error(`error: APEX=${APEX} does not exist.`);
+  process.exit(1);
+}
 
 function authedOpener() {
   let browser;

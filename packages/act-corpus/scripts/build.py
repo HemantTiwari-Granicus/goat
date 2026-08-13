@@ -260,11 +260,33 @@ add('9bd38c', 'PAGE', 'LLM',
     'Text identifies other content only by visual position/appearance ("the menu on the right") with no non-visual identifier anywhere on the page. Needs the wording rewritten and/or a text/heading anchor added on the referenced content — requires page-wide context to know if an alternative already exists elsewhere.',
     verifier='Re-run the visual-reference-word scan: no remaining visual-reference term lacks a co-located non-visual identifier.')
 
+# Paths used to be hard-coded into one now-dead session's scratchpad
+# (/private/tmp/.../82710327.../scratchpad/wcag/...) — broken by default on
+# any machine but the one that wrote it, exactly the "optional env var with a
+# safe-looking default" shape this repo's own rule names as a defect smell,
+# except here there was not even an env var: the path was unconditional.
+# `BASE`-relative, matching the same pattern already used correctly by
+# packages/aria-at-data/scripts/{classify,extract}.py. `ruleids.txt` never
+# existed anywhere in this repo — the canonical 91 rule ids are just the keys
+# of the real upstream data this package already ships, so read them from
+# there instead of a second file that would have to be kept in sync by hand.
 import json
+import os
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+DATA_RAW = os.path.join(BASE, '..', 'data', 'raw')
+DATA_DERIVED = os.path.join(BASE, '..', 'data', 'derived')
+
 print('total classified:', len(R))
-canonical = set(open('/private/tmp/claude-502/-Users-Shared-sv-kubernetes/82710327-17e8-4242-9ad7-258db3e98b9b/scratchpad/wcag/ruleids.txt').read().split())
+rules_merged_path = os.path.join(DATA_RAW, 'rules-merged.json')
+with open(rules_merged_path, encoding='utf-8') as f:
+    canonical = {m['ruleId'] for m in json.load(f)}
 missing = canonical - set(R.keys())
 extra = set(R.keys()) - canonical
 print('MISSING (in canonical 91, not classified):', sorted(missing))
 print('EXTRA (classified but not in canonical 91):', sorted(extra))
-json.dump(R, open('/private/tmp/claude-502/-Users-Shared-sv-kubernetes/82710327-17e8-4242-9ad7-258db3e98b9b/scratchpad/wcag/classify/partial.json','w'), indent=2)
+os.makedirs(DATA_DERIVED, exist_ok=True)
+out_path = os.path.join(DATA_DERIVED, 'rule-classification.json')
+with open(out_path, 'w', encoding='utf-8') as f:
+    json.dump(R, f, indent=2)
+print('wrote', out_path)

@@ -14,6 +14,8 @@
  * shape, self-inflicted.
  */
 
+import { detectEol } from '../text.js';
+
 export const MARKER = 'wcag-bot:';
 
 export const rovingMarker = (compositeId: string): string => `/* ${MARKER}roving-tabindex ${compositeId} */`;
@@ -96,9 +98,16 @@ export const INJECT_BEFORE = '</script>';
  * is the *only* one this layer knows. A bundled app has no such block, and
  * placing a recipe into a module means choosing an entry point and an import —
  * authoring, not applying. So it refuses rather than picking a file.
+ *
+ * The seam joining `code` back onto the file's own bytes uses this file's
+ * detected EOL (`text.ts`), not a hard-coded `\n` — a CRLF host file otherwise
+ * gets exactly one foreign LF line at the injection point. The recipe body
+ * itself keeps its own internal `\n`s: it is synthesized JS, not bytes read off
+ * disk, and a JS engine does not care either way.
  */
 export function injectBeforeLastScript(text: string, code: string): { ok: true; text: string } | { ok: false } {
   const at = text.lastIndexOf(INJECT_BEFORE);
   if (at < 0) return { ok: false };
-  return { ok: true, text: `${text.slice(0, at)}${code}\n${text.slice(at)}` };
+  const eol = detectEol(text);
+  return { ok: true, text: `${text.slice(0, at)}${code}${eol}${text.slice(at)}` };
 }
