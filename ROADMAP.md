@@ -1,30 +1,31 @@
 # Roadmap — to an autonomous bot that solves a ticket completely
 
-**Rewritten 2026-08-12** after Phases 0–2, G5, and eight adversarial review rounds. `NEXT.md` is the
-older short-horizon queue and is now largely superseded by this file.
+**Rewritten 2026-08-13**, after Phases 3–5 shipped, thirteen adversarial rounds, D1–D15 and D9's
+residual, and the merge to `main`. The 2026-08-12 version described Phase 3 as "NEXT" and carried
+pre-Phase-3 numbers throughout; every figure below was re-measured for this rewrite rather than carried.
+
+`NEXT.md` is superseded. [HANDOFF.md](./HANDOFF.md) is the short entry point; this file is the long view.
 
 ---
 
 ## START HERE — first session in a new chat
 
-**Read [CLAUDE.md](./CLAUDE.md) fully first.** It is short and every line was paid for by a measured
-defect. Then read [COMPLETENESS.md](./COMPLETENESS.md) (why Phase 2 is what it is) and
-[eval/phase2/RESULTS.md](./eval/phase2/RESULTS.md) (what the bot can and cannot do today).
+**Read [CLAUDE.md](./CLAUDE.md) fully first.** Every line was paid for by a measured defect. Then
+[DEFECTS.md](./DEFECTS.md) (the full D1–D15 record with evidence), [CALIBRATION.md](./CALIBRATION.md)
+(runs 12 and 13 matter most), [PHASE3.md](./PHASE3.md), [PHASE5.md](./PHASE5.md), [DEMO.md](./DEMO.md).
 
 ```bash
-pnpm install && pnpm build && pnpm test    # 280 tests, ~2 min
-node eval/phase2/run.mjs                   # the 10-ticket run: 7 solved, 3 refused
-cd packages/a11y-verify && node scripts/calibrate-full.mjs   # ACT calibration, ~4 min
+pnpm install && pnpm build && pnpm test          # 886 tests, ~3 min
+node eval/phase2/run.mjs                         # 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED
+node eval/phase5/run.mjs                         # 7 PR-READY / 3 escalated / 0 false PASSes
+cd packages/a11y-verify && node scripts/calibrate-full.mjs   # ~4 min
+#   Run it TWICE and diff the two reports. They are byte-identical, so any move is a finding.
+#   Comparing one run against a number in a file is what hid D11 for eleven rounds.
 ```
 
-> ### ⚠ THIS SECTION IS STALE BELOW THIS LINE — updated 2026-08-13
->
-> Phases 3, 4 and 5 are **built and measured**, and the numbers in the table further down are from before
-> that work. Read **[HANDOFF.md](./HANDOFF.md)** first — it is the current entry point. Then
-> [DEFECTS.md](./DEFECTS.md) (what is open), [PHASE3.md](./PHASE3.md) and [PHASE5.md](./PHASE5.md).
->
-> Current state: branch `integrate-defects`, **840 tests**, `eval/phase2` 7 SOLVED / 2 REFUSED /
-> 1 FIX-REFUSED, `eval/phase5` 7 PR-READY / 3 escalated, calibration false-PASS **0.00%**.
+**On `main` as of 2026-08-13** (`c783659`, a `--no-ff` merge of 38 commits). No remote exists; nothing is
+published. `eval/phase5/results.json` and `derived/calibration-full.json` churn on every run — hash noise
+that reads like a moved number. Keep both out of commits.
 
 ---
 
@@ -42,8 +43,9 @@ assertion if any matching node fails, so a 90%-complete fix returns FAIL. No par
 So: **100% correctness on every ticket the bot accepts, with a deliberately conservative acceptance
 filter.** A refusal costs an escalation. A wrong merged fix costs the trust the whole system runs on.
 
-> **The bot opens a PR only on a PASS verdict.** FAIL, INCONCLUSIVE, baseline-did-not-reproduce,
-> out-of-scope and no-template all comment on the ticket with evidence and hand it back.
+> **The bot produces a patch only on PASS + vacuity-guarded + G5-clean.** Every other path returns a
+> typed escalation carrying the evidence it collected. Seven of ten real tickets reach PR-READY and
+> three escalate, and **the three escalations are the load-bearing half.**
 
 **One correction from Phase 1, measured:** humans do not hit 100% per ticket either — 5 of 10 real tickets
 were follow-up fixes to an earlier accessibility fix. Keep the bar, but state it as *stricter than human*,
@@ -51,19 +53,23 @@ not parity.
 
 ---
 
-## 1. Where this stands (measured 2026-08-12)
+## 1. Where this stands (measured 2026-08-13, on `main`)
 
 | | |
 |---|---|
-| Oracle false-PASS | **0.00%** over 106 known-failing ACT cases, stable across 8 calibration runs |
+| Oracle false-PASS | **0 of 106** known-failing ACT cases, every run since run 13 |
+| Calibration reproducibility | **byte-identical reports across six consecutive runs**; `correctly FAILed` 92/106 |
 | Gates built | **G1, G2a, G2b, G3, G4, G5, G6, G7, G8** — all of them |
-| Tests | **280** green, typecheck and build clean — 17 `aria-at-data` · 23 `assertion-spec` · 8 `gate0` · 232 `a11y-verify`. *(Measured 2026-08-12. The figure was recorded as 255; a session verifying against that number would have chased a phantom regression.)* |
-| Real tickets solved end-to-end | **7 of 10**, 3 refused with evidence, 0 false PASSes |
-| Gate 0 coverage of ACT corpus | 28.1% |
-| Adversarial rounds | **8**, 60+ defects fixed, ~35 of them false-PASSes |
-| Not built | ticket→rule inference · codemods at scale · runner · orchestrator · SCM/tracker adapters · CLI · MCP |
+| Tests | **886** green (17 `aria-at-data` · 29 `assertion-spec` · 71 `gate0` · 118 `inference` · 378 `a11y-verify` · 57 `mcp-server` · 88 `runner` · 111 `codemod` · 17 `cli`) |
+| Real tickets, fixture harness | **7 PR-READY / 3 escalated / 0 false PASSes** |
+| Real ticket, **live Apex** | DMSMVR-4196 → **PR-READY**, three runs across two sessions |
+| Gate 0 | 23 `act:` + 7 `pattern:` templates; 28.1% of the ACT corpus |
+| Inference | 33-key namespace incl. 3 `abstain:` keys. **No LLM SDK, no credential** — host-as-classifier |
+| Adversarial rounds | **13**; D1–D15 plus D9's residual, all closed. [DEFECTS.md](./DEFECTS.md) |
+| Not built | **Jira adapter · PR/SCM adapter** · 29 of 35 transforms · direct merge |
 
-**Everything the oracle needs is now built.** G5 was the last blocked gate; ADR 0002 is resolved.
+**The oracle, the compiler, the classifier, the fixer and the runner are all built.** What is missing is
+reach (transforms) and the two ends of the loop (adapters).
 
 ---
 
@@ -78,57 +84,89 @@ not parity.
 
 ---
 
-## Phase 3 — ticket prose → rule id + selector · **NEXT**
+## Phase 3 — ticket prose → rule id + selector · **BUILT**
 
-Today Gate 0 is handed an ACT rule id by hand. Autonomy requires deriving it from the ticket.
+`packages/inference`. A 33-key namespace, 3 of them explicit `abstain:` keys, validated against a
+catalogue. **The model-shaped step belongs to the host** (PHASE3 §6): the editor's model answers,
+`inference` validates, and the runner takes a validated answer or escalates `NO-KEY`. There is no LLM
+SDK in this repo and no credential — that is a design decision, not an omission.
 
-**The only place a model belongs, and its job stays narrow:** identify *which* rule and *which* element,
-then hand off to a deterministic template. It never authors assertions and never emits a verdict.
+**The remaining gap is statistical, not functional.** Phase 3 is **k=1 with no variance estimate**, and
+PHASE3 §8 already argues that 10 tickets cannot support a precision *rate* regardless of how it is
+computed. Either widen the ticket set or restate the claim as what it is: an existence proof over ten
+cases, not a rate.
 
-Inputs are better than budgeted for: 59 of 60 tickets have descriptions, most cite the specific WCAG
-Understanding page, several name the file and the exact change.
-
-**Build against the existing eval set** — `eval/phase1/tickets/*.json` has 10 real tickets with their
-human fixes already extracted, and `eval/phase2/run.mjs` is a working harness to plug the output into.
-
-**Exit:** measured precision and recall on those 10, held out from whatever tuning you do.
-**Abstention must be preferred to a guess** — a misidentified rule produces a confident fix to the wrong
-problem, the worst output the system can produce.
+**Abstention is preferred to a guess**, and this is enforced rather than encouraged: a misidentified rule
+produces a confident fix to the wrong problem, the worst output the system can produce.
 
 ---
 
-## Phase 4 — codemods over the clean slice (parallel to Phase 3)
+## Phase 4 — codemods over the clean slice · **6 of 35 BUILT**
 
-`packages/act-corpus/data/derived/codemod-backlog.json` ranks 35 rules by frequency × ease. Start with
-the intersection of that backlog and the 15 rules measured clean in both directions.
+`packages/act-corpus/data/derived/codemod-backlog.json` ranks 35 rules by frequency × ease. **Six are
+built**: `insert-skip-link`, `apply-roving-tabindex`, `focus-region-on-open`, `name-card-icon-buttons`,
+`name-toolbar-actions`, `strip-generic-aria-label`.
+
+**29 remain, and the shape is favourable** — 13 Trivial, 12 Easy, 10 Moderate. Highest-scoring unbuilt:
+
+| score | rule | SC | ease / freq |
+|---|---|---|---|
+| 20 | `oj04fd` element in sequential focus order has visible focus | 2.4.7 | Trivial / High |
+| 16 | `6cfa84` element with `aria-hidden` has no focusable content | 4.1.2 | Easy / High |
+| 16 | `b5c3f8` HTML page has `lang` attribute | 3.1.1 | Easy / High |
+| 16 | `5c01ea` ARIA state or property is permitted | — | Easy / High |
+
+**This is the most parallelisable work in the project** and the clearest path to reach.
 
 **Phase 2 established the boundary empirically, and it is sharper than expected:** a codemod handles
 *missing* behaviour well and *wrong* behaviour not at all. Of the 10 tickets, 3 were repairs of existing
-logic and all 3 refused. Do not try to make transforms repair logic — that is authoring, and it is the
-line that keeps a model out of the fix path.
+logic and all 3 refused — and `DMSMVR-5192` shows why the refusal is correct rather than lazy: injecting
+a second `keydown` listener alongside the existing one left focus escaping exactly as before **while
+reporting success**. Do not try to make transforms repair logic. That is authoring, and it is the line
+that keeps a model out of the fix path.
 
 Two carve-outs already decided: contrast codemods always change a brand colour, so they get a PR with
 design sign-off and never auto-merge; `23a2a8` (missing alt text) stays human, because ground truth is in
 pixels and a wrong "decorative" call silently hides real content.
 
-**Exit:** each codemod flips a real ticket's baseline FAIL to PASS on a component harness, and the diff
-follows repo idiom.
+**Exit:** each codemod flips a real ticket's baseline FAIL to PASS, and the diff follows repo idiom
+(`house-style.ts` counts existing usages and follows the majority).
 
 ---
 
-## Phase 5 — the autonomous loop
+## Phase 5 — the autonomous loop · **THE RUNNER IS BUILT; BOTH ADAPTERS ARE NOT**
 
-Ticket → PR, unattended. Webhook · queue · runner worktree · Jira adapter · SCM adapter.
+`runTicket` is PHASE5 §0's twelve steps as **ordinary control flow** — no agent framework, no
+retry-until-success. Every step that cannot proceed returns a typed escalation carrying its evidence.
+The write boundary (`checkScope`) runs at step 8, before anything touches disk. `packages/mcp-server`
+and `packages/cli` are the shipping form: 5 MCP tools, and `wcag` on the command line.
 
-- **Trigger:** status → In Progress on a labelled ticket. Note that In Progress usually signals *a human*
-  started work — assign to a bot user or add a dedicated status, or you get collisions.
-- **Refusals must transition the ticket back with a comment.** Otherwise the ~70% the bot declines sit
-  silently in In Progress and the board rots.
-- **The write boundary is already enforced** — `checkScope()` in `@wcag-bot/assertion-spec`. Wire the
-  runner's diff through it; do not reimplement.
-- **House style is the last multiplier.** A technically-correct `aria-label` in a codebase that uses
-  `<VisuallyHidden>` everywhere passes every gate and gets rejected in review. Resolve deterministically:
-  count existing usages, follow the majority.
+**What is genuinely missing is both ends of the loop, and this is now the largest gap in the project.**
+Verified against the source: there is no Jira adapter and no PR/SCM adapter anywhere in `packages/*/src`.
+A `PR-READY` outcome today is *rendered* and nothing more — a string in the MCP tool output, exit code 0
+from the CLI. So the loop in practice is:
+
+```
+human pastes ticket  →  bot verifies, patches disk, proves the fix  →  human opens the PR
+```
+
+Neither adapter is large next to the oracle work already done, and until they exist the phrase
+"autonomous bot that solves a ticket completely" describes the middle of the pipeline only.
+
+Design notes that still stand, from the original plan:
+
+- **Trigger:** status → In Progress on a labelled ticket. In Progress usually signals *a human* started
+  work — assign to a bot user or add a dedicated status, or you get collisions.
+- **Refusals must transition the ticket back with a comment.** Otherwise everything the bot declines sits
+  silently in In Progress and the board rots. The decline rate is **3 of 10 on the eval set and unmeasured
+  in the wild** — and the wild number is the one that matters here, since Gate 0 covers 28.1% of the ACT
+  corpus. Design the refusal path for "most tickets", not for three.
+- **`checkScope()` already enforces the write boundary.** Wire the adapter's diff through it; do not
+  reimplement.
+- **A live single-instance substrate needs `deps.revertPatch`** (D9). Apex's source is hostPath-mounted
+  and hot-reloads, so writing the patch destroys the baseline the vacuity guard re-reads. Without a
+  reverter the run refuses rather than shipping — correct, but it means such an app can never produce a
+  PR. With one, step 10 measures instead of guessing.
 
 **Exit:** N tickets end-to-end with no human intervention, PR acceptance rate measured per rule class.
 
@@ -136,7 +174,7 @@ Ticket → PR, unattended. Webhook · queue · runner worktree · Jira adapter �
 
 ## Phase 6 — direct merge
 
-~~Gated on G5.~~ **G5 is built** (ADR 0002 resolved), so the remaining gates are all empirical:
+All remaining gates are empirical:
 
 - **≥50 merged PRs at ≥98% acceptance, per rule class.** Rules graduate individually — button-name
   earning trust says nothing about keyboard traps
@@ -153,43 +191,68 @@ every consuming app at once. Recommendation: **fix in mosaic, graduate direct-me
 
 Read this before trusting any number above.
 
-- **The 7/10 runs against reproduced markup, not a live Apex.** The fixtures reproduce each reported
-  defect faithfully and the transforms patch real source with vacuity guards, but a fix landing in Apex's
-  actual component tree is undemonstrated. **This is the single largest gap between the demo and the
-  product.**
+- **~~The 7/10 runs against reproduced markup, not a live Apex.~~ CLOSED.** This was recorded as *"the
+  single largest gap between the demo and the product"*. DMSMVR-4196 now reaches PR-READY against the
+  running app three times across two sessions, with the fix written into real React source, the defect
+  reproduced after the fix was physically taken off disk, and G5 clean over 727 elements. **The largest
+  gap is now the two adapters** (Phase 5).
+- **One ticket is not a rate.** The live result is an existence proof on one ticket and one rule class.
+  Nine of the ten still run against reproduced markup.
 - **Keyboard verification is Chromium-only.** Measured: Firefox cannot tab past an iframe from the parent
   document, and WebKit will not Tab to a button at all unless macOS Full Keyboard Access is on. G2b is
-  Chromium-only too, because CDP is. Both now abstain with an accurate reason rather than a wrong one.
+  Chromium-only too, because CDP is. Both abstain with an accurate reason rather than a wrong one.
 - **The ACT corpus cannot see most of what review found.** Of 1,134 fixtures, **zero** have custom
   elements, slots, RTL, CSS transitions, `outline-offset`, a native `<dialog>`, a modern colour syntax, or
-  an accessible name needing YAML quoting. Round 8's worst finding moves zero ACT cases. **Calibration and
-  adversarial review measure disjoint things**; a green calibration after a review round means "no
-  regression", never "verified".
-- **Assume a ninth review round finds more.** Eight rounds, every one found false-PASSes in code with
-  passing tests. Two of this session's fixes were themselves defects introduced while fixing something
-  else, and one over-reach was caught only by calibration, not by 217 unit tests.
+  an accessible name needing YAML quoting. **Calibration and adversarial review measure disjoint things**;
+  a green calibration after a review round means "no regression", never "verified".
+- **Calibration cannot see G4** — `calibrate-full.mjs` never instantiates it. Green calibration after a
+  G4 change means "not measured".
+- **Assume a fourteenth review round finds more.** Thirteen rounds, every one found real defects in code
+  with passing tests. D9's residual was found *while verifying D9's own fix*, and the half that mattered —
+  the fail-open one — was named in none of the three documents that discussed the race.
 - **`sv-mosaic` is still not checked out**, so there is no held-out set for a per-ticket completeness rate.
+- **7 stale git worktrees** under `.claude/worktrees/`, and `.claude/` is **not gitignored** — it holds six
+  full copies of the source, so a single `git add -A` would commit the tree six times over. They also
+  shadow every repo-wide grep with duplicate hits.
 
 ---
 
 ## Rules that keep paying for themselves
 
-- **Re-run calibration after every review round.** It caught an over-reach the whole unit suite missed.
+- **Re-run calibration after every review round** — twice, and diff the two runs. Never against a number
+  in a file: that is what hid D11 for eleven rounds.
 - **Fix a class, not an instance.** Shadow-root blindness was fixed gate-by-gate across three rounds
   because nobody swept. When a defect is found in one gate, check every gate.
+- **Treat "optional with a safe-looking default" as a defect smell.** Six fields have now defaulted to the
+  wrong side: `expectedAssertionIds: []`, `EMPTY_REGRESSION`, `.catch(() => -1)`, `mutatesPage?`,
+  `applyPatch?`, `ApplyOutcome.written?`.
+- **A number that moves is a defect in the instrument until proven otherwise, never a law of the world.**
+  Both halves of D11 were first written down as unfixable properties of the fixtures. Both were ordinary
+  discarded observations.
+- **Markup declares; only the browser acts.** For anything timing-shaped, observe it before writing down a
+  cause. Three rounds in a row failed this on one fixture class.
+- **A race has two sides, and the one that gets written down is the one that fails safely.** Step 10's
+  revert-side race was named as an open hardening in three documents because it produces a loud
+  `VACUOUS-PASS`. The identical race on the re-apply side failed *open* and appeared in none of them.
+- **A write landing is not the app serving it.** Poll the substrate until it agrees rather than reading it
+  once — each attempt is a real verification, so it is free when the app was ready.
 - **`pnpm build && pnpm test`**, and if a change seems not to take, delete `dist` — tsc's incremental
   build has silently served stale output more than once.
-- **Vary which node in the subtree carries the property.** Several false-PASSes lived one level down from
-  where the check looked.
-- **A number that moves is a finding, not a test to relax.**
+- **Never `git stash`** — worktrees share one stack and three parallel agents collided on it. For
+  before/after use `git checkout <base-sha> -- <path>` then `git checkout HEAD -- <path>`, and **commit
+  before the red-before demo**.
 
 ---
 
 ## Critical path
 
 ```
-Phases 0-2 ─┬─▶ Phase 3 (ticket→rule) ─┐
-            └─▶ Phase 4 (codemods) ────┴─▶ Phase 5 (loop) ──▶ Phase 6 (direct merge)
+Phases 0-2 ─┬─▶ Phase 3 (ticket→rule)  BUILT ──┐
+            └─▶ Phase 4 (codemods)  6 of 35 ───┴─▶ Phase 5 ──▶ Phase 6 (direct merge)
+                                                    runner BUILT
+                                                    adapters NOT BUILT  ◀── the gap
 ```
 
-Phases 3 and 4 are independent and can run in either order or together. Phase 5 needs both.
+Phase 4's remaining 29 transforms and Phase 5's two adapters are **independent**, and neither blocks the
+other. The adapters are the shorter path to a loop that runs unattended; the transforms are the longer
+path to one that runs often. Phase 6 needs both, plus merged-PR evidence nobody has yet.

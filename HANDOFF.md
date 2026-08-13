@@ -1,6 +1,7 @@
 # Handoff — 2026-08-13
 
-The current entry point. `ROADMAP.md` is stale below its first section; `NEXT.md` was superseded long ago.
+The short entry point. [ROADMAP.md](./ROADMAP.md) is the long view and was **rewritten 2026-08-13** —
+no longer stale, and it carries the ranked Phase 4 backlog and the adapter gap. `NEXT.md` is superseded.
 
 **Every defect D1–D15 is closed, and so is D9's residual.** What is left is reach (more transforms, the
 two adapters) and one decision: nothing is merged to `main`.
@@ -34,7 +35,8 @@ cd packages/a11y-verify && node scripts/calibrate-full.mjs   # 0/106 false-PASS,
 | `mcp-server` · `cli` | the shipping form: 5 MCP tools, host-as-classifier; `wcag` on the CLI |
 
 **Read in this order:** `CLAUDE.md` (fully — every line was paid for by a measured defect) ·
-`DEFECTS.md` (the full record, D1–D15, with evidence) · `CALIBRATION.md` (runs 12 and 13 matter most) ·
+`DEFECTS.md` (the full record, D1–D15 and D9's residual, with evidence) · `CALIBRATION.md` (runs 12 and
+13 matter most) · `ROADMAP.md` (the long view — what is built, what is not, and the ranked backlog) ·
 `PHASE3.md` · `PHASE5.md` · `DEMO.md`.
 
 ---
