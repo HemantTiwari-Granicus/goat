@@ -101,15 +101,45 @@ nothing to do with this bot. Regenerating first (`make-run-input.mjs` stages a
 fresh copy every time) avoids this entirely — it is not an optimisation, it is
 required for a second run to mean the same thing as the first.
 
-## What's next (not exercised by this README)
+## Full loop
 
-A `PR-READY` outcome is exactly what `wcag prepare-pr` (see `wcag help`,
-or `packages/scm-adapter/README.md`) turns into a branch, a commit and a
-local PR artifact: wrap `wcag run --json`'s `{ outcome, ... }` as
-`{ outcome: <that outcome>, ticket: {key, title?, url?, wcagSc?} }` in a file
-and pass it as `--outcome`. Not spelled out as a tested one-liner here —
-`packages/scm-adapter/test/cli.test.ts` and `packages/cli/test/cli.test.ts`
-are what cover that command; this README's job is `wcag run` alone.
+`full-loop.mjs` chains the four product steps on this machine — fixture pull,
+classify, `wcag run`, local PR artifact — without inventing any new package
+API. From the repo root, after `pnpm install && pnpm build`:
+
+```bash
+# Default: skip the live model (--key act:97a4e1). DMSMVR-4569 has a bounded
+# codemod under that key, so the demo reaches PR-READY without cursor-agent.
+node eval/demo/full-loop.mjs
+
+# Optional: pipe the host model (requires cursor-agent on PATH)
+node eval/demo/full-loop.mjs --classify
+```
+
+What each stage calls:
+
+1. **pull** — `packages/jira-adapter/dist/bin/pull.js` against
+   `eval/phase1/tickets`, key `DMSMVR-4569`, base URL `https://jira.granicus.com`.
+2. **classify** — default bakes `--key act:97a4e1` into the run input (see
+   `--help` for why). `--classify` pipes
+   `wcag prompt --ticket <t> | cursor-agent -p --output-format text | wcag classify --ticket-key DMSMVR-4569 --answer -`.
+3. **run** — regenerates input via `make-run-input.mjs` (never reuse a stale
+   file), inits a nested git repo in the staged tree so prepare-pr has a work
+   tree, then `wcag run --input … --fixer <file-URL to fix-agent/loadable.js> --json`.
+4. **prepare-pr** — wraps the JSON outcome as `{ outcome, ticket }` and runs
+   `packages/scm-adapter/dist/bin/prepare-pr.js` against the staged repo, writing
+   `pr.md` under a fresh `os.tmpdir()` work directory (path printed).
+
+Exit `0` only when every stage succeeds; otherwise the first failing stage's
+code. The summary block names every artifact. Do not pin a `specId` from the
+transcript — it hashes absolute paths and varies per checkout by design.
+
+## What's next (not exercised by the short command above)
+
+A `PR-READY` outcome is exactly what `wcag prepare-pr` / the scm-adapter bin
+turns into a branch, a commit and a local PR artifact. `full-loop.mjs` is the
+tested one-liner for that; `packages/scm-adapter/test/cli.test.ts` and
+`packages/cli/test/cli.test.ts` cover the command in isolation.
 
 ## Files here
 
@@ -117,4 +147,5 @@ are what cover that command; this README's job is `wcag run` alone.
 |---|---|
 | `run-input.example.json` | A real `RunTicketInput` for DMSMVR-4569, minus two placeholder fields that must be absolute. |
 | `make-run-input.mjs` | Resolves those two fields for the current checkout and stages the file they name. Prints the resolved JSON to stdout, a usage hint to stderr. |
+| `full-loop.mjs` | End-to-end demo: pull → classify → run → local `pr.md`. |
 | `.work/` | Created by `make-run-input.mjs`; gitignored (`.gitignore` in this directory), safe to delete between runs. |
