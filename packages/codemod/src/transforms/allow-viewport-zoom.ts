@@ -29,7 +29,7 @@ import { escapeAttributeValue, getAttribute } from '../html/attrs.js';
 import { applyEdits, type RangeEdit } from '../html/edit.js';
 import { eachOpenTag } from '../html/tags.js';
 import { refuse, type AttributeChange } from '../types.js';
-import { type Transform } from './kit.js';
+import { rejectSectionParam, type Transform } from './kit.js';
 
 /** The floor SC 1.4.4 needs: text must reach 200%. */
 const MIN_MAX_SCALE = 2;
@@ -38,6 +38,9 @@ const isViewport = (tag: string): boolean =>
   getAttribute(tag, 'name')?.value?.trim().toLowerCase() === 'viewport';
 
 export const allowViewportZoom: Transform = (context) => {
+  const scoped = rejectSectionParam(context, 'the viewport meta belongs to the document head, not to any section');
+  if (scoped) return scoped;
+
   const changes: string[] = [];
   const attributeChanges: AttributeChange[] = [];
   const notes: string[] = [];

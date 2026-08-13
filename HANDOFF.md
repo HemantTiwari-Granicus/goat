@@ -16,10 +16,10 @@ a small number nobody re-measured, in a repo whose own rule is that a number tha
 The last 15 commits are the last two sessions, `4615a1d..38dbd8d`.
 
 ```bash
-pnpm install && pnpm build && pnpm test          # 917 tests, ~3 min
+pnpm install && pnpm build && pnpm test          # 954 tests, ~3 min
 node eval/phase2/run.mjs                         # 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED
 node eval/phase5/run.mjs                         # 7 PR-READY / 3 escalated / 0 false PASSes
-node eval/phase4/verify-transforms.mjs           # 17/18 real ACT corpus failures fixed
+node eval/phase4/verify-transforms.mjs           # 38/38 decidable ACT corpus failures handled
 cd packages/a11y-verify && node scripts/calibrate-full.mjs   # 0/106 false-PASS, 92/106 correctly FAILed
 #   Run it TWICE and diff the two reports. They are byte-identical now, so any move is a finding.
 #   Comparing one run against a number in a file is what hid D11 for eleven rounds.
@@ -31,7 +31,7 @@ cd packages/a11y-verify && node scripts/calibrate-full.mjs   # 0/106 false-PASS,
 | `a11y-verify` | the oracle — G1, G2a, G2b, G3, G4, G5, G6, G7, G8 |
 | `gate0` | `compileFromKey` — 23 `act:` + 7 `pattern:` templates |
 | `inference` | prose → key. 33-key namespace incl. 3 `abstain:` keys. No LLM SDK, no credential |
-| `codemod` | 11 file-based transforms; a patch is data, only the runner writes — and now un-writes |
+| `codemod` | 17 transforms (16 markup, 1 CSS); a patch is data, only the runner writes — and now un-writes |
 | `runner` | `runTicket` — PHASE5 §0's twelve steps, one escalation variant per cause |
 | `mcp-server` · `cli` | the shipping form: 5 MCP tools, host-as-classifier; `wcag` on the CLI |
 
@@ -72,31 +72,43 @@ Both, plus a third the list did not name. See `DEFECTS.md` → *D9 residual*.
   and reachable by any app that rebuilds slower than a page load); here the settle is insurance that
   costs nothing. Tree restored byte-identical, scratch branch deleted, credential deleted.
 
-### 3. Reach — the actual product work · **11 of 35 built, up from 6 on 2026-08-13**
-`packages/act-corpus/data/derived/codemod-backlog.json` ranks the remaining 24 by frequency × ease.
+### 3. Reach — **17 transforms, and every rule the oracle can decide is now covered**
+Up from 6 on 2026-08-13. Thirteen of the 35 backlog rules have a transform, and **no remaining
+backlog rule has a Gate 0 template** — coverage is now bounded by the oracle, not by effort.
 
-Batch 2 added `allow-viewport-zoom`, `set-html-lang`, `hide-focusable-from-aria-hidden`,
-`strip-invalid-role` and `strip-undefined-aria-attrs` — picked because Gate 0 already had a template
-for each rule, so **the shipped oracle verifies them against the W3C ACT corpus** instead of against
-fixtures written by whoever wrote the transform. `node eval/phase4/verify-transforms.mjs`:
-**17 of 18 real corpus failures fixed, which is every one the oracle can decide** (the 18th was
-already an INCONCLUSIVE abstention before this work). It exits non-zero on any regression.
+`node eval/phase4/verify-transforms.mjs` → **38 of 38 decidable ACT corpus failures handled
+correctly**: 34 fixed and oracle-confirmed, 4 correctly refused. Ten further cases are declared
+pre-existing oracle abstentions, counted neither way. Non-zero exit on any regression.
 
-Two findings worth carrying, both invisible to a self-authored fixture:
+Added: `allow-viewport-zoom`, `set-html-lang` (covers b5c3f8 *and* bf051a),
+`hide-focusable-from-aria-hidden`, `strip-invalid-role`, `strip-undefined-aria-attrs`,
+`remove-meta-refresh`, `drop-broken-headers-attr`, `strip-aria-not-permitted`,
+`restore-focus-indicator` (the only one that edits CSS), `wire-existing-label` (a split rule — it
+repairs miswired labels and refuses to write missing ones), `strengthen-text-contrast` (arithmetic;
+its diff must never auto-merge, because it always changes a visible brand colour).
 
-- **A complete removal fix can make the rule inapplicable** — remove the only bad `role` on the page
-  and axe has nothing to evaluate, so the verdict is INCONCLUSIVE rather than PASS. That is the
-  oracle being right, so the harness confirms these separately with a G8 `dom` assertion built from
-  the transform's own `attributeChanges`, where absence is a FAIL and not an abstention.
-- **`maximum-scale=yes` really does fail.** The first cut kept it, reasoning an unparseable value is
-  ignored and therefore harmless; ACT labels it `failed` and the oracle reproduced that unprompted.
+**Why the remaining 22 are not more of the same.** None has a Gate 0 template. Five are in
+`KNOWN_ENGINE_GAPS` — templates *removed* after calibration measured them false-PASSing (`6a7281`) or
+never firing (`e6952f`/`3ea0c8` delegate to axe's `duplicate-id`, which axe ships **disabled**).
+A transform for those can never reach PR-READY: the runner cannot reproduce a baseline the oracle
+will not decide, so every run escalates at step 5. Each needs **a bespoke check first**, and the
+check is the larger half. Building the transform first claims coverage the system does not have,
+which `templates.ts` records as the actual defect the last round corrected.
 
-Still missing: **no Jira adapter, no PR adapter** — the two ends of the Phase 5 loop, and the largest
-remaining gap. Phase 3 is k=1 with no variance estimate, and PHASE3 §8 explains why 10 tickets cannot
-support a precision *rate* regardless.
+Three properties of the phase-4 harness worth keeping:
+- **A refusal counts as correct only when declared in advance** (`mustRefuse`), and an *unexpected
+  fix* on a declared-refusal case fails too — that direction catches a transform inventing content.
+- **Abstentions are declared with their measured reason.** A NEW one still fails the run.
+- **A removal fix can make the rule inapplicable** — remove the only bad `role` and axe has nothing
+  to evaluate, so the verdict is INCONCLUSIVE, not PASS. Those are confirmed by a second G8 `dom`
+  assertion built from the transform's own `attributeChanges`, where absence is a FAIL.
 
-Next up the ranked list is `oj04fd` (visible focus, score 20, Trivial) — note it is the first
-transform that edits a **stylesheet** rather than markup, so it needs a CSS path the others did not.
+Two findings the corpus produced that a self-authored fixture would have hidden: `maximum-scale=yes`
+is a real failure (an unparseable scale is not "no limit"), and a CSS comment sharing a declaration
+segment made `restore-focus-indicator` refuse a case the oracle had just reproduced.
+
+Still missing: **no Jira adapter, no PR adapter** — the two ends of the Phase 5 loop, and now
+unambiguously the largest gap. Phase 3 is k=1 with no variance estimate.
 
 ---
 

@@ -1,21 +1,26 @@
 /**
- * Iterate the open tags of a source window.
+ * Iterate the open tags of a source window — quote- and brace-aware.
  *
- * `[^>]*>` is the same approximation `strip-generic-aria-label` already uses,
- * and it is wrong in exactly one way: an attribute value containing a literal
- * `>` ends the match early. That is survivable here because every transform
- * built on this only ever *removes* a named attribute or appends one, and a
+ * **The first version used `/<([A-Za-z][-\w:.]*)\b[^>]*>/g` and its docstring
+ * argued that truncating on a `>` inside an attribute was safe, because "a
  * truncated tag fails the attribute lookup rather than matching the wrong
- * element — a skipped fix, which the oracle then reports as still-failing.
+ * element — a skipped fix". Adversarial review proved that reasoning applies
+ * only to REMOVALS.** `setAttribute` inserts before the tag's last character,
+ * and on a truncated tag that character is a `>` sitting inside an attribute
+ * value, so appending corrupts the file:
  *
- * The alternative is a real parser, which changes what a "patch" is: these
- * transforms return the author's own bytes with one attribute edited, and a
- * parse/serialise round trip would reformat untouched markup and bury the
- * change. `buildPatch` checks the claimed change against the actual diff, so
- * incidental rewrites are not free.
+ *     <button onClick={() => go()}>   →   <button onClick={() = tabindex="-1"> go()}>
+ *     <html data-nav="a > b">         →   <html data-nav="a lang="en"> b">
+ *
+ * The first is a syntax error in a `.tsx` file, and every JSX arrow handler on a
+ * focusable element inside `aria-hidden` hits it. Apex is React, so this was not
+ * a theoretical input.
+ *
+ * Scanning now tracks quotes and JSX brace depth, so a `>` only ends the tag
+ * when it is genuinely outside both. A tag whose quotes never close runs to the
+ * end of the file, which yields no usable attributes and therefore no edit —
+ * the safe direction.
  */
-
-const OPEN_TAG = /<([A-Za-z][-\w:.]*)\b[^>]*>/g;
 
 export interface OpenTag {
   /** Lower-cased element name. */
@@ -24,13 +29,89 @@ export interface OpenTag {
   readonly tag: string;
   /** Offset of the tag within the window it was found in. */
   readonly index: number;
+  /** `<br />`, `<Foo />` — a self-closing tag has no children. */
+  readonly selfClosing: boolean;
 }
 
-export function eachOpenTag(window: string): OpenTag[] {
+const TAG_START = /<([A-Za-z][-\w:.]*)/g;
+
+/**
+ * Regions a markup transform must not edit: comments, and the contents of
+ * `<script>`/`<style>`.
+ *
+ * A transform that rewrites commented-out markup reports a change that alters
+ * nothing a browser will ever read — `buildPatch` only checks that *some* diff
+ * exists, so the false claim passes every check downstream. Review demonstrated
+ * it on both `strip-invalid-role` and `hide-focusable-from-aria-hidden`.
+ */
+export function inertRegions(text: string): { start: number; end: number }[] {
+  const out: { start: number; end: number }[] = [];
+  const COMMENT = /<!--[\s\S]*?(?:-->|$)/g;
+  for (let m = COMMENT.exec(text); m; m = COMMENT.exec(text)) {
+    out.push({ start: m.index, end: m.index + m[0].length });
+  }
+  const RAW = /<(script|style)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi;
+  for (let m = RAW.exec(text); m; m = RAW.exec(text)) {
+    out.push({ start: m.index, end: m.index + m[0].length });
+  }
+  return out;
+}
+
+/**
+ * Find the `>` that really ends this open tag.
+ *
+ * Returns `null` when the tag never closes — an unterminated quote, most often,
+ * which means the source is not markup this transform can reason about.
+ */
+function endOfTag(text: string, from: number): number | null {
+  let quote: string | null = null;
+  let braces = 0;
+  for (let i = from; i < text.length; i++) {
+    const c = text[i] as string;
+    if (quote !== null) {
+      if (c === quote) quote = null;
+      continue;
+    }
+    if (c === '"' || c === "'") {
+      quote = c;
+      continue;
+    }
+    // JSX: `onClick={() => go()}` legitimately contains `>` and quotes.
+    if (c === '{') {
+      braces++;
+      continue;
+    }
+    if (c === '}') {
+      if (braces > 0) braces--;
+      continue;
+    }
+    if (braces > 0) continue;
+    if (c === '>') return i;
+    if (c === '<') return null; // a new tag started — this one never closed
+  }
+  return null;
+}
+
+export function eachOpenTag(window: string, options?: { includeInert?: boolean }): OpenTag[] {
+  const skip = options?.includeInert === true ? [] : inertRegions(window);
+  const inInert = (i: number) => skip.some((r) => i >= r.start && i < r.end);
+
   const out: OpenTag[] = [];
-  OPEN_TAG.lastIndex = 0;
-  for (let m = OPEN_TAG.exec(window); m; m = OPEN_TAG.exec(window)) {
-    out.push({ name: (m[1] as string).toLowerCase(), tag: m[0], index: m.index });
+  TAG_START.lastIndex = 0;
+  for (let m = TAG_START.exec(window); m; m = TAG_START.exec(window)) {
+    if (inInert(m.index)) continue;
+    const end = endOfTag(window, m.index + m[0].length);
+    if (end === null) continue;
+    const tag = window.slice(m.index, end + 1);
+    out.push({
+      name: (m[1] as string).toLowerCase(),
+      tag,
+      index: m.index,
+      selfClosing: /\/\s*>$/.test(tag),
+    });
+    // Resume after this tag so a `<` inside an attribute value cannot be read
+    // as the start of another one.
+    TAG_START.lastIndex = end + 1;
   }
   return out;
 }

@@ -62,29 +62,114 @@ const CASES = [
   { codemod: 'hide-focusable-from-aria-hidden', rule: '6cfa84', params: {}, sc: '4.1.2' },
   { codemod: 'strip-invalid-role', rule: '674b10', params: {}, sc: '1.3.1' },
   { codemod: 'strip-undefined-aria-attrs', rule: '5f99a7', params: {}, sc: '4.1.2' },
+  // Batch 3. `set-html-lang` appears twice on purpose: b5c3f8 is "no lang" and
+  // bf051a is "a lang naming no language", and one transform answers both.
+  { codemod: 'remove-meta-refresh', rule: 'bc659a', params: {}, sc: '2.2.1' },
+  { codemod: 'drop-broken-headers-attr', rule: 'a25f45', params: {}, sc: '1.3.1' },
+  { codemod: 'set-html-lang', rule: 'bf051a', params: { lang: 'en' }, sc: '3.1.1' },
+  { codemod: 'strip-aria-not-permitted', rule: '5c01ea', params: {}, sc: '4.1.2' },
+  {
+    codemod: 'restore-focus-indicator',
+    rule: 'oj04fd',
+    params: {},
+    sc: '2.4.7',
+    // The suppression is in a linked stylesheet, not the page. Handing the
+    // transform only the HTML would produce a correct refusal on a fixable case.
+    assets: ['test-assets/focus-visible-oj04fd/styles.css'],
+  },
+  {
+    codemod: 'wire-existing-label',
+    rule: 'e086e5',
+    params: {},
+    sc: '4.1.2',
+    // A SPLIT rule, and the only one here where refusing is the correct answer
+    // for most cases. Half of unnamed fields have label text already in the DOM
+    // and merely miswired; the other half have none, and naming those means
+    // writing the label. Listing the expected refusals here is what stops this
+    // harness from rewarding a transform that "fixes" them by inventing text —
+    // an unexpected REFUSED still fails, and so does an unexpected FIX.
+    mustRefuse: {
+      '41595c4b33d1b0f57d8acddf80fcdb3f45e50259': 'no label text exists anywhere — <input disabled />',
+      '84e492b81cec73eb4b9996290cc34fb01a911d0c': 'aria-label is whitespace, and no other text to reuse',
+      'ac208d5116efc2a0fb06d2a414cd8a600a5b3723': 'aria-labelledby resolves, but to an EMPTY element',
+      'a9ff16fec8b977eb20b51b2150574b06bb81a177': 'textbox content is the VALUE, not a label',
+      '2531f5fa4a4c2f8f357de91cc8a54e244fd1e3d1': 'a <div> before an <input> is proximity, not association',
+    },
+  },
+  { codemod: 'strengthen-text-contrast', rule: 'afw4f7', params: {}, sc: '1.4.3' },
 ];
+
+/**
+ * Cases the ORACLE cannot decide at baseline, declared in advance with the
+ * measured reason.
+ *
+ * Every one of these was already INCONCLUSIVE in the calibration snapshot taken
+ * before any transform in this batch existed — they are part of the standing
+ * 14/106 abstentions, not damage done here. Declaring them is what keeps this
+ * honest in both directions: a listed case cannot silently count as a fix, and
+ * a NEW abstention still fails the run rather than being absorbed as noise.
+ *
+ * The `e086e5` three are one finding, not three: Gate 0's template for that rule
+ * has applicability `input…, select, textarea`, which does not match
+ * `[role="textbox"]` — so a custom-role widget never matches and the assertion
+ * is inapplicable. That is a real coverage gap in the TEMPLATE, and it is the
+ * same element class `wire-existing-label` exists to repair. Widening the
+ * selector would change what calibration measures, so it needs its own measured
+ * round rather than a quiet edit here.
+ */
+const ORACLE_ABSTAINS = {
+  '237081473ffc97a08ded45307d2b2c99660c1380': 'aria-hidden-focus returns `incomplete`; axe could not determine it',
+  '1547b7ef694cffb1d6c097c593fedcc5c4a9a18a': 'Gate 0 e086e5 applicability excludes [role=textbox]',
+  '5891d23a51ac07d7b85d2b469f970637d45a6382': 'Gate 0 e086e5 applicability excludes [role=textbox]',
+  'a9ff16fec8b977eb20b51b2150574b06bb81a177': 'Gate 0 e086e5 applicability excludes [role=textbox]',
+  // Six of afw4f7's eight failures put text over something whose effective
+  // colour is a RENDERED property — a gradient, a photograph, alpha, an
+  // element opacity, a shadow root, an offset background image. The contrast
+  // gate abstains on every one, and `strengthen-text-contrast` refuses them for
+  // the same reason. Two cases remain decidable, and both are solid-on-solid.
+  '76cfbf9680b3ecc83029d8eefc6e037bd5075fab': 'contrast gate abstains — gradient background',
+  '11ec274fc1fdac1792436368e7ad1b25bfa50370': 'contrast gate abstains — background photograph',
+  '732a994857350f2e945ddd88e8767819a29e720f': 'contrast gate abstains — rgba() text colour',
+  '71886cad36622fb466cf3177a341ade74322f0fe': 'contrast gate abstains — opacity on the element',
+  '6f8fa71c663ca8e52324a3dddbd4a2d60140dba1': 'contrast gate abstains — text inside a shadow root',
+  'e1094dcd0697b11e6228556c7c4da9703786e3d2': 'contrast gate abstains — offset background image',
+};
 
 const PATCHED_DIR = join(corpus, 'cases-patched');
 rmSync(PATCHED_DIR, { recursive: true, force: true });
-mkdirSync(PATCHED_DIR, { recursive: true });
+mkdirSync(join(PATCHED_DIR, 'cases'), { recursive: true });
 
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.gif': 'image/gif', '.mp3': 'audio/mpeg', '.vtt': 'text/vtt',
 };
-const server = createServer(async (req, res) => {
-  try {
-    const path = decodeURIComponent((req.url ?? '/').split('?')[0]);
-    const body = await readFile(join(corpus, path.replace(/^\//, '')));
-    res.writeHead(200, { 'content-type': MIME[extname(path)] ?? 'application/octet-stream' });
-    res.end(body);
-  } catch {
+const serve = (roots) =>
+  createServer(async (req, res) => {
+    const path = decodeURIComponent((req.url ?? '/').split('?')[0]).replace(/^\//, '');
+    for (const root of roots) {
+      try {
+        const body = await readFile(join(root, path));
+        res.writeHead(200, { 'content-type': MIME[extname(path)] ?? 'application/octet-stream' });
+        return res.end(body);
+      } catch {
+        /* try the next root */
+      }
+    }
     res.writeHead(404).end('not found');
-  }
-});
+  });
+
+const server = serve([corpus]);
+// The patched origin OVERLAYS the corpus: a file the transform rewrote is served
+// from `cases-patched/`, everything else falls through to the original. Needed
+// because `restore-focus-indicator` edits a `<link>`ed stylesheet, and the page
+// requests it by an absolute path — so without an overlay the patched page would
+// silently load the ORIGINAL css and the fix would appear not to work.
+const patchedServer = serve([PATCHED_DIR, corpus]);
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
+await new Promise((r) => patchedServer.listen(0, '127.0.0.1', r));
 const ORIGIN = `http://127.0.0.1:${server.address().port}`;
+const PATCHED_ORIGIN = `http://127.0.0.1:${patchedServer.address().port}`;
 
 const browser = await chromium.launch();
 
@@ -139,10 +224,12 @@ async function verifyAt(url, spec, gatesFor) {
   const context = await browser.newContext();
   const page = await context.newPage();
   // Same two policies calibration applies: nothing off-origin, and no
-  // navigation this script did not ask for.
+  // navigation this script did not ask for. "Origin" is whichever server this
+  // URL came from — the patched run must be allowed to load its own assets.
+  const allowed = url.startsWith(PATCHED_ORIGIN) ? PATCHED_ORIGIN : ORIGIN;
   await page.route('**/*', (route) => {
     const target = route.request().url();
-    if (target.startsWith(ORIGIN)) return route.continue();
+    if (target.startsWith(allowed)) return route.continue();
     return route.abort();
   });
   try {
@@ -173,7 +260,7 @@ const report = [];
 let totalCases = 0;
 let totalFixed = 0;
 
-for (const { codemod, rule, params, sc } of CASES) {
+for (const { codemod, rule, params, sc, assets, mustRefuse } of CASES) {
   const transform = TRANSFORMS[codemod];
   if (!transform) throw new Error(`no transform named ${codemod}`);
 
@@ -202,27 +289,67 @@ for (const { codemod, rule, params, sc } of CASES) {
     // The corpus says this markup fails. If our oracle disagrees, the case
     // cannot demonstrate a fix — report it rather than counting it either way.
     if (before.verdict !== 'FAIL') {
-      report.push({ codemod, id, outcome: 'UNREPRODUCED', before: before.verdict });
-      console.log(`  ${w(id.slice(0, 12), 16)}${w(before.verdict, 16)}${w('-', 16)}${w('UNREPRODUCED', 20)}oracle did not reproduce the corpus failure`);
+      const known = ORACLE_ABSTAINS[id];
+      report.push({ codemod, id, outcome: known ? 'ORACLE-ABSTAINS' : 'UNREPRODUCED', before: before.verdict });
+      console.log(
+        `  ${w(id.slice(0, 12), 16)}${w(before.verdict, 16)}${w('-', 16)}${w(known ? 'ORACLE-ABSTAINS' : 'UNREPRODUCED', 26)}${(known ?? 'NEW: oracle did not reproduce the corpus failure').slice(0, 44)}`,
+      );
       continue;
     }
 
-    const result = transform({ files: [{ path: `cases/${id}.html`, text: source }], params, houseStyle: { quote: '"', indent: '\t', semicolons: true } });
+    // Linked assets the transform must be able to see. `restore-focus-indicator`
+    // is the reason: its defect lives in a stylesheet the page `<link>`s, and a
+    // transform handed only the HTML would correctly refuse a fixable case.
+    const files = [{ path: `cases/${id}.html`, text: source }];
+    for (const asset of assets ?? []) {
+      try {
+        files.push({ path: asset, text: readFileSync(join(corpus, asset), 'utf8') });
+      } catch {
+        console.log(`  ! asset ${asset} not readable — the transform will see only the page`);
+      }
+    }
+
+    const expectedRefusal = mustRefuse?.[id];
+    const result = transform({ files, params, houseStyle: { quote: '"', indent: '\t', semicolons: true } });
+
     if (!result.ok) {
-      report.push({ codemod, id, outcome: 'REFUSED', kind: result.kind });
-      console.log(`  ${w(id.slice(0, 12), 16)}${w('FAIL', 16)}${w('-', 16)}${w(`REFUSED ${result.kind}`, 20)}${result.reason.slice(0, 46)}`);
+      // A refusal is only a success when it was DECLARED in advance. Accepting
+      // any refusal as "working as intended" would make this harness unable to
+      // fail, which is the shape of a vacuous test.
+      const right = expectedRefusal !== undefined;
+      if (right) totalFixed++;
+      report.push({ codemod, id, outcome: right ? 'CORRECTLY-REFUSED' : 'REFUSED', kind: result.kind });
+      console.log(
+        `  ${w(id.slice(0, 12), 16)}${w('FAIL', 16)}${w('-', 16)}${w(right ? 'CORRECTLY-REFUSED' : `REFUSED ${result.kind}`, 26)}${(right ? expectedRefusal : result.reason).slice(0, 44)}`,
+      );
       continue;
     }
 
-    const patched = result.edits[0];
+    if (expectedRefusal !== undefined) {
+      report.push({ codemod, id, outcome: 'SHOULD-HAVE-REFUSED', kind: 'fixed-a-case-that-needs-a-human' });
+      console.log(
+        `  ${w(id.slice(0, 12), 16)}${w('FAIL', 16)}${w('-', 16)}${w('SHOULD-HAVE-REFUSED', 26)}${expectedRefusal.slice(0, 44)}`,
+      );
+      continue;
+    }
+
+    const patchedUrl = `${PATCHED_ORIGIN}/cases/${id}.html`;
     const patchedSpec = compileFromRule({
       actRuleId: rule,
       ticket: { key: `ACT-${rule}`, url: `https://www.w3.org/WAI/standards-guidelines/act/rules/${rule}/`, title: tc.ruleName, body: '' },
-      substrate: { kind: 'page', url: `${ORIGIN}/cases-patched/${id}.html` },
+      substrate: { kind: 'page', url: patchedUrl },
     });
-    writeFileSync(join(PATCHED_DIR, `${id}.html`), patched.after);
 
-    const after = await verifyAt(`${ORIGIN}/cases-patched/${id}.html`, patchedSpec.spec);
+    // Every edited file is written at its own path under the overlay, so a
+    // patched stylesheet is found by the same URL the page already requests.
+    // The unpatched HTML is written too, so a CSS-only fix still has a page.
+    writeFileSync(join(PATCHED_DIR, `cases/${id}.html`), source);
+    for (const e of result.edits) {
+      mkdirSync(dirname(join(PATCHED_DIR, e.path)), { recursive: true });
+      writeFileSync(join(PATCHED_DIR, e.path), e.after);
+    }
+
+    const after = await verifyAt(patchedUrl, patchedSpec.spec);
 
     // PASS is the plain result. `inapplicable` is upgraded to FIXED only when a
     // second, independent check confirms the defect is physically gone — see
@@ -232,9 +359,9 @@ for (const { codemod, rule, params, sc } of CASES) {
     const wentInapplicable =
       after.verdict === 'INCONCLUSIVE' && after.target.every((t) => t.status === 'inapplicable');
     if (wentInapplicable) {
-      const spec = removalSpec(result.attributeChanges, `${ORIGIN}/cases-patched/${id}.html`, patchedSpec.spec.scope);
+      const spec = removalSpec(result.attributeChanges, patchedUrl, patchedSpec.spec.scope);
       if (spec) {
-        const gone = await verifyAt(`${ORIGIN}/cases-patched/${id}.html`, spec, 'dom');
+        const gone = await verifyAt(patchedUrl, spec, 'dom');
         if (gone.verdict === 'PASS') {
           outcome = 'FIXED-RULE-INAPPLICABLE';
           confirmation = ' (G8 confirms the attribute is gone)';
@@ -253,14 +380,20 @@ for (const { codemod, rule, params, sc } of CASES) {
 
 await browser.close();
 server.close();
+patchedServer.close();
 
 console.log('\n' + '='.repeat(RULE));
 const refused = report.filter((r) => r.outcome === 'REFUSED');
+const wrongFix = report.filter((r) => r.outcome === 'SHOULD-HAVE-REFUSED');
+const correctlyRefused = report.filter((r) => r.outcome === 'CORRECTLY-REFUSED');
 const notFixed = report.filter((r) => r.outcome === "NOT-FIXED");
 const unreproduced = report.filter((r) => r.outcome === 'UNREPRODUCED');
-console.log(`${totalFixed}/${totalCases} real ACT failures fixed and confirmed PASS by the oracle`);
-console.log(`  refused ${refused.length} · not fixed ${notFixed.length} · unreproduced ${unreproduced.length}`);
-for (const r of [...notFixed, ...refused]) {
+const abstained = report.filter((r) => r.outcome === 'ORACLE-ABSTAINS');
+console.log(`${totalFixed}/${totalCases - abstained.length} decidable ACT failures handled correctly (of ${totalCases} total)`);
+console.log(`  ${totalFixed - correctlyRefused.length} fixed and confirmed by the oracle · ${correctlyRefused.length} correctly refused (a human must write the text)`);
+console.log(`  wrongly refused ${refused.length} · wrongly fixed ${wrongFix.length} · not fixed ${notFixed.length} · NEW unreproduced ${unreproduced.length}`);
+console.log(`  ${abstained.length} case(s) the oracle already could not decide before this work — declared, not counted either way`);
+for (const r of [...notFixed, ...refused, ...wrongFix]) {
   console.log(`  ${r.codemod} ${r.id.slice(0, 12)} — ${r.outcome}${r.kind ? ` (${r.kind})` : ''}${r.after ? ` after=${r.after}` : ''}`);
 }
 
@@ -268,4 +401,4 @@ writeFileSync(join(here, 'results.json'), JSON.stringify(report, null, 2));
 console.log('\nwrote eval/phase4/results.json');
 // No wall-clock and no ephemeral port in the artifact, for the reason recorded
 // in eval/phase5/run.mjs: a file that churns cannot be diffed against last run.
-process.exit(notFixed.length + refused.length + unreproduced.length === 0 ? 0 : 1);
+process.exit(notFixed.length + refused.length + wrongFix.length + unreproduced.length === 0 ? 0 : 1);

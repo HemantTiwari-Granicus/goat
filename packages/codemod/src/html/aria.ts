@@ -23,6 +23,7 @@
  */
 
 import { getAttribute, parseAttributes } from './attrs.js';
+import { VALID_ROLES } from './aria-allowed.js';
 
 /**
  * Non-abstract WAI-ARIA 1.2 roles.
@@ -32,22 +33,17 @@ import { getAttribute, parseAttributes } from './attrs.js';
  * `window`) are deliberately absent: they are not valid author values, so an
  * element carrying one should have it removed exactly like a misspelling.
  */
-export const ARIA_ROLES: ReadonlySet<string> = new Set([
-  'alert', 'alertdialog', 'application', 'article', 'associationlist',
-  'associationlistitemkey', 'associationlistitemvalue', 'banner', 'blockquote',
-  'button', 'caption', 'cell', 'checkbox', 'code', 'columnheader', 'combobox',
-  'comment', 'complementary', 'contentinfo', 'definition', 'deletion', 'dialog',
-  'directory', 'document', 'emphasis', 'feed', 'figure', 'form', 'generic',
-  'grid', 'gridcell', 'group', 'heading', 'img', 'insertion', 'link', 'list',
-  'listbox', 'listitem', 'log', 'main', 'mark', 'marquee', 'math', 'menu',
-  'menubar', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'meter',
-  'navigation', 'none', 'note', 'option', 'paragraph', 'presentation',
-  'progressbar', 'radio', 'radiogroup', 'region', 'row', 'rowgroup',
-  'rowheader', 'scrollbar', 'search', 'searchbox', 'separator', 'slider',
-  'spinbutton', 'status', 'strong', 'subscript', 'suggestion', 'superscript',
-  'switch', 'tab', 'table', 'tablist', 'tabpanel', 'term', 'textbox', 'time',
-  'timer', 'toolbar', 'tooltip', 'tree', 'treegrid', 'treeitem',
-]);
+/**
+ * Non-abstract roles an author may write — **re-exported from axe**, not listed.
+ *
+ * The hand-written list omitted every DPUB-ARIA and Graphics-ARIA role, so
+ * `role="doc-abstract"` and `role="graphics-symbol"` were deleted as
+ * misspellings. The docstring's safety argument — "an omission causes a removal
+ * to be skipped, never an invention" — is INVERTED for this particular set: it
+ * is a whitelist of things to KEEP, so an omission is a deletion. Deriving it
+ * from the oracle removes the whole class.
+ */
+export { VALID_ROLES as ARIA_ROLES } from './aria-allowed.js';
 
 /** Defined `aria-*` states and properties, WAI-ARIA 1.2. */
 export const ARIA_ATTRIBUTES: ReadonlySet<string> = new Set([
@@ -130,6 +126,54 @@ export function isFocusable(openTag: string): FocusableVerdict {
     : { focusable: false, reason: `<${tagName}> is not focusable` };
 }
 
+/**
+ * ISO 639-1 primary language subtags.
+ *
+ * The authority here is deliberately **axe's `valid-lang`**, because that is the
+ * oracle deciding ACT `bf051a` — matching what the gate accepts is correct by
+ * construction, and diverging would produce a "fix" the gate still fails.
+ *
+ * Known conservatism, stated because it is the sharp edge: a language with no
+ * two-letter code (`haw`, `ckb`) reads as invalid here. That only ever matters
+ * when a caller has *also* supplied a replacement `lang`, and even then it
+ * swaps one language tag the oracle rejects for one it accepts. It is never
+ * consulted to invent a language — see `set-html-lang`.
+ */
+export const ISO_639_1: ReadonlySet<string> = new Set([
+  'aa', 'ab', 'ae', 'af', 'ak', 'am', 'an', 'ar', 'as', 'av', 'ay', 'az', 'ba',
+  'be', 'bg', 'bh', 'bi', 'bm', 'bn', 'bo', 'br', 'bs', 'ca', 'ce', 'ch', 'co',
+  'cr', 'cs', 'cu', 'cv', 'cy', 'da', 'de', 'dv', 'dz', 'ee', 'el', 'en', 'eo',
+  'es', 'et', 'eu', 'fa', 'ff', 'fi', 'fj', 'fo', 'fr', 'fy', 'ga', 'gd', 'gl',
+  'gn', 'gu', 'gv', 'ha', 'he', 'hi', 'ho', 'hr', 'ht', 'hu', 'hy', 'hz', 'ia',
+  'id', 'ie', 'ig', 'ii', 'ik', 'io', 'is', 'it', 'iu', 'ja', 'jv', 'ka', 'kg',
+  'ki', 'kj', 'kk', 'kl', 'km', 'kn', 'ko', 'kr', 'ks', 'ku', 'kv', 'kw', 'ky',
+  'la', 'lb', 'lg', 'li', 'ln', 'lo', 'lt', 'lu', 'lv', 'mg', 'mh', 'mi', 'mk',
+  'ml', 'mn', 'mr', 'ms', 'mt', 'my', 'na', 'nb', 'nd', 'ne', 'ng', 'nl', 'nn',
+  'no', 'nr', 'nv', 'ny', 'oc', 'oj', 'om', 'or', 'os', 'pa', 'pi', 'pl', 'ps',
+  'pt', 'qu', 'rm', 'rn', 'ro', 'ru', 'rw', 'sa', 'sc', 'sd', 'se', 'sg', 'si',
+  'sk', 'sl', 'sm', 'sn', 'so', 'sq', 'sr', 'ss', 'st', 'su', 'sv', 'sw', 'ta',
+  'te', 'tg', 'th', 'ti', 'tk', 'tl', 'tn', 'to', 'tr', 'ts', 'tt', 'tw', 'ty',
+  'ug', 'uk', 'ur', 'uz', 've', 'vi', 'vo', 'wa', 'wo', 'xh', 'yi', 'yo', 'za',
+  'zh', 'zu',
+]);
+
+/** BCP 47 shape, loosely: `en`, `en-GB`, `zh-Hant-TW`. */
+const LANGUAGE_TAG = /^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$/;
+
+/**
+ * Would the oracle accept this as a language tag?
+ *
+ * Both halves are needed and each catches cases the other misses: `#1` is
+ * malformed shape, while `em-US` and `i-lux` are perfectly well-formed BCP 47
+ * and simply name no language. Checking shape alone passes three of the corpus's
+ * four failures.
+ */
+export function isUsableLanguageTag(value: string): boolean {
+  const tag = value.trim();
+  if (!LANGUAGE_TAG.test(tag)) return false;
+  return ISO_639_1.has(tag.split('-')[0]!.toLowerCase());
+}
+
 /** `aria-*` attributes on a tag that are not defined in WAI-ARIA. */
 export function undefinedAriaAttributes(openTag: string): { name: string; value?: string }[] {
   return parseAttributes(openTag)
@@ -147,5 +191,5 @@ export function undefinedAriaAttributes(openTag: string): { name: string; value?
  */
 export function roleTokens(value: string): { readonly tokens: string[]; readonly valid: string[] } {
   const tokens = value.trim().split(/\s+/).filter((t) => t !== '');
-  return { tokens, valid: tokens.filter((t) => ARIA_ROLES.has(t.toLowerCase())) };
+  return { tokens, valid: tokens.filter((t) => VALID_ROLES.has(t.toLowerCase())) };
 }

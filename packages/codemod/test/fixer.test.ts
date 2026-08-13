@@ -147,24 +147,30 @@ describe('createCodemodFixer', () => {
     if (!out.ok) expect(out.kind).toBe('io-error');
   });
 
-  it('advertises exactly the eleven transforms', () => {
+  it('advertises exactly the seventeen transforms', () => {
     // Pinned deliberately. `codemods` is what the MCP host and the CLI read to
     // decide what the bot can be asked for, so a transform added without a
     // decision to expose it should break a test rather than quietly widen the
-    // surface. The five below are Phase 4 batch 2, each proven against the ACT
+    // surface. Eleven of these are Phase 4, each proven against the W3C ACT
     // corpus by eval/phase4/verify-transforms.mjs.
     expect(fixer.codemods).toEqual([
       'allow-viewport-zoom',
       'apply-roving-tabindex',
+      'drop-broken-headers-attr',
       'focus-region-on-open',
       'hide-focusable-from-aria-hidden',
       'insert-skip-link',
       'name-card-icon-buttons',
       'name-toolbar-actions',
+      'remove-meta-refresh',
+      'restore-focus-indicator',
       'set-html-lang',
+      'strengthen-text-contrast',
+      'strip-aria-not-permitted',
       'strip-generic-aria-label',
       'strip-invalid-role',
       'strip-undefined-aria-attrs',
+      'wire-existing-label',
     ]);
   });
 

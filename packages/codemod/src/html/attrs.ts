@@ -30,6 +30,41 @@ const ATTR =
   /([A-Za-z_:@][-\w:.$]*)(\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 
 /** Attributes of a single open tag, e.g. `<button class="add" data-icon="Add">`. */
+/**
+ * A JSX expression value — `role={isLink ? 'link' : 'button'}`.
+ *
+ * `ATTR` splits these at the first space, so `role={isLink ? "link" : "button"}`
+ * parsed as `role="{isLink"` and the strip transforms then deleted exactly that
+ * much, leaving `<span ? "link" : "button">`. Measured on all three.
+ *
+ * The value is captured whole and flagged, because its runtime content is not
+ * decidable from source: `<div role={props.role}>` carries a perfectly valid
+ * role that no table can confirm. Transforms must SKIP these rather than judge
+ * them.
+ */
+export const isExpressionValue = (value: string | undefined): boolean =>
+  value !== undefined && value.startsWith('{');
+
+/** Consume a `{ … }` value, balancing braces and ignoring braces in strings. */
+function expressionAt(text: string, start: number): string | null {
+  let depth = 0;
+  let quote: string | null = null;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i] as string;
+    if (quote !== null) {
+      if (c === quote) quote = null;
+      continue;
+    }
+    if (c === '"' || c === "'" || c === '`') { quote = c; continue; }
+    if (c === '{') depth++;
+    else if (c === '}') {
+      depth--;
+      if (depth === 0) return text.slice(start, i + 1);
+    }
+  }
+  return null;
+}
+
 export function parseAttributes(openTag: string): Attribute[] {
   const inner = openTag.replace(/^<\s*[A-Za-z_:][-\w:.]*/, '').replace(/\/?>\s*$/, '');
   const offset = openTag.length - inner.length - (openTag.endsWith('/>') ? 2 : 1);
@@ -37,11 +72,29 @@ export function parseAttributes(openTag: string): Attribute[] {
   ATTR.lastIndex = 0;
   for (let m = ATTR.exec(inner); m; m = ATTR.exec(inner)) {
     if (m[0].trim() === '') continue;
-    const value = m[3] ?? m[4] ?? m[5];
+    let value = m[3] ?? m[4] ?? m[5];
+    let raw = m[0];
+
+    // `name={…}` — take the whole balanced expression rather than the fragment
+    // the regex stopped at, and re-anchor the scan past it.
+    const eq = m[0].indexOf('=');
+    if (eq !== -1) {
+      const valueStart = m.index + eq + 1;
+      const firstNonSpace = inner.slice(valueStart).search(/\S/);
+      if (firstNonSpace !== -1 && inner[valueStart + firstNonSpace] === '{') {
+        const expr = expressionAt(inner, valueStart + firstNonSpace);
+        if (expr !== null) {
+          value = expr;
+          raw = inner.slice(m.index, valueStart + firstNonSpace + expr.length);
+          ATTR.lastIndex = m.index + raw.length;
+        }
+      }
+    }
+
     out.push({
       name: m[1] as string,
       ...(value === undefined ? {} : { value }),
-      raw: m[0],
+      raw,
       index: offset + m.index,
     });
   }

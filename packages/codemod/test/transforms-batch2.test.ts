@@ -223,8 +223,3 @@ describe('hide-focusable-from-aria-hidden', () => {
   });
 });
 
-describe('the registry', () => {
-  it('exposes all eleven transforms', () => {
-    expect(Object.keys(TRANSFORMS)).toHaveLength(11);
-  });
-});

@@ -21,7 +21,7 @@
  * Deleting a value that is inert either way cannot be wrong in that direction.
  */
 
-import { getAttribute, removeAttribute } from '../html/attrs.js';
+import { getAttribute, isExpressionValue, removeAttribute } from '../html/attrs.js';
 import { roleTokens } from '../html/aria.js';
 import { applyEdits, type RangeEdit } from '../html/edit.js';
 import { sectionWindow } from '../html/section.js';
@@ -44,6 +44,12 @@ export const stripInvalidRole: Transform = (context) => {
     for (const { name, tag, index } of eachOpenTag(window.body)) {
       const role = getAttribute(tag, 'role');
       if (role?.value === undefined) continue;
+      // `role={props.role}` is a real role this cannot read. Judging it deleted
+      // a valid dynamic role and reported it as a misspelling.
+      if (isExpressionValue(role.value)) {
+        notes.push(`left role=${role.value} on <${name}> — a JSX expression, so its value is not decidable from source`);
+        continue;
+      }
 
       const { tokens, valid } = roleTokens(role.value);
       if (tokens.length === 0) {

@@ -56,6 +56,30 @@ export function param(context: TransformContext, name: string): { ok: true; valu
 export const isRefusal = (r: { ok: boolean }): r is Refusal => r.ok === false;
 
 /**
+ * Refuse a `section` this transform cannot honour.
+ *
+ * Round 9's rule, which five document-scoped transforms were quietly breaking:
+ * *a param name a scenario does not read must ABSTAIN, never retarget.* They
+ * took `section` and edited the whole file anyway, so a caller narrowing the
+ * blast radius silently got a document-wide rewrite — and the two behaviours sat
+ * side by side, since the section-aware transforms refuse an unknown id.
+ *
+ * A document-scoped rule (`<html lang>`, the viewport meta) genuinely has no
+ * narrower target, so the honest answer is to refuse the param rather than
+ * pretend to honour it.
+ */
+export function rejectSectionParam(context: TransformContext, why: string): Refusal | null {
+  const id = context.params['section'];
+  if (id === undefined || id.trim() === '') return null;
+  return refuse(
+    'missing-param',
+    `this transform cannot be scoped to a section: ${why}. It was given section="${id}", and editing the ` +
+      `whole file anyway would silently ignore a boundary the caller asked for.`,
+    [`params given: ${Object.keys(context.params).sort().join(', ')}`],
+  );
+}
+
+/**
  * The window a transform may rewrite: one `<section id="…">`, or the whole file.
  *
  * `param()` above refuses when a required name is missing, and that stays right

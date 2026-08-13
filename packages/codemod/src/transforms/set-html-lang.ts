@@ -28,25 +28,31 @@
  */
 
 import { getAttribute, removeAttribute, setAttribute } from '../html/attrs.js';
+import { isUsableLanguageTag } from '../html/aria.js';
 import { applyEdits, type RangeEdit } from '../html/edit.js';
 import { eachOpenTag } from '../html/tags.js';
 import { refuse, type AttributeChange } from '../types.js';
-import { type Transform } from './kit.js';
-
-/** BCP 47 shape, loosely: `en`, `en-GB`, `zh-Hant-TW`. */
-const LANGUAGE_TAG = /^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$/;
+import { rejectSectionParam, type Transform } from './kit.js';
 
 export const setHtmlLang: Transform = (context) => {
+  const scoped = rejectSectionParam(context, '<html> is the document element');
+  if (scoped) return scoped;
+
   for (const file of context.files) {
     const html = eachOpenTag(file.text).find((t) => t.name === 'html');
     if (!html) continue;
 
+    // Covers ACT `bf051a` as well as `b5c3f8`: a lang that names no language is
+    // the defect, not an authored decision to protect. `em-US`, `i-lux` and
+    // `eng` are all well-formed BCP 47 and all rejected by the oracle, so shape
+    // alone is not the test — see `isUsableLanguageTag`.
     const existing = getAttribute(html.tag, 'lang');
-    if (existing?.value !== undefined && existing.value.trim() !== '') {
+    const stated = existing?.value !== undefined && existing.value.trim() !== '';
+    if (stated && isUsableLanguageTag(existing!.value!)) {
       return refuse(
         'existing-behaviour',
-        `<html> already declares lang="${existing.value}". Replacing a stated language would be a guess ` +
-          `overriding an author's decision, and this rule is satisfied.`,
+        `<html> already declares lang="${existing!.value}", which names a real language. Replacing a ` +
+          `stated language would be a guess overriding an author's decision, and this rule is satisfied.`,
         [file.path],
       );
     }
@@ -68,11 +74,15 @@ export const setHtmlLang: Transform = (context) => {
         [file.path, `<html> tag: ${html.tag}`],
       );
     }
-    if (!LANGUAGE_TAG.test(chosen)) {
+    // The replacement is held to the same test as the value being replaced.
+    // Writing a tag the oracle rejects would swap one FAIL for another while
+    // reporting a fix — and `xml:lang` is a signal, not a guarantee: `i-lux`
+    // reaches here from a document that stated it.
+    if (!isUsableLanguageTag(chosen)) {
       return refuse(
         'signal-missing',
-        `"${chosen}" is not a well-formed BCP 47 language tag, and an invalid lang fails this rule exactly ` +
-          `like a missing one.`,
+        `"${chosen}" does not name a language the oracle will accept, and an invalid lang fails this rule ` +
+          `exactly like a missing one. Pass \`lang\` with a valid BCP 47 tag.`,
         [file.path],
       );
     }
@@ -100,7 +110,9 @@ export const setHtmlLang: Transform = (context) => {
       ok: true,
       edits: [{ path: file.path, before: file.text, after: applied.text }],
       changes: [
-        existing === undefined
+        stated
+          ? `set lang="${chosen}" on <html>, replacing lang="${existing!.value}" which names no language`
+          : existing === undefined
           ? `set lang="${chosen}" on <html> — the document declared no language`
           : `set lang="${chosen}" on <html>, replacing an empty lang="${existing.value}"`,
       ],

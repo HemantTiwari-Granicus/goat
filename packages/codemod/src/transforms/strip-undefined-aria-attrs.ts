@@ -41,6 +41,10 @@ export const stripUndefinedAriaAttrs: Transform = (context) => {
 
     const fileEdits: RangeEdit[] = [];
     for (const { name, tag, index } of eachOpenTag(window.body)) {
+      // A JSX expression value is still removable here, because this rule turns
+      // only on whether the attribute NAME exists in ARIA — `aria-lable={t('x')}`
+      // is undefined whatever the expression evaluates to. That is the one place
+      // in this batch where an expression does not force a skip.
       const bad = undefinedAriaAttributes(tag);
       if (bad.length === 0) continue;
 

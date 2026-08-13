@@ -15,10 +15,10 @@ pre-Phase-3 numbers throughout; every figure below was re-measured for this rewr
 (runs 12 and 13 matter most), [PHASE3.md](./PHASE3.md), [PHASE5.md](./PHASE5.md), [DEMO.md](./DEMO.md).
 
 ```bash
-pnpm install && pnpm build && pnpm test          # 917 tests, ~3 min
+pnpm install && pnpm build && pnpm test          # 954 tests, ~3 min
 node eval/phase2/run.mjs                         # 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED
 node eval/phase5/run.mjs                         # 7 PR-READY / 3 escalated / 0 false PASSes
-node eval/phase4/verify-transforms.mjs           # 17/18 ACT corpus failures fixed; non-zero exit on regression
+node eval/phase4/verify-transforms.mjs           # 38/38 decidable ACT failures; non-zero exit on regression
 cd packages/a11y-verify && node scripts/calibrate-full.mjs   # ~4 min
 #   Run it TWICE and diff the two reports. They are byte-identical, so any move is a finding.
 #   Comparing one run against a number in a file is what hid D11 for eleven rounds.
@@ -63,14 +63,14 @@ not parity.
 | Oracle false-PASS | **0 of 106** known-failing ACT cases, every run since run 13 |
 | Calibration reproducibility | **byte-identical reports across six consecutive runs**; `correctly FAILed` 92/106 |
 | Gates built | **G1, G2a, G2b, G3, G4, G5, G6, G7, G8** — all of them |
-| Tests | **917** green (17 `aria-at-data` · 29 `assertion-spec` · 71 `gate0` · 118 `inference` · 378 `a11y-verify` · 57 `mcp-server` · 88 `runner` · 142 `codemod` · 17 `cli`) |
+| Tests | **954** green (17 `aria-at-data` · 29 `assertion-spec` · 71 `gate0` · 118 `inference` · 378 `a11y-verify` · 57 `mcp-server` · 88 `runner` · 179 `codemod` · 17 `cli`) |
 | Real tickets, fixture harness | **7 PR-READY / 3 escalated / 0 false PASSes** |
 | Real ticket, **live Apex** | DMSMVR-4196 → **PR-READY**, three runs across two sessions |
-| ACT corpus, new transforms | **17 of 18** real failures fixed — every one the oracle can decide |
+| ACT corpus, Phase 4 transforms | **38 of 38** decidable failures handled — 34 fixed, 4 correctly refused |
 | Gate 0 | 23 `act:` + 7 `pattern:` templates; 28.1% of the ACT corpus |
 | Inference | 33-key namespace incl. 3 `abstain:` keys. **No LLM SDK, no credential** — host-as-classifier |
 | Adversarial rounds | **13**; D1–D15 plus D9's residual, all closed. [DEFECTS.md](./DEFECTS.md) |
-| Not built | **Jira adapter · PR/SCM adapter** · 24 of 35 transforms · direct merge |
+| Not built | **Jira adapter · PR/SCM adapter** · 22 rules with no oracle to verify them · direct merge |
 
 **The oracle, the compiler, the classifier, the fixer and the runner are all built.** What is missing is
 reach (transforms) and the two ends of the loop (adapters).
@@ -105,71 +105,72 @@ produces a confident fix to the wrong problem, the worst output the system can p
 
 ---
 
-## Phase 4 — codemods over the clean slice · **11 of 35 BUILT**
+## Phase 4 — codemods over the clean slice · **17 transforms · EVERY DECIDABLE RULE COVERED**
 
-`packages/act-corpus/data/derived/codemod-backlog.json` ranks 35 rules by frequency × ease.
+`packages/act-corpus/data/derived/codemod-backlog.json` ranks 35 rules by frequency × ease. Thirteen
+of them now have a transform, and — the number that actually matters — **no remaining backlog rule
+has a Gate 0 template.** Coverage here is bounded by the oracle, not by transform-writing effort.
 
 **Batch 1** — driven by the ten real Apex tickets: `insert-skip-link`, `apply-roving-tabindex`,
 `focus-region-on-open`, `name-card-icon-buttons`, `name-toolbar-actions`, `strip-generic-aria-label`.
 
-**Batch 2, added 2026-08-13** — chosen because Gate 0 *already had a template* for each rule, so the
-shipped oracle could verify them against the W3C ACT corpus rather than against fixtures written by
-whoever wrote the transform:
+**Batches 2 and 3, added 2026-08-13** — selected on one criterion: Gate 0 already had a template, so
+the shipped oracle can decide the rule and the W3C ACT corpus supplies labelled fixtures. Every one
+is verified against markup the ACT maintainers themselves marked `failed`, never against a fixture
+written by whoever wrote the transform.
 
-| transform | ACT rule | SC | corpus failures fixed |
-|---|---|---|---:|
-| `allow-viewport-zoom` | `b4f0c3` | 1.4.4 | 4 / 4 |
-| `set-html-lang` | `b5c3f8` | 3.1.1 | 4 / 4 |
-| `hide-focusable-from-aria-hidden` | `6cfa84` | 4.1.2 | 5 / 6 † |
-| `strip-invalid-role` | `674b10` | 1.3.1 | 2 / 2 |
-| `strip-undefined-aria-attrs` | `5f99a7` | 4.1.2 | 2 / 2 |
-
-**17 of 18, and 17 of the 17 the oracle can decide.** † The sixth `6cfa84` case
-(`237081473ffc…`) was already INCONCLUSIVE in calibration *before* this work — one of the standing
-14/106 abstentions — so the transform was never given a decidable baseline. `node
-eval/phase4/verify-transforms.mjs` runs the whole check and exits non-zero if any case regresses.
-
-Two findings from that harness, both of which a hand-written fixture would have hidden:
-
-- **A complete removal fix can make the rule inapplicable.** Delete the only element carrying a bad
-  `role` and axe has nothing left to evaluate, so the verdict is INCONCLUSIVE, not PASS. The oracle
-  is right — "nothing to check" is not "checked and clean" — so the harness confirms these with a
-  second G8 `dom` assertion built from the transform's own `attributeChanges`, whose `count`
-  semantics make absence a FAIL rather than an abstention. A removal is only counted when the
-  browser agrees the attribute is gone.
-- **`maximum-scale=yes` is a real failure.** The first cut kept it, reasoning that an unparseable
-  value is ignored and therefore harmless. ACT labels it `failed` and our own oracle reproduced
-  that independently.
-
-**24 remain** — 11 Trivial, 9 Easy, 8 Moderate at last count. Highest-scoring unbuilt:
-
-| score | rule | SC | ease / freq |
+| transform | ACT rule | SC | corpus cases |
 |---|---|---|---|
-| 20 | `oj04fd` element in sequential focus order has visible focus | 2.4.7 | Trivial / High |
-| 16 | `5c01ea` ARIA state or property is permitted | — | Easy / High |
-| 15 | `2ee8b8` visible label is part of accessible name | 2.5.3 | Trivial / Medium |
-| 15 | `5f99a7`-adjacent: `6a7281` ARIA state or property has valid value | — | Easy / High |
+| `allow-viewport-zoom` | `b4f0c3` | 1.4.4 | 4 fixed |
+| `set-html-lang` | `b5c3f8` + `bf051a` | 3.1.1 | 8 fixed |
+| `hide-focusable-from-aria-hidden` | `6cfa84` | 4.1.2 | 5 fixed |
+| `strip-invalid-role` | `674b10` | 1.3.1 | 2 fixed |
+| `strip-undefined-aria-attrs` | `5f99a7` | 4.1.2 | 2 fixed |
+| `remove-meta-refresh` | `bc659a` | 2.2.1 | 4 fixed |
+| `drop-broken-headers-attr` | `a25f45` | 1.3.1 | 4 fixed |
+| `strip-aria-not-permitted` | `5c01ea` | 4.1.2 | 2 fixed |
+| `restore-focus-indicator` | `oj04fd` | 2.4.7 | 1 fixed |
+| `wire-existing-label` | `e086e5` | 4.1.2 | 4 correctly refused |
+| `strengthen-text-contrast` | `afw4f7` | 1.4.3 | 2 fixed |
 
-`oj04fd` is the top of the list and is **not** an attribute edit — it removes a CSS declaration that
-suppresses the focus ring, so it is the first transform needing a stylesheet, not markup.
+**38 of 38 decidable corpus failures handled correctly** — 34 fixed and oracle-confirmed, 4 correctly
+refused. Ten further cases are declared pre-existing oracle abstentions and counted neither way.
+`node eval/phase4/verify-transforms.mjs` runs it and exits non-zero on any regression.
 
-**This is the most parallelisable work in the project** and the clearest path to reach.
+Three properties of that harness are worth keeping:
 
-**Phase 2 established the boundary empirically, and it is sharper than expected:** a codemod handles
-*missing* behaviour well and *wrong* behaviour not at all. Of the 10 tickets, 3 were repairs of existing
-logic and all 3 refused — and `DMSMVR-5192` shows why the refusal is correct rather than lazy: injecting
-a second `keydown` listener alongside the existing one left focus escaping exactly as before **while
-reporting success**. Do not try to make transforms repair logic. That is authoring, and it is the line
-that keeps a model out of the fix path.
+- **A refusal only counts as correct when it was declared in advance** (`mustRefuse`). Accepting any
+  refusal as "working as intended" would make the harness unable to fail. An *unexpected* fix on a
+  declared-refusal case fails the run too — that is the direction that catches a transform inventing
+  content.
+- **Abstentions are declared, with the measured reason.** All ten were already INCONCLUSIVE before
+  this work. A NEW abstention still fails the run rather than being absorbed as noise.
+- **A removal fix can make the rule inapplicable** — delete the only element carrying a bad `role`
+  and axe has nothing left to evaluate, so the verdict is INCONCLUSIVE rather than PASS. The oracle
+  is right, so those are confirmed by a second G8 `dom` assertion built from the transform's own
+  `attributeChanges`, where absence is a FAIL and never an abstention.
 
-Two carve-outs already decided: contrast codemods always change a brand colour, so they get a PR with
-design sign-off and never auto-merge; `23a2a8` (missing alt text) stays human, because ground truth is in
-pixels and a wrong "decorative" call silently hides real content.
+**Two findings the corpus produced that a self-authored fixture would have hidden:**
+`maximum-scale=yes` is a real failure (an unparseable scale is not "no limit"), and a CSS comment
+sharing a declaration segment made `restore-focus-indicator` refuse a case the oracle had just
+reproduced.
 
-**Exit:** each codemod flips a real ticket's baseline FAIL to PASS, and the diff follows repo idiom
-(`house-style.ts` counts existing usages and follows the majority).
+### Why the remaining 22 are not simply more of the same
 
----
+**None has a Gate 0 template, so none can be verified.** Five are in `KNOWN_ENGINE_GAPS` — templates
+that were *removed* after calibration measured them producing false-PASSes (`6a7281`) or never firing
+at all (`e6952f`, `3ea0c8` delegate to axe's `duplicate-id`, which axe ships **disabled**; `307n5z`
+and `d0f69e` report every credited case inapplicable or incomplete). Writing transforms for those
+would produce code that can never reach PR-READY: the runner cannot reproduce a baseline the oracle
+will not decide, so every run escalates at step 5.
+
+The other 17 never had templates. Each needs **a bespoke check first, then a transform** — and the
+check is the larger half. Building the transform first would be claiming coverage the system does not
+have, which `templates.ts` records as the actual defect the last round corrected.
+
+Two carve-outs stand: `strengthen-text-contrast` always changes a visible brand colour, so its diff
+goes to a PR with design sign-off and never auto-merges; `23a2a8` (missing alt text) stays human,
+because ground truth is in pixels.
 
 ## Phase 5 — the autonomous loop · **THE RUNNER IS BUILT; BOTH ADAPTERS ARE NOT**
 
@@ -286,10 +287,11 @@ Read this before trusting any number above.
 ```
 Phases 0-2 ─┬─▶ Phase 3 (ticket→rule)  BUILT ──┐
             └─▶ Phase 4 (codemods)  6 of 35 ───┴─▶ Phase 5 ──▶ Phase 6 (direct merge)
+            Phase 4 (codemods)  every decidable rule covered
                                                     runner BUILT
                                                     adapters NOT BUILT  ◀── the gap
 ```
 
-Phase 4's remaining 29 transforms and Phase 5's two adapters are **independent**, and neither blocks the
+Phase 4's remaining rules and Phase 5's two adapters are **independent**, and neither blocks the
 other. The adapters are the shorter path to a loop that runs unattended; the transforms are the longer
 path to one that runs often. Phase 6 needs both, plus merged-PR evidence nobody has yet.

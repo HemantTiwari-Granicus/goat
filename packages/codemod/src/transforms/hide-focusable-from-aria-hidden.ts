@@ -56,6 +56,16 @@ export const hideFocusableFromAriaHidden: Transform = (context) => {
     const hiddenRegions: { start: number; end: number }[] = [];
     for (const t of tags) {
       if (!isHidden(t.tag)) continue;
+      // A SELF-CLOSING hidden element has no children, so its region is the tag
+      // itself. `elementExtent` counts from depth 1 regardless, so
+      // `<span aria-hidden="true" />` swallowed everything up to the PARENT's
+      // close tag — and the next visible <button> was taken out of the tab
+      // order and reported as a fix. Measured on JSX, where self-closing is the
+      // common spelling.
+      if (t.selfClosing) {
+        hiddenRegions.push({ start: t.index, end: t.index + t.tag.length });
+        continue;
+      }
       const extent = elementExtent(body, t.name, t.index, t.index + t.tag.length);
       // A void or unclosed hidden element covers only itself. `<input
       // aria-hidden="true">` has no descendants to strand, so this is not a gap.
