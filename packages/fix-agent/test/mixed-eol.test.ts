@@ -21,7 +21,7 @@ import { dirname, join } from 'node:path';
 import type { Scope } from '@wcag-bot/assertion-spec';
 import { applyPatch, type Patch as CodemodPatch } from '@wcag-bot/codemod';
 import { createCursorFixProvider, type ModelFixOutcome } from '../src/provider.js';
-import { fixedSources } from '../src/sources.js';
+import { fixedSources, reconcileEol } from '../src/sources.js';
 import type { ModelInvokeResult } from '../src/types.js';
 import { SCOPE, SOURCE_REL, makeRequest, makeSpec, replyFixing } from './fixture.js';
 
@@ -183,5 +183,42 @@ describe('a reply that is the same file with different line endings', () => {
     // Nothing reached disk, and nothing would have: the effective patch is empty.
     expect(readFileSync(join(repoRoot, SOURCE_REL), 'utf8')).toBe(MIXED);
     expect(gitLinesChanged()).toBe(0);
+  });
+});
+
+/* ------------------------------------------------------------------------- *
+ * `reconcileEol` on its own, for the alignments a naive version gets wrong
+ * ------------------------------------------------------------------------- */
+
+describe('reconcileEol', () => {
+  it('returns the original bytes when only the line endings differ', () => {
+    const original = 'a\r\nb\nc\r\n';
+    expect(reconcileEol(original, 'a\nb\nc\n', '\r\n')).toBe(original);
+    expect(reconcileEol(original, 'a\r\nb\r\nc\r\n', '\n')).toBe(original);
+  });
+
+  it('keeps untouched bytes across an INSERTION, which shifts every later index', () => {
+    // The case that breaks comparing line i to line i: after an inserted line,
+    // nothing lines up, so a naive version re-punctuates the whole rest of the
+    // file — the defect again, one line lower down.
+    expect(reconcileEol('a\r\nb\nc\r\n', 'a\nNEW\nb\nc\n', '\r\n')).toBe('a\r\nNEW\r\nb\nc\r\n');
+  });
+
+  it('keeps untouched bytes across a DELETION', () => {
+    expect(reconcileEol('a\r\nb\nc\r\n', 'a\nc\n', '\r\n')).toBe('a\r\nc\r\n');
+  });
+
+  it('gives the majority ending to a line that is genuinely new, and only to that line', () => {
+    expect(reconcileEol('a\nb\r\nc\n', 'a\nCHANGED\nc\n', '\n')).toBe('a\nCHANGED\nc\n');
+  });
+
+  it('leaves a file with no trailing newline without one', () => {
+    expect(reconcileEol('a\r\nb', 'a\nB', '\r\n')).toBe('a\r\nB');
+  });
+
+  it('supplies a terminator when the original last line grows one', () => {
+    // `b` had no ending because it was last; it is not last any more, and the
+    // majority is the only defensible answer for a terminator that never existed.
+    expect(reconcileEol('a\r\nb', 'a\nb\nc\n', '\r\n')).toBe('a\r\nb\r\nc\r\n');
   });
 });
