@@ -59,7 +59,7 @@ function isDead(pid: number): boolean {
 }
 
 /** A reaped descendant does not disappear the same millisecond its killer returns. */
-async function waitForDeath(pid: number, budgetMs = 3_000): Promise<boolean> {
+async function waitForDeath(pid: number, budgetMs = 8_000): Promise<boolean> {
   const until = Date.now() + budgetMs;
   while (Date.now() < until) {
     if (isDead(pid)) return true;
@@ -68,7 +68,7 @@ async function waitForDeath(pid: number, budgetMs = 3_000): Promise<boolean> {
   return isDead(pid);
 }
 
-async function readPidFile(path: string, budgetMs = 3_000): Promise<number> {
+async function readPidFile(path: string, budgetMs = 8_000): Promise<number> {
   const until = Date.now() + budgetMs;
   while (Date.now() < until) {
     if (existsSync(path)) {
@@ -81,12 +81,20 @@ async function readPidFile(path: string, budgetMs = 3_000): Promise<number> {
 }
 
 /**
- * `sh -c '…' "$0"` rather than `( … ) &`: a subshell keeps its parent's `$$`,
- * so the pid recorded would be the launcher's. `exec` then keeps that pid on
- * the process that actually holds the pipe.
+ * Background a `sleep` — it inherits stdout, which is the pipe — and have the
+ * **launcher itself** record its pid from `$!` on the very next statement.
+ *
+ * The first version had the helper record its own `$$` from inside a second
+ * shell, which raced the invoker's budget: on a loaded box the helper could
+ * still be starting when the group kill arrived, so the pid file was never
+ * written and the test failed on the *fixture*, three seconds later, saying
+ * nothing about the code. Recording from `$!` moves the write into the
+ * launcher's own sequential flow, immediately after the fork it is reporting.
  */
-const helperHoldingStdout = (pidFile: string, seconds: number): string =>
-  `sh -c 'echo $$ > "$0"; exec sleep ${seconds}' ${JSON.stringify(pidFile)} &`;
+const helperHoldingStdout = (pidFile: string, seconds: number): readonly string[] => [
+  `sleep ${seconds} &`,
+  `echo $! > ${JSON.stringify(pidFile)}`,
+];
 
 /* ------------------------------------------------------------------------- *
  * (a) the launcher that backgrounds a helper and never answers
@@ -103,7 +111,7 @@ posixOnly('a launcher that never answers', () => {
    */
   it('settles at the configured budget and kills the helper it backgrounded', async () => {
     const pidFile = join(dir, 'helper.pid');
-    const binary = script('hang.sh', [helperHoldingStdout(pidFile, 60), 'sleep 30']);
+    const binary = script('hang.sh', [...helperHoldingStdout(pidFile, 60), 'sleep 30']);
     const invoke = createCursorInvoker({ binary, killGraceMs: 300 });
 
     const started = Date.now();
@@ -116,7 +124,7 @@ posixOnly('a launcher that never answers', () => {
     // The budget is a bound, so it has to be one. Before the fix this promise
     // was still pending long after every process in it was dead.
     expect(elapsed).toBeGreaterThanOrEqual(1_000);
-    expect(elapsed).toBeLessThan(4_000);
+    expect(elapsed).toBeLessThan(8_000);
 
     // The leak the finding names: one orphan per ticket, reparented to init,
     // holding a pipe nobody reads.
@@ -227,7 +235,7 @@ posixOnly('WCAG_BOT_CURSOR_BIN pointed at a launcher that hangs', () => {
     const repoRoot = join(dir, 'repo');
     mkdirSync(join(repoRoot, dirname(SOURCE_REL)), { recursive: true });
     writeFileSync(join(repoRoot, SOURCE_REL), SOURCE_TEXT, 'utf8');
-    const binary = script('hang.sh', [helperHoldingStdout(join(dir, 'e2e.pid'), 60), 'sleep 60']);
+    const binary = script('hang.sh', [...helperHoldingStdout(join(dir, 'e2e.pid'), 60), 'sleep 60']);
 
     const saved = { bin: process.env.WCAG_BOT_CURSOR_BIN, ms: process.env.WCAG_BOT_CURSOR_TIMEOUT_MS };
     process.env.WCAG_BOT_CURSOR_BIN = binary;

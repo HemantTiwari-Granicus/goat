@@ -46,6 +46,18 @@
  * after it, and kill the whole process group rather than one pid. `close` is
  * still honoured when it comes — it means EOF really was reached, which is every
  * well-behaved binary, and it skips the drain entirely.
+ *
+ * **Two consequences of `detached`, both deliberate and neither free:**
+ *
+ * - the child is no longer in the terminal's foreground process group, so a
+ *   Ctrl-C at `wcag run` reaches this process and not the model. Our end of the
+ *   pipe closing is what stops it, which is a slower answer than SIGINT was.
+ *   The alternative is a `process.on('SIGINT')` handler, i.e. global state
+ *   grabbed by a per-ticket library call — a worse trade than a documented one.
+ * - a descendant of a **normally exiting** launcher is left alone. The group
+ *   kill fires on timeout only. A CLI that deliberately daemonises something on
+ *   its way out has a reason to, and killing it would be a new behaviour with
+ *   its own failure mode; the leak this file exists to fix was the timeout one.
  */
 import { spawn } from 'node:child_process';
 import {
