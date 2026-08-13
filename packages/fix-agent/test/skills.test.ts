@@ -87,8 +87,15 @@ describe('skills in the fix prompt', () => {
     );
     expect(outcome.ok).toBe(true);
     if (!outcome.ok) return;
-    expect(skillIdsFromProvenance(outcome.patch.provenance)).toEqual(['dialog-modal-focus']);
-    expect(outcome.patch.provenance).toBe('model:cursor-agent+skills:dialog-modal-focus');
+    expect(skillIdsFromProvenance(outcome.patch.provenance)).toEqual([
+      'composite-widget-keyboard',
+      'dialog-modal-focus',
+    ]);
+    expect(outcome.patch.provenance).toBe(
+      'model:cursor-agent+skills:composite-widget-keyboard,dialog-modal-focus',
+    );
     expect(seen[0]).toContain('<<<SKILL');
+    expect(seen[0]).toContain('composite-widget-keyboard');
+    expect(seen[0]).toContain('dialog-modal-focus');
   });
 });
