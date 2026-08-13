@@ -21,6 +21,27 @@ importers:
         specifier: ^3.0.5
         version: 3.2.7(@types/node@22.20.1)(tsx@4.23.12)
 
+  eval/fix-agent:
+    dependencies:
+      '@wcag-bot/a11y-verify':
+        specifier: workspace:*
+        version: link:../../packages/a11y-verify
+      '@wcag-bot/codemod':
+        specifier: workspace:*
+        version: link:../../packages/codemod
+      '@wcag-bot/fix-agent':
+        specifier: workspace:*
+        version: link:../../packages/fix-agent
+      '@wcag-bot/gate0':
+        specifier: workspace:*
+        version: link:../../packages/gate0
+      '@wcag-bot/runner':
+        specifier: workspace:*
+        version: link:../../packages/runner
+      playwright:
+        specifier: ^1.62.1
+        version: 1.62.1
+
   eval/phase2:
     dependencies:
       '@wcag-bot/a11y-verify':
@@ -132,6 +153,22 @@ importers:
         specifier: ^4.13.0
         version: 4.13.0
     devDependencies:
+      '@wcag-bot/runner':
+        specifier: workspace:*
+        version: link:../runner
+
+  packages/fix-agent:
+    dependencies:
+      '@wcag-bot/assertion-spec':
+        specifier: workspace:*
+        version: link:../assertion-spec
+      '@wcag-bot/codemod':
+        specifier: workspace:*
+        version: link:../codemod
+    devDependencies:
+      '@wcag-bot/mcp-server':
+        specifier: workspace:*
+        version: link:../mcp-server
       '@wcag-bot/runner':
         specifier: workspace:*
         version: link:../runner

@@ -1,0 +1,27 @@
+{
+  "name": "@wcag-bot/fix-agent",
+  "version": "0.0.1",
+  "description": "The model-authored fix path — a second fix provider behind the runner's step-7 seam. Spawns Cursor's CLI, parses a patch as data, never writes a file.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./fallback": { "types": "./dist/loadable.d.ts", "default": "./dist/loadable.js" }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@wcag-bot/assertion-spec": "workspace:*",
+    "@wcag-bot/codemod": "workspace:*"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@wcag-bot/mcp-server": "workspace:*",
+    "@wcag-bot/runner": "workspace:*"
+  }
+}

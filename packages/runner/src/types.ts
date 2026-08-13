@@ -21,6 +21,7 @@
 import type {
   AssertionSpec,
   PatchFile,
+  PatchProvenance,
   Scope,
   ScopeViolation,
   Substrate,
@@ -291,6 +292,36 @@ export interface Patch {
    * `file://` URL, which is the other shape.
    */
   readonly patchedSubstrateUrl?: string;
+  /**
+   * Who wrote this patch. Set by the fixer, carried to the outcome, read by the
+   * SCM adapter — **never by a gate.** The oracle does not care who authored a
+   * patch, which is exactly why a model-authored provider could be added behind
+   * this same seam; what the author decides is whether the result may ever
+   * auto-merge, and a model-authored patch never may.
+   *
+   * Optional because the runner cannot make an existing fixer set it, and this
+   * is the one optional field here that is not the fail-open smell: absence is
+   * defined as *unknown author*, and `PatchProvenance` fixes the safe reading of
+   * unknown in one place — treat it as model-authored, i.e. human PR only.
+   */
+  readonly provenance?: PatchProvenance;
+}
+
+/**
+ * One provider's turn at step 7, in order, when the fixer is a composition.
+ *
+ * A fallback chain collapses two facts into one outcome — *what was produced*
+ * and *what was tried first* — and a triager reading `FIX-REFUSED` needs both:
+ * "no codemod covers this" and "no codemod covers this, and the model then
+ * refused too" are different tickets. The runner does not compose fixers, so it
+ * cannot reconstruct this; the composing fixer states it.
+ */
+export interface FixAttempt {
+  /** Provider identity, in `Patch.provenance`'s vocabulary — `codemod`, `model:cursor-agent`. */
+  readonly provider: string;
+  readonly outcome: 'patch' | 'refused';
+  /** The typed refusal cause when it refused; what it produced when it did not. */
+  readonly detail: string;
 }
 
 export interface FixRequest {
@@ -306,14 +337,24 @@ export interface FixRequest {
 }
 
 export type FixOutcome =
-  | { readonly ok: true; readonly patch: Patch }
+  | {
+      readonly ok: true;
+      readonly patch: Patch;
+      /** Every provider that ran, in order. Present only from a composed fixer. */
+      readonly attempted?: readonly FixAttempt[];
+    }
   /**
    * A refusal, and the reason is load-bearing evidence, not an error string.
    * RESULTS.md's central finding is that a codemod handles *missing* behaviour
    * and not *wrong* behaviour; 3 of 10 real tickets refuse here, and each
    * refusal is the product working correctly.
    */
-  | { readonly ok: false; readonly reason: string };
+  | {
+      readonly ok: false;
+      readonly reason: string;
+      /** Every provider that ran, in order. Present only from a composed fixer. */
+      readonly attempted?: readonly FixAttempt[];
+    };
 
 export type Fixer = (req: FixRequest) => Promise<FixOutcome> | FixOutcome;
 

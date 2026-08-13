@@ -1,0 +1,14 @@
+{
+  "name": "@wcag-bot/eval-fix-agent",
+  "private": true,
+  "type": "module",
+  "description": "The model-authored fix path, end to end: the phase-5 ten tickets with the codemod fixer as primary and cursor-agent as fallback, plus a gated one-ticket smoke against the real CLI.",
+  "dependencies": {
+    "@wcag-bot/a11y-verify": "workspace:*",
+    "@wcag-bot/codemod": "workspace:*",
+    "@wcag-bot/fix-agent": "workspace:*",
+    "@wcag-bot/gate0": "workspace:*",
+    "@wcag-bot/runner": "workspace:*",
+    "playwright": "^1.62.1"
+  }
+}
