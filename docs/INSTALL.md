@@ -12,8 +12,8 @@ Be precise about this, because "should work" and "ran" are different claims:
 
 | Platform | Status |
 |---|---|
-| macOS | **Execution-verified in this session** — build, full test suite (954 tests), `eval/phase2/run.mjs`, `eval/phase4/verify-transforms.mjs`. |
-| Linux (native or WSL2) | **Execution-verified via container in the post-merge battery** — a Linux container run is how this repo's Linux support is proven, and because WSL2 *is* a real Linux kernel and filesystem, that same run is the WSL2 proof too. Nothing here is Linux/WSL-specific enough to expect a divergent result, but no session in this line of work booted a Windows or WSL box directly. |
+| macOS | **Execution-verified** — build, full test suite (**1391 tests** across 12 packages), `eval/phase2/run.mjs`, `eval/phase4/verify-transforms.mjs`, and a live demo (see [DEMO.md](../DEMO.md)). |
+| Linux (native or WSL2) | **Execution-verified via a clean Debian arm64 container** — 1391 tests green, identical count to macOS; `eval/phase2` and `eval/phase4` also green. Because WSL2 *is* a real Linux kernel and filesystem, that same container run is offered as the WSL2 proof too, not a separate claim — see [decisions/0004](../decisions/0004-platform-support.md). Nothing here is Linux/WSL-specific enough to expect a divergent result, but no session in this line of work has booted a Windows or WSL2 box directly. |
 | Native Windows (no WSL) | **Review-verified only.** The MCP-in-Cursor path (below) is expected to work because it only requires Cursor and `wsl.exe` on the Windows side; it has not been executed on a Windows machine. |
 
 If something below turns out wrong for your platform, that gap is exactly what the table predicts —
@@ -33,19 +33,31 @@ git clone <this-repo> wcag-bot
 cd wcag-bot
 pnpm install
 pnpm build
-pnpm test          # 954 tests, ~3 min
+pnpm test          # 1391 tests, ~3 min
 ```
 
 ### Playwright's browser binary
 
-Several packages (`a11y-verify`, `runner`, `codemod`'s eval harness) drive a real Chromium via
-Playwright. If `pnpm test` fails with a "browser not found" error, install it once:
+Several packages (`a11y-verify`, `runner`, `codemod`'s eval harness) drive real browsers via
+Playwright. Install **both Chromium and Firefox**, through the workspace package that owns the
+Playwright dependency — not bare `npx`:
 
 ```bash
-npx playwright install chromium          # macOS, or Linux with the libs already present
-npx playwright install --with-deps chromium   # Linux/WSL2 — also installs Chromium's OS package
-                                                #   dependencies; asks for sudo once
+pnpm --filter @wcag-bot/a11y-verify exec playwright install --with-deps chromium firefox
 ```
+
+Two failures this replaces, both measured (in a clean Linux container; see the platform table above),
+each with a one-sentence cause:
+
+- **Bare `npx playwright install chromium`** fails outright (`playwright: not found`) — `npx` resolves
+  against a top-level `playwright` binary that does not exist in this pnpm workspace; only `pnpm
+  --filter <pkg> exec` reaches the nested one.
+- **Chromium-only** (omitting `firefox`) installs cleanly but fails one real `a11y-verify` adversarial
+  test that launches Firefox specifically to catch a cached-engine defect (CLAUDE.md's "a cached
+  browser is not a cached engine" rule) — proving the negative needs the real second engine installed.
+
+`--with-deps` also apt-installs the OS-level shared libraries the browsers need on Linux/WSL2 (harmless,
+if slightly redundant, on macOS where they're usually already present); it asks for `sudo` once.
 
 ---
 
@@ -98,8 +110,9 @@ wcag --help
 `~/.local/bin` is on PATH by default on most modern distros (it's in the XDG base-dir convention);
 if `wcag --help` doesn't resolve, add `export PATH="$HOME/.local/bin:$PATH"` to your shell profile.
 
-If Chromium fails to launch (missing shared libraries is the usual symptom), run
-`npx playwright install --with-deps chromium` — see Prerequisites above.
+If a browser fails to launch (missing shared libraries is the usual symptom), run the Prerequisites
+command above: `pnpm --filter @wcag-bot/a11y-verify exec playwright install --with-deps chromium
+firefox` — not bare `npx`, and not chromium alone (see Prerequisites for why each fails).
 
 Registering the server on another repo works identically to macOS:
 `node packages/mcp-server/scripts/print-host-config.mjs`, pasted into `~/.cursor/mcp.json` or
@@ -155,14 +168,18 @@ pnpm test
 
 ### 3. Playwright's browser, with system dependencies
 
-WSL2's Linux environment does not come with the shared libraries Chromium needs pre-installed, so
-the `--with-deps` flag matters here specifically (it apt-installs them):
+WSL2's Linux environment does not come with the shared libraries Chromium/Firefox need pre-installed,
+so `--with-deps` matters here specifically (it apt-installs them). Use the workspace filter — bare
+`npx` does not find the nested Playwright binary in this pnpm workspace — and install **both**
+engines, exactly as measured in the Linux container proof behind [decisions/0004](../decisions/0004-platform-support.md):
 
 ```bash
-npx playwright install --with-deps chromium
+pnpm --filter @wcag-bot/a11y-verify exec playwright install --with-deps chromium firefox
 ```
 
 This asks for `sudo` once, to install the OS packages. You will not need `sudo` again after that.
+Chromium-only is not enough: one `a11y-verify` adversarial test requires a real, installed Firefox to
+prove the oracle isn't silently reusing a cached Chromium session under a Firefox label.
 
 ### 4. `wcag` on PATH, same as Linux
 
