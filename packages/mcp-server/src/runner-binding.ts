@@ -188,7 +188,7 @@ export async function resolveFixer(
       return { available: true, specifier: candidate, deps, shape: 'object', provides: provided(deps) };
     }
     if (typeof built === 'function') {
-      const deps = withOptional({ fix: built as FixerFn }, mod);
+      const deps = withOptional({ fix: built as FixerFn }, factoryProvidedExtras(mod));
       return { available: true, specifier: candidate, deps, shape: 'function', provides: provided(deps) };
     }
     failures.push(`${candidate}: resolved, but exports nothing callable as a fixer`);
@@ -207,6 +207,54 @@ function pickFunction(mod: Record<string, unknown>, names: readonly string[]): F
     if (typeof value === 'function') return value as FixerFn;
   }
   return undefined;
+}
+
+/**
+ * The one thing the bare-function branch above may trust for `applyPatch` /
+ * `findTestReferences`: OTHER FACTORIES on the same module, called the same
+ * way the `fix` factory just was. **Never the module's own top-level
+ * `applyPatch` / `findTestReferences` properties** — those names are not
+ * reserved, and `@wcag-bot/codemod` is the proof.
+ *
+ * That package's module-level `applyPatch` is `patch.ts`'s raw, low-level
+ * `applyPatch(patch, { repoRoot, scope })` — re-exported at the package root
+ * for direct callers (`eval/phase2/run.mjs`, `eval/phase5/fixer.mjs`,
+ * `eval/fix-agent/phase5-fallback.mjs` all import and call it in exactly that
+ * two-argument `ApplyOptions` shape), not the runner-shaped
+ * `(patch, request) => ApplyOutcome` this server's `FixerDeps.applyPatch`
+ * needs. Those three call sites are why the raw export cannot simply be
+ * renamed to the runner-shaped one: it already means something, to code this
+ * track does not own.
+ *
+ * Before this function existed, the bare-function branch fell back to
+ * `withOptional({fix: built}, mod)` — the whole module namespace — and found
+ * `mod['applyPatch']` there by coincidence of naming, not by any contract.
+ * Pointing `--fixer` at `@wcag-bot/codemod`'s built `dist/index.js` (which its
+ * own `createFixer` doc comment invites) wired that raw applier in and
+ * crashed step 8 with PATCH-NOT-APPLIED — confidently wrong, because
+ * something *did* answer to the name.
+ *
+ * `createRunnerPatchApplier` / `createRunnerTestHookScanner` are
+ * `@wcag-bot/codemod`'s own names for the correctly-shaped factories —
+ * siblings of `createRunnerFixer` in `runner-adapter.ts`, written for exactly
+ * this seam (its own doc comment says as much). Probed by name, the same way
+ * `createFixer` already is a few lines up, and called the same way —
+ * `factory(undefined)` — so a module with no `defaults` to apply gets `{}`
+ * and relies on `request.hint` per call, precisely how the `fix` factory
+ * above already behaves when accessed through this resolver.
+ */
+function factoryProvidedExtras(mod: Record<string, unknown>): Record<string, unknown> {
+  const extras: Record<string, unknown> = {};
+
+  const applierFactory = pickFunction(mod, ['createRunnerPatchApplier']);
+  const applier = applierFactory?.(undefined);
+  if (typeof applier === 'function') extras['applyPatch'] = applier;
+
+  const scannerFactory = pickFunction(mod, ['createRunnerTestHookScanner']);
+  const scanner = scannerFactory?.(undefined);
+  if (typeof scanner === 'function') extras['findTestReferences'] = scanner;
+
+  return extras;
 }
 
 /** Carry `applyPatch` / `findTestReferences` only when the source actually has them. */
