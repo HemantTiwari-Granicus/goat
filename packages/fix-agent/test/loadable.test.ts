@@ -11,11 +11,14 @@
  * resolves to, and a `src` import would test a file no host ever loads.
  */
 import { describe, it, expect } from 'vitest';
-import { pathToFileURL } from 'node:url';
 import { resolveFixer } from '@wcag-bot/mcp-server';
 import type { Patch } from '@wcag-bot/runner';
 
-const MODULE = pathToFileURL(new URL('../dist/loadable.js', import.meta.url).pathname).href;
+// import.meta.url is already a file URL; deriving the sibling URL directly is
+// lossless. Round-tripping through `.pathname` double-encodes any %-escape in
+// the checkout path (a space becomes %2520), which is how this test failed on
+// the real checkout while passing in a space-free worktree.
+const MODULE = new URL('../dist/loadable.js', import.meta.url).href;
 
 describe('the fixer module the CLI loads', () => {
   it('resolves through resolveFixer, with all three dependencies', async () => {
