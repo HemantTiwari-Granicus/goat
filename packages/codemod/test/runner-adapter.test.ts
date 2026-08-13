@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import {
   createRunnerFixer,
   createRunnerPatchApplier,
+  createRunnerPatchReverter,
   createRunnerTestHookScanner,
   isCodemodPatch,
   selectorsToIds,
@@ -118,6 +119,39 @@ describe('the runner adapter', () => {
     if (!applied.ok) return;
     expect(applied.patchedSubstrateUrl).toBe(pathToFileURL(join(repo, SRC)).href);
     expect(await readFile(join(repo, SRC), 'utf8')).toContain('<div>Quarterly Review</div>');
+  });
+
+  it('the reverter takes the fix back off disk, in the runner\'s shape (D9)', async () => {
+    // Step 10 on a single-instance substrate: apply, then take it away so the
+    // guard can re-read the defect it was supposed to have fixed.
+    const fix = createRunnerFixer();
+    const apply = createRunnerPatchApplier();
+    const revert = createRunnerPatchReverter();
+    const req = request({ hint: hint({ substratePath: SRC }) });
+    const out = await fix(req);
+    if (!out.ok) throw new Error(out.reason);
+
+    await apply(out.patch, req);
+    expect(await readFile(join(repo, SRC), 'utf8')).toContain('<div>Quarterly Review</div>');
+
+    const reverted = await revert(out.patch, req);
+    expect(reverted.ok).toBe(true);
+    if (!reverted.ok) return;
+    expect(reverted.restored).toEqual([SRC]);
+    // The defect is back, which is exactly what the guard needs to see.
+    expect(await readFile(join(repo, SRC), 'utf8')).toContain('aria-label="record-title"');
+  });
+
+  it('the reverter refuses a foreign patch — there is nothing to put back', async () => {
+    // Sharper than the applier's version of this refusal: reverting IS writing
+    // `before`, and a patch from anywhere else carries no record of it.
+    const revert = createRunnerPatchReverter();
+    const out = await revert(
+      { files: [{ path: SRC, linesChanged: 1 }], changes: ['someone else\'s patch'] },
+      request({ hint: hint() }),
+    );
+    expect(out.ok).toBe(false);
+    if (!out.ok) expect(out.reason).toContain('@wcag-bot/codemod');
   });
 
   it('the applier re-checks the boundary and lands nothing when it fails', async () => {

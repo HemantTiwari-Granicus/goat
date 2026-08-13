@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DEFAULT_DENIED_WRITE_PATHS, type Scope } from '@wcag-bot/assertion-spec';
-import { applyPatch, buildPatch, checkPatchScope, describePatch } from '../src/patch.js';
+import { applyPatch, buildPatch, checkPatchScope, describePatch, revertPatch } from '../src/patch.js';
 import { diffLines } from '../src/diff.js';
 import { toRepoRelative } from '../src/paths.js';
 import { measureHouseStyle } from '../src/house-style.js';
@@ -198,5 +198,102 @@ describe('paths and diff', () => {
       [2, 2],
       [5, 4],
     ]);
+  });
+});
+
+describe('revertPatch — applyPatch mirrored, for D9', () => {
+  let repo: string;
+
+  beforeEach(async () => {
+    repo = await mkdtemp(join(tmpdir(), 'codemod-revert-'));
+    await mkdir(join(repo, 'containers'), { recursive: true });
+    await writeFile(join(repo, 'containers/a.html'), 'before\n', 'utf8');
+  });
+  afterEach(async () => {
+    await rm(repo, { recursive: true, force: true });
+  });
+
+  const p = () => patchOf([{ path: 'containers/a.html', before: 'before\n', after: 'after\n' }]);
+  const read = () => readFile(join(repo, 'containers/a.html'), 'utf8');
+
+  it('puts the original bytes back, and says which files it restored', async () => {
+    const patch = p();
+    await applyPatch(patch, { repoRoot: repo, scope: SCOPE });
+    expect(await read()).toBe('after\n');
+
+    const r = await revertPatch(patch, { repoRoot: repo, scope: SCOPE });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    // D14's rule applied to the writer that puts things back: `restored` is the
+    // fact the runner's guard checks, and an empty list is a failed revert.
+    expect(r.restored).toEqual(['containers/a.html']);
+    expect(await read()).toBe('before\n');
+  });
+
+  it('round-trips: apply, revert, apply again', async () => {
+    // The exact sequence step 10 runs on a single-instance substrate.
+    const patch = p();
+    await applyPatch(patch, { repoRoot: repo, scope: SCOPE });
+    await revertPatch(patch, { repoRoot: repo, scope: SCOPE });
+    const again = await applyPatch(patch, { repoRoot: repo, scope: SCOPE });
+    expect(again.ok).toBe(true);
+    expect(await read()).toBe('after\n');
+  });
+
+  it('re-checks the scope, exactly as the applier does', async () => {
+    const patch = p();
+    await applyPatch(patch, { repoRoot: repo, scope: SCOPE });
+    const narrow: Scope = { allowedWritePaths: ['nothing/**'], maxFilesChanged: 5, maxLinesChanged: 50 };
+    const r = await revertPatch(patch, { repoRoot: repo, scope: narrow });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.kind).toBe('out-of-scope');
+    expect(await read()).toBe('after\n');
+  });
+
+  it('refuses when a third party edited the file after the patch landed', async () => {
+    // The staleness check, inverted. Writing `before` here would discard their
+    // edit — the same defect applyPatch's own staleness check prevents, one step
+    // later in the pipeline.
+    const patch = p();
+    await applyPatch(patch, { repoRoot: repo, scope: SCOPE });
+    await writeFile(join(repo, 'containers/a.html'), 'someone else got here first\n', 'utf8');
+
+    const r = await revertPatch(patch, { repoRoot: repo, scope: SCOPE });
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.kind).toBe('not-applied');
+      expect(r.reason).toContain('neither the original nor the patched text');
+    }
+    expect(await read()).toBe('someone else got here first\n');
+  });
+
+  it('refuses a file that already holds the original, rather than claiming success', async () => {
+    // The end state is right and this call did not produce it. Reporting
+    // `restored: ['a.html']` would be a success flag standing in for an action
+    // nobody took — and it cannot tell "never applied" from "someone else
+    // reverted it", which are different problems.
+    const patch = p();
+    const r = await revertPatch(patch, { repoRoot: repo, scope: SCOPE });
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.kind).toBe('not-applied');
+      expect(r.reason).toContain('ORIGINAL text');
+    }
+  });
+
+  it('restores nothing at all when one file of several cannot be reverted', async () => {
+    const patch = patchOf([
+      { path: 'containers/a.html', before: 'before\n', after: 'after\n' },
+      { path: 'containers/b.html', before: 'b before\n', after: 'b after\n' },
+    ]);
+    await writeFile(join(repo, 'containers/b.html'), 'b before\n', 'utf8');
+    await applyPatch(patch, { repoRoot: repo, scope: SCOPE });
+    // Now break the second one only.
+    await writeFile(join(repo, 'containers/b.html'), 'moved on\n', 'utf8');
+
+    const r = await revertPatch(patch, { repoRoot: repo, scope: SCOPE });
+    expect(r.ok).toBe(false);
+    // The first file must NOT have been rolled back: no half-landed revert.
+    expect(await read()).toBe('after\n');
   });
 });

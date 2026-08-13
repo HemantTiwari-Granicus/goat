@@ -7,12 +7,13 @@
  */
 
 export * from './types.js';
-export { buildPatch, checkPatchScope, applyPatch, describePatch, type ApplyOptions, type ApplyResult, type BuildPatchInput } from './patch.js';
+export { buildPatch, checkPatchScope, applyPatch, revertPatch, describePatch, type ApplyOptions, type ApplyResult, type RevertResult, type BuildPatchInput } from './patch.js';
 export { createCodemodFixer, type CodemodFixerOptions } from './fixer.js';
 export {
   createFixer,
   createRunnerFixer,
   createRunnerPatchApplier,
+  createRunnerPatchReverter,
   createRunnerTestHookScanner,
   isCodemodPatch,
   selectorsToIds,

@@ -212,6 +212,113 @@ export async function applyPatch(patch: Patch, options: ApplyOptions): Promise<A
   return { ok: true, written };
 }
 
+export type RevertResult =
+  | { readonly ok: true; readonly restored: readonly string[] }
+  | { readonly ok: false; readonly kind: 'out-of-scope'; readonly reason: string; readonly reasons: readonly string[] }
+  | { readonly ok: false; readonly kind: 'not-applied'; readonly reason: string; readonly path: string }
+  | { readonly ok: false; readonly kind: 'escapes-repo'; readonly reason: string; readonly path: string }
+  | { readonly ok: false; readonly kind: 'io-error'; readonly reason: string; readonly path: string };
+
+/**
+ * Put the patch back — `applyPatch` mirrored, and the mirror is the point (D9).
+ *
+ * The runner's vacuity guard re-reads the *unpatched* substrate and requires it
+ * to still FAIL. On a live app with one instance — Apex's source is
+ * hostPath-mounted and hot-reloads — writing the patch destroyed that baseline,
+ * so the guard can only run if something takes the fix back off disk first.
+ * `PatchFile` already carries both sides, so this needs no new state: `before` is
+ * the bytes the transform read, and putting them back is the same write in the
+ * other direction.
+ *
+ * Every guard `applyPatch` runs, this runs too, and for the same reasons — scope
+ * re-checked, containment resolved against the real root, nothing written until
+ * all of them pass. **The staleness check inverts**: applying requires each file
+ * to still hold `before`, so reverting requires it to still hold `after`. That is
+ * not symmetry for its own sake. It is the check that catches somebody editing
+ * the file between the apply and the revert, where blindly writing `before` would
+ * silently discard their work — the same defect `applyPatch`'s own staleness
+ * check exists to prevent, one step later in the pipeline.
+ *
+ * A file that already holds `before` is **refused, not treated as success.** The
+ * end state would be right, but this call did not produce it, and `restored` is
+ * required to say what this call actually wrote (D14). It also cannot tell "the
+ * applier never really wrote" from "somebody else reverted it", and both deserve
+ * a human rather than a shrug.
+ */
+export async function revertPatch(patch: Patch, options: ApplyOptions): Promise<RevertResult> {
+  const { readFile, writeFile } = await import('node:fs/promises');
+  const { resolve } = await import('node:path');
+
+  const scopeCheck = checkPatchScope(options.scope, patch);
+  if (!scopeCheck.ok) {
+    return {
+      ok: false,
+      kind: 'out-of-scope',
+      reason: `the patch is outside this spec's write boundary: ${scopeCheck.reasons.join('; ')}`,
+      reasons: scopeCheck.reasons,
+    };
+  }
+
+  const root = resolve(options.repoRoot);
+  const planned: { absolute: string; text: string; path: string }[] = [];
+
+  for (const file of patch.files) {
+    const absolute = resolve(root, file.path);
+    if (!isInside(root, absolute)) {
+      return {
+        ok: false,
+        kind: 'escapes-repo',
+        reason: `${file.path} resolves to ${absolute}, which is outside ${root}`,
+        path: file.path,
+      };
+    }
+    let current: string;
+    try {
+      current = await readFile(absolute, 'utf8');
+    } catch (error) {
+      return {
+        ok: false,
+        kind: 'io-error',
+        reason: `could not read ${file.path}: ${(error as Error).message}`,
+        path: file.path,
+      };
+    }
+    if (current !== file.after) {
+      return {
+        ok: false,
+        kind: 'not-applied',
+        reason:
+          `${file.path} does not hold the bytes this patch wrote, so there is nothing here to ` +
+          `revert and writing \`before\` over it would discard whatever is there now. ` +
+          (current === file.before
+            ? 'It holds the ORIGINAL text: either the patch was never applied, or something ' +
+              'else already reverted it. The substrate may well be in the right state — but this ' +
+              'call did not put it there, and it cannot tell those two apart.'
+            : 'It holds neither the original nor the patched text, so a third party has edited it ' +
+              'since the transform ran.'),
+        path: file.path,
+      };
+    }
+    planned.push({ absolute, text: file.before, path: file.path });
+  }
+
+  const restored: string[] = [];
+  for (const p of planned) {
+    try {
+      await writeFile(p.absolute, p.text, 'utf8');
+    } catch (error) {
+      return {
+        ok: false,
+        kind: 'io-error',
+        reason: `could not restore ${p.path}: ${(error as Error).message}`,
+        path: p.path,
+      };
+    }
+    restored.push(p.path);
+  }
+  return { ok: true, restored };
+}
+
 /** A unified-ish rendering of the patch, for a PR body or a console report. */
 export function describePatch(patch: Patch): string {
   const lines: string[] = [];

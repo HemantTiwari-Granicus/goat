@@ -37,10 +37,15 @@ function authedOpener() {
   };
 }
 
-const { createRunnerFixer, createRunnerPatchApplier, createRunnerTestHookScanner } =
-  await import('@wcag-bot/codemod');
+const {
+  createRunnerFixer,
+  createRunnerPatchApplier,
+  createRunnerPatchReverter,
+  createRunnerTestHookScanner,
+} = await import('@wcag-bot/codemod');
 const fix = createRunnerFixer();
 const applyPatch = createRunnerPatchApplier();
+const revertPatch = createRunnerPatchReverter();
 const findTestReferences = createRunnerTestHookScanner();
 
 const result = await runTicket(
@@ -78,6 +83,17 @@ const result = await runTicket(
     // PR-READY) but the diagnosis reads as "the transform was inadequate"
     // when the truth is "the patch was never applied".
     applyPatch,
+    // D9, and this is the run that proved it was needed. Apex's source is
+    // hostPath-mounted and hot-reloads, so `applyPatch` above overwrote the very
+    // baseline step 10 re-reads: the fix verified PASS with real evidence and
+    // the guard returned VACUOUS-PASS. **There is only one Apex**, so the guard
+    // cannot compare two deployments — it has to take the fix back off disk,
+    // watch the defect reproduce, and put it back.
+    //
+    // Without this the run still refuses rather than shipping, but it refuses
+    // with a verdict that cannot tell "the fixer wrote into the baseline" from
+    // "there is only one instance". This is what makes it a measurement.
+    revertPatch,
     findTestReferences,
     openSession: authedOpener(),
   },

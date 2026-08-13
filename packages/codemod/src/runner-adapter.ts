@@ -27,6 +27,8 @@ import { pathToFileURL } from 'node:url';
 import { resolve as resolvePath } from 'node:path';
 import type {
   ApplyOutcome,
+  PatchReverter,
+  RevertOutcome,
   FixOutcome as RunnerFixOutcome,
   FixRequest as RunnerFixRequest,
   Fixer as RunnerFixer,
@@ -36,7 +38,7 @@ import type {
   TestHookScanner,
 } from '@wcag-bot/runner';
 import { createCodemodFixer, type CodemodFixerOptions } from './fixer.js';
-import { applyPatch } from './patch.js';
+import { applyPatch, revertPatch } from './patch.js';
 import type { Patch } from './types.js';
 
 /**
@@ -157,6 +159,43 @@ export function createRunnerPatchApplier(defaults: Partial<CodemodFixHint> = {})
         ? { patchedSubstrateUrl: pathToFileURL(resolvePath(hint.value.repoRoot, substratePath)).href }
         : {}),
     };
+  };
+}
+
+/**
+ * The reverter, in the runner's shape — **the other half of D9's vacuity guard.**
+ *
+ * Pass this to `deps.revertPatch` alongside `createRunnerPatchApplier` whenever
+ * the substrate has one instance, which is any live app whose source is mounted
+ * and hot-reloads. Without it the runner still refuses rather than shipping, but
+ * it refuses with a `VACUOUS-PASS` that cannot tell "the fixer wrote into the
+ * baseline" from "there is only one Apex" — and this is what settles that by
+ * measurement instead of leaving the reader to guess.
+ *
+ * It refuses a foreign patch for the same reason the applier does, and it is a
+ * sharper requirement here: reverting *needs* the before/after text. A patch from
+ * anywhere else carries no record of what the file held, so there is nothing to
+ * put back.
+ */
+export function createRunnerPatchReverter(defaults: Partial<CodemodFixHint> = {}): PatchReverter {
+  return async (patch: RunnerPatch, request: RunnerFixRequest): Promise<RevertOutcome> => {
+    if (!isCodemodPatch(patch)) {
+      return {
+        ok: false,
+        reason:
+          'this reverter can only take back a patch produced by @wcag-bot/codemod — reverting is ' +
+          'writing `before`, and a foreign patch carries no record of what the file held.',
+      };
+    }
+    const hint = mergeHint(defaults, request.hint);
+    if (!hint.ok) return { ok: false, reason: hint.reason };
+
+    const reverted = await revertPatch(patch, {
+      repoRoot: hint.value.repoRoot,
+      scope: request.spec.scope,
+    });
+    if (!reverted.ok) return { ok: false, reason: `[${reverted.kind}] ${reverted.reason}` };
+    return { ok: true, restored: reverted.restored };
   };
 }
 
