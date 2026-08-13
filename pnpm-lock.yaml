@@ -92,6 +92,21 @@ importers:
         specifier: ^1.62.1
         version: 1.62.1
 
+  eval/skills:
+    dependencies:
+      '@wcag-bot/assertion-spec':
+        specifier: workspace:*
+        version: link:../../packages/assertion-spec
+      '@wcag-bot/codemod':
+        specifier: workspace:*
+        version: link:../../packages/codemod
+      '@wcag-bot/fix-agent':
+        specifier: workspace:*
+        version: link:../../packages/fix-agent
+      '@wcag-bot/skills':
+        specifier: workspace:*
+        version: link:../../packages/skills
+
   packages/a11y-verify:
     dependencies:
       '@axe-core/playwright':
@@ -171,6 +186,9 @@ importers:
       '@wcag-bot/codemod':
         specifier: workspace:*
         version: link:../codemod
+      '@wcag-bot/skills':
+        specifier: workspace:*
+        version: link:../skills
     devDependencies:
       '@wcag-bot/mcp-server':
         specifier: workspace:*
@@ -239,6 +257,25 @@ importers:
       '@wcag-bot/runner':
         specifier: workspace:*
         version: link:../runner
+
+  packages/skills:
+    dependencies:
+      '@wcag-bot/aria-at-data':
+        specifier: workspace:*
+        version: link:../aria-at-data
+      '@wcag-bot/assertion-spec':
+        specifier: workspace:*
+        version: link:../assertion-spec
+      zod:
+        specifier: ^4.0.5
+        version: 4.4.3
+    devDependencies:
+      '@wcag-bot/a11y-verify':
+        specifier: workspace:*
+        version: link:../a11y-verify
+      '@wcag-bot/gate0':
+        specifier: workspace:*
+        version: link:../gate0
 
 packages:
 
