@@ -38,6 +38,7 @@ import { resolveParams, resolutionNeedsPage } from './resolve.js';
 import { createPlaywrightOpener } from './substrate.js';
 import {
   PIPELINE_STEPS,
+  type ApplyOutcome,
   type AssertionEvidence,
   type Escalation,
   type EscalationBase,
@@ -722,25 +723,169 @@ export async function runTicket(
     // edited the original in place would otherwise be invisible.
     t = clock();
     const guardResult = await run(baselineUrl, spec, 'unpatched');
-    const vacuity = evidenceOf(guardResult, baselineUrl);
+    let vacuity = evidenceOf(guardResult, baselineUrl);
     if (guardResult.verdict !== 'FAIL') {
-      return escalate(
-        {
-          ...base(
-            'vacuity',
-            `the unpatched substrate no longer FAILs (${guardResult.verdict}), so the PASS was not caused by the fix`,
-            'Do not ship. Either the spec asserts nothing, or the fixer wrote into the baseline ' +
-              'itself. This is an oracle defect and outranks the ticket.',
-          ),
-          kind: 'VACUOUS-PASS',
-          patch,
-          fixed,
-          vacuity,
-        },
-        t,
-      );
+      // D9. Two worlds produce this, and they need opposite responses.
+      //
+      // If the baseline is a *different* substrate, the guard looked at an
+      // untouched copy and did not find the defect: the spec asserts nothing, or
+      // the fixer wrote into the baseline. That is today's VACUOUS-PASS and it is
+      // an oracle defect.
+      //
+      // If baseline and patched are the same URL there is only one instance —
+      // Apex's source is hostPath-mounted and hot-reloads — so step 8 overwrote
+      // the thing this step re-reads. The guard is not reporting a vacuous spec,
+      // it is reporting that it had nothing left to look at, and saying
+      // "the spec asserts nothing" here sends a triager to rewrite a correct fix.
+      const singleSubstrate = patchedUrl === baselineUrl;
+      const reverter = deps.revertPatch;
+
+      if (singleSubstrate && reverter === undefined) {
+        return escalate(
+          {
+            ...base(
+              'vacuity',
+              `the vacuity guard cannot run: ${baselineUrl} is both the baseline and the patched ` +
+                `substrate, and the patch has already overwritten it`,
+              'Not a ticket defect and not an oracle defect — a missing capability. Inject ' +
+                '`deps.revertPatch` so the guard can take the fix away, reproduce the defect, and ' +
+                'put it back. Without it a single-instance live substrate can never produce a PR, ' +
+                'because a PASS with no vacuity guard is not evidence.',
+            ),
+            kind: 'VACUITY-UNCHECKABLE',
+            patch,
+            fixed,
+            vacuity,
+            sharedUrl: baselineUrl,
+          },
+          t,
+        );
+      }
+
+      if (singleSubstrate && reverter !== undefined) {
+        // Revert → re-check → re-apply. Every branch below leaves the substrate
+        // in a stated condition, because this is somebody's live working tree.
+        const reverted = await reverter(patch, fixRequest);
+        const restored = reverted.ok ? reverted.restored : undefined;
+        if (!reverted.ok || restored === undefined || restored.length === 0) {
+          return escalate(
+            {
+              ...base(
+                'vacuity',
+                'the patch could not be reverted, so the guard still has no unpatched substrate to read',
+                'THE SUBSTRATE IS STILL PATCHED — an unreviewed change is live in the working tree ' +
+                  'and no PR covers it. Restore it by hand before anything else, then fix the ' +
+                  'reverter. Nothing about this fix has been proven.',
+              ),
+              kind: 'REVERT-FAILED',
+              patch,
+              fixed,
+              reason: !reverted.ok
+                ? reverted.reason
+                : 'the reverter returned ok and restored no file, which is indistinguishable from ' +
+                  'not having run — the same shape as an applier reporting success having written nothing',
+              substrateLeft: 'patched',
+            },
+            t,
+          );
+        }
+
+        const recheck = await run(baselineUrl, spec, 'unpatched');
+        vacuity = evidenceOf(recheck, baselineUrl);
+        if (recheck.verdict !== 'FAIL') {
+          // Now this IS the vacuous reading, and it is a stronger one than the
+          // two-substrate case: the fix was physically removed and the defect
+          // still does not reproduce.
+          return escalate(
+            {
+              ...base(
+                'vacuity',
+                `with the patch reverted the substrate still does not FAIL (${recheck.verdict}), ` +
+                  'so the PASS was not caused by the fix',
+                'Do not ship. The fix was taken off disk and the defect did not come back, so the ' +
+                  'spec asserts nothing the patch changed. This is an oracle defect and outranks ' +
+                  'the ticket. The substrate has been left REVERTED — i.e. as it was before the run.',
+              ),
+              kind: 'VACUOUS-PASS',
+              patch,
+              fixed,
+              vacuity,
+              afterRevert: { restored, substrateLeft: 'reverted' },
+            },
+            t,
+          );
+        }
+
+        // The defect reproduced without the fix. Put the patch back: step 11
+        // measures the regression against a patched page.
+        //
+        // If the caller declared `{ alreadyApplied }` there is no applier to call,
+        // and this run has just reverted something it never wrote. Saying
+        // `{ ok: true }` here would be the defect this file exists to prevent —
+        // a success flag standing in for an action nobody took — so the absence
+        // is reported as what it is.
+        const reapplied: ApplyOutcome =
+          typeof application === 'function'
+            ? await application(patch, fixRequest)
+            : {
+                ok: false,
+                reason:
+                  `the patch was declared already-applied ("${alreadyApplied}") and no ` +
+                  '`applyPatch` function was supplied, so the runner reverted a patch it cannot ' +
+                  'put back. Pass a PatchApplier alongside `revertPatch` when the substrate has ' +
+                  'one instance',
+              };
+        if (!reapplied.ok || reapplied.written.length === 0) {
+          return escalate(
+            {
+              ...base(
+                'vacuity',
+                'the vacuity guard PASSED and the patch could not be re-applied afterwards',
+                'THE SUBSTRATE IS LEFT REVERTED — the fix is no longer on disk. The finding itself ' +
+                  'is good: the defect reproduced with the patch removed, so the fix is real and ' +
+                  'the patch is worth opening by hand. This run cannot continue, because step 11 ' +
+                  'measures the regression against a patched page and there is not one.',
+              ),
+              kind: 'SUBSTRATE-LEFT-REVERTED',
+              patch,
+              fixed,
+              vacuity,
+              reason: reapplied.ok
+                ? 'the applier returned ok and re-wrote no file'
+                : reapplied.reason,
+              substrateLeft: 'reverted',
+            },
+            t,
+          );
+        }
+        record(
+          'vacuity',
+          'ok',
+          `reverted ${restored.length} file(s) and the defect reproduced — ${summarise(vacuity)}; ` +
+            `patch re-applied to ${reapplied.written.length} file(s)`,
+          t,
+        );
+        t = clock();
+      } else {
+        return escalate(
+          {
+            ...base(
+              'vacuity',
+              `the unpatched substrate no longer FAILs (${guardResult.verdict}), so the PASS was not caused by the fix`,
+              'Do not ship. Either the spec asserts nothing, or the fixer wrote into the baseline ' +
+                'itself. This is an oracle defect and outranks the ticket.',
+            ),
+            kind: 'VACUOUS-PASS',
+            patch,
+            fixed,
+            vacuity,
+          },
+          t,
+        );
+      }
+    } else {
+      record('vacuity', 'ok', `unpatched substrate still FAILs — ${summarise(vacuity)}`, t);
     }
-    record('vacuity', 'ok', `unpatched substrate still FAILs — ${summarise(vacuity)}`, t);
 
     /* ---- 11. regression — G5, after vs before ----------------------------- */
     t = clock();

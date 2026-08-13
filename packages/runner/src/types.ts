@@ -361,6 +361,51 @@ export type PatchApplier = (
   req: FixRequest,
 ) => Promise<ApplyOutcome> | ApplyOutcome;
 
+export type RevertOutcome =
+  | {
+      readonly ok: true;
+      /**
+       * The paths this call restored. **Required, and the runner checks it** —
+       * D14's rule (*a writer that reports success must say what it wrote*)
+       * applied to the writer that puts things back. A reverter returning
+       * `{ ok: true }` having restored nothing would leave the substrate patched
+       * while the runner re-verified it and called the still-passing page proof
+       * that the fix was necessary. That is the vacuous PASS this guard exists to
+       * catch, arriving through the guard itself.
+       */
+      readonly restored: readonly string[];
+    }
+  | { readonly ok: false; readonly reason: string };
+
+/**
+ * Put the patch back — **the other half of the vacuity guard on a substrate that
+ * has only one instance (D9).**
+ *
+ * Step 10 re-runs the spec against the *unpatched* substrate and requires it to
+ * still FAIL, because without that a spec asserting nothing passes step 9 and
+ * looks like a fix. That works when the baseline and the patched substrate are
+ * two different things. **On a live app it is not:** Apex's source is
+ * hostPath-mounted and hot-reloads, so writing the patch destroys the very
+ * baseline the guard re-checks, and step 10 returns `VACUOUS-PASS` for a fix
+ * that was real. Measured on DMSMVR-4196 — step 9 verified PASS with real
+ * evidence and step 10 refused it. **There is only one Apex**, so without this
+ * the guard makes a live single-instance substrate unable to ever produce a PR.
+ *
+ * Supplying a reverter turns the guard into revert → re-check → re-apply: the
+ * defect is reproduced *after* the fix has been taken away, which is the same
+ * evidence a second deployment would give, bought with two extra writes to a
+ * live tree instead of another instance.
+ *
+ * **The runner never reverts without being handed this.** Absence is not a
+ * silent skip — it is `VACUITY-UNCHECKABLE`, an escalation naming the remedy,
+ * because a guard that quietly stops guarding is the fail-open default this
+ * codebase keeps paying for.
+ */
+export type PatchReverter = (
+  patch: Patch,
+  req: FixRequest,
+) => Promise<RevertOutcome> | RevertOutcome;
+
 /**
  * "Nothing needs writing, and here is why."
  *
@@ -442,6 +487,19 @@ export interface RunTicketDeps {
    * escalation (`NO-PATCH-APPLIER`) rather than a quiet no-op.
    */
   readonly applyPatch: PatchApplication;
+  /**
+   * Step 10, and **only reached on a substrate that has one instance** — where
+   * the patched URL and the baseline URL are the same string, so writing the fix
+   * overwrote the baseline the vacuity guard needs (D9).
+   *
+   * Optional, and this is the one place in this file where optional is not the
+   * fail-open smell: without it the guard behaves exactly as it does today and
+   * *refuses* — the run escalates rather than shipping. What absence costs is
+   * the ability to produce a PR from a live single-instance app at all, which is
+   * why the escalation names this dependency instead of describing a defect the
+   * ticket does not have.
+   */
+  readonly revertPatch?: PatchReverter;
   /** Defaults to Playwright/Chromium via `@wcag-bot/a11y-verify`. */
   readonly openSession?: SessionOpener;
   readonly findTestReferences?: TestHookScanner;
@@ -643,6 +701,66 @@ export type Escalation =
       readonly patch: Patch;
       readonly fixed: VerdictEvidence;
       readonly vacuity: VerdictEvidence;
+      /**
+       * Set when the verdict was reached *after* reverting the patch on a
+       * single-instance substrate. Then it is not the ambiguous reading — the
+       * defect genuinely does not reproduce with the fix taken away.
+       */
+      readonly afterRevert?: {
+        readonly restored: readonly string[];
+        readonly substrateLeft: 'reverted';
+      };
+    })
+  /**
+   * Step 10, D9. The patched page PASSed, the guard did not see the defect, and
+   * **the baseline URL and the patched URL are the same string** — one instance,
+   * whose source the patch has already overwritten. So the guard is not reporting
+   * a vacuous spec; it is reporting that it had nothing left to look at.
+   *
+   * Its own kind because `VACUOUS-PASS` here is a *misdiagnosis*: it tells a
+   * triager the spec asserts nothing or the fixer wrote into the baseline, and on
+   * a live hot-reloading app both are wrong and both send someone to rewrite
+   * working code. Supply `deps.revertPatch` and the guard can answer.
+   */
+  | (EscalationBase & {
+      readonly kind: 'VACUITY-UNCHECKABLE';
+      readonly patch: Patch;
+      readonly fixed: VerdictEvidence;
+      readonly vacuity: VerdictEvidence;
+      /** The one URL that is serving as both baseline and patched substrate. */
+      readonly sharedUrl: string;
+    })
+  /**
+   * Step 10, D9. The reverter was asked to put the patch back and could not, or
+   * reported success having restored no file.
+   *
+   * **The substrate is still patched**, which is the state a human needs to know
+   * about first: the live tree carries an unreviewed change that no PR covers.
+   */
+  | (EscalationBase & {
+      readonly kind: 'REVERT-FAILED';
+      readonly patch: Patch;
+      readonly fixed: VerdictEvidence;
+      readonly reason: string;
+      readonly substrateLeft: 'patched';
+    })
+  /**
+   * Step 10, D9. The revert worked, the defect reproduced without the fix — the
+   * guard **passed** — and then re-applying the patch failed.
+   *
+   * The fix is proven and cannot ship from this run: step 11 measures the
+   * regression against a patched page and there is no longer one. Reported
+   * separately from `REVERT-FAILED` because the substrate is in the opposite
+   * state, and because the finding is good news attached to a broken write path.
+   */
+  | (EscalationBase & {
+      readonly kind: 'SUBSTRATE-LEFT-REVERTED';
+      readonly patch: Patch;
+      readonly fixed: VerdictEvidence;
+      /** The re-check that proved the fix was load-bearing before the re-apply failed. */
+      readonly vacuity: VerdictEvidence;
+      readonly reason: string;
+      readonly substrateLeft: 'reverted';
     })
   /** Step 11. G5 found a violation the patch introduced outside its scope. */
   | (EscalationBase & {
