@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>live-regions-announcements skill calibration</title>
+</head>
+<body>
+  <!-- testableClaim: status-region-preexists + status-role-or-live -->
+  <div id="status-sink" role="status" aria-atomic="true" aria-live="polite"></div>
+  <button id="announce" type="button">Announce</button>
+
+  <!-- lore only: same-tick create+fill (no oracle claim asserted here) -->
+  <button id="same-tick" type="button">Same-tick toast</button>
+  <div id="toast-host"></div>
+
+  <script>
+    const sink = document.getElementById('status-sink');
+    document.getElementById('announce').addEventListener('click', () => {
+      sink.textContent = 'Saved successfully';
+    });
+    document.getElementById('same-tick').addEventListener('click', () => {
+      const host = document.getElementById('toast-host');
+      host.innerHTML = '';
+      const live = document.createElement('div');
+      live.setAttribute('role', 'status');
+      live.textContent = 'Ephemeral toast';
+      host.appendChild(live);
+    });
+  </script>
+</body>
+</html>

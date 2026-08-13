@@ -49,9 +49,53 @@ describe('rule-key loader', () => {
     expect(skillIdsForRuleKey('pattern:dialog-focus-management', catalog)).toEqual([
       'dialog-modal-focus',
     ]);
+    // S1: composite skill overlaps dialog on composite-arrow keys (both apply).
     expect(skillIdsForRuleKey('pattern:composite-arrow-boundary', catalog)).toEqual([
+      'composite-widget-keyboard',
       'dialog-modal-focus',
     ]);
+  });
+
+  it('loads all four S1/S0 skills and keeps multi-skill order deterministic', () => {
+    const catalog = loadSkillCatalog(defaultSkillsDir());
+    expect(catalog.skills.map((s) => s.id).sort()).toEqual([
+      'composite-widget-keyboard',
+      'dialog-modal-focus',
+      'event-timing-teardown',
+      'live-regions-announcements',
+    ]);
+    expect(skillIdsForRuleKey('pattern:pointer-activation-reaches-target', catalog)).toEqual([
+      'event-timing-teardown',
+    ]);
+    expect(skillIdsForRuleKey('sc-4.1.3-status-messages', catalog)).toEqual([
+      'live-regions-announcements',
+    ]);
+    const a = skillIdsForRuleKey('pattern:composite-arrow-traversal', catalog);
+    const b = skillIdsForRuleKey('pattern:composite-arrow-traversal', catalog);
+    expect(a).toEqual(b);
+    expect(a).toEqual(['composite-widget-keyboard', 'dialog-modal-focus']);
+  });
+
+  it('multi-skill render stays under budget and is byte-reproducible', () => {
+    const catalog = loadSkillCatalog(defaultSkillsDir());
+    const skills = skillsForRuleKey('pattern:composite-arrow-boundary', catalog);
+    expect(skills.map((s) => s.id)).toEqual([
+      'composite-widget-keyboard',
+      'dialog-modal-focus',
+    ]);
+    const rendered = renderSkillsSection(skills, 120_000);
+    expect(rendered.includedIds).toEqual([
+      'composite-widget-keyboard',
+      'dialog-modal-focus',
+    ]);
+    expect(rendered.truncated).toBe(false);
+    expect(rendered.bytes).toBeGreaterThan(0);
+    const again = renderSkillsSection(skills, 120_000);
+    expect(again.section).toBe(rendered.section);
+    // Guidance alone still ≤8 KB each; combined section reports total impact.
+    for (const s of skills) {
+      expect(Buffer.byteLength(s.guidance, 'utf8')).toBeLessThanOrEqual(8 * 1024);
+    }
   });
 
   it('returns nothing for codemod-owned keys even if a skill listed them', () => {

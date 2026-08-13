@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>event-timing-teardown skill calibration</title>
+</head>
+<body>
+  <!-- testableClaim: pointer-reaches-stable-target -->
+  <section id="stable">
+    <div id="stable-overlay"><a href="#ok" id="stable-item">Stable result</a></div>
+  </section>
+
+  <!-- testableClaim: teardown-mid-gesture-fails (5071 shape) -->
+  <section id="torn">
+    <div id="torn-overlay"><a href="#r1" id="torn-item">Torn result</a></div>
+  </section>
+
+  <script>
+    // Good: leave the target alone through the pointer sequence.
+    document.getElementById('stable-item').addEventListener('click', () => {
+      document.getElementById('stable-item').dataset.clicked = '1';
+    });
+
+    // Bad: mousedown tears the overlay down so mouseup/click never land.
+    document.getElementById('torn-item').addEventListener('mousedown', () => {
+      document.getElementById('torn-overlay').innerHTML = '';
+    });
+  </script>
+</body>
+</html>

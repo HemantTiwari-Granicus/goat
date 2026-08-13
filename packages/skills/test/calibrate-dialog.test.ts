@@ -89,6 +89,7 @@ describe('dialog-modal-focus testableClaims (oracle can decide)', () => {
       'aria-hidden-focusable',
       'escape-dismisses',
       'focus-on-open',
+      'focus-returns-to-invoker',
       'trap-while-open',
     ]);
   });
@@ -158,5 +159,21 @@ describe('dialog-modal-focus testableClaims (oracle can decide)', () => {
       gates: [createRulesGate(session)],
     });
     expect(r.verdict).toBe('FAIL');
+  });
+
+  // Promoted from lore in S1: fixture can decide via G6 focus-returns-to-invoker.
+  it('focus-returns-to-invoker: PASS when Escape restores the opener', async () => {
+    const r = await runBehavior(
+      [
+        {
+          kind: 'behavior',
+          id: 'restore',
+          scenario: 'focus-returns-to-invoker',
+          params: { invoker: '#open-good', target: '#good-dialog' },
+        },
+      ],
+      '#good-dialog',
+    );
+    expect(r.verdict).toBe('PASS');
   });
 });

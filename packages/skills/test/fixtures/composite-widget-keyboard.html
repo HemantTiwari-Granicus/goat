@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>composite-widget-keyboard skill calibration</title>
+  <style>:focus-visible { outline: 3px solid #05c; }</style>
+</head>
+<body>
+  <!-- testableClaim: arrows-traverse + arrows-stay-within (roving) -->
+  <ul id="nav-roving" role="menubar">
+    <li role="none"><a href="#a" role="menuitem" tabindex="0">Alpha</a></li>
+    <li role="none"><a href="#b" role="menuitem" tabindex="-1">Beta</a></li>
+    <li role="none"><a href="#c" role="menuitem" tabindex="-1">Gamma</a></li>
+  </ul>
+
+  <!-- testableClaim: arrows-traverse (aria-activedescendant) -->
+  <div id="nav-ad" role="listbox" tabindex="0" aria-activedescendant="ad1" aria-label="Options">
+    <div id="ad1" role="option">One</div>
+    <div id="ad2" role="option">Two</div>
+    <div id="ad3" role="option">Three</div>
+  </div>
+
+  <!-- lore: virtualized posinset shape (attributes present; sync lore not asserted) -->
+  <ul id="virt" role="listbox" aria-label="Virtual" tabindex="0" aria-activedescendant="v1">
+    <li id="v1" role="option" aria-posinset="41" aria-setsize="5000">Item 41</li>
+    <li id="v2" role="option" aria-posinset="42" aria-setsize="5000">Item 42</li>
+  </ul>
+
+  <script>
+    function roving(rootId) {
+      const root = document.getElementById(rootId);
+      const items = [...root.querySelectorAll('[role="menuitem"]')];
+      root.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        const i = items.indexOf(document.activeElement);
+        if (i < 0) return;
+        e.preventDefault();
+        const next = e.key === 'ArrowDown'
+          ? Math.min(i + 1, items.length - 1)
+          : Math.max(i - 1, 0);
+        items.forEach((el) => el.setAttribute('tabindex', '-1'));
+        items[next].setAttribute('tabindex', '0');
+        items[next].focus();
+      });
+    }
+    roving('nav-roving');
+
+    (function () {
+      const root = document.getElementById('nav-ad');
+      const ids = ['ad1', 'ad2', 'ad3'];
+      root.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        const i = ids.indexOf(root.getAttribute('aria-activedescendant'));
+        if (i < 0) return;
+        e.preventDefault();
+        const next = e.key === 'ArrowDown'
+          ? Math.min(i + 1, ids.length - 1)
+          : Math.max(i - 1, 0);
+        root.setAttribute('aria-activedescendant', ids[next]);
+      });
+    })();
+  </script>
+</body>
+</html>

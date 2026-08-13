@@ -91,6 +91,11 @@
       "id": "aria-hidden-focusable",
       "claim": "A focusable control must not sit under aria-hidden=true.",
       "oracle": "G1 axe aria-hidden-focus (act:6cfa84)"
+    },
+    {
+      "id": "focus-returns-to-invoker",
+      "claim": "After Escape dismisses the dialog, focus returns to the invoker that opened it.",
+      "oracle": "G6 focus-returns-to-invoker"
     }
   ],
   "lore": [
@@ -100,15 +105,11 @@
     },
     {
       "id": "inert-restore-order",
-      "claim": "Correct close sequence is lift-inert → restore focus synchronously → then hide overlay. Chrome warns on focused aria-hidden. Close-path stranding is easy for open-state-only vacuity to miss."
+      "claim": "Correct close sequence is lift-inert then restore focus synchronously then hide overlay. Chrome warns on focused aria-hidden. Close-path stranding is easy for open-state-only vacuity to miss."
     },
     {
       "id": "native-tab-to-chrome",
       "claim": "APA/WHATWG reading of native modal dialogs: Tab may enter browser UI; must not reach author content behind. Encoded partly in G6; keep as lore for authoring until a dedicated native vs custom fixture pair is REVIEWED."
-    },
-    {
-      "id": "focus-return-no-key",
-      "claim": "APG requires focus return to the invoker on close; catalogue key absent (NO_KEY_DEFECTS). G6 can decide focus-returns-to-invoker on a hand-built spec."
     }
   ]
 }
