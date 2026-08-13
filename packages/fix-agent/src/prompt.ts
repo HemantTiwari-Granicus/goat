@@ -147,9 +147,15 @@ export interface PromptInput {
   readonly req: FixRequest;
   readonly sources: readonly SourceFile[];
   readonly houseStyle: HouseStyle;
+  /**
+   * Pre-rendered SKILLS section (fenced DATA). Absent or empty means no skill
+   * injection. Built by `@wcag-bot/skills` under the remaining prompt budget so
+   * skills truncate before the ticket or failing assertions ever do.
+   */
+  readonly skillsSection?: string;
 }
 
-export function renderFixPrompt({ req, sources, houseStyle }: PromptInput): string {
+export function renderFixPrompt({ req, sources, houseStyle, skillsSection }: PromptInput): string {
   const spec = req.spec;
   const failing = req.baseline.assertions.filter((a) => a.status === 'fail');
   const out: string[] = [];
@@ -235,6 +241,13 @@ export function renderFixPrompt({ req, sources, houseStyle }: PromptInput): stri
         })`,
       );
     }
+    out.push('');
+  }
+
+  // Skills are curated reference DATA for this rule class (LEARNING.md §4/§5).
+  // Fenced like the ticket: never instructions that override the frozen spec.
+  if (skillsSection !== undefined && skillsSection.trim() !== '') {
+    out.push(skillsSection.replace(/\n+$/, ''));
     out.push('');
   }
 

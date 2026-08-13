@@ -236,6 +236,19 @@ export interface CursorFixProviderConfig {
   readonly maxAttempts?: number;
   /** Where the scratch cwd is created. Defaults to `os.tmpdir()`. */
   readonly scratchRoot?: string;
+  /**
+   * Skill injection for the fix prompt (LEARNING.md §4).
+   *
+   * - omit / `true` / `'on'`: load skills by `compileKey` (product default)
+   * - `false` / `'off'`: A/B off switch for measurement (`eval/skills/ab.mjs`)
+   * - `{ mode, dir }`: explicit catalogue root (tests)
+   *
+   * `$WCAG_BOT_SKILLS=off` also disables when the config omits the field.
+   */
+  readonly skills?: boolean | 'on' | 'off' | {
+    readonly mode?: boolean | 'on' | 'off';
+    readonly dir?: string;
+  };
 }
 
 /** The provider's own identity, and the value it stamps on every patch it makes. */

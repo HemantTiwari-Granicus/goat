@@ -34,3 +34,4 @@ probe/
 # Generated output beside the corpus it is derived from — committing it would put
 # a second, stale copy of the fixtures next to the authoritative ones.
 packages/act-corpus/data/cases-patched/
+eval/skills/results/
