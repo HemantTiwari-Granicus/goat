@@ -20,14 +20,51 @@
  * `openSession`, so the experiment needs no library change; the gap is reported
  * rather than worked around.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { runTicket } from '@wcag-bot/runner';
 
+/**
+ * `APEX_STATE` and `APEX_ROOT` used to be "optional" env vars with a
+ * hard-coded fallback — a specific, expired session's scratchpad for one, a
+ * single machine's checkout path for the other. Neither fallback works for
+ * anyone but the one person on the one machine that wrote it, and the failure
+ * is silent rather than loud: a missing/stale `STATE` lands on the OAuth login
+ * page (which returns HTTP 200) and the run reports a confident
+ * FIX-DID-NOT-VERIFY against a transform that was never given a chance; a
+ * wrong `APEX_ROOT` reads and writes against whatever happens to be at that
+ * path, or throws an ENOENT deep inside the fixer with no context. "Optional
+ * with a safe-looking default" is the defect shape this repo's own rule
+ * names — so both are required, with a refusal that says exactly what to set.
+ */
+function requireEnv(name, why) {
+  const value = process.env[name];
+  if (value === undefined || value.trim() === '') {
+    console.error(`error: ${name} is not set. ${why}`);
+    process.exit(1);
+  }
+  return value;
+}
+
 const BASE = process.env.APEX_URL ?? 'https://dms-test.local.granicuscrm.com';
-const STATE = process.env.APEX_STATE ??
-  '/private/tmp/claude-502/-Users-Shared-sv-kubernetes/8740d4a6-befb-4696-8f3a-cce4c1f45853/scratchpad/apex-state.json';
-const APEX_ROOT = '/Users/Shared/sv-kubernetes/applications/apex';
+const STATE = requireEnv(
+  'APEX_STATE',
+  'This run needs a live, authenticated Apex session — capture one with ' +
+    '`OUT=/tmp/apex-state.json node eval/phase5/capture-session.mjs`, then set ' +
+    'APEX_STATE=/tmp/apex-state.json. There is no safe default: a stale or missing ' +
+    'state file lands on the OAuth login page, which returns HTTP 200, and the run ' +
+    'reports a confident result against a page that was never Apex.',
+);
+const APEX_ROOT = requireEnv(
+  'APEX_ROOT',
+  'This run reads and writes the real Apex checkout under test — set it to the ' +
+    'absolute path of that checkout (e.g. APEX_ROOT=/path/to/apex). There is no ' +
+    'safe default: one machine\'s checkout path is not another\'s.',
+);
+if (!existsSync(APEX_ROOT)) {
+  console.error(`error: APEX_ROOT=${APEX_ROOT} does not exist.`);
+  process.exit(1);
+}
 
 /** An opener that carries the service-account session Apex's own suite uses. */
 function authedOpener() {
