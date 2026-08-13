@@ -184,7 +184,8 @@ Two properties of this picture are load-bearing, both learned from measured fals
 
 ### What does not exist yet
 
-**Updated 2026-08-13 — most of this list has since been built.** Read the status, not the prose:
+**Updated 2026-08-13 — everything but the orchestrator has since been built.** Read the status, not
+the prose:
 
 | Component | State |
 |---|---|
@@ -192,21 +193,26 @@ Two properties of this picture are load-bearing, both learned from measured fals
 | codemods | ✅ built — `packages/codemod`, **17 transforms**, every oracle-decidable ACT rule |
 | `G8 reviewer` | ✅ built — the DOM gate, plus G5 regression over the rest of the page |
 | CLI · MCP server | ✅ built — `packages/cli`, `packages/mcp-server` |
+| **`FIX AGENT`** | ✅ **built** — `@wcag-bot/fix-agent`: `cursor-agent` as a second fix provider behind step 7, **fallback-only** on a typed codemod refusal; patch-as-data, only the runner writes |
+| tracker / SCM adapters | ✅ built — `@wcag-bot/jira-adapter` (the Jira trigger + refusal write-back) and `@wcag-bot/scm-adapter` (the PR at the other end; local artifact by default, publish behind an explicit flag, always draft) |
 | `ORCHESTRATOR` | ⬜ not built — no queue, no worktree-per-ticket |
-| **`FIX AGENT`** | ⬜ **not built** — this is the "AI fixes the issue" step of the goal |
-| tracker / SCM adapters | ⬜ not built — the Jira trigger and the PR at either end |
 
 **Worth stating plainly, because it settles an argument about intent:** this document has always
 specified `FIX AGENT` as a component and "fixer (codemod **or** model)" as step 5 of the loop. The
-model-authored fix path was never descoped by design — it simply has not been built, and the
-deterministic codemods are the subset that needs no model. ROADMAP §"The goal" carries the three
-product decisions that gate building it.
+model-authored fix path was never descoped by design — it simply had not been built yet. It landed
+2026-08-13 with the deterministic codemods staying primary and the model as fallback only; ROADMAP
+§"The goal" and [decisions/0003](./decisions/0003-fix-path-and-at-decisions.md) carry the three product
+decisions that were made — not merely identified as gating — before it shipped.
 
-Sections 6–11 below specify the unbuilt components. Read those as design, not as description.
+Section 6 below (`ORCHESTRATOR`) is still unbuilt design; read it as such. Sections 7–11 describe the
+runner, data model, layout, deployment and observability layers at varying degrees of build — check any
+specific claim there against this table and ROADMAP.md rather than assuming "design" language means
+"not built."
 
 The target shape: orchestrator dequeues a ticket → runner takes a git worktree → Gate 0 compiles →
 baseline must FAIL → fixer (codemod or model) patches → the oracle above returns a verdict → G8 reviews
-the diff → PR. See [ROADMAP.md](./ROADMAP.md) for the phased path and what gates each step.
+the diff → PR. See [ROADMAP.md](./ROADMAP.md) for the phased path and what gates each step — every verb
+in that sentence except "orchestrator dequeues" now names something real rather than a target.
 
 **`a11y-verify` never talks to a model, and the fix agent never emits a verdict.** That separation is the
 whole design.
