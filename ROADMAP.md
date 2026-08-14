@@ -18,7 +18,7 @@ throughout; every figure below was re-measured rather than carried forward.
 (runs 12 and 13 matter most), [PHASE3.md](./PHASE3.md), [PHASE5.md](./PHASE5.md), [DEMO.md](./DEMO.md).
 
 ```bash
-pnpm install && pnpm build && pnpm test          # 1518 tests across 12 packages
+pnpm install && pnpm build && pnpm test          # 1536 tests across 12 packages
 node eval/phase2/run.mjs                         # 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED
 node eval/phase5/run.mjs                         # 7 PR-READY / 3 escalated / 0 false PASSes
 node eval/fix-agent/phase5-fallback.mjs          # 10/10 PR-READY (7 codemod, 3 model); 0 false PASSes
@@ -121,7 +121,7 @@ not parity.
 |---|---|
 | Oracle false-PASS | **0 of 106** known-failing ACT cases; two consecutive calibration runs byte-identical (~11s/run here); correctly FAILed **92/106** |
 | Gates built | **G1, G2a, G2b, G3, G4, G5, G6, G7, G8** — all of them |
-| Tests | **1518** green across **12** packages (aria-at-data 17 · assertion-spec 29 · gate0 82 · inference 126 · a11y-verify 394 · mcp-server 64 · runner 96 · jira-adapter 159 · codemod 253 · cli 27 · scm-adapter 145 · fix-agent 126) — the 1391 figure was last reproduced in a clean Debian arm64 Linux container; this count has not been re-run there |
+| Tests | **1536** green across **12** packages (aria-at-data 17 · assertion-spec 29 · gate0 82 · inference 126 · a11y-verify 401 · mcp-server 64 · runner 107 · jira-adapter 159 · codemod 253 · cli 27 · scm-adapter 145 · fix-agent 126) — the 1391 figure was last reproduced in a clean Debian arm64 Linux container; this count has not been re-run there |
 | Real tickets, fixture harness | **7 PR-READY / 3 escalated / 0 false PASSes** (`eval/phase5`) |
 | Real tickets + model fallback | **10/10 PR-READY** (`eval/fix-agent/phase5-fallback.mjs`): 7 codemod, 3 model-authored; 0 false PASSes; 0 scope violations; model latencies 38–107s across runs |
 | Real ticket, **live Apex** | DMSMVR-4196 → **PR-READY**, three runs across two sessions (pre-adapter; live re-validation of the new adapters is NEXT) |

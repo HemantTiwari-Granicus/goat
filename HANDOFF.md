@@ -258,9 +258,17 @@ after the run.
    independent runs) inside JSON-escaped full-file content — semantically inert in TS, so no gate sees
    it. The `4569` review branch deliberately retains it as the reviewer's first real catch. Designed
    fix: a whitespace-only-hunk guard in `fix-agent`.
-2. A substrate that **restarts** on write (`tsnd --respawn`, 6–8s dead) instead of hot-reloading escaped
-   `runTicket` as an uncaught `TimeoutError` — not a typed escalation — with no restore. Readiness
-   timeout is hard-coded 5000ms and step 9 has no settle. Designed fix: runner hardening.
+2. ~~A substrate that **restarts** on write (`tsnd --respawn`, 6–8s dead) instead of hot-reloading escaped
+   `runTicket` as an uncaught `TimeoutError` — not a typed escalation — with no restore.~~ **FIXED
+   2026-08-14.** `runTicket`'s top-level `try` had a `finally` and no `catch`, so the one exit that
+   returned nothing at all was the path nobody wrote — while the `finally` disposed the browser and left
+   the patch in the working tree. Now a typed **`RUNNER-FAULT`** carrying `errorName`, and it reverts its
+   own write first: `substrateLeft` is `'clean' | 'patched' | 'unknown'` and is never omitted, so "I could
+   not put it back" is said out loud rather than inferred from a missing field. `unknown` is reserved for
+   the revert itself throwing — guessing either way would be worse. The readiness timeout was already
+   fixed separately (`substrateSettleMs`, default 10s, not the hard-coded 5000ms recorded here).
+   `test/runner-fault.test.ts`: 8 of its 9 tests fail on the pre-fix build; the 9th is the control that
+   must keep passing.
 
 **One honest limitation:** the contacts summary page renders only 2 of the 4 affected modules — 2 of
 the model's 4 label fixes were oracle-verified, 2 verified by inspection only.

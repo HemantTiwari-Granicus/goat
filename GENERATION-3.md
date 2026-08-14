@@ -1,13 +1,13 @@
 # Generation 3 — the merge queue, framework parse verification, and the classify seam
 
-Re-baselined 2026-08-14, after merging six branches and fixing two defects found while verifying them.
+Re-baselined 2026-08-14, after merging seven branches, fixing two defects found while verifying them, and closing three the repo had recorded as open.
 Read [GENERATION-2.md](./GENERATION-2.md) first; this records only what moved since.
 
 ## The baseline
 
 | Gate | Result |
 |---|---|
-| `pnpm build` · `pnpm typecheck` · `pnpm test` | EXIT 0 — **1518 tests** across 12 packages |
+| `pnpm build` · `pnpm typecheck` · `pnpm test` | EXIT 0 — **1536 tests** across 12 packages |
 | `node eval/phase4/verify-transforms.mjs` | **38/38** decidable ACT failures |
 | `node eval/phase2/run.mjs` | **7 SOLVED / 2 REFUSED / 1 FIX-REFUSED** |
 | `node eval/phase5/run.mjs` | **7 PR-READY / 3 escalated / 0 false PASSes** |
@@ -150,7 +150,28 @@ Proven by execution both ways: the runner test reaches `PR-READY` on the pre-fix
 injected opener reporting `login.microsoftonline.com`, and escalates `SUBSTRATE-UNAVAILABLE` after,
 with `specId` null. Calibration hash is unchanged across the substrate edit.
 
-## 5. Three "still open" claims were stale, and one was contradicted by DEFECTS.md
+## 5. `runTicket` had a `finally` and no `catch` — round-16 finding 2
+
+The file opens by stating its invariant: *"a step that cannot proceed returns a typed escalation
+carrying the evidence it collected."* The one exit that returned **nothing at all** was the path
+nobody wrote. A substrate that RESTARTS on write (`tsnd --respawn`, 6–8 s dead) instead of
+hot-reloading made Playwright raise `TimeoutError`; it left `runTicket` raw, so the caller got a stack
+trace instead of a `RunResult`.
+
+The damaging half was quieter: the `finally` disposed the browser and said nothing about the patch, so
+a run that exploded after step 8 left an unreviewed change in someone's working tree.
+
+Now a typed **`RUNNER-FAULT`** that carries `errorName` (`TimeoutError` is diagnostic), names the
+likely cause in its action text, and **cleans up after itself**: it reverts its own write and reports
+`substrateLeft` as `'clean' | 'patched' | 'unknown'`, never omitted. `'unknown'` is reserved for the
+revert itself throwing — the one case where guessing either way is worse than admitting it. The
+readiness timeout the finding also named was already fixed separately (`substrateSettleMs`, default
+10 s, not the hard-coded 5000 ms recorded at the time).
+
+`test/runner-fault.test.ts`: 8 of its 9 tests fail on the pre-fix build. The 9th is the control that
+must keep passing — a handler that swallows every run is indistinguishable from a broken one.
+
+## 6. Three "still open" claims were stale, and one was contradicted by DEFECTS.md
 
 `CLAUDE.md` is the file the repo tells every new session to *"read fully — every line was paid for by
 a measured defect"*, so a stale entry there costs real time. Checked against source, not assumed:

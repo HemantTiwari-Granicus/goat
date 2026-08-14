@@ -828,6 +828,40 @@ export type Escalation =
       readonly substrateLeft: 'patched';
     })
   /**
+   * The runner itself broke — round-16 finding 2.
+   *
+   * Every other member of this union is a step DECIDING it cannot proceed. This
+   * one is the step never getting to decide: an exception nobody wrote a handler
+   * for escaped the pipeline. Observed against a substrate that **restarts** on
+   * write (`tsnd --respawn`, 6–8 s dead) rather than hot-reloading — Playwright
+   * raised `TimeoutError`, it left `runTicket` raw, and the caller got a stack
+   * trace instead of a result.
+   *
+   * Two things made that worse than an ordinary crash. The file's own invariant
+   * is *"a step that cannot proceed returns a typed escalation"*, and the one
+   * path that returned nothing at all was the path nobody wrote. And the `finally`
+   * disposed the browser while leaving **the patch on disk**, so a run that
+   * exploded after step 8 left an unreviewed change in someone's tree and said
+   * nothing about it.
+   *
+   * `substrateLeft` is therefore the field to read first, and it is never
+   * omitted: `'clean'` when nothing had been written or the revert put it back,
+   * `'patched'` when files are still there, `'unknown'` when the revert itself
+   * threw and the truth cannot be stated.
+   */
+  | (EscalationBase & {
+      readonly kind: 'RUNNER-FAULT';
+      /** The message from the exception, verbatim. */
+      readonly error: string;
+      /** Its constructor name — `TimeoutError` is the observed one and it is diagnostic. */
+      readonly errorName: string;
+      readonly substrateLeft: 'clean' | 'patched' | 'unknown';
+      /** Present once step 8 has written; the files a human may need to put back. */
+      readonly written?: readonly string[];
+      /** Why the substrate is in the state it is, when that took a revert attempt. */
+      readonly revertNote?: string;
+    })
+  /**
    * Step 10, D9. The revert worked, the defect reproduced without the fix — the
    * guard **passed** — and then re-applying the patch failed.
    *

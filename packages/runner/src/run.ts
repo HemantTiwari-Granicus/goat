@@ -115,6 +115,16 @@ export async function runTicket(
   let compileKey: string | null = null;
   let specId: string | null = null;
 
+  /**
+   * What step 8 put on disk, visible to the top-level handler.
+   *
+   * Round-16 finding 2: an uncaught throw left the `finally` disposing the
+   * browser while the patch stayed written, so a run that exploded after step 8
+   * left an unreviewed change in someone's tree and reported nothing. The
+   * handler cannot put files back — or say it did not — without knowing this.
+   */
+  let onDisk: { patch: Patch; request: FixRequest; files: readonly string[] } | undefined;
+
   const record = (
     step: StepName,
     status: StepRecord['status'],
@@ -718,6 +728,7 @@ export async function runTicket(
         );
       }
       written = wrote;
+      onDisk = { patch, request: fixRequest, files: wrote };
       appliedUrl = applied.patchedSubstrateUrl;
     } else {
       // A declaration, or nothing. Nothing is the defect; an empty or wrong-typed
@@ -917,6 +928,11 @@ export async function runTicket(
           );
         }
 
+        // The tree is back to its unpatched state, so a fault from here until
+        // the re-apply must not tell a human to go looking for files that are
+        // no longer there.
+        onDisk = undefined;
+
         // **Waited for, not read once.** The reverter reports that the write
         // landed on DISK; what this guard needs is the defect visible in the
         // SERVED app, and a dev server rebuilds on its own schedule. Reading
@@ -1008,6 +1024,9 @@ export async function runTicket(
             t,
           );
         }
+        // Back on disk, so a fault after this point must say so again.
+        onDisk = { patch, request: fixRequest, files: reapplied.written };
+
         // **The same race, the other way round — and this side used to fail
         // OPEN.** The re-apply lands on disk; step 11 then navigates to
         // `patchedUrl` and diffs against the step-6 before-scan. An app still
@@ -1184,6 +1203,88 @@ export async function runTicket(
     };
     record('outcome', 'ok', `PR-READY${warnings.length ? ` with ${warnings.length} warning(s)` : ''}`, t);
     return done(prReady);
+  } catch (err) {
+    /**
+     * Round-16 finding 2. Every other exit from this function is a step deciding
+     * it cannot proceed; this is the step never getting to decide. Observed
+     * against a substrate that restarts on write (`tsnd --respawn`, 6–8 s dead):
+     * Playwright raised `TimeoutError`, it left `runTicket` raw, and the caller
+     * got a stack trace instead of a `RunResult` — while the `finally` below
+     * disposed the browser and left the patch sitting in the working tree.
+     *
+     * The invariant this file opens with says a step that cannot proceed returns
+     * a typed escalation. The path that returned nothing at all was the one
+     * nobody wrote, which is this repo's most repeated shape: the safe path
+     * existed, worked, and was well tested, so nobody asked whether it was the
+     * only path.
+     */
+    const at = clock();
+    const error = err instanceof Error ? err.message : String(err);
+    const errorName = err instanceof Error ? err.constructor.name : typeof err;
+
+    // Put the tree back if this run had already written to it. A fault is not a
+    // reason to leave an unreviewed change behind, and "I could not" must be
+    // said out loud rather than inferred from a missing field.
+    let substrateLeft: 'clean' | 'patched' | 'unknown' = 'clean';
+    let revertNote: string | undefined;
+    if (onDisk) {
+      const reverter = deps.revertPatch;
+      if (!reverter) {
+        substrateLeft = 'patched';
+        revertNote =
+          'no `revertPatch` was supplied, so the runner could not undo its own write';
+      } else {
+        try {
+          const undone = await reverter(onDisk.patch, onDisk.request);
+          if (undone.ok && undone.restored.length > 0) {
+            substrateLeft = 'clean';
+            revertNote = `reverted ${undone.restored.length} file(s) after the fault`;
+          } else {
+            substrateLeft = 'patched';
+            revertNote = undone.ok
+              ? 'the reverter returned ok and restored no file, which is indistinguishable from not having run'
+              : undone.reason;
+          }
+        } catch (revertErr) {
+          // The revert itself threw: the tree's state is genuinely unknown, and
+          // guessing either way would be worse than saying so.
+          substrateLeft = 'unknown';
+          revertNote = `the reverter threw while cleaning up after the fault: ${
+            revertErr instanceof Error ? revertErr.message : String(revertErr)
+          }`;
+        }
+      }
+    }
+
+    const lastStep = steps.length > 0 ? steps[steps.length - 1]!.step : 'classify';
+    const stateLine =
+      substrateLeft === 'clean'
+        ? 'The working tree is clean.'
+        : substrateLeft === 'patched'
+          ? `THE WORKING TREE IS STILL PATCHED — ${onDisk?.files.length ?? 0} file(s) written by this ` +
+            `run are still on disk and no PR covers them. Restore them by hand.`
+          : 'THE WORKING TREE STATE IS UNKNOWN — the cleanup itself failed. Check it by hand before re-running.';
+
+    return escalate(
+      {
+        ...base(
+          lastStep,
+          `the runner threw where no step handles it: ${errorName}: ${error}`,
+          `This is a bot defect, not a verdict on the ticket — nothing about the code under test ` +
+            `has been established. ${stateLine} A ${errorName} here usually means the substrate ` +
+            `went away mid-run: a dev server that RESTARTS on write instead of hot-reloading is ` +
+            `dead for several seconds, which no readiness budget covers. Re-run against a settled ` +
+            `substrate, and if it recurs raise the settle budget with \`substrateSettleMs\`.`,
+        ),
+        kind: 'RUNNER-FAULT',
+        error,
+        errorName,
+        substrateLeft,
+        ...(onDisk ? { written: onDisk.files } : {}),
+        ...(revertNote ? { revertNote } : {}),
+      },
+      at,
+    );
   } finally {
     await opened?.dispose().catch(() => undefined);
   }
