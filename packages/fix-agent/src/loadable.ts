@@ -74,7 +74,10 @@ export function resolveTimeoutMs(env: NodeJS.ProcessEnv = process.env): number {
   return value;
 }
 
-const isModelPatch = (patch: Patch): boolean => (patch.provenance ?? '').startsWith('model:');
+const isModelPatch = (patch: Patch): boolean => {
+  const p = patch.provenance ?? '';
+  return p.startsWith('model:') || p.startsWith('replay:');
+};
 
 /**
  * The composed fixer. `codemod:*` when a bounded transform covers the ticket,

@@ -255,10 +255,18 @@ export interface CursorFixProviderConfig {
    * renders; this package does not import `@wcag-bot/ledger` so verification
    * stays off the ledger graph via the fixer too when unused.
    *
-   * Decision A: when skills and exemplars compete under MAX_PROMPT_BYTES,
-   * exemplars yield first.
+   * Decision A (extended): ticket/assertions → skills → anti-exemplars →
+   * positive exemplars. Positive exemplars yield first under budget pressure.
    */
   readonly exemplars?: {
+    readonly section: string;
+    readonly tickets: readonly string[];
+  };
+  /**
+   * Anti-exemplars (LEARNING.md §2): patches the oracle already killed.
+   * Outrank positive exemplars under MAX_PROMPT_BYTES.
+   */
+  readonly antiExemplars?: {
     readonly section: string;
     readonly tickets: readonly string[];
   };

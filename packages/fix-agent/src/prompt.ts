@@ -154,8 +154,13 @@ export interface PromptInput {
    */
   readonly skillsSection?: string;
   /**
+   * Pre-rendered anti-exemplars (fenced DATA, LEARNING.md §2). Decision A
+   * (extended): outrank positive exemplars under budget pressure.
+   */
+  readonly antiExemplarsSection?: string;
+  /**
    * Pre-rendered ledger exemplars section (fenced DATA, LEARNING.md §3b).
-   * Decision A: when skills and exemplars compete for the same budget,
+   * Decision A: when skills / anti-exemplars / exemplars compete, positive
    * exemplars yield first.
    */
   readonly exemplarsSection?: string;
@@ -166,6 +171,7 @@ export function renderFixPrompt({
   sources,
   houseStyle,
   skillsSection,
+  antiExemplarsSection,
   exemplarsSection,
 }: PromptInput): string {
   const spec = req.spec;
@@ -259,8 +265,15 @@ export function renderFixPrompt({
     out.push('');
   }
 
-  // Ledger exemplars (LEARNING.md §3b). Also fenced DATA. Decision A: these
-  // yield first when the prompt budget is tight — skills stay preferred.
+  // Anti-exemplars (LEARNING.md §2). Decision A extended: outrank positive
+  // exemplars — a guard beats acceleration under budget pressure.
+  if (antiExemplarsSection !== undefined && antiExemplarsSection.trim() !== '') {
+    out.push(antiExemplarsSection.replace(/\n+$/, ''));
+    out.push('');
+  }
+
+  // Ledger exemplars (LEARNING.md §3b). Also fenced DATA. Yield first when the
+  // prompt budget is tight.
   if (exemplarsSection !== undefined && exemplarsSection.trim() !== '') {
     out.push(exemplarsSection.replace(/\n+$/, ''));
     out.push('');

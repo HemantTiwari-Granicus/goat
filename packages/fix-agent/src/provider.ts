@@ -73,6 +73,41 @@ import {
 /** The prefix of every scratch cwd, so a stray one is identifiable on sight. */
 export const SCRATCH_PREFIX = 'wcag-fix-agent-';
 
+function promptExtrasFromHint(hint: unknown): {
+  readonly exemplars?: CursorFixProviderConfig['exemplars'];
+  readonly antiExemplars?: CursorFixProviderConfig['antiExemplars'];
+} {
+  if (!hint || typeof hint !== 'object') return {};
+  const h = hint as Record<string, unknown>;
+  const out: {
+    exemplars?: CursorFixProviderConfig['exemplars'];
+    antiExemplars?: CursorFixProviderConfig['antiExemplars'];
+  } = {};
+  const ex = h['exemplars'];
+  if (ex && typeof ex === 'object') {
+    const section = (ex as { section?: unknown }).section;
+    const tickets = (ex as { tickets?: unknown }).tickets;
+    if (typeof section === 'string' && Array.isArray(tickets)) {
+      out.exemplars = {
+        section,
+        tickets: tickets.filter((t): t is string => typeof t === 'string'),
+      };
+    }
+  }
+  const anti = h['antiExemplars'];
+  if (anti && typeof anti === 'object') {
+    const section = (anti as { section?: unknown }).section;
+    const tickets = (anti as { tickets?: unknown }).tickets;
+    if (typeof section === 'string' && Array.isArray(tickets)) {
+      out.antiExemplars = {
+        section,
+        tickets: tickets.filter((t): t is string => typeof t === 'string'),
+      };
+    }
+  }
+  return out;
+}
+
 /**
  * Render a typed refusal into the one string the runner's contract carries.
  *
@@ -113,6 +148,7 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
   const invoke = config.invoke ?? createCursorInvoker({ binary });
   const skillsOpt = config.skills;
   const exemplarsOpt = config.exemplars;
+  const antiExemplarsOpt = config.antiExemplars;
 
   return async (req: FixRequest): Promise<ModelFixOutcome> => {
     const resolved = await config.sources(req);
@@ -131,13 +167,15 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
     }
     const sources = read.files;
 
+    const fromHint = promptExtrasFromHint(req.hint);
     const houseStyle = measureHouseStyle(sources);
     const { prompt: basePrompt, skillIds, recallTickets } = buildPromptWithSkills(
       req,
       sources,
       houseStyle,
       skillsOpt,
-      exemplarsOpt,
+      exemplarsOpt ?? fromHint.exemplars,
+      antiExemplarsOpt ?? fromHint.antiExemplars,
     );
 
     const promptBytes = Buffer.byteLength(basePrompt, 'utf8');
@@ -200,13 +238,15 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
 }
 
 /**
- * Render the fix prompt, injecting skills and ledger exemplars under the
- * remaining byte budget.
+ * Render the fix prompt, injecting skills, anti-exemplars, and positive
+ * exemplars under the remaining byte budget.
  *
- * Truncation precedence (Decision A / LEARNING.md §3b), most-protected first:
+ * Truncation precedence (Decision A extended / LEARNING.md §3b), most-protected
+ * first:
  *   1. ticket + failing assertions + sources (never truncated here)
  *   2. skills (curated, human-reviewed)
- *   3. exemplars (auto-accumulated; yield first when the budget is tight)
+ *   3. anti-exemplars (correctness guards)
+ *   4. positive exemplars (acceleration; yield first when the budget is tight)
  */
 export function buildPromptWithSkills(
   req: FixRequest,
@@ -214,10 +254,12 @@ export function buildPromptWithSkills(
   houseStyle: HouseStyle,
   skillsOpt: CursorFixProviderConfig['skills'],
   exemplarsOpt?: CursorFixProviderConfig['exemplars'],
+  antiExemplarsOpt?: CursorFixProviderConfig['antiExemplars'],
 ): {
   readonly prompt: string;
   readonly skillIds: readonly string[];
   readonly recallTickets: readonly string[];
+  readonly antiExemplarTickets: readonly string[];
 } {
   const bare = renderFixPrompt({ req, sources, houseStyle });
   const bareBytes = Buffer.byteLength(bare, 'utf8');
@@ -234,46 +276,85 @@ export function buildPromptWithSkills(
         });
 
   const afterSkillsBytes = Buffer.byteLength(withSkills, 'utf8');
-  let exemplarsSection = '';
-  let recallTickets: readonly string[] = [];
-  if (exemplarsOpt && exemplarsOpt.section.trim() !== '') {
+  let antiSection = '';
+  let antiTickets: readonly string[] = [];
+  if (antiExemplarsOpt && antiExemplarsOpt.section.trim() !== '') {
     const remaining = MAX_PROMPT_BYTES - afterSkillsBytes;
-    if (remaining > 0 && Buffer.byteLength(exemplarsOpt.section, 'utf8') <= remaining) {
-      exemplarsSection = exemplarsOpt.section;
-      recallTickets = exemplarsOpt.tickets;
+    if (remaining > 0 && Buffer.byteLength(antiExemplarsOpt.section, 'utf8') <= remaining) {
+      antiSection = antiExemplarsOpt.section;
+      antiTickets = antiExemplarsOpt.tickets;
     }
-    // else: exemplars yield — skills kept, exemplars dropped (Decision A)
+    // else: anti-exemplars do not fit beside skills — drop them (skills win)
   }
 
-  const full =
-    exemplarsSection === ''
+  const withAnti =
+    antiSection === ''
       ? withSkills
       : renderFixPrompt({
           req,
           sources,
           houseStyle,
           ...(skillsSection.section !== '' ? { skillsSection: skillsSection.section } : {}),
+          antiExemplarsSection: antiSection,
+        });
+
+  const afterAntiBytes = Buffer.byteLength(withAnti, 'utf8');
+  let exemplarsSection = '';
+  let recallTickets: readonly string[] = [];
+  if (exemplarsOpt && exemplarsOpt.section.trim() !== '') {
+    const remaining = MAX_PROMPT_BYTES - afterAntiBytes;
+    if (remaining > 0 && Buffer.byteLength(exemplarsOpt.section, 'utf8') <= remaining) {
+      exemplarsSection = exemplarsOpt.section;
+      recallTickets = exemplarsOpt.tickets;
+    }
+    // else: positive exemplars yield (Decision A)
+  }
+
+  const full =
+    exemplarsSection === ''
+      ? withAnti
+      : renderFixPrompt({
+          req,
+          sources,
+          houseStyle,
+          ...(skillsSection.section !== '' ? { skillsSection: skillsSection.section } : {}),
+          ...(antiSection !== '' ? { antiExemplarsSection: antiSection } : {}),
           exemplarsSection,
         });
 
   if (Buffer.byteLength(full, 'utf8') > MAX_PROMPT_BYTES) {
-    // Final backstop: drop exemplars first, then skills — never the bare prompt.
+    // Final backstop: drop positives, then anti, then skills — never the bare prompt.
     if (exemplarsSection !== '') {
-      const withoutEx = withSkills;
-      if (Buffer.byteLength(withoutEx, 'utf8') <= MAX_PROMPT_BYTES) {
-        return { prompt: withoutEx, skillIds: skillsSection.ids, recallTickets: [] };
+      if (Buffer.byteLength(withAnti, 'utf8') <= MAX_PROMPT_BYTES) {
+        return {
+          prompt: withAnti,
+          skillIds: skillsSection.ids,
+          recallTickets: [],
+          antiExemplarTickets: antiTickets,
+        };
+      }
+    }
+    if (antiSection !== '') {
+      if (Buffer.byteLength(withSkills, 'utf8') <= MAX_PROMPT_BYTES) {
+        return {
+          prompt: withSkills,
+          skillIds: skillsSection.ids,
+          recallTickets: [],
+          antiExemplarTickets: [],
+        };
       }
     }
     if (skillsSection.section !== '') {
-      return { prompt: bare, skillIds: [], recallTickets: [] };
+      return { prompt: bare, skillIds: [], recallTickets: [], antiExemplarTickets: [] };
     }
-    return { prompt: bare, skillIds: [], recallTickets: [] };
+    return { prompt: bare, skillIds: [], recallTickets: [], antiExemplarTickets: [] };
   }
 
   return {
     prompt: full,
     skillIds: skillsSection.ids,
     recallTickets,
+    antiExemplarTickets: antiTickets,
   };
 }
 

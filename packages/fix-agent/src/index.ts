@@ -49,3 +49,10 @@ export {
   type ModelFixOutcome,
 } from './provider.js';
 export { createFallbackFixer, stampCodemodProvenance, type FallbackNames } from './fallback.js';
+export {
+  createReplayFixer,
+  createRefusalPrecedentFixer,
+  composeL2Fixers,
+  type ReplayMaterial,
+} from './l2.js';
+export { wireL2Fixer, readRepoRelativeFromHint, type L2WireInput } from './l2-wire.js';
