@@ -1,0 +1,14 @@
+{
+  "ticket": {
+    "key": "DMSMVR-5139",
+    "url": "https://jira.granicus.com/browse/DMSMVR-5139",
+    "title": "Summary Page > Header Actions > Keyboard accessibility",
+    "body": "Verify that on a summary page when tabbing through the page actions only via keyboard that the focused action exposes tooltip",
+    "status": "To Do",
+    "labels": [
+      "AI_Assisted_QE"
+    ],
+    "tier": "medium",
+    "tierReason": "Pattern/structural: keyboard focus on header actions must expose a visible indicator/tooltip."
+  }
+}

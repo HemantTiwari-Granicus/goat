@@ -1,0 +1,12 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "too-vague: The ticket names the Notes \"+\" button but only asks to verify its accessibility. It states no specific defect or observable symptom (e.g. missing accessible name, no focus indicator), so no catalogue key can be selected.",
+    "abstainKey": "abstain:too-vague",
+    "abstentionCode": "too-vague"
+  },
+  "attemptsUsed": 1
+}

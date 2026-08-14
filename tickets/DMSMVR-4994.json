@@ -1,0 +1,12 @@
+{
+  "ticket": {
+    "key": "DMSMVR-4994",
+    "url": "https://jira.granicus.com/browse/DMSMVR-4994",
+    "title": "Skip Link Functionality & Focus Management",
+    "body": "Verify skip link correctly bypasses header and navigation, moves focus into main content, maintains correct forward focus order, has a valid anchor target, produces no duplicate links, and behaves consistently.",
+    "status": "To Do",
+    "labels": [],
+    "tier": "hard",
+    "tierReason": "Interactive: skip-link must move focus into main and preserve forward order; focus management."
+  }
+}

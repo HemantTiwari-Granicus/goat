@@ -1,0 +1,14 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": "pattern:bypass-block-skip-link",
+    "params": {
+      "link": "the skip link",
+      "bypasses": "header and navigation"
+    },
+    "abstained": false,
+    "reason": null,
+    "abstainKey": null
+  },
+  "attemptsUsed": 1
+}

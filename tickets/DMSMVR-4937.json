@@ -1,0 +1,12 @@
+{
+  "ticket": {
+    "key": "DMSMVR-4937",
+    "url": "https://jira.granicus.com/browse/DMSMVR-4937",
+    "title": "Custom Mosaic modal dialog -WCAG Keyboard Navigation & Accessibility",
+    "body": "Covers cross-cutting WCAG SC 2.4.3 Focus Order and accessibility scenarios applicable to all 5 active call sites. Execute in Edge/Chrome/Firefox where noted.",
+    "status": "To Do",
+    "labels": [],
+    "tier": "hard",
+    "tierReason": "Interactive: modal dialog keyboard nav / focus order across call sites; only a browser can decide."
+  }
+}

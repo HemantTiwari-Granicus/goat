@@ -1,0 +1,14 @@
+{
+  "ticket": {
+    "key": "DMSMVR-5098",
+    "url": "https://jira.granicus.com/browse/DMSMVR-5098",
+    "title": "Summary Page > Header Actions all have labels",
+    "body": "Verify that on module summary pages all header actions contain labels.",
+    "status": "To Do",
+    "labels": [
+      "AI_Assisted_QE"
+    ],
+    "tier": "easy",
+    "tierReason": "Declarative: header action controls missing accessible names/labels; markup inspectable, name-pattern codemod shape."
+  }
+}

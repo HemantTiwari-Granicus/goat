@@ -1,0 +1,22 @@
+Home Bulletins > DOM > aria-label
+
+Verify the aria-label='record-title' and aria-label='record-sub-info' on bulletin rows are removed. Test with screen reader as well.
+
+--- Comments ---
+
+[Anna Bell @ 2026-05-27]
+So there is a cool trick that Rich showed me that you can use with Xray when testing browser variations. You may already know about it, but if not then follow these steps:
+ # Click {color:#0747a6}*Dataset* {color}
+ # {color:#172b4d}Click {color}{color:#0747a6}*Create* *parameter*{color}
+# Give it a name like "Browser" and update Type to 'List'
+# Under Options type your first browser (ex. "Firefox") and click {color:#0747a6}*Add*{color}
+ # {color:#172b4d}Repeat step 4 for every browser you wish to test{color}
+ # {color:#172b4d}Click {color:#0747a6}*Save*{color}{color}
+# Then Add each browser iteration to the list and click {color:#0747a6}*Save*{color}
+ # Then on the steps you can add Browser as a merge field in the Actions, Data, or Expected Result text boxes
+
+{color:#172b4d}Basically it will create additional iterations for each browser test in your test execution. I found this online article that goes into it further:{color}
+
+{color:#172b4d}[Parameterized Tests - Xray Cloud Documentation - XRAY view|https://docs.getxray.app/space/XRAYCLOUD/44566351/Parameterized+Tests]{color}
+
+{color:#172b4d} I have only played around with it a little but seems to be a handy tool for managing test variations.{color}

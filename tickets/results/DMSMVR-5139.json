@@ -1,0 +1,12 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "no-key: The ticket requires that when tabbing through summary-page header/page actions, the focused action exposes a tooltip. No catalogue key asserts tooltip (or other hover content) appearing on keyboard focus; act:oj04fd only asserts a perceptible focus indicator paint change, which is a different property.",
+    "abstainKey": "abstain:no-key",
+    "abstentionCode": "no-key"
+  },
+  "attemptsUsed": 1
+}

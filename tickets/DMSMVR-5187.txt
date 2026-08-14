@@ -1,0 +1,3 @@
+Arrow Up / Arrow Down keyboard navigation in Main Nav, Sub Nav, and Summary pages
+
+Verifies that Arrow Up and Arrow Down keys move focus correctly through main navigation items, sub-navigation flyout panels (including multi-level: Admin → Configurable Fields → Modules), and Summary page sections.

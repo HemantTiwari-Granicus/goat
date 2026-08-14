@@ -1,0 +1,12 @@
+{
+  "ticket": {
+    "key": "DMSMVR-4993",
+    "url": "https://jira.granicus.com/browse/DMSMVR-4993",
+    "title": "Skip Link Presence & Keyboard Accessibility",
+    "body": "Verify skip link presence, meaningful label, keyboard reachability, visible focus and no mouse dependency on the any module",
+    "status": "To Do",
+    "labels": [],
+    "tier": "medium",
+    "tierReason": "Pattern/structural: skip-link presence, meaningful label, keyboard reachability, visible focus."
+  }
+}

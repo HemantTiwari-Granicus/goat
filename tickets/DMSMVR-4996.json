@@ -1,0 +1,12 @@
+{
+  "ticket": {
+    "key": "DMSMVR-4996",
+    "url": "https://jira.granicus.com/browse/DMSMVR-4996",
+    "title": "Home Bulletins > DOM > aria-label",
+    "body": "Verify the aria-label='record-title' and aria-label='record-sub-info' on bulletin rows are removed. Test with screen reader as well.\n\n--- Comments ---\n\n[Anna Bell @ 2026-05-27]\nSo there is a cool trick that Rich showed me that you can use with Xray when testing browser variations. You may already know about it, but if not then follow these steps:\r\n # Click {color:#0747a6}*Dataset*\u00a0{color}\r\n # {color:#172b4d}Click {color}{color:#0747a6}*Create* *parameter*{color}\r\n# Give it a name like \"Browser\" and update Type to 'List'\r\n# Under Options type your first browser (ex. \"Firefox\") and click\u00a0{color:#0747a6}*Add*{color}\r\n # {color:#172b4d}Repeat step 4 for every browser you wish to test{color}\r\n # {color:#172b4d}Click\u00a0{color:#0747a6}*Save*{color}{color}\r\n# Then Add each browser iteration to the list and click {color:#0747a6}*Save*{color}\r\n # Then on the steps you can add Browser as a merge field in the Actions, Data, or Expected Result text boxes\r\n\r\n{color:#172b4d}Basically it will create additional iterations for each browser test in your test execution. I found this online article that goes into it further:{color}\r\n\r\n{color:#172b4d}[Parameterized Tests - Xray Cloud Documentation - XRAY view|https://docs.getxray.app/space/XRAYCLOUD/44566351/Parameterized+Tests]{color}\r\n\r\n{color:#172b4d} I have only played around with it a little but seems to be a handy tool for managing test variations.{color}",
+    "status": "To Do",
+    "labels": [],
+    "tier": "easy",
+    "tierReason": "Declarative: remove incorrect aria-label attributes on bulletin row DOM; attribute removal is ACT/codemod territory."
+  }
+}

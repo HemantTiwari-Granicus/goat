@@ -1,0 +1,13 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": "pattern:composite-arrow-traversal",
+    "params": {
+      "composite": "Main Nav, Sub Nav, and Summary pages"
+    },
+    "abstained": false,
+    "reason": null,
+    "abstainKey": null
+  },
+  "attemptsUsed": 1
+}

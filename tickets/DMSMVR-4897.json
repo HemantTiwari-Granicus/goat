@@ -1,0 +1,12 @@
+{
+  "ticket": {
+    "key": "DMSMVR-4897",
+    "url": "https://jira.granicus.com/browse/DMSMVR-4897",
+    "title": "Notes Card Accessibility",
+    "body": "Verify Notes \"+\" button accessibility.",
+    "status": "To Do",
+    "labels": [],
+    "tier": "easy",
+    "tierReason": "Declarative: icon-only Notes '+' lacks accessible name; same class as closed DMSMVR-4569."
+  }
+}
