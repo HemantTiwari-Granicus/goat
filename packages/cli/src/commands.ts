@@ -406,12 +406,17 @@ export async function cmdRun(args: Args, io: Io): Promise<number> {
   const fixerModule = args.flags['fixer'];
   const result = await runTicket(input, {
     ...(fixerModule ? { fixerModule } : {}),
-    ...(ledger
+    ...(activation.enabled
       ? {
           ledger: async (runResult: unknown) => {
-            const wrote = await ledger.sink(runResult as Parameters<typeof ledger.sink>[0]);
+            const wrote = await ledger!.sink(runResult as Parameters<NonNullable<typeof ledger>['sink']>[0]);
             if (!wrote.ok) io.err(`ledger write failed: ${wrote.reason}`);
             else io.out(`ledger: wrote ${wrote.path}`);
+          },
+          ledgerRecall: {
+            rootDir: activation.rootDir,
+            targetRepo: activation.targetRepo,
+            ...(input.componentPath !== undefined ? { componentPath: input.componentPath } : {}),
           },
         }
       : {}),

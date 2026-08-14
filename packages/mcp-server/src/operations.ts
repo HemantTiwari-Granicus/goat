@@ -68,7 +68,7 @@ import {
   type VerifyResult,
 } from '@wcag-bot/a11y-verify';
 import { SessionStore, type SessionRecord } from './sessions.js';
-import { resolveFixer, resolveRunner } from './runner-binding.js';
+import { resolveFixer, resolveRunner, type FixerFn, type TrackARunner } from './runner-binding.js';
 
 /* ------------------------------------------------------------------------- *
  * 1. classify — step one of two
@@ -564,6 +564,16 @@ export interface RunTicketOptions {
    * not import `@wcag-bot/ledger`. Absent means off; the CLI prints `ledger: off`.
    */
   readonly ledger?: (result: unknown) => void | Promise<void>;
+  /**
+   * L2 recall (LEARNING.md §3c / §2). When set, wraps the fixer with replay /
+   * anti-exemplars / refusal precedent and prefers `runTicketWithReplayFallthrough`.
+   * Absent means the default path (byte-identical to today).
+   */
+  readonly ledgerRecall?: {
+    readonly rootDir: string;
+    readonly targetRepo: string;
+    readonly componentPath?: string | null;
+  };
 }
 
 export type RunTicketResult =
@@ -620,11 +630,28 @@ export async function runTicket(
   }
 
   try {
-    const deps =
-      opts.ledger === undefined
-        ? fixer.deps
-        : { ...fixer.deps, ledger: opts.ledger };
-    const result = await resolved.runner.runTicket(input, deps);
+    let fix = fixer.deps.fix;
+    if (opts.ledgerRecall) {
+      fix = await wrapFixerWithL2Recall(fix, opts.ledgerRecall, input);
+    }
+    const deps = {
+      ...fixer.deps,
+      fix,
+      ...(opts.ledger === undefined ? {} : { ledger: opts.ledger }),
+    };
+
+    const runnerMod = resolved.runner as TrackARunner & {
+      runTicketWithReplayFallthrough?: (
+        input: unknown,
+        deps: unknown,
+      ) => unknown | Promise<unknown>;
+    };
+    const run =
+      opts.ledgerRecall && typeof runnerMod.runTicketWithReplayFallthrough === 'function'
+        ? runnerMod.runTicketWithReplayFallthrough.bind(runnerMod)
+        : resolved.runner.runTicket.bind(resolved.runner);
+
+    const result = await run(input, deps);
     return {
       status: 'ran',
       specifier: resolved.specifier,
@@ -639,6 +666,108 @@ export async function runTicket(
       reason: err instanceof Error ? (err.stack ?? err.message) : String(err),
     };
   }
+}
+
+/** L2 wrap: dynamic imports so the default (no-ledger) path stays lean. */
+async function wrapFixerWithL2Recall(
+  inner: FixerFn,
+  recall: NonNullable<RunTicketOptions['ledgerRecall']>,
+  input: RunTicketInput,
+): Promise<FixerFn> {
+  const ledger = await import('@wcag-bot/ledger');
+  const fixAgentSpec = new URL('../../fix-agent/dist/index.js', import.meta.url).href;
+  type WireFn = (input: {
+    readonly inner: FixerFn;
+    readonly recall: (req: {
+      readonly ticket: { readonly key: string };
+      readonly compileKey: string;
+      readonly spec: { readonly specId: string };
+      readonly nodeFacts?: {
+        readonly tag: string;
+        readonly role: string | null;
+        readonly attributeNames: readonly string[];
+        readonly parentLandmark: string | null;
+      } | null;
+      readonly hint?: unknown;
+      readonly skipProvenancePrefixes?: readonly string[];
+    }) => {
+      readonly refusalLinkLine: string | null;
+      readonly tryReplay: () => {
+        readonly provenance: string;
+        readonly priorTicket: string;
+        readonly summary: string;
+        readonly edits: readonly { readonly path: string; readonly before: string; readonly after: string }[];
+      } | null;
+      readonly antiExemplars: { readonly section: string; readonly tickets: readonly string[] };
+      readonly fixExemplars: { readonly section: string; readonly tickets: readonly string[] };
+    };
+  }) => FixerFn;
+  let wireL2Fixer: WireFn;
+  let readRepoRelativeFromHint: (req: { hint?: unknown }, path: string) => string | null;
+  try {
+    const fa = (await import(/* @vite-ignore */ fixAgentSpec)) as {
+      wireL2Fixer: WireFn;
+      readRepoRelativeFromHint: (req: { hint?: unknown }, path: string) => string | null;
+    };
+    wireL2Fixer = fa.wireL2Fixer;
+    readRepoRelativeFromHint = fa.readRepoRelativeFromHint;
+  } catch {
+    return inner;
+  }
+
+  const writer = ledger.createLedgerWriter({
+    rootDir: recall.rootDir,
+    targetRepo: recall.targetRepo,
+  });
+  const records = await writer.readAll();
+  const componentPath = recall.componentPath ?? input.componentPath ?? null;
+
+  return wireL2Fixer({
+    inner,
+    recall: (req) => {
+      const fingerprint = req.nodeFacts
+        ? ledger.fingerprintNode(req.nodeFacts)
+        : ledger.fingerprintNode({
+            tag: 'unknown',
+            role: null,
+            attributeNames: [],
+            parentLandmark: null,
+          });
+      const query = {
+        ruleKey: req.compileKey,
+        fingerprint,
+        componentPath,
+        specHash: req.spec.specId,
+      };
+      const precedent = ledger.selectRefusalPrecedent(records, {
+        ticket: req.ticket.key,
+        ruleKey: req.compileKey,
+      });
+      const antiHits = ledger.selectAntiExemplars(records, query);
+      const fixHits = ledger.selectFixExemplars(records, query);
+      const anti = ledger.renderAntiExemplarsUnderBudget(antiHits, 20_000);
+      const positive = ledger.renderFixExemplarsUnderBudget(fixHits, 20_000);
+      return {
+        refusalLinkLine: precedent?.linkLine ?? null,
+        tryReplay: () => {
+          const hit = ledger.selectReplayCandidate(records, query);
+          if (!hit) return null;
+          const mat = ledger.materializeReplayEdits(hit.record, (path) =>
+            readRepoRelativeFromHint(req, path),
+          );
+          if (!mat.ok) return null;
+          return {
+            provenance: mat.provenance,
+            priorTicket: hit.record.ticket,
+            summary: hit.record.patch?.summary ?? 'replay prior fix',
+            edits: mat.edits,
+          };
+        },
+        antiExemplars: { section: anti.section, tickets: anti.includedTickets },
+        fixExemplars: { section: positive.section, tickets: positive.includedTickets },
+      };
+    },
+  });
 }
 
 /**

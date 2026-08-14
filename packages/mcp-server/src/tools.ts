@@ -732,6 +732,9 @@ export function createTools(store: SessionStore): ToolDefinition[] {
         );
         let ledgerLine = 'ledger: off';
         let ledgerSink: ((result: unknown) => Promise<void>) | undefined;
+        let ledgerRecall:
+          | { rootDir: string; targetRepo: string; componentPath?: string }
+          | undefined;
         try {
           const activation = resolveLedgerActivation({
             ...(ledgerDir !== undefined ? { flag: ledgerDir } : {}),
@@ -748,6 +751,11 @@ export function createTools(store: SessionStore): ToolDefinition[] {
             ledgerSink = async (runResult: unknown) => {
               await sink.sink(runResult as Parameters<typeof sink.sink>[0]);
             };
+            ledgerRecall = {
+              rootDir: activation.rootDir,
+              targetRepo: activation.targetRepo,
+              ...(componentPath !== undefined ? { componentPath } : {}),
+            };
           }
         } catch (err) {
           return badCall(err instanceof Error ? err.message : String(err));
@@ -756,6 +764,7 @@ export function createTools(store: SessionStore): ToolDefinition[] {
         const result = await runTicketWithSession(store, input, {
           ...(fixerModule === undefined ? {} : { fixerModule }),
           ...(ledgerSink ? { ledger: ledgerSink } : {}),
+          ...(ledgerRecall ? { ledgerRecall } : {}),
         });
 
         if (result.status === 'unclassified') {
