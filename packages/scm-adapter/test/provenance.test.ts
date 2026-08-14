@@ -58,6 +58,26 @@ describe('classifyProvenance — the safe-side rule', () => {
     expect(p.isModelAuthored).toBe(true);
   });
 
+  // D1's judgment call: `model:<id>` is not gated by a `model:` prefix match
+  // or an allow-list of known provider ids — either would need updating every
+  // time `@wcag-bot/fix-agent`'s provider namespace grows, and an allow-list
+  // in particular tempts a future author into "known id => may auto-merge",
+  // which is the exact direction PatchProvenance's doc says must never happen.
+  // Instead the safe side is the *default*: anything not positively matching
+  // `codemod:` is model-authored, so an arbitrary/unknown provider id needs no
+  // entry anywhere in this package to classify correctly. Pinned here so a
+  // future rewrite toward prefix- or allow-list-matching cannot regress it.
+  it('an unknown, never-registered provider id is model-authored with no allow-list needed', () => {
+    const p = classifyProvenance(patch({ provenance: 'model:some-future-provider-nobody-registered' }));
+    expect(p.isModelAuthored).toBe(true);
+    expect(p.label).toContain('model:some-future-provider-nobody-registered');
+  });
+
+  it('a built provider (bedrock) is model-authored exactly like cursor-agent', () => {
+    const p = classifyProvenance(patch({ provenance: 'model:bedrock' }));
+    expect(p.isModelAuthored).toBe(true);
+  });
+
   it('is case-sensitive: "Codemod:" is not the recognised prefix', () => {
     const p = classifyProvenance(patch({ provenance: 'Codemod:x' }));
     expect(p.isModelAuthored).toBe(true);

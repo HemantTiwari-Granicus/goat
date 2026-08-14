@@ -93,12 +93,17 @@ export const fix: Fixer = createFallbackFixer(
   // something else is a label disagreeing with the thing it labels, and this
   // package already refuses to guess in that direction elsewhere.
   //
-  // NOTE for the second provider: `MODEL_PROVENANCE` (`types.ts`) is still the
-  // literal `model:cursor-agent` and is what gets stamped on a model-authored
-  // *patch*. Nothing can stamp it wrongly today, because `cursor-agent` is the
-  // only built provider — but making `MODEL_PROVENANCE` follow the selection is
-  // part of landing a second one, and `scm-adapter`'s provenance classifier
-  // reads that field to decide what may auto-merge.
+  // RESOLVED (was a NOTE for the second provider): `Patch.provenance` — what
+  // `scm-adapter`'s classifier actually reads to decide what may auto-merge —
+  // now follows the same selection, computed inside `createCursorFixProvider`
+  // itself (`provider.ts`) rather than the `MODEL_PROVENANCE` literal that
+  // used to be stamped unconditionally. `types.ts` no longer exports
+  // `MODEL_PROVENANCE` at all: it had no remaining role once the stamp was
+  // computed from the resolved provider id, and a constant nothing reads is
+  // the same defect class as the NOTE this replaces. A patch authored under
+  // `WCAG_BOT_PROVIDER=bedrock` is stamped `model:bedrock`, never
+  // `model:cursor-agent` — see `provider.test.ts`'s
+  // "stamps the resolved, non-default provider" case.
   { secondary: `model:${selectProvider().id}` },
 );
 

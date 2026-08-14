@@ -124,6 +124,52 @@ describe('a patch that arrives', () => {
   });
 });
 
+describe('provenance follows the resolved provider (D1)', () => {
+  // This is the test that would have failed before the change: a patch
+  // authored under a non-`cursor-agent` provider id used to be stamped
+  // `model:cursor-agent` regardless — the hardcoded `MODEL_PROVENANCE`
+  // literal that `types.ts` no longer exports at all.
+  it('stamps a non-default provider id, not cursor-agent', async () => {
+    const { invoke } = fake([replyFixing(FIXED_TEXT)]);
+    const bedrock = createCursorFixProvider({
+      sources: fixedSources({ repoRoot, files: [SOURCE_REL] }),
+      invoke,
+      scratchRoot,
+      providerId: 'bedrock',
+    });
+    const outcome = (await bedrock(makeRequest())) as ModelFixOutcome;
+
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok) return;
+    expect(outcome.patch.provenance).toBe('model:bedrock');
+    // The codemod field and the notes carry the same stamp — never a second
+    // answer to "who authored this" living beside the field that matters.
+    expect((outcome.patch as unknown as { codemod: string }).codemod).toBe('model:bedrock');
+    expect((outcome.patch as unknown as { notes: string[] }).notes.join(' ')).toContain('model:bedrock');
+  });
+
+  it('still stamps exactly model:cursor-agent when nothing names a provider (the default path)', async () => {
+    // `provider(invoke)` below is the same helper every other test in this
+    // file uses — no `providerId`, no env var. This is the byte-identical
+    // guarantee: existing recorded artifacts and eval outputs must not move.
+    const { invoke } = fake([replyFixing(FIXED_TEXT)]);
+    const outcome = (await provider(invoke)(makeRequest())) as ModelFixOutcome;
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok) return;
+    expect(outcome.patch.provenance).toBe('model:cursor-agent');
+  });
+
+  it('refuses to construct when providerId is given without invoke — it would be silently ignored', () => {
+    expect(() =>
+      createCursorFixProvider({
+        sources: fixedSources({ repoRoot, files: [SOURCE_REL] }),
+        scratchRoot,
+        providerId: 'bedrock',
+      }),
+    ).toThrow(/providerId.*without invoke/);
+  });
+});
+
 describe('the scratch working directory', () => {
   it('is a fresh empty directory, and is gone afterwards', async () => {
     const { invoke, seen } = fake([replyFixing(FIXED_TEXT)]);

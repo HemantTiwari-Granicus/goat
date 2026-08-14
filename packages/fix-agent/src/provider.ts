@@ -44,7 +44,7 @@
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { checkScope, type PatchFile } from '@wcag-bot/assertion-spec';
+import { checkScope, type PatchFile, type PatchProvenance } from '@wcag-bot/assertion-spec';
 import { buildPatch, measureHouseStyle, type HouseStyle } from '@wcag-bot/codemod';
 import type { FixOutcome, FixRequest, Fixer, Patch } from '@wcag-bot/runner';
 import { resolveCursorBinary } from './cursor.js';
@@ -53,14 +53,13 @@ import {
   allowUnknownProbe,
   preflightProviderProbe,
 } from './provider-probe.js';
-import { PROVIDER_ENV, resolveInvoker, type InvokerResolution } from './provider-select.js';
+import { DEFAULT_PROVIDER_ID, PROVIDER_ENV, resolveInvoker, type InvokerResolution } from './provider-select.js';
 import { renderFixPrompt, renderRetryPrompt } from './prompt.js';
 import { detectEol, reconcileEol, readSources } from './sources.js';
 import {
   DEFAULT_MODEL_TIMEOUT_MS,
   MAX_MODEL_ATTEMPTS,
   MAX_PROMPT_BYTES,
-  MODEL_PROVENANCE,
   type CursorFixProviderConfig,
   type ModelInvokeResult,
   type ModelRefusal,
@@ -117,6 +116,21 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
       ? resolveInvoker(config.binary === undefined ? {} : { binary: config.binary })
       : null;
 
+  // `providerId` only means anything on the injected-invoke path — the real
+  // selection path always uses the id `resolveInvoker` actually resolved, and
+  // silently accepting a `providerId` there would be exactly the "argument
+  // silently dropped" shape this codebase refuses (`wcag_run_ticket` dropping
+  // `scope`, recorded in CLAUDE.md). A contradiction throws at construction
+  // time rather than being downgraded into silence.
+  if (config.invoke === undefined && config.providerId !== undefined) {
+    throw new Error(
+      `providerId (${JSON.stringify(config.providerId)}) was given without invoke. providerId names the ` +
+        `provider for a directly-injected stub invoker; on the real selection path the resolved ` +
+        `provider's own id is used and this field would be silently ignored. Pass invoke as well, or ` +
+        `drop providerId.`,
+    );
+  }
+
   // A provider that was named but cannot be selected refuses **every** request
   // with the configuration error, rather than falling back to a different model.
   // Constructing this fixer still succeeds: a throw here would be read as a
@@ -136,6 +150,16 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
   const binary = resolution?.ok === true ? resolution.binary : resolveCursorBinary(config.binary);
   const invoke = config.invoke ?? (resolution as Extract<InvokerResolution, { ok: true }>).invoke;
   let probed = false;
+
+  // The stamp on every patch this instance produces. On the real selection
+  // path it is the provider `resolveInvoker` actually picked — so a patch can
+  // never be labelled `cursor-agent` while `WCAG_BOT_PROVIDER` named something
+  // else. On the injected-invoke path (tests) it is `config.providerId`, or
+  // `DEFAULT_PROVIDER_ID` when that too is omitted — which is why every
+  // existing test that stubs `invoke` and never mentions a provider still gets
+  // `model:cursor-agent`, byte-identical to before this field existed.
+  const providerId = resolution?.ok === true ? resolution.id : config.providerId ?? DEFAULT_PROVIDER_ID;
+  const provenance: PatchProvenance = `model:${providerId}`;
 
   return async (req: FixRequest): Promise<ModelFixOutcome> => {
     if (!probed) {
@@ -240,7 +264,7 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
         );
       }
 
-      return finishPatch(req, sources, parsed.document, houseStyle, invocation.reply.length);
+      return finishPatch(req, sources, parsed.document, houseStyle, invocation.reply.length, provenance);
     }
 
     /* istanbul ignore next — the loop returns on every path; this is the type-level backstop. */
@@ -373,6 +397,7 @@ function finishPatch(
   document: ModelPatchDocument,
   houseStyle: HouseStyle,
   replyLength: number,
+  provenance: PatchProvenance,
 ): ModelFixOutcome {
   // The model's own decline. Its reason is the escalation's reason: nothing is
   // gained by paraphrasing it, and a refusal with its author's words is what a
@@ -429,13 +454,13 @@ function finishPatch(
     // never disagree. Sharing the codemod package's patch shape is deliberate:
     // its applier, its reverter and its staleness check then work on a
     // model-authored patch with no second write path anywhere in the system.
-    codemod: MODEL_PROVENANCE,
+    codemod: provenance,
     specId: req.spec.specId,
     edits,
     changes: [...document.changes],
     houseStyle,
     notes: [
-      `authored by ${MODEL_PROVENANCE} from a ${replyLength}-character reply; the change list is ` +
+      `authored by ${provenance} from a ${replyLength}-character reply; the change list is ` +
         `the model's own account of what it did, and only the file diff below is verified`,
       'no attribute-level record exists for a model-authored patch, so the test-hook scan cannot ' +
         'run over it — this patch reports "not checked", never "nothing found"',
@@ -475,7 +500,7 @@ function finishPatch(
     );
   }
 
-  const patch: Patch = { ...built.patch, provenance: MODEL_PROVENANCE };
+  const patch: Patch = { ...built.patch, provenance };
   return { ok: true, patch };
 }
 
