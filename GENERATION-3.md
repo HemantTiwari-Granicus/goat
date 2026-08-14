@@ -120,6 +120,23 @@ It **detects and verifies only** — the fix side is HUMAN (tooltip text is cont
 an existing hover-only tooltip to focus is the DMSMVR-5192 existing-logic class). There is no
 codemod, and the runner turns that into a typed `FIX-REFUSED`, pinned by a test.
 
+## One artifact was stale, and nobody had noticed
+
+Regenerating `eval/phase5/results.json` moved one `specId`:
+`pattern:dialog-focus-management` `ae4fd783…` → `4628745a…`. Per the standing rule that a moved
+number is a finding, it was traced rather than committed.
+
+**It is legitimate and it predates this work.** `3e0002a` — the focus-return-gap fix, merged into
+`main` *before* generation 3 — added an `invoker` param and a third assertion to that template.
+`specId` is a content hash, so the id had to move. But `results.json` was last committed at
+`88553de`, long before that fix, so the checked-in artifact had been stale ever since and this is
+simply the first run to regenerate it.
+
+The lesson is about the guarantee, not the hash: an artifact is only "reproducible, treat any diff
+as a finding" if something actually re-runs it when the thing it depends on changes. A gate fix that
+alters a compiled spec must refresh the recorded artifacts in the same commit, or the next person to
+run the eval inherits a diff that looks like a regression.
+
 ## What this generation does NOT establish
 
 - **No live Apex run.** The 0/5 rung-B result from generation 2 stands unchallenged; nothing here

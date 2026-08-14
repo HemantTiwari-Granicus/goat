@@ -192,7 +192,7 @@
     "compileKey": "pattern:dialog-focus-management",
     "outcome": "FIX-REFUSED",
     "step": 7,
-    "specId": "ae4fd783fd1a6e8bdd6fd6700ad62c50",
+    "specId": "4628745a2a3630df6b4c6a3ca28fd8cc",
     "steps": [
       "1:classify:ok",
       "2:resolve:ok",
