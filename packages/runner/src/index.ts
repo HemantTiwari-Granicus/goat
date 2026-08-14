@@ -14,3 +14,4 @@ export * from './resolve.js';
 export * from './run.js';
 export * from './substrate.js';
 export * from './node-facts.js';
+export * from './fallthrough.js';

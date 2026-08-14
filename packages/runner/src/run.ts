@@ -518,6 +518,7 @@ async function runTicketBody(
       params,
       baseline,
       ...(input.fixHint !== undefined ? { hint: input.fixHint } : {}),
+      ...(nodeFacts ? { nodeFacts } : {}),
     };
     let fixOutcome;
     try {

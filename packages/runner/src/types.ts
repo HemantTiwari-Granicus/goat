@@ -334,6 +334,19 @@ export interface FixRequest {
   readonly baseline: VerdictEvidence;
   /** `RunTicketInput.fixHint`, untouched. */
   readonly hint?: unknown;
+  /**
+   * Structured failing-node facts from step 5 (Decision B). Optional so
+   * existing callers stay valid; L2 recall uses them for the fingerprint.
+   * Never part of a gate verdict.
+   */
+  readonly nodeFacts?: import('./node-facts.js').NodeFacts | null;
+  /**
+   * Provenance prefixes that already failed post-apply verification on this
+   * ticket. A composing fixer (replay → codemod → model) must not offer them
+   * again. Ledger-blind: the runner only knows the string it already saw on
+   * the failed patch.
+   */
+  readonly skipProvenancePrefixes?: readonly string[];
 }
 
 export type FixOutcome =

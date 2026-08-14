@@ -59,3 +59,15 @@ describe('recall tickets ride PatchProvenance', () => {
     expect(withRecallTickets('model:cursor-agent', [])).toBe('model:cursor-agent');
   });
 });
+
+describe('replay provenance', () => {
+  it('is a valid PatchProvenance prefix and stays off the codemod auto-merge side', () => {
+    const replay = 'replay:DMSMVR-5192@abc123def456' as const;
+    expect(replay.startsWith('replay:')).toBe(true);
+    expect(replay.startsWith('codemod:')).toBe(false);
+    // SCM treats anything not codemod: as model-authored (human PR).
+    const stamped = withRecallTickets(replay, ['DMSMVR-4195']);
+    expect(stamped.startsWith('replay:')).toBe(true);
+    expect(recallTicketsFromProvenance(stamped)).toEqual(['DMSMVR-4195']);
+  });
+});

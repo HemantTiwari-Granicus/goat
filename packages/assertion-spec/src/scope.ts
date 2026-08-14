@@ -34,10 +34,12 @@ export interface PatchFile {
  * **Who authored a patch.** Read downstream — by the SCM adapter that opens the
  * PR — never by a gate.
  *
- * Two producers, and the distinction is a product decision rather than a
+ * Three producers, and the distinction is a product decision rather than a
  * technical one: *an AI-authored patch never auto-merges; it always ends in a
  * human PR.* A deterministic transform is `codemod:<transform-name>`; a patch a
- * model wrote is `model:<host>`, e.g. `model:cursor-agent`. Nothing about
+ * model wrote is `model:<host>`, e.g. `model:cursor-agent`; a ledger replay is
+ * `replay:<recordId>` and also never auto-merges (a recurrence usually means
+ * something upstream keeps reintroducing the defect). Nothing about
  * verification changes — the oracle does not care who wrote the patch, which is
  * the whole reason a second provider could be added behind one seam — so this
  * field exists for the **merge** decision and for the PR body, and for nothing
@@ -52,7 +54,7 @@ export interface PatchFile {
  * absence as model-authored. Stating that here rather than in each consumer is
  * what keeps the fail-safe direction from being re-decided per adapter.
  */
-export type PatchProvenance = `codemod:${string}` | `model:${string}`;
+export type PatchProvenance = `codemod:${string}` | `model:${string}` | `replay:${string}`;
 
 /**
  * Skill ids ride `PatchProvenance` as a suffix: `model:cursor-agent+skills:id1,id2`.
