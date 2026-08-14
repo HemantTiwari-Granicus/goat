@@ -11,9 +11,11 @@ export { buildPatch, checkPatchScope, applyPatch, revertPatch, describePatch, ty
 export { createCodemodFixer, type CodemodFixerOptions } from './fixer.js';
 export {
   checkScriptParses,
+  dispositionForPath,
   guardTransformOutput,
   refuseIfUnparseable,
   scriptKindForPath,
+  type ParseGuardDisposition,
 } from './parse-guard.js';
 export {
   createFixer,

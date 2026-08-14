@@ -4,9 +4,11 @@
  * code was already correct.
  *
  * Every transform is wrapped with the post-transform re-parse guard so a
- * transform cannot opt out: broken `.ts`/`.tsx`/`.js`/`.jsx` output becomes a
- * typed `unparseable-output` refusal rather than an emitted patch. `buildPatch`
- * re-checks the same condition as a second backstop.
+ * transform cannot opt out: broken `.ts`/`.tsx`/`.js`/`.jsx` output, and any
+ * edit to an extension the guard cannot verify (`.vue`, `.svelte`, …), become a
+ * typed `unparseable-output` refusal rather than an emitted patch. `.html`/`.css`
+ * stay skipped on purpose (ACT corpus). `buildPatch` re-checks as a second
+ * backstop.
  */
 
 import { guardTransformOutput } from '../parse-guard.js';
