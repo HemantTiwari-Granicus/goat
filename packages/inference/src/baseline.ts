@@ -486,7 +486,7 @@ export interface BaselineDecision {
   readonly scores: readonly KeyScore[];
 }
 
-const REAL_ENTRIES = CATALOGUE.filter((e) => e.family !== 'abstain');
+const REAL_ENTRIES = CATALOGUE.filter((e) => e.family === 'act' || e.family === 'pattern' || e.family === 'tooling-fp');
 
 /** Do these two keys name each other as near neighbours? */
 function mutuallyDiscriminated(a: string, b: string): boolean {
@@ -532,6 +532,30 @@ export function decide(originalText: string): BaselineDecision {
           'no key\'s required vocabulary appears in this text, so the deterministic baseline ' +
           'cannot name the defect. It reports what it could not find rather than reaching for ' +
           'the nearest key.',
+      },
+      scores,
+    };
+  }
+
+  // Scanner FP shapes win over any competing fix key. The requires gate already
+  // blocked uncertainty-only text; when the positive shape is present, refusing
+  // to "repair" correct markup is the whole point of the tooling-fp family.
+  const fpSurvivors = survivors.filter((s) => getEntry(s.key)?.family === 'tooling-fp');
+  if (fpSurvivors.length > 0) {
+    const topFp = fpSurvivors[0]!;
+    const secondFp = fpSurvivors[1];
+    if (secondFp && secondFp.score >= topFp.score) {
+      return ambiguous(topFp.key, secondFp.key, scores);
+    }
+    const entry = getEntry(topFp.key)!;
+    return {
+      answer: {
+        key: topFp.key,
+        params: {},
+        abstained: true,
+        reason:
+          `${topFp.key}: positive FP shape present (${topFp.matched.slice(0, 6).join(', ')}). ` +
+          `${entry.asserts} Do not apply a fix key.`,
       },
       scores,
     };

@@ -80,9 +80,9 @@ describe('abstention keys are first-class answers', () => {
     expect(r.retryable).toBe(false);
   });
 
-  it('refuses "abstained: true" with no abstention key — the three go to three people', () => {
+  it('refuses "abstained: true" with no refusal key — which refusal must be stated', () => {
     const r = refused({ key: null, params: {}, abstained: true, reason: 'not sure' });
-    expect(r.reason).toMatch(/three different people/);
+    expect(r.reason).toMatch(/refusal key|escalate differently/);
   });
 
   it('refuses a contradictory envelope in either direction', () => {

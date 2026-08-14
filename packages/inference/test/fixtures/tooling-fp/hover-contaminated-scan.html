@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>tooling-fp: hover-contaminated link styles (UNIQUE-CASES §1.1)</title>
+  <style>
+    /* Default state keeps a non-color cue; hover hides the underline. */
+    p a { color: #06c; text-decoration: underline; }
+    p a:hover { text-decoration: none; }
+  </style>
+</head>
+<body>
+  <p>
+    A paragraph with an <a href="#x">inline link</a> that is distinguishable
+    without color until a leftover :hover from a prior Playwright click
+    contaminates the axe scan (link-in-text-block).
+  </p>
+</body>
+</html>

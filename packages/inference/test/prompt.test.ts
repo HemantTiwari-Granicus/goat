@@ -12,13 +12,13 @@ describe('the prompt is self-contained', () => {
       expect(CLASSIFIER_PROMPT, e.key).toContain(`\`${e.key}\``);
     }
     // A key advertised but not implemented would be a machine for refusals.
-    const advertised = new Set([...CLASSIFIER_PROMPT.matchAll(/`((?:act|pattern|abstain):[a-z0-9-]+)`/g)].map((m) => m[1]!));
+    const advertised = new Set([...CLASSIFIER_PROMPT.matchAll(/`((?:act|pattern|abstain|tooling-fp):[a-z0-9-]+)`/g)].map((m) => m[1]!));
     const known = new Set(CATALOGUE.map((e) => e.key as string));
     for (const k of advertised) expect(known.has(k), `advertised but not in catalogue: ${k}`).toBe(true);
   });
 
   it('states the key count so the reader can tell if the list was truncated', () => {
-    expect(CLASSIFIER_PROMPT).toContain('33 keys');
+    expect(CLASSIFIER_PROMPT).toContain(`${CATALOGUE.length} keys`);
   });
 
   it('assumes no conversation context and points at no file the host cannot open', () => {
@@ -112,7 +112,7 @@ describe('the ticket-bearing form', () => {
     const section = [
       '## Worked examples from prior verified tickets',
       '',
-      'Catalogue validation is unchanged: your answer must still be one of the 33 keys.',
+      'Catalogue validation is unchanged: your answer must still be one of the catalogue keys.',
       '',
       '<<<EXEMPLAR',
       'key: act:bogus-not-in-catalogue',
@@ -127,7 +127,7 @@ describe('the ticket-bearing form', () => {
   });
 });
 
-describe('exemplars cannot push an answer outside the 33-key namespace', () => {
+describe('exemplars cannot push an answer outside the catalogue namespace', () => {
   it('validateAnswer still refuses a key an exemplar invented', async () => {
     const { validateAnswer } = await import('../src/validate.js');
     // Even if the prompt showed a worked example with a fake key, the validator

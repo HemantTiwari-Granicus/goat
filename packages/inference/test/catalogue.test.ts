@@ -4,9 +4,12 @@ import {
   CATALOGUE,
   NO_KEY_DEFECTS,
   ABSTENTION_KEYS,
+  TOOLING_FP_KEYS,
+  REFUSAL_KEYS,
   getEntry,
   isCatalogueKey,
   isAbstentionKey,
+  isToolingFpKey,
   requiredParams,
 } from '../src/catalogue.js';
 
@@ -16,12 +19,13 @@ import {
  * namespace is a key the prompt advertises and the validator accepts.
  */
 describe('the namespace', () => {
-  it('is 23 act + 7 pattern + 3 abstain = 33', () => {
+  it('is 23 act + 7 pattern + 3 abstain + 5 tooling-fp = 38', () => {
     const by = (f: string) => CATALOGUE.filter((e) => e.family === f).length;
     expect(by('act')).toBe(23);
     expect(by('pattern')).toBe(7);
     expect(by('abstain')).toBe(3);
-    expect(CATALOGUE).toHaveLength(33);
+    expect(by('tooling-fp')).toBe(5);
+    expect(CATALOGUE).toHaveLength(38);
   });
 
   it('has no duplicate keys', () => {
@@ -140,14 +144,35 @@ describe('abstention is in the namespace, not beside it', () => {
   });
 
   it('rejects anything outside the namespace', () => {
-    for (const bad of ['act:6a7281', 'act:ff89c9', 'pattern:focus-returns-to-invoker', 'abstain:maybe', '97a4e1', '', 'null']) {
+    for (const bad of ['act:6a7281', 'act:ff89c9', 'pattern:focus-returns-to-invoker', 'abstain:maybe', 'tooling-fp:maybe', '97a4e1', '', 'null']) {
       expect(isCatalogueKey(bad), bad).toBe(false);
     }
   });
 });
 
+describe('tooling-fp is a refusal family, evidence-gated', () => {
+  it('exposes five UNIQUE-CASES §1 shapes as catalogue members', () => {
+    expect([...TOOLING_FP_KEYS].sort()).toEqual([
+      'tooling-fp:framework-focus-sentinel',
+      'tooling-fp:hover-contaminated-scan',
+      'tooling-fp:menu-toolbar-listitem',
+      'tooling-fp:p-as-heading-explicit-role',
+      'tooling-fp:scrollable-region-activedescendant',
+    ]);
+    for (const k of TOOLING_FP_KEYS) {
+      expect(isCatalogueKey(k)).toBe(true);
+      expect(isAbstentionKey(k)).toBe(true);
+      expect(isToolingFpKey(k)).toBe(true);
+      expect(getEntry(k)!.params).toHaveLength(0);
+      expect(getEntry(k)!.requires?.length ?? 0).toBeGreaterThan(0);
+      expect(getEntry(k)!.escalatesTo!.length).toBeGreaterThan(20);
+    }
+    expect(REFUSAL_KEYS).toHaveLength(ABSTENTION_KEYS.length + TOOLING_FP_KEYS.length);
+  });
+});
+
 describe('discriminators', () => {
-  it('every non-abstention key has at least one', () => {
+  it('every non-refusal key has at least one discriminator', () => {
     for (const e of CATALOGUE) {
       if (e.family === 'abstain') continue;
       expect(e.discriminators.length, e.key).toBeGreaterThan(0);
@@ -203,9 +228,9 @@ describe('entry shape', () => {
     for (const e of CATALOGUE) expect(e.asserts.length, e.key).toBeGreaterThan(30);
   });
 
-  it('gives every non-abstention key a WCAG criterion in SC form', () => {
+  it('gives every fix key a WCAG criterion in SC form; refusals have none', () => {
     for (const e of CATALOGUE) {
-      if (e.family === 'abstain') {
+      if (e.family === 'abstain' || e.family === 'tooling-fp') {
         expect(e.wcagSc).toBeNull();
         continue;
       }

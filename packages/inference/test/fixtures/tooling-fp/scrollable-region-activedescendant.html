@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>tooling-fp: scrollable-region + aria-activedescendant (UNIQUE-CASES §1.2)</title>
+  <style>
+    #list { max-height: 4.5rem; overflow: auto; border: 1px solid #333; width: 12rem; }
+    [role="option"] { padding: 0.25rem 0.5rem; }
+    [aria-selected="true"] { background: #def; }
+  </style>
+</head>
+<body>
+  <!--
+    APG-shaped combobox list: focus stays on the input; the list scrolls under
+    aria-activedescendant. axe scrollable-region-focusable FPs this pattern
+    (axe-core#4914; W3C APG menu-button active-descendant examples).
+  -->
+  <label for="combo">Choose a fruit</label>
+  <input
+    id="combo"
+    role="combobox"
+    aria-expanded="true"
+    aria-controls="list"
+    aria-activedescendant="opt-banana"
+    aria-autocomplete="list"
+  />
+  <ul id="list" role="listbox">
+    <li id="opt-apple" role="option">Apple</li>
+    <li id="opt-banana" role="option" aria-selected="true">Banana</li>
+    <li id="opt-cherry" role="option">Cherry</li>
+    <li id="opt-date" role="option">Date</li>
+    <li id="opt-elderberry" role="option">Elderberry</li>
+    <li id="opt-fig" role="option">Fig</li>
+    <li id="opt-grape" role="option">Grape</li>
+  </ul>
+</body>
+</html>

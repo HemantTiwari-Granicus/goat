@@ -3,8 +3,8 @@
  *
  * Four pieces, in dependency order:
  *
- *   catalogue.ts  the 33-key namespace (23 act, 7 pattern, 3 abstain) with the
- *                 discriminators that decide between near neighbours
+ *   catalogue.ts  the catalogue namespace (23 act, 7 pattern, 3 abstain, 5 tooling-fp)
+ *                 with the discriminators that decide between near neighbours
  *   prompt.ts     the classifier prompt, RENDERED from the catalogue — the text
  *                 the MCP tool hands to the host's model
  *   validate.ts   the server-side membership test and the retry budget. The

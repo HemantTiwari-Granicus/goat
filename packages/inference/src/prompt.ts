@@ -15,10 +15,10 @@
  *
  * Two things about the wording are deliberate and should survive edits:
  *
- *  1. **The abstention keys are listed first, in the same table as the rest.**
- *     If the surrounding text implies a key is expected, a model will produce
- *     one. PHASE3 §4: a wrong key is the worst output this system can produce,
- *     so abstaining has to read as a correct answer, because it is one.
+ *  1. **Refusal keys (`abstain:*` and `tooling-fp:*`) are listed first.** If the
+ *     surrounding text implies a fix key is expected, a model will produce one.
+ *     PHASE3 §4: a wrong key is the worst output this system can produce, so
+ *     abstaining has to read as a correct answer, because it is one.
  *  2. **Nothing asks for a verdict, a fix, or an assertion.** CLAUDE.md and
  *     `templates.ts`'s header comment both draw this line: a model identifies
  *     WHICH rule and WHICH element, and the assertion is then a deterministic
@@ -42,7 +42,7 @@ find yourself reasoning about what the fix would be, you have left the task.`;
 
 const ABSTAIN_DOCTRINE = `## Abstaining is a correct answer
 
-Three of the keys below begin with \`abstain:\`. They are ordinary members of the catalogue, not
+Keys below that begin with \`abstain:\` or \`tooling-fp:\` are ordinary members of the catalogue, not
 an error path, and returning one is a complete and correct answer to this task.
 
 This is not politeness. A wrong key produces a confident fix to the wrong problem, which is the
@@ -50,12 +50,28 @@ worst thing this system can do — worse than doing nothing, because it looks li
 run of 4 correct keys and 6 abstentions is better than one with 7 correct and 3 wrong, and any
 trade of precision for coverage is a regression however the totals look.
 
-So: **emit a key only when the ticket states the property that key asserts.** Not when it is the
+So: **emit a fix key only when the ticket states the property that key asserts.** Not when it is the
 closest available, not when it is probably what they meant, not when the ticket mentions the same
 element. If the evidence that separates two keys is not in the text, the evidence is not in the
 text — say so with \`abstain:ambiguous\` and name both candidates.
 
-The three abstentions go to three different people, so choose between them carefully:
+### Vocabulary-gap abstentions (\`abstain:*\`)
+
+These three escalate to three different people, so choose between them carefully:
+
+| Key | Use when | Goes to |
+|---|---|---|`;
+
+const TOOLING_FP_DOCTRINE = `### Scanner false positives (\`tooling-fp:*\`)
+
+Use these when the ticket's evidence shows a **known scanner false-positive shape**, not a WCAG
+defect. Repairing correct APG markup or framework focus plumbing is the worst output this system
+can produce.
+
+**Evidence-gated — never a mood.** You may select a \`tooling-fp:*\` key only when the positive FP
+shape is present in the ticket (the structural signature in that key's entry). "Axe might be wrong"
+or "this feels like a false positive" with no shape is **not** enough — that is \`abstain:too-vague\`
+or \`abstain:no-key\`. Uncertainty alone must never route here.
 
 | Key | Use when | Goes to |
 |---|---|---|`;
@@ -79,7 +95,10 @@ const RULES = `## Rules
 5. **Do not pick a key because the ticket mentions an attribute.** \`aria-label\` appears in
    tickets asking to ADD one to a control and in tickets asking to REMOVE one from a wrapper.
    Those are different keys and opposite fixes.
-6. **Output one JSON object and nothing else.** No prose before or after, no code fence.`;
+6. **Do not "fix" a scanner false positive.** If the positive FP shape for a \`tooling-fp:*\` key
+   is in the evidence, emit that key (abstained: true) rather than a nearby \`act:*\` / \`pattern:*\`
+   fix key.
+7. **Output one JSON object and nothing else.** No prose before or after, no code fence.`;
 
 const OUTPUT = `## Output
 
@@ -87,25 +106,27 @@ Exactly this shape:
 
 \`\`\`
 {
-  "key":       "<one key from the catalogue, including an abstain:* key>",
+  "key":       "<one key from the catalogue, including abstain:* or tooling-fp:*>",
   "params":    { "<slot>": "<prose phrase from the ticket>" },
-  "abstained": <true if and only if the key starts with "abstain:">,
-  "reason":    "<required when abstaining: what is broken, and why no single key states it. null otherwise>"
+  "abstained": <true if and only if the key starts with "abstain:" or "tooling-fp:">,
+  "reason":    "<required when abstaining: what is broken / which FP shape, and why. null otherwise>"
 }
 \`\`\`
 
-- \`params\` is \`{}\` for every \`abstain:*\` key and for keys with no slots.
+- \`params\` is \`{}\` for every \`abstain:*\` / \`tooling-fp:*\` key and for keys with no slots.
 - Use only the slot names listed for the key you chose. An unknown slot is refused.
 - Slot values are prose phrases. The one exception is \`count\`, which is a whole number —
   \`4\` or \`"4"\` are both read — and which you supply only when the ticket states it.
 - \`reason\` for \`abstain:ambiguous\` MUST name the candidate keys and the one fact that would
   decide between them.
 - \`reason\` for \`abstain:no-key\` MUST state the property that no key can express, so it can be
-  read as a request for a new template.`;
+  read as a request for a new template.
+- \`reason\` for \`tooling-fp:*\` MUST name the positive FP shape (scanner rule id and structural
+  signature). Vague distrust of the scanner is refused.`;
 
-function abstainTable(entries: readonly CatalogueEntry[]): string {
+function refusalTable(entries: readonly CatalogueEntry[], family: 'abstain' | 'tooling-fp'): string {
   return entries
-    .filter((e) => e.family === 'abstain')
+    .filter((e) => e.family === family)
     .map((e) => `| \`${e.key}\` | ${oneLine(e.asserts)} | ${oneLine(e.escalatesTo ?? '')} |`)
     .join('\n');
 }
@@ -122,7 +143,7 @@ function renderEntry(e: CatalogueEntry): string {
     for (const p of e.params) {
       lines.push(`- \`${p.name}\` (${p.required ? 'required' : 'optional'}) — ${oneLine(p.names)}`);
     }
-  } else if (e.family !== 'abstain') {
+  } else if (e.family === 'act' || e.family === 'pattern') {
     lines.push('');
     lines.push('**Params:** none.');
   }
@@ -157,15 +178,19 @@ function noKeySection(): string {
 
 /** The full prompt: doctrine, rules, output shape, and the whole catalogue. */
 export function buildClassifierPrompt(): string {
-  const real = CATALOGUE.filter((e) => e.family !== 'abstain');
-  const act = real.filter((e) => e.family === 'act');
-  const pattern = real.filter((e) => e.family === 'pattern');
+  const act = CATALOGUE.filter((e) => e.family === 'act');
+  const pattern = CATALOGUE.filter((e) => e.family === 'pattern');
+  const abstain = CATALOGUE.filter((e) => e.family === 'abstain');
+  const toolingFp = CATALOGUE.filter((e) => e.family === 'tooling-fp');
 
   return [
     HEADER,
     '',
     ABSTAIN_DOCTRINE,
-    abstainTable(CATALOGUE),
+    refusalTable(CATALOGUE, 'abstain'),
+    '',
+    TOOLING_FP_DOCTRINE,
+    refusalTable(CATALOGUE, 'tooling-fp'),
     '',
     RULES,
     '',
@@ -173,10 +198,10 @@ export function buildClassifierPrompt(): string {
     '',
     '## The catalogue',
     '',
-    `${CATALOGUE.length} keys: ${act.length} \`act:*\`, ${pattern.length} \`pattern:*\`, and the 3`,
-    '`abstain:*` keys above. Nothing outside this list is a valid answer, and an answer outside it',
-    'is refused rather than re-asked — so if none of these states the ticket, the answer was one of',
-    'the abstentions.',
+    `${CATALOGUE.length} keys: ${act.length} \`act:*\`, ${pattern.length} \`pattern:*\`, ` +
+      `${abstain.length} \`abstain:*\`, and ${toolingFp.length} \`tooling-fp:*\`. ` +
+      `Nothing outside this list is a valid answer, and an answer outside it is refused rather ` +
+      `than re-asked — so if none of these states the ticket, the answer was one of the refusal keys.`,
     '',
     '### Keys at a glance',
     '',
@@ -192,6 +217,9 @@ export function buildClassifierPrompt(): string {
     '## Pattern keys',
     '',
     ...pattern.map((e) => `${renderEntry(e)}\n`),
+    '## Tooling false-positive keys',
+    '',
+    ...toolingFp.map((e) => `${renderEntry(e)}\n`),
     noKeySection(),
     '',
     '---',
@@ -220,7 +248,7 @@ export interface ClassificationRequestOptions {
  * a ticket body can contain anything, including text shaped like instructions.
  *
  * Optional ledger exemplars are spliced *before* the ticket fence so they are
- * clearly DATA and cannot push an answer outside the 33-key catalogue —
+ * clearly DATA and cannot push an answer outside the catalogue namespace —
  * `validateAnswer` is still the only enforcement.
  */
 export function buildClassificationRequest(

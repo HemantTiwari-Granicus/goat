@@ -42,11 +42,14 @@ import {
   getEntry,
   isAbstentionKey,
   isCatalogueKey,
+  isToolingFpKey,
   abstentionCodeOf,
   knownParams,
   requiredParams,
   type AbstentionCode,
   type CompileKey,
+  type RefusalCode,
+  type ToolingFpCode,
 } from './catalogue.js';
 
 /**
@@ -67,9 +70,9 @@ export interface Prediction {
   /** Required when abstaining; prefixed with the abstention code. Null otherwise. */
   readonly reason: string | null;
 
-  /** The `abstain:*` key from the namespace, so both arms score on one namespace. */
-  readonly abstainKey?: `abstain:${AbstentionCode}` | null;
-  readonly abstentionCode?: AbstentionCode | 'refused';
+  /** The refusal key from the namespace (`abstain:*` or `tooling-fp:*`). */
+  readonly abstainKey?: `abstain:${AbstentionCode}` | `tooling-fp:${ToolingFpCode}` | null;
+  readonly abstentionCode?: RefusalCode | 'refused';
   /** Anything the harness dropped or could not fill. Never load-bearing. */
   readonly notes?: string;
 }
@@ -243,10 +246,10 @@ export function validateAnswer(raw: unknown): ValidateResult {
     // different people, so "abstained: true" alone is not an answer.
     return {
       ok: false,
-      refusal: { kind: 'malformed', detail: 'abstained without an abstain:* key' },
+      refusal: { kind: 'malformed', detail: 'abstained without an abstain:* or tooling-fp:* key' },
       reason:
-        'the answer abstained but named no abstention key — abstain:no-key, ' +
-        'abstain:too-vague and abstain:ambiguous escalate to three different people, ' +
+        'the answer abstained but named no refusal key — abstain:no-key, ' +
+        'abstain:too-vague, abstain:ambiguous, and tooling-fp:* escalate differently, ' +
         'so which one it is has to be stated',
       retryable: true,
     };
@@ -265,13 +268,13 @@ export function validateAnswer(raw: unknown): ValidateResult {
   const key = rawKey;
   const entry = getEntry(key)!;
 
-  // ---- abstention ----
-  if (entry.family === 'abstain') {
+  // ---- abstention / tooling-fp refusal ----
+  if (entry.family === 'abstain' || entry.family === 'tooling-fp') {
     if (!abstained) {
       return {
         ok: false,
-        refusal: { kind: 'malformed', detail: `key "${key}" is an abstention but "abstained" was false` },
-        reason: `"${key}" is an abstention key, so "abstained" must be true`,
+        refusal: { kind: 'malformed', detail: `key "${key}" is a refusal but "abstained" was false` },
+        reason: `"${key}" is a refusal key, so "abstained" must be true`,
         retryable: true,
       };
     }
@@ -281,19 +284,42 @@ export function validateAnswer(raw: unknown): ValidateResult {
         refusal: { kind: 'missing-reason', key },
         reason:
           `${key} requires a reason. ${entry.escalatesTo ?? 'It escalates to a human'} — ` +
-          `an abstention with no reason is an escalation nobody can act on.`,
+          `a refusal with no reason is an escalation nobody can act on.`,
         retryable: false,
       };
     }
+    // tooling-fp is evidence-gated: the reason must name the positive FP shape,
+    // not a mood of distrust about scanners. Uncertainty alone ("axe might be
+    // wrong") is refused here so it cannot become a silent stop on real defects.
+    if (entry.family === 'tooling-fp') {
+      const reasonLower = reason.toLowerCase();
+      const groups = entry.requires ?? [];
+      for (const group of groups) {
+        const hit = group.some((term) => reasonLower.includes(term.toLowerCase()));
+        if (!hit) {
+          return {
+            ok: false,
+            refusal: { kind: 'missing-reason', key },
+            reason:
+              `${key} is evidence-gated: the reason must name the positive false-positive shape ` +
+              `(one of: ${group.slice(0, 4).join(', ')}${group.length > 4 ? ', …' : ''}). ` +
+              `"The scanner might be wrong" without that signature is not a tooling-fp answer — ` +
+              `use abstain:too-vague or abstain:no-key instead.`,
+            retryable: false,
+          };
+        }
+      }
+    }
     const code = abstentionCodeOf(key)!;
+    const prefix = isToolingFpKey(key) ? key.slice('tooling-fp:'.length) : (code as string);
     return {
       ok: true,
       prediction: {
         key: null,
         params: {},
         abstained: true,
-        reason: reason.startsWith(`${code}:`) ? reason : `${code}: ${reason}`,
-        abstainKey: key as `abstain:${AbstentionCode}`,
+        reason: reason.startsWith(`${prefix}:`) ? reason : `${prefix}: ${reason}`,
+        abstainKey: key as `abstain:${AbstentionCode}` | `tooling-fp:${ToolingFpCode}`,
         abstentionCode: code,
       },
     };

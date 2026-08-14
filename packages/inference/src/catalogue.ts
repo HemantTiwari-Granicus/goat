@@ -7,20 +7,26 @@
  * refuses anything outside it, and the deterministic baseline matches against
  * the vocabulary recorded here.
  *
- * Three families:
+ * Four families:
  *
- *   act:<ruleId>      23 keys, one per template in `@wcag-bot/gate0`.
- *   pattern:<name>     7 keys, the behaviour/DOM shapes Phase 3a compiles.
- *   abstain:<code>     3 keys — **first-class answers, not an error path.**
+ *   act:<ruleId>           23 keys, one per template in `@wcag-bot/gate0`.
+ *   pattern:<name>          7 keys, the behaviour/DOM shapes Phase 3a compiles.
+ *   abstain:<code>          3 keys — **first-class answers, not an error path.**
+ *   tooling-fp:<shape>      5 keys — scanner false positives; refuse, do not fix.
  *
- * The third family is the load-bearing design decision. The obvious shape is a
- * 30-key enum plus an error for everything else, and it is wrong: an enum of
+ * The abstain family is the load-bearing design decision. The obvious shape is a
+ * fix-key enum plus an error for everything else, and it is wrong: an enum of
  * valid keys structurally cannot express "none of these apply", so a model told
  * "invalid key, choose from the list" keeps guessing until it lands inside the
  * list. That converts abstention into eventual compliance and manufactures
  * exactly the failure PHASE3 §4 names as the worst output the system can
  * produce — a confident fix to the wrong problem. Abstaining is therefore a
  * *key*, returnable, expected, and correct when the ticket has no key.
+ *
+ * The tooling-fp family is the same refusal shape for a different cause: the
+ * ticket reports what a scanner flagged, and the *positive FP shape* is in the
+ * evidence (UNIQUE-CASES §1 / LEARNING.md §4). Uncertainty alone must never
+ * route here — that would silently stop reporting real defects.
  *
  * ---
  *
@@ -39,10 +45,29 @@
  */
 
 /** A key in the union namespace. */
-export type CompileKey = `act:${string}` | `pattern:${string}` | `abstain:${string}`;
+export type CompileKey =
+  | `act:${string}`
+  | `pattern:${string}`
+  | `abstain:${string}`
+  | `tooling-fp:${string}`;
 
-/** The three abstention keys, by code. */
+/** The three vocabulary-gap abstention keys, by code. */
 export type AbstentionCode = 'no-key' | 'too-vague' | 'ambiguous';
+
+/**
+ * Scanner false-positive shapes (UNIQUE-CASES §1). Each is a refusal with a
+ * reason, never a fix key — repairing correct APG / framework markup is the
+ * worst output the bot can produce.
+ */
+export type ToolingFpCode =
+  | 'hover-contaminated-scan'
+  | 'scrollable-region-activedescendant'
+  | 'framework-focus-sentinel'
+  | 'p-as-heading-explicit-role'
+  | 'menu-toolbar-listitem';
+
+/** Any catalogue key that refuses to compile a fix. */
+export type RefusalCode = AbstentionCode | ToolingFpCode;
 
 export interface ParamSlot {
   /**
@@ -138,11 +163,11 @@ export interface Discriminator {
 
 export interface CatalogueEntry {
   readonly key: CompileKey;
-  readonly family: 'act' | 'pattern' | 'abstain';
-  /** WCAG success criterion, or `null` for an abstention key. */
+  readonly family: 'act' | 'pattern' | 'abstain' | 'tooling-fp';
+  /** WCAG success criterion, or `null` for an abstention / tooling-fp key. */
   readonly wcagSc: string | null;
   readonly level: 'A' | 'AA' | null;
-  /** One line: the property a passing spec establishes. */
+  /** One line: the property a passing spec establishes (or why the scanner is wrong). */
   readonly asserts: string;
   readonly params: readonly ParamSlot[];
   /** How to tell this key from the keys it is most likely to be confused with. */
@@ -156,13 +181,16 @@ export interface CatalogueEntry {
    * Evidence that MUST be present, as an AND of ORs: every group must have at
    * least one member present. A key whose required evidence is absent is a key
    * the text did not establish — the baseline abstains rather than reaching.
+   *
+   * For `tooling-fp:*` this is the *positive FP shape*. Uncertainty ("axe might
+   * be wrong") with no structural signature must never satisfy these groups.
    */
   readonly requires?: readonly (readonly string[])[];
   /** Evidence that rules this key OUT, however many cues matched. */
   readonly vetoes?: readonly string[];
   /** A measured limitation a consumer of this key has to know about. */
   readonly caveat?: string;
-  /** Abstention keys only: who the escalation goes to. */
+  /** Abstention / tooling-fp keys: who the escalation goes to. */
   readonly escalatesTo?: string;
 }
 
@@ -707,6 +735,11 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
     ],
     cues: ['aria-hidden', 'hidden from screen reader', 'still focusable', 'still tabbable', 'can still tab'],
     requires: [['aria-hidden'], ['focus', 'focusable', 'tabbable', 'tab to', 'tab into', 'reachable']],
+    // Framework focus sentinels (Tabster / Fluent) are a known axe FP class
+    // (UNIQUE-CASES §1.3). Without this veto, a ticket naming data-tabster-dummy
+    // would also satisfy 6cfa84 and the baseline would escalate as ambiguous —
+    // or worse, compile a fix that strips intentional platform plumbing.
+    vetoes: ['data-tabster-dummy', 'tabster', 'fluent ui', 'fluent v9', 'focus sentinel'],
   },
   {
     key: 'act:a25f45',
@@ -1466,6 +1499,227 @@ export const NO_KEY_DEFECTS: readonly NoKeyDefect[] = [
 ];
 
 /* ------------------------------------------------------------------------- *
+ * tooling-fp:*  — scanner false positives. Refuse; do not "repair" correct markup.
+ *
+ * Evidence-gated: every entry's `requires` is the positive FP shape. A ticket
+ * that only says "axe might be wrong" matches nothing here and falls through
+ * to abstain:too-vague / abstain:no-key like any other under-specified text.
+ * ------------------------------------------------------------------------- */
+
+const TOOLING_FP_ENTRIES: readonly CatalogueEntry[] = [
+  {
+    key: 'tooling-fp:hover-contaminated-scan',
+    family: 'tooling-fp',
+    wcagSc: null,
+    level: null,
+    asserts:
+      'The scanner graded a leftover :hover / pointer state from a prior interaction, not the ' +
+      'page\'s default resting styles — typically axe `link-in-text-block` after a Playwright click.',
+    params: [],
+    discriminators: [
+      {
+        against: 'act:afw4f7',
+        decidedBy:
+          'Resting text contrast (afw4f7) versus a transient hover / journey-scan contamination. ' +
+          'If the default state keeps a non-color cue and the finding appears only after a click ' +
+          'left the pointer on a control, this key — not a contrast fix.',
+      },
+      {
+        against: 'abstain:too-vague',
+        decidedBy:
+          'too-vague is "no defect named". This key requires the hover / journey / link-in-text-block ' +
+          'signature. "Maybe the scanner is wrong" alone is never enough.',
+      },
+    ],
+    cues: [
+      'link-in-text-block',
+      ':hover',
+      'hover state',
+      'hover styles',
+      'after click',
+      'after a click',
+      'playwright',
+      'pointer',
+      'journey',
+      'underline',
+    ],
+    requires: [
+      ['link-in-text-block', 'hover state', ':hover', 'hover styles', 'left the pointer', 'pointer over'],
+      [
+        'after click',
+        'after a click',
+        'after the click',
+        'playwright',
+        'journey',
+        'previous page',
+        'prior interaction',
+        'leftover',
+        'contaminated',
+      ],
+    ],
+    vetoes: ['fails in isolation', 'fails on a fresh load', 'fails without hovering', 'no prior click'],
+    escalatesTo:
+      'an accessibility engineer reviewing scanner hygiene — reset the pointer before the scan; ' +
+      'do not strip underlines or rewrite link styles to silence a hover-contaminated finding.',
+  },
+  {
+    key: 'tooling-fp:scrollable-region-activedescendant',
+    family: 'tooling-fp',
+    wcagSc: null,
+    level: null,
+    asserts:
+      'axe `scrollable-region-focusable` fired on an APG-shaped composite that scrolls its list ' +
+      'under a focused root via `aria-activedescendant` — correct markup, known scanner FP.',
+    params: [],
+    discriminators: [
+      {
+        against: 'pattern:composite-arrow-traversal',
+        decidedBy:
+          'Traversal is "arrows do nothing". This key is "axe demands a focusable scroll container ' +
+          'on a virtualized activedescendant list". Making the list tabbable would break the composite.',
+      },
+      {
+        against: 'act:80af7b',
+        decidedBy: 'A Tab trap versus a scroll-region focusability FP on an activedescendant owner.',
+      },
+      {
+        against: 'abstain:no-key',
+        decidedBy:
+          'A scrollable region that is neither focusable nor owned by an activedescendant composite ' +
+          'is a real gap with no fix key — no-key. This key requires the activedescendant signature.',
+      },
+    ],
+    cues: [
+      'scrollable-region-focusable',
+      'scrollable region',
+      'aria-activedescendant',
+      'active descendant',
+      'activedescendant',
+      'menu button',
+      'combobox',
+      'scrollintoview',
+    ],
+    requires: [
+      ['scrollable-region-focusable', 'scrollable region', 'scrollable-region'],
+      ['aria-activedescendant', 'active descendant', 'activedescendant'],
+    ],
+    vetoes: [
+      'no aria-activedescendant',
+      'without aria-activedescendant',
+      'no active descendant',
+      'neither focusable nor',
+    ],
+    escalatesTo:
+      'an accessibility reviewer who knows APG menu/combobox patterns — do not make the list a ' +
+      'tab stop; the W3C APG active-descendant examples are the reference fixture.',
+    caveat:
+      'Grounded by UNIQUE-CASES §1.2 (axe-core#4914) and by the rung-B live hunt: three of this ' +
+      'bot\'s own pattern keys would also mis-fail a correct search/combobox overlay. Refusing ' +
+      'the scanner FP is the floor; mis-applying a pattern key is a separate trap.',
+  },
+  {
+    key: 'tooling-fp:framework-focus-sentinel',
+    family: 'tooling-fp',
+    wcagSc: null,
+    level: null,
+    asserts:
+      'axe `aria-hidden-focus` fired on framework-injected focus sentinels (Tabster / Fluent ' +
+      '`data-tabster-dummy`), not on author-hidden interactive content.',
+    params: [],
+    discriminators: [
+      {
+        against: 'act:6cfa84',
+        decidedBy:
+          '6cfa84 is author content that is aria-hidden yet still focusable. This key requires a ' +
+          'framework sentinel signature (data-tabster-dummy / Tabster / Fluent). Stripping ' +
+          'tabindex from sentinels breaks focus restoration.',
+      },
+    ],
+    cues: [
+      'aria-hidden-focus',
+      'data-tabster-dummy',
+      'tabster',
+      'fluent',
+      'focus sentinel',
+      'dummy focusable',
+      'aria-hidden',
+    ],
+    requires: [
+      ['aria-hidden-focus', 'aria-hidden'],
+      ['data-tabster-dummy', 'tabster', 'fluent ui', 'fluent v9', 'focus sentinel', 'dummy focusable'],
+    ],
+    vetoes: [
+      'author-hidden',
+      'our modal hides',
+      'we set aria-hidden',
+      'custom overlay',
+      'not a framework',
+    ],
+    escalatesTo:
+      'the design-system / Fluent owners — allowlist known sentinel attributes; do not blanket-' +
+      'remove focusability from Tabster dummies (accessibility-insights-service#2769).',
+  },
+  {
+    key: 'tooling-fp:p-as-heading-explicit-role',
+    family: 'tooling-fp',
+    wcagSc: null,
+    level: null,
+    asserts:
+      'axe `p-as-heading` fired on a `<p>` that already exposes an explicit heading role ' +
+      '(`role="heading"` + `aria-level`) — the element is a heading, not a styled paragraph.',
+    params: [],
+    discriminators: [
+      {
+        against: 'act:ffd0e9',
+        decidedBy:
+          'ffd0e9 is an empty heading name. This key is a scanner FP on an explicit heading role ' +
+          'carried by a `<p>`. Do not strip the role to silence p-as-heading.',
+      },
+      {
+        against: 'act:674b10',
+        decidedBy: '674b10 is an invalid role token. An explicit heading role is valid.',
+      },
+    ],
+    cues: ['p-as-heading', 'role="heading"', 'role=heading', 'aria-level', 'styled as heading'],
+    requires: [
+      ['p-as-heading', 'paragraph as heading', 'p as heading'],
+      ['role="heading"', 'role=heading', 'role of heading', 'explicit heading', 'aria-level'],
+    ],
+    vetoes: ['no role', 'without a role', 'only font-size', 'styled with css only', 'bold paragraph'],
+    escalatesTo:
+      'a scanner-tooling reviewer — axe-core#5283; the markup already declares a heading role.',
+  },
+  {
+    key: 'tooling-fp:menu-toolbar-listitem',
+    family: 'tooling-fp',
+    wcagSc: null,
+    level: null,
+    asserts:
+      'axe fails a list-item / parent-role check on `<li>` children inside `<menu role="toolbar">` ' +
+      '— a live FP shape, not a WCAG requirement to unwrap the list.',
+    params: [],
+    discriminators: [
+      {
+        against: 'act:bc4a75',
+        decidedBy:
+          'bc4a75 is wrong owned children for a role that requires them. This key is the specific ' +
+          '`<menu role="toolbar">` + `<li>` scanner FP (axe-core#5073).',
+      },
+    ],
+    cues: ['role="toolbar"', 'role=toolbar', 'menu role="toolbar"', '<menu', 'list item', 'list-item'],
+    requires: [
+      ['role="toolbar"', 'role=toolbar', 'toolbar'],
+      ['<menu', 'menu role', 'menu element'],
+      ['<li', 'list item', 'list-item', 'listitem'],
+    ],
+    vetoes: ['role="list"', 'role=list', 'ul role', 'ol role'],
+    escalatesTo:
+      'a scanner-tooling reviewer — axe-core#5073; do not rewrite a correct toolbar menu into a ' +
+      'bare div soup to silence the finding.',
+  },
+];
+
+/* ------------------------------------------------------------------------- *
  * The namespace
  * ------------------------------------------------------------------------- */
 
@@ -1473,6 +1727,7 @@ export const CATALOGUE: readonly CatalogueEntry[] = [
   ...ACT_ENTRIES,
   ...PATTERN_ENTRIES,
   ...ABSTAIN_ENTRIES,
+  ...TOOLING_FP_ENTRIES,
 ];
 
 const BY_KEY = new Map<string, CatalogueEntry>(CATALOGUE.map((e) => [e.key, e]));
@@ -1486,18 +1741,36 @@ export function isCatalogueKey(key: unknown): key is CompileKey {
   return typeof key === 'string' && BY_KEY.has(key);
 }
 
-export function isAbstentionKey(key: unknown): key is `abstain:${AbstentionCode}` {
-  return typeof key === 'string' && (BY_KEY.get(key)?.family === 'abstain');
+/** True for any key that refuses to compile a fix (`abstain:*` or `tooling-fp:*`). */
+export function isAbstentionKey(key: unknown): key is `abstain:${AbstentionCode}` | `tooling-fp:${ToolingFpCode}` {
+  if (typeof key !== 'string') return false;
+  const family = BY_KEY.get(key)?.family;
+  return family === 'abstain' || family === 'tooling-fp';
 }
 
-export function abstentionCodeOf(key: string): AbstentionCode | undefined {
+export function isToolingFpKey(key: unknown): key is `tooling-fp:${ToolingFpCode}` {
+  return typeof key === 'string' && BY_KEY.get(key)?.family === 'tooling-fp';
+}
+
+export function abstentionCodeOf(key: string): RefusalCode | undefined {
   if (!isAbstentionKey(key)) return undefined;
-  return key.slice('abstain:'.length) as AbstentionCode;
+  if (key.startsWith('abstain:')) return key.slice('abstain:'.length) as AbstentionCode;
+  if (key.startsWith('tooling-fp:')) return key.slice('tooling-fp:'.length) as ToolingFpCode;
+  return undefined;
 }
 
+/** Vocabulary-gap abstentions only (`abstain:no-key|too-vague|ambiguous`). */
 export const ABSTENTION_KEYS: readonly `abstain:${AbstentionCode}`[] = ABSTAIN_ENTRIES.map(
   (e) => e.key as `abstain:${AbstentionCode}`,
 );
+
+/** Scanner-FP refusals (`tooling-fp:*`). */
+export const TOOLING_FP_KEYS: readonly `tooling-fp:${ToolingFpCode}`[] = TOOLING_FP_ENTRIES.map(
+  (e) => e.key as `tooling-fp:${ToolingFpCode}`,
+);
+
+/** Every refusal key the classifier may emit instead of a fix key. */
+export const REFUSAL_KEYS: readonly CompileKey[] = [...ABSTENTION_KEYS, ...TOOLING_FP_KEYS];
 
 export function listKeys(): readonly CompileKey[] {
   return CATALOGUE.map((e) => e.key);
