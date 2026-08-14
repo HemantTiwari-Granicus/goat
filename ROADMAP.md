@@ -295,14 +295,21 @@ Driving Cursor headlessly is what makes steps 1–5 run unattended, and it neede
 `inference` was built host-as-classifier precisely so the model could be swapped. It also **keeps the
 "no LLM SDK, no credential in this repo" property**, because Cursor owns the credential.
 
-What exists: `wcag prompt` renders the classifier prompt and catalogue, `wcag classify` validates a
-returned key with a retry budget, `wcag run` executes the twelve steps (the fixer module may be
-`@wcag-bot/fix-agent`'s fallback loadable), and the MCP server speaks stdio.
+What exists: `wcag classify --live` invokes the host model in-process through the same
+`createCursorInvoker` the fix path uses (read-only, timeout, scratch cwd), validates with the
+real retry budget, `wcag run` executes the twelve steps (the fixer module may be
+`@wcag-bot/fix-agent`'s fallback loadable), and the MCP server speaks stdio. `wcag prompt` /
+`wcag classify --answer` remain for interactive or pre-produced answers.
 
 ```bash
-wcag prompt --ticket ./ticket.json | cursor-agent -p --output-format text | wcag classify --ticket-key <id> --answer - \
+wcag classify --live --ticket-key <id> --ticket ./ticket.txt \
   && wcag run --input ./run-input.json --fixer <module>
 ```
+
+`classify --live` reuses the fix path's `createCursorInvoker`: `--mode ask` (read-only),
+timeout with process-group SIGTERM→SIGKILL, and an empty scratch cwd (never the bot
+checkout). Ticket prose is fenced as data. Do **not** pipe ticket text through bare
+`cursor-agent -p` — that path has write and shell tools and inherits the caller's cwd.
 
 **One architectural constraint, measured rather than assumed.** There are two ways to attach a model
 and only one works unattended:
