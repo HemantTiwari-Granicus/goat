@@ -22,6 +22,7 @@ import type {
   AssertionSpec,
   PatchFile,
   PatchProvenance,
+  RefusalDisposition,
   Scope,
   ScopeViolation,
   Substrate,
@@ -670,10 +671,14 @@ export interface EscalationBase {
 }
 
 /**
- * Who a FIX-REFUSED refusal belongs to, when the fixer publishes a cause in the
- * `@wcag-bot/fix-agent` namespace.
+ * Who a FIX-REFUSED refusal belongs to, when the fixer publishes a cause in a
+ * classified namespace (`@wcag-bot/fix-agent`'s or `@wcag-bot/codemod`'s).
+ *
+ * An alias, not a copy: the members and the cause-to-member map are one table in
+ * `@wcag-bot/assertion-spec`, which is the only package all three sides may
+ * depend on.
  */
-export type FixRefusalDisposition = 'infrastructure' | 'ticket';
+export type FixRefusalDisposition = RefusalDisposition;
 
 export interface PrReady {
   readonly kind: 'PR-READY';

@@ -427,10 +427,28 @@ describe('GATE-SET-INCOMPLETE — undecidable spec, not a reproduction failure',
 });
 
 describe('FIX-REFUSED — step 7, the load-bearing refusal', () => {
+  /**
+   * All three advice sentences, spelled out rather than imported.
+   *
+   * A test that imports the constant it asserts cannot detect the constant being
+   * rewritten, which is exactly the failure mode for a sentence a triager routes
+   * on. Two `toContain` calls on the infrastructure branch had the same hole: they
+   * pinned two fragments and left the rest of the paragraph free.
+   */
   const TICKET_REFUSAL_ACTION =
     'A refusal is the product working. The baseline reproduced, so this ticket comes back ' +
     'with a verified defect and a stated reason no bounded transform covers it — that is ' +
     'a human fix, not a retry.';
+
+  const INFRASTRUCTURE_REFUSAL_ACTION =
+    'This refusal is infrastructure, not a ticket finding. No fix attempt completed against the code ' +
+    'under test: fix the environment/provider issue named in the refusal reason, then retry this ticket.';
+
+  const UNCLASSIFIED_REFUSAL_ACTION =
+    'The refusal reason names no cause this build can classify, so who owns it is unknown: it may ' +
+    'be an environment problem that never reached the code, or a considered no about this ticket. ' +
+    'Read the reason below before routing it — and if it came from a fixer you own, render its ' +
+    'cause as a leading [cause] so the next run classifies itself.';
 
   it('uses infrastructure advice when the refusal cause is infrastructure', async () => {
     const reason = '[model-unavailable] cursor-agent was not found on PATH';
@@ -439,8 +457,7 @@ describe('FIX-REFUSED — step 7, the load-bearing refusal', () => {
     expect(result.outcome.reason).toBe(reason);
     expect(result.outcome.disposition).toBe('infrastructure');
     expect(result.outcome.baseline.verdict).toBe('FAIL');
-    expect(result.outcome.action).toContain('infrastructure, not a ticket finding');
-    expect(result.outcome.action).toContain('No fix attempt completed against the code');
+    expect(result.outcome.action).toBe(INFRASTRUCTURE_REFUSAL_ACTION);
   }, 60_000);
 
   it('keeps the existing ticket advice text for a ticket-disposition refusal', async () => {
@@ -451,22 +468,54 @@ describe('FIX-REFUSED — step 7, the load-bearing refusal', () => {
     expect(result.outcome.action).toBe(TICKET_REFUSAL_ACTION);
   }, 60_000);
 
-  it('leaves unknown refusal causes unclassified as disposition=null', async () => {
+  it("classifies codemod's namespace too, so a transform that read the source is a ticket finding", async () => {
+    // Was `disposition: null` and got the ticket sentence by accident. codemod
+    // renders `[kind] reason` into the same field fix-agent writes, and this kind
+    // means the transform read the source and declined: a finding about DMSMVR-5192.
     const reason = '[existing-behaviour] #t5192-nav already binds keydown';
     const result = await run(baseInput(), { fix: () => ({ ok: false, reason }) });
     if (result.outcome.kind !== 'FIX-REFUSED') throw new Error('expected FIX-REFUSED');
-    expect(result.outcome.disposition).toBeNull();
-    expect(result.outcome.disposition).not.toBe('ticket');
-    expect(result.outcome.disposition).not.toBe('infrastructure');
+    expect(result.outcome.disposition).toBe('ticket');
+    expect(result.outcome.action).toBe(TICKET_REFUSAL_ACTION);
   }, 60_000);
 
-  it('keeps DMSMVR-5192 advice byte-identical to the pre-split ticket wording', async () => {
+  it("routes codemod's own host faults to the infrastructure sentence", async () => {
+    const reason = '[io-error] could not read containers/react/src/App.tsx';
+    const result = await run(baseInput(), { fix: () => ({ ok: false, reason }) });
+    if (result.outcome.kind !== 'FIX-REFUSED') throw new Error('expected FIX-REFUSED');
+    expect(result.outcome.disposition).toBe('infrastructure');
+    expect(result.outcome.action).toBe(INFRASTRUCTURE_REFUSAL_ACTION);
+  }, 60_000);
+
+  it('does not claim a human code fix when the cause is unclassified', async () => {
+    // `eval/phase5/fixer.mjs` renders `kind: reason` with no bracket, so this is
+    // the shape the real DMSMVR-5192 escalation arrives in. Unknown author, and
+    // the advice must say so instead of asserting the defect needs a human fix.
     const reason =
       'existing-behaviour: #t5192-nav already binds keydown. This transform only ADDS behaviour.';
     const result = await run(baseInput(), { fix: () => ({ ok: false, reason }) });
     if (result.outcome.kind !== 'FIX-REFUSED') throw new Error('expected FIX-REFUSED');
     expect(result.outcome.disposition).toBeNull();
-    expect(result.outcome.action).toBe(TICKET_REFUSAL_ACTION);
+    expect(result.outcome.action).toBe(UNCLASSIFIED_REFUSAL_ACTION);
+    expect(result.outcome.action).not.toBe(TICKET_REFUSAL_ACTION);
+    expect(result.outcome.action).not.toBe(INFRASTRUCTURE_REFUSAL_ACTION);
+  }, 60_000);
+
+  it('cannot be handed a non-string disposition by a bracketed prototype key', async () => {
+    // Reproduced through this same path before the fix: `candidate in RECORD`
+    // matched `constructor`, so a field typed `'infrastructure' | 'ticket' | null`
+    // held `function Object() { [native code] }` and `JSON.stringify` dropped the
+    // key entirely — an evidence block byte-identical to a pre-split runner.
+    const reason = '[constructor] a refusal whose bracket is an Object.prototype member';
+    const result = await run(baseInput(), { fix: () => ({ ok: false, reason }) });
+    if (result.outcome.kind !== 'FIX-REFUSED') throw new Error('expected FIX-REFUSED');
+    expect(result.outcome.disposition).toBeNull();
+    expect(typeof result.outcome.disposition).not.toBe('function');
+    expect(result.outcome.action).toBe(UNCLASSIFIED_REFUSAL_ACTION);
+    // The field must survive serialisation, because that is where it vanished.
+    const serialised = JSON.parse(JSON.stringify(result.outcome)) as Record<string, unknown>;
+    expect('disposition' in serialised).toBe(true);
+    expect(serialised['disposition']).toBeNull();
   }, 60_000);
 
   it('treats a patch that changes nothing as a refusal, not a fix', async () => {
@@ -476,8 +525,11 @@ describe('FIX-REFUSED — step 7, the load-bearing refusal', () => {
       fix: () => ({ ok: true, patch: { files: [], changes: [] } }),
     });
     if (result.outcome.kind !== 'FIX-REFUSED') throw new Error('expected FIX-REFUSED');
-    expect(result.outcome.disposition).toBeNull();
+    // The runner wrote this reason itself, so it knows the owner: a fixer that
+    // claims a change it did not make taught nobody anything about the ticket.
+    expect(result.outcome.disposition).toBe('infrastructure');
     expect(result.outcome.reason).toContain('0 file(s) and 0 change(s)');
+    expect(result.outcome.action).toContain('A fixer bug, not a ticket outcome');
   }, 60_000);
 
   it('reports a fixer that threw as a fixer bug rather than as a refusal', async () => {
@@ -487,7 +539,10 @@ describe('FIX-REFUSED — step 7, the load-bearing refusal', () => {
       },
     });
     if (result.outcome.kind !== 'FIX-REFUSED') throw new Error('expected FIX-REFUSED');
-    expect(result.outcome.disposition).toBeNull();
+    // Also runner-authored, and also not a question the parser should be asked:
+    // a fixer that throws is "this run could not happen".
+    expect(result.outcome.disposition).toBe('infrastructure');
+    expect(result.outcome.action).toBe(INFRASTRUCTURE_REFUSAL_ACTION);
     expect(result.outcome.reason).toContain('the fixer threw rather than refusing');
   }, 60_000);
 });

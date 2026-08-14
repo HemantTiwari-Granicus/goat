@@ -3,6 +3,7 @@ import { AssertionSpecSchema, type AssertionSpec, type Assertion } from './schem
 
 export * from './schema.js';
 export * from './behavior-params.js';
+export * from './refusal.js';
 
 /** Stable stringify — key order must not change the hash. */
 function canonical(value: unknown): string {

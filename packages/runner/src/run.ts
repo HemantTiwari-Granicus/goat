@@ -16,7 +16,13 @@
  *
  * Only `PASS` + vacuity-guarded + G5-clean produces a patch.
  */
-import { checkScope, type AssertionSpec, type Substrate } from '@wcag-bot/assertion-spec';
+import {
+  checkScope,
+  dispositionOfRenderedRefusal,
+  isRefusalDisposition,
+  type AssertionSpec,
+  type Substrate,
+} from '@wcag-bot/assertion-spec';
 import { compileFromKey, ACT_KEY_PREFIX, type CompileResult } from '@wcag-bot/gate0';
 import {
   applySetup,
@@ -87,48 +93,42 @@ const FIX_REFUSED_INFRASTRUCTURE_ACTION =
   'This refusal is infrastructure, not a ticket finding. No fix attempt completed against the code ' +
   'under test: fix the environment/provider issue named in the refusal reason, then retry this ticket.';
 
-interface FixAgentRefusalHelpers {
-  parseRefusalCause(rendered: string): string | null;
-  dispositionOf(cause: string): FixRefusalDisposition;
-}
-
-let fixAgentRefusalHelpersPromise: Promise<FixAgentRefusalHelpers | null> | null = null;
+/**
+ * What a triager reads when the reason names no cause either refusal vocabulary
+ * publishes.
+ *
+ * It must not claim a human code fix is needed: nothing established that. The
+ * baseline did reproduce, so the *defect* is real and stated either way, but who
+ * owns the refusal is genuinely unknown here, and the two answers go to different
+ * people. Saying so is the honest report, and it names the one thing that settles
+ * it (make the fixer render its cause in brackets, the way both real providers
+ * already do).
+ */
+const FIX_REFUSED_UNCLASSIFIED_ACTION =
+  'The refusal reason names no cause this build can classify, so who owns it is unknown: it may ' +
+  'be an environment problem that never reached the code, or a considered no about this ticket. ' +
+  'Read the reason below before routing it — and if it came from a fixer you own, render its ' +
+  'cause as a leading [cause] so the next run classifies itself.';
 
 /**
- * Loaded lazily to avoid a build-time cycle: runner consumes these helpers only
- * for classifying `FIX-REFUSED` advice, while fix-agent itself already depends
- * on runner types.
+ * Who owns a `FIX-REFUSED`, from the one string the fixer contract carries.
+ *
+ * Two guards on one trust boundary, deliberately: `dispositionOfRenderedRefusal`
+ * looks the token up in a `Map` rather than with `in` (a prototype key such as
+ * `constructor` matched the old record and returned `Object`, a function in a
+ * field typed `'infrastructure' | 'ticket' | null` — which `JSON.stringify` then
+ * dropped, so the evidence block emitted no `disposition` key at all), and this
+ * re-narrows the result at the point the runner consumes it. A `deps.fix` that
+ * hands back a hostile reason string reaches both.
+ *
+ * Exported because it is the runner's boundary, and because a test can then prove
+ * by execution that computing it touches no filesystem and imports nothing built:
+ * see `test/disposition.test.ts`, which calls this in a child process where every
+ * specifier containing `fix-agent` is made unresolvable.
  */
-async function fixAgentRefusalHelpers(): Promise<FixAgentRefusalHelpers | null> {
-  if (fixAgentRefusalHelpersPromise) return fixAgentRefusalHelpersPromise;
-  fixAgentRefusalHelpersPromise = (async () => {
-    try {
-      const specifier = new URL('../../fix-agent/dist/index.js', import.meta.url).href;
-      const mod = (await import(specifier)) as Record<string, unknown>;
-      const parseRefusalCause = mod['parseRefusalCause'];
-      const dispositionOf = mod['dispositionOf'];
-      if (typeof parseRefusalCause !== 'function' || typeof dispositionOf !== 'function') return null;
-      return {
-        parseRefusalCause: parseRefusalCause as (rendered: string) => string | null,
-        dispositionOf: dispositionOf as (cause: string) => FixRefusalDisposition,
-      };
-    } catch {
-      return null;
-    }
-  })();
-  return fixAgentRefusalHelpersPromise;
-}
-
-async function refusalDispositionFromReason(reason: string): Promise<FixRefusalDisposition | null> {
-  const helpers = await fixAgentRefusalHelpers();
-  if (!helpers) return null;
-  try {
-    const cause = helpers.parseRefusalCause(reason);
-    if (cause === null) return null;
-    return helpers.dispositionOf(cause);
-  } catch {
-    return null;
-  }
+export function refusalDispositionFromReason(reason: string): FixRefusalDisposition | null {
+  const disposition = dispositionOfRenderedRefusal(reason);
+  return isRefusalDisposition(disposition) ? disposition : null;
 }
 
 /** What a settle cost, so the step trace and the escalations can state it. */
@@ -602,6 +602,13 @@ export async function runTicket(
       ...(input.fixHint !== undefined ? { hint: input.fixHint } : {}),
     };
     let fixOutcome;
+    /**
+     * Set only when the *runner* authored the refusal reason, in which case it
+     * already knows the answer and must not go back to the parser for it: a
+     * fixer that throws is "this run could not happen", by definition. `null`
+     * here means "ask the reason string", not "unknown".
+     */
+    let runnerAuthoredDisposition: FixRefusalDisposition | null = null;
     try {
       fixOutcome = await deps.fix(fixRequest);
     } catch (err) {
@@ -610,6 +617,7 @@ export async function runTicket(
         reason:
           `the fixer threw rather than refusing: ${err instanceof Error ? err.message : String(err)}`,
       };
+      runnerAuthoredDisposition = 'infrastructure';
     }
     // A composed fixer (codemod first, model second) is still one `deps.fix`, so
     // the runner cannot see that two providers ran — it is told. Folded into the
@@ -619,11 +627,14 @@ export async function runTicket(
     // and the model refused too", which are different tickets.
     const chain = describeAttempts(fixOutcome.attempted);
     if (!fixOutcome.ok) {
-      const refusalDisposition = await refusalDispositionFromReason(fixOutcome.reason);
+      const refusalDisposition =
+        runnerAuthoredDisposition ?? refusalDispositionFromReason(fixOutcome.reason);
       const refusalAction =
         refusalDisposition === 'infrastructure'
           ? FIX_REFUSED_INFRASTRUCTURE_ACTION
-          : FIX_REFUSED_TICKET_ACTION;
+          : refusalDisposition === 'ticket'
+            ? FIX_REFUSED_TICKET_ACTION
+            : FIX_REFUSED_UNCLASSIFIED_ACTION;
       return escalate(
         {
           ...base(
@@ -656,7 +667,11 @@ export async function runTicket(
           ),
           kind: 'FIX-REFUSED',
           compileKey,
-          disposition: null,
+          // Not `null`: the runner authored this refusal and knows whose it is.
+          // The fixer claimed a change it did not make, so nothing was learned
+          // about the ticket — which is what `infrastructure` means. `null` is
+          // reserved for a cause no vocabulary here can classify.
+          disposition: 'infrastructure',
           reason:
             `the fixer returned ok with ${patch.files.length} file(s) and ` +
             `${patch.changes.length} change(s) — a patch that touches nothing cannot be verified, ` +
