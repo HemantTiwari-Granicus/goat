@@ -15,6 +15,7 @@ node packages/cli/dist/cli.js help
 wcag keys                                    the 33-key namespace
 wcag prompt [--ticket <file>]                the classifier prompt, verbatim
 wcag classify --ticket-key <id> --answer <file|->
+wcag classify --live --ticket-key <id> --ticket <file>
 wcag compile --key <k> --param <n=v> ... --ticket-key <id> --ticket-url <u>
              --ticket-title <t> --url <substrate> [--out <file>]
 wcag verify --spec <file> [--engine chromium|firefox|webkit] [--headed]
@@ -34,15 +35,18 @@ wcag mcp                                     start the stdio MCP server
 **3 is not 1.** "I could not look" is never a pass and it is never a fail either; collapsing it into a
 generic non-zero is how an infrastructure failure gets attributed to the code.
 
-## There is no model here
+## Classification
 
-`wcag classify` **validates** an answer; it does not produce one. There is no API key, no network call and
-no arm that asks a model anything. Get the answer from a model however you like — `wcag prompt` prints
-exactly the text to give it — and feed it back through `classify`, which applies the same budget and the
-same catalogue membership test the MCP path uses.
+`wcag classify --answer` **validates** an answer the host already produced. Same budget and catalogue
+membership test as the MCP path.
+
+`wcag classify --live` **obtains** the answer in-process via the same `createCursorInvoker` the fix
+path uses (`--mode ask`, timeout, process-group kill, empty scratch cwd). There is still no API key
+in this repo: Cursor owns the credential. Prefer `--live` for unattended runs; do not pipe ticket
+text through bare `cursor-agent -p`.
 
 ```bash
-node packages/cli/dist/cli.js prompt --ticket ticket.txt > request.md
-# ... a model answers into answer.json ...
+node packages/cli/dist/cli.js classify --live --ticket-key DMSMVR-4569 --ticket ticket.txt
+# or validate a pre-produced answer:
 node packages/cli/dist/cli.js classify --ticket-key DMSMVR-4569 --answer answer.json
 ```

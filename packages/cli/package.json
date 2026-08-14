@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@wcag-bot/assertion-spec": "workspace:*",
+    "@wcag-bot/fix-agent": "workspace:*",
     "@wcag-bot/inference": "workspace:*",
     "@wcag-bot/jira-adapter": "workspace:*",
     "@wcag-bot/mcp-server": "workspace:*",

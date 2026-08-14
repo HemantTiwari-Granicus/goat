@@ -27,6 +27,7 @@ import {
   buildClassificationRequest,
   MAX_ATTEMPTS,
 } from '@wcag-bot/inference';
+import { classifyLive } from '@wcag-bot/fix-agent';
 import {
   SessionStore,
   catalogueSummary,
@@ -104,6 +105,12 @@ export const USAGE = `wcag — WCAG fix bot, from a terminal
       (${MAX_ATTEMPTS} attempts, and only an unreadable envelope buys the second).
       An abstain:* answer is ACCEPTED — it is a correct answer, not a failure.
 
+  wcag classify --live --ticket-key <id> --ticket <file> [--json]
+      Invoke the host model in-process via the same createCursorInvoker seam the
+      fix path uses: --mode ask (read-only), timeout + process-group kill, empty
+      scratch cwd (never this checkout). Ticket prose stays fenced as data. The
+      retry budget is consumed in this process — exhausting it refuses.
+
   wcag compile --input <file> [--out <file>] [--json]
   wcag compile --key <k> --param <name=value> ... --ticket-key <id>
                --ticket-url <url> --ticket-title <t> [--ticket-body <text>]
@@ -175,9 +182,18 @@ export async function cmdPrompt(args: Args, io: Io): Promise<number> {
 
 export async function cmdClassify(args: Args, io: Io, store = new SessionStore()): Promise<number> {
   const ticketKey = args.flags['ticket-key'];
+  if (!ticketKey) {
+    io.err('classify requires --ticket-key');
+    return 2;
+  }
+
+  if (args.flags['live'] === 'true') {
+    return cmdClassifyLive(args, io);
+  }
+
   const answerPath = args.flags['answer'];
-  if (!ticketKey || !answerPath) {
-    io.err('classify requires --ticket-key and --answer <file|->');
+  if (!answerPath) {
+    io.err('classify requires --answer <file|-> (or --live --ticket <file>)');
     return 2;
   }
 
@@ -210,6 +226,57 @@ export async function cmdClassify(args: Args, io: Io, store = new SessionStore()
     );
   } else if (result.status === 'retry') {
     io.err(`UNREADABLE — ${result.reason}\n\n${result.retryInstruction}`);
+  } else {
+    io.err(
+      `REFUSED (terminal) — ${result.reason}\n  Escalate. Re-answering until the key lands in the ` +
+        `catalogue converts an abstention into compliance.`,
+    );
+  }
+
+  return result.status === 'accepted' ? 0 : 1;
+}
+
+/**
+ * In-process live classification: one Session / one budget / one hardened spawn.
+ *
+ * The `--answer` path cannot enforce the retry budget across headless retries
+ * because each `wcag classify` process constructs a fresh SessionStore. `--live`
+ * keeps the budget in this process and reuses `createCursorInvoker`.
+ */
+async function cmdClassifyLive(args: Args, io: Io): Promise<number> {
+  const ticketKey = args.flags['ticket-key']!;
+  const ticketFile = args.flags['ticket'];
+  if (!ticketFile) {
+    io.err('classify --live requires --ticket <file>');
+    return 2;
+  }
+  if (args.flags['answer'] !== undefined) {
+    io.err('classify --live obtains the answer from the model; do not pass --answer');
+    return 2;
+  }
+
+  const ticketText = await readFile(resolvePath(ticketFile), 'utf8');
+  const result = await classifyLive({ ticketKey, ticketText });
+
+  if (args.flags['json'] === 'true') {
+    io.out(JSON.stringify(result, null, 2));
+  } else if (result.status === 'accepted') {
+    const p = result.prediction;
+    io.out(
+      p.abstained
+        ? `ACCEPTED (abstention) — ${p.abstainKey}\n  ${p.reason}\n  An abstention is a correct answer; this ticket goes to a human.`
+        : `ACCEPTED — ${p.key}\n  params: ${JSON.stringify(p.params)}`,
+    );
+  } else if (result.status === 'model-failed') {
+    const detail =
+      result.kind === 'invoke-failed'
+        ? result.result.kind === 'spawn-failed'
+          ? result.result.detail
+          : result.result.kind === 'timeout'
+            ? `model timed out after ${result.result.timeoutMs} ms (${result.result.killedWith})`
+            : `model exited ${result.result.code ?? 'null'}`
+        : `${result.kind}: ${result.reason}`;
+    io.err(`MODEL FAILED — ${detail}`);
   } else {
     io.err(
       `REFUSED (terminal) — ${result.reason}\n  Escalate. Re-answering until the key lands in the ` +

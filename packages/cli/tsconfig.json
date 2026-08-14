@@ -4,6 +4,7 @@
   "include": ["src/**/*"],
   "references": [
     { "path": "../assertion-spec" },
+    { "path": "../fix-agent" },
     { "path": "../inference" },
     { "path": "../jira-adapter" },
     { "path": "../mcp-server" },
