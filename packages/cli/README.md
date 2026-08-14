@@ -20,6 +20,7 @@ wcag compile --key <k> --param <n=v> ... --ticket-key <id> --ticket-url <u>
              --ticket-title <t> --url <substrate> [--out <file>]
 wcag verify --spec <file> [--engine chromium|firefox|webkit] [--headed]
 wcag run --input <file> [--fixer <module>]
+wcag provider-probe [--json] [--timeout <ms>]   read-only regression detector (real binary)
 wcag mcp                                     start the stdio MCP server
 ```
 

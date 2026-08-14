@@ -49,6 +49,10 @@ import { buildPatch, measureHouseStyle, type HouseStyle } from '@wcag-bot/codemo
 import type { FixOutcome, FixRequest, Fixer, Patch } from '@wcag-bot/runner';
 import { createCursorInvoker, resolveCursorBinary } from './cursor.js';
 import { parseModelReply, type ModelPatchDocument } from './parse.js';
+import {
+  allowUnknownProbe,
+  preflightProviderProbe,
+} from './provider-probe.js';
 import { renderFixPrompt, renderRetryPrompt } from './prompt.js';
 import { detectEol, reconcileEol, readSources } from './sources.js';
 import {
@@ -104,8 +108,46 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
   const scratchRoot = config.scratchRoot ?? tmpdir();
   const binary = resolveCursorBinary(config.binary);
   const invoke = config.invoke ?? createCursorInvoker({ binary });
+  let probed = false;
 
   return async (req: FixRequest): Promise<ModelFixOutcome> => {
+    if (!probed) {
+      probed = true;
+      const probe = await preflightProviderProbe({
+        invoke,
+        binary,
+        scratchRoot,
+        timeoutMs: Math.min(timeoutMs, 60_000),
+        invokeInjected: config.invoke !== undefined,
+        ...(config.probe === undefined ? {} : { probe: config.probe }),
+        ...(config.identity ? { identity: config.identity } : {}),
+      });
+      if (probe !== null) {
+        if (probe.verdict === 'fail') {
+          return refusalOutcome(
+            refuse(
+              'model-unavailable',
+              `provider capability probe FAIL — ${probe.reason}`,
+              [`identity: ${probe.identityString}`, ...probe.evidence],
+            ),
+          );
+        }
+        if (probe.verdict === 'unknown' && !allowUnknownProbe()) {
+          return refusalOutcome(
+            refuse(
+              'model-unavailable',
+              `provider capability probe UNKNOWN — ${probe.reason}. Model invocation blocked.`,
+              [
+                `identity: ${probe.identityString}`,
+                `waiver: set WCAG_BOT_PROVIDER_PROBE_ALLOW_UNKNOWN=1 to warn-and-continue`,
+                ...probe.evidence,
+              ],
+            ),
+          );
+        }
+      }
+    }
+
     const resolved = await config.sources(req);
     if (!resolved.ok) return refusalOutcome(refuse('no-sources', resolved.reason));
 

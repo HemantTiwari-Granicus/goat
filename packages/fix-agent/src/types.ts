@@ -236,6 +236,21 @@ export interface CursorFixProviderConfig {
   readonly maxAttempts?: number;
   /** Where the scratch cwd is created. Defaults to `os.tmpdir()`. */
   readonly scratchRoot?: string;
+  /**
+   * Run the empirical provider capability probe before the first model call.
+   * Defaults to on when `WCAG_BOT_PROVIDER_PROBE` is set. Tests leave unset.
+   */
+  readonly probe?: boolean;
+  /**
+   * Injected identity when the probe runs under a stub (tests). Structural so
+   * `types.ts` does not import the identity module (cursor → types cycle risk).
+   */
+  readonly identity?: {
+    readonly binary: string;
+    readonly absolutePath: string | null;
+    readonly version: string | null;
+    readonly capturedAt: string;
+  };
 }
 
 /** The provider's own identity, and the value it stamps on every patch it makes. */
