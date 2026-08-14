@@ -30,6 +30,11 @@ export {
 export { measureHouseStyle, nameEmission, PLAIN_FORM } from './house-style.js';
 export { detectTestHooks, discoverTestFiles, looksLikeTestFile } from './test-hooks.js';
 export { diffLines, type LineDiff } from './diff.js';
+export {
+  isWhitespaceOnlyHunk,
+  scrubWhitespaceOnlyEdit,
+  type ScrubbedEdit,
+} from './whitespace-guard.js';
 export { toRepoRelative, isInside } from './paths.js';
 export { splitLines, detectEol, type Eol } from './text.js';
 export { findAll, filesMatching, locateUnique, type Match } from './locate.js';

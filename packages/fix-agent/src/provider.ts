@@ -373,15 +373,20 @@ function finishPatch(
     ],
   });
   if (!built.ok) {
-    // `buildPatch` drops byte-identical edits and refuses when every edit was
-    // one. That is the runner's own empty-patch guard, met one layer earlier:
-    // a fixer reporting success while changing nothing is how a no-op passes as
-    // a solved ticket.
+    // `buildPatch` drops byte-identical and whitespace-only edits, and refuses
+    // when nothing semantic remains. Name the actual cause: collapsing
+    // whitespace corruption into `patch-no-change` told a triager the model
+    // produced no fix when it produced inert noise that must not reach PR-READY.
+    const cause: ModelRefusalCause =
+      built.kind === 'whitespace-only' ? 'patch-whitespace-only' : 'patch-no-change';
+    const lead =
+      cause === 'patch-whitespace-only'
+        ? `the model returned a patch whose every textual difference was whitespace-only, so there is no fix. `
+        : `the model returned file contents byte-identical to the source, so there is no patch. `;
     return refusalOutcome(
       refuse(
-        'patch-no-change',
-        `the model returned file contents byte-identical to the source, so there is no patch. ` +
-          `Reported as a refusal rather than an empty success: ${built.reason}`,
+        cause,
+        `${lead}Reported as a refusal rather than an empty success: ${built.reason}`,
         [...built.evidence, ...document.changes.map((c) => `claimed: ${c}`)],
       ),
     );

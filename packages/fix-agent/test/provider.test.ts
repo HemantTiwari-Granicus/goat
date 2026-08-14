@@ -290,6 +290,42 @@ describe('validation, before anything is written', () => {
     expect(refusal.cause).toBe('patch-no-change');
     expect(refusal.evidence.join(' ')).toContain('claimed: fixed the boundary');
   });
+
+  it('refuses whitespace-only corruption under its own cause, not patch-no-change', async () => {
+    // Truncation-aware cause: the model DID return a diff, but every hunk was
+    // inert whitespace. Collapsing that into patch-no-change told a triager the
+    // wrong story and let the same noise hide inside mixed patches.
+    const wsOnly = SOURCE_TEXT.replace(
+      '  <li><a href="#n1" tabindex="0">Home</a></li>',
+      '    <li><a href="#n1" tabindex="0">Home</a></li>',
+    );
+    expect(wsOnly).not.toBe(SOURCE_TEXT);
+    const { invoke } = fake([replyFixing(wsOnly, ['tidied indentation'])]);
+    const refusal = refusalOf((await provider(invoke)(makeRequest())) as ModelFixOutcome);
+    expect(refusal.cause).toBe('patch-whitespace-only');
+    expect(refusal.reason).toMatch(/whitespace-only/i);
+    expect(refusal.evidence.join(' ')).toContain('claimed: tidied indentation');
+  });
+
+  it('keeps a real model edit and strips a whitespace-only hunk beside it', async () => {
+    const mixed = SOURCE_TEXT.replace(
+      '  <li><a href="#n1" tabindex="0">Home</a></li>',
+      '    <li><a href="#n1" tabindex="0">Home</a></li>',
+    ).replace(
+      "  if (next >= items.length) { document.getElementById('t5192-content').focus(); return; }",
+      '  if (next >= items.length) { return; }',
+    );
+    const { invoke } = fake([replyFixing(mixed, ['hold the boundary at the last nav item'])]);
+    const outcome = (await provider(invoke)(makeRequest())) as ModelFixOutcome;
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok) return;
+    const file = outcome.patch.files[0]!;
+    expect(file.after).toContain('if (next >= items.length) { return; }');
+    expect(file.after).toContain('  <li><a href="#n1" tabindex="0">Home</a></li>');
+    expect(file.after).not.toContain('    <li><a href="#n1" tabindex="0">Home</a></li>');
+    // One line replaced: not inflated by the scrubbed indent hunk.
+    expect(file.linesChanged).toBe(2);
+  });
 });
 
 describe('the model process failing is a refusal, never a crash', () => {

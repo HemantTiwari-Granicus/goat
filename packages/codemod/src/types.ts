@@ -48,6 +48,8 @@ export interface SourceFile {
  *   ranking problem.
  * - `no-change` — the structural backstop: a transform that claims edits but
  *   produces no diff never gets to call itself a patch.
+ * - `whitespace-only` — every textual difference was whitespace. Distinct from
+ *   `no-change` so an escalation names corruption rather than "no fix produced".
  * - `unparseable-output` — the post-transform re-parse guard. Covers both
  *   syntactically broken `.tsx` (JSX `>` truncation) and edits to extensions
  *   the guard cannot verify (`.vue`, `.svelte`, …): refuse rather than emit.
@@ -62,6 +64,7 @@ export type RefusalKind =
   | 'attribute-conflict'
   | 'signal-missing'
   | 'no-change'
+  | 'whitespace-only'
   | 'unparseable-output'
   | 'spec-tampered'
   | 'io-error';
@@ -94,7 +97,11 @@ export interface PatchedFile {
   readonly after: string;
   readonly linesAdded: number;
   readonly linesRemoved: number;
-  /** Added + removed. This is the number `checkScope` reads. */
+  /**
+   * Semantic lines added + removed in the emitted patch. Whitespace-only hunks
+   * are scrubbed in `buildPatch` before this is counted, so the number
+   * `checkScope` reads cannot be inflated by inert edits.
+   */
   readonly linesChanged: number;
   readonly hunks: readonly Hunk[];
 }
