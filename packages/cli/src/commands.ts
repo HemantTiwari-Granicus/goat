@@ -136,9 +136,13 @@ export const USAGE = `wcag — WCAG fix bot, from a terminal
       is injected, has no default, and can also come from WCAG_BOT_FIXER.
 
   wcag jira-pull --fixtures <dir> --key <ISSUE> --base-url <url> [--out <file>]
-      Fetch one Jira issue from a fixtures directory (no network) and emit a
-      runner-ready {ticket, rawRef} fragment — the "ticket" part of a
-      RunTicketInput for wcag run. Thin delegate to @wcag-bot/jira-adapter's
+  wcag jira-pull --live --key <ISSUE> --base-url <url> [--out <file>]
+      Fetch one Jira issue and emit a runner-ready {ticket, rawRef} fragment —
+      the "ticket" part of a RunTicketInput for wcag run. Exactly one of
+      --fixtures/--live is required: --fixtures reads FileJiraTransport
+      fixtures (no network); --live fetches over HTTP from the Jira site at
+      --base-url and requires JIRA_TOKEN or JIRA_EMAIL+JIRA_TOKEN in the
+      environment. Thin delegate to @wcag-bot/jira-adapter's
       own runPullCli; its flags, not this file's. Exit codes 0/1/2 only — this
       adapter has no INCONCLUSIVE-shaped outcome.
 
