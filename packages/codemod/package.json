@@ -20,8 +20,12 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@vue/compiler-sfc": "3.5.41",
     "@wcag-bot/assertion-spec": "workspace:*",
     "axe-core": "^4.13.0",
+    "postcss": "8.5.26",
+    "postcss-scss": "4.0.9",
+    "svelte": "5.56.9",
     "typescript": "^5.9.3"
   },
   "license": "UNLICENSED",

@@ -102,8 +102,8 @@ export function buildPatch(input: BuildPatchInput): { ok: true; patch: Patch } |
     );
   }
 
-  // Structural backstop: a transform cannot opt out of re-parse. `.html`/`.css`
-  // (ACT corpus / CSS transforms) skip deliberately; JS/TS must parse; every
+  // Structural backstop: a transform cannot opt out of re-parse. `.html`/`.htm`
+  // skip deliberately (ACT corpus); registered extensions must parse; every
   // other editable extension refuses rather than shipping unverified.
   const unparseable = refuseIfUnparseable(files, input.codemod);
   if (unparseable) return unparseable;

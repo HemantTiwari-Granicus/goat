@@ -9,7 +9,7 @@ Assumptions that produce *plausible but incorrect* output on a non-Apex repo, ra
 | # | Finding | Status |
 |---|---|---|
 | 1 | **Parse guard fail-open on unverifiable extensions.** `checkScriptParses` returned `{ok:true}` whenever `scriptKindForPath` was `null`. Editing `.vue` / `.svelte` / `.astro` / `.scss` / `.erb` (etc.) got **no** re-parse. The JSX tag-truncation class (`onClick={() =>` cut at `>` inside `=>`) could emit corrupted markup and still ship as a successful patch. On React/TS this was already guarded; on every other source format it was invisible. | **FIXED** this session |
-| 2 | **Residual (deliberate, not fixed):** `.html` / `.htm` / `.css` remain **skipped** by design so the ACT corpus and CSS transforms stay unchanged. An Angular template living as `.html`, or ERB/Handlebars embedded in `.html`, still gets no parse verification. Loud failure for those would break ACT 38/38. Track as a separate ticket if Angular/templating hosts matter. | Open by design |
+| 2 | **Residual (deliberate, not fixed in this audit):** `.html` / `.htm` / `.css` remained **skipped** so ACT 38/38 stayed unchanged. **Later:** `.css` moved to `parse` (postcss) with ACT still 38/38; `.html`/`.htm` still skipped (parse5 ticket). | Open for HTML only |
 
 No other silently-wrong couplings turned up in `packages/*/src` that produce wrong *output* (as opposed to loud refusal, missing adapter, or eval-only Apex harnesses). A clean bill beyond #1 is the honest result.
 
@@ -48,8 +48,8 @@ Every `apex` / `DMSMVR` / `granicus` hit in `packages/*/src`, plus non-string co
 
 ### Framework / language
 
-- Guard now: **parse** `.ts/.tsx/.js/.jsx/.mjs/.cjs`; **skip** `.html/.htm/.css`; **refuse** everything else.
-- Transforms are text/HTML-tag oriented (plus a few CSS). They do not contain a Vue/Svelte AST. Pre-fix, a `.vue` edit was unverified; post-fix it is a typed refusal. **No Vue/Svelte parsers added** (per task).
+- Guard as of this audit: **parse** `.ts/.tsx/.js/.jsx/.mjs/.cjs`; **skip** `.html/.htm/.css`; **refuse** everything else. **Superseded:** `SESSION-REPORT-framework-parsers.md` adds verifying parsers for `.vue`/`.svelte`/`.scss`/`.css`; `.html`/`.htm` stay skipped; `.astro` stays refused.
+- Transforms are text/HTML-tag oriented (plus a few CSS). They do not contain a Vue/Svelte rewrite AST. Pre-fix, a `.vue` edit was unverified; this audit made it a typed refusal; framework-parsers later verifies those formats without adding framework codemods.
 - Several Apex-shaped *signals* (`data-adds`, `data-action`) cause **`signal-missing` refusals** when absent: loud, not silent. House-style measurement falls back to `aria-label` with `measured: false` and an explicit note when the idiom set is empty or tied.
 
 ### Substrate
@@ -86,8 +86,10 @@ Every `apex` / `DMSMVR` / `granicus` hit in `packages/*/src`, plus non-string co
 | Extension | Disposition |
 |---|---|
 | `.ts` `.tsx` `.js` `.jsx` `.mjs` `.cjs` | `parse` (TS compiler; refuse on parse errors) |
-| `.html` `.htm` `.css` | `skip` (unchanged; ACT + CSS path) |
+| `.html` `.htm` `.css` | `skip` (unchanged in this audit; ACT + CSS path) |
 | `.vue` `.svelte` `.astro` `.scss` `.erb` … (any other) | `refuse` → `unparseable-output` |
+
+**Later:** see `SESSION-REPORT-framework-parsers.md` for the current table (`.vue`/`.svelte`/`.scss`/`.css` parse; `.html`/`.htm` skip; `.astro` still refuse).
 
 Refusal kind reused: `unparseable-output` (reason text distinguishes "does not parse" vs "cannot verify extension"). Tests in `packages/codemod/test/jsx-reparse.test.ts`.
 
@@ -99,14 +101,14 @@ To point this bot at a **new** repository:
 2. **Auth (if needed).** Playwright `storageState` path (or equivalent opener). Capture is host-specific; do not bake credentials into specs.
 3. **Write scope.** Override Gate 0 `scope.allowedWritePaths` / deny / ceilings to match the host layout (`src/` vs `app/` vs `packages/*/src`). Defaults are broad-`src`-shaped, not universal.
 4. **Candidate files.** Tell the fixer which paths to read/edit; do not assume monorepo layout.
-5. **Framework profile.** Today: HTML/JSX/TS (+ `.css`) only. Vue/Svelte/Astro/SCSS/ERB edits **refuse**. Plain/Angular `.html` still edits without re-parse (ACT invariant).
+5. **Framework profile.** As of this audit: HTML/JSX/TS (+ skipped `.css`) only; Vue/Svelte/Astro/SCSS/ERB edits **refused**. Superseded by framework-parsers for Vue/Svelte/SCSS/CSS verification. Plain/Angular `.html` still edits without re-parse (ACT invariant).
 6. **Tracker adapter.** Use `jira-adapter` or supply tickets yourself (`key` + prose). Other trackers need a new adapter.
 7. **SCM.** Git repo with a default branch; optional `gh` for draft PRs. Branch prefix `wcag/` is fine to keep.
 8. **House style.** Prefer measuring over a representative file set so VisuallyHidden-vs-`aria-label` is decided by count, not by Apex habit.
 9. **Signals for name transforms.** Icon-name codemods need machine-readable action nouns (`data-action` / `data-adds` or refuse). Do not expect heading-singularisation.
 10. **Verify.** Run calibration / phase evals only as *this* bot's self-check; host CI must not be the oracle.
 
-Currently **impossible without code changes:** autonomous fix loops on Vue/Svelte/Astro SFCs; parse-verified Angular-in-`.html`; non-Jira tracker pull without a new adapter; non-browser substrates inside the loop.
+As of this audit it was **impossible without code changes** to parse-verify Vue/Svelte/Astro SFCs. Framework-parsers later unlocks Vue/Svelte/SCSS/CSS verification (not Astro). Still open: parse-verified Angular-in-`.html`; non-Jira tracker pull without a new adapter; non-browser substrates inside the loop.
 
 ## Frozen artifacts
 
