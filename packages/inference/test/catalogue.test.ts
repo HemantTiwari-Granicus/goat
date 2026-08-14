@@ -266,3 +266,74 @@ describe('the no-key list', () => {
     }
   });
 });
+
+/**
+ * Parity between who FILLS a slot and who is ASKED for it.
+ *
+ * DMSMVR-4996 was lost in the gap: `runner/src/resolve.ts` probes every Gate 0
+ * param of kind `count` against the live page, while the catalogue declared the
+ * same slot plainly `required`, so `validateAnswer` refused the answer before
+ * step 2 could ever probe it. Both sides were individually correct and the
+ * disagreement was invisible — the same shape as the gate-parity defect.
+ *
+ * These tests make the two sides agree by construction rather than by memory.
+ */
+describe('substrate-probed params', () => {
+  const probedKinds = new Set(['count']);
+
+  it('marks every Gate 0 `count` param as probed in the catalogue', () => {
+    for (const pattern of listPatterns()) {
+      const entry = getEntry(`pattern:${pattern.name}`);
+      if (!entry) continue;
+      for (const declared of pattern.params) {
+        if (!probedKinds.has(declared.kind)) continue;
+        const catalogued = entry.params.find((p) => p.name === declared.name);
+        expect(catalogued, `${entry.key}.${declared.name} is declared by Gate 0 but not catalogued`)
+          .toBeDefined();
+        expect(
+          catalogued?.probedFromSubstrate,
+          `${entry.key}.${declared.name} is kind '${declared.kind}', which step 2 fills from the ` +
+            `page — leaving it plainly required refuses a correct answer (DMSMVR-4996)`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it('probes only slots the runner can actually fill', () => {
+    // The converse, and the one that catches a probe flag added to a slot
+    // nothing resolves: a probed slot with no Gate 0 param of a probeable kind
+    // would silently reach compile empty.
+    for (const entry of CATALOGUE) {
+      const probed = entry.params.filter((p) => p.probedFromSubstrate);
+      if (probed.length === 0) continue;
+      const pattern = listPatterns().find((p) => `pattern:${p.name}` === entry.key);
+      expect(pattern, `${entry.key} marks a probed param but is not a Gate 0 pattern`).toBeDefined();
+      for (const p of probed) {
+        const declared = pattern?.params.find((d) => d.name === p.name);
+        expect(
+          declared && probedKinds.has(declared.kind),
+          `${entry.key}.${p.name} is marked probed but Gate 0 declares no probeable param for it`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it('never asks the model for a probed slot', () => {
+    for (const entry of CATALOGUE) {
+      for (const p of entry.params.filter((x) => x.probedFromSubstrate)) {
+        expect(requiredParams(entry.key)).not.toContain(p.name);
+      }
+    }
+  });
+
+  it('keeps the probed slot required for COMPILATION — the floor is unchanged', () => {
+    // `probedFromSubstrate` says who supplies the value, never that it is
+    // optional. Gate 0 must still refuse to compile without it, which is what
+    // stops the assertion passing vacuously when nothing matches at all.
+    const count = getEntry('pattern:generic-wrapper-has-no-aria-label')?.params.find(
+      (p) => p.name === 'count',
+    );
+    expect(count?.required).toBe(true);
+    expect(count?.probedFromSubstrate).toBe(true);
+  });
+});

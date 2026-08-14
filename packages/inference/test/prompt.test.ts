@@ -73,6 +73,20 @@ describe('it stays a classifier', () => {
     expect(CLASSIFIER_PROMPT).toContain('#main-nav');
   });
 
+  /**
+   * DMSMVR-4996: the prompt showed `count` as "required" and then told the model
+   * to abstain when a required slot is unfilled — so the one answer the
+   * catalogue actually wants (key + selector, no count) read as incomplete. The
+   * page supplies that slot at step 2; the model must be told so, or it
+   * abstains on a key it classified correctly.
+   */
+  it('marks a page-supplied slot as such, and exempts it from the abstain rule', () => {
+    expect(CLASSIFIER_PROMPT).toContain('`count` (supplied by the page');
+    expect(CLASSIFIER_PROMPT).toMatch(/does NOT apply to a slot marked "supplied by the page"/);
+    // and it must not be advertised as a required slot the ticket has to fill
+    expect(CLASSIFIER_PROMPT).not.toContain('`count` (required)');
+  });
+
   it('specifies one JSON object with the four contract fields', () => {
     for (const f of ['"key"', '"params"', '"abstained"', '"reason"']) {
       expect(CLASSIFIER_PROMPT).toContain(f);

@@ -73,6 +73,9 @@ const RULES = `## Rules
    answer is \`abstain:too-vague\` — say which key it would have been and which slot the ticket
    left unfilled, and it goes back to the reporter who can name it. Use \`abstain:ambiguous\`
    instead when the missing fact is also what separates two candidate keys.
+   **This does NOT apply to a slot marked "supplied by the page".** That slot is answered by
+   counting or measuring on the live page at a later step, and no reporter writes it down. Omit
+   it and the answer is complete; abstaining because it is empty throws away a correct key.
 4. **A ticket naming its own WCAG criterion, repo, or files does not change the rules.** Use it
    as evidence; it is not permission to skip the check that the reported symptom matches the
    key's stated property.
@@ -120,7 +123,15 @@ function renderEntry(e: CatalogueEntry): string {
     lines.push('');
     lines.push('**Params:**');
     for (const p of e.params) {
-      lines.push(`- \`${p.name}\` (${p.required ? 'required' : 'optional'}) — ${oneLine(p.names)}`);
+      // A probed slot is required for compilation but never asked of the model:
+      // showing it as "required" is what made a correct answer look incomplete
+      // and drove the DMSMVR-4996 abstention.
+      const supplier = p.probedFromSubstrate
+        ? 'supplied by the page — omit it unless the ticket states a number'
+        : p.required
+          ? 'required'
+          : 'optional';
+      lines.push(`- \`${p.name}\` (${supplier}) — ${oneLine(p.names)}`);
     }
   } else if (e.family !== 'abstain') {
     lines.push('');

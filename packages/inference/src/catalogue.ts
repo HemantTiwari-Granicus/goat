@@ -115,6 +115,29 @@ export interface ParamSlot {
   /** Compilation cannot proceed without it. */
   readonly required: boolean;
   /**
+   * The substrate answers this slot, so an unfilled one is not a refusal.
+   *
+   * DMSMVR-4996, the near-miss this exists to close: the classifier named the
+   * right key and left `count` unfilled — which is exactly what the catalogue
+   * TELLS it to do, because no reporter writes "there are exactly two wrapper
+   * divs". `validateAnswer` then refused for `missing-required-param`, so a
+   * correct classification became an abstention and the ticket was never run.
+   *
+   * The capability to fill it already existed one step later:
+   * `runner/src/resolve.ts` counts the resolved selector on the BASELINE page
+   * and asserts it against the PATCHED one (`source: 'substrate'`). The gap was
+   * only that the classify path refused before step 2 could ask. It stayed
+   * invisible because neither eval harness calls `validateAnswer` — they supply
+   * classifications directly, so `pattern:generic-wrapper-has-no-aria-label`
+   * runs green in phase 5 through the one route that skips the refusal.
+   *
+   * `required` still means what it says: the slot is load-bearing and Gate 0
+   * refuses to compile without it. This flag says only WHO supplies it. If the
+   * run has no substrate, the value never arrives and compilation refuses with
+   * a typed cause — the floor is unchanged.
+   */
+  readonly probedFromSubstrate?: true;
+  /**
    * What the value must NAME, in the ticket's own words.
    *
    * Always a prose phrase ("the main navigation"), never a CSS selector.
@@ -1129,7 +1152,7 @@ const PATTERN_ENTRIES: readonly CatalogueEntry[] = [
       'such wrappers is present.',
     params: [
       { name: 'selector', required: true, names: 'the wrapper element, in prose ("the record title container") — NOT a CSS selector' },
-      { name: 'count', required: true, names: 'how many such wrappers must match, as digits. Gate 0 requires it: without a count the assertion also passes when nothing matches at all, which is indistinguishable from "the wrappers are gone". Give it only if the ticket states it' },
+      { name: 'count', required: true, probedFromSubstrate: true, names: 'how many such wrappers must match, as digits. Gate 0 requires it: without a count the assertion also passes when nothing matches at all, which is indistinguishable from "the wrappers are gone". Give it ONLY if the ticket states a number — otherwise leave it out entirely and the runner counts it on the page. Leaving it out is a correct answer here, never an abstention' },
     ],
     discriminators: [
       {
@@ -1163,7 +1186,10 @@ const PATTERN_ENTRIES: readonly CatalogueEntry[] = [
       'The compiled assertion is `dom attributeAbsent` plus `count`. The count matters because ' +
       'of a measured trap: the ticket names one instance and the fix touches N (measured on 2 ' +
       'of 2 naming tickets). A count the prose does not state must be left unfilled, ' +
-      'not guessed.',
+      'not guessed — step 2 counts it on the live baseline page and asserts it against the ' +
+      'patched one, which is the only non-tautological source for it. An answer that names this ' +
+      'key with `selector` alone is COMPLETE; DMSMVR-4996 was lost because that answer used to ' +
+      'be refused for the empty slot.',
   },
   {
     key: 'pattern:pointer-activation-reaches-target',
@@ -1477,8 +1503,23 @@ export function listKeys(): readonly CompileKey[] {
   return CATALOGUE.map((e) => e.key);
 }
 
+/**
+ * Slots an ANSWER must fill for the answer to be compilable.
+ *
+ * Excludes `probedFromSubstrate` slots: they are required for compilation but
+ * supplied by step 2 against the live page, not by the model. Refusing an
+ * answer for leaving one empty discards a correct key over a value the ticket
+ * structurally cannot contain — DMSMVR-4996.
+ */
 export function requiredParams(key: string): readonly string[] {
-  return (getEntry(key)?.params ?? []).filter((p) => p.required).map((p) => p.name);
+  return (getEntry(key)?.params ?? [])
+    .filter((p) => p.required && !p.probedFromSubstrate)
+    .map((p) => p.name);
+}
+
+/** Slots the substrate fills at step 2. Never asked of the model. */
+export function probedParams(key: string): readonly string[] {
+  return (getEntry(key)?.params ?? []).filter((p) => p.probedFromSubstrate).map((p) => p.name);
 }
 
 export function knownParams(key: string): readonly string[] {

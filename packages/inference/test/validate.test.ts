@@ -176,6 +176,42 @@ describe('params are prose, not selectors', () => {
     const p = ok({ key: 'act:97a4e1', params: {}, abstained: false, reason: null });
     expect(p.params).toEqual({});
   });
+
+  /**
+   * DMSMVR-4996. The classifier named the right key and left `count` empty —
+   * which is what the catalogue tells it to do, because no reporter writes
+   * "there are exactly two wrapper divs". This refusal turned that correct
+   * answer into an abstention, and the ticket was never run.
+   *
+   * The value was always obtainable one step later: `runner/src/resolve.ts`
+   * counts the resolved selector on the baseline page. The defect was that the
+   * classify path refused before step 2 could ask — and it stayed invisible
+   * because neither eval harness calls `validateAnswer`, so this key runs green
+   * in phase 5 through the one route that skips the check.
+   */
+  it('accepts the DMSMVR-4996 shape: a required slot only the page can answer, left unfilled', () => {
+    const p = ok({
+      key: 'pattern:generic-wrapper-has-no-aria-label',
+      params: { selector: 'the record title container' },
+      abstained: false,
+      reason: null,
+    });
+    expect(p.abstained).toBe(false);
+    expect(p.params).toEqual({ selector: 'the record title container' });
+  });
+
+  it('still refuses when a slot the page CANNOT answer is unfilled', () => {
+    // The floor this must not lower: `selector` is prose only the ticket can
+    // supply, so an empty one is still an abstention, on the same key.
+    const r = refused({
+      key: 'pattern:generic-wrapper-has-no-aria-label',
+      params: { count: '2' },
+      abstained: false,
+      reason: null,
+    });
+    expect(r.refusal.kind).toBe('missing-required-param');
+    expect(r.reason).toMatch(/selector/);
+  });
 });
 
 describe('envelope handling', () => {
