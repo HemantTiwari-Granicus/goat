@@ -12,7 +12,7 @@ node packages/cli/dist/cli.js help
 ```
 
 ```
-wcag keys                                    the 33-key namespace
+wcag keys                                    the 34-key namespace
 wcag prompt [--ticket <file>]                the classifier prompt, verbatim
 wcag classify --ticket-key <id> --answer <file|->
 wcag classify --live --ticket-key <id> --ticket <file>

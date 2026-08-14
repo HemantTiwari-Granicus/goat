@@ -125,6 +125,18 @@ const EVAL_SET: readonly {
       },
     ],
   },
+  {
+    key: 'pattern:keyboard-focus-exposes-tooltip',
+    params: { actions: '#page-actions' },
+    expected: [
+      {
+        kind: 'behavior',
+        id: 'tooltip',
+        scenario: 'focus-exposes-description',
+        params: { actions: '#page-actions' },
+      },
+    ],
+  },
 ];
 
 /** Valid params for a template, synthesised from its declared param list. */
@@ -137,14 +149,14 @@ function validParams(name: string): PatternParams {
 }
 
 describe('the key space', () => {
-  it('carries exactly 23 act keys and 7 pattern keys', () => {
+  it('carries exactly 23 act keys and 8 pattern keys', () => {
     const keys = listKeys();
     expect(keys.filter((k) => k.key.startsWith('act:'))).toHaveLength(23);
-    expect(keys.filter((k) => k.key.startsWith('pattern:'))).toHaveLength(7);
-    expect(keys).toHaveLength(30);
+    expect(keys.filter((k) => k.key.startsWith('pattern:'))).toHaveLength(8);
+    expect(keys).toHaveLength(31);
   });
 
-  it('names every pattern PHASE3 §1 requires, and nothing else', () => {
+  it('names every pattern, and nothing else', () => {
     expect(listPatterns().map((p) => p.name).sort()).toEqual([
       'bypass-block-skip-link',
       'composite-arrow-boundary',
@@ -152,6 +164,7 @@ describe('the key space', () => {
       'dialog-focus-management',
       'focus-moves-into-region-on-open',
       'generic-wrapper-has-no-aria-label',
+      'keyboard-focus-exposes-tooltip',
       'pointer-activation-reaches-target',
     ]);
   });
@@ -228,9 +241,12 @@ describe('compiles — the eval set, verbatim', () => {
     expect(assertionsOf(key, params)).toEqual(expected);
   });
 
-  it('covers all seven patterns, so none is silently untested', () => {
-    expect(new Set(EVAL_SET.map((e) => e.key)).size).toBe(7);
-    expect(EVAL_SET).toHaveLength(7);
+  it('covers all eight patterns, so none is silently untested', () => {
+    expect(new Set(EVAL_SET.map((e) => e.key)).size).toBe(8);
+    expect(EVAL_SET).toHaveLength(8);
+    expect(EVAL_SET.map((e) => e.key).sort()).toEqual(
+      listPatterns().map((p) => `pattern:${p.name}`).sort(),
+    );
   });
 
   it('compiles each eval key to a spec whose hash verifies', () => {
@@ -252,6 +268,7 @@ describe('compiles — the eval set, verbatim', () => {
       'bypass-block-skip-link': '2.4.1',
       'generic-wrapper-has-no-aria-label': '1.3.1',
       'pointer-activation-reaches-target': '2.1.1',
+      'keyboard-focus-exposes-tooltip': '1.4.13',
     });
   });
 
@@ -298,7 +315,7 @@ describe('compiles — the eval set, verbatim', () => {
 
   it('never claims ACT provenance for a pattern', () => {
     // An actRuleId on a pattern spec would make it look ACT-calibrated. None of
-    // these seven shapes appears in the 1,134-case corpus.
+    // these eight shapes appears in the 1,134-case corpus.
     for (const { key, params } of EVAL_SET) {
       const r = compile(key, params);
       expect(r.ok && r.spec.criterion.actRuleId, key).toBeUndefined();

@@ -10,11 +10,12 @@
  * Three families:
  *
  *   act:<ruleId>      23 keys, one per template in `@wcag-bot/gate0`.
- *   pattern:<name>     7 keys, the behaviour/DOM shapes Phase 3a compiles.
+ *   pattern:<name>     8 keys, the behaviour/DOM shapes Phase 3a compiles (plus
+ *                      keyboard-focus-exposes-tooltip for DMSMVR-5139).
  *   abstain:<code>     3 keys — **first-class answers, not an error path.**
  *
  * The third family is the load-bearing design decision. The obvious shape is a
- * 30-key enum plus an error for everything else, and it is wrong: an enum of
+ * 31-key enum plus an error for everything else, and it is wrong: an enum of
  * valid keys structurally cannot express "none of these apply", so a model told
  * "invalid key, choose from the list" keeps guessing until it lands inside the
  * list. That converts abstention into eventual compliance and manufactures
@@ -1227,6 +1228,51 @@ const PATTERN_ENTRIES: readonly CatalogueEntry[] = [
       ['nothing happens', 'does not work', "doesn't work", 'closes before', 'disappears', 'dismissed before', 'cannot click', "can't click", 'not clickable', 'unclickable', 'never fires', 'is swallowed', 'is eaten', 'closes as soon as', 'collapses before'],
     ],
     vetoes: ['too small', 'target size', 'hit area', 'touch target'],
+  },
+  {
+    key: 'pattern:keyboard-focus-exposes-tooltip',
+    family: 'pattern',
+    wcagSc: '1.4.13',
+    level: 'AA',
+    asserts:
+      'Keyboard focus on each action in the named group exposes a non-empty accessible ' +
+      'description (a tooltip that resolves in the accessibility tree).',
+    params: [
+      {
+        name: 'actions',
+        required: true,
+        names: 'the group of page actions / toolbar controls the ticket says to tab through',
+      },
+    ],
+    discriminators: [
+      {
+        against: 'act:oj04fd',
+        decidedBy:
+          'oj04fd asserts a PERCEPTIBLE FOCUS INDICATOR paint change. This key asserts that ' +
+          'tooltip / description CONTENT is exposed on focus. A control can have a visible ' +
+          'ring and still expose no tooltip.',
+      },
+      {
+        against: 'act:97a4e1',
+        decidedBy:
+          '97a4e1 asserts an accessible NAME is present on a control. This key asserts an ' +
+          'accessible DESCRIPTION appears on focus. An icon button can be named and still ' +
+          'fail to expose its tooltip description when focused.',
+      },
+    ],
+    cues: ['tooltip', 'tool tip', 'tabbing', 'keyboard', 'focused action', 'page actions', 'on focus', 'hover'],
+    requires: [
+      ['tooltip', 'tool tip', 'tooltips'],
+      ['keyboard', 'tabbing', 'tab', 'focus', 'focused'],
+    ],
+    caveat:
+      'Detect and verify only — the fix side is HUMAN. Authoring tooltip text is content ' +
+      'authoring (same line that keeps alt text out of the fixer); wiring a hover-only tooltip ' +
+      'to focus is repairing existing interactive logic (the DMSMVR-5192 class the fixer ' +
+      'refuses). No codemod covers this key; a run escalates as FIX-REFUSED with a typed ' +
+      'reason. SC alternative readings: Understanding 1.4.13 Additional Notes points hover/' +
+      'focus *trigger* parity at 2.1.1 Keyboard; if the tooltip is the control\'s only name, ' +
+      'that is 4.1.2 and act:97a4e1 already owns it.',
   },
   {
     key: 'pattern:dialog-focus-management',

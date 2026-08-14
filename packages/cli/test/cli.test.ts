@@ -50,7 +50,7 @@ describe('wcag keys', () => {
     expect(text).toContain('act:97a4e1');
     expect(text).toContain('pattern:bypass-block-skip-link');
     expect(text).toContain('abstain:no-key');
-    expect(text).toContain('33 keys');
+    expect(text).toContain('34 keys');
   });
 });
 
