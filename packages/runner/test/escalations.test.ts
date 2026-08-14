@@ -344,6 +344,44 @@ describe('BASELINE-DID-NOT-REPRODUCE — step 5', () => {
   }, 60_000);
 });
 
+describe('GATE-SET-INCOMPLETE — undecidable spec, not a reproduction failure', () => {
+  it('fires when the composed gates omit the gate a rule assertion needs', async () => {
+    const { createAriaSnapshotGate, createCdpAxTreeGate, createDomGate, createBehaviorGate } =
+      await import('@wcag-bot/a11y-verify');
+    const result = await run(
+      baseInput({
+        classification: { key: 'act:5f99a7', params: {} },
+        selectors: {},
+        targetSelector: 'body',
+        ticket: {
+          key: 'TEST-RULE',
+          url: 'https://example.test/browse/TEST-RULE',
+          title: 'ARIA attribute is defined',
+          body: '',
+          wcagSc: '4.1.2',
+        },
+      }),
+      {
+        // The pre-fix runner wiring: four gates, no G1. This is the defect.
+        composeGates: (s, reset) => [
+          createAriaSnapshotGate(s),
+          createCdpAxTreeGate(s),
+          createDomGate(s),
+          createBehaviorGate(s, { reset }),
+        ],
+      },
+    );
+    if (result.outcome.kind !== 'GATE-SET-INCOMPLETE') {
+      throw new Error(`expected GATE-SET-INCOMPLETE, got ${result.outcome.kind}: ${result.outcome.summary}`);
+    }
+    expect(result.outcome.gaps.some((g) => g.missingGate === 'G1' && g.assertionKind === 'rule')).toBe(
+      true,
+    );
+    expect(result.outcome.action).toContain('BASELINE-DID-NOT-REPRODUCE');
+    expect(result.outcome.kind).not.toBe('BASELINE-DID-NOT-REPRODUCE');
+  }, 60_000);
+});
+
 describe('FIX-REFUSED — step 7, the load-bearing refusal', () => {
   it('fires on a refusal and keeps the reason verbatim', async () => {
     const reason =

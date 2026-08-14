@@ -331,4 +331,7 @@ const summary = results.map(({ ticket, result }) => ({
       : ('patch' in result.outcome ? (result.outcome.patch?.provenance ?? null) : null),
   steps: result.steps.map((s) => `${s.index}:${s.step}:${s.status}`),
 }));
-writeFileSync(join(HERE, 'phase5-fallback-results.json'), JSON.stringify(summary, null, 2));
+writeFileSync(
+  process.env.GATE_PARITY_OUT ?? join(HERE, 'phase5-fallback-results.json'),
+  JSON.stringify(summary, null, 2),
+);

@@ -519,6 +519,12 @@ export function createTools(store: SessionStore): ToolDefinition[] {
             json({ status: 'invalid-spec', issues: result.issues }),
           );
         }
+        if (result.status === 'undecidable-spec') {
+          return text(
+            `UNDECIDABLE SPEC — ${result.reason}`,
+            json({ status: 'undecidable-spec', gaps: result.gaps }),
+          );
+        }
         if (result.status === 'substrate-error') {
           return text(
             `INCONCLUSIVE (substrate) — ${result.reason}. This is an infrastructure failure, not ` +
