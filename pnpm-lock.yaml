@@ -24,6 +24,27 @@ importers:
         specifier: ^3.0.5
         version: 3.2.7(@types/node@22.20.1)(tsx@4.23.12)
 
+  eval/e2e:
+    devDependencies:
+      '@types/node':
+        specifier: ^22.10.5
+        version: 22.20.1
+      '@wcag-bot/assertion-spec':
+        specifier: workspace:*
+        version: link:../../packages/assertion-spec
+      '@wcag-bot/runner':
+        specifier: workspace:*
+        version: link:../../packages/runner
+      '@wcag-bot/scm-adapter':
+        specifier: workspace:*
+        version: link:../../packages/scm-adapter
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.0.5
+        version: 3.2.7(@types/node@22.20.1)(tsx@4.23.12)
+
   eval/fix-agent:
     dependencies:
       '@wcag-bot/a11y-verify':
