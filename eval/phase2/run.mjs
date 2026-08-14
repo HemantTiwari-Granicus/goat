@@ -143,7 +143,7 @@ const TICKETS = [
     key: 'DMSMVR-4584', sc: '2.4.3', title: 'Native browser dialog cannot be focus-managed',
     target: '#t4584',
     compileKey: 'pattern:dialog-focus-management',
-    params: { within: '#t4584-dialog', dialog: '#t4584-dialog' },
+    params: { within: '#t4584-dialog', dialog: '#t4584-dialog', invoker: '#t4584-open' },
     // The dialog starts hidden, and a hidden dialog cannot be observed to trap
     // focus or to close. Without this the baseline used to "reproduce" only
     // because `escape-closes` silently retargeted to the spec's target — the

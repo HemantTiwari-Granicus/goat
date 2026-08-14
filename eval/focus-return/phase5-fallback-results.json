@@ -1,0 +1,212 @@
+[
+  {
+    "key": "DMSMVR-4569",
+    "compileKey": "act:97a4e1",
+    "outcome": "PR-READY",
+    "step": 12,
+    "author": "codemod:name-card-icon-buttons",
+    "steps": [
+      "1:classify:ok",
+      "2:resolve:ok",
+      "3:compile:ok",
+      "4:open:ok",
+      "5:baseline:ok",
+      "6:scan:ok",
+      "7:fix:ok",
+      "8:scope:ok",
+      "9:verify:ok",
+      "10:vacuity:ok",
+      "11:regression:ok",
+      "12:outcome:ok"
+    ]
+  },
+  {
+    "key": "DMSMVR-4913",
+    "compileKey": "act:97a4e1",
+    "outcome": "PR-READY",
+    "step": 12,
+    "author": "codemod:name-toolbar-actions",
+    "steps": [
+      "1:classify:ok",
+      "2:resolve:ok",
+      "3:compile:ok",
+      "4:open:ok",
+      "5:baseline:ok",
+      "6:scan:ok",
+      "7:fix:ok",
+      "8:scope:ok",
+      "9:verify:ok",
+      "10:vacuity:ok",
+      "11:regression:ok",
+      "12:outcome:ok"
+    ]
+  },
+  {
+    "key": "DMSMVR-4209",
+    "compileKey": "pattern:generic-wrapper-has-no-aria-label",
+    "outcome": "PR-READY",
+    "step": 12,
+    "author": "codemod:strip-generic-aria-label",
+    "steps": [
+      "1:classify:ok",
+      "4:open:ok",
+      "2:resolve:ok",
+      "3:compile:ok",
+      "5:baseline:ok",
+      "6:scan:ok",
+      "7:fix:ok",
+      "8:scope:ok",
+      "9:verify:ok",
+      "10:vacuity:ok",
+      "11:regression:ok",
+      "12:outcome:ok"
+    ]
+  },
+  {
+    "key": "DMSMVR-4196",
+    "compileKey": "pattern:bypass-block-skip-link",
+    "outcome": "PR-READY",
+    "step": 12,
+    "author": "codemod:insert-skip-link",
+    "steps": [
+      "1:classify:ok",
+      "2:resolve:ok",
+      "3:compile:ok",
+      "4:open:ok",
+      "5:baseline:ok",
+      "6:scan:ok",
+      "7:fix:ok",
+      "8:scope:ok",
+      "9:verify:ok",
+      "10:vacuity:ok",
+      "11:regression:ok",
+      "12:outcome:ok"
+    ]
+  },
+  {
+    "key": "DMSMVR-4195",
+    "compileKey": "pattern:focus-moves-into-region-on-open",
+    "outcome": "PR-READY",
+    "step": 12,
+    "author": "codemod:focus-region-on-open",
+    "steps": [
+      "1:classify:ok",
+      "2:resolve:ok",
+      "3:compile:ok",
+      "4:open:ok",
+      "5:baseline:ok",
+      "6:scan:ok",
+      "7:fix:ok",
+      "8:scope:ok",
+      "9:verify:ok",
+      "10:vacuity:ok",
+      "11:regression:ok",
+      "12:outcome:ok"
+    ]
+  },
+  {
+    "key": "DMSMVR-5055",
+    "compileKey": "pattern:composite-arrow-traversal",
+    "outcome": "PR-READY",
+    "step": 12,
+    "author": "codemod:apply-roving-tabindex",
+    "steps": [
+      "1:classify:ok",
+      "2:resolve:ok",
+      "3:compile:ok",
+      "4:open:ok",
+      "5:baseline:ok",
+      "6:scan:ok",
+      "7:fix:ok",
+      "8:scope:ok",
+      "9:verify:ok",
+      "10:vacuity:ok",
+      "11:regression:ok",
+      "12:outcome:ok"
+    ]
+  },
+  {
+    "key": "DMSMVR-5110",
+    "compileKey": "pattern:composite-arrow-traversal",
+    "outcome": "PR-READY",
+    "step": 12,
+    "author": "codemod:apply-roving-tabindex",
+    "steps": [
+      "1:classify:ok",
+      "2:resolve:ok",
+      "3:compile:ok",
+      "4:open:ok",
+      "5:baseline:ok",
+      "6:scan:ok",
+      "7:fix:ok",
+      "8:scope:ok",
+      "9:verify:ok",
+      "10:vacuity:ok",
+      "11:regression:ok",
+      "12:outcome:ok"
+    ]
+  },
+  {
+    "key": "DMSMVR-5192",
+    "compileKey": "pattern:composite-arrow-boundary",
+    "outcome": "PR-READY",
+    "step": 12,
+    "author": "model:cursor-agent",
+    "steps": [
+      "1:classify:ok",
+      "2:resolve:ok",
+      "3:compile:ok",
+      "4:open:ok",
+      "5:baseline:ok",
+      "6:scan:ok",
+      "7:fix:ok",
+      "8:scope:ok",
+      "9:verify:ok",
+      "10:vacuity:ok",
+      "11:regression:ok",
+      "12:outcome:ok"
+    ]
+  },
+  {
+    "key": "DMSMVR-5071",
+    "compileKey": "pattern:pointer-activation-reaches-target",
+    "outcome": "PR-READY",
+    "step": 12,
+    "author": "model:cursor-agent",
+    "steps": [
+      "1:classify:ok",
+      "2:resolve:ok",
+      "3:compile:ok",
+      "4:open:ok",
+      "5:baseline:ok",
+      "6:scan:ok",
+      "7:fix:ok",
+      "8:scope:ok",
+      "9:verify:ok",
+      "10:vacuity:ok",
+      "11:regression:ok",
+      "12:outcome:ok"
+    ]
+  },
+  {
+    "key": "DMSMVR-4584",
+    "compileKey": "pattern:dialog-focus-management",
+    "outcome": "PR-READY",
+    "step": 12,
+    "author": "model:cursor-agent",
+    "steps": [
+      "1:classify:ok",
+      "2:resolve:ok",
+      "3:compile:ok",
+      "4:open:ok",
+      "5:baseline:ok",
+      "6:scan:ok",
+      "7:fix:ok",
+      "8:scope:ok",
+      "9:verify:ok",
+      "10:vacuity:ok",
+      "11:regression:ok",
+      "12:outcome:ok"
+    ]
+  }
+]

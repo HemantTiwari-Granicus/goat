@@ -1,0 +1,187 @@
+[
+  {
+    "key": "DMSMVR-4569",
+    "title": "Notes \"+\" button has no label",
+    "compileKey": "act:97a4e1",
+    "baseline": "FAIL",
+    "changes": [
+      "Notes: named its \"+\" button \"Add Note\" (derived from what it creates, not from the heading)",
+      "Tasks: named its \"+\" button \"Add Task\" (derived from what it creates, not from the heading)",
+      "Activities: named its \"+\" button \"Add Activity\" (derived from what it creates, not from the heading)",
+      "Approvals: named its \"+\" button \"Add Activity\" (derived from what it creates, not from the heading)"
+    ],
+    "notes": [
+      "house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.",
+      "no test selector in the 1 test file(s) scanned uses a value this patch changes."
+    ],
+    "testHooks": [],
+    "files": [
+      "containers/react/src/fixtures/tickets.html (+4 -4)"
+    ],
+    "after": "PASS",
+    "outcome": "SOLVED"
+  },
+  {
+    "key": "DMSMVR-4913",
+    "title": "Summary toolbar actions lack labels",
+    "compileKey": "act:97a4e1",
+    "baseline": "FAIL",
+    "changes": [
+      "Restore: named its icon-only toolbar button \"Restore\"",
+      "Archive: named its icon-only toolbar button \"Archive\""
+    ],
+    "notes": [
+      "house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.",
+      "no test selector in the 1 test file(s) scanned uses a value this patch changes."
+    ],
+    "testHooks": [],
+    "files": [
+      "containers/react/src/fixtures/tickets.html (+2 -2)"
+    ],
+    "after": "PASS",
+    "outcome": "SOLVED"
+  },
+  {
+    "key": "DMSMVR-4209",
+    "title": "aria-label used as a test hook on wrappers",
+    "compileKey": "pattern:generic-wrapper-has-no-aria-label",
+    "baseline": "FAIL",
+    "changes": [
+      "removed aria-label=\"record-title\" from a generic <div> wrapper",
+      "removed aria-label=\"record-sub-info\" from a generic <div> wrapper"
+    ],
+    "notes": [
+      "house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.",
+      "2 test selector(s) use a value this patch removes or rewrites and MUST be updated in the same commit or CI goes red: containers/test-ui/src/pages/NutshellContent.ts:25 (aria-label=\"record-title\", [aria-label=…]), containers/test-ui/src/pages/NutshellContent.ts:29 (aria-label=\"record-sub-info\", getByLabel)"
+    ],
+    "testHooks": [
+      {
+        "path": "containers/test-ui/src/pages/NutshellContent.ts",
+        "line": 25,
+        "text": "return this.page.locator('[aria-label=\"record-title\"]');",
+        "value": "record-title",
+        "attribute": "aria-label",
+        "shape": "[aria-label=…]",
+        "impact": "breaks-selector"
+      },
+      {
+        "path": "containers/test-ui/src/pages/NutshellContent.ts",
+        "line": 29,
+        "text": "return this.page.getByLabel('record-sub-info');",
+        "value": "record-sub-info",
+        "attribute": "aria-label",
+        "shape": "getByLabel",
+        "impact": "breaks-selector"
+      }
+    ],
+    "files": [
+      "containers/react/src/fixtures/tickets.html (+2 -2)"
+    ],
+    "after": "PASS",
+    "outcome": "SOLVED"
+  },
+  {
+    "key": "DMSMVR-4196",
+    "title": "No skip to main content link",
+    "compileKey": "pattern:bypass-block-skip-link",
+    "baseline": "FAIL",
+    "changes": [
+      "inserted a skip link immediately before the bypassed block \"t4196-nav\", so its target follows it",
+      "made #t4196-main focusable with tabindex=\"-1\" and role=\"main\""
+    ],
+    "notes": [
+      "house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.",
+      "no test selector in the 1 test file(s) scanned uses a value this patch changes."
+    ],
+    "testHooks": [],
+    "files": [
+      "containers/react/src/fixtures/tickets.html (+2 -1)"
+    ],
+    "after": "PASS",
+    "outcome": "SOLVED"
+  },
+  {
+    "key": "DMSMVR-4195",
+    "title": "Focus does not move into the search overlay",
+    "compileKey": "pattern:focus-moves-into-region-on-open",
+    "baseline": "FAIL",
+    "changes": [
+      "focus moves into #t4195-overlay when #t4195-go opens it"
+    ],
+    "notes": [
+      "house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.",
+      "no test selector in the 1 test file(s) scanned uses a value this patch changes."
+    ],
+    "testHooks": [],
+    "files": [
+      "containers/react/src/fixtures/tickets.html (+26 -0)"
+    ],
+    "after": "PASS",
+    "outcome": "SOLVED"
+  },
+  {
+    "key": "DMSMVR-5055",
+    "title": "Arrow keys do not navigate search results",
+    "compileKey": "pattern:composite-arrow-traversal",
+    "baseline": "FAIL",
+    "changes": [
+      "applied the APG roving-tabindex recipe to #t5055-results, with the boundary held at both ends"
+    ],
+    "notes": [
+      "house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.",
+      "no test selector in the 1 test file(s) scanned uses a value this patch changes."
+    ],
+    "testHooks": [],
+    "files": [
+      "containers/react/src/fixtures/tickets.html (+38 -0)"
+    ],
+    "after": "PASS",
+    "outcome": "SOLVED"
+  },
+  {
+    "key": "DMSMVR-5110",
+    "title": "Arrow keys do not navigate main nav",
+    "compileKey": "pattern:composite-arrow-traversal",
+    "baseline": "FAIL",
+    "changes": [
+      "applied the APG roving-tabindex recipe to #t5110-nav, with the boundary held at both ends"
+    ],
+    "notes": [
+      "house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.",
+      "no test selector in the 1 test file(s) scanned uses a value this patch changes."
+    ],
+    "testHooks": [],
+    "files": [
+      "containers/react/src/fixtures/tickets.html (+38 -0)"
+    ],
+    "after": "PASS",
+    "outcome": "SOLVED"
+  },
+  {
+    "key": "DMSMVR-5192",
+    "title": "ArrowDown on last nav item escapes the nav",
+    "compileKey": "pattern:composite-arrow-boundary",
+    "baseline": "FAIL",
+    "outcome": "FIX-REFUSED",
+    "detail": "existing-behaviour: #t5192-nav already binds keydown. This transform only ADDS behaviour, and a second listener cannot undo what the first one does — both run. The defect here is wrong logic, not missing logic, and repairing it means rewriting a handler of unknown shape. Measured on DMSMVR-5192: injecting alongside the existing handler left focus escaping exactly as before while reporting success.",
+    "evidence": [
+      "containers/react/src/fixtures/tickets.html: const root = document.getElementById('t5192-nav') … root.addEventListener('keydown' (variable)"
+    ]
+  },
+  {
+    "key": "DMSMVR-5071",
+    "title": "Mouse click on result closes overlay first",
+    "compileKey": "pattern:pointer-activation-reaches-target",
+    "baseline": "FAIL",
+    "outcome": "REFUSED",
+    "detail": "The fix is app-specific overlay state management — deciding *when* the overlay may tear down relative to the pointer sequence. No bounded pattern covers it, and a transform that guessed would be authoring logic, not applying a recipe."
+  },
+  {
+    "key": "DMSMVR-4584",
+    "title": "Native browser dialog cannot be focus-managed",
+    "compileKey": "pattern:dialog-focus-management",
+    "baseline": "FAIL",
+    "outcome": "REFUSED",
+    "detail": "The human fix replaces window.confirm with a new ConfirmDialog component across 14 files. That is a component being written, not a pattern being applied."
+  }
+]

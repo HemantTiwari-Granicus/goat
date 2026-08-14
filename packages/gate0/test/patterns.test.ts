@@ -113,10 +113,16 @@ const EVAL_SET: readonly {
   },
   {
     key: 'pattern:dialog-focus-management',
-    params: { within: '#t4584-dialog', dialog: '#t4584-dialog' },
+    params: { within: '#t4584-dialog', dialog: '#t4584-dialog', invoker: '#t4584-open' },
     expected: [
       { kind: 'behavior', id: 'trap', scenario: 'focus-trapped-in-dialog', params: { within: '#t4584-dialog' } },
       { kind: 'behavior', id: 'esc', scenario: 'escape-closes', params: { target: '#t4584-dialog' } },
+      {
+        kind: 'behavior',
+        id: 'restore',
+        scenario: 'focus-returns-to-invoker',
+        params: { invoker: '#t4584-open', target: '#t4584-dialog' },
+      },
     ],
   },
 ];
@@ -260,11 +266,18 @@ describe('compiles — the eval set, verbatim', () => {
     // The KEY's slots are unchanged — `within` and `dialog`, as PHASE3 §1 and
     // eval/phase3/labels.json freeze them. What changed is that `build` now
     // states the mapping instead of assuming the two vocabularies coincide.
-    const [, esc] = assertionsOf('pattern:dialog-focus-management', {
+    const [, esc, restore] = assertionsOf('pattern:dialog-focus-management', {
       within: '#d',
       dialog: '#d',
+      invoker: '#open',
     });
     expect(esc).toEqual({ kind: 'behavior', id: 'esc', scenario: 'escape-closes', params: { target: '#d' } });
+    expect(restore).toEqual({
+      kind: 'behavior',
+      id: 'restore',
+      scenario: 'focus-returns-to-invoker',
+      params: { invoker: '#open', target: '#d' },
+    });
   });
 
   it('refuses to compile any pattern whose behaviour params the gate does not read', () => {
@@ -352,7 +365,7 @@ describe('scope — a missing param must never widen the spec', () => {
   it('honours an explicit targetSelector over the default', () => {
     // 4195, 4196 and 4584 all scope to the enclosing section rather than to a
     // param, so this override is on the eval path, not a convenience.
-    const r = compile('pattern:dialog-focus-management', { within: '#d', dialog: '#d' }, '#t4584');
+    const r = compile('pattern:dialog-focus-management', { within: '#d', dialog: '#d', invoker: '#open' }, '#t4584');
     expect(r.ok && r.spec.target.selector).toBe('#t4584');
   });
 

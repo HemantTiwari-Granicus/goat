@@ -1,45 +1,79 @@
-# SESSION-REPORT: gate-parity
+# SESSION-REPORT: focus-return gap
 
-Branch: `fix/gate-parity` (based on `main` / `b1c6f0c`)
-Verifier after fix: **`oracle-c967892dbaa5`**
+Branch: `fix/focus-return-gap` (based on `fix/gate-parity`)
+Tests after fix: **1408 passed** (was 1399 at base)
 
 ## Defect
 
-`verify()` took its gates as a caller-supplied array. The runner wired four gates (G2a, G2b, G8, G6) and ran G5 separately; the MCP server wired eight. Thirteen of twenty-three `act:` templates are `engineRule` (`kind:'rule'`), which only G1 can decide. Those tickets reached step 5 as INCONCLUSIVE and were reported as `BASELINE-DID-NOT-REPRODUCE`, a lie: the baseline was never decidable.
+G6 implements `focus-returns-to-invoker` (`behavior.ts`). No Gate 0 template emitted it, so no compiled ticket ever asked. Compounding that, `pattern:dialog-focus-management` only asserted trap + Escape. A modal whose *close* path strands focus on `<body>` (dialog hidden before restore) passed every emitted assertion.
 
-## 1. One gate set, owned by the oracle
+## 1. Before/after fixture proof (the crux)
 
-`packages/a11y-verify/src/standard-gates.ts` exports:
+Fixture: `packages/a11y-verify/test/fixtures/focus-return.html`
+Test: `packages/a11y-verify/test/focus-return-gap.test.ts`
 
-- `STANDARD_VERIFY_GATE_IDS` / `createStandardGates(session, { reset })` — G1, G2a, G2b, G8, G7, G4, G6, G3
-- G5 stays pipeline-only (needs a before/after pair; runner step 11)
-- `ASSERTION_KIND_DECIDED_BY` — kind → required gate
+| Fixture | Spec shape | Verdict | Evidence |
+|---|---|---|---|
+| Strand dialog (hide first, no restore) | **BEFORE** emission: trap + Escape only | **PASS** | Gap was real: close-path strand is invisible |
+| Same strand dialog | **AFTER** compiled `pattern:dialog-focus-management` (adds restore) | **FAIL** | `restore` fails: expected focus on `#strand-open`, actual `focus is on <body>` |
+| Correct dialog (restores to invoker) | AFTER compiled template | **PASS** | False-positive guard |
 
-Consumers: `packages/runner/src/run.ts` and `packages/mcp-server/src/operations.ts` both call `createStandardGates`. Eval harnesses (`calibrate-full.mjs`, `eval/phase2/run.mjs`) were switched too so re-measure uses the same composition.
+## 2. Where close-path coverage landed
 
-Lock test: `packages/a11y-verify/test/standard-gates.test.ts` fails if runner or mcp-server introduce a second `gates: [ create*Gate…` literal or a local `gatesFor` that rebuilds the set.
+**In G6's behavior sequence only**, not in the vacuity guard.
 
-## 2. Typed undecidable outcome
+`focus-returns-to-invoker` already opens via the invoker, presses Escape, waits for dismiss, then checks focus on the invoker. Wiring the template makes every dialog-key verify exercise that close path.
 
-`gateCoverageGaps(spec, gateIds)` lists assertions the composed set cannot decide.
+The vacuity guard (runner step 10) re-runs the full spec on the unpatched substrate. Once restore is in the spec, vacuity covers close for free: an unpatched strand-close page must FAIL restore (or trap/esc). Special-casing a "closed" state in the vacuity guard would duplicate G6 and fight setup that opens the dialog for trap/esc.
 
-Runner outcome: **`GATE-SET-INCOMPLETE`** (fields: `compileKey`, `gaps[]` with `assertionId`, `assertionKind`, `missingGate`). Fired after open, before baseline. Action text explicitly says not to treat it as `BASELINE-DID-NOT-REPRODUCE`.
+## 3. Unreachable-capability audit
 
-MCP / CLI: `verifySpec` status **`undecidable-spec`** with the same `gaps`.
+Lock test: `packages/gate0/test/unreachable-capabilities.test.ts`
 
-Regression test: `escalations.test.ts` injects the old four-gate set via `deps.composeGates` against `act:5f99a7` and asserts `GATE-SET-INCOMPLETE` naming G1.
+Fails if a `BehaviorScenario` (or assertion kind) is decidable but neither emitted by a Gate 0 template nor listed in an acknowledged table.
 
-## 3. Derived `VERIFIER_VERSION`
+| Capability | Gate | Emitted by | Verdict |
+|---|---|---|---|
+| `focus-returns-to-invoker` | G6 | `pattern:dialog-focus-management` (this branch) | **wired** |
+| `focus-trapped-in-dialog` | G6 | `pattern:dialog-focus-management` | wired (pre-existing) |
+| `escape-closes` | G6 | `pattern:dialog-focus-management` | wired (pre-existing) |
+| `focus-moves-into-region-on-open` | G6 | `pattern:focus-moves-into-region-on-open` | wired |
+| `arrow-keys-traverse-composite` | G6 | `pattern:composite-arrow-traversal` | wired |
+| `arrow-key-stays-within-composite` | G6 | `pattern:composite-arrow-boundary` | wired |
+| `activation-moves-focus-to-target` | G6 | `pattern:bypass-block-skip-link` | wired |
+| `pointer-activation-reaches-target` | G6 | `pattern:pointer-activation-reaches-target` | wired |
+| `focus-visible-at-every-stop` | G6 | `act:oj04fd` | wired |
+| `no-keyboard-trap` | G6 | `act:80af7b` | wired |
+| `tab-order-matches-dom` | G6 | none | **wire-later** (hand-spec / no-key until a ticket forces a key) |
+| `expanded-state-flips` | G6 | none | **wire-later** (catalogue still `no-key:expanded-state-flips`) |
+| `single-tabbable-in-composite` | G6 | none | **wire-later** (not a substitute for arrow traversal; keep no-key) |
+| `announcement` kind | G3 | none | **pipeline-only** (ARIA-AT / announcement corpus) |
+| `aria-at` kind | G4 | none | **pipeline-only** (corpus-driven) |
+| G5 regression | G5 | n/a | **pipeline-only** (needs before/after; runner step 11) |
 
-Was frozen at `'0.0.1'` across 122 commits. Now:
+Nothing deleted: the three remaining unemitted G6 scenarios are real checks with honest no-key catalogue entries.
 
-```
-oracle- + sha256(JSON.stringify({ gates, kindToGate, pipelineOnly: ['G5'] })).slice(0, 12)
-```
+## 4. What changed in Gate 0
 
-Evaluates to **`oracle-c967892dbaa5`**. Surfaced on every `VerifyResult.verifierVersion` (unchanged call sites).
+`pattern:dialog-focus-management` now requires `invoker` and emits:
 
-## 4. Re-measure (standing baselines never edited)
+1. `focus-trapped-in-dialog` (`within`)
+2. `escape-closes` (`target` ← `dialog`)
+3. `focus-returns-to-invoker` (`invoker`, `target` ← `dialog`)
+
+Eval ticket params for DMSMVR-4584 gained `invoker: '#t4584-open'`.
+
+## 5. Catalogue sync (forced by lock tests)
+
+`packages/inference/` was listed as parallel-owned. The catalogue↔gate0↔labels triangle (`catalogue.test.ts`, `labels-vocabulary.test.ts`) turns red if Gate 0 gains a required param the catalogue omits. Minimum sync applied:
+
+- catalogue: add `invoker`; remove `no-key:focus-returns-to-invoker`; route return-focus tickets to the dialog key
+- baseline: `invoker` slot nouns; return-focus text → `pattern:dialog-focus-management`
+- `eval/phase3/labels.json`: 4584 gains `invoker` (APG modal invoker; not arm-tuning)
+
+Without that sync, `pnpm -r test` cannot be green after an honest template wire.
+
+## 6. Measurements (standing baselines never edited)
 
 Standing sha256 (unchanged after the run):
 
@@ -49,7 +83,7 @@ Standing sha256 (unchanged after the run):
 | `eval/phase2/results.json` | `a764f1a812cd4edd71a14b2f48bdd6155d9c7b7025420fc9b54d74020998a630` |
 | `eval/fix-agent/phase5-fallback-results.json` | `e47341fa56c8ae6ec0d535f8b9b690dcbadb254c6b76c0fcbd849ff8a9ab636e` |
 
-New results under `eval/gate-parity/` (see `COMPARISON.md`).
+New results under `eval/focus-return/` (see `COMPARISON.md`).
 
 ### Calibration
 
@@ -57,59 +91,32 @@ New results under `eval/gate-parity/` (see `COMPARISON.md`).
 |---|---|---|
 | false-PASS | **0/106** | **0/106** |
 | correctly FAILed | 92/106 | 92/106 |
-| false-FAIL | 11/123 | 11/123 |
 | Changed rows | | **0** |
 
 False-PASS stayed 0. No halt.
-
-Standing calibration already ran G1; adding G3/G4/G8 (skipped when unused) moved no ACT verdicts.
 
 ### Phase 2
 
 Before/after: **7 SOLVED / 2 REFUSED / 1 FIX-REFUSED**. Every row unchanged.
 
-Cause: none of the ten eval tickets routes to an `engineRule` template (the set is shaped like the old four-gate wiring). Expanding the gate set does not change those outcomes.
+Cause: DMSMVR-4584 remains REFUSED (component rewrite, not a bounded transform). Adding restore does not change that refusal. Other tickets do not use the dialog key.
 
 ### Phase5 fallback
 
-Before/after: **10/10 PR-READY**. Every row unchanged. Same reason as phase 2.
+Before/after: **10/10 PR-READY**. Every row unchanged.
 
-### What *did* become decidable on the runner
+Note: the model patch for 4584 now mentions restoring focus to `#t4584-open` (the new assertion). Outcome stayed PR-READY.
 
-These thirteen `act:` templates emit `kind:'rule'` and were undecidable on the runner’s old four-gate set. They are now covered by G1 via `createStandardGates`:
+### ACT transforms
 
-| key | axe rule |
-|---|---|
-| `act:59796f` | `input-image-alt` |
-| `act:5f99a7` | `aria-valid-attr` |
-| `act:5c01ea` | `aria-allowed-attr` |
-| `act:674b10` | `aria-roles` |
-| `act:4e8ab6` | `aria-required-attr` |
-| `act:bc4a75` | `aria-required-children` |
-| `act:6cfa84` | `aria-hidden-focus` |
-| `act:a25f45` | `td-headers-attr` |
-| `act:b5c3f8` | `html-has-lang` |
-| `act:bf051a` | `html-lang-valid` |
-| `act:2779a5` | `document-title` |
-| `act:b4f0c3` | `meta-viewport` |
-| `act:bc659a` | `meta-refresh` |
+**38/38** decidable ACT failures handled correctly (unchanged). Dialog pattern is outside the ACT corpus.
 
-An incomplete gate set against any of these now escalates as `GATE-SET-INCOMPLETE` instead of lying at step 5.
+## 7. Could not / did not wire
 
-## Existing tests changed
+- Separate key `pattern:focus-returns-to-invoker`: rejected; return is APG modal behaviour and belongs on the dialog key. A non-dialog overlay that only needs return without trap remains a vocabulary gap (see phase3 labels coverage note on 4195-adjacent cases).
+- `tab-order-matches-dom`, `expanded-state-flips`, `single-tabbable-in-composite`: still no honest ticket-driven key; left acknowledged unreachable with lock coverage.
+- Vacuity guard rewrite: unnecessary once G6 emits restore (see §2).
 
-| File | Reason |
-|---|---|
-| `packages/runner/test/escalations.test.ts` | Added `GATE-SET-INCOMPLETE` case; injects the old 4-gate wiring via `composeGates` to prove the mislabel cannot return as `BASELINE-DID-NOT-REPRODUCE`. |
-| `packages/a11y-verify/test/standard-gates.test.ts` | **New** lock + coverage + version tests. |
-| `packages/cli/src/commands.ts` | Handle `undecidable-spec` (typecheck required after MCP union widened). |
-| `packages/mcp-server/src/tools.ts` | Same for the MCP tool response path. |
-| `packages/a11y-verify/scripts/calibrate-full.mjs` | Use `createStandardGates`; optional `GATE_PARITY_OUT` so standing `calibration-full.json` is not overwritten. |
-| `eval/phase2/run.mjs` | Use `createStandardGates`; optional `GATE_PARITY_OUT`. |
-| `eval/fix-agent/phase5-fallback.mjs` | Optional `GATE_PARITY_OUT` only (runner already uses the standard set). |
+## 8. Existing tests that encoded the broken shape
 
-No standing baseline expectations were edited. No codemod package touched. No LEARNING.md edit.
-
-## Gates at finish
-
-`pnpm -r build && pnpm -r typecheck && pnpm -r test` must be green on this branch before this report is considered done.
+None asserted "dialog key omits restore" as a desired property. Catalogue/baseline tests that treated return-focus as `abstain:no-key` were updated to the dialog key (they encoded the gap, not a product invariant worth keeping).

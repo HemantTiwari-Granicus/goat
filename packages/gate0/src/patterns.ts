@@ -212,21 +212,35 @@ export const PATTERNS: readonly PatternTemplate[] = [
      */
     name: 'dialog-focus-management',
     description:
-      'A dialog contains focus while open and is dismissible with Escape. Compiles the ' +
-      'pair; a dialog satisfying one and not the other is still broken.',
+      'A modal dialog contains focus while open, is dismissible with Escape, and returns ' +
+      'focus to its invoker on close. Compiles the triad; a dialog satisfying any proper ' +
+      'subset is still broken. The return leg is APG modal dialog behaviour — without it a ' +
+      'close path that strands focus on body (inert lifted before restore) passes trap+Escape ' +
+      'while leaving the keyboard user lost.',
     wcagSc: '2.4.3',
     level: 'A',
     scope: 'component',
     params: [
       selector('within', 'The dialog focus must be contained within'),
       selector('dialog', 'The dialog Escape must dismiss'),
+      // Required: G6's focus-returns-to-invoker reads `invoker` and refuses to
+      // invent one. Omitting it used to leave the close-path assertion unreachable
+      // from any compiled spec (gate implemented, no template emitted it).
+      selector('invoker', 'The control that opens the dialog and must receive focus back on close'),
     ],
     targetParam: 'within',
     build: (p) => [
       // `within` scopes containment; `escape-closes` calls the same thing
-      // `target`. Mapped, not renamed — the key's slots are frozen ground truth.
+      // `target`. Mapped, not renamed — the key's open-state slots stay as PHASE3
+      // named them. `invoker` is new and maps 1:1 onto the return assertion.
       { kind: 'behavior', id: 'trap', scenario: 'focus-trapped-in-dialog', params: { within: sel(p, 'within') } },
       { kind: 'behavior', id: 'esc', scenario: 'escape-closes', params: { target: sel(p, 'dialog') } },
+      {
+        kind: 'behavior',
+        id: 'restore',
+        scenario: 'focus-returns-to-invoker',
+        params: { invoker: sel(p, 'invoker'), target: sel(p, 'dialog') },
+      },
     ],
   },
 

@@ -134,7 +134,7 @@ const TICKETS = [
   {
     key: 'DMSMVR-4584', sc: '2.4.3', title: 'Native browser dialog cannot be focus-managed',
     compileKey: 'pattern:dialog-focus-management',
-    selectors: { within: '#t4584-dialog', dialog: '#t4584-dialog' },
+    selectors: { within: '#t4584-dialog', dialog: '#t4584-dialog', invoker: '#t4584-open' },
     targetSelector: '#t4584',
     intendedScope: '#t4584',
     // A hidden dialog cannot be observed to trap focus or to close, so the

@@ -1,0 +1,217 @@
+{
+  "branch": "fix/focus-return-gap",
+  "title": "Focus-return gap re-measure",
+  "standingHashes": {
+    "calibration": "55902f0174e3df9f3c64dc0fd51db32b6d8ec0345e5a91a108e87b33ff501566",
+    "phase2": "a764f1a812cd4edd71a14b2f48bdd6155d9c7b7025420fc9b54d74020998a630",
+    "phase5": "e47341fa56c8ae6ec0d535f8b9b690dcbadb254c6b76c0fcbd849ff8a9ab636e"
+  },
+  "afterHashes": {
+    "calibration": "55902f0174e3df9f3c64dc0fd51db32b6d8ec0345e5a91a108e87b33ff501566",
+    "phase2": "a764f1a812cd4edd71a14b2f48bdd6155d9c7b7025420fc9b54d74020998a630",
+    "phase5": "e47341fa56c8ae6ec0d535f8b9b690dcbadb254c6b76c0fcbd849ff8a9ab636e"
+  },
+  "standingUntouched": true,
+  "calibration": {
+    "before": {
+      "falsePass": 0,
+      "correctlyFailed": 92,
+      "failedDenom": 106,
+      "falseFail": 11,
+      "correctlyPassed": 96
+    },
+    "after": {
+      "falsePass": 0,
+      "correctlyFailed": 92,
+      "failedDenom": 106,
+      "falseFail": 11,
+      "correctlyPassed": 96
+    },
+    "changedRows": [],
+    "changedCount": 0
+  },
+  "phase2": {
+    "before": {
+      "SOLVED": 7,
+      "FIX-REFUSED": 1,
+      "REFUSED": 2
+    },
+    "after": {
+      "SOLVED": 7,
+      "FIX-REFUSED": 1,
+      "REFUSED": 2
+    },
+    "rows": [
+      {
+        "key": "DMSMVR-4569",
+        "compileKey": "act:97a4e1",
+        "before": "SOLVED",
+        "after": "SOLVED",
+        "changed": false,
+        "cause": "unchanged"
+      },
+      {
+        "key": "DMSMVR-4913",
+        "compileKey": "act:97a4e1",
+        "before": "SOLVED",
+        "after": "SOLVED",
+        "changed": false,
+        "cause": "unchanged"
+      },
+      {
+        "key": "DMSMVR-4209",
+        "compileKey": "pattern:generic-wrapper-has-no-aria-label",
+        "before": "SOLVED",
+        "after": "SOLVED",
+        "changed": false,
+        "cause": "unchanged"
+      },
+      {
+        "key": "DMSMVR-4196",
+        "compileKey": "pattern:bypass-block-skip-link",
+        "before": "SOLVED",
+        "after": "SOLVED",
+        "changed": false,
+        "cause": "unchanged"
+      },
+      {
+        "key": "DMSMVR-4195",
+        "compileKey": "pattern:focus-moves-into-region-on-open",
+        "before": "SOLVED",
+        "after": "SOLVED",
+        "changed": false,
+        "cause": "unchanged"
+      },
+      {
+        "key": "DMSMVR-5055",
+        "compileKey": "pattern:composite-arrow-traversal",
+        "before": "SOLVED",
+        "after": "SOLVED",
+        "changed": false,
+        "cause": "unchanged"
+      },
+      {
+        "key": "DMSMVR-5110",
+        "compileKey": "pattern:composite-arrow-traversal",
+        "before": "SOLVED",
+        "after": "SOLVED",
+        "changed": false,
+        "cause": "unchanged"
+      },
+      {
+        "key": "DMSMVR-5192",
+        "compileKey": "pattern:composite-arrow-boundary",
+        "before": "FIX-REFUSED",
+        "after": "FIX-REFUSED",
+        "changed": false,
+        "cause": "unchanged"
+      },
+      {
+        "key": "DMSMVR-5071",
+        "compileKey": "pattern:pointer-activation-reaches-target",
+        "before": "REFUSED",
+        "after": "REFUSED",
+        "changed": false,
+        "cause": "unchanged"
+      },
+      {
+        "key": "DMSMVR-4584",
+        "compileKey": "pattern:dialog-focus-management",
+        "before": "REFUSED",
+        "after": "REFUSED",
+        "changed": false,
+        "cause": "unchanged"
+      }
+    ]
+  },
+  "phase5Fallback": {
+    "before": {
+      "PR-READY": 10
+    },
+    "after": {
+      "PR-READY": 10
+    },
+    "rows": [
+      {
+        "key": "DMSMVR-4569",
+        "compileKey": "act:97a4e1",
+        "before": "PR-READY",
+        "after": "PR-READY",
+        "changed": false,
+        "cause": "unchanged"
+      },
+      {
+        "key": "DMSMVR-4913",
+        "compileKey": "act:97a4e1",
+        "before": "PR-READY",
+        "after": "PR-READY",
+        "changed": false,
+        "cause": "unchanged"
+      },
+      {
+        "key": "DMSMVR-4209",
+        "compileKey": "pattern:generic-wrapper-has-no-aria-label",
+        "before": "PR-READY",
+        "after": "PR-READY",
+        "changed": false,
+        "cause": "unchanged"
+      },
+      {
+        "key": "DMSMVR-4196",
+        "compileKey": "pattern:bypass-block-skip-link",
+        "before": "PR-READY",
+        "after": "PR-READY",
+        "changed": false,
+        "cause": "unchanged"
+      },
+      {
+        "key": "DMSMVR-4195",
+        "compileKey": "pattern:focus-moves-into-region-on-open",
+        "before": "PR-READY",
+        "after": "PR-READY",
+        "changed": false,
+        "cause": "unchanged"
+      },
+      {
+        "key": "DMSMVR-5055",
+        "compileKey": "pattern:composite-arrow-traversal",
+        "before": "PR-READY",
+        "after": "PR-READY",
+        "changed": false,
+        "cause": "unchanged"
+      },
+      {
+        "key": "DMSMVR-5110",
+        "compileKey": "pattern:composite-arrow-traversal",
+        "before": "PR-READY",
+        "after": "PR-READY",
+        "changed": false,
+        "cause": "unchanged"
+      },
+      {
+        "key": "DMSMVR-5192",
+        "compileKey": "pattern:composite-arrow-boundary",
+        "before": "PR-READY",
+        "after": "PR-READY",
+        "changed": false,
+        "cause": "unchanged"
+      },
+      {
+        "key": "DMSMVR-5071",
+        "compileKey": "pattern:pointer-activation-reaches-target",
+        "before": "PR-READY",
+        "after": "PR-READY",
+        "changed": false,
+        "cause": "unchanged"
+      },
+      {
+        "key": "DMSMVR-4584",
+        "compileKey": "pattern:dialog-focus-management",
+        "before": "PR-READY",
+        "after": "PR-READY",
+        "changed": false,
+        "cause": "unchanged"
+      }
+    ]
+  }
+}

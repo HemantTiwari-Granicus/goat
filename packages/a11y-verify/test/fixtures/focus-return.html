@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Focus-return fixture proof</title>
+  <style>
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <!--
+    Strand dialog: opens, traps focus, Escape dismisses, but focus is stranded
+    on <body>. The close path lifts presence before restoring focus — the exact
+    false-PASS shape (trap + Escape green, keyboard user lost after close).
+
+    Correct dialog: same open/trap/Escape behaviour, then restores focus to the
+    invoker. False-positive guard for the wired assertion.
+  -->
+
+  <h1>Focus return</h1>
+
+  <section id="strand">
+    <button id="strand-open">Open stranded dialog</button>
+    <div id="strand-dialog" class="hidden" role="dialog" aria-modal="true" aria-label="Stranded">
+      <button id="strand-a">Stay</button>
+      <button id="strand-b">Leave</button>
+    </div>
+  </section>
+
+  <section id="correct">
+    <button id="correct-open">Open correct dialog</button>
+    <div id="correct-dialog" class="hidden" role="dialog" aria-modal="true" aria-label="Correct">
+      <button id="correct-a">Stay</button>
+      <button id="correct-b">Leave</button>
+    </div>
+  </section>
+
+  <script>
+    function trap(dlg) {
+      dlg.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab') return;
+        const items = [...dlg.querySelectorAll('button')];
+        const i = items.indexOf(document.activeElement);
+        e.preventDefault();
+        const next = e.shiftKey
+          ? (i - 1 + items.length) % items.length
+          : (i + 1) % items.length;
+        items[next].focus();
+      });
+    }
+
+    const strandDlg = document.getElementById('strand-dialog');
+    const strandOpen = document.getElementById('strand-open');
+    trap(strandDlg);
+    strandOpen.addEventListener('click', () => {
+      strandDlg.classList.remove('hidden');
+      document.getElementById('strand-a').focus();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || strandDlg.classList.contains('hidden')) return;
+      // Defect: hide first. Focus was inside; hiding moves it to <body>.
+      // No restore to the invoker.
+      strandDlg.classList.add('hidden');
+    });
+
+    const correctDlg = document.getElementById('correct-dialog');
+    const correctOpen = document.getElementById('correct-open');
+    trap(correctDlg);
+    correctOpen.addEventListener('click', () => {
+      correctDlg.classList.remove('hidden');
+      document.getElementById('correct-a').focus();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || correctDlg.classList.contains('hidden')) return;
+      correctDlg.classList.add('hidden');
+      correctOpen.focus();
+    });
+  </script>
+</body>
+</html>
