@@ -37,6 +37,25 @@ const MEASURED_ARIA_AT_FROM_RULES = 0;
 const MEASURED_ANNOUNCEMENT_FROM_RULES = 0;
 const MEASURED_COMPILE_REFUSALS_FROM_RULES = 0;
 
+/**
+ * Every kind Gate 0 DOES emit, counted on the same pass as the zeros above.
+ * `aria-at` and `announcement` are absent from both — that absence is the
+ * finding, and these tables are what make it a measurement.
+ */
+const MEASURED_KINDS_FROM_KEYS = {
+  'ax-node': 8,
+  rule: 13,
+  contrast: 1,
+  behavior: 11,
+  dom: 1,
+} as const;
+const MEASURED_KINDS_FROM_RULES = {
+  'ax-node': 7,
+  rule: 13,
+  contrast: 1,
+  behavior: 2,
+} as const;
+
 const ticket = { key: 'T-1', url: 'https://t.example.com/T-1', title: 't', body: '' };
 const substrate: Substrate = {
   kind: 'component',
@@ -100,6 +119,16 @@ describe('dead assistive-tech lane (aria-at / announcement)', () => {
     // Refusals are counted and pinned — never swallowed. A thrown compile would
     // fail the test; a refused compile must be visible here.
     expect(refusals).toHaveLength(MEASURED_COMPILE_REFUSALS_FROM_KEYS);
+
+    // POSITIVE CONTROL — the other half of the anti-vacuity guard.
+    //
+    // Pinning the inputs proves the loop had something to iterate; it does NOT
+    // prove the counter can see an assertion. If `countKinds` returned `{}` for
+    // everything, or the compiler emitted nothing at all, "0 aria-at" would
+    // still pass and this file would be dead while looking alive. Pinning the
+    // kinds that ARE emitted makes the zero above a measurement rather than a
+    // side effect of counting nothing.
+    expect(totals).toEqual(MEASURED_KINDS_FROM_KEYS);
     expect(totals['aria-at'] ?? 0).toBe(MEASURED_ARIA_AT_FROM_KEYS);
     expect(totals.announcement ?? 0).toBe(MEASURED_ANNOUNCEMENT_FROM_KEYS);
   });
@@ -126,6 +155,8 @@ describe('dead assistive-tech lane (aria-at / announcement)', () => {
     }
 
     expect(refusals).toHaveLength(MEASURED_COMPILE_REFUSALS_FROM_RULES);
+    // Positive control, as above: the counter demonstrably sees assertions.
+    expect(totals).toEqual(MEASURED_KINDS_FROM_RULES);
     expect(totals['aria-at'] ?? 0).toBe(MEASURED_ARIA_AT_FROM_RULES);
     expect(totals.announcement ?? 0).toBe(MEASURED_ANNOUNCEMENT_FROM_RULES);
   });
