@@ -1,0 +1,392 @@
+{
+  "measuredAt": "2026-08-14T08:32:45.008Z",
+  "refusalKindEnum": [
+    "unknown-codemod",
+    "missing-param",
+    "target-not-found",
+    "ambiguous-target",
+    "existing-behaviour",
+    "attribute-conflict",
+    "signal-missing",
+    "no-change",
+    "spec-tampered",
+    "io-error"
+  ],
+  "seamNote": "No shipped key→transform→params map. Dry-run used eval/phase5 fixHints. Runner FixOutcome has no kind field; phase5 adapter folds kind into reason or emits prose only.",
+  "coverageKeys": [
+    "act:97a4e1",
+    "pattern:generic-wrapper-has-no-aria-label",
+    "pattern:bypass-block-skip-link",
+    "pattern:focus-moves-into-region-on-open",
+    "pattern:composite-arrow-traversal",
+    "pattern:composite-arrow-boundary"
+  ],
+  "notCoveredKeys": [
+    "pattern:pointer-activation-reaches-target",
+    "pattern:dialog-focus-management"
+  ],
+  "tickets": [
+    {
+      "key": "DMSMVR-4569",
+      "compileKey": "act:97a4e1",
+      "transformExists": true,
+      "transformName": "name-card-icon-buttons",
+      "inCoverageTable": true,
+      "notCoveredProse": null,
+      "typedRefusalKind": null,
+      "patchProduced": true,
+      "typedPath": {
+        "ran": true,
+        "patchProduced": true,
+        "refusalKind": null,
+        "reason": null,
+        "evidence": null,
+        "filesChanged": [
+          "containers/react/src/fixtures/tickets.html"
+        ],
+        "changes": [
+          "Notes: named its \"+\" button \"Add Note\" (derived from what it creates, not from the heading)",
+          "Tasks: named its \"+\" button \"Add Task\" (derived from what it creates, not from the heading)",
+          "Activities: named its \"+\" button \"Add Activity\" (derived from what it creates, not from the heading)",
+          "Approvals: named its \"+\" button \"Add Activity\" (derived from what it creates, not from the heading)"
+        ]
+      },
+      "adapterPath": {
+        "ok": true,
+        "reason": null,
+        "parsedKindFromReason": null,
+        "parsedKindIsRefusalKindEnum": false
+      },
+      "predictedLevel": "D0-DETERMINISTIC",
+      "groundTruth": {
+        "phase2": "SOLVED",
+        "phase5": "PR-READY",
+        "fallback": "PR-READY",
+        "author": "codemod"
+      },
+      "mappingFit": "fit"
+    },
+    {
+      "key": "DMSMVR-4913",
+      "compileKey": "act:97a4e1",
+      "transformExists": true,
+      "transformName": "name-toolbar-actions",
+      "inCoverageTable": true,
+      "notCoveredProse": null,
+      "typedRefusalKind": null,
+      "patchProduced": true,
+      "typedPath": {
+        "ran": true,
+        "patchProduced": true,
+        "refusalKind": null,
+        "reason": null,
+        "evidence": null,
+        "filesChanged": [
+          "containers/react/src/fixtures/tickets.html"
+        ],
+        "changes": [
+          "Restore: named its icon-only toolbar button \"Restore\"",
+          "Archive: named its icon-only toolbar button \"Archive\""
+        ]
+      },
+      "adapterPath": {
+        "ok": true,
+        "reason": null,
+        "parsedKindFromReason": null,
+        "parsedKindIsRefusalKindEnum": false
+      },
+      "predictedLevel": "D0-DETERMINISTIC",
+      "groundTruth": {
+        "phase2": "SOLVED",
+        "phase5": "PR-READY",
+        "fallback": "PR-READY",
+        "author": "codemod"
+      },
+      "mappingFit": "fit"
+    },
+    {
+      "key": "DMSMVR-4209",
+      "compileKey": "pattern:generic-wrapper-has-no-aria-label",
+      "transformExists": true,
+      "transformName": "strip-generic-aria-label",
+      "inCoverageTable": true,
+      "notCoveredProse": null,
+      "typedRefusalKind": null,
+      "patchProduced": true,
+      "typedPath": {
+        "ran": true,
+        "patchProduced": true,
+        "refusalKind": null,
+        "reason": null,
+        "evidence": null,
+        "filesChanged": [
+          "containers/react/src/fixtures/tickets.html"
+        ],
+        "changes": [
+          "removed aria-label=\"record-title\" from a generic <div> wrapper",
+          "removed aria-label=\"record-sub-info\" from a generic <div> wrapper"
+        ]
+      },
+      "adapterPath": {
+        "ok": true,
+        "reason": null,
+        "parsedKindFromReason": null,
+        "parsedKindIsRefusalKindEnum": false
+      },
+      "predictedLevel": "D0-DETERMINISTIC",
+      "groundTruth": {
+        "phase2": "SOLVED",
+        "phase5": "PR-READY",
+        "fallback": "PR-READY",
+        "author": "codemod"
+      },
+      "mappingFit": "fit"
+    },
+    {
+      "key": "DMSMVR-4196",
+      "compileKey": "pattern:bypass-block-skip-link",
+      "transformExists": true,
+      "transformName": "insert-skip-link",
+      "inCoverageTable": true,
+      "notCoveredProse": null,
+      "typedRefusalKind": null,
+      "patchProduced": true,
+      "typedPath": {
+        "ran": true,
+        "patchProduced": true,
+        "refusalKind": null,
+        "reason": null,
+        "evidence": null,
+        "filesChanged": [
+          "containers/react/src/fixtures/tickets.html"
+        ],
+        "changes": [
+          "inserted a skip link immediately before the bypassed block \"t4196-nav\", so its target follows it",
+          "made #t4196-main focusable with tabindex=\"-1\" and role=\"main\""
+        ]
+      },
+      "adapterPath": {
+        "ok": true,
+        "reason": null,
+        "parsedKindFromReason": null,
+        "parsedKindIsRefusalKindEnum": false
+      },
+      "predictedLevel": "D0-DETERMINISTIC",
+      "groundTruth": {
+        "phase2": "SOLVED",
+        "phase5": "PR-READY",
+        "fallback": "PR-READY",
+        "author": "codemod"
+      },
+      "mappingFit": "fit"
+    },
+    {
+      "key": "DMSMVR-4195",
+      "compileKey": "pattern:focus-moves-into-region-on-open",
+      "transformExists": true,
+      "transformName": "focus-region-on-open",
+      "inCoverageTable": true,
+      "notCoveredProse": null,
+      "typedRefusalKind": null,
+      "patchProduced": true,
+      "typedPath": {
+        "ran": true,
+        "patchProduced": true,
+        "refusalKind": null,
+        "reason": null,
+        "evidence": null,
+        "filesChanged": [
+          "containers/react/src/fixtures/tickets.html"
+        ],
+        "changes": [
+          "focus moves into #t4195-overlay when #t4195-go opens it"
+        ]
+      },
+      "adapterPath": {
+        "ok": true,
+        "reason": null,
+        "parsedKindFromReason": null,
+        "parsedKindIsRefusalKindEnum": false
+      },
+      "predictedLevel": "D0-DETERMINISTIC",
+      "groundTruth": {
+        "phase2": "SOLVED",
+        "phase5": "PR-READY",
+        "fallback": "PR-READY",
+        "author": "codemod"
+      },
+      "mappingFit": "fit"
+    },
+    {
+      "key": "DMSMVR-5055",
+      "compileKey": "pattern:composite-arrow-traversal",
+      "transformExists": true,
+      "transformName": "apply-roving-tabindex",
+      "inCoverageTable": true,
+      "notCoveredProse": null,
+      "typedRefusalKind": null,
+      "patchProduced": true,
+      "typedPath": {
+        "ran": true,
+        "patchProduced": true,
+        "refusalKind": null,
+        "reason": null,
+        "evidence": null,
+        "filesChanged": [
+          "containers/react/src/fixtures/tickets.html"
+        ],
+        "changes": [
+          "applied the APG roving-tabindex recipe to #t5055-results, with the boundary held at both ends"
+        ]
+      },
+      "adapterPath": {
+        "ok": true,
+        "reason": null,
+        "parsedKindFromReason": null,
+        "parsedKindIsRefusalKindEnum": false
+      },
+      "predictedLevel": "D0-DETERMINISTIC",
+      "groundTruth": {
+        "phase2": "SOLVED",
+        "phase5": "PR-READY",
+        "fallback": "PR-READY",
+        "author": "codemod"
+      },
+      "mappingFit": "fit"
+    },
+    {
+      "key": "DMSMVR-5110",
+      "compileKey": "pattern:composite-arrow-traversal",
+      "transformExists": true,
+      "transformName": "apply-roving-tabindex",
+      "inCoverageTable": true,
+      "notCoveredProse": null,
+      "typedRefusalKind": null,
+      "patchProduced": true,
+      "typedPath": {
+        "ran": true,
+        "patchProduced": true,
+        "refusalKind": null,
+        "reason": null,
+        "evidence": null,
+        "filesChanged": [
+          "containers/react/src/fixtures/tickets.html"
+        ],
+        "changes": [
+          "applied the APG roving-tabindex recipe to #t5110-nav, with the boundary held at both ends"
+        ]
+      },
+      "adapterPath": {
+        "ok": true,
+        "reason": null,
+        "parsedKindFromReason": null,
+        "parsedKindIsRefusalKindEnum": false
+      },
+      "predictedLevel": "D0-DETERMINISTIC",
+      "groundTruth": {
+        "phase2": "SOLVED",
+        "phase5": "PR-READY",
+        "fallback": "PR-READY",
+        "author": "codemod"
+      },
+      "mappingFit": "fit"
+    },
+    {
+      "key": "DMSMVR-5192",
+      "compileKey": "pattern:composite-arrow-boundary",
+      "transformExists": true,
+      "transformName": "apply-roving-tabindex",
+      "inCoverageTable": true,
+      "notCoveredProse": null,
+      "typedRefusalKind": "existing-behaviour",
+      "patchProduced": false,
+      "typedPath": {
+        "ran": true,
+        "patchProduced": false,
+        "refusalKind": "existing-behaviour",
+        "reason": "#t5192-nav already binds keydown. This transform only ADDS behaviour, and a second listener cannot undo what the first one does — both run. The defect here is wrong logic, not missing logic, and repairing it means rewriting a handler of unknown shape. Measured on DMSMVR-5192: injecting alongside the existing handler left focus escaping exactly as before while reporting success.",
+        "evidence": [
+          "containers/react/src/fixtures/tickets.html: const root = document.getElementById('t5192-nav') … root.addEventListener('keydown' (variable)"
+        ],
+        "filesChanged": null,
+        "changes": null
+      },
+      "adapterPath": {
+        "ok": false,
+        "reason": "existing-behaviour: #t5192-nav already binds keydown. This transform only ADDS behaviour, and a second listener cannot undo what the first one does — both run. The defect here is wrong logic, not missing logic, and repairing it means rewriting a handler of unknown shape. Measured on DMSMVR-5192: injecting alongside the existing handler left focus escaping exactly as before while reporting success. [containers/react/src/fixtures/tickets.html: const root = document.getElementById('t5192-nav') … root.addEventListener('keydown' (variable)]",
+        "parsedKindFromReason": "existing-behaviour",
+        "parsedKindIsRefusalKindEnum": true
+      },
+      "predictedLevel": "D2-HARD",
+      "groundTruth": {
+        "phase2": "refused",
+        "phase5": "FIX-REFUSED",
+        "fallback": "PR-READY",
+        "author": "model"
+      },
+      "mappingFit": "fit"
+    },
+    {
+      "key": "DMSMVR-5071",
+      "compileKey": "pattern:pointer-activation-reaches-target",
+      "transformExists": false,
+      "transformName": null,
+      "inCoverageTable": false,
+      "notCoveredProse": "the fix is app-specific overlay state management — deciding *when* the overlay may tear down relative to the pointer sequence. No bounded pattern covers it, and a transform that guessed would be authoring logic, not applying a recipe.",
+      "typedRefusalKind": null,
+      "patchProduced": false,
+      "typedPath": {
+        "ran": false,
+        "patchProduced": false,
+        "refusalKind": null,
+        "reason": null,
+        "evidence": null
+      },
+      "adapterPath": {
+        "ok": false,
+        "reason": "the fix is app-specific overlay state management — deciding *when* the overlay may tear down relative to the pointer sequence. No bounded pattern covers it, and a transform that guessed would be authoring logic, not applying a recipe.",
+        "parsedKindFromReason": null,
+        "parsedKindIsRefusalKindEnum": false
+      },
+      "predictedLevel": "UNDECIDABLE",
+      "groundTruth": {
+        "phase2": "refused",
+        "phase5": "FIX-REFUSED",
+        "fallback": "PR-READY",
+        "author": "model"
+      },
+      "mappingFit": "MISFIT: model-solved but mapped UNDECIDABLE"
+    },
+    {
+      "key": "DMSMVR-4584",
+      "compileKey": "pattern:dialog-focus-management",
+      "transformExists": false,
+      "transformName": null,
+      "inCoverageTable": false,
+      "notCoveredProse": "a browser-supplied confirm() is not an element in the page, so there is nothing to focus-manage. The human fix replaces window.confirm with a new ConfirmDialog component across 14 files — that is a component being written, not a pattern being applied.",
+      "typedRefusalKind": null,
+      "patchProduced": false,
+      "typedPath": {
+        "ran": false,
+        "patchProduced": false,
+        "refusalKind": null,
+        "reason": null,
+        "evidence": null
+      },
+      "adapterPath": {
+        "ok": false,
+        "reason": "a browser-supplied confirm() is not an element in the page, so there is nothing to focus-manage. The human fix replaces window.confirm with a new ConfirmDialog component across 14 files — that is a component being written, not a pattern being applied.",
+        "parsedKindFromReason": null,
+        "parsedKindIsRefusalKindEnum": false
+      },
+      "predictedLevel": "UNDECIDABLE",
+      "groundTruth": {
+        "phase2": "refused",
+        "phase5": "FIX-REFUSED",
+        "fallback": "PR-READY",
+        "author": "model"
+      },
+      "mappingFit": "MISFIT: model-solved but mapped UNDECIDABLE"
+    }
+  ]
+}

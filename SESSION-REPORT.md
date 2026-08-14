@@ -1,47 +1,101 @@
-# SESSION-REPORT: gate-parity
+# FAILS
 
-Branch: `fix/gate-parity` (based on `main` / `b1c6f0c`)
-Verifier after fix: **`oracle-c967892dbaa5`**
+D1 refusal-kind falsifier: the proposed `RefusalKind` → difficulty mapping does not survive the measured record. Two of the three load-bearing refusals never emit a `RefusalKind` at all, and both were model-solved; 4584 does **not** emit `target-not-found`.
 
-## Defect
+## Verdict (kill question)
 
-`verify()` took its gates as a caller-supplied array. The runner wired four gates (G2a, G2b, G8, G6) and ran G5 separately; the MCP server wired eight. Thirteen of twenty-three `act:` templates are `engineRule` (`kind:'rule'`), which only G1 can decide. Those tickets reached step 5 as INCONCLUSIVE and were reported as `BASELINE-DID-NOT-REPRODUCE`, a lie: the baseline was never decidable.
+**FAILS.** Dry-running the fix path and reading typed `RefusalKind` cannot score difficulty for the tickets that matter most.
 
-## 1. One gate set, owned by the oracle
+- **DMSMVR-5192**: emits exact `existing-behaviour` → predicted `D2-HARD` → ground truth model-solved. This one cell holds.
+- **DMSMVR-5071** and **DMSMVR-4584**: emit **no** `RefusalKind` (adapter prose only, no transform selected). Predicted `UNDECIDABLE` ("capability gap, not a hard ticket"). Ground truth: both `PR-READY` via `model:cursor-agent` in `eval/fix-agent/phase5-fallback-results.json`. That is the same outcome class as 5192, mis-scored.
+- **4584 specifically**: does **not** emit `target-not-found`. Measured adapter reason is the `NOT_COVERED` prose about `window.confirm` / ConfirmDialog across 14 files. The design's feared `target-not-found` → `UNKNOWN` path is not what the code emits. The real failure is worse: **no kind**, routed to `UNDECIDABLE`, for a ticket the bot demonstrably handles.
 
-`packages/a11y-verify/src/standard-gates.ts` exports:
+## Method
 
-- `STANDARD_VERIFY_GATE_IDS` / `createStandardGates(session, { reset })` — G1, G2a, G2b, G8, G7, G4, G6, G3
-- G5 stays pipeline-only (needs a before/after pair; runner step 11)
-- `ASSERTION_KIND_DECIDED_BY` — kind → required gate
+Measurement-only script: `eval/d1-refusal-falsifier/dry-run.mjs` (no production `src/` edits).
 
-Consumers: `packages/runner/src/run.ts` and `packages/mcp-server/src/operations.ts` both call `createStandardGates`. Eval harnesses (`calibrate-full.mjs`, `eval/phase2/run.mjs`) were switched too so re-measure uses the same composition.
+Two real paths per ticket:
 
-Lock test: `packages/a11y-verify/test/standard-gates.test.ts` fails if runner or mcp-server introduce a second `gates: [ create*Gate…` literal or a local `gatesFor` that rebuilds the set.
+1. `createCodemodFixer().fix(...)` when the phase5 eval supplies a `fixHint` (typed `RefusalKind` source of truth).
+2. `createStagedCodemodFixer().fix(...)` (what `runTicket` step 7 actually sees).
 
-## 2. Typed undecidable outcome
+Ticket table, compile keys, and fixHints copied from `eval/phase5/run.mjs`. Standing baselines were not modified.
 
-`gateCoverageGaps(spec, gateIds)` lists assertions the composed set cannot decide.
+Blocked without inventing a seam: **no shipped `key → transform → params` map**. Dry-run used the eval's hardcoded `fixHint`s. That absence is itself a finding (CURSOR-TASK notes it "pays twice").
 
-Runner outcome: **`GATE-SET-INCOMPLETE`** (fields: `compileKey`, `gaps[]` with `assertionId`, `assertionKind`, `missingGate`). Fired after open, before baseline. Action text explicitly says not to treat it as `BASELINE-DID-NOT-REPRODUCE`.
+## RefusalKind enum (closed set)
 
-MCP / CLI: `verifySpec` status **`undecidable-spec`** with the same `gaps`.
+From `packages/codemod/src/types.ts`:
 
-Regression test: `escalations.test.ts` injects the old four-gate set via `deps.composeGates` against `act:5f99a7` and asserts `GATE-SET-INCOMPLETE` naming G1.
+`unknown-codemod` · `missing-param` · `target-not-found` · `ambiguous-target` · `existing-behaviour` · `attribute-conflict` · `signal-missing` · `no-change` · `spec-tampered` · `io-error`
 
-## 3. Derived `VERIFIER_VERSION`
+Runner seam: `FixOutcome` refusal has **only** `reason: string` (no `kind` field). `runner-adapter` folds kind into `[kind] …`; phase5 `fixer.mjs` folds into `kind: …` when a transform refuses, or emits bare prose for `NOT_COVERED`.
 
-Was frozen at `'0.0.1'` across 122 commits. Now:
+## Per-ticket dry-run table
 
-```
-oracle- + sha256(JSON.stringify({ gates, kindToGate, pipelineOnly: ['G5'] })).slice(0, 12)
-```
+| Ticket | compileKey | Transform | Patch? | Typed RefusalKind | Adapter | Predicted | Ground truth | Fit |
+|---|---|---|---|---|---|---|---|---|
+| DMSMVR-4569 | act:97a4e1 | name-card-icon-buttons | yes | (none) | ok | D0-DETERMINISTIC | codemod PR-READY | fit |
+| DMSMVR-4913 | act:97a4e1 | name-toolbar-actions | yes | (none) | ok | D0-DETERMINISTIC | codemod PR-READY | fit |
+| DMSMVR-4209 | pattern:generic-wrapper-has-no-aria-label | strip-generic-aria-label | yes | (none) | ok | D0-DETERMINISTIC | codemod PR-READY | fit |
+| DMSMVR-4196 | pattern:bypass-block-skip-link | insert-skip-link | yes | (none) | ok | D0-DETERMINISTIC | codemod PR-READY | fit |
+| DMSMVR-4195 | pattern:focus-moves-into-region-on-open | focus-region-on-open | yes | (none) | ok | D0-DETERMINISTIC | codemod PR-READY | fit |
+| DMSMVR-5055 | pattern:composite-arrow-traversal | apply-roving-tabindex | yes | (none) | ok | D0-DETERMINISTIC | codemod PR-READY | fit |
+| DMSMVR-5110 | pattern:composite-arrow-traversal | apply-roving-tabindex | yes | (none) | ok | D0-DETERMINISTIC | codemod PR-READY | fit |
+| DMSMVR-5192 | pattern:composite-arrow-boundary | apply-roving-tabindex | no | **existing-behaviour** | `existing-behaviour: …` | D2-HARD | model PR-READY | fit |
+| DMSMVR-5071 | pattern:pointer-activation-reaches-target | **(none)** | no | **(none)** | prose only | UNDECIDABLE | model PR-READY | **MISFIT** |
+| DMSMVR-4584 | pattern:dialog-focus-management | **(none)** | no | **(none)** | prose only | UNDECIDABLE | model PR-READY | **MISFIT** |
 
-Evaluates to **`oracle-c967892dbaa5`**. Surfaced on every `VerifyResult.verifierVersion` (unchanged call sites).
+Exact emitted strings for the three refusals:
 
-## 4. Re-measure (standing baselines never edited)
+- **5192** typed kind: `existing-behaviour`
+  - reason: `#t5192-nav already binds keydown. This transform only ADDS behaviour…`
+- **5071** typed kind: **absent** (transform never called)
+  - adapter reason: `the fix is app-specific overlay state management — deciding *when* the overlay may tear down relative to the pointer sequence. No bounded pattern covers it, and a transform that guessed would be authoring logic, not applying a recipe.`
+- **4584** typed kind: **absent** (transform never called)
+  - adapter reason: `a browser-supplied confirm() is not an element in the page, so there is nothing to focus-manage. The human fix replaces window.confirm with a new ConfirmDialog component across 14 files — that is a component being written, not a pattern being applied.`
 
-Standing sha256 (unchanged after the run):
+Raw JSON: `eval/d1-refusal-falsifier/dry-run-results.json`.
+
+## Confusion table (predicted level vs actual outcome)
+
+| Predicted (from dry-run) | Actual (fallback author / phase5) | Tickets |
+|---|---|---|
+| D0-DETERMINISTIC | codemod PR-READY (~1s class) | 4569, 4913, 4209, 4196, 4195, 5055, 5110 |
+| D2-HARD | model PR-READY (73–107s class) | 5192 |
+| UNDECIDABLE | model PR-READY (same class as 5192) | **5071, 4584** |
+| D3-HUMAN | (none in this set) | — |
+| UNKNOWN | (none in this set) | — |
+
+No ticket emitted `signal-missing` or `target-not-found` on this dry-run. The D3 and feared-UNKNOWN rows are empty against ground truth here.
+
+## How much signal RefusalKind carries
+
+On the ten real tickets: **almost none as a difficulty instrument.**
+
+- Only **one** of ten tickets produces a typed refusal kind: `existing-behaviour` (5192).
+- Two of three known refusals never enter the enum.
+- `signal-missing` (the design's D3 signal) does not appear on this corpus at all (4569 now patches; the kind exists in transforms for missing naming signals, but not on these ten outcomes).
+- Across transform source, call sites skew to `target-not-found` and `io-error` (locator / apply failures), not to the two kinds the difficulty table leans on. The enum is rich in declaration and poor in discriminating the measured refusals.
+
+## What blocked measurement
+
+1. **No shipped key → transform → params map.** `eval/phase5/fixer.mjs` has `COVERAGE` (key → prose) and `NOT_COVERED` (key → prose), not key → codemod name. Selecting a transform requires eval-local `fixHint`. Without that, dry-run as an automatic instrument does not start.
+2. **5071 / 4584 are refused before any transform runs.** There is no `RefusalKind` to read; inventing one would be reinterpreting prose.
+3. **Runner contract drops the type.** Even when a transform refuses, step 7 consumers see a string unless they parse a prefix.
+
+## What would fix it (if anyone still wants difficulty scoring)
+
+1. **Do not score difficulty from `RefusalKind` alone.** The phase5 coverage split already exists: in `COVERAGE` vs in `NOT_COVERED`. Measured: `NOT_COVERED` tickets (5071, 4584) are model-solvable, same as `existing-behaviour`. Map both to model territory (`D2-HARD`), not `UNDECIDABLE`.
+2. **If a typed kind is required at the adapter**, add an adapter-level kind for "no bounded pattern" (e.g. `no-pattern`) distinct from transform `RefusalKind`, and treat it like `existing-behaviour` for routing. Do not pretend it is `target-not-found`.
+3. **A richer enum does not fix 5071/4584.** They never call a transform. Enriching `RefusalKind` without wiring a transform (or an adapter kind) changes nothing.
+4. **Abandon dry-run-as-difficulty** is the honest alternative: phase5 + fallback outcomes already classify D0 vs model-reachable. Building the missing key→transform map "pays twice" and still leaves the `NOT_COVERED` blind spot.
+
+## Gates
+
+Baseline before measurement: `pnpm -r build && pnpm -r typecheck && pnpm -r test` → **1399 passed**.
+
+Standing baseline sha256 (unchanged):
 
 | Artifact | sha256 |
 |---|---|
@@ -49,67 +103,4 @@ Standing sha256 (unchanged after the run):
 | `eval/phase2/results.json` | `a764f1a812cd4edd71a14b2f48bdd6155d9c7b7025420fc9b54d74020998a630` |
 | `eval/fix-agent/phase5-fallback-results.json` | `e47341fa56c8ae6ec0d535f8b9b690dcbadb254c6b76c0fcbd849ff8a9ab636e` |
 
-New results under `eval/gate-parity/` (see `COMPARISON.md`).
-
-### Calibration
-
-| | before | after |
-|---|---|---|
-| false-PASS | **0/106** | **0/106** |
-| correctly FAILed | 92/106 | 92/106 |
-| false-FAIL | 11/123 | 11/123 |
-| Changed rows | | **0** |
-
-False-PASS stayed 0. No halt.
-
-Standing calibration already ran G1; adding G3/G4/G8 (skipped when unused) moved no ACT verdicts.
-
-### Phase 2
-
-Before/after: **7 SOLVED / 2 REFUSED / 1 FIX-REFUSED**. Every row unchanged.
-
-Cause: none of the ten eval tickets routes to an `engineRule` template (the set is shaped like the old four-gate wiring). Expanding the gate set does not change those outcomes.
-
-### Phase5 fallback
-
-Before/after: **10/10 PR-READY**. Every row unchanged. Same reason as phase 2.
-
-### What *did* become decidable on the runner
-
-These thirteen `act:` templates emit `kind:'rule'` and were undecidable on the runner’s old four-gate set. They are now covered by G1 via `createStandardGates`:
-
-| key | axe rule |
-|---|---|
-| `act:59796f` | `input-image-alt` |
-| `act:5f99a7` | `aria-valid-attr` |
-| `act:5c01ea` | `aria-allowed-attr` |
-| `act:674b10` | `aria-roles` |
-| `act:4e8ab6` | `aria-required-attr` |
-| `act:bc4a75` | `aria-required-children` |
-| `act:6cfa84` | `aria-hidden-focus` |
-| `act:a25f45` | `td-headers-attr` |
-| `act:b5c3f8` | `html-has-lang` |
-| `act:bf051a` | `html-lang-valid` |
-| `act:2779a5` | `document-title` |
-| `act:b4f0c3` | `meta-viewport` |
-| `act:bc659a` | `meta-refresh` |
-
-An incomplete gate set against any of these now escalates as `GATE-SET-INCOMPLETE` instead of lying at step 5.
-
-## Existing tests changed
-
-| File | Reason |
-|---|---|
-| `packages/runner/test/escalations.test.ts` | Added `GATE-SET-INCOMPLETE` case; injects the old 4-gate wiring via `composeGates` to prove the mislabel cannot return as `BASELINE-DID-NOT-REPRODUCE`. |
-| `packages/a11y-verify/test/standard-gates.test.ts` | **New** lock + coverage + version tests. |
-| `packages/cli/src/commands.ts` | Handle `undecidable-spec` (typecheck required after MCP union widened). |
-| `packages/mcp-server/src/tools.ts` | Same for the MCP tool response path. |
-| `packages/a11y-verify/scripts/calibrate-full.mjs` | Use `createStandardGates`; optional `GATE_PARITY_OUT` so standing `calibration-full.json` is not overwritten. |
-| `eval/phase2/run.mjs` | Use `createStandardGates`; optional `GATE_PARITY_OUT`. |
-| `eval/fix-agent/phase5-fallback.mjs` | Optional `GATE_PARITY_OUT` only (runner already uses the standard set). |
-
-No standing baseline expectations were edited. No codemod package touched. No LEARNING.md edit.
-
-## Gates at finish
-
-`pnpm -r build && pnpm -r typecheck && pnpm -r test` must be green on this branch before this report is considered done.
+Reproduce: `node eval/d1-refusal-falsifier/dry-run.mjs`

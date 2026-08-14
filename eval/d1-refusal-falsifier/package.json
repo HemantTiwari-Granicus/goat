@@ -1,0 +1,10 @@
+{
+  "name": "@wcag-bot/eval-d1-refusal-falsifier",
+  "private": true,
+  "type": "module",
+  "description": "Measurement-only dry-run of RefusalKind for the D1 difficulty-design falsifier. Not a shipped package.",
+  "dependencies": {
+    "@wcag-bot/gate0": "workspace:*",
+    "@wcag-bot/codemod": "workspace:*"
+  }
+}

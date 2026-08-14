@@ -21,6 +21,15 @@ importers:
         specifier: ^3.0.5
         version: 3.2.7(@types/node@22.20.1)(tsx@4.23.12)
 
+  eval/d1-refusal-falsifier:
+    dependencies:
+      '@wcag-bot/codemod':
+        specifier: workspace:*
+        version: link:../../packages/codemod
+      '@wcag-bot/gate0':
+        specifier: workspace:*
+        version: link:../../packages/gate0
+
   eval/fix-agent:
     dependencies:
       '@wcag-bot/a11y-verify':
