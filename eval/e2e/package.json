@@ -1,0 +1,17 @@
+{
+  "name": "@wcag-bot/eval-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@wcag-bot/assertion-spec": "workspace:*",
+    "@wcag-bot/runner": "workspace:*",
+    "@wcag-bot/scm-adapter": "workspace:*",
+    "@types/node": "^22.10.5",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.5"
+  }
+}
