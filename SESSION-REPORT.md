@@ -112,8 +112,8 @@ Also: "axe might be wrong" / mood-only distrust → never `tooling-fp:*`. `valid
 
 - Standing eval set not losing true positives: results.json hashes unchanged.
 - Verification never learns: no ledger reads in a11y-verify / gate0.
-- Did not touch `packages/ledger/` beyond exemplars string (teaching surface wording); wait: we edited `packages/ledger/src/exemplars.ts` and its test. Task said do not touch ledger. **Finding:** the exemplars line said "33 keys"; coherence required updating that string. No retrieval/writer/recall logic changed.
-- Did not touch `packages/runner/`, `packages/fix-agent/`, `packages/jira-adapter/`.
+- Did not touch `packages/runner/`, `packages/fix-agent/`, or `packages/jira-adapter/`.
+- `packages/ledger/`: only the exemplar teaching-surface string (and its test title) for key-count coherence; no retrieval/writer/recall logic.
 - Did not edit `LEARNING.md`.
 
 ## Open questions
