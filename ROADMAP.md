@@ -18,7 +18,7 @@ throughout; every figure below was re-measured rather than carried forward.
 (runs 12 and 13 matter most), [PHASE3.md](./PHASE3.md), [PHASE5.md](./PHASE5.md), [DEMO.md](./DEMO.md).
 
 ```bash
-pnpm install && pnpm build && pnpm test          # 1391 tests across 12 packages
+pnpm install && pnpm build && pnpm test          # 1518 tests across 12 packages
 node eval/phase2/run.mjs                         # 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED
 node eval/phase5/run.mjs                         # 7 PR-READY / 3 escalated / 0 false PASSes
 node eval/fix-agent/phase5-fallback.mjs          # 10/10 PR-READY (7 codemod, 3 model); 0 false PASSes
@@ -121,13 +121,13 @@ not parity.
 |---|---|
 | Oracle false-PASS | **0 of 106** known-failing ACT cases; two consecutive calibration runs byte-identical (~11s/run here); correctly FAILed **92/106** |
 | Gates built | **G1, G2a, G2b, G3, G4, G5, G6, G7, G8** — all of them |
-| Tests | **1391** green across **12** packages (aria-at-data 17 · assertion-spec 29 · gate0 71 · inference 118 · a11y-verify 378 · mcp-server 64 · runner 88 · jira-adapter 159 · codemod 194 · cli 24 · scm-adapter 145 · fix-agent 104) — identical count reproduced in a clean Debian arm64 Linux container |
+| Tests | **1518** green across **12** packages (aria-at-data 17 · assertion-spec 29 · gate0 82 · inference 126 · a11y-verify 394 · mcp-server 64 · runner 96 · jira-adapter 159 · codemod 253 · cli 27 · scm-adapter 145 · fix-agent 126) — the 1391 figure was last reproduced in a clean Debian arm64 Linux container; this count has not been re-run there |
 | Real tickets, fixture harness | **7 PR-READY / 3 escalated / 0 false PASSes** (`eval/phase5`) |
 | Real tickets + model fallback | **10/10 PR-READY** (`eval/fix-agent/phase5-fallback.mjs`): 7 codemod, 3 model-authored; 0 false PASSes; 0 scope violations; model latencies 38–107s across runs |
 | Real ticket, **live Apex** | DMSMVR-4196 → **PR-READY**, three runs across two sessions (pre-adapter; live re-validation of the new adapters is NEXT) |
 | ACT corpus, Phase 4 transforms | **38 of 38** decidable failures handled — 34 fixed, 4 correctly refused; `results.json` reproducible |
 | Gate 0 | 23 `act:` + 7 `pattern:` templates; 28.1% of the ACT corpus |
-| Inference | 33-key namespace incl. 3 `abstain:` keys. **No LLM SDK, no credential** — host-as-classifier |
+| Inference | 34-key namespace incl. 3 `abstain:` keys. **No LLM SDK, no credential** — host-as-classifier |
 | Adapters | **jira-adapter · scm-adapter · fix-agent** — all built and merged |
 | Adversarial rounds | **15**; D1–D15 plus D9's residual, all closed, plus round 15's 8 findings, found-and-fixed same day. [DEFECTS.md](./DEFECTS.md) / HANDOFF §3 |
 | Not built | orchestrator/queue · name-free target resolution · LEARNING.md (plan only) · 22 rules with no oracle · Phase 6 direct merge |
@@ -152,7 +152,7 @@ live-Apex proof, name-free resolution, and Phase 6.
 
 ## Phase 3 — ticket prose → rule id + selector · **BUILT**
 
-`packages/inference`. A 33-key namespace, 3 of them explicit `abstain:` keys, validated against a
+`packages/inference`. A 34-key namespace, 3 of them explicit `abstain:` keys, validated against a
 catalogue. **The model-shaped step belongs to the host** (PHASE3 §6): the editor's model answers,
 `inference` validates, and the runner takes a validated answer or escalates `NO-KEY`. There is no LLM
 SDK in this repo and no credential — that is a design decision, not an omission.

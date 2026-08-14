@@ -113,11 +113,11 @@ ticket→PR bot. [NEXT.md](./NEXT.md) is the short-horizon queue and the defect 
 | `packages/aria-at-data` | **Done.** 40 patterns, 539 assertions, 395 P1, per-assertion gate routing. 17 tests green. |
 | `packages/act-corpus` | **Vendored.** 1,134 ACT cases, 91 rules, fixability triage, 35-rule codemod backlog. |
 | `packages/assertion-spec` | **Done.** IR + zod validation + tamper-evident hash + **enforced write boundary** (`checkScope`). 23 tests. |
-| `packages/gate0` | **Done.** Deterministic key→spec compiler. 23 `act:` rule templates (13 delegating to axe) + **7 `pattern:` templates** (Phase 3a), refuses what it cannot decide. 70 tests. |
-| `packages/a11y-verify` | **Every gate built** — G1, G2a, G2b, G3, G4, **G5**, G6, G7, G8. 276 tests. |
-| `packages/inference` | **Done.** 33-key catalogue (23 `act:` + 7 `pattern:` + **3 `abstain:`**), classifier prompt, server-side validator, deterministic baseline. No LLM SDK, no credential. 108 tests. |
+| `packages/gate0` | **Done.** Deterministic key→spec compiler. 23 `act:` rule templates (13 delegating to axe) + **8 `pattern:` templates** (Phase 3a + `keyboard-focus-exposes-tooltip`), refuses what it cannot decide. 82 tests. |
+| `packages/a11y-verify` | **Every gate built** — G1, G2a, G2b, G3, G4, **G5**, G6, G7, G8. 394 tests. |
+| `packages/inference` | **Done.** 34-key catalogue (23 `act:` + 8 `pattern:` + **3 `abstain:`**), classifier prompt, server-side validator, deterministic baseline. No LLM SDK, no credential. 126 tests. |
 | `packages/runner` | **Done.** `runTicket` — PHASE5 §0's twelve steps. Outcome is a discriminated union, one variant per escalation cause. 59 tests. |
-| `packages/codemod` | **Done.** File-based transforms; a patch is data and only the runner writes. 101 tests. |
+| `packages/codemod` | **Done.** File-based transforms; a patch is data and only the runner writes. Every emitted edit is re-parsed: `.ts/.tsx/.js/.jsx/.mjs/.cjs` (TypeScript) · `.vue` (SFC **plus** its script blocks) · `.svelte` · `.scss`/`.css` (postcss) · `.html`/`.htm` (parse5, fatal-code policy + tag-name check). **No extension is skipped**; anything else refuses. 253 tests. |
 | `packages/mcp-server` | **Done.** stdio MCP server, 5 tools, zero new deps (hand-rolled JSON-RPC). Host-as-classifier. 55 tests. |
 | `packages/cli` | **Done.** `wcag` — the same operations from a terminal, over one implementation. 17 tests. |
 
@@ -530,7 +530,7 @@ broken.
 ```bash
 pnpm install
 pnpm --filter @wcag-bot/aria-at-data build:data   # regenerate corpus JSON
-pnpm test                                          # all packages — 1391, ~1 min
+pnpm test                                          # all packages — 1518, ~1 min
 pnpm typecheck
 
 # The four gates. Each asserts measured numbers exactly; a move is a finding.
