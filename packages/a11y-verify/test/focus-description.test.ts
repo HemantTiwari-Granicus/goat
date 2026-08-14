@@ -105,6 +105,19 @@ describe('focus-exposes-description', () => {
     expect(r.target[0]?.actual).toMatch(/expose a non-empty accessible description/);
   });
 
+  it('abstains rather than PASSing when one action is unreachable in a shadow root', async () => {
+    // The false-PASS guard for the selector change. #shadow-actions holds one
+    // correct action and one focusable action inside a shadow root with no
+    // description at all. A CSS path rooted at the group cannot address the
+    // shadow one, so it must abstain — skipping it would PASS the group on the
+    // strength of the correct action while the undescribed one went unmeasured,
+    // and abstain→PASS is the one direction that is never safe here.
+    const r = await run([scenario('#shadow-actions')], '#shadow-actions');
+    expect(r.verdict).toBe('INCONCLUSIVE');
+    expect(r.target[0]?.reason).toMatch(/shadow boundary/);
+    expect(r.verdict).not.toBe('PASS');
+  });
+
   it('abstains when the named group contains no focusable action', async () => {
     const r = await run([scenario('#no-focusable-actions')], '#no-focusable-actions');
     expect(r.verdict).toBe('INCONCLUSIVE');

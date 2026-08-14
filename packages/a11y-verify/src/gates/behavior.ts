@@ -806,6 +806,15 @@ async function runScenario(
       // matches the ticket's "tabbing through the page actions".
       for (let i = 0; i < focusables.length; i++) {
         const target = focusables[i]!;
+        if (target.selector === null) {
+          // A focusable action the enumerator cannot address. Abstaining is the
+          // only safe answer: continuing would report a verdict for the group
+          // while ignoring one of its actions.
+          return undecided(
+            id,
+            `${target.label} in ${actions} sits behind a shadow boundary and cannot be addressed from the group, so its accessible description was never observed`,
+          );
+        }
         if (i === 0) {
           await page.locator(target.selector).first().focus().catch(() => undefined);
         } else {
@@ -1896,7 +1905,14 @@ async function describeActiveElement(page: Page): Promise<string> {
 }
 
 interface FocusableInGroup {
-  readonly selector: string;
+  /**
+   * `null` when the element is focusable but cannot be addressed by a CSS
+   * selector rooted at the group — it sits behind a shadow boundary. The
+   * caller must abstain rather than skip it: dropping a focusable action
+   * silently would let a group PASS while containing an action nobody looked
+   * at, which is a false PASS.
+   */
+  readonly selector: string | null;
   readonly label: string;
 }
 
@@ -1963,13 +1979,16 @@ async function listFocusableInGroup(page: Page, group: string): Promise<Focusabl
             node = parent;
           }
           if (node !== root) {
-            // Not addressable from the group root. Skip it rather than emit a
-            // selector that resolves to the wrong element: a wrong description
-            // is worse than one fewer measured action, and dropping every
-            // action makes the scenario abstain, which is the honest outcome.
-            continue;
+            // Not addressable from the group root (a shadow boundary). Report
+            // it with a null selector so the caller ABSTAINS. Emitting a
+            // best-guess selector could resolve to a different element, and
+            // silently skipping it would let the group PASS with an action
+            // nobody measured — the previous code abstained here, and turning
+            // an abstention into a PASS is the one direction that is never safe.
+            selector = null;
+          } else {
+            selector = path.length ? sel + ' > ' + path.join(' > ') : sel;
           }
-          selector = path.length ? sel + ' > ' + path.join(' > ') : sel;
         }
 
         const name =

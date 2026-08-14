@@ -90,7 +90,32 @@
     </button>
   </section>
 
+  <!--
+    ABSTAIN, and the false-PASS guard: a group holding one correct action and
+    one focusable action inside a shadow root. The shadow one cannot be
+    addressed by a CSS path rooted at the group, so the enumerator reports it
+    with a null selector and the scenario must abstain. Skipping it would let
+    this group PASS on the strength of the correct action alone, while an
+    action with no description at all went unmeasured.
+  -->
+  <section id="shadow-actions" class="actions" aria-label="shadow actions">
+    <button type="button" aria-label="Edit" aria-describedby="shadow-edit-tip">
+      ✎<span id="shadow-edit-tip" role="tooltip">Edit this record</span>
+    </button>
+    <div id="shadow-host"></div>
+  </section>
+
   <script>
+    // The undescribed action lives in a shadow root, out of reach of any CSS
+    // path rooted at #shadow-actions.
+    const shadowHost = document.getElementById('shadow-host');
+    const shadowRoot = shadowHost.attachShadow({ mode: 'open' });
+    const shadowButton = document.createElement('button');
+    shadowButton.type = 'button';
+    shadowButton.setAttribute('aria-label', 'Delete');
+    shadowButton.textContent = '✕';
+    shadowRoot.appendChild(shadowButton);
+
     // PASS group: expose aria-describedby only when :focus-visible matches.
     // Same wiring for the id-less group, which is the selector-fallback guard.
     for (const btn of document.querySelectorAll('#pass-actions button, #no-id-actions button')) {
