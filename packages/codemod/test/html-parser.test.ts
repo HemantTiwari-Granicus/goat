@@ -205,3 +205,45 @@ describe('HTML buildPatch end-to-end', () => {
     expect(refusal?.evidence.some((e) => e.includes('eof-in-tag'))).toBe(true);
   });
 });
+
+/**
+ * The hole the fatal-code policy structurally cannot cover, and why the tag
+ * names are checked as well.
+ *
+ * Deleting the `>` of a tag that has NO attributes leaves the tokenizer
+ * swallowing what follows into the tag name. parse5 reports only
+ * `non-void-html-element-start-tag-with-trailing-solidus`, which 3 clean corpus
+ * files also emit and therefore cannot be fatal — so the edit shipped as `ok`.
+ *
+ * Measured over all 1,134 ACT corpus fixtures, truncating each file's first
+ * open tag: codes alone caught 1,104 and missed 30. With the tag-name check,
+ * 1,123 are caught and 1,134 of 1,134 clean files still parse. Of the 11 that
+ * remain, 10 are the probe deleting a `>` INSIDE an attribute value
+ * (`srcdoc="<a href='/'>"`, `onblur="setTimeout(() =>"`) — that corrupts string
+ * content, not markup, and the document really is well-formed.
+ */
+describe('tag names the HTML grammar cannot produce', () => {
+  it('refuses a bare tag whose `>` was deleted — invisible to the code policy', () => {
+    const after = `<!DOCTYPE html> <labelUsername<input autocomplete=""/></label>`;
+    const check = checkScriptParses('page.html', after);
+    expect(check.ok).toBe(false);
+    if (check.ok) return;
+    expect(check.diagnostics.join('\n')).toMatch(/labelusername<input/);
+  });
+
+  it('accepts XML namespace prefixes — the corpus carries an EARL/RDF fixture', () => {
+    // `rdf:RDF` / `earl:TestResult` are real corpus content. A tag-name rule
+    // that excluded `:` produced exactly one false refusal across 1,134 files.
+    const after =
+      `<?xml version="1.0" encoding="UTF-8"?>\n<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"` +
+      ` xmlns:earl="http://www.w3.org/ns/earl#">\n  <earl:TestResult rdf:about="#result"></earl:TestResult>\n</rdf:RDF>`;
+    expect(checkScriptParses('report.html', after).ok).toBe(true);
+  });
+
+  it('accepts custom elements and camelCase foreign content', () => {
+    const after =
+      `<!DOCTYPE html><my-widget data-x="1"></my-widget>` +
+      `<svg viewBox="0 0 1 1"><clipPath id="c"><path d="M0 0"/></clipPath></svg>`;
+    expect(checkScriptParses('page.html', after).ok).toBe(true);
+  });
+});

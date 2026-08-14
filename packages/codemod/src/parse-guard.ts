@@ -285,20 +285,61 @@ export const FATAL_HTML_PARSE_CODES: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * A tag name the HTML grammar cannot produce.
+ *
+ * Allows ASCII alphanumerics plus `-`, `_`, `.` (custom elements) and `:`
+ * (XML namespace prefixes — the corpus carries an EARL/RDF fixture whose
+ * elements are `rdf:RDF` and `earl:TestResult`, and Angular templates spell
+ * foreign content `svg:g`). Case is kept because parse5 preserves camelCase for
+ * foreign content — `clipPath`, `linearGradient`, `foreignObject`.
+ *
+ * What is deliberately excluded is the corruption signature and nothing else:
+ * `<`, quotes, `=`, `/` and whitespace inside a tag name.
+ */
+const VALID_TAG_NAME = /^[A-Za-z][A-Za-z0-9._:-]*$/;
+
+/** Every `tagName` in the tree, depth-first. */
+function tagNames(node: unknown, out: string[] = []): string[] {
+  const n = node as { tagName?: string; childNodes?: readonly unknown[] };
+  if (typeof n.tagName === 'string') out.push(n.tagName);
+  for (const child of n.childNodes ?? []) tagNames(child, out);
+  return out;
+}
+
+/**
  * HTML via parse5: the parser never fails, so success is defined as "no fatal
  * `onParseError` codes". Tolerating every code would be the Astro fail-open.
+ *
+ * The code policy alone is not sufficient, and the gap is structural rather
+ * than a matter of tuning. Deleting the `>` of a tag that has NO attributes —
+ * `<label>` → `<label` — makes the tokenizer swallow what follows into the tag
+ * name (`labelusername<input`) while emitting only
+ * `non-void-html-element-start-tag-with-trailing-solidus`, which 3 clean corpus
+ * files also produce and therefore cannot be fatal. Measured: 20 of 1134 corpus
+ * cases have a bare first tag and all 20 shipped as `ok` under codes alone.
+ *
+ * So the tag names themselves are checked. A name containing `<`, `"`, `=` or a
+ * space is not a tolerance judgement — the HTML grammar cannot produce it, so it
+ * is corruption by construction. Verified: 0 of 1134 clean corpus files trip it.
  */
 const htmlParser: SourceParser = {
   id: 'parse5-html',
   parse(path, text) {
     const diagnostics: string[] = [];
-    parseHtml(text, {
+    const doc = parseHtml(text, {
       sourceCodeLocationInfo: true,
       onParseError(err) {
         if (!FATAL_HTML_PARSE_CODES.has(err.code)) return;
         diagnostics.push(`${path}:${err.startLine}:${err.startCol}: ${err.code}`);
       },
     });
+    for (const name of tagNames(doc)) {
+      if (VALID_TAG_NAME.test(name)) continue;
+      diagnostics.push(
+        `${path}: parsed an element named ${JSON.stringify(name)}, which the HTML grammar cannot ` +
+          `produce — the edit truncated a tag and the tokenizer swallowed what followed into its name`,
+      );
+    }
     return diagnostics.length === 0 ? { ok: true } : { ok: false, diagnostics };
   },
 };
