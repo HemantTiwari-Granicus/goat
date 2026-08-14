@@ -156,7 +156,7 @@ const TICKETS = [
     key: 'DMSMVR-4584', sc: '2.4.3', title: 'Native browser dialog cannot be focus-managed',
     body: 'The confirmation dialog does not take focus and cannot be dismissed with Escape.',
     compileKey: 'pattern:dialog-focus-management',
-    selectors: { within: '#t4584-dialog', dialog: '#t4584-dialog' },
+    selectors: { within: '#t4584-dialog', dialog: '#t4584-dialog', invoker: '#t4584-open' },
     targetSelector: '#t4584',
     intendedScope: '#t4584',
     setup: [{ do: 'click', selector: '#t4584-open' }],

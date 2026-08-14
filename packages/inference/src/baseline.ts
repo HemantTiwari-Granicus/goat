@@ -243,6 +243,12 @@ const SLOT_NOUNS: Readonly<Record<string, readonly string[]>> = {
   // `dialog` normally name the same element. Without them this slot was never
   // fillable and every dialog ticket abstained.
   within: ['dialog', 'modal', 'popup', 'lightbox', 'overlay', 'sheet', 'drawer', 'panel', 'region', 'section', 'form', 'page', 'screen', 'view'],
+  // Opener of a modal. Prefer button/link over the dialog nouns so this slot
+  // does not steal "the modal dialog" from within/dialog.
+  invoker: [
+    'button', 'link', 'icon', 'toggle', 'trigger', 'control', 'opener', 'menu button',
+    'action', 'close button', 'open button',
+  ],
   // The `act:` family's single slot. Keyed by name, so it follows the catalogue:
   // this was `element` until the catalogue unified all 23 `act:` keys on
   // `target` (see `ParamSlot.name` there for why `target` and not `element`).
@@ -420,10 +426,7 @@ function tidy(s: string): string {
  * the G6 scenarios that have no key.
  */
 const NO_KEY_SIGNALS: Readonly<Record<string, readonly (readonly string[])[]>> = {
-  'focus-returns-to-invoker': [
-    ['focus'],
-    ['returns to', 'return to', 'returning to', 'return focus', 'returned to', 'does not return', "doesn't return", 'never returns', 'focus is lost', 'after clos', 'when clos', 'on close', 'after dismiss', 'once dismissed', 'back to the button', 'back to the trigger', 'lost after', 'jumps to the top'],
-  ],
+  // focus-returns-to-invoker removed: pattern:dialog-focus-management emits it.
   'tab-order-matches-dom': [
     ['tab order', 'tab sequence', 'tabbing order', 'focus order'],
     ['wrong', 'incorrect', 'does not match', "doesn't match", 'jumps', 'out of order', 'illogical', 'unexpected', 'reversed'],

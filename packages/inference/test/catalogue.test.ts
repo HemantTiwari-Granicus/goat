@@ -112,7 +112,7 @@ describe('the namespace', () => {
     expect(slots('pattern:bypass-block-skip-link')).toEqual(['bypasses', 'link']);
     expect(slots('pattern:generic-wrapper-has-no-aria-label')).toEqual(['count', 'selector']);
     expect(slots('pattern:pointer-activation-reaches-target')).toEqual(['item']);
-    expect(slots('pattern:dialog-focus-management')).toEqual(['dialog', 'within']);
+    expect(slots('pattern:dialog-focus-management')).toEqual(['dialog', 'invoker', 'within']);
   });
 });
 
@@ -188,11 +188,12 @@ describe('discriminators', () => {
     }
   });
 
-  it('names the three near-misses the schema comments call out by name', () => {
+  it('names the near-misses the schema comments call out, now that return is on the dialog key', () => {
     const traversal = getEntry('pattern:composite-arrow-traversal')!;
     expect(traversal.discriminators.map((d) => d.against)).toContain('no-key:single-tabbable-in-composite');
     const intoRegion = getEntry('pattern:focus-moves-into-region-on-open')!;
-    expect(intoRegion.discriminators.map((d) => d.against)).toContain('no-key:focus-returns-to-invoker');
+    expect(intoRegion.discriminators.map((d) => d.against)).toContain('pattern:dialog-focus-management');
+    expect(intoRegion.discriminators.map((d) => d.against)).not.toContain('no-key:focus-returns-to-invoker');
     const boundary = getEntry('pattern:composite-arrow-boundary')!;
     expect(boundary.discriminators.some((d) => /over-reach/i.test(d.decidedBy))).toBe(true);
   });
@@ -249,12 +250,11 @@ describe('entry shape', () => {
 });
 
 describe('the no-key list', () => {
-  it('records the five G6 scenarios that have a gate and no key', () => {
+  it('records the four G6 scenarios that still have a gate and no key', () => {
     const gated = NO_KEY_DEFECTS.filter((d) => d.gateExists).map((d) => d.label).sort();
     expect(gated).toEqual([
       'escape-closes-standalone',
       'expanded-state-flips',
-      'focus-returns-to-invoker',
       'single-tabbable-in-composite',
       'tab-order-matches-dom',
     ]);

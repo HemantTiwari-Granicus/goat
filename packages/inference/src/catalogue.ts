@@ -1050,18 +1050,11 @@ const PATTERN_ENTRIES: readonly CatalogueEntry[] = [
     ],
     discriminators: [
       {
-        against: 'no-key:focus-returns-to-invoker',
-        decidedBy:
-          'THE OPPOSITE DIRECTION, and the schema names both scenarios explicitly. This key ' +
-          'asserts focus moves IN when the region opens. "After I close the dialog focus is ' +
-          'lost / jumps to the top of the page" is the RETURN direction — G6 implements it ' +
-          'as `focus-returns-to-invoker`, but no key compiles it. Abstain with no-key.',
-      },
-      {
         against: 'pattern:dialog-focus-management',
         decidedBy:
-          'ENTRY versus CONTAINMENT. This key is the opening transition only. "I can tab out ' +
-          'behind the open modal" or "Escape does not close it" is the dialog key.',
+          'ENTRY versus CONTAINMENT+ESCAPE+RETURN. This key is the opening transition only. ' +
+          '"I can tab out behind the open modal", "Escape does not close it", or "focus is ' +
+          'lost after the dialog closes" is the dialog key (which emits focus-returns-to-invoker).',
       },
       {
         against: 'pattern:bypass-block-skip-link',
@@ -1215,11 +1208,12 @@ const PATTERN_ENTRIES: readonly CatalogueEntry[] = [
     wcagSc: '2.4.3',
     level: 'A',
     asserts:
-      'While the dialog is open focus cycles within it and never escapes, AND Escape dismisses ' +
-      'it in place.',
+      'While the dialog is open focus cycles within it and never escapes, Escape dismisses it ' +
+      'in place, AND focus returns to the invoker that opened it.',
     params: [
       { name: 'within', required: true, names: 'the region focus must stay inside while the dialog is open. Normally the same element as `dialog`, and it is correct to give both the same phrase' },
       { name: 'dialog', required: true, names: 'the thing Escape must dismiss' },
+      { name: 'invoker', required: true, names: 'the control that opens the dialog and must receive focus back when it closes' },
     ],
     discriminators: [
       {
@@ -1232,42 +1226,22 @@ const PATTERN_ENTRIES: readonly CatalogueEntry[] = [
       },
       {
         against: 'pattern:focus-moves-into-region-on-open',
-        decidedBy: 'Containment while open versus the entry transition. "Focus does not go into the dialog" is the other key.',
-      },
-      {
-        against: 'no-key:focus-returns-to-invoker',
         decidedBy:
-          'Exit restoration ("focus is lost after the dialog closes") is a third, separate ' +
-          'direction. G6 implements it; no key compiles it.',
+          'Containment+Escape+return versus the ENTRY transition alone. "Focus does not go into ' +
+          'the dialog when it opens" is the other key. "Focus is lost after the dialog closes" ' +
+          'stays HERE — this key emits focus-returns-to-invoker.',
       },
     ],
-    cues: ['modal', 'dialog', 'lightbox', 'overlay', 'popup', 'escape', 'esc key', 'tab out', 'behind the modal', 'focus escapes'],
+    cues: ['modal', 'dialog', 'lightbox', 'overlay', 'popup', 'escape', 'esc key', 'tab out', 'behind the modal', 'focus escapes', 'returns to', 'return focus', 'focus is lost'],
     requires: [
       ['modal', 'dialog', 'lightbox', 'overlay', 'popup'],
-      ['focus', 'tab', 'tabbing', 'escape', 'esc key', 'trap', 'behind', 'close', 'dismiss'],
+      ['focus', 'tab', 'tabbing', 'escape', 'esc key', 'trap', 'behind', 'close', 'dismiss', 'return', 'returns', 'returned', 'invoker', 'lost'],
     ],
-    // Both of the OTHER two focus directions share every word this key
-    // requires, so each needs its own veto or a dialog ticket lands here
-    // whatever it actually reports.
-    //
-    // Restoration — "after the dialog closes, focus is lost" — is
-    // `focus-returns-to-invoker`, a G6 scenario with no key.
     // Entry — "the dialog opens but focus stays on the button" — is
     // `pattern:focus-moves-into-region-on-open`, which vetoes this key's
-    // vocabulary symmetrically.
+    // vocabulary symmetrically. Restoration used to be a no-key defect; it is
+    // now part of this key, so return-focus phrasing must NOT be vetoed here.
     vetoes: [
-      'returns to',
-      'return to',
-      'returning to',
-      'return focus',
-      'returned to',
-      'back to the button',
-      'back to the trigger',
-      'back to the invoker',
-      'focus is lost',
-      'jumps to the top',
-      'after clos',
-      'once clos',
       'does not move into',
       "doesn't move into",
       'is not moved into',
@@ -1279,13 +1253,14 @@ const PATTERN_ENTRIES: readonly CatalogueEntry[] = [
     caveat:
       'One thing a consumer has to know: this key asserts BOTH halves, so a ticket that only ' +
       'reports "Escape does not close it" still routes here — it is the only key covering ' +
-      'modal dialog behaviour — but containment is asserted too, and the baseline may FAIL for ' +
-      'a reason the ticket never reported. A true finding, not a false one, but it surprises a ' +
-      'triager. (The MEASURED HAZARD this caveat used to carry — the Escape half silently ' +
-      'evaluating the spec target because `escape-closes` reads `params.target` and never read ' +
-      '`dialog` — was fixed in adversarial round 9. The compiler now maps the key\'s `dialog` ' +
-      'slot onto the param the gate reads, and G6 abstains on any param name a scenario does ' +
-      'not read. The key\'s two slots are unchanged.)',
+      'modal dialog behaviour — but containment and focus-return are asserted too, and the ' +
+      'baseline may FAIL for a reason the ticket never reported. A true finding, not a false ' +
+      'one, but it surprises a triager. (The MEASURED HAZARD this caveat used to carry — the ' +
+      'Escape half silently evaluating the spec target because `escape-closes` reads ' +
+      '`params.target` and never read `dialog` — was fixed in adversarial round 9. The ' +
+      'compiler maps the key\'s `dialog` slot onto the param the gate reads, and G6 abstains ' +
+      'on any param name a scenario does not read. The return leg is now a first-class ' +
+      'assertion on this key via `invoker`.)',
   },
 ];
 
@@ -1390,17 +1365,16 @@ export interface NoKeyDefect {
  * The named near-misses, so `abstain:no-key` can be a POSITIVE identification
  * rather than "nothing matched".
  *
- * Five of these have a working G6 scenario and no key — the gate can decide
- * them today and Phase 3a's namespace simply stops at seven patterns. That is
+ * Four of these have a working G6 scenario and no key — the gate can decide
+ * them today and Phase 3a's namespace simply stops short. That is
  * a cheap finding to act on and an expensive one to rediscover, so it is
- * recorded rather than left implicit.
+ * recorded rather than left implicit. (focus-returns-to-invoker used to be the
+ * fifth; pattern:dialog-focus-management now emits it.)
  */
 export const NO_KEY_DEFECTS: readonly NoKeyDefect[] = [
-  {
-    label: 'focus-returns-to-invoker',
-    why: 'Focus restoration after a dialog closes. G6 implements the scenario; no key compiles it.',
-    gateExists: true,
-  },
+  // focus-returns-to-invoker was here. It is now emitted by
+  // pattern:dialog-focus-management — keeping a no-key entry would tell the
+  // classifier to abstain on the exact tickets the dialog key must catch.
   {
     label: 'tab-order-matches-dom',
     why: 'Tab order versus DOM and visual order. G6 implements it; no key compiles it.',

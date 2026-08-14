@@ -28,7 +28,7 @@ describe('it emits a key when the required evidence is present', () => {
     ['there is no skip link, so a keyboard user cannot bypass the navigation', 'pattern:bypass-block-skip-link'],
     ['all 4 record title container divs have an aria-label, so the wrapper announces the label instead of the content', 'pattern:generic-wrapper-has-no-aria-label'],
     ['clicking an option in the dropdown does nothing because the menu closes before the click reaches the item', 'pattern:pointer-activation-reaches-target'],
-    ['focus escapes the modal dialog — you can tab out behind it and Escape does not close it', 'pattern:dialog-focus-management'],
+    ['focus escapes the modal dialog after the Close bulletin button opens it — you can tab out behind it and Escape does not close it', 'pattern:dialog-focus-management'],
     ['the icon button in the toolbar has no accessible name', 'act:97a4e1'],
     ['the helper text is light grey on white and fails the contrast ratio', 'act:afw4f7'],
     ['there is no visible focus indicator on the links in the footer', 'act:oj04fd'],
@@ -48,7 +48,6 @@ describe('it abstains rather than reaching', () => {
   });
 
   it.each([
-    ['when the dialog closes, focus is lost instead of returning to the button that opened it', 'focus-returns-to-invoker'],
     ['keyboard users have to tab through every item in the results list', 'single-tabbable-in-composite'],
     ['the toast is never announced; there is no aria-live region', 'sc-4.1.3-status-messages'],
     ['the icon colour fails contrast against the background', 'sc-1.4.11-non-text-contrast'],
@@ -58,6 +57,14 @@ describe('it abstains rather than reaching', () => {
     const d = decide(text);
     expect(d.answer.key).toBe('abstain:no-key');
     expect(d.answer.reason).toContain(label);
+  });
+
+  it('routes focus-return defects to the dialog key (no longer a no-key class)', () => {
+    const d = decide(
+      'when the dialog closes, focus is lost instead of returning to the button that opened it',
+    );
+    expect(d.answer.key).toBe('pattern:dialog-focus-management');
+    expect(d.answer.params['invoker']).toMatch(/button/i);
   });
 
   it('says too-vague when it knows the key but the text names no target', () => {
@@ -86,7 +93,11 @@ describe('the direction traps', () => {
   });
 
   it('keeps a modal out of the keyboard-trap key, where the verdicts invert', () => {
-    expect(key('focus is trapped in the modal dialog and you cannot tab out of it')).toBe('pattern:dialog-focus-management');
+    expect(
+      key(
+        'focus is trapped in the modal dialog after the Open button and you cannot tab out of it',
+      ),
+    ).toBe('pattern:dialog-focus-management');
     expect(key('once you tab into the date picker you are stuck and cannot escape with the tab key')).toBe('act:80af7b');
   });
 
@@ -100,7 +111,11 @@ describe('the direction traps', () => {
 
   it('keeps the entry direction and the containment direction apart', () => {
     expect(key('clicking the Open button shows the dialog but focus stays on the button')).toBe('pattern:focus-moves-into-region-on-open');
-    expect(key('while the dialog is open you can tab out behind it and Escape does not close it')).toBe('pattern:dialog-focus-management');
+    expect(
+      key(
+        'while the dialog is open after the Open button you can tab out behind it and Escape does not close it',
+      ),
+    ).toBe('pattern:dialog-focus-management');
   });
 
   it('abstains ambiguous when two keys survive, and names the deciding fact', () => {
@@ -170,10 +185,13 @@ describe('params', () => {
     expect(d.answer.reason).toContain('count');
   });
 
-  it('fills both dialog slots from one phrase, because they name the same element', () => {
-    const d = decide('focus escapes the modal dialog — you can tab out behind it and Escape does not close it');
+  it('fills dialog slots including the invoker from one sentence', () => {
+    const d = decide(
+      'focus escapes the modal dialog after the Close bulletin button opens it — you can tab out behind it and Escape does not close it',
+    );
     expect(d.answer.params['within']).toBe('the modal dialog');
     expect(d.answer.params['dialog']).toBe('the modal dialog');
+    expect(d.answer.params['invoker']).toBe('the Close bulletin button');
   });
 });
 

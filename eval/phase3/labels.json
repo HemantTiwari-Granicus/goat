@@ -15,7 +15,7 @@
       "pattern:bypass-block-skip-link": "ax-node mustExist + behavior activation-moves-focus-to-target. Params: link, bypasses.",
       "pattern:generic-wrapper-has-no-aria-label": "dom attributeAbsent + count. Params: selector, count.",
       "pattern:pointer-activation-reaches-target": "behavior pointer-activation-reaches-target. Params: item.",
-      "pattern:dialog-focus-management": "behavior focus-trapped-in-dialog + escape-closes. Params: within, dialog."
+      "pattern:dialog-focus-management": "behavior focus-trapped-in-dialog + escape-closes + focus-returns-to-invoker. Params: within, dialog, invoker."
     },
     "note": "The seven pattern: keys do not exist in code yet. Phase 3a builds them. This file is written against the PHASE3.md contract, not against an implementation, deliberately: the measurement interface has to be fixed before either 3a or 3b lands, or the labels get tuned to whatever got built."
   },
@@ -388,10 +388,17 @@
           "accepted": ["the confirmation dialog", "the unsaved changes alert", "the custom confirm dialog", "the browser confirm dialog"],
           "derivedFrom": ["ticket.description", "human diff (ConfirmDialog component)"],
           "note": "run.mjs binds `within` and `dialog` to the same element (#t4584-dialog). Two slots, one thing. Kept as two so the slot count matches the key contract."
+        },
+        "invoker": {
+          "kind": "element",
+          "phrase": "the Close bulletin button",
+          "accepted": ["the open button", "the button that opens the dialog", "the control that opened the dialog"],
+          "derivedFrom": ["eval fixture #t4584-open", "APG modal dialog returns focus to invoker"],
+          "note": "Added when pattern:dialog-focus-management started emitting focus-returns-to-invoker. Without it the close-path assertion was unreachable from any compiled spec."
         }
       },
-      "fixtureSelectorsOptimisticUpperBound": { "within": "#t4584-dialog", "dialog": "#t4584-dialog" },
-      "provenance": "Body: 'on Edge, focus does not move to this alert and the user is unable to do anything but confirm to leave. I recommend adding a custom validation system for this process so we can control focus management.' Human diff (PR for 4584) creates ConfirmDialog + useConfirmDialog and replaces six window.confirm() call sites across 14 files. run.mjs asserts behavior focus-trapped-in-dialog + escape-closes on #t4584-dialog. PHASE3.md section 1 assigns 4584 -> pattern:dialog-focus-management.",
+      "fixtureSelectorsOptimisticUpperBound": { "within": "#t4584-dialog", "dialog": "#t4584-dialog", "invoker": "#t4584-open" },
+      "provenance": "Body: 'on Edge, focus does not move to this alert and the user is unable to do anything but confirm to leave. I recommend adding a custom validation system for this process so we can control focus management.' Human diff (PR for 4584) creates ConfirmDialog + useConfirmDialog and replaces six window.confirm() call sites across 14 files. run.mjs asserts behavior focus-trapped-in-dialog + escape-closes + focus-returns-to-invoker on #t4584-dialog. PHASE3.md section 1 assigns 4584 -> pattern:dialog-focus-management.",
       "diffCrossCheck": {
         "agrees": true,
         "notes": ["The diff is a component being written across 14 files. RESULTS.md refuses the FIX for exactly that reason, and PHASE3.md section 1 is explicit that compiling a key for a ticket the fixer will refuse is correct - it yields a reproduced baseline and an evidenced escalation."]
