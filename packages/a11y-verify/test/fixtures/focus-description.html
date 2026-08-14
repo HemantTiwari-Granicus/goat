@@ -105,6 +105,23 @@
     <div id="shadow-host"></div>
   </section>
 
+  <!--
+    ABSTAIN: two groups share the class `ambiguous-group`. The per-action
+    selectors are built as `${actions} > <path>`, so a non-unique group
+    selector makes them non-unique too — and the first match wins when the
+    description is read. Group A would PASS, group B has an action with no
+    description at all. Picking a group is how the gate would report a verdict
+    from the wrong element's description.
+  -->
+  <section class="actions ambiguous-group" aria-label="ambiguous group A">
+    <button type="button" aria-label="Edit" aria-describedby="ambiguous-a-tip">
+      ✎<span id="ambiguous-a-tip" role="tooltip">Edit this record</span>
+    </button>
+  </section>
+  <section class="actions ambiguous-group" aria-label="ambiguous group B">
+    <button type="button" aria-label="Delete">✕</button>
+  </section>
+
   <script>
     // The undescribed action lives in a shadow root, out of reach of any CSS
     // path rooted at #shadow-actions.

@@ -118,6 +118,19 @@ describe('focus-exposes-description', () => {
     expect(r.verdict).not.toBe('PASS');
   });
 
+  it('abstains rather than picking a group when the group selector is ambiguous', async () => {
+    // The second false-PASS guard. Per-action selectors are built as
+    // `${actions} > <path>`, so a group selector matching two groups makes
+    // them ambiguous: isFocused accepts ANY match and readCdpDescription reads
+    // the FIRST. Group A would PASS and group B's action has no description at
+    // all, so picking a group means reporting a verdict from the wrong
+    // element's description.
+    const r = await run([scenario('.ambiguous-group')], '.ambiguous-group');
+    expect(r.verdict).toBe('INCONCLUSIVE');
+    expect(r.target[0]?.reason).toMatch(/matched 2 elements/);
+    expect(r.verdict).not.toBe('PASS');
+  });
+
   it('abstains when the named group contains no focusable action', async () => {
     const r = await run([scenario('#no-focusable-actions')], '#no-focusable-actions');
     expect(r.verdict).toBe('INCONCLUSIVE');

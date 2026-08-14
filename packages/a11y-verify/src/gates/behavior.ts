@@ -790,8 +790,21 @@ async function runScenario(
         );
       }
 
-      if ((await page.locator(actions).count()) === 0) {
+      const actionsMatches = await page.locator(actions).count();
+      if (actionsMatches === 0) {
         return undecided(id, `${actions} matched no element`);
+      }
+      if (actionsMatches > 1) {
+        // The per-action selectors are built as `${actions} > <path>`, so a
+        // group selector matching more than one group makes them ambiguous
+        // too: `isFocused` accepts ANY match and `readCdpDescription` reads
+        // the FIRST, which can be a structurally identical element in a
+        // different group. That is a false PASS built from another element's
+        // description, so refuse the ambiguity rather than pick a group.
+        return undecided(
+          id,
+          `${actions} matched ${actionsMatches} elements; the group selector must identify exactly one group, or an action's description could be read from a different one`,
+        );
       }
 
       const focusables = await listFocusableInGroup(page, actions);
