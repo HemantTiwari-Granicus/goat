@@ -86,6 +86,25 @@ describe('focus-exposes-description', () => {
     expect(r.target[0]?.actual).toMatch(/Edit|Delete|dangling/i);
   });
 
+  it('decides a group whose actions have no DOM id', async () => {
+    // The regression guard for the selector fallback. Every other group in this
+    // fixture gives its buttons an id, so the enumerator took the '#' + id
+    // branch and the fallback was never exercised by a test. The fallback
+    // emitted Playwright's '>> nth=' engine syntax, which the page's own
+    // querySelectorAll cannot parse — isFocused() threw, the catch turned it
+    // into false, and the scenario abstained with "could not be focused" on
+    // markup it had in fact focused.
+    //
+    // Measured against a live sv-mosaic Button in Storybook: INCONCLUSIVE
+    // before this fix, PASS after, with the pre-fix build of the same
+    // component correctly FAILing. Real component output (styled-components,
+    // MUI) carries no ids, so this path — not the '#id' one — is the path
+    // real tickets take.
+    const r = await run([scenario('#no-id-actions')], '#no-id-actions');
+    expect(r.verdict).toBe('PASS');
+    expect(r.target[0]?.actual).toMatch(/expose a non-empty accessible description/);
+  });
+
   it('abstains when the named group contains no focusable action', async () => {
     const r = await run([scenario('#no-focusable-actions')], '#no-focusable-actions');
     expect(r.verdict).toBe('INCONCLUSIVE');

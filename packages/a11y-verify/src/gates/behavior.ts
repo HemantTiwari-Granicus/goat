@@ -1938,12 +1938,38 @@ async function listFocusableInGroup(page: Page, group: string): Promise<Focusabl
         if (el.id) {
           selector = '#' + CSS.escape(el.id);
         } else {
-          // Fall back to an nth match of the tag within the group — unique enough
-          // for the fixtures and for a triager reading the FAIL line.
-          const tag = el.tagName.toLowerCase();
-          const peers = Array.from(root.querySelectorAll(tag));
-          const index = peers.indexOf(el);
-          selector = sel + ' ' + tag + ' >> nth=' + index;
+          // Fall back to a :nth-child path down from the group.
+          //
+          // This MUST be valid CSS. The previous fallback emitted Playwright's
+          // own '>> nth=' engine syntax, which only the Playwright side
+          // understands: isFocused() and readCdpDescription() re-evaluate the
+          // selector in the page with querySelectorAll, where it throws
+          // SyntaxError and is swallowed by a catch. The measured effect was
+          // that every focusable element WITHOUT a DOM id abstained with
+          // "could not be focused" even while genuinely focused — so this
+          // scenario could only ever decide id-bearing markup, which the
+          // fixtures all are and real component output almost never is.
+          // It was also wrong for shadow content, where indexOf returned -1
+          // and produced 'nth=-1'.
+          const path = [];
+          let node = el;
+          while (node && node !== root) {
+            const parent = node.parentElement;
+            // No parentElement means a shadow boundary (or a detached node);
+            // a path from the light-DOM group cannot address it.
+            if (!parent) break;
+            const index = Array.prototype.indexOf.call(parent.children, node) + 1;
+            path.unshift(node.tagName.toLowerCase() + ':nth-child(' + index + ')');
+            node = parent;
+          }
+          if (node !== root) {
+            // Not addressable from the group root. Skip it rather than emit a
+            // selector that resolves to the wrong element: a wrong description
+            // is worse than one fewer measured action, and dropping every
+            // action makes the scenario abstain, which is the honest outcome.
+            continue;
+          }
+          selector = path.length ? sel + ' > ' + path.join(' > ') : sel;
         }
 
         const name =
