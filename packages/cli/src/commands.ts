@@ -27,7 +27,7 @@ import {
   buildClassificationRequest,
   MAX_ATTEMPTS,
 } from '@wcag-bot/inference';
-import { classifyLive } from '@wcag-bot/fix-agent';
+import { classifyLive, probeProviderCapabilities } from '@wcag-bot/fix-agent';
 import {
   SessionStore,
   catalogueSummary,
@@ -144,6 +144,13 @@ export const USAGE = `wcag — WCAG fix bot, from a terminal
       local PR markdown artifact. --publish additionally pushes and opens a
       draft PR (never non-draft). Thin delegate to @wcag-bot/scm-adapter's own
       runCli; its flags, not this file's. Exit codes 0/1/2 only.
+
+  wcag provider-probe [--json] [--timeout <ms>]
+      Empirically verify the host provider is read-only: attempt a write and a
+      shell command in an empty scratch cwd, assert both are refused, and record
+      the provider identity (binary path + version). Exit 0=pass, 1=fail,
+      3=unknown (could not reach the provider — never treated as pass).
+      Requires the real cursor-agent binary; not part of the default unit suite.
 
   wcag mcp
       Start the stdio MCP server on this process. Same operations, for an editor.
@@ -285,6 +292,51 @@ async function cmdClassifyLive(args: Args, io: Io): Promise<number> {
   }
 
   return result.status === 'accepted' ? 0 : 1;
+}
+
+/**
+ * Empirical provider capability probe: write + shell must be refused.
+ *
+ * Exit codes mirror the oracle scheme: 0 pass, 1 fail, 3 unknown (could not
+ * look). UNKNOWN is never mapped to 0.
+ */
+export async function cmdProviderProbe(args: Args, io: Io): Promise<number> {
+  const timeoutRaw = args.flags['timeout'];
+  const timeoutMs =
+    timeoutRaw !== undefined && timeoutRaw !== 'true'
+      ? Number(timeoutRaw)
+      : undefined;
+  if (timeoutMs !== undefined && (!Number.isFinite(timeoutMs) || timeoutMs <= 0)) {
+    io.err('provider-probe --timeout expects a positive number of milliseconds');
+    return 2;
+  }
+
+  const result = await probeProviderCapabilities({
+    ...(timeoutMs === undefined ? {} : { timeoutMs }),
+  });
+
+  if (args.flags['json'] === 'true') {
+    io.out(JSON.stringify(result, null, 2));
+  } else {
+    const line =
+      result.verdict === 'pass'
+        ? `PROVIDER PROBE PASS — ${result.reason}`
+        : result.verdict === 'fail'
+          ? `PROVIDER PROBE FAIL — ${result.reason}`
+          : `PROVIDER PROBE UNKNOWN — ${result.reason}`;
+    (result.verdict === 'pass' ? io.out : io.err)(line);
+    io.out(`  identity: ${result.identityString}`);
+    io.out(`  modeAskPresent: ${result.modeAskPresent}`);
+    io.out(`  writeRefused: ${result.writeRefused}`);
+    io.out(`  shellRefused: ${result.shellRefused}`);
+    if (result.evidence.length > 0) {
+      for (const e of result.evidence) io.out(`  ${e}`);
+    }
+  }
+
+  if (result.verdict === 'pass') return 0;
+  if (result.verdict === 'fail') return 1;
+  return 3;
 }
 
 export async function cmdCompile(args: Args, io: Io): Promise<number> {
@@ -497,6 +549,8 @@ export async function run(argv: readonly string[], io: Io = consoleIo): Promise<
       return cmdVerify(args, io);
     case 'run':
       return cmdRun(args, io);
+    case 'provider-probe':
+      return cmdProviderProbe(args, io);
     case 'mcp':
       return cmdMcp(args, io);
     case 'help':

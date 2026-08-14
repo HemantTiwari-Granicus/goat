@@ -423,4 +423,17 @@ describe('usage', () => {
     expect(USAGE).toContain('0 positive outcome');
     expect(USAGE).toContain('3 INCONCLUSIVE');
   });
+
+  it('documents provider-probe (the read-only regression detector)', () => {
+    expect(USAGE).toContain('provider-probe');
+    expect(USAGE).toContain('3=unknown');
+  });
+});
+
+describe('wcag provider-probe', () => {
+  it('rejects a non-positive --timeout rather than hanging', async () => {
+    const { io: sink, err } = io();
+    expect(await run(['provider-probe', '--timeout', '0'], sink)).toBe(2);
+    expect(err.join('')).toContain('--timeout');
+  });
 });

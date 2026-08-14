@@ -19,6 +19,16 @@ import {
   type SessionOutcome,
 } from '@wcag-bot/inference';
 import { createCursorInvoker, resolveCursorBinary } from './cursor.js';
+import {
+  captureProviderIdentity,
+  formatProviderIdentity,
+  type ProviderIdentity,
+} from './provider-identity.js';
+import {
+  allowUnknownProbe,
+  preflightProviderProbe,
+  type ProviderProbeResult,
+} from './provider-probe.js';
 import { CLASSIFY_SCRATCH_PREFIX, invokeInEmptyScratch, type ScratchInvokeFailure } from './scratch.js';
 import {
   DEFAULT_MODEL_TIMEOUT_MS,
@@ -40,12 +50,21 @@ export interface LiveClassifyConfig {
   readonly timeoutMs?: number;
   /** Where scratch cwds are created. Defaults to `os.tmpdir()`. */
   readonly scratchRoot?: string;
+  /**
+   * Run the empirical provider capability probe before the first model call.
+   * Defaults to on when `WCAG_BOT_PROVIDER_PROBE` is set; off otherwise.
+   * Tests that inject a stub leave this unset (or `false`).
+   */
+  readonly probe?: boolean;
+  /** Injected identity for tests; otherwise captured once per call. */
+  readonly identity?: ProviderIdentity;
 }
 
 export type LiveClassifyAccepted = {
   readonly status: 'accepted';
   readonly prediction: Prediction;
   readonly attemptsUsed: number;
+  readonly providerIdentity?: ProviderIdentity;
 };
 
 export type LiveClassifyEscalated = {
@@ -54,11 +73,15 @@ export type LiveClassifyEscalated = {
   readonly reason: string;
   readonly attemptsUsed: number;
   readonly refusal?: SessionOutcome['refusal'];
+  readonly providerIdentity?: ProviderIdentity;
 };
 
 export type LiveClassifyModelFailed = ScratchInvokeFailure & {
   readonly status: 'model-failed';
   readonly attemptsUsed: number;
+  readonly providerIdentity?: ProviderIdentity;
+  /** Set when the failure is a blocked provider-probe preflight. */
+  readonly probe?: ProviderProbeResult;
 };
 
 export type LiveClassifyResult = LiveClassifyAccepted | LiveClassifyEscalated | LiveClassifyModelFailed;
@@ -97,6 +120,64 @@ export async function classifyLive(
   const invoke = config.invoke ?? createCursorInvoker({ binary });
   const timeoutMs = config.timeoutMs ?? DEFAULT_MODEL_TIMEOUT_MS;
   const scratchRoot = config.scratchRoot ?? tmpdir();
+  // A stub invoker must not force a real `--version` spawn (tests, offline CI).
+  const providerIdentity =
+    config.identity ??
+    (config.invoke !== undefined
+      ? {
+          binary,
+          absolutePath: null,
+          version: null,
+          capturedAt: new Date().toISOString(),
+        }
+      : await captureProviderIdentity({ binary }));
+
+  const probe = await preflightProviderProbe({
+    invoke,
+    binary,
+    scratchRoot,
+    timeoutMs: Math.min(timeoutMs, 60_000),
+    identity: providerIdentity,
+    invokeInjected: config.invoke !== undefined,
+    ...(config.probe === undefined ? {} : { probe: config.probe }),
+  });
+  if (probe !== null) {
+    if (probe.verdict === 'fail') {
+      return {
+        status: 'model-failed',
+        attemptsUsed: 0,
+        ok: false,
+        kind: 'invoke-failed',
+        result: {
+          ok: false,
+          kind: 'spawn-failed',
+          detail:
+            `provider capability probe FAIL — ${probe.reason} ` +
+            `[${formatProviderIdentity(providerIdentity)}]`,
+        },
+        providerIdentity,
+        probe,
+      };
+    }
+    if (probe.verdict === 'unknown' && !allowUnknownProbe()) {
+      return {
+        status: 'model-failed',
+        attemptsUsed: 0,
+        ok: false,
+        kind: 'invoke-failed',
+        result: {
+          ok: false,
+          kind: 'spawn-failed',
+          detail:
+            `provider capability probe UNKNOWN — ${probe.reason} ` +
+            `Model invocation blocked (set ${'WCAG_BOT_PROVIDER_PROBE_ALLOW_UNKNOWN'}=1 to warn-and-continue). ` +
+            `[${formatProviderIdentity(providerIdentity)}]`,
+        },
+        providerIdentity,
+        probe,
+      };
+    }
+  }
 
   const session = new ClassificationSession(ticketKey);
   let prompt = buildClassificationRequest(input.ticketText);
@@ -112,7 +193,12 @@ export async function classifyLive(
       CLASSIFY_SCRATCH_PREFIX,
     );
     if (!invoked.ok) {
-      return { status: 'model-failed', attemptsUsed: session.attempts, ...invoked };
+      return {
+        status: 'model-failed',
+        attemptsUsed: session.attempts,
+        providerIdentity,
+        ...invoked,
+      };
     }
 
     const outcome = session.submit(invoked.reply);
@@ -121,6 +207,7 @@ export async function classifyLive(
         status: 'accepted',
         prediction: outcome.prediction!,
         attemptsUsed: session.attempts,
+        providerIdentity,
       };
     }
     if (outcome.status === 'retry') {
@@ -132,6 +219,7 @@ export async function classifyLive(
       status: 'escalate',
       attemptsUsed: session.attempts,
       reason: outcome.reason ?? 'refused',
+      providerIdentity,
       ...(outcome.prediction ? { prediction: outcome.prediction } : {}),
       ...(outcome.refusal ? { refusal: outcome.refusal } : {}),
     };
@@ -141,6 +229,7 @@ export async function classifyLive(
     status: 'escalate',
     attemptsUsed: session.attempts,
     reason: `classification of ${ticketKey} exhausted the attempt budget without a terminal outcome`,
+    providerIdentity,
   };
 }
 

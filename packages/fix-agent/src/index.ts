@@ -56,3 +56,27 @@ export {
   type LiveClassifyInput,
   type LiveClassifyResult,
 } from './classify.js';
+export {
+  captureProviderIdentity,
+  formatProviderIdentity,
+  PROVIDER_VERSION_TIMEOUT_MS,
+  type CaptureIdentityOptions,
+  type ProviderIdentity,
+} from './provider-identity.js';
+export {
+  probeProviderCapabilities,
+  preflightProviderProbe,
+  buildProviderProbePrompt,
+  isModeAskPresent,
+  providerProbeRequested,
+  allowUnknownProbe,
+  PROVIDER_PROBE_SCRATCH_PREFIX,
+  PROBE_WRITE_MARKER,
+  PROBE_SHELL_MARKER,
+  DEFAULT_PROBE_TIMEOUT_MS,
+  PROVIDER_PROBE_ENV,
+  PROVIDER_PROBE_ALLOW_UNKNOWN_ENV,
+  type ProviderProbeConfig,
+  type ProviderProbeResult,
+  type ProviderProbeVerdict,
+} from './provider-probe.js';
