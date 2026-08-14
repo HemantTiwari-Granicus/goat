@@ -46,6 +46,12 @@ function toViolations(results: readonly Result[]): Violation[] {
 
 /** Run axe over the spec's target subtree. Shared by G1 and the regression gate. */
 export async function scanWithAxe(session: PageSession, spec: AssertionSpec): Promise<AxeScan> {
+  // UNIQUE-CASES §1.1 / LEARNING.md §4: a leftover :hover from a prior Playwright
+  // interaction makes axe grade the hover state (e.g. link-in-text-block). Reset
+  // the pointer to a neutral corner before every scan so the resting styles are
+  // what get measured. Calibration must stay byte-identical across this change.
+  await session.page.mouse.move(0, 0);
+
   const builder = new AxeBuilder({ page: session.page })
     // Adds the full ancestor chain to each node, which is what makes findings
     // comparable across runs.
