@@ -372,10 +372,15 @@ not the model. Configs are checked in at `.mcp.json` and `.cursor/mcp.json`.
   so `checkScope` fell back to Gate 0's broad default; found by reading step 8's output on a live run, not
   by a test.
 
-**Round 9 also found four defects it did not fix.** Two are now closed (G5, below). **Still open:**
-**G4 evaluates 1 of N** (`.first()`, no `collapseNodes`, while printing `matched N element(s)`) ·
-**G2b's subset guard fails open** (`.catch(() => -1)` disables the very check added to stop "1 of 2 nodes
-checked, PASS") · `mutatesPage?: boolean` sorts `undefined` into the read-only group, the dangerous side.
+**Round 9 also found four defects it did not fix. All four are now closed** — verified in source
+2026-08-14, because this paragraph listed three of them as open long after `DEFECTS.md` recorded
+D1–D14 closed, and a stale "still open" here costs every future session the time to re-check it.
+**G4 evaluates 1 of N** → `contrast.ts` routes through `collapseNodes`, no `.first()` remains ·
+**G2b's subset guard fails open** → `cdp-ax-tree.ts` takes the count in a `try`/`catch` and abstains
+with the cause named. (`aria-at.ts` still spells it `.catch(() => -1)` and that one is *safe*: it
+tests `matched < 0` explicitly and abstains. Same token, opposite meaning — check the handling, not
+the idiom.) · `mutatesPage?: boolean` → `index.ts` throws unless every gate declares it as a boolean,
+so `undefined` can no longer sort into the read-only group.
 
 **Round 10 — G5's vacuous PASS and its missing wiring are both closed.** Regression suite in
 `test/adversarial-round10.test.ts`: **14 of 17 fail on the pre-fix build, five of them executed
@@ -462,9 +467,11 @@ surface. It pierces now; an iframe still abstains, but **only when it is inside 
 - **Keyboard behaviour is therefore Chromium-only in practice.** Not a limitation to paper over — an
   engine that cannot Tab to a button cannot verify keyboard access.
 
-**Still open (measured, not fixed):** G7 measures `display:none` text — *fixed*, see above · nothing
-enforces `allowedWritePaths` because no runner exists · the 7/10 ticket run is against reproduced
-markup, not a live Apex.
+**Still open (measured, not fixed):** the 7/10 ticket run is against reproduced markup, **not a live
+Apex** — and that is still the honest headline: the bot has never fixed a real open ticket. The other
+two entries here were stale and are struck 2026-08-14 after checking the source: G7's `display:none`
+text was fixed (see above), and `allowedWritePaths` **is** enforced — the runner exists and
+`run.ts` scope-checks every patch against it.
 
 **Phase 1 is done — [COMPLETENESS.md](./COMPLETENESS.md), and it redefines Phase 2.** Measured against 10
 closed Apex tickets whose human fix is in git history: **only 2 of 10 compile to a spec at all.** The

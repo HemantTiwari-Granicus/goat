@@ -20,6 +20,10 @@ export * from './verdict.js';
 export * from './feedback.js';
 export * from './ax/node.js';
 export * from './substrate/playwright.js';
+export {
+  assertLandedOnRequestedOrigin,
+  SubstrateRedirectedError,
+} from './substrate/landed.js';
 export * from './gates/aria-snapshot.js';
 export * from './gates/cdp-ax-tree.js';
 export * from './gates/rules.js';

@@ -224,9 +224,12 @@ that a selector matching *nothing* must still time out — otherwise the relaxat
 
 ### Still open after this
 
-- **`PlaywrightSubstrate` cannot carry auth.** `newContext()` takes no options, so no `storageState` and no
-  `ignoreHTTPSErrors` — the live run injected its own `openSession`, which the runner supports. Any app
-  behind a login needs this in the library, not in the harness.
+- ~~**`PlaywrightSubstrate` cannot carry auth.**~~ **CLOSED** — `OpenOptions` carries `storageState`,
+  `ignoreHTTPSErrors` and `viewport` since D7, so `createPlaywrightOpener({ storageState: '/path' })` is
+  the whole of it. Pass a PATH, so the token never becomes a value this process holds. **And since
+  2026-08-14 the library also checks where it landed** (`assertLandedOnRequestedOrigin`), from both the
+  default opener and the runner's step 4 — the D15 hole where a stale session redirected to OAuth,
+  returned HTTP 200, and got measured for twelve steps.
 - **A 500 renders as a near-clean page.** `apex.local.granicuscrm.com` authenticates and then fails
   `getAcctIdByName` with "No account found"; the resulting document scans with 3 moderate violations and no
   buttons. `PlaywrightSubstrate` *does* refuse a non-OK response, so the runner escalates

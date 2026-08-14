@@ -447,8 +447,30 @@ turns into `SUBSTRATE-UNAVAILABLE` at step 4 — *"Nothing about this ticket has
 the truth. Verified by execution: the same run now stops at step 4 naming the redirect and the stale
 state file.
 
-**Left open:** the same hole exists for any caller that supplies its own `openSession` and forgets this
-check. A shared authenticated-opener helper would close the class rather than the instance.
+**Left open, and now CLOSED (2026-08-14):** the same hole existed for any caller that supplied its own
+`openSession` and forgot this check — which was every caller, since the fix above went into
+`eval/phase5/live-ticket.mjs`, a harness script, and never into the library. The default opener had no
+such check at all.
+
+The helper is `a11y-verify/src/substrate/landed.ts` (`assertLandedOnRequestedOrigin`), and it is called
+from **three** places so none of them can be the only one: `PlaywrightSubstrate.open` (before
+`applySetup` — driving setup steps against the wrong document is how a run becomes plausible and wrong),
+the **runner's step 4** immediately after `openSession` returns, and the live harness, which now calls
+the shared helper instead of its own copy. The runner call is the one that closes the class: `openSession`
+is injected, so a check that lives only inside an opener protects only the callers who did not need
+protecting.
+
+Judgement calls, pinned by `test/landed-origin.test.ts`: an `http`→`https` upgrade of the **same host**
+passes (HSTS is not a swapped substrate) while an upgrade that also changes host does not; `file:` URLs
+compare as one substrate, because the ACT corpus runs from them and a local file cannot be redirected to
+an identity provider; an unparseable or opaque URL on either side is silent, since inventing a failure
+there trades a false PASS for a false `SUBSTRATE-UNAVAILABLE`. **The stated limit:** an app that serves
+its own login at the same origin is invisible to this check — it answers "was the substrate swapped",
+not "am I authenticated". That limit is a test, not a footnote.
+
+Proven by execution: the runner test fails on the pre-fix build (an injected opener reporting
+`login.microsoftonline.com` reached `PR-READY`) and escalates `SUBSTRATE-UNAVAILABLE` after, with
+`specId` null and no verdict anywhere in the outcome.
 
 ### D10 — host configs use relative paths
 

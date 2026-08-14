@@ -120,6 +120,53 @@ It **detects and verifies only** — the fix side is HUMAN (tooltip text is cont
 an existing hover-only tooltip to focus is the DMSMVR-5192 existing-logic class). There is no
 codemod, and the runner turns that into a typed `FIX-REFUSED`, pinned by a test.
 
+## 4. D15's other half: the origin check was in a harness, not the library
+
+`DEFECTS.md` recorded D15 as **Fixed** — "the opener compares the landed origin against the requested
+one and throws" — and then recorded the rest honestly: *"the same hole exists for any caller that
+supplies its own `openSession`."* Tracing it showed the fix went into `eval/phase5/live-ticket.mjs`,
+a harness script. **No such check existed anywhere in the library**, including the default opener.
+
+D15 is the worst-shaped defect in the repo's history: a 13-hour-stale `storageState` redirected every
+navigation to OAuth, that page returns **HTTP 200** so `response.ok()` passed, and the run measured a
+login form for twelve steps. Step 4 ok, step 5 "FAIL reproduced", step 8 wrote a file, step 9
+FIX-DID-NOT-VERIFY. Every line plausible; none of them about Apex.
+
+`a11y-verify/src/substrate/landed.ts` is the shared helper, called from three places so none of them
+is the only one: `PlaywrightSubstrate.open` (before `applySetup`), the **runner's step 4** right after
+`openSession` returns, and the live harness, which now calls it instead of its own copy. The runner
+call is what closes the class — `openSession` is injected, so a check living only inside an opener
+protects only the callers who did not need protecting.
+
+Judgement calls, each pinned by a test: `http`→`https` on the **same host** passes (HSTS is not a
+swapped substrate) while an upgrade that also changes host does not; `file:` URLs compare as one
+substrate, because the ACT corpus runs from them and a local file cannot be redirected to an identity
+provider; an unparseable or opaque URL on either side is silent, since inventing a failure there
+trades a false PASS for a false `SUBSTRATE-UNAVAILABLE`. **Stated limit:** an app serving its own login
+at the same origin is invisible to this — it answers "was the substrate swapped", not "am I
+authenticated".
+
+Proven by execution both ways: the runner test reaches `PR-READY` on the pre-fix build with an
+injected opener reporting `login.microsoftonline.com`, and escalates `SUBSTRATE-UNAVAILABLE` after,
+with `specId` null. Calibration hash is unchanged across the substrate edit.
+
+## 5. Three "still open" claims were stale, and one was contradicted by DEFECTS.md
+
+`CLAUDE.md` is the file the repo tells every new session to *"read fully — every line was paid for by
+a measured defect"*, so a stale entry there costs real time. Checked against source, not assumed:
+
+| Claim | Reality |
+|---|---|
+| G4 evaluates 1 of N (`.first()`) | Closed — `contrast.ts` routes through `collapseNodes`; no `.first()` |
+| G2b's subset guard fails open | Closed — `cdp-ax-tree.ts` counts in `try`/`catch` and abstains |
+| `mutatesPage` sorts `undefined` to the dangerous side | Closed — `index.ts` throws unless every gate declares it |
+| nothing enforces `allowedWritePaths` (no runner) | Closed — the runner exists and scope-checks every patch |
+| `PlaywrightSubstrate` cannot carry auth | Closed since D7 — `storageState`/`ignoreHTTPSErrors`/`viewport` |
+
+One near-miss worth recording: `aria-at.ts` still spells the subset count `.catch(() => -1)`, the exact
+token from D2. It is **safe** — it tests `matched < 0` and abstains with the cause named. Same idiom,
+opposite meaning; the handling is what matters, not the spelling.
+
 ## One artifact was stale, and nobody had noticed
 
 Regenerating `eval/phase5/results.json` moved one `specId`:

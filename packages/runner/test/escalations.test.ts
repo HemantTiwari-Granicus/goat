@@ -302,6 +302,50 @@ describe('SUBSTRATE-UNAVAILABLE — step 4', () => {
     expect(JSON.stringify(result.outcome)).not.toContain('FAIL');
     expect(result.specId).toBeNull();
   });
+
+  /**
+   * D15's left-open half. The instance was fixed in one harness opener; the
+   * class is that `openSession` is INJECTED, so an opener that forgets the
+   * check hands the runner a login page and every later step reads as a real
+   * measurement. HTTP 200 is what an identity provider returns, so the status
+   * check cannot see it — the runner re-asks the question of whatever opener
+   * it was given.
+   */
+  it('fires when an INJECTED opener silently lands on another origin', async () => {
+    const loginPage = {
+      ...session,
+      url: () => 'https://login.microsoftonline.com/common/oauth2/authorize',
+    };
+    const result = await runTicket(
+      baseInput({ substrate: { kind: 'page', url: 'https://apex.local.granicuscrm.com/inquiries' } }),
+      {
+        fix: fixerServing(FIXED),
+        // An opener that does its own goto and never compares where it landed —
+        // exactly the forty hand-rolled lines the live-Apex harness used.
+        openSession: async () => ({
+          session: { ...session, page: loginPage } as unknown as PageSession,
+          dispose: async () => {},
+        }),
+      },
+    );
+    if (result.outcome.kind !== 'SUBSTRATE-UNAVAILABLE') {
+      throw new Error(`expected SUBSTRATE-UNAVAILABLE, got ${result.outcome.kind}`);
+    }
+    expect(result.outcome.error).toContain('login.microsoftonline.com');
+    expect(result.outcome.error).toContain('apex.local.granicuscrm.com');
+    expect(stepOf(result, 'open')?.status).toBe('escalated');
+    // The whole point: nothing downstream ran, so nothing can be believed.
+    expect(result.specId).toBeNull();
+    expect(JSON.stringify(result.outcome)).not.toContain('"verdict"');
+  });
+
+  it('does NOT fire when the injected opener landed where it was asked to', async () => {
+    // The neighbouring run with one thing changed: a guard that always fires is
+    // indistinguishable from a broken pipeline.
+    const result = await run(baseInput());
+    expect(result.outcome.kind).toBe('PR-READY');
+    expect(stepOf(result, 'open')?.status).toBe('ok');
+  });
 });
 
 describe('BASELINE-DID-NOT-REPRODUCE — step 5', () => {

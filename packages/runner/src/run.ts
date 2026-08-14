@@ -22,6 +22,7 @@ import {
   applySetup,
   createRegressionGate,
   createStandardGates,
+  assertLandedOnRequestedOrigin,
   gateCoverageGaps,
   scanForRegression,
   toRegression,
@@ -211,6 +212,13 @@ export async function runTicket(
       const at = clock();
       try {
         opened = await openSession(input.substrate);
+        // D15's left-open half. The default opener checks this too, but
+        // `openSession` is INJECTED — the live-Apex harness hand-rolled its own
+        // and measured a login page for twelve steps because HTTP 200 is what
+        // an identity provider returns. A check that only exists inside one
+        // opener protects only the callers who did not need protecting, so the
+        // runner re-asks the question of whatever opener it was handed.
+        assertLandedOnRequestedOrigin(urlOf(input.substrate), opened.session.page.url());
         record('open', 'ok', `${urlOf(input.substrate)}${why}`, at);
         return undefined;
       } catch (err) {

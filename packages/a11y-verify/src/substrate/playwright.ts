@@ -1,6 +1,7 @@
 import type { Browser, BrowserContextOptions, Page } from 'playwright';
 import { chromium, firefox, webkit } from 'playwright';
 import type { AssertionSpec, SetupStep } from '@wcag-bot/assertion-spec';
+import { assertLandedOnRequestedOrigin } from './landed.js';
 
 export type EngineName = 'chromium' | 'firefox' | 'webkit';
 
@@ -214,6 +215,17 @@ export class PlaywrightSubstrate {
     if (response && !response.ok()) {
       await context.close();
       throw new Error(`substrate did not load: HTTP ${response.status()} at ${url}`);
+    }
+
+    // A status check cannot see D15: an identity provider answers the redirect
+    // with HTTP 200, so `response.ok()` passes while the page shows a login
+    // form. Checked here, before `applySetup` — driving setup steps against the
+    // wrong document is how a run becomes plausible and wrong.
+    try {
+      assertLandedOnRequestedOrigin(url, page.url());
+    } catch (err) {
+      await context.close();
+      throw err;
     }
 
     await applySetup(page, spec.substrate.setup, timeoutMs);

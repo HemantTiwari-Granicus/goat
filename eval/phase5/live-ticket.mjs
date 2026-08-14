@@ -11,6 +11,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { runTicket } from '@wcag-bot/runner';
+import { assertLandedOnRequestedOrigin } from '@wcag-bot/a11y-verify';
 
 /**
  * `APEX_STATE` and `APEX` used to be "optional" env vars with a hard-coded
@@ -84,17 +85,16 @@ function authedOpener() {
     // page and reports a confident FAIL without one"* for the oracle; the
     // harness that supplies the session needs the same guard, because it is the
     // only layer that knows where the substrate was supposed to be.
-    const landed = new URL(page.url());
-    const expected = new URL(url);
-    if (landed.origin !== expected.origin) {
-      const where = landed.href.slice(0, 120);
+    // The check itself now lives in `a11y-verify` and is called from the default
+    // opener AND from the runner's step 4, so an injected opener like this one
+    // can no longer skip it. This call stays because failing here closes the
+    // context and names the state file; the shared helper is the single
+    // implementation either way.
+    try {
+      assertLandedOnRequestedOrigin(url, page.url());
+    } catch (err) {
       await context.close();
-      throw new Error(
-        `the session is not authenticated: ${url} redirected off-origin to ${where}. ` +
-          `Nothing has been measured — a login page returns 200 and answers every assertion ` +
-          `"no element matched", which reads exactly like a reproduced defect. ` +
-          `Refresh ${STATE} with a logged-in storageState and re-run.`,
-      );
+      throw new Error(`${err.message} The stored session is ${STATE}; refresh it and re-run.`);
     }
     return { session: { page, engine: 'chromium', supportsCdp: true, close: () => context.close() }, dispose: async () => { await context.close(); } };
   };
