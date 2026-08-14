@@ -5,6 +5,7 @@
   "references": [
     { "path": "../assertion-spec" },
     { "path": "../codemod" },
+    { "path": "../inference" },
     { "path": "../runner" }
   ]
 }

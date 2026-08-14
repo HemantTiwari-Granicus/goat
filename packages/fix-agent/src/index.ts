@@ -48,3 +48,11 @@ export {
   type ModelFixOutcome,
 } from './provider.js';
 export { createFallbackFixer, stampCodemodProvenance, type FallbackNames } from './fallback.js';
+export {
+  classifyLive,
+  CLASSIFY_SCRATCH_PREFIX,
+  invokeInEmptyScratch,
+  type LiveClassifyConfig,
+  type LiveClassifyInput,
+  type LiveClassifyResult,
+} from './classify.js';

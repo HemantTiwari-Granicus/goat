@@ -17,8 +17,10 @@
   },
   "dependencies": {
     "@wcag-bot/assertion-spec": "workspace:*",
-    "@wcag-bot/codemod": "workspace:*"
+    "@wcag-bot/codemod": "workspace:*",
+    "@wcag-bot/inference": "workspace:*"
   },
+
   "license": "UNLICENSED",
   "devDependencies": {
     "@wcag-bot/mcp-server": "workspace:*",

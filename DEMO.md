@@ -118,7 +118,7 @@ This bot never auto-merges — every patch, codemod or model, lands as a PR for 
 node eval/demo/full-loop.mjs --classify
 ```
 
-pipes `wcag prompt` through the real `cursor-agent -p --output-format text`, then `wcag classify`. Run
+runs `wcag classify --live` (createCursorInvoker: `--mode ask`, timeout, empty scratch cwd). Run
 twice this session, on the identical ticket, both times:
 
 ```

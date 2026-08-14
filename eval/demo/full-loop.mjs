@@ -6,8 +6,9 @@
  * Default classification is `--key act:97a4e1` (skip the live model) because
  * DMSMVR-4569 has a bounded codemod (`name-card-icon-buttons`) and that key is
  * what `eval/phase5/run.mjs` / `make-run-input.mjs` already pin for a PR-READY
- * path without a credential. Pass `--classify` to pipe the real host model
- * instead — never invoked by this script's authoring/verification path.
+ * path without a credential. Pass `--classify` to run `wcag classify --live`
+ * instead (hardened createCursorInvoker path). Never invoked by this script's
+ * authoring/verification path.
  *
  * Always regenerates the run input (see make-run-input.mjs): a stale input
  * points at an already-fixed staged file and the codemod refuses, handing the
@@ -50,13 +51,12 @@ const USAGE = `eval/demo/full-loop.mjs — pull → classify → run → local P
                 only when you mean to drive a different catalogue key through the
                 same substrate/codemod wiring make-run-input.mjs emits.
 
-  --classify    Instead of --key, pipe:
-                  wcag prompt --ticket <t>
-                    | cursor-agent -p --output-format text
-                    | wcag classify --ticket-key ${TICKET_KEY} --answer -
-                Requires cursor-agent on PATH. Mutually exclusive with --key
-                when --key is given explicitly; with bare --classify the default
-                --key is ignored.
+  --classify    Instead of --key, run:
+                  wcag classify --live --ticket-key ${TICKET_KEY} --ticket <t>
+                In-process via createCursorInvoker: --mode ask, timeout,
+                process-group kill, empty scratch cwd. Requires cursor-agent on
+                PATH. Mutually exclusive with --key when --key is given
+                explicitly; with bare --classify the default --key is ignored.
 
 Exit: 0 only if every stage succeeded; otherwise the first failing stage's code.
 Intermediate files live under a fresh os.tmpdir() directory (printed).
@@ -132,76 +132,6 @@ function runCapture(command, args, opts = {}) {
         stderr,
       });
     });
-  });
-}
-
-/**
- * Pipe three processes without a shell: a | b | c. Captures c's stdout/stderr
- * and a non-zero from any stage.
- * @param {readonly { command: string, args: readonly string[] }[]} stages
- */
-function runPipeline(stages) {
-  return new Promise((resolvePromise, reject) => {
-    if (stages.length === 0) {
-      resolvePromise({ code: 0, stdout: '', stderr: '' });
-      return;
-    }
-    /** @type {import('node:child_process').ChildProcess[]} */
-    const kids = [];
-    let stdout = '';
-    let stderr = '';
-    let settled = false;
-
-    const fail = (err) => {
-      if (settled) return;
-      settled = true;
-      for (const k of kids) k.kill('SIGTERM');
-      reject(err);
-    };
-
-    for (let i = 0; i < stages.length; i++) {
-      const stage = stages[i];
-      const isFirst = i === 0;
-      const isLast = i === stages.length - 1;
-      const prev = kids[i - 1];
-      const child = spawn(stage.command, stage.args, {
-        shell: false,
-        stdio: [isFirst ? 'ignore' : 'pipe', isLast ? 'pipe' : 'pipe', 'pipe'],
-        env: process.env,
-      });
-      kids.push(child);
-      child.on('error', fail);
-      child.stderr.setEncoding('utf8');
-      child.stderr.on('data', (chunk) => {
-        stderr += chunk;
-      });
-      if (!isFirst && prev?.stdout) {
-        prev.stdout.pipe(child.stdin);
-        prev.stdout.on('error', fail);
-        child.stdin.on('error', fail);
-      }
-      if (isLast) {
-        child.stdout.setEncoding('utf8');
-        child.stdout.on('data', (chunk) => {
-          stdout += chunk;
-        });
-      }
-    }
-
-    let remaining = kids.length;
-    /** @type {number[]} */
-    const codes = [];
-    for (let i = 0; i < kids.length; i++) {
-      kids[i].on('close', (code, signal) => {
-        codes[i] = code === null ? (signal ? 1 : 0) : code;
-        remaining -= 1;
-        if (remaining === 0 && !settled) {
-          settled = true;
-          const bad = codes.find((c) => c !== 0);
-          resolvePromise({ code: bad === undefined ? 0 : bad, stdout, stderr, codes });
-        }
-      });
-    }
   });
 }
 
@@ -333,13 +263,14 @@ async function main() {
   {
     const t0 = Date.now();
     if (args.classify) {
-      const r = await runPipeline([
-        { command: process.execPath, args: [WCAG_CLI, 'prompt', '--ticket', ticketTextPath] },
-        { command: 'cursor-agent', args: ['-p', '--output-format', 'text'] },
-        {
-          command: process.execPath,
-          args: [WCAG_CLI, 'classify', '--ticket-key', TICKET_KEY, '--answer', '-'],
-        },
+      const r = await runCapture(process.execPath, [
+        WCAG_CLI,
+        'classify',
+        '--live',
+        '--ticket-key',
+        TICKET_KEY,
+        '--ticket',
+        ticketTextPath,
       ]);
       if (r.stderr) process.stderr.write(r.stderr.endsWith('\n') ? r.stderr : `${r.stderr}\n`);
       const parsed = parseAcceptedClassification(r.stdout);
@@ -349,7 +280,7 @@ async function main() {
         TOTAL,
         r.code,
         Date.now() - t0,
-        parsed ? `key=${parsed.key} (via --classify)` : `classify failed — see stderr/stdout`,
+        parsed ? `key=${parsed.key} (via --classify --live)` : `classify failed — see stderr/stdout`,
       );
       if (r.stdout.trim()) process.stdout.write(r.stdout.endsWith('\n') ? r.stdout : `${r.stdout}\n`);
       if (r.code !== 0 || !parsed) {

@@ -191,9 +191,10 @@ wcag --help
 
 ### 5. `cursor-agent`, for the headless pipeline
 
-The headless ticket→PR pipeline ([ROADMAP.md § The headless-Cursor route](../ROADMAP.md)) pipes
-`wcag prompt`'s output through `cursor-agent`, Cursor's own model, and the result back into
-`wcag classify`. `cursor-agent` must be installed **inside WSL** (it's Cursor's CLI, a separate
+The headless ticket→PR pipeline ([ROADMAP.md § The headless-Cursor route](../ROADMAP.md)) runs
+`wcag classify --live`, which spawns `cursor-agent` through the same hardened `createCursorInvoker`
+the fix path uses (`--mode ask`, timeout, process-group kill, empty scratch cwd). `cursor-agent`
+must be installed **inside WSL** (it's Cursor's CLI, a separate
 install from the Cursor editor itself) — follow Cursor's own instructions for installing it on
 Linux; it is a normal Linux binary from WSL's point of view, and there is nothing WSL-specific
 about invoking it once it's on PATH. For the exact current flags of each `wcag` subcommand in this

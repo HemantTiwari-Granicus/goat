@@ -117,6 +117,12 @@ describe('wcag classify', () => {
     const { io: sink } = io();
     expect(await run(['classify', '--ticket-key', 'T-5'], sink)).toBe(2);
   });
+
+  it('rejects --live without --ticket', async () => {
+    const { io: sink, err } = io();
+    expect(await run(['classify', '--live', '--ticket-key', 'T-6'], sink)).toBe(2);
+    expect(err.join('')).toContain('--ticket');
+  });
 });
 
 describe('wcag compile', () => {

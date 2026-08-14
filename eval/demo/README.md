@@ -115,7 +115,7 @@ API. From the repo root, after `pnpm install && pnpm build`:
 # codemod under that key, so the demo reaches PR-READY without cursor-agent.
 node eval/demo/full-loop.mjs
 
-# Optional: pipe the host model (requires cursor-agent on PATH)
+# Optional: live model via classify --live (requires cursor-agent on PATH)
 node eval/demo/full-loop.mjs --classify
 ```
 
@@ -124,8 +124,9 @@ What each stage calls:
 1. **pull** — `packages/jira-adapter/dist/bin/pull.js` against
    `eval/phase1/tickets`, key `DMSMVR-4569`, base URL `https://jira.granicus.com`.
 2. **classify** — default bakes `--key act:97a4e1` into the run input (see
-   `--help` for why). `--classify` pipes
-   `wcag prompt --ticket <t> | cursor-agent -p --output-format text | wcag classify --ticket-key DMSMVR-4569 --answer -`.
+   `--help` for why). `--classify` runs
+   `wcag classify --live --ticket-key DMSMVR-4569 --ticket <t>` (createCursorInvoker:
+   `--mode ask`, timeout, empty scratch cwd).
 3. **run** — regenerates input via `make-run-input.mjs` (never reuse a stale
    file), inits a nested git repo in the staged tree so prepare-pr has a work
    tree, then `wcag run --input … --fixer <file-URL to fix-agent/loadable.js> --json`.

@@ -29,8 +29,8 @@ than quietly treating the two as the same claim.
 Windows and shell out to a WSL distro via `wsl.exe` for the actual `node` process —
 `print-host-config.mjs --wsl` generates that config — so the interactive editor path is realistic
 without the user leaving Windows day to day. But nothing in this codebase has been ported to run as a
-native Windows process, and the headless pipeline (`cursor-agent` piped through `wcag prompt` /
-`classify` / `run`) has no native-Windows story at all. That was true before this session and stays
+native Windows process, and the headless pipeline (`wcag classify --live` / `wcag run`, which spawn
+`cursor-agent` via `createCursorInvoker`) has no native-Windows story at all. That was true before this session and stays
 true after it — this is a decision not to chase native-Windows execution parity, not a claim that it
 was attempted and failed.
 

@@ -46,11 +46,11 @@ patch, and run it through **steps 8–12 exactly as a codemod's patch is run**. 
 as today. A second fix *provider* behind the same gate — not a new pipeline.
 
 **Headless Cursor is the right host** for both step 2 and step 3, because it keeps the "no LLM SDK, no
-credential in this repo" property — Cursor owns the credential. `wcag prompt`, `wcag classify` (with a
-retry budget) and `wcag run` already exist:
+credential in this repo" property — Cursor owns the credential. `wcag classify --live` and `wcag run`
+already exist:
 
 ```bash
-wcag prompt --ticket ./ticket.json | cursor-agent -p --output-format text | wcag classify --ticket-key <id> --answer - \
+wcag classify --live --ticket-key <id> --ticket ./ticket.txt \
   && wcag run --input ./run-input.json --fixer <module>
 ```
 
