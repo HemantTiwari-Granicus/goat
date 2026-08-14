@@ -22,6 +22,9 @@
  *    refuses to guess it, and so does this harness: it is stated per ticket.
  *
  * Run: `node eval/phase5/run.mjs`
+ *
+ * `--resolve-live` withholds those supplied selectors and measures live
+ * resolution instead (see `eval/resolve-live/run.mjs`). Default path unchanged.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -30,6 +33,13 @@ import { runTicket } from '@wcag-bot/runner';
 import { createStagedCodemodFixer } from './fixer.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+
+if (process.argv.includes('--resolve-live')) {
+  await import('../resolve-live/run.mjs');
+  // resolve-live exits on its own after printing; if it returned, stop here so
+  // we never write phase5/results.json from a live-resolve run.
+  process.exit(0);
+}
 const BASELINE = join(HERE, '../phase2/fixtures/tickets.html');
 const WORK = join(HERE, '.work');
 mkdirSync(WORK, { recursive: true });

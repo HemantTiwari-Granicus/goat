@@ -11,5 +11,6 @@
  */
 export * from './types.js';
 export * from './resolve.js';
+export * from './resolution-metrics.js';
 export * from './run.js';
 export * from './substrate.js';
