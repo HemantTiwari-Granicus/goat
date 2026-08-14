@@ -45,6 +45,7 @@ import {
   type Escalation,
   type EscalationBase,
   type FixAttempt,
+  type FixRefusalDisposition,
   type FixRequest,
   type OpenedSubstrate,
   type Outcome,
@@ -76,6 +77,59 @@ const DEFAULT_SUBSTRATE_SETTLE_MS = 10_000;
 const SETTLE_INTERVAL_MS = 250;
 /** Backstop against a frozen injected clock, never the intended stopping rule. */
 const MAX_SETTLE_ATTEMPTS = 40;
+
+const FIX_REFUSED_TICKET_ACTION =
+  'A refusal is the product working. The baseline reproduced, so this ticket comes back ' +
+  'with a verified defect and a stated reason no bounded transform covers it — that is ' +
+  'a human fix, not a retry.';
+
+const FIX_REFUSED_INFRASTRUCTURE_ACTION =
+  'This refusal is infrastructure, not a ticket finding. No fix attempt completed against the code ' +
+  'under test: fix the environment/provider issue named in the refusal reason, then retry this ticket.';
+
+interface FixAgentRefusalHelpers {
+  parseRefusalCause(rendered: string): string | null;
+  dispositionOf(cause: string): FixRefusalDisposition;
+}
+
+let fixAgentRefusalHelpersPromise: Promise<FixAgentRefusalHelpers | null> | null = null;
+
+/**
+ * Loaded lazily to avoid a build-time cycle: runner consumes these helpers only
+ * for classifying `FIX-REFUSED` advice, while fix-agent itself already depends
+ * on runner types.
+ */
+async function fixAgentRefusalHelpers(): Promise<FixAgentRefusalHelpers | null> {
+  if (fixAgentRefusalHelpersPromise) return fixAgentRefusalHelpersPromise;
+  fixAgentRefusalHelpersPromise = (async () => {
+    try {
+      const specifier = new URL('../../fix-agent/dist/index.js', import.meta.url).href;
+      const mod = (await import(specifier)) as Record<string, unknown>;
+      const parseRefusalCause = mod['parseRefusalCause'];
+      const dispositionOf = mod['dispositionOf'];
+      if (typeof parseRefusalCause !== 'function' || typeof dispositionOf !== 'function') return null;
+      return {
+        parseRefusalCause: parseRefusalCause as (rendered: string) => string | null,
+        dispositionOf: dispositionOf as (cause: string) => FixRefusalDisposition,
+      };
+    } catch {
+      return null;
+    }
+  })();
+  return fixAgentRefusalHelpersPromise;
+}
+
+async function refusalDispositionFromReason(reason: string): Promise<FixRefusalDisposition | null> {
+  const helpers = await fixAgentRefusalHelpers();
+  if (!helpers) return null;
+  try {
+    const cause = helpers.parseRefusalCause(reason);
+    if (cause === null) return null;
+    return helpers.dispositionOf(cause);
+  } catch {
+    return null;
+  }
+}
 
 /** What a settle cost, so the step trace and the escalations can state it. */
 interface SettleResult {
@@ -565,17 +619,21 @@ export async function runTicket(
     // and the model refused too", which are different tickets.
     const chain = describeAttempts(fixOutcome.attempted);
     if (!fixOutcome.ok) {
+      const refusalDisposition = await refusalDispositionFromReason(fixOutcome.reason);
+      const refusalAction =
+        refusalDisposition === 'infrastructure'
+          ? FIX_REFUSED_INFRASTRUCTURE_ACTION
+          : FIX_REFUSED_TICKET_ACTION;
       return escalate(
         {
           ...base(
             'fix',
             `the fixer refused: ${fixOutcome.reason}`,
-            'A refusal is the product working. The baseline reproduced, so this ticket comes back ' +
-              'with a verified defect and a stated reason no bounded transform covers it — that is ' +
-              'a human fix, not a retry.',
+            refusalAction,
           ),
           kind: 'FIX-REFUSED',
           compileKey,
+          disposition: refusalDisposition,
           reason: `${fixOutcome.reason}${chain}`,
           baseline,
         },
@@ -598,6 +656,7 @@ export async function runTicket(
           ),
           kind: 'FIX-REFUSED',
           compileKey,
+          disposition: null,
           reason:
             `the fixer returned ok with ${patch.files.length} file(s) and ` +
             `${patch.changes.length} change(s) — a patch that touches nothing cannot be verified, ` +

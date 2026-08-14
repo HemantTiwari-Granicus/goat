@@ -669,6 +669,12 @@ export interface EscalationBase {
   readonly action: string;
 }
 
+/**
+ * Who a FIX-REFUSED refusal belongs to, when the fixer publishes a cause in the
+ * `@wcag-bot/fix-agent` namespace.
+ */
+export type FixRefusalDisposition = 'infrastructure' | 'ticket';
+
 export interface PrReady {
   readonly kind: 'PR-READY';
   readonly compileKey: string;
@@ -745,6 +751,15 @@ export type Escalation =
   | (EscalationBase & {
       readonly kind: 'FIX-REFUSED';
       readonly compileKey: string;
+      /**
+       * Who this refusal belongs to, when the cause can be recovered from the
+       * rendered reason string.
+       *
+       * `null` means "unknown author" (for example: a codemod refusal, or a
+       * composed reason this parser did not write). Deliberately not defaulted
+       * to either member: unknown is a third state that callers can route on.
+       */
+      readonly disposition: FixRefusalDisposition | null;
       readonly reason: string;
       readonly baseline: VerdictEvidence;
     })

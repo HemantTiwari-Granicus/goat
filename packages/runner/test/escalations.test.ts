@@ -427,14 +427,46 @@ describe('GATE-SET-INCOMPLETE — undecidable spec, not a reproduction failure',
 });
 
 describe('FIX-REFUSED — step 7, the load-bearing refusal', () => {
-  it('fires on a refusal and keeps the reason verbatim', async () => {
+  const TICKET_REFUSAL_ACTION =
+    'A refusal is the product working. The baseline reproduced, so this ticket comes back ' +
+    'with a verified defect and a stated reason no bounded transform covers it — that is ' +
+    'a human fix, not a retry.';
+
+  it('uses infrastructure advice when the refusal cause is infrastructure', async () => {
+    const reason = '[model-unavailable] cursor-agent was not found on PATH';
+    const result = await run(baseInput(), { fix: () => ({ ok: false, reason }) });
+    if (result.outcome.kind !== 'FIX-REFUSED') throw new Error('expected FIX-REFUSED');
+    expect(result.outcome.reason).toBe(reason);
+    expect(result.outcome.disposition).toBe('infrastructure');
+    expect(result.outcome.baseline.verdict).toBe('FAIL');
+    expect(result.outcome.action).toContain('infrastructure, not a ticket finding');
+    expect(result.outcome.action).toContain('No fix attempt completed against the code');
+  }, 60_000);
+
+  it('keeps the existing ticket advice text for a ticket-disposition refusal', async () => {
+    const reason = '[patch-empty] the model declined to propose a patch';
+    const result = await run(baseInput(), { fix: () => ({ ok: false, reason }) });
+    if (result.outcome.kind !== 'FIX-REFUSED') throw new Error('expected FIX-REFUSED');
+    expect(result.outcome.disposition).toBe('ticket');
+    expect(result.outcome.action).toBe(TICKET_REFUSAL_ACTION);
+  }, 60_000);
+
+  it('leaves unknown refusal causes unclassified as disposition=null', async () => {
+    const reason = '[existing-behaviour] #t5192-nav already binds keydown';
+    const result = await run(baseInput(), { fix: () => ({ ok: false, reason }) });
+    if (result.outcome.kind !== 'FIX-REFUSED') throw new Error('expected FIX-REFUSED');
+    expect(result.outcome.disposition).toBeNull();
+    expect(result.outcome.disposition).not.toBe('ticket');
+    expect(result.outcome.disposition).not.toBe('infrastructure');
+  }, 60_000);
+
+  it('keeps DMSMVR-5192 advice byte-identical to the pre-split ticket wording', async () => {
     const reason =
       'existing-behaviour: #t5192-nav already binds keydown. This transform only ADDS behaviour.';
     const result = await run(baseInput(), { fix: () => ({ ok: false, reason }) });
     if (result.outcome.kind !== 'FIX-REFUSED') throw new Error('expected FIX-REFUSED');
-    expect(result.outcome.reason).toBe(reason);
-    expect(result.outcome.baseline.verdict).toBe('FAIL');
-    expect(result.outcome.action).toContain('A refusal is the product working');
+    expect(result.outcome.disposition).toBeNull();
+    expect(result.outcome.action).toBe(TICKET_REFUSAL_ACTION);
   }, 60_000);
 
   it('treats a patch that changes nothing as a refusal, not a fix', async () => {
@@ -444,6 +476,7 @@ describe('FIX-REFUSED — step 7, the load-bearing refusal', () => {
       fix: () => ({ ok: true, patch: { files: [], changes: [] } }),
     });
     if (result.outcome.kind !== 'FIX-REFUSED') throw new Error('expected FIX-REFUSED');
+    expect(result.outcome.disposition).toBeNull();
     expect(result.outcome.reason).toContain('0 file(s) and 0 change(s)');
   }, 60_000);
 
@@ -454,6 +487,7 @@ describe('FIX-REFUSED — step 7, the load-bearing refusal', () => {
       },
     });
     if (result.outcome.kind !== 'FIX-REFUSED') throw new Error('expected FIX-REFUSED');
+    expect(result.outcome.disposition).toBeNull();
     expect(result.outcome.reason).toContain('the fixer threw rather than refusing');
   }, 60_000);
 });
