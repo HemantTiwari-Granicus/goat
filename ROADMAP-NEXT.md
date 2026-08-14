@@ -26,6 +26,15 @@ every change below. phase2 `7/2/1` · phase5 `7/3/0` · phase4 `38/38`.
 **What did not change: the bot has still fixed zero real tickets.** Everything above is upstream of
 that, which is why §2's new **E2E gate** exists.
 
+### 0.2 The E2E gate was walked — 2026-08-14 late. Read §2.3.1 before re-planning anything.
+
+Links **0, 1, 2 and 3 pass**, on **1 manual intervention and 1 human action**. Link 5 reproduced a
+real SC 1.4.13 defect on live Apex (DMSMVR-5139). **Link 6 is blocked: the fix lives in sv-mosaic.**
+
+The gate's own exit criterion — a draft PR URL — is **not met**, so the gate remains formally open.
+What the walk produced is the re-plan §2.3 predicted as its likely outcome.
+Full log: [SESSION-REPORT-E2E-walk.md](./SESSION-REPORT-E2E-walk.md).
+
 ### 0.1 Execution policy — cursor-first
 
 **cursor-agent is the execution engine. Claude Code orchestrates, adjudicates and merges.** Cursor's
@@ -205,6 +214,70 @@ artefacts and a selector no command can produce, then M4's coverage work is opti
 real bottleneck is elsewhere — and that is worth knowing before spending a week on `act:de46e4`. The
 E2E walk is the cheapest experiment on this roadmap that can invalidate the rest of it.
 
+### 2.3.1 What the walk returned — and the re-plan it forces
+
+Walked 2026-08-14. Apex tree byte-identical afterwards (`101241be9`, porcelain 0); credential deleted.
+
+| Link | Result |
+|---|---|
+| 0 `APEX_STATE` | **PASS** — 1 human action, under 2 minutes. The 8-minute poll is generous, not binding |
+| 1 live Jira pull | **PASS** — `HttpJiraTransport` fetched DMSMVR-4994 in 8.1 s, read-only. **No new credential and no new integration were needed**; the class was already correct and had simply never been called. 1 manual intervention: `wcag jira-pull` is fixtures-only (`pull-cli.ts:90`), so a 25-line driver was hand-written |
+| 2 classify | **PASS on the key** across a frozen→live re-pull, on two tickets. **Params drift** on byte-identical input (`"header actions"` → `"the header actions on module summary pages"`) — harmless while link 3 is human, load-bearing the moment it is automated |
+| 3 selector | **PASS, and it needed no human** — the roadmap budgeted one. Resolved by reading the live DOM. Do **not** generalise: this was one favourable case (Apex-authored `data-testid`s), resolved by scratch probes, not by a command. `eval/resolve-live`'s 7.1% stands |
+| 5 reproduce | **Two results.** DMSMVR-5098 **PASSES** — 64 buttons across 4 module summary pages, 0 unnamed. DMSMVR-5139 **FAILS** — 2 of 4 header actions render a tooltip on hover and nothing on keyboard focus |
+| 6 patch | **BLOCKED — the fix is in sv-mosaic** |
+
+**The three assumptions this invalidates.**
+
+1. **Link 1 was not a risk.** It was budgeted as a cursor build job carrying "an admitted gap here is
+   dangerous." The dangerous part did not exist.
+2. **Link 3 was not a human step.** At least not always.
+3. **The blocking cause is none of the 14 measured refusal causes.** Catalogue vocabulary, ticket
+   prose, and resolution all worked. §3's opening test — "nothing in workstreams A, B or C appears in
+   the measured refusal causes" — is still true and is now *insufficient*, because the thing that
+   actually stopped the chain does not appear there either.
+
+**Root cause, confirmed against the exact running version (sv-mosaic 46.1.0) and against its
+`develop` HEAD:** `useTooltip`'s `anchorProps` binds `onMouseEnter`/`onMouseLeave` and **no
+`onFocus`/`onBlur`**; separately `Button.tsx`'s `ButtonWithState` consumes `anchorProps` as `ref` plus
+the two mouse handlers and **never applies the `aria-describedby` the hook computes** — which is why
+the live buttons measure `aria-describedby=null` rather than a dangling id.
+
+**`GET /repos/simpleviewinc/sv-mosaic` returns 200** with the credential already on this machine.
+ROADMAP.md:388's "the repo has never been checked out" was never an access denial — it was never
+attempted. It was cloned read-only during the walk; the defect is live on `develop`, tests are vitest
++ `@testing-library/react`, and `Tooltip.test.tsx` holds one mouse-over case a focus case sits beside.
+
+**Two links the 11-link chain does not model.** The authorising ticket is `DMSMVR-*`; sv-mosaic
+branches are `MOS-*`. A fix therefore needs a ticket in a **different Jira project** — and creating it
+is a Jira **write** the read-only transport deliberately does not do.
+
+**An existing MOS ticket covers half of it, and its fix does not reach Apex.** MOS-1917 ("Tooltip
+Popper unmounts when closed, leaving dangling aria-describedby references") prescribes `keepMounted`.
+With `Button` never setting `aria-describedby`, that gives Apex's header actions nothing to point at.
+No open MOS ticket names the missing `onFocus`/`onBlur`.
+
+#### The second finding: a yield constraint, not a capability one
+
+All three candidate tickets were verify-only ("Verify that…"), and **two verified as PASS** —
+DMSMVR-5098 outright, and DMSMVR-4994's area was fixed in June by the shipped DMSMVR-4196 fix, which
+§2.1 did not know when it named 4994 FIRST CHOICE. A verify ticket yields a PR only when the
+verification fails. `work/jira-tiers` recorded this pool shape as a *classification* observation; it
+is really a **yield** bound, and it caps M2's achievable rate independently of anything the bot does.
+
+#### The re-plan
+
+1. **The next ticket is a `MOS-*` fix in sv-mosaic, not a capability ticket.** Its acceptance fixture
+   already exists — `packages/a11y-verify/test/fixtures/focus-description.html#hover-only-actions`,
+   which the gate FAILs today.
+2. **Demote everything in §3 below sv-mosaic access.** Not because those items are wrong, but because
+   none of them is what stopped the chain, and one `git clone` is.
+3. **Decide the backlog question deliberately.** If the addressable pool is mostly verification
+   requests over already-correct behaviour, the bot's yield is bounded by the backlog's shape. Better
+   to settle that now than to discover it at M2.
+4. **Ticket 0 (routing calibration) drops from load-bearing to ordinary.** It prices *how* work gets
+   built; the walk showed the constraint is *what can be built at all*.
+
 ### 2.2 What unblocks each blocker
 
 - **`APEX_STATE`**: a person, five minutes, `OUT=… node eval/phase5/capture-session.mjs`. Delete it after.
@@ -222,6 +295,13 @@ E2E walk is the cheapest experiment on this roadmap that can invalidate the rest
 
 The measured funnel decides this. **Nothing in workstreams A, B or C appears in any of the 14 measured
 refusal causes** (5 rung-B + 9 jira-tiers). That is the test each item below has to pass.
+
+> **Amended 2026-08-14 after the E2E walk (§2.3.1).** That test is still true and is no longer
+> sufficient: the thing that actually stopped the chain — **repository access to sv-mosaic** — does
+> not appear in the 14 causes either. **Every call below now sits under a `MOS-*` fix in sv-mosaic**,
+> which is the only work with a live, reproduced, root-caused defect behind it. Nothing in this
+> section is re-scored; it is all deferred one rank. Re-read this section after the first merged fix,
+> when there is finally a denominator to sequence against.
 
 ### A — cross-browser
 
