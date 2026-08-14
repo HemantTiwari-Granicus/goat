@@ -16,12 +16,12 @@ import {
  * namespace is a key the prompt advertises and the validator accepts.
  */
 describe('the namespace', () => {
-  it('is 23 act + 7 pattern + 3 abstain = 33', () => {
+  it('is 23 act + 8 pattern + 3 abstain = 34', () => {
     const by = (f: string) => CATALOGUE.filter((e) => e.family === f).length;
     expect(by('act')).toBe(23);
-    expect(by('pattern')).toBe(7);
+    expect(by('pattern')).toBe(8);
     expect(by('abstain')).toBe(3);
-    expect(CATALOGUE).toHaveLength(33);
+    expect(CATALOGUE).toHaveLength(34);
   });
 
   it('has no duplicate keys', () => {
@@ -61,7 +61,7 @@ describe('the namespace', () => {
     expect(disagreements).toEqual([]);
   });
 
-  it('carries exactly the seven pattern keys PHASE3 §1 specifies', () => {
+  it('carries exactly the eight pattern keys (PHASE3 §1 seven plus keyboard-focus-exposes-tooltip)', () => {
     expect(CATALOGUE.filter((e) => e.family === 'pattern').map((e) => e.key).sort()).toEqual(
       [
         'pattern:bypass-block-skip-link',
@@ -70,6 +70,7 @@ describe('the namespace', () => {
         'pattern:dialog-focus-management',
         'pattern:focus-moves-into-region-on-open',
         'pattern:generic-wrapper-has-no-aria-label',
+        'pattern:keyboard-focus-exposes-tooltip',
         'pattern:pointer-activation-reaches-target',
       ].sort(),
     );
@@ -87,7 +88,7 @@ describe('the namespace', () => {
     // that seam is unbuilt. Names and requiredness are pinned here so the seam
     // stays exactly one conversion wide.
     const patterns = listPatterns();
-    expect(patterns).toHaveLength(7);
+    expect(patterns).toHaveLength(8);
     for (const p of patterns) {
       const entry = getEntry(`pattern:${p.name}`);
       expect(entry, `pattern:${p.name} missing from the catalogue`).toBeDefined();
@@ -113,6 +114,17 @@ describe('the namespace', () => {
     expect(slots('pattern:generic-wrapper-has-no-aria-label')).toEqual(['count', 'selector']);
     expect(slots('pattern:pointer-activation-reaches-target')).toEqual(['item']);
     expect(slots('pattern:dialog-focus-management')).toEqual(['dialog', 'invoker', 'within']);
+    expect(slots('pattern:keyboard-focus-exposes-tooltip')).toEqual(['actions']);
+  });
+
+  it('pins the tooltip key as detect-only (HUMAN fix) against the two near-miss keys', () => {
+    const entry = getEntry('pattern:keyboard-focus-exposes-tooltip')!;
+    expect(entry.discriminators.map((d) => d.against).sort()).toEqual(
+      ['act:97a4e1', 'act:oj04fd'].sort(),
+    );
+    expect(entry.caveat).toMatch(/HUMAN/i);
+    expect(entry.caveat).toMatch(/FIX-REFUSED|no codemod/i);
+    expect(entry.wcagSc).toBe('1.4.13');
   });
 });
 

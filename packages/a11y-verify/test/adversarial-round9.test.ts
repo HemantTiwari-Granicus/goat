@@ -156,6 +156,8 @@ const EXPECTED_PARAMS: Readonly<Record<BehaviorScenario, readonly string[]>> = {
   'focus-moves-into-region-on-open': ['trigger', 'region'],
   'activation-moves-focus-to-target': ['within', 'link', 'target', 'bypasses'],
   'pointer-activation-reaches-target': ['within', 'item'],
+  // Same shape as focus-moves-into-region-on-open: the group is named outright.
+  'focus-exposes-description': ['actions'],
 };
 
 describe('the class: every scenario refuses a param name it does not read', () => {
@@ -165,7 +167,7 @@ describe('the class: every scenario refuses a param name it does not read', () =
     // A scenario added to the IR without an entry would take the old silent
     // path, so the set is pinned rather than trusted.
     expect([...SCENARIOS].sort()).toEqual(Object.keys(EXPECTED_PARAMS).sort());
-    expect(SCENARIOS).toHaveLength(13);
+    expect(SCENARIOS).toHaveLength(14);
   });
 
   it.each(SCENARIOS)(

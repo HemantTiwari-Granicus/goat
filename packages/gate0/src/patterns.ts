@@ -340,6 +340,41 @@ export const PATTERNS: readonly PatternTemplate[] = [
       },
     ],
   },
+
+  // ---- tooltip on keyboard focus (DMSMVR-5139) --------------------------------
+  {
+    // Component, not page: the ticket names a group of page actions (a toolbar /
+    // action strip), which is the same grain as every other behaviour pattern
+    // here. Page scope would take it out of the fix loop (ARCHITECTURE §1) for
+    // no gain — the oracle still verifies one named group.
+    name: 'keyboard-focus-exposes-tooltip',
+    description:
+      'Keyboard focus on each action in the named group exposes a non-empty accessible ' +
+      'description (a tooltip that resolves in the accessibility tree, not a dangling ' +
+      'aria-describedby).',
+    // 1.4.13 (Content on Hover or Focus, AA): custom tooltips that appear on
+    // hover or focus are the Understanding doc's canonical example. Caveat in
+    // the catalogue records the alternative readings (2.1.1 trigger parity;
+    // 4.1.2 when the tooltip is the control's only name).
+    wcagSc: '1.4.13',
+    level: 'AA',
+    scope: 'component',
+    params: [
+      selector(
+        'actions',
+        'The group of controls (page actions, toolbar) that must expose a tooltip description on keyboard focus',
+      ),
+    ],
+    targetParam: 'actions',
+    build: (p) => [
+      {
+        kind: 'behavior',
+        id: 'tooltip',
+        scenario: 'focus-exposes-description',
+        params: { actions: sel(p, 'actions') },
+      },
+    ],
+  },
 ];
 
 const BY_NAME = new Map(PATTERNS.map((p) => [p.name, p]));

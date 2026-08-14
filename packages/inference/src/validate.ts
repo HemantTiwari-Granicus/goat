@@ -77,7 +77,7 @@ export interface Prediction {
 export type AnswerRefusal =
   /** Not JSON, not an object, or missing a contract field. Nothing was asserted. */
   | { kind: 'malformed'; detail: string }
-  /** A key outside the 33. The single most important thing this file refuses. */
+  /** A key outside the 34. The single most important thing this file refuses. */
   | { kind: 'unknown-key'; key: string }
   /** An abstention key with no reason, or a reason that names nothing. */
   | { kind: 'missing-reason'; key: string }

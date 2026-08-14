@@ -7,7 +7,7 @@ model, the agent already running in your editor. This server hands over the prom
 and then validates what comes back. See PHASE3 §6 for why sampling and elicitation are both out.
 
 ```
-wcag_classify_ticket        step 1: the classifier prompt + the 33-key catalogue for one ticket
+wcag_classify_ticket        step 1: the classifier prompt + the 34-key catalogue for one ticket
 wcag_submit_classification  step 2: the model's key, validated server-side against the catalogue
 wcag_compile_spec           a key + selectors → a frozen, validated AssertionSpec (Gate 0)
 wcag_verify_spec            run the oracle against a live substrate → PASS / FAIL / INCONCLUSIVE
