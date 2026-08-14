@@ -48,6 +48,9 @@ export interface SourceFile {
  *   ranking problem.
  * - `no-change` — the structural backstop: a transform that claims edits but
  *   produces no diff never gets to call itself a patch.
+ * - `unparseable-output` — the post-transform re-parse guard. An insertion that
+ *   truncated on a JSX `>` emitted syntactically broken `.tsx`; refusing is
+ *   the only acceptable outcome when the edited source does not parse.
  */
 export type RefusalKind =
   | 'unknown-codemod'
@@ -58,6 +61,7 @@ export type RefusalKind =
   | 'attribute-conflict'
   | 'signal-missing'
   | 'no-change'
+  | 'unparseable-output'
   | 'spec-tampered'
   | 'io-error';
 

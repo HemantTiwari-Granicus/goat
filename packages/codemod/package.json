@@ -21,7 +21,8 @@
   },
   "dependencies": {
     "@wcag-bot/assertion-spec": "workspace:*",
-    "axe-core": "^4.13.0"
+    "axe-core": "^4.13.0",
+    "typescript": "^5.9.3"
   },
   "license": "UNLICENSED",
   "devDependencies": {

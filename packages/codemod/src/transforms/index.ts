@@ -2,9 +2,15 @@
  * The registry. Unknown names refuse rather than no-op silently — a fixer that
  * returns "nothing to do" for a typo looks exactly like a fixer that decided the
  * code was already correct.
+ *
+ * Every transform is wrapped with the post-transform re-parse guard so a
+ * transform cannot opt out: broken `.ts`/`.tsx`/`.js`/`.jsx` output becomes a
+ * typed `unparseable-output` refusal rather than an emitted patch. `buildPatch`
+ * re-checks the same condition as a second backstop.
  */
 
-import type { Transform } from './kit.js';
+import { guardTransformOutput } from '../parse-guard.js';
+import type { Transform, TransformResult } from './kit.js';
 import { nameCardIconButtons } from './name-card-icon-buttons.js';
 import { nameToolbarActions } from './name-toolbar-actions.js';
 import { stripGenericAriaLabel } from './strip-generic-aria-label.js';
@@ -23,34 +29,42 @@ import { restoreFocusIndicator } from './restore-focus-indicator.js';
 import { wireExistingLabel } from './wire-existing-label.js';
 import { strengthenTextContrast } from './strengthen-text-contrast.js';
 
+function guarded(transform: Transform): Transform {
+  return (context): TransformResult => {
+    const result = transform(context);
+    if (!result.ok) return result;
+    return guardTransformOutput(result);
+  };
+}
+
 export const TRANSFORMS: Readonly<Record<string, Transform>> = {
-  'name-card-icon-buttons': nameCardIconButtons,
-  'name-toolbar-actions': nameToolbarActions,
-  'strip-generic-aria-label': stripGenericAriaLabel,
-  'insert-skip-link': insertSkipLink,
-  'apply-roving-tabindex': applyRovingTabindex,
-  'focus-region-on-open': focusRegionOnOpen,
+  'name-card-icon-buttons': guarded(nameCardIconButtons),
+  'name-toolbar-actions': guarded(nameToolbarActions),
+  'strip-generic-aria-label': guarded(stripGenericAriaLabel),
+  'insert-skip-link': guarded(insertSkipLink),
+  'apply-roving-tabindex': guarded(applyRovingTabindex),
+  'focus-region-on-open': guarded(focusRegionOnOpen),
   // Phase 4 batch 2. Each is backed by an existing Gate 0 template, so the
   // oracle can confirm it end to end against the ACT corpus rather than against
   // a fixture written alongside the transform — see
   // `eval/phase4/verify-transforms.mjs`.
-  'strip-invalid-role': stripInvalidRole,
-  'strip-undefined-aria-attrs': stripUndefinedAriaAttrs,
-  'allow-viewport-zoom': allowViewportZoom,
-  'set-html-lang': setHtmlLang,
-  'hide-focusable-from-aria-hidden': hideFocusableFromAriaHidden,
+  'strip-invalid-role': guarded(stripInvalidRole),
+  'strip-undefined-aria-attrs': guarded(stripUndefinedAriaAttrs),
+  'allow-viewport-zoom': guarded(allowViewportZoom),
+  'set-html-lang': guarded(setHtmlLang),
+  'hide-focusable-from-aria-hidden': guarded(hideFocusableFromAriaHidden),
   // Batch 3 — the rest of the rules Gate 0 can already decide. `set-html-lang`
   // covers bf051a too: an invalid tag is the same defect as a missing one.
-  'remove-meta-refresh': removeMetaRefresh,
-  'drop-broken-headers-attr': dropBrokenHeadersAttr,
-  'strip-aria-not-permitted': stripAriaNotPermitted,
+  'remove-meta-refresh': guarded(removeMetaRefresh),
+  'drop-broken-headers-attr': guarded(dropBrokenHeadersAttr),
+  'strip-aria-not-permitted': guarded(stripAriaNotPermitted),
   // The only transform that edits CSS rather than markup.
-  'restore-focus-indicator': restoreFocusIndicator,
+  'restore-focus-indicator': guarded(restoreFocusIndicator),
   // A split rule: it repairs miswired labels and refuses to write missing ones.
-  'wire-existing-label': wireExistingLabel,
+  'wire-existing-label': guarded(wireExistingLabel),
   // Arithmetic, not structure — and the one transform whose output must never
   // auto-merge, because it always changes a visible brand colour.
-  'strengthen-text-contrast': strengthenTextContrast,
+  'strengthen-text-contrast': guarded(strengthenTextContrast),
 };
 
 export const CODEMOD_NAMES: readonly string[] = Object.keys(TRANSFORMS).sort();
