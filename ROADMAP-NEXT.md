@@ -10,6 +10,30 @@ further on. Small, but it is the first line of the handoff.
 
 ---
 
+## 0. Status — updated 2026-08-14, `main` at `e770943`
+
+**1635 tests green.** Calibration `0/106` false-PASS, hash `55902f0174e3…` **byte-identical** across
+every change below. phase2 `7/2/1` · phase5 `7/3/0` · phase4 `38/38`.
+
+| Landed | What it changed |
+|---|---|
+| **A0** (`6685c63`) | Firefox's stalled Tab no longer produces verdicts. Also found a **false PASS** the ticket did not know about: `focus-trapped-in-dialog` certified containment on markup with no trap. Two recorded claims corrected — it is not `body`-scoped (it is *any* scope holding the document's last tab stop) and the key *is* delivered |
+| **M1** (`7806215`, `e770943`) | **Funnel re-measured: 4/9 → 6/9 at k=5.** Both predicted mechanisms confirmed stable 5/5 |
+| **C3a demonstrated** (`f17ba0b`) | `VERIFIER_VERSION` was *identical* either side of A0 while G6's verdicts changed. No longer hypothetical |
+| **B2** (`25191fd`) | Gate 0 emits **0** `aria-at` / **0** `announcement` across 31 keys + 23 templates. Pinned, with both halves of the anti-vacuity guard |
+| **DX** (`d2ae609`) | A clean clone had no runnable `wcag`. One provider-selection point; `WCAG_BOT_PROVIDER`; `wcag provider` prints verified **and** notVerified, exits 1 on failure. Bedrock/API-key seam ready |
+
+**What did not change: the bot has still fixed zero real tickets.** Everything above is upstream of
+that, which is why §2's new **E2E gate** exists.
+
+Three defects found and deliberately **not** fixed: `MODEL_PROVENANCE` is a hardcoded
+`'model:cursor-agent'` that `scm-adapter` reads to decide auto-merge (wrong the moment Bedrock lands);
+`FIX-REFUSED` conflates "no bounded pattern covers this" with "the binary is not installed", and its
+stock advice is actively wrong in the second case; `eval/fix-agent/phase5-fallback.mjs` overwrites its
+own recorded baseline, so a moved number there is undetectable.
+
+---
+
 ## 1. Verdict — where the product actually is
 
 **The oracle is trustworthy and the product is unproven, and those are two different sentences.**
@@ -53,14 +77,15 @@ refusal of a trap (HANDOFF.md:282-284). **The bot is safe. It is not yet useful.
 
 ## 2. The critical path to the first real merged fix
 
-Six steps. Everything in §3 is subordinate to this.
+Seven steps. Everything in §3 is subordinate to this.
 
 | # | Step | Who | Blocking today | Instrument |
 |---|---|---|---|---|
 | **0** | **Fresh `APEX_STATE`** | **human only** | `eval/phase5/capture-session.mjs:29` launches `headless:false` and polls the URL for up to 8 min while a person authenticates; it types nothing. There is **no TTL and no refresh path** — the only automated guard is `assertLandedOnRequestedOrigin` (`substrate/landed.ts:98`), which fires *after* a run starts and by its own stated limit cannot see a same-origin login page. D15 is what happens without it | `eval/phase5/capture-session.mjs` |
-| **1** | **Re-measure the funnel on generation-3** — no Apex, no new code | agent | Nothing. This is free and has not been done | `wcag classify --live` over the 9 frozen `.worktrees/jira-tiers/tickets/*.txt` |
+| ~~**1**~~ | ~~Re-measure the funnel on generation-3~~ | — | **DONE 2026-08-14 — 4/9 → 6/9, k=5** | [SESSION-REPORT-M1-funnel-remeasure.md](./SESSION-REPORT-M1-funnel-remeasure.md) |
 | **2** | **Pick one ticket on evidence, not ambition** | agent | Nothing | §2.1 below |
 | **3** | **Run it live, with a human-supplied selector** | agent + step 0 | `APEX_STATE`; Apex running | `eval/phase5/live-ticket.mjs` |
+| **3.5** | **🛑 STOP — walk the whole chain, Jira → PR, once, by hand** | **human + agent** | **Never been done. Six of the twenty steps have no command behind them** | §2.3 — the E2E gate |
 | **4** | **Hand a human a reviewable diff and record the verdict** | **human** | The review-ledger instrument does not exist | build `eval/review-ledger/` (M3) |
 | **5** | **Decide sv-mosaic** | **human** | The repo has never been checked out (ROADMAP.md:388) | — |
 
@@ -80,6 +105,62 @@ measured **1 of 14 slots resolved = 7.1%**, and **0 of 2** on name-absence keys
 (SESSION-REPORT-I2-resolve.md:49-59). A human supplying a selector is legitimate — the tickets themselves
 often name the file (BACKLOG-TRIAGE.md:52-53). Name-free resolution is a Milestone-4 item, not a
 Milestone-2 blocker.
+
+### 2.3 🛑 The E2E gate — walk the whole chain once, Jira to PR
+
+**Stop here. Do not start M4, M5, or anything in §3 until this passes.**
+
+Every number this repo owns is measured on a *segment*: calibration on the oracle, phase2/phase5 on
+the loop, jira-tiers on classification, live-Apex on reproduction. **Nobody has ever run the chain
+end to end** — from a ticket pulled out of live Jira to a pull request a human can open in a browser.
+A product assembled from separately-green segments and never run whole is a product whose seams are
+untested, and the seams are where this one is weakest: of the 20 steps
+[UX-PLAN.md](./UX-PLAN.md) §1 counts, **six have no command behind them**.
+
+#### The chain, and what is actually missing at each link
+
+| # | Link | State today | What the gate must establish |
+|---|---|---|---|
+| 1 | **Pull the ticket from live Jira** | `HttpJiraTransport` exists and **has never been pointed at a live Jira**. `wcag jira-pull` reads a *fixtures directory* | One real ticket, fetched over HTTP with a real credential, read-only |
+| 2 | **Classify → key + params** | Works. 6/9 at k=5 | The key it returns for a *freshly pulled* ticket matches the frozen-file result |
+| 3 | **Prose params → CSS selector** | **No command performs this.** Autonomous resolution measured **1 of 14 slots = 7.1%** | A human supplies it. **That is allowed** — but the gate records that a human was required, so the cost is visible |
+| 4 | **Author `run-input.json`** | **Hand-written. No generator.** `jira-pull` emits only the `ticket` fragment | Either a command that emits it, or an explicit decision that a human writes it — recorded either way |
+| 5 | **Reproduce the defect on live Apex** | Works — this is the one link with a green measurement | Baseline **FAIL**, on the real app, not a fixture |
+| 6 | **Produce a patch** | Works for codemod keys; model keys are the weaker half | A diff inside `intendedScope` |
+| 7 | **Verify: patched → PASS, vacuity-guarded, G5 clean** | Works | No false PASS |
+| 8 | **Author the PR-wrapper JSON** | **Hand-written. No generator.** Second of the three | As link 4 |
+| 9 | **Open the PR** | `prepare-pr --publish` does `git push` + `gh pr create --draft`. Correct by construction — never non-draft, never default | **A real draft PR URL a human can open** |
+| 10 | **Record the human verdict** | **Nothing records it.** This is M3's denominator-of-zero | A row in the ledger, accept *or* reject |
+| 11 | **Restore Apex, delete the credential** | Protocol proven in `.worktrees/live-apex/SESSION-REPORT.md:27-50` | `git status --porcelain` and `git rev-parse HEAD` byte-identical to baseline; credential gone |
+
+#### Exit criteria
+
+| Criterion | Instrument |
+|---|---|
+| **One draft PR URL exists**, opened by the tool, for a ticket that came out of live Jira | `gh pr view <url>` |
+| **A written step-by-step log of the walk**, naming for each of the 11 links: what ran, what a human did by hand, and how long it took | ⚒ `SESSION-REPORT-E2E-walk.md` |
+| **A count of manual interventions**, stated as a number | the same report |
+| Apex tree byte-identical to baseline; credential deleted | `git status --porcelain`, `git rev-parse HEAD` |
+| Every standing gate still at its recorded value afterwards | `pnpm test` · `calibrate-full.mjs` · phase2 · phase4 · phase5 |
+
+#### What counts as passing
+
+**A PR opened after six manual interventions passes this gate.** The point is not automation — it is
+to find out what the chain actually is. The manual-intervention count is the *output*, not a failure
+condition.
+
+**What fails it:** a link that cannot be walked at all, and a walk that gets a PR open by doing
+something the next run could not repeat. If a link is impassable, that is the finding and it becomes
+the next ticket. **Do not skip a link and declare the chain walked** — a chain measured with a
+segment omitted is exactly the evidence class this repo has been burned by, and the same mistake as
+grading coverage over a corpus that excludes the pattern keys.
+
+#### Why this is a stop and not a milestone
+
+Because its likely outcome is a **re-plan**. If the walk shows the binding cost is six hand-authored
+artefacts and a selector no command can produce, then M4's coverage work is optimising a funnel whose
+real bottleneck is elsewhere — and that is worth knowing before spending a week on `act:de46e4`. The
+E2E walk is the cheapest experiment on this roadmap that can invalidate the rest of it.
 
 ### 2.2 What unblocks each blocker
 
@@ -185,20 +266,35 @@ the only other loss risk on disk.
 Every criterion is a number produced by a named instrument. Where the instrument does not exist,
 **building it is part of the milestone** and is marked ⚒.
 
-### M1 — Re-measure the funnel on generation 3. No Apex needed for the first half.
+### ~~M1~~ — DONE 2026-08-14. Funnel 4/9 → **6/9**, both mechanisms confirmed at k=5.
 
-Generation 3 merged two changes that should have moved the two named blockers: the tooltip key
-(DMSMVR-5139 was `work/jira-tiers`' *only* `no-key`) and `probedFromSubstrate` (DMSMVR-4996's unfilled
-`count` was its named near-miss). **Nobody has checked.**
+| Exit criterion | Result |
+|---|---|
+| Compiled ≥ **6 of 9** | ✅ **6/9** at the modal answer (baseline 4/9) |
+| The two named blockers move | ✅ DMSMVR-5139 `abstain:no-key` → `pattern:keyboard-focus-exposes-tooltip` (**5/5**); DMSMVR-4996 `abstain:too-vague` → `pattern:generic-wrapper-has-no-aria-label` (**5/5**) |
+| All standing gates unmoved | ✅ 1635 tests · phase4 38/38 · phase2 7/2/1 · phase5 7/3/0 · calibration hash `55902f01…` byte-identical |
+| `NO-KEY` ≤ 3 of 5 on rung B | ❌ **not run** — needs `work/live-apex-rungb`, still unmerged |
 
-| Exit criterion | Instrument | Baseline |
-|---|---|---|
-| Compiled ≥ **6 of 9** | `wcag classify --live` over the 9 frozen `.worktrees/jira-tiers/tickets/*.txt`, compared against `tickets/results/*.json` | **4 of 9** |
-| `NO-KEY` count ≤ **3 of 5** | `eval/rung-b/run.mjs` (from `work/live-apex-rungb`), frozen tickets, no re-classification | **4 of 5** |
-| All five standing gates unmoved | `pnpm test` **1536** · phase4 **38/38** · phase2 **7/2/1** · phase5 **7/3/0** · `calibrate-full.mjs` twice, hash `55902f01…` | as recorded |
+**A methodological result worth carrying forward:** the first batch returned 5/9, and only k=5
+distinguished that from the true 6/9 — one ticket abstained once and never again in 8 further
+observations. **No funnel number in this repo should be quoted without a stated k.** Conversely,
+PHASE3.md:219's prediction that model variance would *dominate* the between-arm gap was **not**
+supported: 20/20 runs returned the modal answer on a pinned build.
 
-**If the first number does not move, that is the finding**, and it means generation 3 bought coverage it
-cannot demonstrate. Do not tune anything to make it move.
+Remaining M1 work: the rung-B half, which is gated on merging `work/live-apex-rungb` (§4).
+
+### M2.5 — 🛑 THE E2E GATE. One ticket, live Jira to a real draft PR. See §2.3.
+
+| Exit criterion | Instrument |
+|---|---|
+| A draft PR URL, opened by the tool, for a ticket pulled from live Jira | `gh pr view <url>` |
+| A written walk-log naming all 11 links: what ran, what was manual, how long | ⚒ `SESSION-REPORT-E2E-walk.md` |
+| Manual interventions stated **as a number** | the same report |
+| Apex tree byte-identical to baseline; credential deleted | `git status --porcelain`, `git rev-parse HEAD` |
+
+**Nothing in M4 or M5 starts until this passes.** A PR opened after six manual interventions *passes*
+— the intervention count is the output, not the failure condition. What fails it is a link that
+cannot be walked, or a walk that omits one and calls the chain complete.
 
 ### M2 — One bot patch on an OPEN ticket reaches PR-READY against live Apex.
 

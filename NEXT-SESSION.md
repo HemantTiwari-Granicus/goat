@@ -5,6 +5,30 @@ Written 2026-08-14 at the end of the generation-3 session. Read this first, then
 
 ---
 
+## ⚠️ START HERE — updated 2026-08-14 (generation-4 session)
+
+**[ROADMAP-NEXT.md](./ROADMAP-NEXT.md) supersedes the work queue below.** Read its §0 (status) and
+§2.3 (the E2E gate) before anything else. The queue in this file is kept for its ticket detail and
+its model-routing guidance, which are still current; its *sequencing* is not.
+
+`main` is at **`e770943`**, not `f1fa814`. **1635 tests**, tree clean. Calibration `0/106` false-PASS,
+hash `55902f0174e3…` — byte-identical through every change this session.
+
+**Done since this file was written:** A0 (the do-first item below — and it was worse than recorded:
+it also produced a **false PASS**), B2, the funnel re-measurement (**4/9 → 6/9 at k=5**), the DX /
+provider-selection work, and C3a demonstrated rather than argued. Details in §0 of the roadmap and in
+the four `SESSION-REPORT-*` files added this session.
+
+**The next thing is not a ticket — it is a stop.** §2.3 of the roadmap: walk the whole chain once,
+live Jira → real draft PR, by hand, and write down what each of the 11 links actually cost. Every
+number this repo owns is measured on a *segment*; the chain has never been run whole, and six of its
+twenty steps have no command behind them. Its likely outcome is a re-plan, which is why it comes
+before more capability work.
+
+Still true, and the reason the stop exists: **the bot has fixed zero real tickets.**
+
+---
+
 ## Where things stand
 
 `main` at `f1fa814`, **1536 tests**, tree clean. All five gates re-verified from a clean install
@@ -105,18 +129,18 @@ about the ledger A/Bs. Do not over-read it.
 
 Sequenced across the three capability workstreams plus the debt from this session.
 
-### Do first — a live wrong verdict
+### ~~Do first — a live wrong verdict~~ — DONE 2026-08-14 (`6685c63`)
 
 | | Ticket | Model tier |
 |---|---|---|
-| **1** | **A0 — Firefox reports a keyboard trap on clean markup.** Verified: Firefox headless never moves focus off the last focusable element, so the walk sees a revisit and `no-keyboard-trap` FAILs correct markup. Returns `trapped` in all four cells of {clean, real-trap} × {inner, body}. Fix: a cycle proves a trap; a Tab that moved nothing proves the engine did not deliver the key and must abstain | **judgment** — it is an oracle-correctness change |
+| ~~**1**~~ | ~~**A0 — Firefox reports a keyboard trap on clean markup.**~~ **Done, and three things here were wrong.** It is *not* "all four cells" — Firefox was correct in 3 of 4, and the defect fires for **any scope containing the document's last tab stop**, which for a component harness is the component itself. The key **is** delivered — Firefox's focus manager just declines to act on it. And the fix prescribed below would have been **wrong**: "a Tab that moved nothing ⇒ abstain" also describes a `blur`→refocus trap, and would have stopped detecting that real SC 2.1.2 failure on all three engines. See [SESSION-REPORT-A0-engine-tab.md](./SESSION-REPORT-A0-engine-tab.md) | **judgment** — it is an oracle-correctness change |
 
 ### Then — the three cheap answers, in parallel
 
 | | Ticket | Model tier |
 |---|---|---|
 | **2** | **B1 — run the VoiceOver falsifier.** ADR 0003's own reversal clause, N=10 over the accepted fixes, **plus ≥2 known-bad controls**. 0 misses with controls detected ⇒ close workstream B with data | human-only (manual protocol) |
-| **3** | **B2 — pin the dead AT lane at 0/0.** Gate 0 emits `announcement`/`aria-at` zero times, so G3 and G4 are unreachable from the product path. Pin it so a change is a finding, then decide deliberately | mechanical → **cheap** |
+| ~~**3**~~ | ~~**B2 — pin the dead AT lane at 0/0.**~~ **DONE 2026-08-14 (`25191fd`), via `cursor-agent`/`composer-2.5` in an isolated worktree.** Confirmed **0** `aria-at` and **0** `announcement` across **31 keys and 23 templates**. Note the review finding: the job's first pin proved the inputs existed and the two kinds were zero, but *not* that the counter could see an assertion at all — a `countKinds` returning `{}` would have passed forever. The positive control is the other half of that guard. **The "deliberate or not?" determination is still open** | mechanical → **cheap** |
 | **4** | **C1 + C2 — the measured geometry wins.** `act:de46e4` (9/9 detected, 0/5 over-fires) and `act:24afc2`+`act:9e45ec` (8/8, 0/16). Two days, coverage 28.1% → 32.6%, false-FAIL *down* to 7.6%. Also closes two live traps: `off6ek` would ship 4 false-PASSes, and `78fd32` fails open in proportion to severity | **empirical** — the traps are the content |
 | **5** | **B7 — JAWS spike.** The path exists and is first-party (`REMOTECOMMANDSERVER=1` → `ws://127.0.0.1:9002/session`, verified in W3C's CI). Confirm it works on a current build; buy the licence, do not use demo mode | **read-only research** (`--mode plan`) |
 
