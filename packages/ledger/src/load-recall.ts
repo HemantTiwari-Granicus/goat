@@ -12,6 +12,10 @@ import {
   renderClassificationExemplars,
   renderFixExemplarsUnderBudget,
 } from './exemplars.js';
+import { selectAntiExemplars, renderAntiExemplarsUnderBudget } from './anti.js';
+import { selectReplayCandidate } from './replay.js';
+import { selectRefusalPrecedent, type RefusalPrecedent } from './precedent.js';
+import type { LedgerRecord } from './types.js';
 
 export async function loadClassificationExemplarsSection(opts: {
   readonly rootDir: string;
@@ -50,5 +54,66 @@ export async function loadFixExemplarsSection(opts: {
   return {
     section: rendered.section,
     tickets: rendered.includedTickets,
+  };
+}
+
+export async function loadAntiExemplarsSection(opts: {
+  readonly rootDir: string;
+  readonly targetRepo: string;
+  readonly query: RetrieveQuery;
+  readonly budgetBytes: number;
+}): Promise<{ readonly section: string; readonly tickets: readonly string[] }> {
+  const writer = createLedgerWriter({
+    rootDir: opts.rootDir,
+    targetRepo: opts.targetRepo,
+  });
+  const records = await writer.readAll();
+  const hits = selectAntiExemplars(records, opts.query);
+  const rendered = renderAntiExemplarsUnderBudget(hits, opts.budgetBytes);
+  return {
+    section: rendered.section,
+    tickets: rendered.includedTickets,
+  };
+}
+
+/** Load every L2 recall artefact for one fix attempt (read-only). */
+export async function loadL2Recall(opts: {
+  readonly rootDir: string;
+  readonly targetRepo: string;
+  readonly ticket: string;
+  readonly query: RetrieveQuery;
+  readonly antiBudgetBytes: number;
+  readonly exemplarBudgetBytes: number;
+}): Promise<{
+  readonly records: readonly LedgerRecord[];
+  readonly replay: ReturnType<typeof selectReplayCandidate>;
+  readonly refusalPrecedent: RefusalPrecedent | null;
+  readonly antiExemplars: { readonly section: string; readonly tickets: readonly string[] };
+  readonly fixExemplars: { readonly section: string; readonly tickets: readonly string[] };
+}> {
+  const writer = createLedgerWriter({
+    rootDir: opts.rootDir,
+    targetRepo: opts.targetRepo,
+  });
+  const records = await writer.readAll();
+  const antiHits = selectAntiExemplars(records, opts.query);
+  const fixHits = selectFixExemplars(records, opts.query);
+  const antiRendered = renderAntiExemplarsUnderBudget(antiHits, opts.antiBudgetBytes);
+  const fixRendered = renderFixExemplarsUnderBudget(fixHits, opts.exemplarBudgetBytes);
+  return {
+    records,
+    replay: selectReplayCandidate(records, opts.query),
+    refusalPrecedent: selectRefusalPrecedent(records, {
+      ticket: opts.ticket,
+      ruleKey: opts.query.ruleKey,
+    }),
+    antiExemplars: {
+      section: antiRendered.section,
+      tickets: antiRendered.includedTickets,
+    },
+    fixExemplars: {
+      section: fixRendered.section,
+      tickets: fixRendered.includedTickets,
+    },
   };
 }

@@ -83,6 +83,36 @@ export {
 } from './exemplars.js';
 
 export {
+  selectAntiExemplars,
+  isAntiExemplarRecord,
+  renderAntiExemplars,
+  renderAntiExemplarsUnderBudget,
+  antiExemplarFence,
+  GATE_DEATH_CAUSES,
+  ANTI_EXEMPLAR_FENCE_TOKEN,
+} from './anti.js';
+
+export {
+  selectReplayCandidate,
+  materializeReplayEdits,
+  applyHunks,
+  replayRecordId,
+  replayProvenance,
+  isReplayProvenance,
+  REPLAY_PROVENANCE_PREFIX,
+  type ReplayEdit,
+  type MaterializeReplayResult,
+} from './replay.js';
+
+export {
+  selectRefusalPrecedent,
+  REFUSAL_PRECEDENT_CAUSES,
+  type RefusalPrecedent,
+} from './precedent.js';
+
+export {
   loadClassificationExemplarsSection,
   loadFixExemplarsSection,
+  loadAntiExemplarsSection,
+  loadL2Recall,
 } from './load-recall.js';

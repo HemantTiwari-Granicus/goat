@@ -164,9 +164,11 @@ export function selectClassificationExemplars(
 }
 
 /**
- * Fix-prompt exemplar selection (§3b): class-tier hits only, PR-READY with a
- * non-empty minimal patch. Stale specHash demotions (rule-tier) are excluded —
- * they must not inject a diff under a template that has changed.
+ * Fix-prompt exemplar selection (§3b): **class-tier only**, PR-READY with a
+ * non-empty minimal patch. Exact-tier hits belong to L2 replay (§3c), not to
+ * prompt injection — injecting them here would double-apply. Stale specHash
+ * demotions (rule-tier) are excluded: they must not inject a diff under a
+ * template that has changed.
  */
 export function selectFixExemplars(
   records: readonly LedgerRecord[],
@@ -176,7 +178,7 @@ export function selectFixExemplars(
   return hits.filter(
     (h) =>
       !h.demoted &&
-      (h.tier === 'class' || h.tier === 'exact') &&
+      h.tier === 'class' &&
       h.record.outcome === 'PR-READY' &&
       h.record.patch !== null &&
       h.record.patch.files.some((f) => f.hunks.length > 0),
