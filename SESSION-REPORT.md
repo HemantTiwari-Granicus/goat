@@ -1,71 +1,87 @@
-# SESSION-REPORT — D3 baseline pin for `phase5-fallback.mjs`
+# SESSION-REPORT — D3 baseline pin fix round
 
-Branch: `work/D3-baseline-pin`
+Branch: `work/D3-baseline-pin` (follow-up to commit `58946af`)
 
 ## What changed and why
 
-`eval/fix-agent/phase5-fallback.mjs` used to **overwrite** `phase5-fallback-results.json` on every run, so a moved outcome kind was laundered into an updated baseline and the regression was invisible. That violated the repo rule: run twice and diff the two runs; a moved number is a finding.
+Adversarial review found four defects in the baseline-pin harness. All four are fixed in `eval/fix-agent/baseline-compare.mjs` with regression tests and one real subprocess entrypoint test.
 
-**Fix:** extracted baseline discipline into `eval/fix-agent/baseline-compare.mjs` and wired the script to:
+### 1. HIGH — comparison passed over zero computed rows
 
-1. **Default:** compare the freshly computed summary against the recorded baseline. On any structural difference, print a ticket/field/old→new diff and exit **1** without writing.
-2. **No baseline present:** write the file once, print that a new baseline is being established, exit **0**.
-3. **`--update-baseline`:** explicit re-record; prints the same diff lines as it writes.
-4. **`GATE_PARITY_OUT`:** overrides the baseline artifact path (see below). An empty value is a **usage error** (exit **2**) before any tickets run.
+**Before:** `diffPhase5Summaries([], [])` returned `[]` and `syncPhase5Baseline` reported `baseline matches` with exit 0.
 
-Comparison is **structural** over the pinned fields (`compileKey`, `outcome`, `step`, `author`, `steps`), keyed by ticket `key`. JSON key order cannot produce a phantom finding.
+**After:** `validateComparableSummaries` refuses a zero-row computed summary (exit **2**, usage error). Establishing a new baseline also refuses an empty computed summary. Missing baseline file + non-empty computed remains the legitimate **establishing baseline** path (exit 0, writes once).
 
-**Additional files** (required for testable logic):
+### 2. HIGH — duplicate ticket keys collapsed silently
 
-- `eval/fix-agent/baseline-compare.mjs` — compare/sync helpers
-- `eval/fix-agent/test/phase5-fallback-baseline.test.ts` — 10 regression tests
-- `eval/fix-agent/package.json` — added `test` / `typecheck` scripts
-- `eval/fix-agent/tsconfig.json` — vitest/typecheck config
-- `pnpm-lock.yaml` — devDependencies for `@wcag-bot/eval-fix-agent`
+**Before:** `new Map(recorded.map(...))` kept the last row; conflicting duplicates could match computed and report clean.
+
+**After:** `findDuplicateTicketKey` scans both recorded and computed arrays before compare. Duplicate keys are a **malformed artifact** (exit **1**), naming the duplicated key.
+
+### 3. LOW — `--update-baseline` presence-vs-value
+
+**Before:** only the exact string `false` disabled update; `--update-baseline=0` and `--update-baseline=no` enabled the destructive path.
+
+**After:** accepted values are documented in code: bare `--update-baseline` or `--update-baseline=true` enable; `--update-baseline=false` disables. Anything else (including `0`, `no`, empty `=`) is a usage error (exit **2** at CLI parse in `phase5-fallback.mjs`).
+
+### 4. MEDIUM — tests did not exercise the entrypoint
+
+**Before:** tests imported helpers only; `phase5-fallback.mjs` wiring could regress with all tests green.
+
+**After:** `phase5-fallback.mjs entrypoint` describe runs the real script as a subprocess:
+- `--update-baseline=0` → exit 2 before tickets (fast)
+- drift against `GATE_PARITY_OUT` temp baseline → exit 1, temp file bytes unchanged, stdout names drift and states the baseline file is not modified on drift
+
+Subprocess uses async `spawn` (not `execFileSync`) so Vitest workers stay responsive during the ~6-minute full run.
+
+### Also fixed — non-atomic baseline write
+
+`--update-baseline` and establish-baseline paths write to a same-directory temp file and `rename` into place so interruption cannot truncate the protected artifact.
+
+### User-facing guarantee (precision of claim)
+
+On drift (compare mode, no `--update-baseline`), the **baseline file on disk is not modified**. Staging under `eval/fix-agent/.work` still mutates during the run; that is required to compute the summary. The stdout line `baseline file on disk is not modified on drift` states the guarantee explicitly.
+
+## Files touched
+
+| File | Change |
+|---|---|
+| `eval/fix-agent/baseline-compare.mjs` | validation, atomic write, flag parsing |
+| `eval/fix-agent/test/phase5-fallback-baseline.test.ts` | 11 new tests + entrypoint subprocess |
+| `eval/fix-agent/vitest.config.ts` | 10-minute timeouts for real entrypoint test |
 
 **Untouched:** `eval/fix-agent/phase5-fallback-results.json` (0-byte diff against `HEAD`).
 
-## `GATE_PARITY_OUT` semantics (post-D3)
+`eval/phase5/results.json` was rewritten by the phase5 gate run and **reverted** before commit.
 
-| Value | Meaning |
-|---|---|
-| unset | Baseline path is `eval/fix-agent/phase5-fallback-results.json` (the git-tracked standing record) |
-| non-empty path | Baseline path for compare / establish / `--update-baseline` |
-| `""` (empty) | Usage error, exit 2 — not a fallback to the default |
+## Fail-first verification (each defect)
 
-Previously this variable only redirected the **write**. Now it redirects the **baseline artifact** for all three modes (verify, establish, update). Gate-parity remeasure can still point at a scratch copy under `eval/gate-parity/` without touching the standing baseline, because the default run no longer writes at all unless establishing or `--update-baseline`.
+| Defect | How pre-fix behavior was confirmed | Test that fails without fix |
+|---|---|---|
+| 1 empty computed | Pre-fix `syncPhase5Baseline` had no empty guard; `validateComparableSummaries([], [])` would not refuse | `refuses compare when the computed summary is empty` |
+| 2 duplicate keys | Pre-fix Map collapse: `recorded=[A PR-READY, A FIX-REFUSED]` + `computed=[A FIX-REFUSED]` invisible (`map.get('A').outcome === 'FIX-REFUSED'`) | `refuses when the recorded baseline contains duplicate ticket keys` |
+| 3 flag truthiness | Pre-fix: `oldParse('0')` and `oldParse('no')` both returned `true` (enable) | `rejects --update-baseline=0` / `rejects --update-baseline=no` |
+| 4 entrypoint | No subprocess test existed at `58946af` | `phase5-fallback.mjs entrypoint` describe (exit code + file bytes) |
 
 ## Gate output (measured this session)
 
 ```text
 pnpm build && pnpm typecheck   → exit 0
-pnpm test                      → exit 0, 1709 tests passed (was 1699 + 10 new)
+pnpm test                      → exit 0, 1720 tests passed (was 1709 + 11 new)
 
 node eval/phase2/run.mjs       → exit 0 — 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED
 node eval/phase5/run.mjs       → exit 0 — 7 PR-READY / 3 escalated / 0 false PASSes
 node eval/phase4/verify-transforms.mjs → exit 0 — 38/38 decidable ACT failures handled correctly
 ```
 
-Per-package test counts: aria-at-data 17 · assertion-spec 29 · review-ledger 45 · gate0 84 · inference 126 · a11y-verify 458 · mcp-server 64 · runner 107 · jira-adapter 166 · codemod 253 · scm-adapter 145 · e2e 12 · fix-agent (package) 161 · **eval/fix-agent 10** · cli 32.
+Per-package test counts: aria-at-data 17 · assertion-spec 29 · review-ledger 45 · gate0 84 · inference 126 · a11y-verify 458 · mcp-server 64 · runner 107 · jira-adapter 166 · codemod 253 · scm-adapter 145 · e2e 12 · fix-agent (package) 161 · **eval/fix-agent 21** · cli 32.
 
-Empty `GATE_PARITY_OUT` smoke: exit 2, stderr `usage error: GATE_PARITY_OUT is set but empty …` (before ticket loop).
-
-## Tests added
-
-| Test | Asserts |
-|---|---|
-| unchanged summary | exit 0, baseline file bytes unchanged |
-| moved outcome kind | exit 1, names `DMSMVR-5192`, field `outcome`, `"FIX-REFUSED" → "PR-READY"`, baseline not rewritten |
-| no baseline | writes file, message contains `establishing baseline` |
-| `--update-baseline` | rewrites, prints diff with ticket + old→new |
-| empty `GATE_PARITY_OUT` | usage error |
-| key-order stability | no phantom diff when only property order differs |
-| `--update-baseline=false` | does not enable update mode |
-| `--update-baseline=` | usage error |
+Entrypoint drift subprocess test wall time: **~386s** (measured on this machine).
 
 ## What this does NOT establish
 
-- **End-to-end `phase5-fallback.mjs` against live cursor-agent.** Tests exercise `baseline-compare.mjs` in isolation. A full fallback run still depends on provider credentials and model output; only the **outcome kind** (and related pinned fields) are regression-guarded, not patch text.
-- **`eval/phase2/run.mjs` baseline discipline.** Phase 2 still overwrites `results.json` on every run unless `GATE_PARITY_OUT` points elsewhere. D3 scope was fix-agent only.
-- **That running the fallback gate in CI is cheap or deterministic.** Compare mode assumes the codemod path is stable; model-authored rows can still move if a provider is wired in and re-run with `--update-baseline` would be required — the diff output is the guard against doing that silently.
-- **Scratch artifacts from other gates.** Running `eval/phase4/verify-transforms.mjs` and `eval/phase5/run.mjs` as required gates rewrites their local `results.json` files; those were reverted and are **not** part of this commit.
+- **That every ticket outcome in the canonical baseline is stable forever.** Compare mode guards pinned fields against the recorded file; a model-authored row can still move if a provider is wired and re-run with `--update-baseline` would be required intentionally.
+- **That staging is write-free on drift.** Only the baseline artifact is protected; `.work` staging still runs to produce the summary.
+- **Fast CI for eval/fix-agent.** The entrypoint drift test runs ten Playwright tickets (~6 minutes). It is the seam that matters; skipping it would leave the compare/exit/write wiring unguarded again.
+- **End-to-end cursor-agent determinism.** Subprocess test asserts exit code and baseline bytes, not patch text or model output.
+- **`eval/phase2/run.mjs` baseline discipline.** Out of scope for this round.
