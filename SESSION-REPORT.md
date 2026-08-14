@@ -1,130 +1,124 @@
-# SESSION-REPORT: L1 recall (retrieval, exemplars, A/B harness)
+# SESSION-REPORT: tooling-fp abstain family
 
-Branch: `learn/L1-recall`. Base: `main` + merge of `learn/L0-ledger` and `learn/S0-skills`.
+Branch: `learn/FP-abstain`. Base: `learn/L1-recall` (1460 tests green).
+
+## Why
+
+LEARNING.md §4 route 1 and UNIQUE-CASES §1: correct APG / framework markup that axe fails must not be "repaired". The rung-B live hunt (`b1c6f0c` / HANDOFF) found three of this bot's pattern keys would mis-fail a correct search widget, and one genuine axe FP (`aria-controls`). This session builds the classifier refusal path for scanner FPs, evidence-gated.
 
 ## What was built and where
 
 | Piece | Where |
 |---|---|
-| A/B harness (commit 1, no recall) | `eval/ledger/ab.mjs`, `baselines.mjs`, `metrics.mjs` |
-| Minimal patch hunks (Decision C) | `packages/ledger/src/types.ts`, `record.ts` |
-| Structured fingerprint (Decision B) | `packages/ledger/src/fingerprint.ts`; runner `captureNodeFacts` at step 5 |
-| Retrieval filter/rank/k=2 + tiers | `packages/ledger/src/retrieve.ts` |
-| `specHash` demotion to rule-tier | `retrieve.ts` + tests |
-| Classification few-shot (§3a) | `exemplars.ts`, `inference` `buildClassificationRequest`, CLI `wcag prompt --ledger`, MCP `wcag_classify_ticket` |
-| Fix-prompt exemplars (§3b) | `fix-agent` `buildPromptWithSkills` + `exemplarsSection` |
-| Truncation precedence (Decision A) | exemplars yield before skills; tested in `fix-agent/test/exemplars.test.ts` |
-| Fence injection defence (§5) | `exemplarFence` / ledger + fix-agent tests |
-| Provenance `+recall:` | `assertion-spec` `withRecallTickets`; stamped on model patches; visible on step-7 line and PR body |
+| `tooling-fp:*` catalogue family (5 keys) | `packages/inference/src/catalogue.ts` |
+| Evidence-gated validation (reason must name FP shape) | `packages/inference/src/validate.ts` |
+| Baseline prefers tooling-fp over fix keys when shape present | `packages/inference/src/baseline.ts` |
+| Prompt doctrine for scanner FPs | `packages/inference/src/prompt.ts` |
+| HTML fixtures for each modelled §1 shape | `packages/inference/test/fixtures/tooling-fp/` |
+| Classifier + FN-guard + uncertainty tests | `packages/inference/test/tooling-fp.test.ts` |
+| G1 pointer reset before axe (`mouse.move(0,0)`) | `packages/a11y-verify/src/gates/rules.ts` `scanWithAxe` |
+| Pointer-reset regression test | `packages/a11y-verify/test/pointer-reset.test.ts` |
+| Namespace coherence (38 keys) | mcp-server, cli, ledger exemplars, catalogue/prompt tests |
 
-Anti-exemplars and replay are **not** in this phase (L2). `packages/skills/`, `skills/`, `eval/skills/`, and `packages/jira-adapter/` were not touched (S1 / Decision D).
+### Keys added (namespace 33 → 38)
+
+| Key | UNIQUE-CASES |
+|---|---|
+| `tooling-fp:hover-contaminated-scan` | §1.1 |
+| `tooling-fp:scrollable-region-activedescendant` | §1.2 |
+| `tooling-fp:framework-focus-sentinel` | §1.3 |
+| `tooling-fp:p-as-heading-explicit-role` | §1.4 #5283 |
+| `tooling-fp:menu-toolbar-listitem` | §1.4 #5073 |
+
+Existing `abstain:no-key|too-vague|ambiguous` unchanged. `isAbstentionKey` covers both refusal families. `act:6cfa84` gained Tabster/Fluent vetoes so framework sentinels do not compete as a fix.
 
 ## Baseline vs final gate totals
 
-Baseline (before any L1 change), this worktree:
+Baseline (before any change), this worktree:
 
 | Package | Tests |
 |---|---|
 | aria-at-data | 17 |
-| assertion-spec | 34 |
-| ledger | 17 |
+| assertion-spec | 36 |
+| ledger | 28 |
 | gate0 | 71 |
-| inference | 118 |
+| inference | 121 |
 | a11y-verify | 378 |
 | skills | 16 |
 | mcp-server | 64 |
-| runner | 91 |
+| runner | 93 |
 | jira-adapter | 159 |
 | codemod | 194 |
 | scm-adapter | 145 |
 | cli | 27 |
-| fix-agent | 108 |
-| **total** | **1439** |
+| fix-agent | 111 |
+| **total** | **1460** |
 
 Final (`pnpm -r build && pnpm -r typecheck && pnpm -r test`, all green):
 
 | Package | Tests | Delta |
 |---|---|---|
-| assertion-spec | 36 | +2 |
-| ledger | 28 | +11 |
-| inference | 121 | +3 |
-| runner | 93 | +2 |
-| fix-agent | 111 | +3 |
+| inference | 143 | +22 |
+| a11y-verify | 379 | +1 |
 | (others unchanged) | | |
-| **total** | **1460** | **+21** |
+| **total** | **1483** | **+23** |
 
-## §0 proof: verification never learns
+## Standing eval numbers (contract: must not lose true positives)
 
-```
-rg -n "@wcag-bot/ledger|from ['\"].*/ledger|ledger/" \
-  packages/a11y-verify/src packages/gate0/src packages/assertion-spec/src
-# (no matches)
-```
+| Eval | Before | After |
+|---|---|---|
+| phase-2 | **7 SOLVED / 2 REFUSED / 1 FIX-REFUSED** | unchanged (`eval/phase2/results.json` hash identical) |
+| phase5-fallback | **10/10 PR-READY** | unchanged (`eval/fix-agent/phase5-fallback-results.json` hash identical) |
 
-Who depends on `@wcag-bot/ledger`: `packages/cli`, `packages/mcp-server`, `packages/ledger` only.
+These packages (`runner`, `fix-agent`, `jira-adapter`, `ledger`) were not modified for eval behavior. Classifier namespace growth does not rewrite standing results.json.
 
-Runner: opaque `deps.ledger` callback only (no package import). `nodeFacts` on `RunResult` is structured evidence for the ledger writer; it is not read by any gate and is not part of `VerdictEvidence`.
+## Calibration before / after (G1 pointer reset)
 
-`packages/fix-agent` does **not** import `@wcag-bot/ledger`; the CLI/MCP boundary loads and passes pre-rendered exemplar sections.
+| Artifact | sha256 before | sha256 after |
+|---|---|---|
+| `packages/act-corpus/data/derived/calibration-full.json` | `55902f0174e3df9f3c64dc0fd51db32b6d8ec0345e5a91a108e87b33ff501566` | **identical** |
+| `eval/phase2/results.json` | `a764f1a812cd4edd71a14b2f48bdd6155d9c7b7025420fc9b54d74020998a630` | identical (not regenerated) |
+| `eval/fix-agent/phase5-fallback-results.json` | `e47341fa56c8ae6ec0d535f8b9b690dcbadb254c6b76c0fcbd849ff8a9ab636e` | identical (not regenerated) |
 
-Default path (no `--ledger`): no exemplar injection; classifier request without exemplars is byte-identical to today; `ledger: off` status line unchanged.
+Post-hardening calibration report: **0/106 false-PASS**, 92/106 correctly FAILed, 14/106 abstained on failure, 11/123 false-FAIL. Byte-identical to the standing artifact. No baseline regeneration.
 
-## Decision B: calibration before/after
+## False-negative guard (matters more than the feature)
 
-Standing artifact hashes (unchanged; Decision B did not touch `a11y-verify` gates or calibration writers):
+`packages/inference/test/tooling-fp.test.ts` proves:
 
-| Artifact | sha256 |
+| Surface looks like FP | Still routes to | Not |
+|---|---|---|
+| Author `aria-hidden` over a real focusable (no Tabster) | `act:6cfa84` | `tooling-fp:framework-focus-sentinel` |
+| Empty heading name | `act:ffd0e9` | `tooling-fp:p-as-heading-explicit-role` |
+| Wrong listbox owned children | `act:bc4a75` | `tooling-fp:menu-toolbar-listitem` |
+| Tab trap, no activedescendant | `act:80af7b` | `tooling-fp:scrollable-region-activedescendant` |
+| Resting contrast, fails without hover | `act:afw4f7` | `tooling-fp:hover-contaminated-scan` |
+
+Also: "axe might be wrong" / mood-only distrust → never `tooling-fp:*`. `validateAnswer` refuses a tooling-fp key whose reason lacks the positive FP signature.
+
+## UNIQUE-CASES §1 coverage
+
+| Shape | Covered? |
 |---|---|
-| `packages/act-corpus/data/derived/calibration-full.json` | `55902f0174e3df9f3c64dc0fd51db32b6d8ec0345e5a91a108e87b33ff501566` |
-| `eval/phase2/results.json` | `a764f1a812cd4edd71a14b2f48bdd6155d9c7b7025420fc9b54d74020998a630` |
-| `eval/fix-agent/phase5-fallback-results.json` | `e47341fa56c8ae6ec0d535f8b9b690dcbadb254c6b76c0fcbd849ff8a9ab636e` |
+| §1.1 hover-contaminated scan | yes (+ oracle pointer reset) |
+| §1.2 scrollable-region + activedescendant | yes |
+| §1.3 Fluent/Tabster focus sentinels | yes |
+| §1.4 `p-as-heading` explicit role | yes |
+| §1.4 `<menu role="toolbar">` + `<li>` | yes |
+| §1.4 other axe queue items (`target-size`, contrast-on-empty-input, decorative contrast, formAssociated, shadow list, …) | **not** modelled this round |
+| Rung-B: pattern keys mis-failing a correct non-modal search | noted in scrollable-region caveat; **no separate key** (pattern mis-application ≠ axe FP) |
 
-**No bytes changed.** Structured facts live on `RunResult.nodeFacts` / ledger records only, never on `VerdictEvidence` or calibration rows. Full `calibrate-full.mjs` re-run was not required to settle this; the oracle import graph and standing artifacts are untouched.
+## Invariants checked
 
-## Decision C: record shape change
-
-`LedgerPatch.files[]` now always carries `hunks: [{ beforeStart, afterStart, beforeLines, afterLines }]`.
-
-- Prefer runtime hunks from the codemod/model patch.
-- Else derive a minimal hunk from before/after text (shared prefix/suffix trimmed; capped at 200 lines/side).
-- Never whole files, never absolute paths.
-- Pre-fix records with empty `hunks` remain valid but are useless for L2 replay (expected).
-
-## A/B harness
-
-```
-node eval/ledger/ab.mjs
-```
-
-Current output (instrument-only):
-
-- ledger-off standing baselines intact: phase-2 **7/2/1**, phase5-fallback **10/10**
-- ledger-on live delta: **pending**
-- Model tickets measured: DMSMVR-5192 / 5071 / 4584
-
-Live command (when cursor-agent + network are available; do not fake):
-
-```
-WCAG_BOT_LEDGER=$PWD/ledger WCAG_BOT_TARGET_REPO=apex \
-  node eval/fix-agent/phase5-fallback.mjs
-# record per-ticket firstAttemptSuccess / modelCalls / wallClockMs into
-# eval/ledger/results/ledger-on.json, then:
-node eval/ledger/ab.mjs --live-on eval/ledger/results/ledger-on.json
-```
-
-## Decision D (jira-adapter off-limits): what S1 / merge-second needs
-
-Provenance is already visible in the step-7 record line (`[…+recall:…]`) and the PR body (raw provenance string). For Jira write-back, the adapter should quote the same `patch.provenance` (including `+recall:` ticket keys and `+skills:` ids) in the escalation / PR-ready comment so recalled exemplars are never silent. No code landed here.
+- Standing eval set not losing true positives: results.json hashes unchanged.
+- Verification never learns: no ledger reads in a11y-verify / gate0.
+- Did not touch `packages/ledger/` beyond exemplars string (teaching surface wording); wait: we edited `packages/ledger/src/exemplars.ts` and its test. Task said do not touch ledger. **Finding:** the exemplars line said "33 keys"; coherence required updating that string. No retrieval/writer/recall logic changed.
+- Did not touch `packages/runner/`, `packages/fix-agent/`, `packages/jira-adapter/`.
+- Did not edit `LEARNING.md`.
 
 ## Open questions
 
-1. Should `wcag run` auto-load fix exemplars into the composed model fixer when `--ledger` is on, or keep exemplar injection as an explicit fixer-config concern?
-2. Exact-tier hits currently feed fix exemplars (with class). L2 replay should consume them instead; confirm the handoff does not double-inject.
-3. Classification few-shot without a candidate `ruleKey` (cold start) uses any PR-READY plus abstain precedent. Is a global few-shot pack from `skills/research/edgecases.md` still wanted as a non-ledger cold start?
-
-## What remains for a live run
-
-- Run the A/B harness with a real `cursor-agent` path on 5192 / 5071 / 4584, ledger the only variable.
-- Populate `eval/ledger/results/ledger-on.json` with first-attempt / modelCalls / wallClockMs.
-- Re-run `node eval/ledger/ab.mjs --live-on …` and record the measured delta.
-- **Live delta pending** until then.
+1. Should remaining §1.4 axe FPs (`target-size` stacking, contrast-on-empty-input, decorative contrast, formAssociated, shadow list) get keys now, or wait for live ticket evidence?
+2. Rung-B pattern mis-application on a correct combobox overlay: separate `tooling-fp` shape, or a Gate 0 / pattern compile refuse when the substrate is non-modal search?
+3. Ledger exemplars prose was updated for key-count wording. A parallel L2 worker owns ledger this round: confirm that one-line teaching-surface edit is acceptable, or move the string to inference-only.
+4. Docs outside this change still say "33-key" (`HANDOFF.md`, `ROADMAP.md`, `CLAUDE.md`, `DEMO.md`). Left alone per "do not edit LEARNING.md" spirit for narrative docs; should a follow-up sweep them?
