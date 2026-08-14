@@ -12,6 +12,8 @@ export { createCodemodFixer, type CodemodFixerOptions } from './fixer.js';
 export {
   checkScriptParses,
   dispositionForPath,
+  FATAL_HTML_PARSE_CODES,
+  TOLERATED_HTML_PARSE_CODES,
   guardTransformOutput,
   parserForPath,
   refuseIfUnparseable,
