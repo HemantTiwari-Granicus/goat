@@ -174,11 +174,89 @@ should stay zero until the bot authors something a human reviews.
 
 ---
 
-## 8. State
+## 8. The three known defects — all built, refuted, fixed, and verified by running
 
-- `main` @ `7251b58`, clean.
-- `fix/focus-selector-fallback` — 2 commits, all gates green, cross-model refute in flight.
-- `work/D1-provenance`, `work/D2-refusal-split`, `work/D3-baseline-pin` — built, refuted, fix rounds
-  in flight. **None merged.**
-- `~/src/sv-mosaic` on `MOS-XXXX-tooltip-keyboard-focus`, 3 commits, clean, never pushed.
-- Apex untouched. No credential was created or used.
+Each went build → refute on a different model family → I reproduced the findings myself → fix round
+→ I re-ran every gate. **None is merged.**
+
+### D1 — provenance follows the resolved provider (`work/D1-provenance`, 2 commits)
+
+`MODEL_PROVENANCE` was a hardcoded `'model:cursor-agent'` that `scm-adapter` reads to decide
+auto-merge. Now derived from the provider actually resolved; the symbol is gone.
+
+Refuter found 3 real defects, and I **rejected a 4th with reasons**. Fixed: an explicitly empty
+`providerId` used to stamp the malformed `model:` (now rejected at construction — verified:
+`"" => REJECTED`, `"bedrock" => OK`); the headline test only exercised the injected seam, so it
+would have passed against a regression to the literal; `fallback.ts` still defaulted the secondary
+name to `'model:cursor-agent'`, so the literal was not gone repo-wide (now a required argument).
+Docs corrected with strikethrough rather than deletion, keeping the record honest.
+
+**Verified by me: typecheck EXIT:0 · 1711 tests · phase2 7/2/1 · phase4 38/38 · tree clean.**
+
+### D2 — the refusal split (`work/D2-refusal-split`, 3 commits)
+
+The biggest rework, because the refuter invalidated the mechanism rather than a detail.
+
+The first version loaded `parseRefusalCause` by `import()`ing `packages/fix-agent/dist/index.js`
+with bare catches. `dist/` is gitignored, so **`disposition: null` meant any of four different
+things** — not built, built from an older commit, a non-workspace install layout, or a genuinely
+unknown cause — and the failure was memoised for the process lifetime. The value was inferred from
+repo state, which is exactly what the governing rule forbids.
+
+The vocabulary now lives in `@wcag-bot/assertion-spec`, which runner, fix-agent and codemod all
+already depend on — the `BEHAVIOR_SCENARIO_PARAMS` precedent. The dynamic import, both catches and
+the memoisation are deleted.
+
+**I verified the central claim by execution: with `packages/fix-agent/dist` removed entirely,**
+`[model-unavailable]` still classifies `infrastructure` and `[patch-empty]` still classifies
+`ticket`. The prototype-chain hole (`[constructor]` returning a *function* into a field typed as a
+string union) returns `undefined`, and an unbracketed composed reason stays unclassified.
+
+The job also found something the review did not: `eval/phase5/fixer.mjs:114` is a **third** renderer
+writing `kind: reason` with no brackets, so the real DMSMVR-5192 escalation is unclassified rather
+than `ticket`. It left that alone and named it, because fixing it would rewrite a recorded artifact.
+
+**Verified by me: build/typecheck EXIT:0 · 1718 tests · phase2 7/2/1 · phase4 38/38 · phase5
+EXIT:0 · tree clean.**
+
+### D3 — the baseline pin (`work/D3-baseline-pin`, 2 commits)
+
+`phase5-fallback.mjs` overwrote its own recorded baseline every run, so a moved number silently
+updated the evidence. It now compares and exits non-zero on drift.
+
+The refuter found 4 real defects and I reproduced 3 of them by running before acting. All now fixed
+and re-verified by execution:
+
+| Defect | Before | After |
+|---|---|---|
+| Zero-row compare | `diff([],[]) === []` → clean pass | usage error, exit 2, naming the cause |
+| Duplicate ticket keys | silently collapsed, conflict invisible | `findDuplicateTicketKey` → `"D-1"` |
+| `--update-baseline=0` / `=no` | **enabled** the destructive path | usage errors |
+
+Writes are now atomic (temp + rename), and a subprocess test drives the real entrypoint rather than
+only the helpers.
+
+**Verified by me: build/typecheck EXIT:0 · 1720 tests · phase2 7/2/1 · phase4 38/38 ·
+`phase5-fallback-results.json` byte-identical to HEAD.**
+
+---
+
+## 9. State
+
+- `main` @ `7251b58`, clean. The four handoff branches are merged into it.
+- `fix/focus-selector-fallback` — **3** commits (the fix plus two false-PASS guards found by
+  reviewing it), all gates green, refuted by `gpt-5.3-codex-xhigh`.
+- `work/D1-provenance` (2) · `work/D2-refusal-split` (3) · `work/D3-baseline-pin` (2) — each built,
+  refuted on a different family, fixed, and re-verified by me. **None merged.**
+- `docs/overnight-2026-08-15` — this report and the MOS ticket draft.
+- `~/src/sv-mosaic` on `MOS-XXXX-tooltip-keyboard-focus`, 3 commits, 729 tests, clean, never pushed.
+- Apex untouched. No credential was created or used. Storybook stopped.
+
+**Why nothing is merged.** The four branches in §8 and the oracle fix are all gate-verified and
+adversarially reviewed, but no human has read a line of them. Merging is cheap to do and expensive
+to undo, and every prior session in this repo has ended with branches waiting for review rather than
+on `main`. They are ready; the call is yours.
+
+Suggested order if you do merge: `fix/focus-selector-fallback` first (it is the one the sv-mosaic
+verification depends on), then D1 → D3 → D2 (D2 moves symbols between packages, so it wants the
+cleanest base), then the docs branch.
