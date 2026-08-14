@@ -1,57 +1,65 @@
-# SESSION-REPORT: L1 recall (retrieval, exemplars, A/B harness)
+# SESSION-REPORT: L2 replay (replay tier, anti-exemplars, refusal precedent)
 
-Branch: `learn/L1-recall`. Base: `main` + merge of `learn/L0-ledger` and `learn/S0-skills`.
+Branch: `learn/L2-replay`. Base: `learn/L1-recall` (L0 ledger writer, S0 skills, L1 retrieval + exemplars).
 
 ## What was built and where
 
 | Piece | Where |
 |---|---|
-| A/B harness (commit 1, no recall) | `eval/ledger/ab.mjs`, `baselines.mjs`, `metrics.mjs` |
-| Minimal patch hunks (Decision C) | `packages/ledger/src/types.ts`, `record.ts` |
-| Structured fingerprint (Decision B) | `packages/ledger/src/fingerprint.ts`; runner `captureNodeFacts` at step 5 |
-| Retrieval filter/rank/k=2 + tiers | `packages/ledger/src/retrieve.ts` |
-| `specHash` demotion to rule-tier | `retrieve.ts` + tests |
-| Classification few-shot (§3a) | `exemplars.ts`, `inference` `buildClassificationRequest`, CLI `wcag prompt --ledger`, MCP `wcag_classify_ticket` |
-| Fix-prompt exemplars (§3b) | `fix-agent` `buildPromptWithSkills` + `exemplarsSection` |
-| Truncation precedence (Decision A) | exemplars yield before skills; tested in `fix-agent/test/exemplars.test.ts` |
-| Fence injection defence (§5) | `exemplarFence` / ledger + fix-agent tests |
-| Provenance `+recall:` | `assertion-spec` `withRecallTickets`; stamped on model patches; visible on step-7 line and PR body |
+| Exact-tier replay select + hunk materialize | `packages/ledger/src/replay.ts` |
+| Anti-exemplar select/render (fenced DATA) | `packages/ledger/src/anti.ts` |
+| Refusal precedent select | `packages/ledger/src/precedent.ts` |
+| Exact hits leave fix-exemplar pool | `packages/ledger/src/retrieve.ts` (`selectFixExemplars` = class only) |
+| `replay:` PatchProvenance | `packages/assertion-spec/src/scope.ts` |
+| Ledger-blind fall-through | `packages/runner/src/fallthrough.ts` (`runTicketWithReplayFallthrough`) |
+| `nodeFacts` / `skipProvenancePrefixes` on FixRequest | `packages/runner/src/types.ts`, `run.ts` |
+| Replay + refusal-precedent fixers | `packages/fix-agent/src/l2.ts` |
+| Prompt extras wire + hint injection | `packages/fix-agent/src/l2-wire.ts`, `provider.ts` |
+| Truncation order (Decision A extended) | `buildPromptWithSkills`: ticket → skills → anti → positive |
+| CLI/MCP `--ledger` wiring | `packages/cli/src/commands.ts`, `packages/mcp-server/src/{operations,tools}.ts` |
 
-Anti-exemplars and replay are **not** in this phase (L2). `packages/skills/`, `skills/`, `eval/skills/`, and `packages/jira-adapter/` were not touched (S1 / Decision D).
+Did not touch `packages/inference/`, `packages/gate0/`, `packages/a11y-verify/`, the catalogue, or `LEARNING.md`.
 
 ## Baseline vs final gate totals
 
-Baseline (before any L1 change), this worktree:
+Baseline (before any L2 change), this worktree:
 
 | Package | Tests |
 |---|---|
 | aria-at-data | 17 |
-| assertion-spec | 34 |
-| ledger | 17 |
+| assertion-spec | 36 |
+| ledger | 28 |
 | gate0 | 71 |
-| inference | 118 |
+| inference | 121 |
 | a11y-verify | 378 |
 | skills | 16 |
 | mcp-server | 64 |
-| runner | 91 |
+| runner | 93 |
 | jira-adapter | 159 |
 | codemod | 194 |
 | scm-adapter | 145 |
 | cli | 27 |
-| fix-agent | 108 |
-| **total** | **1439** |
+| fix-agent | 111 |
+| **total** | **1460** |
 
 Final (`pnpm -r build && pnpm -r typecheck && pnpm -r test`, all green):
 
 | Package | Tests | Delta |
 |---|---|---|
-| assertion-spec | 36 | +2 |
-| ledger | 28 | +11 |
-| inference | 121 | +3 |
-| runner | 93 | +2 |
-| fix-agent | 111 | +3 |
+| assertion-spec | 37 | +1 |
+| ledger | 38 | +10 |
+| runner | 97 | +4 |
+| fix-agent | 117 | +6 |
 | (others unchanged) | | |
-| **total** | **1460** | **+21** |
+| **total** | **1481** | **+21** |
+
+Standing eval / calibration artifact hashes (unchanged):
+
+| Artifact | sha256 |
+|---|---|
+| `packages/act-corpus/data/derived/calibration-full.json` | `55902f0174e3df9f3c64dc0fd51db32b6d8ec0345e5a91a108e87b33ff501566` |
+| `eval/phase2/results.json` | `a764f1a812cd4edd71a14b2f48bdd6155d9c7b7025420fc9b54d74020998a630` |
+| `eval/fix-agent/phase5-fallback-results.json` | `e47341fa56c8ae6ec0d535f8b9b690dcbadb254c6b76c0fcbd849ff8a9ab636e` |
 
 ## §0 proof: verification never learns
 
@@ -61,70 +69,52 @@ rg -n "@wcag-bot/ledger|from ['\"].*/ledger|ledger/" \
 # (no matches)
 ```
 
-Who depends on `@wcag-bot/ledger`: `packages/cli`, `packages/mcp-server`, `packages/ledger` only.
+Runner: no `@wcag-bot/ledger` import. `fallthrough.ts` only inspects `patch.provenance` strings already on the failed patch. Opaque `deps.ledger` sink unchanged (write-only after the outcome).
 
-Runner: opaque `deps.ledger` callback only (no package import). `nodeFacts` on `RunResult` is structured evidence for the ledger writer; it is not read by any gate and is not part of `VerdictEvidence`.
+`packages/fix-agent` still does not import `@wcag-bot/ledger`; CLI/MCP load records and pass materialisers / sections in.
 
-`packages/fix-agent` does **not** import `@wcag-bot/ledger`; the CLI/MCP boundary loads and passes pre-rendered exemplar sections.
+Default path (no `--ledger`): no L2 wrap, no fall-through helper, no anti-exemplar injection. Behaviour matches today.
 
-Default path (no `--ledger`): no exemplar injection; classifier request without exemplars is byte-identical to today; `ledger: off` status line unchanged.
+## How zero-model-call is proven
 
-## Decision B: calibration before/after
+`packages/fix-agent/test/l2.test.ts`: composed replay fixer returns `replay:` patch; a model stub that increments a counter is never called.
 
-Standing artifact hashes (unchanged; Decision B did not touch `a11y-verify` gates or calibration writers):
+`packages/runner/test/l2-replay.test.ts`: end-to-end fixture run with a replay-only fixer reaches PR-READY while a model branch behind `skipProvenancePrefixes` stays at zero calls.
 
-| Artifact | sha256 |
-|---|---|
-| `packages/act-corpus/data/derived/calibration-full.json` | `55902f0174e3df9f3c64dc0fd51db32b6d8ec0345e5a91a108e87b33ff501566` |
-| `eval/phase2/results.json` | `a764f1a812cd4edd71a14b2f48bdd6155d9c7b7025420fc9b54d74020998a630` |
-| `eval/fix-agent/phase5-fallback-results.json` | `e47341fa56c8ae6ec0d535f8b9b690dcbadb254c6b76c0fcbd849ff8a9ab636e` |
+## How fall-through is proven
 
-**No bytes changed.** Structured facts live on `RunResult.nodeFacts` / ledger records only, never on `VerdictEvidence` or calibration rows. Full `calibrate-full.mjs` re-run was not required to settle this; the oracle import graph and standing artifacts are untouched.
+`packages/runner/test/l2-replay.test.ts`:
 
-## Decision C: record shape change
+- Replay candidate that leaves the page broken → `FIX-DID-NOT-VERIFY` → `runTicketWithReplayFallthrough` re-runs with `skipProvenancePrefixes: ['replay:']` → model/codemod path reaches PR-READY.
+- Non-replay failure does not retry (ticket is not made worse than no ledger).
 
-`LedgerPatch.files[]` now always carries `hunks: [{ beforeStart, afterStart, beforeLines, afterLines }]`.
+## Truncation order test
 
-- Prefer runtime hunks from the codemod/model patch.
-- Else derive a minimal hunk from before/after text (shared prefix/suffix trimmed; capped at 200 lines/side).
-- Never whole files, never absolute paths.
-- Pre-fix records with empty `hunks` remain valid but are useless for L2 replay (expected).
+`packages/fix-agent/test/exemplars.test.ts` (Decision A extended):
 
-## A/B harness
+1. Skills beat positive exemplars under a tight budget.
+2. Anti-exemplars beat positive exemplars under a tight budget.
+3. Anti-exemplar fence keeps injection-shaped text inside markers.
 
-```
-node eval/ledger/ab.mjs
-```
+## Decision B: replay re-verifies from zero
 
-Current output (instrument-only):
-
-- ledger-off standing baselines intact: phase-2 **7/2/1**, phase5-fallback **10/10**
-- ledger-on live delta: **pending**
-- Model tickets measured: DMSMVR-5192 / 5071 / 4584
-
-Live command (when cursor-agent + network are available; do not fake):
-
-```
-WCAG_BOT_LEDGER=$PWD/ledger WCAG_BOT_TARGET_REPO=apex \
-  node eval/fix-agent/phase5-fallback.mjs
-# record per-ticket firstAttemptSuccess / modelCalls / wallClockMs into
-# eval/ledger/results/ledger-on.json, then:
-node eval/ledger/ab.mjs --live-on eval/ledger/results/ledger-on.json
-```
-
-## Decision D (jira-adapter off-limits): what S1 / merge-second needs
-
-Provenance is already visible in the step-7 record line (`[…+recall:…]`) and the PR body (raw provenance string). For Jira write-back, the adapter should quote the same `patch.provenance` (including `+recall:` ticket keys and `+skills:` ids) in the escalation / PR-ready comment so recalled exemplars are never silent. No code landed here.
+Same suite: a `replay:` PR-READY run and a `model:` PR-READY run share the identical post-apply step sequence (`scope` → `verify` → `vacuity` → `regression` → `outcome`), each with baseline FAIL, fixed PASS, vacuity FAIL. No gate is skipped because a record matched.
 
 ## Open questions
 
-1. Should `wcag run` auto-load fix exemplars into the composed model fixer when `--ledger` is on, or keep exemplar injection as an explicit fixer-config concern?
-2. Exact-tier hits currently feed fix exemplars (with class). L2 replay should consume them instead; confirm the handoff does not double-inject.
-3. Classification few-shot without a candidate `ruleKey` (cold start) uses any PR-READY plus abstain precedent. Is a global few-shot pack from `skills/research/edgecases.md` still wanted as a non-ledger cold start?
+1. Should refusal precedent also match exact-tier same-path escalations from a *different* ticket key, or stay same-ticket only (implemented: same ticket + same ruleKey)?
+2. Live wall-clock for "escalate in <5 s" needs a ledger-on run against a real refusal recurrence; fixture path proves the short-circuit (no model, no codemod) but not wall time.
+3. When replay materialize refuses (hunk drift), should that refusal be recorded as an anti-exemplar automatically?
 
 ## What remains for a live run
 
-- Run the A/B harness with a real `cursor-agent` path on 5192 / 5071 / 4584, ledger the only variable.
-- Populate `eval/ledger/results/ledger-on.json` with first-attempt / modelCalls / wallClockMs.
-- Re-run `node eval/ledger/ab.mjs --live-on …` and record the measured delta.
-- **Live delta pending** until then.
+**Live run pending.** Exact command (needs cursor-agent / network / a target repo with a known recurrence):
+
+```
+WCAG_BOT_LEDGER=$PWD/ledger WCAG_BOT_TARGET_REPO=apex \
+  wcag run --input ./path/to/recurring-ticket.json \
+  --fixer "file://$PWD/packages/fix-agent/dist/loadable.js" \
+  --ledger "$PWD/ledger" --target-repo apex
+```
+
+Expect: exact-tier hit → provenance `replay:<recordId>` → PR-READY with zero model calls; or a prior FIX-REFUSED for the same ticket → escalate with precedent in the reason (Jira write-back already renders escalation evidence). Do not fake that result here.
