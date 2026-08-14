@@ -49,9 +49,11 @@ export interface SourceFile {
  * - `no-change` — the structural backstop: a transform that claims edits but
  *   produces no diff never gets to call itself a patch.
  * - `unparseable-output` — the post-transform re-parse guard. Covers both
- *   syntactically broken `.tsx` (JSX `>` truncation) and edits to extensions
- *   the guard cannot verify (`.vue`, `.svelte`, …): refuse rather than emit.
- *   `.html`/`.css` stay deliberately skipped for the ACT corpus path.
+ *   syntactically broken sources (JSX `>` truncation, broken Vue script
+ *   blocks, …) and edits to extensions with no synchronous verifying parser
+ *   (`.astro`, `.erb`, …): refuse rather than emit. Parsed today:
+ *   `.ts`/`.tsx`/`.js`/`.jsx`/`.mjs`/`.cjs`/`.vue`/`.svelte`/`.scss`/`.css`.
+ *   `.html`/`.htm` stay deliberately skipped for the ACT corpus path.
  */
 export type RefusalKind =
   | 'unknown-codemod'

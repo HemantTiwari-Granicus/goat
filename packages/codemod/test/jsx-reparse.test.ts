@@ -262,9 +262,9 @@ describe('post-transform re-parse guard', () => {
     expect(refuseIfUnparseable([{ path: 'page.html', after }], 'html')).toBeNull();
   });
 
-  it('does not re-parse .css (CSS transforms stay open)', () => {
+  it('re-parses .css with postcss (valid CSS accepted)', () => {
     const after = `:focus { outline: 2px solid blue; }`;
-    expect(dispositionForPath('app.css')).toBe('skip');
+    expect(dispositionForPath('app.css')).toBe('parse');
     expect(checkScriptParses('app.css', after).ok).toBe(true);
     expect(refuseIfUnparseable([{ path: 'app.css', after }], 'css')).toBeNull();
   });
@@ -276,11 +276,11 @@ describe('post-transform re-parse guard', () => {
     expect(sf.statements.length).toBeGreaterThan(0);
   });
 
-  it('fails closed on unverifiable source extensions (.vue / .svelte / .astro)', () => {
-    // Pre-fix: disposition was effectively "skip" for anything non-JS/TS —
-    // a truncated edit on a Vue SFC shipped with no parse check at all.
-    const after = `<template><button onClick={() = aria-label="Save"> go()}>x</button></template>`;
-    for (const path of ['Card.vue', 'Widget.svelte', 'Page.astro', 'theme.scss', 'form.erb'] as const) {
+  it('fails closed on extensions with no verifying parser (.astro / .erb / .less)', () => {
+    // .vue/.svelte/.scss are parsed now; .astro stays refused (sync compiler
+    // does not surface diagnostics — see SESSION-REPORT-framework-parsers.md).
+    const after = `<button onClick={() = aria-label="Save"> go()}>x</button>`;
+    for (const path of ['Page.astro', 'theme.less', 'form.erb'] as const) {
       expect(dispositionForPath(path)).toBe('refuse');
       expect(checkScriptParses(path, after).ok).toBe(false);
       const refusal = refuseIfUnparseable([{ path, after }], 'test-unverifiable');
@@ -292,7 +292,7 @@ describe('post-transform re-parse guard', () => {
     const built = buildPatch({
       codemod: 'test-unverifiable',
       specId: 'spec-test',
-      edits: [{ path: 'Card.vue', before: '<template><button>x</button></template>', after }],
+      edits: [{ path: 'form.erb', before: '<button>x</button>', after }],
       changes: ['would have been silent'],
       houseStyle: PLAIN_FORM,
     });

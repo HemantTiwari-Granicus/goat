@@ -13,9 +13,12 @@ export {
   checkScriptParses,
   dispositionForPath,
   guardTransformOutput,
+  parserForPath,
   refuseIfUnparseable,
   scriptKindForPath,
+  type ParseCheck,
   type ParseGuardDisposition,
+  type SourceParser,
 } from './parse-guard.js';
 export {
   createFixer,

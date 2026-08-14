@@ -56,7 +56,9 @@ No transform was left “could not make safe.” Where JSX is still too ambiguou
 
 ## Re-parse guard
 
-**Design:** after any successful transform (and again in `buildPatch`), every edited `.ts`/`.tsx`/`.js`/`.jsx`/`.mjs`/`.cjs` file is parsed with `typescript.createSourceFile`. Parse errors become refusal kind `unparseable-output`. `.html`/`.css` are skipped so the ACT corpus path is unchanged.
+**Design (this session):** after any successful transform (and again in `buildPatch`), every edited `.ts`/`.tsx`/`.js`/`.jsx`/`.mjs`/`.cjs` file is parsed with `typescript.createSourceFile`. Parse errors become refusal kind `unparseable-output`. `.html`/`.css` were skipped so the ACT corpus path is unchanged.
+
+**Later:** `SESSION-REPORT-framework-parsers.md` extends the same guard with a parser registry (`.vue`/`.svelte`/`.scss`/`.css` parse; `.html`/`.htm` still skip).
 
 **Where enforced (transform cannot opt out):**
 
