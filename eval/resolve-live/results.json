@@ -1,0 +1,225 @@
+{
+  "arm": "resolve-live",
+  "attempted": 14,
+  "resolvedUniquely": 1,
+  "rate": 0.07142857142857142,
+  "byCause": {
+    "resolved-uniquely": 1,
+    "unresolvable-selector": 0,
+    "ambiguous-multiple-matches": 0,
+    "target-not-found": 8,
+    "name-absence": 2,
+    "not-supplied": 0,
+    "no-role-in-phrase": 3,
+    "ambiguous-role": 0,
+    "empty-count": 0,
+    "multiple-target-slots": 0
+  },
+  "byKeyFamily": {
+    "name-absence": {
+      "attempted": 2,
+      "resolvedUniquely": 0,
+      "rate": 0
+    },
+    "act": {
+      "attempted": 0,
+      "resolvedUniquely": 0,
+      "rate": null
+    },
+    "pattern": {
+      "attempted": 12,
+      "resolvedUniquely": 1,
+      "rate": 0.08333333333333333
+    },
+    "abstain": {
+      "attempted": 0,
+      "resolvedUniquely": 0,
+      "rate": null
+    },
+    "other": {
+      "attempted": 0,
+      "resolvedUniquely": 0,
+      "rate": null
+    }
+  },
+  "perTicket": [
+    {
+      "ticket": "DMSMVR-4569",
+      "compileKey": "act:97a4e1",
+      "phraseSlots": [
+        "target"
+      ],
+      "attempts": [
+        {
+          "slot": "target",
+          "cause": "name-absence",
+          "rawCause": "no-match",
+          "phrase": "the icon-only Add (\"+\") button in the summary card header"
+        }
+      ]
+    },
+    {
+      "ticket": "DMSMVR-4913",
+      "compileKey": "act:97a4e1",
+      "phraseSlots": [
+        "target"
+      ],
+      "attempts": [
+        {
+          "slot": "target",
+          "cause": "name-absence",
+          "rawCause": "no-match",
+          "phrase": "the summary page toolbar action buttons (Restore, Edit, Delete, Approve)"
+        }
+      ]
+    },
+    {
+      "ticket": "DMSMVR-4209",
+      "compileKey": "pattern:generic-wrapper-has-no-aria-label",
+      "phraseSlots": [
+        "selector"
+      ],
+      "attempts": [
+        {
+          "slot": "selector",
+          "cause": "no-role-in-phrase",
+          "rawCause": "no-role-in-phrase",
+          "phrase": "the title and subtitle wrapper divs inside each Bulletins card"
+        }
+      ]
+    },
+    {
+      "ticket": "DMSMVR-4196",
+      "compileKey": "pattern:bypass-block-skip-link",
+      "phraseSlots": [
+        "link",
+        "bypasses"
+      ],
+      "attempts": [
+        {
+          "slot": "link",
+          "cause": "target-not-found",
+          "rawCause": "no-match",
+          "phrase": "the skip to main content link"
+        },
+        {
+          "slot": "bypasses",
+          "cause": "target-not-found",
+          "rawCause": "no-match",
+          "phrase": "the repeated navigation block at the top of every page"
+        }
+      ]
+    },
+    {
+      "ticket": "DMSMVR-4195",
+      "compileKey": "pattern:focus-moves-into-region-on-open",
+      "phraseSlots": [
+        "trigger",
+        "region"
+      ],
+      "attempts": [
+        {
+          "slot": "trigger",
+          "cause": "target-not-found",
+          "rawCause": "no-match",
+          "phrase": "the global search input (Enter) or the search button"
+        },
+        {
+          "slot": "region",
+          "cause": "no-role-in-phrase",
+          "rawCause": "no-role-in-phrase",
+          "phrase": "the search results overlay"
+        }
+      ]
+    },
+    {
+      "ticket": "DMSMVR-5055",
+      "compileKey": "pattern:composite-arrow-traversal",
+      "phraseSlots": [
+        "composite"
+      ],
+      "attempts": [
+        {
+          "slot": "composite",
+          "cause": "no-role-in-phrase",
+          "rawCause": "no-role-in-phrase",
+          "phrase": "the global search overlay's result rows"
+        }
+      ]
+    },
+    {
+      "ticket": "DMSMVR-5110",
+      "compileKey": "pattern:composite-arrow-traversal",
+      "phraseSlots": [
+        "composite"
+      ],
+      "attempts": [
+        {
+          "slot": "composite",
+          "cause": "target-not-found",
+          "rawCause": "no-match",
+          "phrase": "the main navigation item list"
+        }
+      ]
+    },
+    {
+      "ticket": "DMSMVR-5192",
+      "compileKey": "pattern:composite-arrow-boundary",
+      "phraseSlots": [
+        "composite"
+      ],
+      "attempts": [
+        {
+          "slot": "composite",
+          "cause": "target-not-found",
+          "rawCause": "no-match",
+          "phrase": "the main navigation"
+        }
+      ]
+    },
+    {
+      "ticket": "DMSMVR-5071",
+      "compileKey": "pattern:pointer-activation-reaches-target",
+      "phraseSlots": [
+        "item"
+      ],
+      "attempts": [
+        {
+          "slot": "item",
+          "cause": "target-not-found",
+          "rawCause": "no-match",
+          "phrase": "a search result link in the global search overlay"
+        }
+      ]
+    },
+    {
+      "ticket": "DMSMVR-4584",
+      "compileKey": "pattern:dialog-focus-management",
+      "phraseSlots": [
+        "within",
+        "dialog",
+        "invoker"
+      ],
+      "attempts": [
+        {
+          "slot": "invoker",
+          "cause": "resolved-uniquely",
+          "rawCause": null,
+          "phrase": "the Close bulletin button"
+        },
+        {
+          "slot": "within",
+          "cause": "target-not-found",
+          "rawCause": "no-match",
+          "phrase": "the unsaved changes confirmation dialog"
+        },
+        {
+          "slot": "dialog",
+          "cause": "target-not-found",
+          "rawCause": "no-match",
+          "phrase": "the unsaved changes confirmation dialog"
+        }
+      ]
+    }
+  ]
+}

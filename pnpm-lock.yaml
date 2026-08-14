@@ -92,6 +92,18 @@ importers:
         specifier: ^1.62.1
         version: 1.62.1
 
+  eval/resolve-live:
+    dependencies:
+      '@wcag-bot/a11y-verify':
+        specifier: workspace:*
+        version: link:../../packages/a11y-verify
+      '@wcag-bot/runner':
+        specifier: workspace:*
+        version: link:../../packages/runner
+      playwright:
+        specifier: ^1.62.1
+        version: 1.62.1
+
   packages/a11y-verify:
     dependencies:
       '@axe-core/playwright':

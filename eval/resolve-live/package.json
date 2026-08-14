@@ -1,0 +1,11 @@
+{
+  "name": "@wcag-bot/eval-resolve-live",
+  "private": true,
+  "type": "module",
+  "description": "Live-resolve arm: withholds fixture selectors and measures resolution rate given a correct key, split by cause and key family.",
+  "dependencies": {
+    "@wcag-bot/runner": "workspace:*",
+    "@wcag-bot/a11y-verify": "workspace:*",
+    "playwright": "^1.62.1"
+  }
+}
