@@ -18,12 +18,13 @@ import {
   type Prediction,
   type SessionOutcome,
 } from '@wcag-bot/inference';
-import { createCursorInvoker, resolveCursorBinary } from './cursor.js';
+import { resolveCursorBinary } from './cursor.js';
 import {
   captureProviderIdentity,
   formatProviderIdentity,
   type ProviderIdentity,
 } from './provider-identity.js';
+import { resolveInvoker, type InvokerResolution } from './provider-select.js';
 import {
   allowUnknownProbe,
   preflightProviderProbe,
@@ -116,8 +117,36 @@ export async function classifyLive(
     };
   }
 
-  const binary = resolveCursorBinary(config.binary);
-  const invoke = config.invoke ?? createCursorInvoker({ binary });
+  // Same selection point as the fix path, so `wcag classify --live` and
+  // `wcag run` can never disagree about which provider they are talking to. An
+  // injected `invoke` bypasses it: that is the test seam.
+  const resolution: InvokerResolution | null =
+    config.invoke === undefined
+      ? resolveInvoker(config.binary === undefined ? {} : { binary: config.binary })
+      : null;
+  if (resolution !== null && !resolution.ok) {
+    // Reported through the existing `model-failed` arm rather than a new one:
+    // from the caller's side this is the same fact — no model was reached and
+    // nothing about the ticket was learned — and the detail names the config
+    // error, so a second result shape would buy nothing but a second thing to
+    // handle.
+    return {
+      status: 'model-failed',
+      attemptsUsed: 0,
+      ok: false,
+      kind: 'invoke-failed',
+      result: {
+        ok: false,
+        kind: 'spawn-failed',
+        detail:
+          `[provider-unresolved] ${resolution.reason} ` +
+          `(missing: ${resolution.missing.join('; ')})`,
+      },
+    };
+  }
+
+  const binary = resolution?.ok === true ? resolution.binary : resolveCursorBinary(config.binary);
+  const invoke = config.invoke ?? (resolution as Extract<InvokerResolution, { ok: true }>).invoke;
   const timeoutMs = config.timeoutMs ?? DEFAULT_MODEL_TIMEOUT_MS;
   const scratchRoot = config.scratchRoot ?? tmpdir();
   // A stub invoker must not force a real `--version` spawn (tests, offline CI).

@@ -124,6 +124,16 @@ export type ModelRefusalCause =
   | 'prompt-too-large'
   /** `cursor-agent` is not installed, or not under the configured name. */
   | 'model-unavailable'
+  /**
+   * The configured provider could not be **selected** at all: an id outside the
+   * namespace, or a known id with no implementation in this build.
+   *
+   * Distinct from `model-unavailable`, which is "the right provider is missing
+   * from this host". This one is "the wrong provider was asked for" — a config
+   * error whose fix is an env var, not an install. Separated because a triager
+   * routes on the cause, and those two go to different people.
+   */
+  | 'provider-unresolved'
   | 'model-timeout'
   | 'model-nonzero-exit'
   /** The reply did not parse, after the one retry the budget allows. */
@@ -159,6 +169,76 @@ export interface ModelRefusal {
   readonly reason: string;
   /** Concrete pointers: the raw reply, the offending paths, the captured stderr. */
   readonly evidence: readonly string[];
+}
+
+/**
+ * Who a refusal belongs to.
+ *
+ * - `infrastructure` — **this run could not happen.** The binary is missing, the
+ *   provider was misconfigured, the budget ran out, the prompt would not fit,
+ *   the model misbehaved. Nothing was learned about the ticket. Fix the host and
+ *   run it again; the ticket is still whatever it was.
+ * - `ticket` — **the run happened and produced a considered no.** The model read
+ *   the sources and declined, or produced something the write boundary rejects.
+ *   That is a finding about this ticket and it goes to a human.
+ *
+ * The two are already separate members of `ModelRefusalCause`, but the runner
+ * flattens every refusal into one free-text `reason` on one `FIX-REFUSED`
+ * escalation, whose stock advice — *"A refusal is the product working… that is a
+ * human fix, not a retry"* — is exactly wrong for the infrastructure half. This
+ * map is the single place that says which is which, so a renderer, a CI job or a
+ * future `FIX-REFUSED` field can route on it without re-deriving the split from
+ * a string. Deriving it twice is how the two copies disagree.
+ */
+export type RefusalDisposition = 'infrastructure' | 'ticket';
+
+const REFUSAL_DISPOSITION: Readonly<Record<ModelRefusalCause, RefusalDisposition>> = {
+  'no-sources': 'infrastructure',
+  'source-unreadable': 'infrastructure',
+  'prompt-too-large': 'infrastructure',
+  'model-unavailable': 'infrastructure',
+  'provider-unresolved': 'infrastructure',
+  'model-timeout': 'infrastructure',
+  'model-nonzero-exit': 'infrastructure',
+  'model-output-unparseable': 'infrastructure',
+  'model-wrote-to-scratch': 'infrastructure',
+  'model-removed-scratch': 'infrastructure',
+  'patch-unknown-file': 'ticket',
+  'patch-empty': 'ticket',
+  'patch-no-change': 'ticket',
+  'patch-whitespace-only': 'ticket',
+  'patch-out-of-scope': 'ticket',
+};
+
+/** Every cause, so a caller can enumerate the namespace without importing the map. */
+export const REFUSAL_CAUSES: readonly ModelRefusalCause[] = Object.keys(
+  REFUSAL_DISPOSITION,
+) as ModelRefusalCause[];
+
+export function dispositionOf(cause: ModelRefusalCause): RefusalDisposition {
+  return REFUSAL_DISPOSITION[cause];
+}
+
+/**
+ * Recover the cause from a rendered refusal string.
+ *
+ * `renderRefusal` writes `[cause] prose`, and the runner keeps only that string.
+ * Until the runner carries the cause as a field, reading the bracket back is the
+ * only route from a `FIX-REFUSED` to a disposition — so it is written **once**,
+ * here, beside the vocabulary it parses, rather than re-invented by each caller
+ * that needs it.
+ *
+ * Returns `null` for a string this package did not write — a codemod refusal, a
+ * fixer that threw, a composed two-provider reason. `null` means *"not one of
+ * ours"*, and a caller must not read it as "ticket-property": a refusal whose
+ * author is unknown has no disposition, and guessing one in the reassuring
+ * direction is how an unattempted ticket gets filed as triaged.
+ */
+export function parseRefusalCause(rendered: string): ModelRefusalCause | null {
+  const match = /^\s*\[([a-z-]+)\]/.exec(rendered);
+  const candidate = match?.[1];
+  if (candidate === undefined) return null;
+  return candidate in REFUSAL_DISPOSITION ? (candidate as ModelRefusalCause) : null;
 }
 
 /* ------------------------------------------------------------------------- *

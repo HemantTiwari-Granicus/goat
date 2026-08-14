@@ -10,12 +10,14 @@
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "probe:provider": "pnpm --filter @wcag-bot/fix-agent probe:provider"
+    "probe:provider": "pnpm --filter @wcag-bot/fix-agent probe:provider",
+    "provider": "pnpm exec wcag provider"
   },
   "devDependencies": {
     "typescript": "^5.7.2",
     "vitest": "^3.0.5",
     "tsx": "^4.19.2",
-    "@types/node": "^22.10.5"
+    "@types/node": "^22.10.5",
+    "@wcag-bot/cli": "workspace:*"
   }
 }

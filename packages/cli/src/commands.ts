@@ -27,7 +27,12 @@ import {
   buildClassificationRequest,
   MAX_ATTEMPTS,
 } from '@wcag-bot/inference';
-import { classifyLive, probeProviderCapabilities } from '@wcag-bot/fix-agent';
+import {
+  checkProviderReadiness,
+  classifyLive,
+  probeProviderCapabilities,
+  PROVIDERS,
+} from '@wcag-bot/fix-agent';
 import {
   SessionStore,
   catalogueSummary,
@@ -144,6 +149,16 @@ export const USAGE = `wcag — WCAG fix bot, from a terminal
       local PR markdown artifact. --publish additionally pushes and opens a
       draft PR (never non-draft). Thin delegate to @wcag-bot/scm-adapter's own
       runCli; its flags, not this file's. Exit codes 0/1/2 only.
+
+  wcag provider [--json]
+      Which model provider is configured, where that choice came from, and
+      whether it is actually installed. Costs nothing — it resolves the
+      selection and reads the binary's --version; it does NOT call the model.
+      Prints what it verified and, separately, what it did not: a version
+      string proves the tool is present and says nothing about credentials,
+      network, or the read-only guarantee. Run this before a batch.
+      Exit 0=pass, 1=fail (unknown/unbuilt provider, or binary not installed),
+      3=unknown (a binary is there but would not identify itself).
 
   wcag provider-probe [--json] [--timeout <ms>]
       Empirically verify the host provider is read-only: attempt a write and a
@@ -292,6 +307,54 @@ async function cmdClassifyLive(args: Args, io: Io): Promise<number> {
   }
 
   return result.status === 'accepted' ? 0 : 1;
+}
+
+/**
+ * `wcag provider` — "which provider are you about to use, and is it there?"
+ *
+ * The cheap half of the two provider questions, and the one a human should be
+ * able to ask without spending a model call. It answers selection (which id,
+ * and whether that came from the environment or the default) and identity (does
+ * the binary exist, what version). `wcag provider-probe` answers the expensive
+ * half — whether the provider is genuinely read-only — and this command's own
+ * output points at it rather than implying it already knows.
+ *
+ * **`verified` and `notVerified` are both printed, always.** A check that
+ * reports only what it established reads as a clean bill of health for
+ * everything it never looked at, and a `pass` here says nothing about whether
+ * the provider is logged in.
+ */
+export async function cmdProvider(args: Args, io: Io): Promise<number> {
+  const readiness = await checkProviderReadiness();
+
+  if (args.flags['json'] === 'true') {
+    io.out(JSON.stringify({ readiness, providers: PROVIDERS }, null, 2));
+  } else {
+    const headline =
+      readiness.verdict === 'pass'
+        ? `PROVIDER OK — ${readiness.id}`
+        : readiness.verdict === 'fail'
+          ? `PROVIDER FAIL — ${readiness.id}`
+          : `PROVIDER UNKNOWN — ${readiness.id}`;
+    (readiness.verdict === 'pass' ? io.out : io.err)(headline);
+    io.out(`  selected via: ${readiness.source === 'env' ? readiness.envVar : `built-in default (${readiness.envVar} unset)`}`);
+    io.out(`  identity:     ${readiness.identityString}`);
+    io.out(`  ${readiness.reason}`);
+    io.out('  verified:');
+    for (const v of readiness.verified) io.out(`    + ${v}`);
+    io.out('  NOT verified:');
+    for (const n of readiness.notVerified) io.out(`    - ${n}`);
+    if (readiness.evidence.length > 0) {
+      io.out('  evidence:');
+      for (const e of readiness.evidence) io.out(`    ${e}`);
+    }
+    io.out('  providers known to this build:');
+    for (const p of PROVIDERS) io.out(`    ${p.id.padEnd(15)} ${p.status.padEnd(8)} ${p.summary}`);
+  }
+
+  if (readiness.verdict === 'pass') return 0;
+  if (readiness.verdict === 'fail') return 1;
+  return 3;
 }
 
 /**
@@ -549,6 +612,8 @@ export async function run(argv: readonly string[], io: Io = consoleIo): Promise<
       return cmdVerify(args, io);
     case 'run':
       return cmdRun(args, io);
+    case 'provider':
+      return cmdProvider(args, io);
     case 'provider-probe':
       return cmdProviderProbe(args, io);
     case 'mcp':

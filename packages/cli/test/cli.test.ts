@@ -437,3 +437,74 @@ describe('wcag provider-probe', () => {
     expect(err.join('')).toContain('--timeout');
   });
 });
+
+/**
+ * `wcag provider` — the cheap "which provider, and is it there" question.
+ *
+ * These pin the two outcomes that need no binary at all: a misconfigured
+ * provider must exit non-zero *without* reaching a model, and the report must
+ * always carry what it did **not** verify. The PASS path depends on whether the
+ * machine running the suite has `cursor-agent` installed, so it is not asserted
+ * here — `packages/fix-agent/test/provider-select.test.ts` covers the verdicts
+ * against injected identities, where the answer does not depend on the host.
+ */
+describe('wcag provider', () => {
+  const withProvider = async <T>(value: string, fn: () => Promise<T>): Promise<T> => {
+    const saved = process.env['WCAG_BOT_PROVIDER'];
+    process.env['WCAG_BOT_PROVIDER'] = value;
+    try {
+      return await fn();
+    } finally {
+      if (saved === undefined) delete process.env['WCAG_BOT_PROVIDER'];
+      else process.env['WCAG_BOT_PROVIDER'] = saved;
+    }
+  };
+
+  it('exits 1 for a known-but-unbuilt provider, and says it did not fall back', async () => {
+    await withProvider('bedrock', async () => {
+      const { io: sink, out, err } = io();
+      expect(await run(['provider'], sink)).toBe(1);
+      expect(err.join('')).toContain('PROVIDER FAIL');
+      expect(out.join('')).toContain('did not silently fall back');
+    });
+  });
+
+  it('exits 1 for an unknown provider id and lists the ones that exist', async () => {
+    await withProvider('bedrok', async () => {
+      const { io: sink, out } = io();
+      expect(await run(['provider'], sink)).toBe(1);
+      expect(out.join('')).toContain('cursor-agent');
+    });
+  });
+
+  it('always prints what it did NOT verify, so a pass is not read as a clean bill', async () => {
+    await withProvider('bedrock', async () => {
+      const { io: sink, out } = io();
+      await run(['provider'], sink);
+      const text = out.join('\n');
+      expect(text).toContain('NOT verified');
+      expect(text).toContain('credentials');
+      expect(text).toContain('provider-probe');
+    });
+  });
+
+  it('--json carries the readiness and the provider table', async () => {
+    await withProvider('bedrock', async () => {
+      const { io: sink, out } = io();
+      await run(['provider', '--json'], sink);
+      const parsed = JSON.parse(out.join('')) as {
+        readiness: { verdict: string; notVerified: string[]; envVar: string };
+        providers: { id: string; status: string }[];
+      };
+      expect(parsed.readiness.verdict).toBe('fail');
+      expect(parsed.readiness.envVar).toBe('WCAG_BOT_PROVIDER');
+      expect(parsed.readiness.notVerified.length).toBeGreaterThan(0);
+      expect(parsed.providers.some((p) => p.id === 'cursor-agent' && p.status === 'built')).toBe(true);
+    });
+  });
+
+  it('is documented in the usage, including that it costs no model call', () => {
+    expect(USAGE).toContain('wcag provider [--json]');
+    expect(USAGE).toContain('does NOT call the model');
+  });
+});

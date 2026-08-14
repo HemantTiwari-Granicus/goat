@@ -47,6 +47,7 @@ import {
 import type { Fixer, Patch, PatchApplier, PatchReverter, TestHookScanner } from '@wcag-bot/runner';
 import { createFallbackFixer, stampCodemodProvenance } from './fallback.js';
 import { createCursorFixProvider } from './provider.js';
+import { selectProvider } from './provider-select.js';
 import { sourcesFromHint } from './sources.js';
 import { DEFAULT_MODEL_TIMEOUT_MS } from './types.js';
 
@@ -85,6 +86,20 @@ export const fix: Fixer = createFallbackFixer(
   // and this is the layer that knows which provider a patch came from.
   stampCodemodProvenance(createRunnerFixer()),
   createCursorFixProvider({ sources: sourcesFromHint, timeoutMs: resolveTimeoutMs() }),
+  // The attempt chain names the provider that was actually *selected*, rather
+  // than `createFallbackFixer`'s literal default. With nothing configured this
+  // is `model:cursor-agent` — byte-identical to the previous behaviour — but a
+  // report that says `model:cursor-agent` while `WCAG_BOT_PROVIDER` names
+  // something else is a label disagreeing with the thing it labels, and this
+  // package already refuses to guess in that direction elsewhere.
+  //
+  // NOTE for the second provider: `MODEL_PROVENANCE` (`types.ts`) is still the
+  // literal `model:cursor-agent` and is what gets stamped on a model-authored
+  // *patch*. Nothing can stamp it wrongly today, because `cursor-agent` is the
+  // only built provider — but making `MODEL_PROVENANCE` follow the selection is
+  // part of landing a second one, and `scm-adapter`'s provenance classifier
+  // reads that field to decide what may auto-merge.
+  { secondary: `model:${selectProvider().id}` },
 );
 
 /** One write path, for both providers. Called only after step 8's `checkScope`. */

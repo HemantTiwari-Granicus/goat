@@ -64,6 +64,25 @@ export {
   type ProviderIdentity,
 } from './provider-identity.js';
 export {
+  selectProvider,
+  resolveInvoker,
+  checkProviderReadiness,
+  describeProvider,
+  PROVIDERS,
+  PROVIDER_ENV,
+  DEFAULT_PROVIDER_ID,
+  type ProviderId,
+  type ProviderDescriptor,
+  type ProviderSelection,
+  type ProviderSource,
+  type ProviderUnavailableKind,
+  type InvokerResolution,
+  type ResolveInvokerOptions,
+  type ProviderReadiness,
+  type ProviderReadinessOptions,
+  type ProviderReadinessVerdict,
+} from './provider-select.js';
+export {
   probeProviderCapabilities,
   preflightProviderProbe,
   buildProviderProbePrompt,

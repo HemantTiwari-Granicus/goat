@@ -10,6 +10,7 @@
  * It loads the built `dist/`, deliberately: that is what a module specifier
  * resolves to, and a `src` import would test a file no host ever loads.
  */
+import { execFileSync } from 'node:child_process';
 import { describe, it, expect } from 'vitest';
 import { resolveFixer } from '@wcag-bot/mcp-server';
 import type { Patch } from '@wcag-bot/runner';
@@ -68,6 +69,53 @@ describe('the fixer module the CLI loads', () => {
       ],
     } as unknown as Patch;
     expect(findTestReferences(codemodPatch, {})).toHaveLength(1);
+  });
+});
+
+/**
+ * The composed fixer names the provider that was actually selected.
+ *
+ * Driven in a **child process**, because the module composes its fixer at import
+ * time from the environment, and a second `import()` in this process would get
+ * the already-evaluated module however the registry is reset. A subprocess is
+ * the only way to observe the import-time decision honestly.
+ */
+describe('the attempt chain names the selected provider', () => {
+  const drive = (env: NodeJS.ProcessEnv): { ok: boolean; attempted: { provider: string; detail: string }[] } => {
+    const script =
+      `const { fix } = await import(${JSON.stringify(MODULE)});` +
+      `const out = await fix({ spec: { specId: 's1', scope: { writable: ['src/**'] } }, hint: {} });` +
+      `process.stdout.write(JSON.stringify({ ok: out.ok, attempted: out.attempted }));`;
+    const stdout = execFileSync(process.execPath, ['--input-type=module', '-e', script], {
+      encoding: 'utf8',
+      env: { ...process.env, ...env },
+    });
+    return JSON.parse(stdout) as { ok: boolean; attempted: { provider: string; detail: string }[] };
+  };
+
+  it('is model:cursor-agent when nothing is configured — the unchanged default', () => {
+    const result = drive({ WCAG_BOT_PROVIDER: '' });
+    expect(result.ok).toBe(false);
+    expect(result.attempted.map((a) => a.provider)).toEqual(['codemod', 'model:cursor-agent']);
+    // The model half refused for its own reason, not a provider one: with no
+    // provider configured the default resolves and the request simply has no
+    // sources. This is the assertion that pins "nothing changed by default".
+    expect(result.attempted[1]?.detail).toBe('no-sources');
+  });
+
+  it('follows WCAG_BOT_PROVIDER, so the label cannot disagree with the provider', () => {
+    const result = drive({ WCAG_BOT_PROVIDER: 'bedrock' });
+    expect(result.attempted.map((a) => a.provider)).toEqual(['codemod', 'model:bedrock']);
+    expect(result.attempted[1]?.detail).toBe('provider-unresolved');
+  });
+
+  it('an unresolvable provider does not take down the codemod half', () => {
+    // 7 of 10 real tickets never reach a model. A misspelled env var must not
+    // turn those into failures — the codemod still gets its attempt, and here
+    // it refuses for its own, unrelated reason.
+    const result = drive({ WCAG_BOT_PROVIDER: 'nonsense' });
+    expect(result.attempted[0]?.provider).toBe('codemod');
+    expect(result.attempted[0]?.detail).toContain('no codemod named');
   });
 });
 

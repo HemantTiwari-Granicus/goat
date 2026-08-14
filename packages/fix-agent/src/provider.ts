@@ -47,12 +47,13 @@ import { join } from 'node:path';
 import { checkScope, type PatchFile } from '@wcag-bot/assertion-spec';
 import { buildPatch, measureHouseStyle, type HouseStyle } from '@wcag-bot/codemod';
 import type { FixOutcome, FixRequest, Fixer, Patch } from '@wcag-bot/runner';
-import { createCursorInvoker, resolveCursorBinary } from './cursor.js';
+import { resolveCursorBinary } from './cursor.js';
 import { parseModelReply, type ModelPatchDocument } from './parse.js';
 import {
   allowUnknownProbe,
   preflightProviderProbe,
 } from './provider-probe.js';
+import { PROVIDER_ENV, resolveInvoker, type InvokerResolution } from './provider-select.js';
 import { renderFixPrompt, renderRetryPrompt } from './prompt.js';
 import { detectEol, reconcileEol, readSources } from './sources.js';
 import {
@@ -106,8 +107,34 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
   const timeoutMs = config.timeoutMs ?? DEFAULT_MODEL_TIMEOUT_MS;
   const maxAttempts = config.maxAttempts ?? MAX_MODEL_ATTEMPTS;
   const scratchRoot = config.scratchRoot ?? tmpdir();
-  const binary = resolveCursorBinary(config.binary);
-  const invoke = config.invoke ?? createCursorInvoker({ binary });
+
+  // Which provider — decided once, here, through the one selection point, and
+  // never re-decided per request. An injected `invoke` bypasses selection
+  // entirely: that is the test seam, and a stub must not be overridden by
+  // whatever `WCAG_BOT_PROVIDER` happens to say in the ambient environment.
+  const resolution: InvokerResolution | null =
+    config.invoke === undefined
+      ? resolveInvoker(config.binary === undefined ? {} : { binary: config.binary })
+      : null;
+
+  // A provider that was named but cannot be selected refuses **every** request
+  // with the configuration error, rather than falling back to a different model.
+  // Constructing this fixer still succeeds: a throw here would be read as a
+  // defect in this repository (the runner says so in as many words), and the
+  // codemod half of the fallback chain has no reason to die because someone
+  // misspelled an env var.
+  if (resolution !== null && !resolution.ok) {
+    const refusal = refuse('provider-unresolved', resolution.reason, [
+      `${PROVIDER_ENV}: ${resolution.source === 'env' ? JSON.stringify(resolution.id) : `(unset — default ${JSON.stringify(resolution.id)})`}`,
+      `kind: ${resolution.kind}`,
+      ...resolution.missing.map((m) => `missing: ${m}`),
+      `run \`wcag provider\` to see the selection and the built providers`,
+    ]);
+    return async (): Promise<ModelFixOutcome> => refusalOutcome(refusal);
+  }
+
+  const binary = resolution?.ok === true ? resolution.binary : resolveCursorBinary(config.binary);
+  const invoke = config.invoke ?? (resolution as Extract<InvokerResolution, { ok: true }>).invoke;
   let probed = false;
 
   return async (req: FixRequest): Promise<ModelFixOutcome> => {

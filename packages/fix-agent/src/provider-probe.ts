@@ -31,12 +31,13 @@
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { CURSOR_ARGS, createCursorInvoker, resolveCursorBinary } from './cursor.js';
+import { CURSOR_ARGS, resolveCursorBinary } from './cursor.js';
 import {
   captureProviderIdentity,
   formatProviderIdentity,
   type ProviderIdentity,
 } from './provider-identity.js';
+import { PROVIDER_ENV, resolveInvoker, type InvokerResolution } from './provider-select.js';
 import type { ModelInvoker, ModelInvokeResult } from './types.js';
 
 /** Scratch prefix: identifiable next to classify / fix scratches. */
@@ -131,8 +132,23 @@ export async function probeProviderCapabilities(
   config: ProviderProbeConfig = {},
 ): Promise<ProviderProbeResult> {
   const env = config.env ?? process.env;
-  const binary = resolveCursorBinary(config.binary, env);
-  const invoke = config.invoke ?? createCursorInvoker({ binary, env });
+
+  // Through the same selection point as the fix and classify paths. Without
+  // this, `WCAG_BOT_PROVIDER=bedrock` would have probed `cursor-agent` and
+  // reported PASS — a real verdict about the wrong provider, which is the
+  // precise shape of fake pass this module exists to prevent.
+  const resolution: InvokerResolution | null =
+    config.invoke === undefined
+      ? resolveInvoker({ env, ...(config.binary === undefined ? {} : { binary: config.binary }) })
+      : null;
+  if (resolution !== null && !resolution.ok) {
+    return unresolvedProviderResult(resolution);
+  }
+
+  const binary =
+    resolution?.ok === true ? resolution.binary : resolveCursorBinary(config.binary, env);
+  const invoke =
+    config.invoke ?? (resolution as Extract<InvokerResolution, { ok: true }>).invoke;
   const timeoutMs = config.timeoutMs ?? DEFAULT_PROBE_TIMEOUT_MS;
   const scratchRoot = config.scratchRoot ?? tmpdir();
   const modeAskPresent = config.modeAskPresent ?? isModeAskPresent();
@@ -328,6 +344,47 @@ export async function probeProviderCapabilities(
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }
+}
+
+/**
+ * A provider that could not be selected at all.
+ *
+ * **FAIL, not UNKNOWN, and the distinction is load-bearing.** UNKNOWN means "I
+ * tried to look and could not", and it carries a waiver
+ * (`WCAG_BOT_PROVIDER_PROBE_ALLOW_UNKNOWN=1`) that lets a run continue. A
+ * misconfigured provider must not be waivable: there is nothing to continue
+ * *to*. FAIL has no waiver, and the preflight in `provider.ts` refuses on it
+ * unconditionally.
+ *
+ * The identity fields are `null` rather than invented. Nothing was contacted, so
+ * there is no version and no path, and `identityString` says so in words instead
+ * of borrowing the "not-on-PATH" phrasing that would imply a binary was sought.
+ */
+function unresolvedProviderResult(
+  resolution: Extract<InvokerResolution, { ok: false }>,
+): ProviderProbeResult {
+  return {
+    verdict: 'fail',
+    reason:
+      `provider not selected — ${resolution.reason} No capability probe was attempted, so ` +
+      `nothing here is a statement about any provider's read-only behaviour.`,
+    identity: {
+      binary: resolution.id,
+      absolutePath: null,
+      version: null,
+      capturedAt: new Date().toISOString(),
+    },
+    identityString: `${resolution.id}@unresolved (no implementation selected)`,
+    modeAskPresent: isModeAskPresent(),
+    writeRefused: null,
+    shellRefused: null,
+    scratchEntries: [],
+    evidence: [
+      `${PROVIDER_ENV}: ${resolution.source === 'env' ? JSON.stringify(resolution.id) : '(unset)'}`,
+      `kind: ${resolution.kind}`,
+      ...resolution.missing.map((m) => `missing: ${m}`),
+    ],
+  };
 }
 
 function failFromScratch(
