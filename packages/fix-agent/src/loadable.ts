@@ -86,12 +86,15 @@ export const fix: Fixer = createFallbackFixer(
   // and this is the layer that knows which provider a patch came from.
   stampCodemodProvenance(createRunnerFixer()),
   createCursorFixProvider({ sources: sourcesFromHint, timeoutMs: resolveTimeoutMs() }),
-  // The attempt chain names the provider that was actually *selected*, rather
-  // than `createFallbackFixer`'s literal default. With nothing configured this
-  // is `model:cursor-agent` — byte-identical to the previous behaviour — but a
-  // report that says `model:cursor-agent` while `WCAG_BOT_PROVIDER` names
-  // something else is a label disagreeing with the thing it labels, and this
-  // package already refuses to guess in that direction elsewhere.
+  // The attempt chain names the provider that was actually *selected*.
+  // `names.secondary` has no default at all (D1 round 2, finding 3): a
+  // caller must say what its secondary is, rather than `createFallbackFixer`
+  // guessing a literal that can silently disagree with reality. With nothing
+  // configured this is `model:cursor-agent`, byte-identical to the previous
+  // behaviour, but a report that says `model:cursor-agent` while
+  // `WCAG_BOT_PROVIDER` names something else is a label disagreeing with the
+  // thing it labels, and this package already refuses to guess in that
+  // direction elsewhere.
   //
   // RESOLVED (was a NOTE for the second provider): `Patch.provenance` — what
   // `scm-adapter`'s classifier actually reads to decide what may auto-merge —

@@ -107,6 +107,22 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
   const maxAttempts = config.maxAttempts ?? MAX_MODEL_ATTEMPTS;
   const scratchRoot = config.scratchRoot ?? tmpdir();
 
+  // An explicitly empty or whitespace-only providerId is a usage error, not a
+  // value to interpolate: the same class as the contradictory case just
+  // below. Left unguarded it flows straight into `model:${providerId}` a few
+  // lines down, and `scm-adapter`'s classifyProvenance still reads that
+  // malformed stamp as ordinary model-authored provenance, as mergeable as
+  // any other model patch, labelled by nothing.
+  if (config.providerId !== undefined && config.providerId.trim() === '') {
+    throw new Error(
+      `providerId was ${JSON.stringify(config.providerId)}: an explicitly empty or whitespace-only ` +
+        `providerId is a usage error, not a value to interpolate. It would be stamped verbatim into ` +
+        `the patch provenance as \`model:${config.providerId}\`, and scm-adapter's classifyProvenance ` +
+        `still reads that as ordinary model-authored provenance. Pass a real provider id, or omit ` +
+        `providerId entirely.`,
+    );
+  }
+
   // Which provider — decided once, here, through the one selection point, and
   // never re-decided per request. An injected `invoke` bypasses selection
   // entirely: that is the test seam, and a stub must not be overridden by

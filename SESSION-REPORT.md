@@ -232,3 +232,175 @@ provider ids, so the only defensible change was a regression test, not a source 
   `provenance.raw` verbatim, unchanged by this session) — i.e. I did not add a
   provider-specific rendering path, because none was asked for and the existing rendering
   already carries whatever id is stamped.
+
+## Round 2, adversarial review response (2026-08-15)
+
+An adversarial review from a different model family found four items in the round-1 commit
+above. This section covers only round 2's work; round 1's content above is unchanged.
+
+### 1. MEDIUM, empty `providerId` is accepted and stamps `model:`, fixed
+
+`createCursorFixProvider` now throws at construction when `config.providerId` is defined and
+is empty or whitespace-only (`packages/fix-agent/src/provider.ts`, before the existing
+"providerId without invoke" check, and independent of whether `invoke` is given). Reproduced
+the defect first, confirmed the throw fires, then added it.
+
+Test: `provider.test.ts`, `it.each(['', '   ', '\t\n'])('refuses to construct when providerId
+is %j', ...)`, three cases, with `invoke` supplied so only the emptiness guard is exercised.
+
+### 2. MEDIUM, the headline test did not pin the production path, fixed
+
+The reviewer's point stands on its own reading of the code: every existing test supplies
+`invoke` directly, which takes `config.invoke === undefined ? resolveInvoker(...) : null` out
+of the call graph. A test built entirely from that seam cannot fail if the ternary at
+`provider.ts` (`providerId = resolution?.ok === true ? resolution.id : config.providerId ??
+DEFAULT_PROVIDER_ID`) regressed to only reading the right-hand side.
+
+I looked for a way to exercise this without mocking and found a real structural limit worth
+recording: `ProviderId` has exactly one member with `status: 'built'` (`cursor-agent`, which is
+also `DEFAULT_PROVIDER_ID`), so the ok branch of `resolveInvoker` can never resolve to an id
+that differs from the default in this build. Even a full integration test that spawns a real
+binary through the real selection path could not distinguish the correct ternary from the
+regression the reviewer described, because both sides would agree on the one value that
+exists today.
+
+Given that, I stubbed at the resolver seam exactly as instructed: `provider.test.ts` now mocks
+`../src/provider-select.js` with `vi.mock`, wrapping the real `resolveInvoker` in `vi.fn()` so
+every other test in the file (all of which inject `invoke` and never touch `resolveInvoker`)
+is unaffected, and adds one test that calls `vi.mocked(resolveInvoker).mockReturnValueOnce`
+with an id (`'mock-resolved-provider'`) that cannot come from `DEFAULT_PROVIDER_ID` or from
+`config.providerId` (neither is set in the test). I confirmed this test fails for the right
+reason: temporarily reverting the stamp line to `config.providerId ?? DEFAULT_PROVIDER_ID`
+makes it fail with `expected 'model:cursor-agent' to be 'model:mock-resolved-provider'`, then
+restored the fix and reran to confirm green.
+
+### 3. LOW, the literal was not gone repo-wide, fixed
+
+`packages/fix-agent/src/fallback.ts`: `FallbackNames.secondary` had no default before this
+round either (I checked git blame; it was `names.secondary ?? 'model:cursor-agent'` from the
+original round-1 commit). The reviewer's finding was real: `loadable.ts` already computed the
+label correctly (`model:${selectProvider().id}`), but `eval/fix-agent/phase5-fallback.mjs:220`
+composed `createFallbackFixer` without overriding `secondary`, so it silently got the literal.
+
+I chose "make it required" over "derive the default the same way", because
+`createFallbackFixer`'s second parameter is an opaque `Fixer` function; the only place that
+knows what a given `secondary` actually is is the caller that built it, and having
+`fallback.ts` call `resolveInvoker` on its own to guess would recreate the exact
+divergence-between-two-copies-of-one-decision defect `provider-select.ts`'s own module
+docstring names as the reason that file exists. `secondary` is now a required field, both in
+the TypeScript type and with a runtime guard (`typeof names?.secondary !== 'string' ||
+names.secondary.trim() === ''`), because `eval/fix-agent/phase5-fallback.mjs` is a plain `.mjs`
+file that TypeScript never checks, so the compile-time requirement alone would not have caught
+the exact call site the reviewer found.
+
+Updated call sites: `eval/fix-agent/phase5-fallback.mjs` now passes `{ secondary:
+\`model:${selectProvider().id}\` }`, derived the same way `loadable.ts` does (not a duplicated
+literal), and every `createFallbackFixer` call in `packages/fix-agent/test/fallback.test.ts`
+now passes an explicit `secondary`. Added a new test asserting the constructor throws for
+`undefined`, `''`, and `'   '`.
+
+**Recorded artifacts did not move.** `eval/fix-agent/phase5-fallback-results.json` (the
+`author` field for the model-authored rows is `model:cursor-agent`) is unaffected in principle,
+because `model:${selectProvider().id}` evaluates to `model:cursor-agent` under this
+environment's default (no `WCAG_BOT_PROVIDER` set), byte-identical to the previous hardcoded
+literal. I could not regenerate and diff this artifact directly: running
+`node eval/fix-agent/phase5-fallback.mjs` spawns the real `cursor-agent` binary for the three
+tickets the codemods refuse, and it hung past a 60-second wait in this sandbox (no
+authenticated Cursor session here), matching the documented behaviour in
+`eval/demo/README.md` ("if cursor-agent is not set up for real use in your environment that
+call can hang or fail slowly"). I killed it rather than waiting further, since this script is
+not one of the three gates the brief requires. This is a real, reported gap: I verified the
+label computation is correct by inspection and by the unit tests above, not by running the
+one script the finding was about end to end.
+
+### 4. LOW, stale docs, fixed
+
+Updated `UX-PLAN.md` (two locations), `ROADMAP-NEXT.md`, and `HANDOFF-2026-08-15.md` to record
+that `MODEL_PROVENANCE` is fixed (dated, on this branch), rather than deleting the paragraphs.
+Each edit keeps the original defect description struck through and adds what is now true, per
+the brief's instruction to keep the historical record honest. `UX-PLAN.md`'s "defects found"
+list also had a second, related paragraph about `phase5-fallback.mjs` composing without names;
+marked fixed alongside, since finding 3 above closed it in the same round. Left the
+`FIX-REFUSED`-conflation and `phase5-fallback.mjs`-overwrites-its-own-baseline defects in all
+three docs marked as still open. I did not touch any other file these docs mention.
+
+### The rejected finding: `WCAG_BOT_PROVIDER=` (env, explicitly empty) falls back to default
+
+Left `packages/fix-agent/src/provider-select.ts` untouched, as instructed. I read
+`selectProvider`'s existing comment and agree with the brief's framing: the governing rule is
+about an argument explicitly passed by a caller in code, and an environment variable is
+ambient state the process did not receive as an argument at all, let alone one it can
+distinguish "explicitly passed empty" from "never set" for. Confirmed by reading the code that
+this is exactly the case: `env[PROVIDER_ENV]?.trim()` cannot tell `WCAG_BOT_PROVIDER=` apart
+from an unexported shell variable of the same name; both present as `undefined` or `''` to
+this process with no way to recover which one happened. `providerId: ''` passed directly in a
+config object, by contrast, is unambiguous: the caller wrote that literal. No change made.
+
+### Gate output actually seen, this round
+
+```
+$ pnpm --filter @wcag-bot/fix-agent build
+tsc -p tsconfig.json
+(0 errors)
+
+$ pnpm --filter @wcag-bot/fix-agent test
+Test Files  10 passed (10)
+     Tests  171 passed (171)   (was 164 before this round's +4 in provider.test.ts, +3 in fallback.test.ts)
+
+$ pnpm build && pnpm typecheck
+20 of 20 workspace projects, "Done", 0 errors, both commands.
+
+$ pnpm test   (full monorepo)
+17+29+45+84+126+458+64+107+166+253+147+12+171+32 = 1711 passed, 0 failed, 14 suites.
+(was 1704 before this round; +7 matches the tests added above exactly.)
+
+$ node eval/phase2/run.mjs
+SOLVED 7/10, REFUSED 2/10, FIX-REFUSED 1/10, DMSMVR-5192 the FIX-REFUSED case.
+Matches CLAUDE.md's recorded expectation exactly.
+
+$ node eval/phase5/run.mjs
+7 PR-READY / 3 escalated / 0 false PASSes, expected 7 / 3 / 0.
+Matches exactly.
+
+$ node eval/phase4/verify-transforms.mjs
+38/38 decidable ACT failures handled correctly (of 48 total).
+34 fixed and confirmed, 4 correctly refused, 0 wrong in either direction.
+Matches exactly. Exit code 0.
+```
+
+`git status --porcelain` after running the phase5 gate showed `eval/phase5/results.json`
+modified (all ten `specId`s different). This is the checkout-path dependence the brief warned
+about, not a regression: `run.mjs` builds `harnessUrl` from an absolute `file://` path to this
+worktree, and `computeSpecId` hashes the spec including that URL, so the same ticket set
+produces a different hash from any other checkout path (including the original clone this
+repo's `results.json` was committed from, and including this worktree versus a plain
+`main` checkout). I reverted the file (`git checkout -- eval/phase5/results.json`) rather than
+committing it, per the brief's explicit instruction. This resolves round 1's open question
+about this exact drift ("I have not formed a view") to a specific, verified cause rather than
+leaving it unexplained.
+
+### What this round does NOT establish
+
+- **Finding 3's fix was not verified by running the one script it was found in.**
+  `eval/fix-agent/phase5-fallback.mjs` hung waiting on a real `cursor-agent` process in this
+  sandbox; I verified the label computation by code inspection and by the unit tests in
+  `fallback.test.ts`, not by regenerating `eval/fix-agent/phase5-fallback-results.json` and
+  diffing it. If a real Cursor session is available, running that script and diffing its
+  output against the committed file is the remaining check.
+- **The resolver-seam test (finding 2) uses `vi.mock`, module-level mocking.** It proves the
+  ternary reads `resolution.id` when the mock is in effect; it does not prove anything about
+  the real `resolveInvoker` implementation itself, which is already covered elsewhere
+  (`provider-select.test.ts`, untouched this round).
+- **No second provider was built or exercised this round either.** Same limitation as round
+  1: `bedrock` and `anthropic-api` remain `status: 'planned'`, so the one case that would make
+  `createFallbackFixer`'s required `secondary` genuinely diverge from `'model:cursor-agent'`
+  in the shipped `loadable.ts` path cannot be produced without also building a second
+  provider.
+- **I did not re-run `eval/gate-parity/compare.mjs` or check the `standingHashes` it
+  computes**, since regenerating its inputs (`calibration-full.json`, `phase2-results.json`,
+  `phase5-fallback-results.json`) was outside this brief's named files and the phase5-fallback
+  half is exactly the script I could not run to completion above.
+- **Whitespace and empty-string handling for `providerId` was tested at exactly three
+  representative values** (`''`, three spaces, a tab-newline mix). `.trim() === ''` is a
+  general check, but I did not enumerate Unicode whitespace variants (e.g. non-breaking
+  space) beyond what `String.prototype.trim()` itself already recognises.

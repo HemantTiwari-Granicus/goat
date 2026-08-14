@@ -40,21 +40,36 @@ import type { ModelRefusal } from './types.js';
 export interface FallbackNames {
   /** Defaults to `codemod`. */
   readonly primary?: string;
-  /** Defaults to `model:cursor-agent`. */
-  readonly secondary?: string;
+  /**
+   * No default, required. D1 round 2, finding 3: the previous default
+   * `'model:cursor-agent'` mislabelled the attempt trail for any caller whose
+   * secondary resolved to a different provider (`WCAG_BOT_PROVIDER`, or a
+   * non-default `providerId`), because nothing in this file can see what the
+   * opaque `secondary: Fixer` actually is; only the caller that built it
+   * knows. `eval/fix-agent/phase5-fallback.mjs` was exactly that caller.
+   * `loadable.ts` already computes this correctly (`model:${selectProvider().id}`);
+   * making it required turns every other call site into the same computation
+   * or an explicit, honest constant, rather than a silent guess.
+   */
+  readonly secondary: string;
 }
 
 /**
  * @param primary   the deterministic fixer. Its refusal — and only its refusal — hands over.
  * @param secondary the model provider. Sees the **same `FixRequest`**, unmodified.
+ * @param names     `secondary` is required, see `FallbackNames`.
  */
-export function createFallbackFixer(
-  primary: Fixer,
-  secondary: Fixer,
-  names: FallbackNames = {},
-): Fixer {
+export function createFallbackFixer(primary: Fixer, secondary: Fixer, names: FallbackNames): Fixer {
+  if (typeof names?.secondary !== 'string' || names.secondary.trim() === '') {
+    throw new Error(
+      `createFallbackFixer requires names.secondary: a non-empty string naming the provider ` +
+        `'secondary' actually is. There is no default: the previous literal default ` +
+        `('model:cursor-agent') mislabelled the attempt trail for a secondary that resolved to a ` +
+        `different provider, and only the caller composing this fixer knows which provider it built.`,
+    );
+  }
   const primaryName = names.primary ?? 'codemod';
-  const secondaryName = names.secondary ?? 'model:cursor-agent';
+  const secondaryName = names.secondary;
 
   return async (req: FixRequest): Promise<FixOutcome> => {
     // Not wrapped in try/catch, deliberately. See the header: a throw is a

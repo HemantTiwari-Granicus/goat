@@ -11,11 +11,12 @@
  * test — the scratch directory, the retry budget, the parse, the EOL handling,
  * the scope pre-check — is the code that runs in production.
  */
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mkdtemp, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createCursorFixProvider } from '../src/provider.js';
+import { resolveInvoker, type ProviderId } from '../src/provider-select.js';
 import { fixedSources } from '../src/sources.js';
 import type { ModelInvocation, ModelInvokeResult, ModelRefusal } from '../src/types.js';
 import type { ModelFixOutcome } from '../src/provider.js';
@@ -29,6 +30,24 @@ import {
   makeSpec,
   replyFixing,
 } from './fixture.js';
+
+// D1 round 2, finding 2: `resolveInvoker` (the resolver seam, not the invoke
+// seam) is mocked here so one test can drive `provider.ts`'s REAL selection
+// branch (`config.invoke === undefined`) with a resolved id that is NOT
+// `DEFAULT_PROVIDER_ID`. Every other test in this file injects `invoke`
+// directly, which takes `resolveInvoker` out of the call graph entirely
+// (`config.invoke === undefined ? resolveInvoker(...) : null`), so none of
+// them can fail if `provider.ts` regressed to
+// `config.providerId ?? DEFAULT_PROVIDER_ID` and stopped reading
+// `resolution.id` at all. Only the one test below overrides the mock's
+// return value; every other test still exercises the real `resolveInvoker`
+// implementation (it is just never reached, because they all supply `invoke`).
+vi.mock('../src/provider-select.js', async () => {
+  const actual = await vi.importActual<typeof import('../src/provider-select.js')>(
+    '../src/provider-select.js',
+  );
+  return { ...actual, resolveInvoker: vi.fn(actual.resolveInvoker) };
+});
 
 let root: string;
 let repoRoot: string;
@@ -148,6 +167,35 @@ describe('provenance follows the resolved provider (D1)', () => {
     expect((outcome.patch as unknown as { notes: string[] }).notes.join(' ')).toContain('model:bedrock');
   });
 
+  it('stamps the id resolveInvoker resolved, on the REAL selection path, not config.providerId', async () => {
+    // Stubbed at the resolver seam per the D1 round-2 finding: no `invoke` and
+    // no `providerId` here, so `provider.ts` must go through
+    // `config.invoke === undefined ? resolveInvoker(...) : null` for real. The
+    // mocked id ('mock-resolved-provider') cannot come from anywhere else:
+    // `DEFAULT_PROVIDER_ID` is 'cursor-agent' and `config.providerId` is never
+    // set, so this fails if the ternary at provider.ts's `providerId =
+    // resolution?.ok === true ? resolution.id : config.providerId ??
+    // DEFAULT_PROVIDER_ID` regresses to only ever reading the right-hand side.
+    const { invoke } = fake([replyFixing(FIXED_TEXT)]);
+    vi.mocked(resolveInvoker).mockReturnValueOnce({
+      ok: true,
+      id: 'mock-resolved-provider' as unknown as ProviderId,
+      source: 'default',
+      invoke,
+      binary: '',
+    });
+
+    const outcome = (await createCursorFixProvider({
+      sources: fixedSources({ repoRoot, files: [SOURCE_REL] }),
+      scratchRoot,
+    })(makeRequest())) as ModelFixOutcome;
+
+    expect(vi.mocked(resolveInvoker)).toHaveBeenCalledTimes(1);
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok) return;
+    expect(outcome.patch.provenance).toBe('model:mock-resolved-provider');
+  });
+
   it('still stamps exactly model:cursor-agent when nothing names a provider (the default path)', async () => {
     // `provider(invoke)` below is the same helper every other test in this
     // file uses — no `providerId`, no env var. This is the byte-identical
@@ -167,6 +215,22 @@ describe('provenance follows the resolved provider (D1)', () => {
         providerId: 'bedrock',
       }),
     ).toThrow(/providerId.*without invoke/);
+  });
+
+  // D1 round 2, finding 1: an explicitly empty/whitespace providerId is a
+  // usage error, not a value to interpolate into `model:${providerId}`.
+  // Caught before the contradictory-case check above, and regardless of
+  // whether invoke is given, because the malformed stamp is the danger in
+  // both shapes.
+  it.each(['', '   ', '\t\n'])('refuses to construct when providerId is %j', (providerId) => {
+    expect(() =>
+      createCursorFixProvider({
+        sources: fixedSources({ repoRoot, files: [SOURCE_REL] }),
+        invoke: fake([replyFixing(FIXED_TEXT)]).invoke,
+        scratchRoot,
+        providerId,
+      }),
+    ).toThrow(/providerId.*usage error/);
   });
 });
 
