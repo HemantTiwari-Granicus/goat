@@ -1,0 +1,15 @@
+diff --git a/containers/react/src/components/GlobalSearch/GlobalSearchDropdownItems.tsx b/containers/react/src/components/GlobalSearch/GlobalSearchDropdownItems.tsx
+index 52d4494b8..35979934d 100644
+--- a/containers/react/src/components/GlobalSearch/GlobalSearchDropdownItems.tsx
++++ b/containers/react/src/components/GlobalSearch/GlobalSearchDropdownItems.tsx
+@@ -22,6 +22,10 @@ const StyledList = styled.ul`
+ 	list-style: none;
+ 	margin: 0;
+ 	padding: 0;
++
++	& a {
++		color: ${theme.color.teal["700"]};
++	}
+ `;
+ 
+ export default function GlobalSearchDropdownItems({

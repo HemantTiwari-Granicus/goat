@@ -1,0 +1,16 @@
+{
+  "status": "accepted",
+  "ticketKey": "APEXSEARCH-2",
+  "prediction": {
+    "key": "act:afw4f7",
+    "params": {
+      "target": "the result title links in the search dropdown"
+    },
+    "abstained": false,
+    "reason": null,
+    "abstainKey": null
+  },
+  "attemptsUsed": 1,
+  "abstained": false,
+  "nextStep": "accepted. Resolve the prose params to selectors against the live substrate (PHASE5 §2 — caller-supplied wins, then role+name resolution, then escalate; never guess), then call wcag_compile_spec with key \"act:afw4f7\"."
+}

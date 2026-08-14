@@ -1,0 +1,15 @@
+{
+  "status": "accepted",
+  "ticketKey": "APEXSEARCH-5",
+  "prediction": {
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "no-key: The ticket reports two navigation landmarks with empty accessible names that are indistinguishable to landmark navigation (axe landmark-unique): the search dropdown's section switcher <nav> versus the app's main navigation. No catalogue key asserts landmark uniqueness or that a navigation landmark must expose a distinguishing accessible name (or must not be a landmark at all).",
+    "abstainKey": "abstain:no-key",
+    "abstentionCode": "no-key"
+  },
+  "attemptsUsed": 1,
+  "abstained": true,
+  "nextStep": "abstain:no-key accepted. This ticket does not compile and goes to a human with the reason above. That is a correct outcome — do not pick a nearby key instead."
+}

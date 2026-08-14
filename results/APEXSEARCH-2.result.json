@@ -1,0 +1,306 @@
+{
+  "summary": {
+    "key": "APEXSEARCH-2",
+    "classification": {
+      "key": "act:afw4f7",
+      "abstained": false,
+      "params": {
+        "target": "the result title links in the search dropdown"
+      }
+    },
+    "compileKey": "act:afw4f7",
+    "outcome": "FIX-DID-NOT-VERIFY",
+    "decidingGate": {
+      "phase": "baseline",
+      "assertionId": "minimumContrast",
+      "status": "fail",
+      "actual": "3.91:1 (rgb(0, 141, 168) on rgb(255, 255, 255), 14px)"
+    },
+    "wallClockMs": 170520,
+    "stepWallMs": 0,
+    "summary": "the patch did not satisfy the spec — verdict FAIL",
+    "action": "The patch is not opened as a PR. Read the failing assertions: they say what the fix still has to establish. Do not re-run the same transform expecting a different answer.",
+    "reason": null,
+    "baseline": {
+      "verdict": "FAIL",
+      "assertions": [
+        {
+          "id": "minimumContrast",
+          "status": "fail",
+          "expected": "contrast ratio >= 4.5",
+          "actual": "3.91:1 (rgb(0, 141, 168) on rgb(255, 255, 255), 14px)",
+          "reason": "7 of 13 nodes failed; 6 of 13 undecidable"
+        }
+      ],
+      "reasons": [
+        "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"3.91:1 (rgb(0, 141, 168) on rgb(255, 255, 255), 14px)\""
+      ]
+    },
+    "fixed": {
+      "verdict": "FAIL",
+      "assertions": [
+        {
+          "id": "minimumContrast",
+          "status": "fail",
+          "expected": "contrast ratio >= 4.5",
+          "actual": "3.91:1 (rgb(0, 141, 168) on rgb(255, 255, 255), 14px)",
+          "reason": "7 of 13 nodes failed; 6 of 13 undecidable"
+        }
+      ],
+      "reasons": [
+        "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"3.91:1 (rgb(0, 141, 168) on rgb(255, 255, 255), 14px)\""
+      ]
+    },
+    "steps": [
+      {
+        "index": 1,
+        "step": "classify",
+        "status": "ok",
+        "detail": "act:afw4f7 (caller-supplied)"
+      },
+      {
+        "index": 2,
+        "step": "resolve",
+        "status": "ok",
+        "detail": "target=\"#global-search-dropdown-panel a[data-global-search-result]\" (caller)"
+      },
+      {
+        "index": 3,
+        "step": "compile",
+        "status": "ok",
+        "detail": "ba13d3371dc05996522d7de3bcfd21d5 — SC 1.4.3, 1 assertion(s)"
+      },
+      {
+        "index": 4,
+        "step": "open",
+        "status": "ok",
+        "detail": "https://dms-test.local.granicuscrm.com/inquiries/"
+      },
+      {
+        "index": 5,
+        "step": "baseline",
+        "status": "ok",
+        "detail": "FAIL reproduced — minimumContrast:fail \"3.91:1 (rgb(0, 141, 168) on rgb(255, 255, 255), 14px)\""
+      },
+      {
+        "index": 6,
+        "step": "scan",
+        "status": "ok",
+        "detail": "34 pre-existing finding(s); intendedScope=\"#global-search-dropdown-panel\" matched 1 element(s)"
+      },
+      {
+        "index": 7,
+        "step": "fix",
+        "status": "ok",
+        "detail": "1 file(s): Override global search result link color to theme.color.teal[700] so contrast on white is at least 4.5:1 [model:cursor-agent] [providers: codemod=refused (target-not-found) → model:cursor-agent=patch (model:cursor-agent)]"
+      },
+      {
+        "index": 8,
+        "step": "scope",
+        "status": "ok",
+        "detail": "1 file(s) within containers/react/src/components/GlobalSearch/** — wrote 1: containers/react/src/components/GlobalSearch/GlobalSearchDropdownItems.tsx"
+      },
+      {
+        "index": 9,
+        "step": "verify",
+        "status": "escalated",
+        "detail": "FIX-DID-NOT-VERIFY: the patch did not satisfy the spec — verdict FAIL"
+      }
+    ],
+    "written": [
+      "containers/react/src/components/GlobalSearch/GlobalSearchDropdownItems.tsx"
+    ],
+    "restore": {
+      "written": [
+        "containers/react/src/components/GlobalSearch/GlobalSearchDropdownItems.tsx"
+      ],
+      "patchFile": "/Users/shrinivas.shah/Wcag bot/.worktrees/live-apex/results/APEXSEARCH-2.patch",
+      "reverted": [
+        "containers/react/src/components/GlobalSearch/GlobalSearchDropdownItems.tsx"
+      ],
+      "skipped": []
+    },
+    "patchFile": "/Users/shrinivas.shah/Wcag bot/.worktrees/live-apex/results/APEXSEARCH-2.patch"
+  },
+  "raw": {
+    "ticket": "APEXSEARCH-2",
+    "compileKey": "act:afw4f7",
+    "specId": "ba13d3371dc05996522d7de3bcfd21d5",
+    "outcome": {
+      "step": "verify",
+      "stepIndex": 9,
+      "summary": "the patch did not satisfy the spec — verdict FAIL",
+      "action": "The patch is not opened as a PR. Read the failing assertions: they say what the fix still has to establish. Do not re-run the same transform expecting a different answer.",
+      "kind": "FIX-DID-NOT-VERIFY",
+      "patch": {
+        "codemod": "model:cursor-agent",
+        "specId": "ba13d3371dc05996522d7de3bcfd21d5",
+        "files": [
+          {
+            "path": "containers/react/src/components/GlobalSearch/GlobalSearchDropdownItems.tsx",
+            "before": "import styled from \"styled-components\";\n\nimport type { GlobalSearchItem, GlobalSearchOnClose } from \"./GlobalSearchTypes\";\nimport Nutshell from \"#root/components/Nutshell\";\nimport Link from \"#root/components/Link\";\nimport theme from \"@simpleview/sv-mosaic/theme\";\n\nexport const GLOBAL_SEARCH_RESULTS_PANEL_ID = \"global-search-results-panel\";\n\nconst StyledDiv = styled.div`\n\tpadding: ${theme.spacing(4)};\n\toverflow-y: auto;\n\tflex: 1;\n\tdisplay: flex;\n\tflex-direction: column;\n\tgap: ${theme.spacing(4)};\n`\n\nconst StatusMessage = styled.div``;\n\nconst StyledList = styled.ul`\n\tlist-style: none;\n\tmargin: 0;\n\tpadding: 0;\n`;\n\nexport default function GlobalSearchDropdownItems({\n\titems,\n\tisContentLoading,\n\tonClose\n}: {\n\titems: GlobalSearchItem[]\n\tisContentLoading: boolean\n\tonClose: GlobalSearchOnClose\n}) {\n\treturn (\n\t\t<StyledDiv\n\t\t\tid={GLOBAL_SEARCH_RESULTS_PANEL_ID}\n\t\t\tclassName=\"content\"\n\t\t\taria-busy={isContentLoading}\n\t\t\t// Firefox: overflow:auto regions join Tab order; skip so first stop is a result link.\n\t\t\ttabIndex={-1}\n\t\t>\n\t\t\t{\n\t\t\t\tisContentLoading &&\n\t\t\t\t<StatusMessage aria-hidden=\"true\">Loading results…</StatusMessage>\n\t\t\t}\n\t\t\t{\n\t\t\t\t!isContentLoading && items.length === 0 &&\n\t\t\t\t<StatusMessage\n\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\tdata-testid=\"global-search-noresults\"\n\t\t\t\t>\n\t\t\t\t\tNo results.\n\t\t\t\t</StatusMessage>\n\t\t\t}\n\t\t\t{\n\t\t\t\t!isContentLoading && items.length > 0 &&\n\t\t\t\t<StyledList>\n\t\t\t\t\t{\n\t\t\t\t\t\titems.map(val => {\n\t\t\t\t\t\t\treturn <li key={val.id}>\n\t\t\t\t\t\t\t\t<Nutshell\n\t\t\t\t\t\t\t\t\ttitle={\n\t\t\t\t\t\t\t\t\t\t<Link\n\t\t\t\t\t\t\t\t\t\t\tlabel={val.title}\n\t\t\t\t\t\t\t\t\t\t\thref={val.href}\n\t\t\t\t\t\t\t\t\t\t\ttype=\"main\"\n\t\t\t\t\t\t\t\t\t\t\tafterNavigate={onClose}\n\t\t\t\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\tsubtitle={val.subtitle}\n\t\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t})\n\t\t\t\t\t}\n\t\t\t\t</StyledList>\n\t\t\t}\n\t\t</StyledDiv>\n\t)\n}\n",
+            "after": "import styled from \"styled-components\";\n\nimport type { GlobalSearchItem, GlobalSearchOnClose } from \"./GlobalSearchTypes\";\nimport Nutshell from \"#root/components/Nutshell\";\nimport Link from \"#root/components/Link\";\nimport theme from \"@simpleview/sv-mosaic/theme\";\n\nexport const GLOBAL_SEARCH_RESULTS_PANEL_ID = \"global-search-results-panel\";\n\nconst StyledDiv = styled.div`\n\tpadding: ${theme.spacing(4)};\n\toverflow-y: auto;\n\tflex: 1;\n\tdisplay: flex;\n\tflex-direction: column;\n\tgap: ${theme.spacing(4)};\n`\n\nconst StatusMessage = styled.div``;\n\nconst StyledList = styled.ul`\n\tlist-style: none;\n\tmargin: 0;\n\tpadding: 0;\n\n\t& a {\n\t\tcolor: ${theme.color.teal[\"700\"]};\n\t}\n`;\n\nexport default function GlobalSearchDropdownItems({\n\titems,\n\tisContentLoading,\n\tonClose\n}: {\n\titems: GlobalSearchItem[]\n\tisContentLoading: boolean\n\tonClose: GlobalSearchOnClose\n}) {\n\treturn (\n\t\t<StyledDiv\n\t\t\tid={GLOBAL_SEARCH_RESULTS_PANEL_ID}\n\t\t\tclassName=\"content\"\n\t\t\taria-busy={isContentLoading}\n\t\t\t// Firefox: overflow:auto regions join Tab order; skip so first stop is a result link.\n\t\t\ttabIndex={-1}\n\t\t>\n\t\t\t{\n\t\t\t\tisContentLoading &&\n\t\t\t\t<StatusMessage aria-hidden=\"true\">Loading results…</StatusMessage>\n\t\t\t}\n\t\t\t{\n\t\t\t\t!isContentLoading && items.length === 0 &&\n\t\t\t\t<StatusMessage\n\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\tdata-testid=\"global-search-noresults\"\n\t\t\t\t>\n\t\t\t\t\tNo results.\n\t\t\t\t</StatusMessage>\n\t\t\t}\n\t\t\t{\n\t\t\t\t!isContentLoading && items.length > 0 &&\n\t\t\t\t<StyledList>\n\t\t\t\t\t{\n\t\t\t\t\t\titems.map(val => {\n\t\t\t\t\t\t\treturn <li key={val.id}>\n\t\t\t\t\t\t\t\t<Nutshell\n\t\t\t\t\t\t\t\t\ttitle={\n\t\t\t\t\t\t\t\t\t\t<Link\n\t\t\t\t\t\t\t\t\t\t\tlabel={val.title}\n\t\t\t\t\t\t\t\t\t\t\thref={val.href}\n\t\t\t\t\t\t\t\t\t\t\ttype=\"main\"\n\t\t\t\t\t\t\t\t\t\t\tafterNavigate={onClose}\n\t\t\t\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\tsubtitle={val.subtitle}\n\t\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t})\n\t\t\t\t\t}\n\t\t\t\t</StyledList>\n\t\t\t}\n\t\t</StyledDiv>\n\t)\n}\n",
+            "linesAdded": 4,
+            "linesRemoved": 0,
+            "linesChanged": 4,
+            "hunks": [
+              {
+                "beforeStart": 25,
+                "beforeLines": [],
+                "afterStart": 25,
+                "afterLines": [
+                  "",
+                  "\t& a {",
+                  "\t\tcolor: ${theme.color.teal[\"700\"]};",
+                  "\t}"
+                ]
+              }
+            ]
+          }
+        ],
+        "changes": [
+          "Override global search result link color to theme.color.teal[700] so contrast on white is at least 4.5:1"
+        ],
+        "attributeChanges": [],
+        "houseStyle": {
+          "counts": {
+            "ariaLabel": 0,
+            "visuallyHidden": 0
+          },
+          "filesScanned": 1,
+          "mechanism": "aria-label",
+          "measured": false,
+          "note": "house style could not be measured — neither aria-label nor a visually-hidden idiom appears in the 1 file(s) scanned. Emitting the plain form (aria-label); if this repo hides label text in a component instead, this patch will need reworking in review."
+        },
+        "testHookUsages": [],
+        "notes": [
+          "authored by model:cursor-agent from a 2462-character reply; the change list is the model's own account of what it did, and only the file diff below is verified",
+          "no attribute-level record exists for a model-authored patch, so the test-hook scan cannot run over it — this patch reports \"not checked\", never \"nothing found\""
+        ],
+        "provenance": "model:cursor-agent"
+      },
+      "baseline": {
+        "verdict": "FAIL",
+        "specId": "ba13d3371dc05996522d7de3bcfd21d5",
+        "url": "https://dms-test.local.granicuscrm.com/inquiries/",
+        "assertions": [
+          {
+            "id": "minimumContrast",
+            "status": "fail",
+            "expected": "contrast ratio >= 4.5",
+            "actual": "3.91:1 (rgb(0, 141, 168) on rgb(255, 255, 255), 14px)",
+            "reason": "7 of 13 nodes failed; 6 of 13 undecidable"
+          }
+        ],
+        "reasons": [
+          "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"3.91:1 (rgb(0, 141, 168) on rgb(255, 255, 255), 14px)\""
+        ],
+        "gates": {
+          "G1": "skipped",
+          "G2a": "skipped",
+          "G2b": "skipped",
+          "G8": "skipped",
+          "G7": "fail",
+          "G4": "skipped",
+          "G6": "skipped",
+          "G3": "skipped"
+        },
+        "durationMs": 16
+      },
+      "fixed": {
+        "verdict": "FAIL",
+        "specId": "ba13d3371dc05996522d7de3bcfd21d5",
+        "url": "https://dms-test.local.granicuscrm.com/inquiries/",
+        "assertions": [
+          {
+            "id": "minimumContrast",
+            "status": "fail",
+            "expected": "contrast ratio >= 4.5",
+            "actual": "3.91:1 (rgb(0, 141, 168) on rgb(255, 255, 255), 14px)",
+            "reason": "7 of 13 nodes failed; 6 of 13 undecidable"
+          }
+        ],
+        "reasons": [
+          "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"3.91:1 (rgb(0, 141, 168) on rgb(255, 255, 255), 14px)\""
+        ],
+        "gates": {
+          "G1": "skipped",
+          "G2a": "skipped",
+          "G2b": "skipped",
+          "G8": "skipped",
+          "G7": "fail",
+          "G4": "skipped",
+          "G6": "skipped",
+          "G3": "skipped"
+        },
+        "durationMs": 5
+      }
+    },
+    "steps": [
+      {
+        "step": "classify",
+        "index": 1,
+        "status": "ok",
+        "detail": "act:afw4f7 (caller-supplied)",
+        "durationMs": 0
+      },
+      {
+        "step": "resolve",
+        "index": 2,
+        "status": "ok",
+        "detail": "target=\"#global-search-dropdown-panel a[data-global-search-result]\" (caller)",
+        "durationMs": 0
+      },
+      {
+        "step": "compile",
+        "index": 3,
+        "status": "ok",
+        "detail": "ba13d3371dc05996522d7de3bcfd21d5 — SC 1.4.3, 1 assertion(s)",
+        "durationMs": 2
+      },
+      {
+        "step": "open",
+        "index": 4,
+        "status": "ok",
+        "detail": "https://dms-test.local.granicuscrm.com/inquiries/",
+        "durationMs": 525
+      },
+      {
+        "step": "baseline",
+        "index": 5,
+        "status": "ok",
+        "detail": "FAIL reproduced — minimumContrast:fail \"3.91:1 (rgb(0, 141, 168) on rgb(255, 255, 255), 14px)\"",
+        "durationMs": 2951
+      },
+      {
+        "step": "scan",
+        "index": 6,
+        "status": "ok",
+        "detail": "34 pre-existing finding(s); intendedScope=\"#global-search-dropdown-panel\" matched 1 element(s)",
+        "durationMs": 3349
+      },
+      {
+        "step": "fix",
+        "index": 7,
+        "status": "ok",
+        "detail": "1 file(s): Override global search result link color to theme.color.teal[700] so contrast on white is at least 4.5:1 [model:cursor-agent] [providers: codemod=refused (target-not-found) → model:cursor-agent=patch (model:cursor-agent)]",
+        "durationMs": 160925
+      },
+      {
+        "step": "scope",
+        "index": 8,
+        "status": "ok",
+        "detail": "1 file(s) within containers/react/src/components/GlobalSearch/** — wrote 1: containers/react/src/components/GlobalSearch/GlobalSearchDropdownItems.tsx",
+        "durationMs": 2
+      },
+      {
+        "step": "verify",
+        "index": 9,
+        "status": "escalated",
+        "detail": "FIX-DID-NOT-VERIFY: the patch did not satisfy the spec — verdict FAIL",
+        "durationMs": 2763
+      }
+    ],
+    "durationMs": 170517
+  }
+}

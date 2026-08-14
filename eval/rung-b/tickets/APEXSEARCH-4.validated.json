@@ -1,0 +1,15 @@
+{
+  "status": "accepted",
+  "ticketKey": "APEXSEARCH-4",
+  "prediction": {
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "no-key: The section switcher is an arrow-key composite whose arrows already move correctly and hold at the boundary; the reported defect is that all 7 buttons are Tab stops (tabIndex 0) instead of one roving tabindex stop. That property is single-tabbable-in-composite — G6 can check it, but no catalogue key compiles it. composite-arrow-traversal and composite-arrow-boundary would assert properties the ticket already measures as working.",
+    "abstainKey": "abstain:no-key",
+    "abstentionCode": "no-key"
+  },
+  "attemptsUsed": 1,
+  "abstained": true,
+  "nextStep": "abstain:no-key accepted. This ticket does not compile and goes to a human with the reason above. That is a correct outcome — do not pick a nearby key instead."
+}

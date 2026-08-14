@@ -92,6 +92,24 @@ importers:
         specifier: ^1.62.1
         version: 1.62.1
 
+  eval/rung-b:
+    dependencies:
+      '@wcag-bot/a11y-verify':
+        specifier: workspace:*
+        version: link:../../packages/a11y-verify
+      '@wcag-bot/codemod':
+        specifier: workspace:*
+        version: link:../../packages/codemod
+      '@wcag-bot/fix-agent':
+        specifier: workspace:*
+        version: link:../../packages/fix-agent
+      '@wcag-bot/runner':
+        specifier: workspace:*
+        version: link:../../packages/runner
+      playwright:
+        specifier: ^1.62.1
+        version: 1.62.1
+
   packages/a11y-verify:
     dependencies:
       '@axe-core/playwright':

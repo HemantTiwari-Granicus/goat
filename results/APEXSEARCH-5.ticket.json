@@ -1,0 +1,8 @@
+{
+  "ticket": {
+    "key": "APEXSEARCH-5",
+    "url": "synthetic://rung-b/APEXSEARCH-5",
+    "title": "Global search dropdown contains a second unnamed <nav> landmark, indistinguishable from the app's main navigation",
+    "body": "Observed live on https://dms-test.local.granicuscrm.com/inquiries/ with the global search overlay open (typed \"a\" into the header Search box).\n\n*Observed:* the section switcher inside the search dropdown is wrapped in a bare <nav> element. Dumped from the served page, all navigation landmarks:\n\n  nav.sc-cwHptO  aria-label=null  aria-labelledby=null  inside role=dialog: true\n                 content: \"Recently Viewed|All|Accounts|5|Contacts|2|Leisure Events|1|L...\"\n  nav.sc-fjvvzq  aria-label=null  aria-labelledby=null  inside role=dialog: false\n                 content: \"Home|Accounts|Contacts|Leisure Events|Listings|Inquiries|Off...\"\n\nThe Chrome accessibility tree for the dropdown's nav is:\n\n  role=navigation  name=\"\"  (no properties)\n\nSo the page exposes two navigation landmarks with no accessible name at all.\n\naxe-core 4.13.0 reports rule landmark-unique, impact moderate, on the dropdown nav: \"Landmarks should have a unique role or role/label/title (i.e. accessible name) combination\".\n\n*Consequence:* a screen reader user navigating by landmark gets two entries both announced as \"navigation\" with nothing to distinguish the app's main menu from the search-results section switcher.\n\n*Expected:* each navigation landmark has a distinguishing accessible name, or the search dropdown's switcher does not expose a navigation landmark at all."
+  }
+}

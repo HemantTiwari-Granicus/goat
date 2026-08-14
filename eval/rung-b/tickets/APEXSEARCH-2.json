@@ -1,0 +1,8 @@
+{
+  "ticket": {
+    "key": "APEXSEARCH-2",
+    "url": "synthetic://rung-b/APEXSEARCH-2",
+    "title": "Global search result link text is #008DA8 on white — 3.91:1, below the 4.5:1 minimum contrast for normal-size text",
+    "body": "Observed live on https://dms-test.local.granicuscrm.com/inquiries/ with the global search overlay open (typed \"a\" into the header Search box).\n\n*Observed:* The result title links in the search dropdown render as:\n\n  color            rgb(0, 141, 168)   (#008DA8)\n  background       rgb(255, 255, 255)\n  font-size        14px\n  font-weight      600\n  contrast ratio   3.91:1  (computed from the served computed styles)\n\n14px at weight 600 is not large text under WCAG (large text is 18.66px+ bold or 24px+), so the applicable minimum is 4.5:1. 3.91:1 fails it.\n\naxe-core 4.13.0 confirms: rule color-contrast, impact serious, 7 nodes inside #global-search-dropdown-panel. Example node target: a[aria-describedby=\"tooltip-_r_5g_\"].\n\nExample markup as served:\n\n  <a data-testid=\"link\" href=\".../contacts/summary/1/\" title=\"1 - Grand Arbiter Lance B. Aguilar The Great\">1 - Grand Arbiter Lance B. Aguilar The Great</a>\n\nThe colour comes from the shared Link component (containers/react/src/components/Link/Link.tsx), whose StyledA sets color: theme.color.teal[\"600\"].\n\n*Not affected:* the result subtitle (\"Contact\", \"Account\") is rgb(107,111,124) on white = 5.01:1 at 12px, which passes.\n\n*Expected:* result link text meets at least 4.5:1 against its background."
+  }
+}

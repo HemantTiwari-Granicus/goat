@@ -1,0 +1,280 @@
+{
+  "headline": "0 of 5 PR-READY (was 0 of 5)",
+  "generatedAt": "2026-08-14T09:44:44.268Z",
+  "apexHead": "bf8d26404cf34d3913c2f4fd8040b7a391cdd6a0",
+  "apexBranch": "develop",
+  "apexStatusPorcelain": " M containers/graphql-v1/lib/models/test.ts\n M containers/graphql-v1/package.json\n M containers/react/package.json\n M containers/server/package.json\n M containers/shared/package.json\n M containers/test-ui/package.json\n",
+  "tickets": [
+    {
+      "key": "APEXSEARCH-1",
+      "classification": {
+        "key": "abstain:no-key",
+        "abstained": true,
+        "reason": "no-key: The ticket reports dangling aria-describedby IDREFs (the attribute is present but its ID does not exist on the page), so the accessible description is empty. That is ARIA attribute value validity (ACT 6a7281 / axe aria-valid-attr-value). No catalogue key asserts that an aria-* IDREF resolves to a live element; act:5f99a7 only covers undefined attribute names, and act:5c01ea only covers attributes not allowed on the role."
+      },
+      "compileKey": null,
+      "outcome": "NO-KEY",
+      "decidingGate": {
+        "phase": "step:classify",
+        "kind": "NO-KEY"
+      },
+      "wallClockMs": 0,
+      "stepWallMs": 0,
+      "summary": "the classifier produced no key: no-key: The ticket reports dangling aria-describedby IDREFs (the attribute is present but its ID does not exist on the page), so the accessible description is empty. That is ARIA attribute value validity (ACT 6a7281 / axe aria-valid-attr-value). No catalogue key asserts that an aria-* IDREF resolves to a live element; act:5f99a7 only covers undefined attribute names, and act:5c01ea only covers attributes not allowed on the role.",
+      "action": "A human names the rule, or the key space gains one. An abstention is a correct answer here, not a failure — a wrong key produces a confident fix to the wrong problem.",
+      "reason": "no-key: The ticket reports dangling aria-describedby IDREFs (the attribute is present but its ID does not exist on the page), so the accessible description is empty. That is ARIA attribute value validity (ACT 6a7281 / axe aria-valid-attr-value). No catalogue key asserts that an aria-* IDREF resolves to a live element; act:5f99a7 only covers undefined attribute names, and act:5c01ea only covers attributes not allowed on the role.",
+      "baseline": null,
+      "fixed": null,
+      "steps": [
+        {
+          "index": 1,
+          "step": "classify",
+          "status": "escalated",
+          "detail": "NO-KEY: the classifier produced no key: no-key: The ticket reports dangling aria-describedby IDREFs (the attribute is present but its ID does not exist on the page), so the accessible description is empty. That is ARIA attribute value validity (ACT 6a7281 / axe aria-valid-attr-value). No catalogue key asserts that an aria-* IDREF resolves to a live element; act:5f99a7 only covers undefined attribute names, and act:5c01ea only covers attributes not allowed on the role."
+        }
+      ],
+      "written": [],
+      "restore": {
+        "written": [],
+        "patchFile": null,
+        "reverted": [],
+        "skipped": []
+      },
+      "patchFile": null
+    },
+    {
+      "key": "APEXSEARCH-2",
+      "classification": {
+        "key": "act:afw4f7",
+        "abstained": false,
+        "params": {
+          "target": "the result title links in the search dropdown"
+        }
+      },
+      "compileKey": "act:afw4f7",
+      "outcome": "FIX-DID-NOT-VERIFY",
+      "decidingGate": {
+        "phase": "baseline",
+        "assertionId": "minimumContrast",
+        "status": "fail",
+        "actual": "3.91:1 (rgb(0, 141, 168) on rgb(255, 255, 255), 14px)"
+      },
+      "wallClockMs": 170520,
+      "stepWallMs": 0,
+      "summary": "the patch did not satisfy the spec — verdict FAIL",
+      "action": "The patch is not opened as a PR. Read the failing assertions: they say what the fix still has to establish. Do not re-run the same transform expecting a different answer.",
+      "reason": null,
+      "baseline": {
+        "verdict": "FAIL",
+        "assertions": [
+          {
+            "id": "minimumContrast",
+            "status": "fail",
+            "expected": "contrast ratio >= 4.5",
+            "actual": "3.91:1 (rgb(0, 141, 168) on rgb(255, 255, 255), 14px)",
+            "reason": "7 of 13 nodes failed; 6 of 13 undecidable"
+          }
+        ],
+        "reasons": [
+          "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"3.91:1 (rgb(0, 141, 168) on rgb(255, 255, 255), 14px)\""
+        ]
+      },
+      "fixed": {
+        "verdict": "FAIL",
+        "assertions": [
+          {
+            "id": "minimumContrast",
+            "status": "fail",
+            "expected": "contrast ratio >= 4.5",
+            "actual": "3.91:1 (rgb(0, 141, 168) on rgb(255, 255, 255), 14px)",
+            "reason": "7 of 13 nodes failed; 6 of 13 undecidable"
+          }
+        ],
+        "reasons": [
+          "assertion minimumContrast failed: expected \"contrast ratio >= 4.5\", got \"3.91:1 (rgb(0, 141, 168) on rgb(255, 255, 255), 14px)\""
+        ]
+      },
+      "steps": [
+        {
+          "index": 1,
+          "step": "classify",
+          "status": "ok",
+          "detail": "act:afw4f7 (caller-supplied)"
+        },
+        {
+          "index": 2,
+          "step": "resolve",
+          "status": "ok",
+          "detail": "target=\"#global-search-dropdown-panel a[data-global-search-result]\" (caller)"
+        },
+        {
+          "index": 3,
+          "step": "compile",
+          "status": "ok",
+          "detail": "ba13d3371dc05996522d7de3bcfd21d5 — SC 1.4.3, 1 assertion(s)"
+        },
+        {
+          "index": 4,
+          "step": "open",
+          "status": "ok",
+          "detail": "https://dms-test.local.granicuscrm.com/inquiries/"
+        },
+        {
+          "index": 5,
+          "step": "baseline",
+          "status": "ok",
+          "detail": "FAIL reproduced — minimumContrast:fail \"3.91:1 (rgb(0, 141, 168) on rgb(255, 255, 255), 14px)\""
+        },
+        {
+          "index": 6,
+          "step": "scan",
+          "status": "ok",
+          "detail": "34 pre-existing finding(s); intendedScope=\"#global-search-dropdown-panel\" matched 1 element(s)"
+        },
+        {
+          "index": 7,
+          "step": "fix",
+          "status": "ok",
+          "detail": "1 file(s): Override global search result link color to theme.color.teal[700] so contrast on white is at least 4.5:1 [model:cursor-agent] [providers: codemod=refused (target-not-found) → model:cursor-agent=patch (model:cursor-agent)]"
+        },
+        {
+          "index": 8,
+          "step": "scope",
+          "status": "ok",
+          "detail": "1 file(s) within containers/react/src/components/GlobalSearch/** — wrote 1: containers/react/src/components/GlobalSearch/GlobalSearchDropdownItems.tsx"
+        },
+        {
+          "index": 9,
+          "step": "verify",
+          "status": "escalated",
+          "detail": "FIX-DID-NOT-VERIFY: the patch did not satisfy the spec — verdict FAIL"
+        }
+      ],
+      "written": [
+        "containers/react/src/components/GlobalSearch/GlobalSearchDropdownItems.tsx"
+      ],
+      "restore": {
+        "written": [
+          "containers/react/src/components/GlobalSearch/GlobalSearchDropdownItems.tsx"
+        ],
+        "patchFile": "/Users/shrinivas.shah/Wcag bot/.worktrees/live-apex/results/APEXSEARCH-2.patch",
+        "reverted": [
+          "containers/react/src/components/GlobalSearch/GlobalSearchDropdownItems.tsx"
+        ],
+        "skipped": []
+      },
+      "patchFile": "/Users/shrinivas.shah/Wcag bot/.worktrees/live-apex/results/APEXSEARCH-2.patch"
+    },
+    {
+      "key": "APEXSEARCH-3",
+      "classification": {
+        "key": "abstain:no-key",
+        "abstained": true,
+        "reason": "no-key: The defect is that the active section in the global-search overlay switcher is only marked visually (CSS class) and is not programmatically exposed (no aria-current, aria-selected, or aria-pressed on the seven section buttons). No catalogue key asserts that a selected/current/pressed state is present and matches the active control; act:4e8ab6 only covers states required by an explicit role (these are buttons, which do not require those attributes), and the faint highlight contrast is non-text contrast (SC 1.4.11), also unkeyed."
+      },
+      "compileKey": null,
+      "outcome": "NO-KEY",
+      "decidingGate": {
+        "phase": "step:classify",
+        "kind": "NO-KEY"
+      },
+      "wallClockMs": 0,
+      "stepWallMs": 0,
+      "summary": "the classifier produced no key: no-key: The defect is that the active section in the global-search overlay switcher is only marked visually (CSS class) and is not programmatically exposed (no aria-current, aria-selected, or aria-pressed on the seven section buttons). No catalogue key asserts that a selected/current/pressed state is present and matches the active control; act:4e8ab6 only covers states required by an explicit role (these are buttons, which do not require those attributes), and the faint highlight contrast is non-text contrast (SC 1.4.11), also unkeyed.",
+      "action": "A human names the rule, or the key space gains one. An abstention is a correct answer here, not a failure — a wrong key produces a confident fix to the wrong problem.",
+      "reason": "no-key: The defect is that the active section in the global-search overlay switcher is only marked visually (CSS class) and is not programmatically exposed (no aria-current, aria-selected, or aria-pressed on the seven section buttons). No catalogue key asserts that a selected/current/pressed state is present and matches the active control; act:4e8ab6 only covers states required by an explicit role (these are buttons, which do not require those attributes), and the faint highlight contrast is non-text contrast (SC 1.4.11), also unkeyed.",
+      "baseline": null,
+      "fixed": null,
+      "steps": [
+        {
+          "index": 1,
+          "step": "classify",
+          "status": "escalated",
+          "detail": "NO-KEY: the classifier produced no key: no-key: The defect is that the active section in the global-search overlay switcher is only marked visually (CSS class) and is not programmatically exposed (no aria-current, aria-selected, or aria-pressed on the seven section buttons). No catalogue key asserts that a selected/current/pressed state is present and matches the active control; act:4e8ab6 only covers states required by an explicit role (these are buttons, which do not require those attributes),"
+        }
+      ],
+      "written": [],
+      "restore": {
+        "written": [],
+        "patchFile": null,
+        "reverted": [],
+        "skipped": []
+      },
+      "patchFile": null
+    },
+    {
+      "key": "APEXSEARCH-4",
+      "classification": {
+        "key": "abstain:no-key",
+        "abstained": true,
+        "reason": "no-key: The section switcher is an arrow-key composite whose arrows already move correctly and hold at the boundary; the reported defect is that all 7 buttons are Tab stops (tabIndex 0) instead of one roving tabindex stop. That property is single-tabbable-in-composite — G6 can check it, but no catalogue key compiles it. composite-arrow-traversal and composite-arrow-boundary would assert properties the ticket already measures as working."
+      },
+      "compileKey": null,
+      "outcome": "NO-KEY",
+      "decidingGate": {
+        "phase": "step:classify",
+        "kind": "NO-KEY"
+      },
+      "wallClockMs": 0,
+      "stepWallMs": 0,
+      "summary": "the classifier produced no key: no-key: The section switcher is an arrow-key composite whose arrows already move correctly and hold at the boundary; the reported defect is that all 7 buttons are Tab stops (tabIndex 0) instead of one roving tabindex stop. That property is single-tabbable-in-composite — G6 can check it, but no catalogue key compiles it. composite-arrow-traversal and composite-arrow-boundary would assert properties the ticket already measures as working.",
+      "action": "A human names the rule, or the key space gains one. An abstention is a correct answer here, not a failure — a wrong key produces a confident fix to the wrong problem.",
+      "reason": "no-key: The section switcher is an arrow-key composite whose arrows already move correctly and hold at the boundary; the reported defect is that all 7 buttons are Tab stops (tabIndex 0) instead of one roving tabindex stop. That property is single-tabbable-in-composite — G6 can check it, but no catalogue key compiles it. composite-arrow-traversal and composite-arrow-boundary would assert properties the ticket already measures as working.",
+      "baseline": null,
+      "fixed": null,
+      "steps": [
+        {
+          "index": 1,
+          "step": "classify",
+          "status": "escalated",
+          "detail": "NO-KEY: the classifier produced no key: no-key: The section switcher is an arrow-key composite whose arrows already move correctly and hold at the boundary; the reported defect is that all 7 buttons are Tab stops (tabIndex 0) instead of one roving tabindex stop. That property is single-tabbable-in-composite — G6 can check it, but no catalogue key compiles it. composite-arrow-traversal and composite-arrow-boundary would assert properties the ticket already measures as working."
+        }
+      ],
+      "written": [],
+      "restore": {
+        "written": [],
+        "patchFile": null,
+        "reverted": [],
+        "skipped": []
+      },
+      "patchFile": null
+    },
+    {
+      "key": "APEXSEARCH-5",
+      "classification": {
+        "key": "abstain:no-key",
+        "abstained": true,
+        "reason": "no-key: The ticket reports two navigation landmarks with empty accessible names that are indistinguishable to landmark navigation (axe landmark-unique): the search dropdown's section switcher <nav> versus the app's main navigation. No catalogue key asserts landmark uniqueness or that a navigation landmark must expose a distinguishing accessible name (or must not be a landmark at all)."
+      },
+      "compileKey": null,
+      "outcome": "NO-KEY",
+      "decidingGate": {
+        "phase": "step:classify",
+        "kind": "NO-KEY"
+      },
+      "wallClockMs": 0,
+      "stepWallMs": 0,
+      "summary": "the classifier produced no key: no-key: The ticket reports two navigation landmarks with empty accessible names that are indistinguishable to landmark navigation (axe landmark-unique): the search dropdown's section switcher <nav> versus the app's main navigation. No catalogue key asserts landmark uniqueness or that a navigation landmark must expose a distinguishing accessible name (or must not be a landmark at all).",
+      "action": "A human names the rule, or the key space gains one. An abstention is a correct answer here, not a failure — a wrong key produces a confident fix to the wrong problem.",
+      "reason": "no-key: The ticket reports two navigation landmarks with empty accessible names that are indistinguishable to landmark navigation (axe landmark-unique): the search dropdown's section switcher <nav> versus the app's main navigation. No catalogue key asserts landmark uniqueness or that a navigation landmark must expose a distinguishing accessible name (or must not be a landmark at all).",
+      "baseline": null,
+      "fixed": null,
+      "steps": [
+        {
+          "index": 1,
+          "step": "classify",
+          "status": "escalated",
+          "detail": "NO-KEY: the classifier produced no key: no-key: The ticket reports two navigation landmarks with empty accessible names that are indistinguishable to landmark navigation (axe landmark-unique): the search dropdown's section switcher <nav> versus the app's main navigation. No catalogue key asserts landmark uniqueness or that a navigation landmark must expose a distinguishing accessible name (or must not be a landmark at all)."
+        }
+      ],
+      "written": [],
+      "restore": {
+        "written": [],
+        "patchFile": null,
+        "reverted": [],
+        "skipped": []
+      },
+      "patchFile": null
+    }
+  ]
+}

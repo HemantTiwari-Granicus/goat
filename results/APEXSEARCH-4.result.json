@@ -1,0 +1,63 @@
+{
+  "summary": {
+    "key": "APEXSEARCH-4",
+    "classification": {
+      "key": "abstain:no-key",
+      "abstained": true,
+      "reason": "no-key: The section switcher is an arrow-key composite whose arrows already move correctly and hold at the boundary; the reported defect is that all 7 buttons are Tab stops (tabIndex 0) instead of one roving tabindex stop. That property is single-tabbable-in-composite — G6 can check it, but no catalogue key compiles it. composite-arrow-traversal and composite-arrow-boundary would assert properties the ticket already measures as working."
+    },
+    "compileKey": null,
+    "outcome": "NO-KEY",
+    "decidingGate": {
+      "phase": "step:classify",
+      "kind": "NO-KEY"
+    },
+    "wallClockMs": 0,
+    "stepWallMs": 0,
+    "summary": "the classifier produced no key: no-key: The section switcher is an arrow-key composite whose arrows already move correctly and hold at the boundary; the reported defect is that all 7 buttons are Tab stops (tabIndex 0) instead of one roving tabindex stop. That property is single-tabbable-in-composite — G6 can check it, but no catalogue key compiles it. composite-arrow-traversal and composite-arrow-boundary would assert properties the ticket already measures as working.",
+    "action": "A human names the rule, or the key space gains one. An abstention is a correct answer here, not a failure — a wrong key produces a confident fix to the wrong problem.",
+    "reason": "no-key: The section switcher is an arrow-key composite whose arrows already move correctly and hold at the boundary; the reported defect is that all 7 buttons are Tab stops (tabIndex 0) instead of one roving tabindex stop. That property is single-tabbable-in-composite — G6 can check it, but no catalogue key compiles it. composite-arrow-traversal and composite-arrow-boundary would assert properties the ticket already measures as working.",
+    "baseline": null,
+    "fixed": null,
+    "steps": [
+      {
+        "index": 1,
+        "step": "classify",
+        "status": "escalated",
+        "detail": "NO-KEY: the classifier produced no key: no-key: The section switcher is an arrow-key composite whose arrows already move correctly and hold at the boundary; the reported defect is that all 7 buttons are Tab stops (tabIndex 0) instead of one roving tabindex stop. That property is single-tabbable-in-composite — G6 can check it, but no catalogue key compiles it. composite-arrow-traversal and composite-arrow-boundary would assert properties the ticket already measures as working."
+      }
+    ],
+    "written": [],
+    "restore": {
+      "written": [],
+      "patchFile": null,
+      "reverted": [],
+      "skipped": []
+    },
+    "patchFile": null
+  },
+  "raw": {
+    "ticket": "APEXSEARCH-4",
+    "compileKey": null,
+    "specId": null,
+    "outcome": {
+      "step": "classify",
+      "stepIndex": 1,
+      "summary": "the classifier produced no key: no-key: The section switcher is an arrow-key composite whose arrows already move correctly and hold at the boundary; the reported defect is that all 7 buttons are Tab stops (tabIndex 0) instead of one roving tabindex stop. That property is single-tabbable-in-composite — G6 can check it, but no catalogue key compiles it. composite-arrow-traversal and composite-arrow-boundary would assert properties the ticket already measures as working.",
+      "action": "A human names the rule, or the key space gains one. An abstention is a correct answer here, not a failure — a wrong key produces a confident fix to the wrong problem.",
+      "kind": "NO-KEY",
+      "reason": "no-key: The section switcher is an arrow-key composite whose arrows already move correctly and hold at the boundary; the reported defect is that all 7 buttons are Tab stops (tabIndex 0) instead of one roving tabindex stop. That property is single-tabbable-in-composite — G6 can check it, but no catalogue key compiles it. composite-arrow-traversal and composite-arrow-boundary would assert properties the ticket already measures as working.",
+      "code": "no-key"
+    },
+    "steps": [
+      {
+        "step": "classify",
+        "index": 1,
+        "status": "escalated",
+        "detail": "NO-KEY: the classifier produced no key: no-key: The section switcher is an arrow-key composite whose arrows already move correctly and hold at the boundary; the reported defect is that all 7 buttons are Tab stops (tabIndex 0) instead of one roving tabindex stop. That property is single-tabbable-in-composite — G6 can check it, but no catalogue key compiles it. composite-arrow-traversal and composite-arrow-boundary would assert properties the ticket already measures as working.",
+        "durationMs": 0
+      }
+    ],
+    "durationMs": 0
+  }
+}

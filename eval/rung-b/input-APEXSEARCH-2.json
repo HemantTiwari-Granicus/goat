@@ -1,0 +1,50 @@
+{
+  "ticket": {
+    "key": "APEXSEARCH-2",
+    "url": "synthetic://rung-b/APEXSEARCH-2",
+    "title": "Global search result link text is #008DA8 on white — 3.91:1, below the 4.5:1 minimum contrast for normal-size text",
+    "body": "Observed live on https://dms-test.local.granicuscrm.com/inquiries/ with the global search overlay open (typed \"a\" into the header Search box).\n\nObserved: The result title links in the search dropdown render as color rgb(0, 141, 168) (#008DA8) on background rgb(255, 255, 255), font-size 14px, font-weight 600 — a contrast ratio of 3.91:1. 14px at weight 600 is not large text under WCAG (large text is 18.66px+ bold or 24px+), so the applicable minimum is 4.5:1. 3.91:1 fails it.\n\naxe-core 4.13.0 confirms: rule color-contrast, impact serious, 7 nodes inside #global-search-dropdown-panel.\n\nThe colour comes from the shared Link component (containers/react/src/components/Link/Link.tsx), whose StyledA sets color: theme.color.teal[\"600\"].\n\nNot affected: the result subtitle (\"Contact\", \"Account\") is rgb(107,111,124) on white = 5.01:1 at 12px, which passes.\n\nExpected: result link text meets at least 4.5:1 against its background."
+  },
+  "substrate": {
+    "kind": "page",
+    "url": "https://dms-test.local.granicuscrm.com/inquiries/",
+    "setup": [
+      { "do": "waitFor", "selector": "input[role=\"combobox\"][aria-label=\"Search\"]" },
+      { "do": "click", "selector": "input[role=\"combobox\"][aria-label=\"Search\"]" },
+      { "do": "press", "keys": "a" },
+      { "do": "waitFor", "selector": "#global-search-dropdown-panel a[data-global-search-result]" }
+    ]
+  },
+  "classification": {
+    "key": "act:afw4f7",
+    "params": {}
+  },
+  "selectors": {
+    "target": "#global-search-dropdown-panel a[data-global-search-result]"
+  },
+  "targetSelector": "#global-search-dropdown-panel a[data-global-search-result]",
+  "intendedScope": "#global-search-dropdown-panel",
+  "scope": {
+    "allowedWritePaths": [
+      "containers/react/src/components/GlobalSearch/**"
+    ],
+    "deniedWritePaths": [
+      "**/node_modules/**",
+      "**/.git/**",
+      "**/*.test.*",
+      "**/test/**"
+    ],
+    "maxFilesChanged": 3,
+    "maxLinesChanged": 40
+  },
+  "fixHint": {
+    "codemod": "strengthen-text-contrast",
+    "repoRoot": "/Users/Shared/sv-kubernetes/applications/apex",
+    "files": [
+      "containers/react/src/components/GlobalSearch/GlobalSearchDropdownItems.tsx"
+    ],
+    "params": {
+      "target": "#global-search-dropdown-panel a[data-global-search-result]"
+    }
+  }
+}

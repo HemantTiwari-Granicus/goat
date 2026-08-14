@@ -1,0 +1,6 @@
+{
+  "key": "abstain:no-key",
+  "params": {},
+  "abstained": true,
+  "reason": "The ticket reports two navigation landmarks with empty accessible names that are indistinguishable to landmark navigation (axe landmark-unique): the search dropdown's section switcher <nav> versus the app's main navigation. No catalogue key asserts landmark uniqueness or that a navigation landmark must expose a distinguishing accessible name (or must not be a landmark at all)."
+}

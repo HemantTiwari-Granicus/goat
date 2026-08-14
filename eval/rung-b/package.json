@@ -1,0 +1,13 @@
+{
+  "name": "@wcag-bot/eval-rung-b",
+  "private": true,
+  "type": "module",
+  "description": "Rung-B re-run harness: frozen APEXSEARCH tickets against live Apex on the generation-2 oracle.",
+  "dependencies": {
+    "@wcag-bot/runner": "workspace:*",
+    "@wcag-bot/codemod": "workspace:*",
+    "@wcag-bot/fix-agent": "workspace:*",
+    "@wcag-bot/a11y-verify": "workspace:*",
+    "playwright": "^1.62.1"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "status": "accepted",
+  "ticketKey": "APEXSEARCH-3",
+  "prediction": {
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "no-key: The defect is that the active section in the global-search overlay switcher is only marked visually (CSS class) and is not programmatically exposed (no aria-current, aria-selected, or aria-pressed on the seven section buttons). No catalogue key asserts that a selected/current/pressed state is present and matches the active control; act:4e8ab6 only covers states required by an explicit role (these are buttons, which do not require those attributes), and the faint highlight contrast is non-text contrast (SC 1.4.11), also unkeyed.",
+    "abstainKey": "abstain:no-key",
+    "abstentionCode": "no-key"
+  },
+  "attemptsUsed": 1,
+  "abstained": true,
+  "nextStep": "abstain:no-key accepted. This ticket does not compile and goes to a human with the reason above. That is a correct outcome — do not pick a nearby key instead."
+}
