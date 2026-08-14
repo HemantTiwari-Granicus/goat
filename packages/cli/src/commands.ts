@@ -101,7 +101,7 @@ export function parseArgs(argv: readonly string[]): Args {
 export const USAGE = `wcag — WCAG fix bot, from a terminal
 
   wcag keys [--json]
-      The 33-key namespace: 23 act:*, 7 pattern:*, 3 abstain:*.
+      The catalogue namespace: 23 act:*, 7 pattern:*, 3 abstain:*, 5 tooling-fp:*.
 
   wcag prompt [--ticket <file>] [--ledger <dir>] [--target-repo <slug>]
       Print the classifier prompt — the exact text the MCP tool hands to the

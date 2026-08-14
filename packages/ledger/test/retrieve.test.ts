@@ -259,7 +259,7 @@ describe('fix exemplars under budget', () => {
   });
 });
 
-describe('classification exemplars stay inside the 33-key teaching surface', () => {
+describe('classification exemplars stay inside the catalogue teaching surface', () => {
   it('rendered section does not invent a key outside the catalogue namespace', () => {
     const ready = record({ ticket: 'T-ready', ruleKey: 'pattern:focus-trap' });
     const section = renderClassificationExemplars([

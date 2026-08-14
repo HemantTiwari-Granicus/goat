@@ -170,10 +170,11 @@ export function createTools(store: SessionStore): ToolDefinition[] {
         'wcag_submit_classification with it. The server validates your answer against the',
         'catalogue; it is not checked before it gets there.',
         '',
-        'Three of the keys are abstentions (abstain:no-key, abstain:too-vague,',
-        'abstain:ambiguous). They are ordinary correct answers. A wrong key produces a confident',
-        'fix to the wrong problem, which is worse than doing nothing because it looks like it',
-        'worked. The budget is 2 answers per ticket and calling this tool again does not reset',
+        'Three of the keys are vocabulary-gap abstentions (abstain:no-key, abstain:too-vague,',
+        'abstain:ambiguous). Five more are tooling-fp:* scanner false positives. All of them are',
+        'ordinary correct answers. A wrong fix key produces a confident repair of the wrong',
+        'problem (or of correct markup), which is worse than doing nothing because it looks like',
+        'it worked. The budget is 2 answers per ticket and calling this tool again does not reset',
         'it — a key that took repeated rejections to arrive at is compliance, not evidence.',
       ].join('\n'),
       inputSchema: {
@@ -290,27 +291,29 @@ export function createTools(store: SessionStore): ToolDefinition[] {
               'Exactly one key from the catalogue returned by wcag_classify_ticket — an act:* or ' +
               'pattern:* key, or one of the three abstentions: abstain:no-key (a real defect this ' +
               'catalogue cannot state), abstain:too-vague (the ticket does not name what a required ' +
-              'slot needs), abstain:ambiguous (two keys apply and the text does not decide). No enum ' +
-              'is declared here on purpose: a list of the valid keys cannot express "none of these ' +
+              'slot needs), abstain:ambiguous (two keys apply and the text does not decide), or a ' +
+              'tooling-fp:* key when the positive scanner-FP shape is in the evidence. No enum is ' +
+              'declared here on purpose: a list of the valid keys cannot express "none of these ' +
               'apply", and an answer outside the catalogue is refused rather than re-asked.',
           },
           params: {
             type: 'object',
             description:
               'Slot name to prose phrase, using only the slots the chosen key declares. {} for an ' +
-              'abstention and for keys with no slots. A CSS selector in any slot is refused.',
+              'abstention / tooling-fp key and for keys with no slots. A CSS selector in any slot is refused.',
             additionalProperties: { type: ['string', 'number'] },
           },
           abstained: {
             type: 'boolean',
-            description: 'True if and only if "key" starts with "abstain:".',
+            description: 'True if and only if "key" starts with "abstain:" or "tooling-fp:".',
           },
           reason: {
             type: 'string',
             description:
               'Required when abstaining, and it is what a human acts on: for abstain:ambiguous name ' +
               'both candidate keys and the one fact that would decide between them; for ' +
-              'abstain:no-key state the property no key can express. Omit otherwise.',
+              'abstain:no-key state the property no key can express; for tooling-fp:* name the ' +
+              'positive FP shape (scanner rule + structural signature). Omit otherwise.',
           },
         },
         required: ['ticketKey', 'key', 'abstained'],

@@ -34,6 +34,8 @@
  */
 import {
   ABSTENTION_KEYS,
+  TOOLING_FP_KEYS,
+  REFUSAL_KEYS,
   CLASSIFIER_PROMPT,
   CATALOGUE,
   MAX_ATTEMPTS,
@@ -96,6 +98,10 @@ export interface ClassifyTicketReady {
   readonly includesTicket: boolean;
   readonly keys: readonly CompileKey[];
   readonly abstentionKeys: readonly string[];
+  /** Scanner false-positive refusal keys (`tooling-fp:*`). */
+  readonly toolingFpKeys: readonly string[];
+  /** Every refusal key: abstain:* plus tooling-fp:*. */
+  readonly refusalKeys: readonly string[];
   readonly catalogue: readonly CatalogueEntry[];
   readonly maxAttempts: number;
   readonly attemptsUsed: number;
@@ -173,6 +179,8 @@ export function classifyTicket(store: SessionStore, input: ClassifyTicketInput):
     includesTicket: prompt !== CLASSIFIER_PROMPT,
     keys: listCatalogueKeys(),
     abstentionKeys: [...ABSTENTION_KEYS],
+    toolingFpKeys: [...TOOLING_FP_KEYS],
+    refusalKeys: [...REFUSAL_KEYS],
     catalogue: CATALOGUE,
     maxAttempts: MAX_ATTEMPTS,
     attemptsUsed: record.session.attempts,

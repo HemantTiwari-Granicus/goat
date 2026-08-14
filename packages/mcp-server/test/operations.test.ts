@@ -97,7 +97,7 @@ describe('the tool surface', () => {
     expect(headline(result)).toContain('Classify one accessibility ticket into a compile key');
     const meta = payload(result);
     expect(meta['status']).toBe('ready');
-    expect(meta['keyCount']).toBe(33);
+    expect(meta['keyCount']).toBe(38);
     expect(meta['maxAttempts']).toBe(2);
     expect(meta['promptIncludesTicket']).toBe(true);
     expect(meta['abstentionKeys']).toEqual([...ABSTENTION_KEYS]);
@@ -385,15 +385,18 @@ describe('compilation', () => {
 });
 
 describe('the two key spaces', () => {
-  it('agree exactly: 30 compilable keys, 3 abstentions, no key on one side only', () => {
+  it('agree exactly: 30 compilable keys, 3 abstentions + 5 tooling-fp, no key on one side only', () => {
     // If these drift, a model is offered a key that cannot compile, or a
     // template exists that no ticket can ever reach. Both are silent.
-    const catalogue = listCatalogueKeys().filter((k) => !k.startsWith('abstain:')).sort();
+    // Refusal keys (abstain:* and tooling-fp:*) are catalogue-only.
+    const catalogue = listCatalogueKeys()
+      .filter((k) => !k.startsWith('abstain:') && !k.startsWith('tooling-fp:'))
+      .sort();
     const gate0 = listGate0Keys().map((k) => k.key).sort();
     expect(catalogue).toEqual(gate0);
     expect(catalogue).toHaveLength(30);
     expect(ABSTENTION_KEYS).toHaveLength(3);
-    expect(listCatalogueKeys()).toHaveLength(33);
+    expect(listCatalogueKeys()).toHaveLength(38);
   });
 });
 
