@@ -137,6 +137,9 @@ importers:
       '@wcag-bot/assertion-spec':
         specifier: workspace:*
         version: link:../assertion-spec
+      '@wcag-bot/fix-agent':
+        specifier: workspace:*
+        version: link:../fix-agent
       '@wcag-bot/inference':
         specifier: workspace:*
         version: link:../inference
@@ -171,6 +174,9 @@ importers:
       '@wcag-bot/codemod':
         specifier: workspace:*
         version: link:../codemod
+      '@wcag-bot/inference':
+        specifier: workspace:*
+        version: link:../inference
     devDependencies:
       '@wcag-bot/mcp-server':
         specifier: workspace:*
