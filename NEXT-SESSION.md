@@ -19,6 +19,13 @@ it also produced a **false PASS**), B2, the funnel re-measurement (**4/9 → 6/9
 provider-selection work, and C3a demonstrated rather than argued. Details in §0 of the roadmap and in
 the four `SESSION-REPORT-*` files added this session.
 
+**Execution policy, decided this session: cursor-first.** cursor-agent does the building; Claude Code
+orchestrates, adjudicates and merges. Review moves into cursor too, on a *different model family*
+(`--mode plan`, read-only), so Claude Code reads only the refutation and verifies by running the
+gates. **[CURSOR-PLAYBOOK.md](./CURSOR-PLAYBOOK.md)** is the how-to; roadmap §0.1 is the policy. The
+routing table below is still the right routing table — and it is still unmeasured, which makes
+**Ticket 0 load-bearing rather than optional.**
+
 **The next thing is not a ticket — it is a stop.** §2.3 of the roadmap: walk the whole chain once,
 live Jira → real draft PR, by hand, and write down what each of the 11 links actually cost. Every
 number this repo owns is measured on a *segment*; the chain has never been run whole, and six of its
@@ -101,6 +108,14 @@ guess — so the first ticket below fixes that.
 ---
 
 ## Ticket 0 — calibrate the routing before trusting it
+
+> **Promoted 2026-08-14.** The execution policy is now cursor-first (roadmap §0.1), so this routing
+> table is what decides who builds the product. An unmeasured routing table was a curiosity when
+> cursor was a side channel; it is a load-bearing assumption now. Run this early.
+>
+> One cell has a measurement: **`composer-2.5` on B2** (mechanical, gate-verifiable) produced correct,
+> well-commented work first try — and shipped one vacuity hole that review caught. That is n=1 for the
+> cheapest tier on the easiest shape, and it is consistent with the prior.
 
 The repo already has the right instrument shape (`eval/skills/ab.mjs` is a prompt-only A/B) and a
 stack of well-specified tickets whose gates are identical regardless of author. That is a natural

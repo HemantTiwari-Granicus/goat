@@ -26,6 +26,32 @@ every change below. phase2 `7/2/1` · phase5 `7/3/0` · phase4 `38/38`.
 **What did not change: the bot has still fixed zero real tickets.** Everything above is upstream of
 that, which is why §2's new **E2E gate** exists.
 
+### 0.1 Execution policy — cursor-first
+
+**cursor-agent is the execution engine. Claude Code orchestrates, adjudicates and merges.** Cursor's
+budget is the abundant one; Claude Code's is the scarce one, so every piece of work that can be
+written as a brief goes to cursor. **[CURSOR-PLAYBOOK.md](./CURSOR-PLAYBOOK.md) is the operational
+how-to** — brief template, model routing across the 208 available ids, worktree hygiene, and the
+traps already paid for.
+
+The two things that make this work rather than just shift cost:
+
+1. **Review moves into cursor too, on a different model family.** Build with `composer-2.5`, then
+   refute with `gpt-5.3-codex-xhigh` or `cursor-grok-4.6-xhigh` under `--mode plan` (read-only). A
+   same-family reviewer shares the builder's blind spots. Claude Code then reads only the refutation
+   and the diff-stat.
+2. **Claude Code verifies by *running*, not by reading.** Gates and the calibration hash are shell
+   commands and cost almost nothing; a byte-identical `55902f0174e3…` is stronger evidence of
+   verdict-neutrality than any amount of diff-reading.
+
+**The evidence this is calibrated correctly, and its limit:** B2 was built by `composer-2.5` and was
+good — and it still shipped a hole that only reading caught (it proved its inputs existed and its
+counts were zero, but never that the counter could see an assertion at all). That is exactly what the
+cross-model refuter in step 1 is for. Dropping the review entirely is the one way this policy fails.
+
+**Caveat carried forward:** the routing table is *priors, not measurements* — nobody has A/B'd it on
+this repo. That is NEXT-SESSION.md's Ticket 0, and it is now load-bearing rather than optional.
+
 Three defects found and deliberately **not** fixed: `MODEL_PROVENANCE` is a hardcoded
 `'model:cursor-agent'` that `scm-adapter` reads to decide auto-merge (wrong the moment Bedrock lands);
 `FIX-REFUSED` conflates "no bounded pattern covers this" with "the binary is not installed", and its
@@ -132,6 +158,23 @@ untested, and the seams are where this one is weakest: of the 20 steps
 | 9 | **Open the PR** | `prepare-pr --publish` does `git push` + `gh pr create --draft`. Correct by construction — never non-draft, never default | **A real draft PR URL a human can open** |
 | 10 | **Record the human verdict** | **Nothing records it.** This is M3's denominator-of-zero | A row in the ledger, accept *or* reject |
 | 11 | **Restore Apex, delete the credential** | Protocol proven in `.worktrees/live-apex/SESSION-REPORT.md:27-50` | `git status --porcelain` and `git rev-parse HEAD` byte-identical to baseline; credential gone |
+
+#### Which lane each link runs in
+
+Per §0.1. Most of the missing plumbing is ordinary building work and belongs in cursor.
+
+| Link | Lane | Model |
+|---|---|---|
+| 1 — point `HttpJiraTransport` at live Jira | **cursor** build + refute | `claude-sonnet-5-thinking-high` (a live credential path — an admitted gap here is dangerous), refuted by `gpt-5.3-codex-xhigh` |
+| 3 — selector | **human** supplies it | — |
+| 4, 8 — generators for the two hand-authored JSONs | **cursor**, cheap | `composer-2.5`; the shape is fully determined by existing types |
+| 9 — open the PR | already built (`prepare-pr --publish`) | — |
+| 10 — the review ledger (M3's ⚒) | **cursor** build, **Claude** adjudicates the schema | `claude-sonnet-5-thinking-high` |
+| 0, 10-verdict, 11 | **human** | — |
+| **The walk itself** | **Claude Code + human, together** | Not delegable: the deliverable is a judgment about what the chain costs |
+
+The walk is the exception to cursor-first, and deliberately so — it is one session, its output is a
+written judgment, and its whole value is that a person saw every link with their own eyes.
 
 #### Exit criteria
 
