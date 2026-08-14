@@ -10,8 +10,8 @@
  *   - **`Outcome` is a discriminated union with one variant per escalation
  *     cause.** Not a string plus a free-text detail. A triager routes on `kind`
  *     and reads typed evidence off the variant; adding a cause is a compile
- *     error at every switch, which is the point. `PR-READY` is one variant of
- *     thirteen, not the default with exceptions attached.
+ *     error at every switch, which is the point. `PR-READY` is one variant
+ *     among the rest, not the default with exceptions attached.
  *   - **Everything the runner cannot do itself is injected** — the classifier,
  *     the fixer, the browser session, the test-hook scanner. The runner is
  *     twelve steps of ordinary control flow over four interfaces; that is what
@@ -27,7 +27,14 @@ import type {
   Substrate,
 } from '@wcag-bot/assertion-spec';
 import type { CompileRefusal } from '@wcag-bot/gate0';
-import type { GateId, PageSession, Regression, Verdict } from '@wcag-bot/a11y-verify';
+import type {
+  Gate,
+  GateCoverageGap,
+  GateId,
+  PageSession,
+  Regression,
+  Verdict,
+} from '@wcag-bot/a11y-verify';
 
 /* ------------------------------------------------------------------------- *
  * The twelve steps
@@ -573,6 +580,18 @@ export interface RunTicketDeps {
   readonly openSession?: SessionOpener;
   readonly findTestReferences?: TestHookScanner;
   readonly now?: () => number;
+  /**
+   * **Tests only.** Override the oracle's standard gate set.
+   *
+   * Product callers must omit this so `createStandardGates` remains the single
+   * composition. The override exists so a regression test can prove an
+   * incomplete set escalates as `GATE-SET-INCOMPLETE` rather than as
+   * `BASELINE-DID-NOT-REPRODUCE`.
+   */
+  readonly composeGates?: (
+    session: PageSession,
+    reset: () => Promise<void>,
+  ) => readonly Gate[];
 }
 
 /* ------------------------------------------------------------------------- *
@@ -701,6 +720,20 @@ export type Escalation =
       readonly kind: 'SUBSTRATE-UNAVAILABLE';
       readonly url: string;
       readonly error: string;
+    })
+  /**
+   * After compile, before baseline. The composed gate set cannot decide one or
+   * more assertions in the spec.
+   *
+   * Distinct from `BASELINE-DID-NOT-REPRODUCE`: that means the oracle looked and
+   * the defect was not there. This means the oracle was never able to look —
+   * historically mislabelled as a reproduction failure when the runner wired no
+   * G1 and an `engineRule` template emitted `kind:'rule'`.
+   */
+  | (EscalationBase & {
+      readonly kind: 'GATE-SET-INCOMPLETE';
+      readonly compileKey: string;
+      readonly gaps: readonly GateCoverageGap[];
     })
   /** Step 5. The spec does not reproduce the ticket. Never fix on this. */
   | (EscalationBase & {

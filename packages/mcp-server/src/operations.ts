@@ -53,18 +53,12 @@ import { parseSpec, verifySpecId, type AssertionSpec, type Substrate } from '@wc
 import {
   PlaywrightSubstrate,
   applySetup,
-  createAriaAtGate,
-  createAriaSnapshotGate,
-  createBehaviorGate,
-  createCdpAxTreeGate,
-  createContrastGate,
-  createDomGate,
-  createRulesGate,
-  createSimulatorGate,
+  createStandardGates,
+  gateCoverageGaps,
   substrateUrl,
   verify,
   type EngineName,
-  type Gate,
+  type GateCoverageGap,
   type VerifyResult,
 } from '@wcag-bot/a11y-verify';
 import { SessionStore, type SessionRecord } from './sessions.js';
@@ -417,37 +411,12 @@ export type VerifySpecResult =
       readonly reason: string;
       readonly issues: readonly { readonly path: string; readonly message: string }[];
     }
+  | {
+      readonly status: 'undecidable-spec';
+      readonly reason: string;
+      readonly gaps: readonly GateCoverageGap[];
+    }
   | { readonly status: 'substrate-error'; readonly reason: string; readonly url?: string };
-
-/**
- * Every gate that can decide something, minus the two that cannot be run from
- * here.
- *
- * `appliesTo` skips a gate with no assertions of its kind, so supplying all of
- * them costs nothing and omitting one silently drops evidence — 13 of the 23
- * `act:` templates delegate to axe, and without G1 those specs would report a
- * confident verdict having checked nothing.
- *
- * Not included:
- *  - **G5 (non-regression)** needs a before-scan and an after-scan. A single
- *    `verify` call has one page state and therefore no delta to measure; asking
- *    for one here would produce "passed with no regression" from a run that
- *    measured none. It belongs to the pipeline, which holds both states.
- *  - Nothing else. G3 and G6 mutate the page and declare it, so `verify()`
- *    orders them after the read-only gates on its own.
- */
-function gatesFor(session: Parameters<typeof createAriaSnapshotGate>[0], reset: () => Promise<void>): Gate[] {
-  return [
-    createRulesGate(session),
-    createAriaSnapshotGate(session),
-    createCdpAxTreeGate(session),
-    createDomGate(session),
-    createContrastGate(session),
-    createAriaAtGate(session),
-    createBehaviorGate(session, { reset }),
-    createSimulatorGate(session, { reset }),
-  ];
-}
 
 /**
  * Verify a spec against its substrate and return the verdict with its evidence.
@@ -486,10 +455,28 @@ export async function verifySpec(input: VerifySpecInput): Promise<VerifySpecResu
         await session.page.goto(url, { waitUntil: 'load' });
         await applySetup(session.page, spec.substrate.setup);
       };
+      // One oracle composition, owned by a11y-verify. G5 stays pipeline-only.
+      const gates = createStandardGates(session, { reset });
+      const gaps = gateCoverageGaps(
+        spec,
+        gates.map((g) => g.id),
+      );
+      if (gaps.length > 0) {
+        const named = gaps
+          .map((g) => `${g.assertionId} (${g.assertionKind}, needs ${g.missingGate})`)
+          .join('; ');
+        return {
+          status: 'undecidable-spec',
+          reason:
+            `the composed gate set cannot decide: ${named}. ` +
+            'This is not a substrate or verdict failure — the oracle never looked.',
+          gaps,
+        };
+      }
       // A one-state scan: there is no before/after pair here, so there is no delta
       // to measure. Declaring it keeps "nothing to check" distinct from "nobody
       // said" — the pipeline's own regression step is runTicket's, not this tool's.
-      const result = await verify({ spec, run: 'unpatched', gates: gatesFor(session, reset) });
+      const result = await verify({ spec, run: 'unpatched', gates });
       return { status: 'verified', result, url, engine, specIdMatches: verifySpecId(spec) };
     } finally {
       await session.close();

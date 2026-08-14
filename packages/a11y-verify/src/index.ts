@@ -13,6 +13,7 @@ import {
   mergeOutcomes,
   type RegressionExpectation,
 } from './verdict.js';
+import { VERIFIER_VERSION } from './standard-gates.js';
 
 export * from './types.js';
 export * from './verdict.js';
@@ -32,9 +33,17 @@ export * from './gates/regression.js';
 export * from './ax/identity.js';
 export * from './ax/read.js';
 export * from './ax/resolve.js';
-
-/** Bumped on any change that could move a verdict. Recorded on every result. */
-export const VERIFIER_VERSION = '0.0.1';
+export {
+  ASSERTION_KIND_DECIDED_BY,
+  STANDARD_VERIFY_GATE_IDS,
+  VERIFIER_VERSION,
+  createStandardGates,
+  gateCoverageGaps,
+  gateSetCoversSpec,
+  type GateCoverageGap,
+  type StandardGatesOptions,
+  type StandardVerifyGateId,
+} from './standard-gates.js';
 
 /**
  * The caller's declaration of **which kind of run this is** — the fact

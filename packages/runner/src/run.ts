@@ -20,14 +20,13 @@ import { checkScope, type AssertionSpec, type Substrate } from '@wcag-bot/assert
 import { compileFromKey, ACT_KEY_PREFIX, type CompileResult } from '@wcag-bot/gate0';
 import {
   applySetup,
-  createAriaSnapshotGate,
-  createBehaviorGate,
-  createCdpAxTreeGate,
-  createDomGate,
   createRegressionGate,
+  createStandardGates,
+  gateCoverageGaps,
   scanForRegression,
   toRegression,
   verify,
+  type Gate,
   type GateResult,
   type PageSession,
   type RegressionScan,
@@ -359,6 +358,49 @@ export async function runTicket(
       await session.page.goto(url, { waitUntil: 'load' });
       await applySetup(session.page, target.substrate.setup);
     };
+
+    /**
+     * The single oracle composition. Product path uses `createStandardGates`;
+     * `deps.composeGates` is tests-only (see RunTicketDeps).
+     */
+    const composeGates = (
+      reset: () => Promise<void>,
+    ): readonly Gate[] =>
+      deps.composeGates
+        ? deps.composeGates(session, reset)
+        : createStandardGates(session, { reset });
+
+    // Refuse before baseline when the gate set cannot decide the spec. Without
+    // this, an incomplete set (historically: no G1) left every `kind:'rule'`
+    // assertion uncovered, `verify()` returned INCONCLUSIVE, and step 5 lied
+    // that the baseline did not reproduce.
+    {
+      t = clock();
+      const gaps = gateCoverageGaps(
+        spec,
+        composeGates(async () => {}).map((g) => g.id),
+      );
+      if (gaps.length > 0) {
+        const named = gaps
+          .map((g) => `${g.assertionId} (${g.assertionKind}, needs ${g.missingGate})`)
+          .join('; ');
+        return escalate(
+          {
+            ...base(
+              'compile',
+              `the composed gate set cannot decide: ${named}`,
+              'This is not a reproduction failure — the oracle never looked. Wire the missing ' +
+                'gate (or refuse the template). Do not treat this as BASELINE-DID-NOT-REPRODUCE.',
+            ),
+            kind: 'GATE-SET-INCOMPLETE',
+            compileKey: compileKey!,
+            gaps,
+          },
+          t,
+        );
+      }
+    }
+
     // Every `verify()` here declares which kind of run it is. Silence used to
     // mean "no regression", which made "I forgot" indistinguishable from
     // "there was nothing to check"; an undeclared run that would PASS with an
@@ -375,12 +417,7 @@ export async function runTicket(
       return verify({
         spec: target,
         run: declaration,
-        gates: [
-          createAriaSnapshotGate(session),
-          createCdpAxTreeGate(session),
-          createDomGate(session),
-          createBehaviorGate(session, { reset }),
-        ],
+        gates: [...composeGates(reset)],
       });
     };
 

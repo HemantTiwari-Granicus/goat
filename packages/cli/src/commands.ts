@@ -275,6 +275,13 @@ export async function cmdVerify(args: Args, io: Io): Promise<number> {
     io.err(`INVALID SPEC — ${result.reason}`);
     return 1;
   }
+  if (result.status === 'undecidable-spec') {
+    io.err(`UNDECIDABLE SPEC — ${result.reason}`);
+    if (args.flags['json'] === 'true') {
+      io.out(JSON.stringify({ status: 'undecidable-spec', gaps: result.gaps }, null, 2));
+    }
+    return 3;
+  }
   if (result.status === 'substrate-error') {
     // Not a FAIL. The substrate never loaded, so nothing was measured about the
     // code, and a caller that treats this as a fix failure retries forever.
