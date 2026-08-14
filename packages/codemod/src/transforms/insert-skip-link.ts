@@ -16,14 +16,65 @@
  *    focus moved, every structural assertion passed, and the next Tab went
  *    straight back into the block being skipped. A bypass block that bypasses
  *    nothing is the failure this ticket was filed for, twice.
+ *
+ * Anchors are resolved with `eachOpenTag`, not `/<…\b[^>]*>/`. Truncating on a
+ * `>` inside a JSX attribute handed `setAttribute` a half-tag and corrupted
+ * `.tsx` the same way the toolbar/card transforms did.
  */
 
-import { getAttribute, idAttrSource, rx, setAttribute } from '../html/attrs.js';
+import { getAttribute, rx, setAttribute } from '../html/attrs.js';
 import { applyEdits, elementExtent, type RangeEdit } from '../html/edit.js';
-import { locateUnique } from '../locate.js';
+import { eachOpenTag, type OpenTag } from '../html/tags.js';
 import { detectEol } from '../text.js';
 import { refuse, type AttributeChange, type SourceFile } from '../types.js';
 import { isRefusal, param, type Transform } from './kit.js';
+
+function classValue(tag: string): string {
+  return getAttribute(tag, 'class')?.value ?? getAttribute(tag, 'className')?.value ?? '';
+}
+
+function matchesId(tag: OpenTag, id: string): boolean {
+  return getAttribute(tag.tag, 'id')?.value === id;
+}
+
+function matchesIdOrClass(tag: OpenTag, token: string): boolean {
+  if (matchesId(tag, token)) return true;
+  return new RegExp(`\\b${rx(token)}\\b`).test(classValue(tag.tag));
+}
+
+/** Every open tag in `files` that satisfies `pred`, with file provenance. */
+function findTags(
+  files: readonly SourceFile[],
+  pred: (tag: OpenTag) => boolean,
+): { file: SourceFile; tag: OpenTag }[] {
+  const out: { file: SourceFile; tag: OpenTag }[] = [];
+  for (const file of files) {
+    for (const tag of eachOpenTag(file.text)) {
+      if (pred(tag)) out.push({ file, tag });
+    }
+  }
+  return out;
+}
+
+function uniqueTag(
+  hits: { file: SourceFile; tag: OpenTag }[],
+  what: string,
+): { ok: true; file: SourceFile; tag: OpenTag } | ReturnType<typeof refuse> {
+  if (hits.length === 0) {
+    return refuse('target-not-found', `could not find ${what}.`, []);
+  }
+  const files = [...new Set(hits.map((h) => h.file.path))];
+  if (files.length > 1 || hits.length > 1) {
+    // One logical anchor per ticket. Two tags (even in one file) is ambiguous.
+    return refuse(
+      'ambiguous-target',
+      `${what} appears ${hits.length} time(s) across ${files.length} file(s). Picking one would be a guess, and a ` +
+        `fix applied to the wrong instance passes every gate while the reported defect survives.`,
+      hits.map((h) => `candidate: ${h.file.path}: ${h.tag.tag}`),
+    );
+  }
+  return { ok: true, file: hits[0]!.file, tag: hits[0]!.tag };
+}
 
 export const insertSkipLink: Transform = (context) => {
   const nav = param(context, 'nav');
@@ -43,41 +94,43 @@ export const insertSkipLink: Transform = (context) => {
   // Broadening is safe because the transform's contract is about ORDER — the
   // link precedes the repeated block, the target follows it, and the target must
   // not contain the block — and never about the block being a particular
-  // element. `locateUnique` still refuses when a pattern matches more than one
-  // place, so an over-broad anchor escalates instead of guessing.
-  const TAG = `[A-Za-z][\\w.$-]*`;
-  const byIdOrClass = (token: string): string =>
-    `(?:${idAttrSource(token)}|class(?:Name)?=["'][^"']*\\b${rx(token)}\\b[^"']*["'])`;
-  const navPattern = new RegExp(`<${TAG}\\b[^>]*${byIdOrClass(nav.value)}[^>]*>`);
-  const mainPattern = new RegExp(`<${TAG}\\b[^>]*${idAttrSource(main.value)}[^>]*>`);
+  // element. Ambiguity still refuses when more than one place matches.
+  const navHit = uniqueTag(
+    findTags(context.files, (t) => matchesIdOrClass(t, nav.value)),
+    `the bypassed block "${nav.value}"`,
+  );
+  if (isRefusal(navHit)) return navHit;
+  const mainHit = uniqueTag(
+    findTags(context.files, (t) => matchesId(t, main.value)),
+    `the main region #${main.value}`,
+  );
+  if (isRefusal(mainHit)) return mainHit;
 
-  const navFile = locateUnique(context.files, navPattern, `the bypassed block "${nav.value}"`);
-  if (isRefusal(navFile)) return navFile;
-  const mainFile = locateUnique(context.files, mainPattern, `the main region #${main.value}`);
-  if (isRefusal(mainFile)) return mainFile;
-
-  const navMatch = fresh(navPattern).exec(navFile.file.text);
-  const mainMatch = fresh(mainPattern).exec(mainFile.file.text);
-  if (!navMatch || !mainMatch) {
-    return refuse('target-not-found', `the anchors matched a file but not a position — source changed underneath`);
-  }
+  const navFile = navHit.file;
+  const mainFile = mainHit.file;
+  const navTag = navHit.tag;
+  const mainOpen = mainHit.tag;
 
   // Already bypassable? Then the defect is not a missing link, and moving or
   // repointing an existing one is repairing behaviour, not adding it.
-  const existing = new RegExp(`<a\\b[^>]*\\bhref=["']#${rx(main.value)}["']`).exec(navFile.file.text);
+  const existing = eachOpenTag(navFile.text).find((t) => {
+    if (t.name !== 'a') return false;
+    const href = getAttribute(t.tag, 'href')?.value;
+    return href === `#${main.value}`;
+  });
   if (existing) {
     return refuse(
       'existing-behaviour',
       `a link to #${main.value} already exists, so this page already has a bypass mechanism of some shape. ` +
         `Adding a second one does not repair a broken first one — and the first DMSMVR-4196 fix failed ` +
         `precisely by targeting a wrapper that still contained the nav, which is a repair, not an insertion.`,
-      [`${navFile.file.path}: ${existing[0]}`],
+      [`${navFile.path}: ${existing.tag}`],
     );
   }
 
-  const mainTag = mainMatch[0];
+  const mainTag = mainOpen.tag;
   const roleValue = getAttribute(mainTag, 'role');
-  const tabindexValue = getAttribute(mainTag, 'tabindex');
+  const tabindexValue = getAttribute(mainTag, 'tabindex') ?? getAttribute(mainTag, 'tabIndex');
 
   // "Already exactly what I would set" is IDEMPOTENCE, not conflict.
   //
@@ -108,7 +161,7 @@ export const insertSkipLink: Transform = (context) => {
       `#${main.value} already carries ${conflicts.join(' and ')}. Overwriting is a semantic change this ` +
         `transform cannot make safely, and appending a duplicate is worse: the parser keeps the FIRST ` +
         `occurrence, so the element would be unchanged while the change log claimed otherwise.`,
-      [`${mainFile.file.path}: ${mainTag}`],
+      [`${mainFile.path}: ${mainTag}`],
     );
   }
   const mainAlreadyFocusable = roleValue !== undefined && tabindexValue !== undefined;
@@ -116,32 +169,35 @@ export const insertSkipLink: Transform = (context) => {
   // Does the target contain the nav? Only answerable when they share a file;
   // when they do not, say so rather than implying the check passed.
   const notes: string[] = [];
-  if (mainFile.file.path === navFile.file.path) {
+  if (mainFile.path === navFile.path) {
     const extent = elementExtent(
-      mainFile.file.text,
+      mainFile.text,
       // Case PRESERVED. Lowercasing was safe while the tag list was
       // `div|main|section`; against a component it turns `StyledMainContent`
       // into `styledmaincontent`, which matches no closing tag, so the extent
       // comes back null and the containment check silently passes — the exact
-      // wrapper-div bug this check exists to catch.
+      // wrapper-div bug this check exists to catch. (`elementExtent` itself is
+      // case-insensitive on the walk; the preserved name is for the call site.)
       /^<([A-Za-z][\w.$-]*)/.exec(mainTag)?.[1] ?? 'div',
-      mainMatch.index,
-      mainMatch.index + mainTag.length,
+      mainOpen.index,
+      mainOpen.index + mainTag.length,
     );
     const navInsideMain =
-      extent !== null && navMatch.index > mainMatch.index && navMatch.index < mainMatch.index + mainTag.length + extent.inner.length;
+      extent !== null &&
+      navTag.index > mainOpen.index &&
+      navTag.index < mainOpen.index + mainTag.length + extent.inner.length;
     if (navInsideMain) {
       return refuse(
         'target-not-found',
-        `#${main.value} CONTAINS <nav id="${nav.value}">, so a link to it skips nothing — the next Tab goes ` +
+        `#${main.value} CONTAINS the bypassed block "${nav.value}", so a link to it skips nothing — the next Tab goes ` +
           `straight back into the block being bypassed. This is the wrapper-div bug that shipped as the first ` +
           `DMSMVR-4196 fix and had to be fixed again; the skip target must be a sibling that follows the nav.`,
-        [`${mainFile.file.path}: ${mainTag}`, `${navFile.file.path}: ${navMatch[0]}`],
+        [`${mainFile.path}: ${mainTag}`, `${navFile.path}: ${navTag.tag}`],
       );
     }
   } else {
     notes.push(
-      `the nav and the skip target are in different files (${navFile.file.path}, ${mainFile.file.path}), so ` +
+      `the nav and the skip target are in different files (${navFile.path}, ${mainFile.path}), so ` +
         `"the target does not contain the nav" could not be checked structurally — verify it in review`,
     );
   }
@@ -164,7 +220,7 @@ export const insertSkipLink: Transform = (context) => {
   // are all identical either way, so the oracle says PASS and the reviewer says
   // no — the house-style failure mode ROADMAP §5 describes, in its smallest
   // possible form.
-  const jsx = /\.[jt]sx$/.test(navFile.file.path);
+  const jsx = /\.[jt]sx$/.test(navFile.path);
   const classAttr = jsx ? 'className' : 'class';
   // Reuse the class the target file already styles, when it has one, rather
   // than inventing `skip` and leaving it undefined in every stylesheet.
@@ -175,8 +231,8 @@ export const insertSkipLink: Transform = (context) => {
   // uses, so the transform emitted an unstyled `class="skip"` and the spec's
   // own `a.skipLink` selector then failed to match its own fix.
   const classTokens = [
-    ...navFile.file.text.matchAll(/[.&]\s*\.?([A-Za-z][\w-]*)/g),
-    ...navFile.file.text.matchAll(/class(?:Name)?=["']([^"']+)["']/g),
+    ...navFile.text.matchAll(/[.&]\s*\.?([A-Za-z][\w-]*)/g),
+    ...navFile.text.matchAll(/class(?:Name)?=["']([^"']+)["']/g),
   ].flatMap((m) => (m[1] ?? '').split(/\s+/));
   const skipClass = classTokens.find((t) => /skip/i.test(t)) ?? 'skip';
   const skipLink = `<a href="#${main.value}" ${classAttr}="${skipClass}">Skip to main content</a>`;
@@ -195,16 +251,16 @@ export const insertSkipLink: Transform = (context) => {
   // The line WRITTEN back is the reconstruction site: a hard-coded '\n' here
   // would insert the one LF line in an otherwise-CRLF file, so the separator
   // matches whatever this file already uses (`detectEol`, `text.ts`).
-  const lineStart = navFile.file.text.lastIndexOf('\n', navMatch.index) + 1;
-  const indent = /^[\t ]*/.exec(navFile.file.text.slice(lineStart, navMatch.index))?.[0] ?? '';
-  const eol = detectEol(navFile.file.text);
-  push(navFile.file, {
-    start: navMatch.index,
-    end: navMatch.index,
+  const lineStart = navFile.text.lastIndexOf('\n', navTag.index) + 1;
+  const indent = /^[\t ]*/.exec(navFile.text.slice(lineStart, navTag.index))?.[0] ?? '';
+  const eol = detectEol(navFile.text);
+  push(navFile, {
+    start: navTag.index,
+    end: navTag.index,
     replacement: `${skipLink}${eol}${indent}`,
   });
   if (!mainAlreadyFocusable) {
-    push(mainFile.file, { start: mainMatch.index, end: mainMatch.index + mainTag.length, replacement: withBoth.tag });
+    push(mainFile, { start: mainOpen.index, end: mainOpen.index + mainTag.length, replacement: withBoth.tag });
   }
 
   const edits: { path: string; before: string; after: string }[] = [];
@@ -217,8 +273,8 @@ export const insertSkipLink: Transform = (context) => {
   const attributeChanges: AttributeChange[] = mainAlreadyFocusable
     ? []
     : [
-        { path: mainFile.file.path, op: 'add', name: 'role', value: 'main', element: mainTag },
-        { path: mainFile.file.path, op: 'add', name: 'tabindex', value: '-1', element: mainTag },
+        { path: mainFile.path, op: 'add', name: 'role', value: 'main', element: mainTag },
+        { path: mainFile.path, op: 'add', name: 'tabindex', value: '-1', element: mainTag },
       ];
 
   return {
@@ -234,7 +290,3 @@ export const insertSkipLink: Transform = (context) => {
     notes,
   };
 };
-
-function fresh(pattern: RegExp): RegExp {
-  return new RegExp(pattern.source, pattern.flags.replace(/[gy]/g, ''));
-}

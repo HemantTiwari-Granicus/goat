@@ -62,17 +62,59 @@ export function inertRegions(text: string): { start: number; end: number }[] {
  *
  * Returns `null` when the tag never closes — an unterminated quote, most often,
  * which means the source is not markup this transform can reason about.
+ *
+ * Tracks, outside of which a `>` is not the tag end:
+ *   - quotes (`"`, `'`, `` ` ``)
+ *   - JSX expression braces (`onClick={() => go()}` — the arrow's `>`)
+ *   - TypeScript type arguments (`<Foo<Bar> prop={x}>` — the generic's `>`)
  */
-function endOfTag(text: string, from: number): number | null {
+export function endOfTag(text: string, from: number): number | null {
   let quote: string | null = null;
   let braces = 0;
+  let angles = 0;
   for (let i = from; i < text.length; i++) {
     const c = text[i] as string;
     if (quote !== null) {
+      if (c === '\\' && i + 1 < text.length) {
+        i++;
+        continue;
+      }
       if (c === quote) quote = null;
       continue;
     }
-    if (c === '"' || c === "'") {
+    if (braces > 0) {
+      // Template literals and strings inside `{…}` must not confuse brace depth
+      // (`title={`a > b`}` keeps the `>` inside the expression).
+      if (c === '"' || c === "'" || c === '`') {
+        quote = c;
+        continue;
+      }
+      if (c === '{') {
+        braces++;
+        continue;
+      }
+      if (c === '}') {
+        braces--;
+        continue;
+      }
+      continue;
+    }
+    if (angles > 0) {
+      if (c === '"' || c === "'") {
+        quote = c;
+        continue;
+      }
+      if (c === '<') {
+        angles++;
+        continue;
+      }
+      if (c === '>') {
+        angles--;
+        continue;
+      }
+      continue;
+    }
+    if (c === '"' || c === "'" || c === '`') {
       quote = c;
       continue;
     }
@@ -81,13 +123,12 @@ function endOfTag(text: string, from: number): number | null {
       braces++;
       continue;
     }
-    if (c === '}') {
-      if (braces > 0) braces--;
+    // TSX type args: `<Foo<Bar> …>` — a bare `<` here is a generic, not a child.
+    if (c === '<') {
+      angles++;
       continue;
     }
-    if (braces > 0) continue;
     if (c === '>') return i;
-    if (c === '<') return null; // a new tag started — this one never closed
   }
   return null;
 }

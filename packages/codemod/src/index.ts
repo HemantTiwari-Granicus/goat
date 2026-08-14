@@ -10,6 +10,12 @@ export * from './types.js';
 export { buildPatch, checkPatchScope, applyPatch, revertPatch, describePatch, type ApplyOptions, type ApplyResult, type RevertResult, type BuildPatchInput } from './patch.js';
 export { createCodemodFixer, type CodemodFixerOptions } from './fixer.js';
 export {
+  checkScriptParses,
+  guardTransformOutput,
+  refuseIfUnparseable,
+  scriptKindForPath,
+} from './parse-guard.js';
+export {
   createFixer,
   createRunnerFixer,
   createRunnerPatchApplier,

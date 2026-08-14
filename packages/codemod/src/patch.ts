@@ -10,6 +10,7 @@
 
 import { checkScope, type Scope, type PatchFile as ScopeFile, type ScopeCheck } from '@wcag-bot/assertion-spec';
 import { diffLines } from './diff.js';
+import { refuseIfUnparseable } from './parse-guard.js';
 import { toRepoRelative, isInside } from './paths.js';
 import { refuse, type Patch, type PatchedFile, type Refusal } from './types.js';
 
@@ -68,6 +69,11 @@ export function buildPatch(input: BuildPatchInput): { ok: true; patch: Patch } |
       input.changes.length ? input.changes.map((c) => `claimed: ${c}`) : [`no edits produced`],
     );
   }
+
+  // Structural backstop: a transform cannot opt out of re-parse. `.html` edits
+  // (the ACT corpus) skip the check; JS/TS/JSX/TSX must parse or we refuse.
+  const unparseable = refuseIfUnparseable(files, input.codemod);
+  if (unparseable) return unparseable;
 
   const seen = new Set<string>();
   for (const f of files) {

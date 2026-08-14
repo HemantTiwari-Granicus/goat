@@ -15,16 +15,19 @@
  * `containers/test-ui/src/pages/NutshellContent.ts` in the same change. The
  * removed values are reported as attribute changes so the detector can find
  * every selector that depends on them.
+ *
+ * Uses `eachOpenTag` (removal-safe for truncation historically, but the same
+ * scanner the insertion transforms now share, so a `>` inside a JSX attribute
+ * cannot desynchronise the match).
  */
 
 import { getAttribute, idAttrSource, removeAttribute } from '../html/attrs.js';
 import { applyEdits, type RangeEdit } from '../html/edit.js';
 import { sectionWindow } from '../html/section.js';
+import { eachOpenTag } from '../html/tags.js';
 import { locateUnique } from '../locate.js';
 import { refuse, type AttributeChange } from '../types.js';
 import { isRefusal, param, type Transform } from './kit.js';
-
-const GENERIC = /<(div|span)\b[^>]*>/g;
 
 export const stripGenericAriaLabel: Transform = (context) => {
   const section = param(context, 'section');
@@ -32,7 +35,7 @@ export const stripGenericAriaLabel: Transform = (context) => {
 
   const located = locateUnique(
     context.files,
-    new RegExp(`<section\\b[^>]*${idAttrSource(section.value)}`),
+    new RegExp(idAttrSource(section.value)),
     `<section id="${section.value}">`,
   );
   if (isRefusal(located)) return located;
@@ -48,20 +51,19 @@ export const stripGenericAriaLabel: Transform = (context) => {
   const attributeChanges: AttributeChange[] = [];
   const notes: string[] = [];
 
-  GENERIC.lastIndex = 0;
-  for (let m = GENERIC.exec(body); m; m = GENERIC.exec(body)) {
-    const tag = m[0];
+  for (const { name, tag, index } of eachOpenTag(body)) {
+    if (name !== 'div' && name !== 'span') continue;
     const label = getAttribute(tag, 'aria-label');
     if (!label || label.value === undefined) continue;
     if (getAttribute(tag, 'role') !== undefined) {
-      notes.push(`kept aria-label="${label.value}" on a <${m[1]}> that carries a role — the name may be load-bearing`);
+      notes.push(`kept aria-label="${label.value}" on a <${name}> that carries a role — the name may be load-bearing`);
       continue;
     }
     const next = removeAttribute(tag, 'aria-label');
     if (next.tag === tag) continue; // nothing removed; claim nothing
-    const at = base + m.index;
+    const at = base + index;
     edits.push({ start: at, end: at + tag.length, replacement: next.tag });
-    changes.push(`removed aria-label="${label.value}" from a generic <${m[1]}> wrapper`);
+    changes.push(`removed aria-label="${label.value}" from a generic <${name}> wrapper`);
     attributeChanges.push({ path: file.path, op: 'remove', name: 'aria-label', value: label.value, element: tag });
   }
 

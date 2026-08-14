@@ -12,6 +12,8 @@
  * whichever loses is a change reported but not made.
  */
 
+import { endOfTag } from './tags.js';
+
 export interface RangeEdit {
   readonly start: number;
   readonly end: number;
@@ -47,18 +49,34 @@ export function applyEdits(text: string, edits: readonly RangeEdit[]): { ok: tru
  * Depth-counted for the same reason `sectionWindow` counts: the first close tag
  * is not the matching one when the element nests, and a window that ends early
  * hides content from every check downstream of it.
+ *
+ * Nested opens are resolved with `endOfTag` so a `>` inside a JSX attribute
+ * cannot truncate the open tag and desynchronise the depth count.
  */
 export function elementExtent(text: string, tag: string, openStart: number, openEnd: number): { inner: string; end: number } | null {
-  const TAG = new RegExp(`<${tag}\\b[^>]*>|</${tag}\\s*>`, 'g');
-  TAG.lastIndex = openEnd;
+  const name = tag.toLowerCase();
+  // Escape only the characters a tag name is allowed to use that are regex-active.
+  const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const TOKEN = new RegExp(`</?${esc}(?=[\\s>/])`, 'gi');
+  TOKEN.lastIndex = openEnd;
   let depth = 1;
-  for (let m = TAG.exec(text); m; m = TAG.exec(text)) {
+  for (let m = TOKEN.exec(text); m; m = TOKEN.exec(text)) {
     if (m[0].startsWith('</')) {
+      const closeEnd = text.indexOf('>', m.index);
+      if (closeEnd < 0) return null;
       depth--;
-      if (depth === 0) return { inner: text.slice(openEnd, m.index), end: m.index + m[0].length };
-    } else if (!m[0].endsWith('/>')) {
-      depth++;
+      if (depth === 0) return { inner: text.slice(openEnd, m.index), end: closeEnd + 1 };
+      TOKEN.lastIndex = closeEnd + 1;
+      continue;
     }
+    const end = endOfTag(text, m.index + m[0].length);
+    if (end === null) {
+      TOKEN.lastIndex = m.index + m[0].length;
+      continue;
+    }
+    const full = text.slice(m.index, end + 1);
+    if (!/\/\s*>$/.test(full)) depth++;
+    TOKEN.lastIndex = end + 1;
   }
   void openStart;
   return null;

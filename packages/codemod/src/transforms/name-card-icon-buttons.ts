@@ -22,15 +22,24 @@
  * apex — and **where that signal is absent the whole ticket is escalated**
  * rather than naming three of four. WCAG is conjunctive, so a partial fix FAILs
  * anyway, and an escalation costs less than a plausible lie.
+ *
+ * Card and button open tags come from `eachOpenTag`. The old
+ * `/<div\b[^>]*class=…[^>]*>/` / `/<button\b[^>]*>/` form truncated on JSX
+ * arrows and handed a half-tag to `setAttribute`.
  */
 
 import { getAttribute, idAttrSource, setAttribute } from '../html/attrs.js';
 import { applyEdits, elementExtent, visibleText, type RangeEdit } from '../html/edit.js';
 import { sectionWindow } from '../html/section.js';
+import { eachOpenTag } from '../html/tags.js';
 import { locateUnique } from '../locate.js';
 import { nameEmission } from '../house-style.js';
 import { refuse, type AttributeChange } from '../types.js';
 import { isRefusal, param, type Transform } from './kit.js';
+
+function classValue(tag: string): string {
+  return getAttribute(tag, 'class')?.value ?? getAttribute(tag, 'className')?.value ?? '';
+}
 
 export const nameCardIconButtons: Transform = (context) => {
   const section = param(context, 'section');
@@ -38,7 +47,7 @@ export const nameCardIconButtons: Transform = (context) => {
 
   const located = locateUnique(
     context.files,
-    new RegExp(`<section\\b[^>]*${idAttrSource(section.value)}`),
+    new RegExp(idAttrSource(section.value)),
     `<section id="${section.value}">`,
   );
   if (isRefusal(located)) return located;
@@ -58,11 +67,7 @@ export const nameCardIconButtons: Transform = (context) => {
   // announcing "Add Task", with the change log naming a card that has no button
   // at all, and the verdict PASS. So a card ends where the next one begins,
   // never later.
-  const CARD = /<div\b[^>]*\bclass=["'][^"']*\bcard\b[^"']*["'][^>]*>/g;
-  const cards: { tag: string; start: number; tagEnd: number }[] = [];
-  for (let m = CARD.exec(body); m; m = CARD.exec(body)) {
-    cards.push({ tag: m[0], start: m.index, tagEnd: m.index + m[0].length });
-  }
+  const cards = eachOpenTag(body).filter((t) => t.name === 'div' && /\bcard\b/.test(classValue(t.tag)));
   if (cards.length === 0) {
     return refuse('target-not-found', `no cards in <section id="${section.value}">`, [file.path]);
   }
@@ -74,16 +79,15 @@ export const nameCardIconButtons: Transform = (context) => {
   const unresolved: string[] = [];
 
   for (let i = 0; i < cards.length; i++) {
-    const card = cards[i] as { tag: string; start: number; tagEnd: number };
-    const end = i + 1 < cards.length ? (cards[i + 1] as { start: number }).start : body.length;
-    const inner = body.slice(card.tagEnd, end);
+    const card = cards[i]!;
+    const end = i + 1 < cards.length ? cards[i + 1]!.index : body.length;
+    const inner = body.slice(card.index + card.tag.length, end);
 
-    const BUTTON = /<button\b[^>]*>/g;
-    let button: { tag: string; at: number } | null = null;
-    for (let m = BUTTON.exec(inner); m; m = BUTTON.exec(inner)) {
-      const cls = getAttribute(m[0], 'class')?.value ?? '';
-      if (/\badd\b/.test(cls)) {
-        button = { tag: m[0], at: m.index };
+    let button: { tag: string; at: number; selfClosing: boolean } | null = null;
+    for (const t of eachOpenTag(inner)) {
+      if (t.name !== 'button') continue;
+      if (/\badd\b/.test(classValue(t.tag))) {
+        button = { tag: t.tag, at: t.index, selfClosing: t.selfClosing };
         break;
       }
     }
@@ -91,7 +95,9 @@ export const nameCardIconButtons: Transform = (context) => {
 
     const cardName = getAttribute(card.tag, 'data-card')?.value ?? `card ${i + 1}`;
 
-    const extent = elementExtent(inner, 'button', button.at, button.at + button.tag.length);
+    const extent = button.selfClosing
+      ? { inner: '' }
+      : elementExtent(inner, 'button', button.at, button.at + button.tag.length);
     const alreadyNamed =
       getAttribute(button.tag, 'aria-label') !== undefined ||
       getAttribute(button.tag, 'aria-labelledby') !== undefined ||
@@ -114,7 +120,7 @@ export const nameCardIconButtons: Transform = (context) => {
 
     const name = `${verb} ${noun}`;
     const emission = nameEmission(context.houseStyle, name);
-    const at = base + card.tagEnd + button.at;
+    const at = base + card.index + card.tag.length + button.at;
 
     if (emission.kind === 'attribute') {
       const next = setAttribute(button.tag, emission.name, emission.value);
@@ -132,7 +138,7 @@ export const nameCardIconButtons: Transform = (context) => {
     } else {
       // A child cannot go inside a self-closing tag. Inserting after `/>` makes
       // it a SIBLING, which names nothing and reads as a fix in the change log.
-      if (/\/>\s*$/.test(button.tag)) {
+      if (button.selfClosing) {
         return refuse(
           'attribute-conflict',
           `the "${cardName}" card's button is self-closing, so this repo's visually-hidden idiom ` +
