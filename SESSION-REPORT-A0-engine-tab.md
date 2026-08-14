@@ -101,6 +101,29 @@ independently confirms the fix is engine-neutral.
 `pnpm build` and phase4 were not re-run against the disabled build; the falsification used the
 already-built tree with the discriminator switched off at its single decision point.
 
+## This change demonstrates the C3a hole, live
+
+`VERIFIER_VERSION` is **identical before and after this fix**: `oracle-c967892dbaa5` on both sides.
+
+It is derived from `VERIFIER_COMPOSITION` in `standard-gates.ts`, which hashes three things — the
+standard gate id list, the `kind → gate` map, and `pipelineOnly: ['G5']`. This commit changed none of
+them, and `git diff` over that file across the commit is empty. What it changed is **what G6 decides**:
+a FAIL became an INCONCLUSIVE and a PASS became an INCONCLUSIVE on an entire engine.
+
+So the oracle now returns different verdicts under a version string that claims it is the same
+verifier. Any record stamped `oracle-c967892dbaa5` before this commit and after it asserts a common
+provenance that does not exist, and re-measurement across the boundary is illegible in exactly the way
+the version was introduced to prevent.
+
+This is [ROADMAP-NEXT.md](./ROADMAP-NEXT.md)'s **C3a**, which it promotes from a 1.4.11 sub-task to a
+standalone safety ticket. That promotion is correct, and this is no longer a hypothetical: the hole
+was demonstrated by the first gate-behaviour change that went past it. The version needs to cover gate
+behaviour, not just gate composition.
+
+Not fixed here — widening the hash is its own ticket with its own blast radius (every stored
+calibration record and every ledger row carries the old string), and doing it inside a verdict fix
+would bury it.
+
 ## What I could not verify
 
 - **Headed Firefox was not measured.** Everything here is headless, which is the configuration the
