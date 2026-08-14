@@ -145,6 +145,11 @@ export type ModelRefusalCause =
   | 'patch-empty'
   /** Every returned file was byte-identical to the source. */
   | 'patch-no-change'
+  /**
+   * Every textual difference was whitespace-only. Distinct from `patch-no-change`
+   * so a triager sees corruption rather than "the model produced no fix".
+   */
+  | 'patch-whitespace-only'
   /** The patch left the spec's write boundary — refused before anything is written. */
   | 'patch-out-of-scope';
 

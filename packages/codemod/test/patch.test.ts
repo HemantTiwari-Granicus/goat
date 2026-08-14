@@ -68,6 +68,58 @@ describe('buildPatch — the structural backstop under every transform', () => {
     expect(patch.notes.join(' ')).toContain('containers/b.html');
   });
 
+  it('drops a whitespace-only hunk beside a real edit; linesChanged counts the real edit only', () => {
+    // Exit criterion: mixed patch. The inert hunk must not inflate linesChanged,
+    // and the emitted after must not carry the whitespace corruption.
+    const before = ['keep', '  indent-me', 'change-me', 'tail'].join('\n');
+    const after = ['keep', '    indent-me', 'CHANGED', 'tail'].join('\n');
+    const patch = patchOf([{ path: 'containers/a.html', before, after }], ['rename change-me']);
+    const file = patch.files[0]!;
+    expect(file.after).toBe(['keep', '  indent-me', 'CHANGED', 'tail'].join('\n'));
+    expect(file.after).not.toContain('    indent-me');
+    expect(file.linesChanged).toBe(2);
+    expect(file.hunks).toHaveLength(1);
+    expect(file.hunks[0]).toEqual({
+      beforeStart: 3,
+      beforeLines: ['change-me'],
+      afterStart: 3,
+      afterLines: ['CHANGED'],
+    });
+    expect(patch.notes.join(' ')).toMatch(/whitespace-only hunk/);
+  });
+
+  it('REFUSES a whitespace-only entire patch — it cannot reach PR-READY', () => {
+    // Exit criterion: no semantic edit at all. Distinct from no-change so the
+    // escalation names corruption rather than "produced nothing".
+    const before = ['alpha', '  beta', 'gamma'].join('\n');
+    const after = ['alpha', '    beta', 'gamma'].join('\n');
+    const r = buildPatch({
+      codemod: 't',
+      specId: 's',
+      edits: [{ path: 'containers/a.html', before, after }],
+      changes: ['fixed the indent'],
+      houseStyle: style,
+    });
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.kind).toBe('whitespace-only');
+    expect(r.evidence.join(' ')).toContain('whitespace-only: containers/a.html');
+    expect(r.evidence.join(' ')).toContain('claimed: fixed the indent');
+    expect(r.reason).toMatch(/cannot reach PR-READY/i);
+  });
+
+  it('still distinguishes byte-identical no-change from whitespace-only', () => {
+    const r = buildPatch({
+      codemod: 't',
+      specId: 's',
+      edits: [{ path: 'containers/a.html', before: 'same', after: 'same' }],
+      changes: ['claimed'],
+      houseStyle: style,
+    });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.kind).toBe('no-change');
+  });
+
   it('refuses a path that escapes the repository rather than silently rewriting it', () => {
     // `../../etc/hosts` normalises to `etc/hosts` for glob matching. Collapsing
     // it would turn "outside the repo" into a different file INSIDE it, which

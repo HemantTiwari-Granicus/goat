@@ -9,10 +9,10 @@
  */
 
 import { checkScope, type Scope, type PatchFile as ScopeFile, type ScopeCheck } from '@wcag-bot/assertion-spec';
-import { diffLines } from './diff.js';
 import { refuseIfUnparseable } from './parse-guard.js';
 import { toRepoRelative, isInside } from './paths.js';
 import { refuse, type Patch, type PatchedFile, type Refusal } from './types.js';
+import { scrubWhitespaceOnlyEdit } from './whitespace-guard.js';
 
 export interface BuildPatchInput {
   readonly codemod: string;
@@ -36,10 +36,17 @@ export interface BuildPatchInput {
  * them. An edit whose text is byte-identical to the source is dropped, and a
  * build that claims changes while every edit is a no-op refuses instead of
  * emitting an empty patch that a caller would read as success.
+ *
+ * **Whitespace-only hunks are scrubbed here too.** A hunk that differs only in
+ * whitespace is dropped from the emitted patch (and from `linesChanged`); a
+ * build whose every difference was whitespace refuses with `whitespace-only`
+ * rather than collapsing into `no-change`, so an escalation names the real cause.
  */
 export function buildPatch(input: BuildPatchInput): { ok: true; patch: Patch } | Refusal {
   const files: PatchedFile[] = [];
   const dropped: string[] = [];
+  const whitespaceOnlyFiles: string[] = [];
+  const whitespaceNotes: string[] = [];
 
   for (const edit of input.edits) {
     const rel = toRepoRelative(edit.path);
@@ -48,19 +55,44 @@ export function buildPatch(input: BuildPatchInput): { ok: true; patch: Patch } |
       dropped.push(rel.path);
       continue;
     }
-    const d = diffLines(edit.before, edit.after);
+    const scrubbed = scrubWhitespaceOnlyEdit(edit.before, edit.after);
+    if (!scrubbed) {
+      // Textual difference existed, but every hunk was whitespace-only.
+      whitespaceOnlyFiles.push(rel.path);
+      dropped.push(rel.path);
+      continue;
+    }
+    if (scrubbed.droppedWhitespaceHunks > 0) {
+      whitespaceNotes.push(
+        `${rel.path}: dropped ${scrubbed.droppedWhitespaceHunks} whitespace-only hunk(s); ` +
+          `linesChanged counts the semantic edit only`,
+      );
+    }
     files.push({
       path: rel.path,
-      before: edit.before,
-      after: edit.after,
-      linesAdded: d.linesAdded,
-      linesRemoved: d.linesRemoved,
-      linesChanged: d.linesAdded + d.linesRemoved,
-      hunks: d.hunks.map((h) => ({ ...h })),
+      before: scrubbed.before,
+      after: scrubbed.after,
+      linesAdded: scrubbed.linesAdded,
+      linesRemoved: scrubbed.linesRemoved,
+      linesChanged: scrubbed.linesChanged,
+      hunks: scrubbed.hunks,
     });
   }
 
   if (files.length === 0) {
+    if (whitespaceOnlyFiles.length > 0) {
+      return refuse(
+        'whitespace-only',
+        `${input.codemod} claimed ${input.changes.length} change(s) but every textual difference ` +
+          `was whitespace-only. Whitespace corruption is not a fix: it inflates linesChanged, ` +
+          `hides real edits in review, and is invisible to every verification gate. Refusing ` +
+          `rather than emitting a patch that cannot reach PR-READY honestly.`,
+        [
+          ...whitespaceOnlyFiles.map((p) => `whitespace-only: ${p}`),
+          ...(input.changes.length ? input.changes.map((c) => `claimed: ${c}`) : [`no edits produced`]),
+        ],
+      );
+    }
     return refuse(
       'no-change',
       `${input.codemod} claimed ${input.changes.length} change(s) but produced no textual difference. ` +
@@ -87,8 +119,13 @@ export function buildPatch(input: BuildPatchInput): { ok: true; patch: Patch } |
 
   const notes = [...(input.notes ?? [])];
   if (dropped.length) {
-    notes.push(`no-op edits dropped from the patch: ${dropped.join(', ')}`);
+    const noop = dropped.filter((p) => !whitespaceOnlyFiles.includes(p));
+    if (noop.length) notes.push(`no-op edits dropped from the patch: ${noop.join(', ')}`);
   }
+  if (whitespaceOnlyFiles.length) {
+    notes.push(`whitespace-only files dropped from the patch: ${whitespaceOnlyFiles.join(', ')}`);
+  }
+  notes.push(...whitespaceNotes);
 
   return {
     ok: true,
