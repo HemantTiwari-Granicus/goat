@@ -24,6 +24,7 @@ const PINNED_PARSERS = [
   'svelte',
   'postcss',
   'postcss-scss',
+  'parse5',
 ] as const;
 
 describe('parser dependency pins', () => {
@@ -52,8 +53,8 @@ describe('dispositionForPath — exhaustive table', () => {
     ['Widget.svelte', 'parse'],
     ['theme.scss', 'parse'],
     ['app.css', 'parse'],
-    ['page.html', 'skip'],
-    ['page.htm', 'skip'],
+    ['page.html', 'parse'],
+    ['page.htm', 'parse'],
     // Astro: sync entry exists but does not verify (see SESSION-REPORT).
     ['Page.astro', 'refuse'],
     ['theme.less', 'refuse'],

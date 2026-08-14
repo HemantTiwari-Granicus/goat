@@ -9,8 +9,6 @@
  * After a transform (or any `buildPatch` caller) produces edited source, a
  * path maps to a **parser** (see `PARSERS` / `parserForPath`):
  *   - parser exists → re-parse; refuse on diagnostics
- *   - `.html`/`.htm`: deliberately skipped (ACT corpus; parse5 is a separate
- *     ticket). Keep this behaviour unchanged.
  *   - anything else: **refuse**. Skipping silently was fail-open.
  *
  * A parser must be **synchronous** (`buildPatch` is sync) and must verify
@@ -18,6 +16,12 @@
  * SFCs: `@vue/compiler-sfc` accepts a broken `<script setup>`). If neither
  * holds, the extension stays refused. A fake parse that always returns ok is
  * the fail-open class this guard exists to kill.
+ *
+ * `.html`/`.htm`: parse5 (WHATWG) is error-tolerant and always returns a
+ * document, so "parse succeeded" is not a check. The guard refuses only on
+ * `FATAL_HTML_PARSE_CODES`: codes measured on tag-truncation corruption that
+ * never appear in the 1,134 ACT corpus fixtures. Corpus codes are tolerated
+ * (`TOLERATED_HTML_PARSE_CODES`). See SESSION-REPORT-html-parser.md.
  *
  * `.astro`: `@astrojs/compiler/sync` is synchronous, but `parse()` emits no
  * diagnostics on truncated expressions or broken frontmatter (frontmatter is
@@ -32,6 +36,7 @@
 
 import postcss from 'postcss';
 import postcssScss from 'postcss-scss';
+import { parse as parseHtml } from 'parse5';
 import { parse as parseSvelte } from 'svelte/compiler';
 import * as ts from 'typescript';
 import { parse as parseVueSfc } from '@vue/compiler-sfc';
@@ -245,6 +250,59 @@ const postcssScssParser: SourceParser = {
   },
 };
 
+/**
+ * WHATWG parse-error codes that appear in the ACT corpus (1,134 fixtures) and
+ * must be tolerated or phase4 goes red. Named so a future tightening is a
+ * visible diff, not a silent behavioural change.
+ *
+ * Measured against parse5@8.0.1 with `onParseError` (see session report).
+ */
+export const TOLERATED_HTML_PARSE_CODES = Object.freeze([
+  'missing-doctype',
+  'duplicate-attribute',
+  'non-void-html-element-start-tag-with-trailing-solidus',
+  'non-conforming-doctype',
+  'unexpected-question-mark-instead-of-tag-name',
+  'eof-in-element-that-can-contain-only-text',
+] as const);
+
+/**
+ * Codes measured on the tag-truncation corruption class that never appear in
+ * the ACT corpus. `eof-in-tag` is the primary signal: every synthetic truncation
+ * fixture produced it. The others appear when truncating mid-attribute leaves
+ * the tokenizer in a bad attribute/tag state.
+ *
+ * Round-trip (parse → serialize → re-parse, compare trees) changed 0/1134
+ * corpus files and 0/7 synthetic corruptions: kept out of the guard.
+ */
+export const FATAL_HTML_PARSE_CODES: ReadonlySet<string> = new Set([
+  'eof-in-tag',
+  'unexpected-solidus-in-tag',
+  'unexpected-character-in-attribute-name',
+  'missing-whitespace-between-attributes',
+  'unexpected-character-in-unquoted-attribute-value',
+  'end-tag-without-matching-open-element',
+]);
+
+/**
+ * HTML via parse5: the parser never fails, so success is defined as "no fatal
+ * `onParseError` codes". Tolerating every code would be the Astro fail-open.
+ */
+const htmlParser: SourceParser = {
+  id: 'parse5-html',
+  parse(path, text) {
+    const diagnostics: string[] = [];
+    parseHtml(text, {
+      sourceCodeLocationInfo: true,
+      onParseError(err) {
+        if (!FATAL_HTML_PARSE_CODES.has(err.code)) return;
+        diagnostics.push(`${path}:${err.startLine}:${err.startCol}: ${err.code}`);
+      },
+    });
+    return diagnostics.length === 0 ? { ok: true } : { ok: false, diagnostics };
+  },
+};
+
 const PARSER_BY_EXT: Readonly<Record<string, SourceParser>> = {
   '.ts': typescriptParser,
   '.tsx': typescriptParser,
@@ -258,10 +316,10 @@ const PARSER_BY_EXT: Readonly<Record<string, SourceParser>> = {
   // `.css` → parse: decided by running `node eval/phase4/verify-transforms.mjs`
   // after wiring postcss. If that gate broke, revert to skip (see session report).
   '.css': postcssCssParser,
+  // `.html`/`.htm` → parse with fatal-code policy (SESSION-REPORT-html-parser.md).
+  '.html': htmlParser,
+  '.htm': htmlParser,
 };
-
-/** Extensions deliberately left unverified (ACT corpus path). Not in the registry. */
-const SKIP_EXTS = new Set(['.html', '.htm']);
 
 export function parserForPath(path: string): SourceParser | null {
   const base = path.includes('/') || path.includes('\\') ? path.replace(/^.*[/\\]/, '') : path;
@@ -274,29 +332,22 @@ export function parserForPath(path: string): SourceParser | null {
 /**
  * Classify a path for the re-parse guard.
  *
- * `skip` is only for `.html`/`.htm` (ACT corpus). `.css` is parsed when the
- * postcss entry is in the registry. Every other non-parseable extension is
- * `refuse`.
+ * Parser in the registry → `parse`. Everything else → `refuse`. No `skip`
+ * extensions remain (`.html`/`.htm` are parsed under the fatal-code policy).
  */
 export function dispositionForPath(path: string): ParseGuardDisposition {
   if (parserForPath(path) !== null) return 'parse';
-  const base = path.includes('/') || path.includes('\\') ? path.replace(/^.*[/\\]/, '') : path;
-  const dot = base.lastIndexOf('.');
-  const ext = dot < 0 ? '' : base.slice(dot).toLowerCase();
-  if (SKIP_EXTS.has(ext)) return 'skip';
   return 'refuse';
 }
 
 export function checkScriptParses(path: string, text: string): ParseCheck {
   const disposition = dispositionForPath(path);
-  if (disposition === 'skip') return { ok: true };
   if (disposition === 'refuse') {
     return {
       ok: false,
       diagnostics: [
         `${path}: extension is not verifiable by the re-parse guard ` +
-          `(parsed: .ts/.tsx/.js/.jsx/.mjs/.cjs/.vue/.svelte/.scss/.css; ` +
-          `.html/.htm deliberately skipped). ` +
+          `(parsed: .ts/.tsx/.js/.jsx/.mjs/.cjs/.vue/.svelte/.scss/.css/.html/.htm). ` +
           `Refusing rather than emitting an unverified edit.`,
       ],
     };
@@ -315,7 +366,7 @@ export function checkScriptParses(path: string, text: string): ParseCheck {
  * Refuse when any edited file's `after` text cannot be verified as parseable.
  *
  * Covers both: sources that fail their parser, and extensions the guard cannot
- * verify at all (fail closed). `.html`/`.htm` remain exempt.
+ * verify at all (fail closed).
  *
  * Used by the transform registry wrapper and by `buildPatch`.
  */
@@ -344,8 +395,7 @@ export function refuseIfUnparseable(
         `Emitting it would ship an unverified edit (the tag-truncation class returns invisibly on ` +
         `formats without a synchronous verifying parser). Refusing instead. Add a synchronous ` +
         `parser that verifies script blocks, or keep edits inside a parsed extension ` +
-        `(.ts/.tsx/.js/.jsx/.mjs/.cjs/.vue/.svelte/.scss/.css) or .html/.htm ` +
-        `(deliberately skipped for the ACT corpus).`,
+        `(.ts/.tsx/.js/.jsx/.mjs/.cjs/.vue/.svelte/.scss/.css/.html/.htm).`,
       evidence,
     );
   }

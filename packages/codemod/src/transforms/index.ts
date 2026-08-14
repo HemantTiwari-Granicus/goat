@@ -5,12 +5,12 @@
  *
  * Every transform is wrapped with the post-transform re-parse guard so a
  * transform cannot opt out: broken output on a parsed extension
- * (`.ts`/`.tsx`/`.js`/`.jsx`/`.mjs`/`.cjs`/`.vue`/`.svelte`/`.scss`/`.css`), and
- * any edit to an extension with no synchronous verifying parser (`.astro`,
- * `.erb`, …), become a typed `unparseable-output` refusal rather than an
- * emitted patch. `.html`/`.htm` stay skipped on purpose (ACT corpus).
- * `buildPatch` re-checks as a second backstop. Deterministic transforms remain
- * HTML/JSX-bound; framework parsers here are verification only.
+ * (`.ts`/`.tsx`/`.js`/`.jsx`/`.mjs`/`.cjs`/`.vue`/`.svelte`/`.scss`/`.css`/
+ * `.html`/`.htm`), and any edit to an extension with no synchronous verifying
+ * parser (`.astro`, `.erb`, …), become a typed `unparseable-output` refusal
+ * rather than an emitted patch. `buildPatch` re-checks as a second backstop.
+ * Deterministic transforms remain HTML/JSX-bound; framework parsers here are
+ * verification only.
  */
 
 import { guardTransformOutput } from '../parse-guard.js';

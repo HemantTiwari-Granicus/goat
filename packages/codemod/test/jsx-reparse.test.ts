@@ -254,10 +254,9 @@ describe('post-transform re-parse guard', () => {
     expect(built.reason).toContain('does not parse');
   });
 
-  it('does not re-parse .html (ACT corpus path stays open)', () => {
-    const after = `<button onClick={() => go()}>ok</button>`;
-    // HTML is not under the guard — even if it looks like JSX.
-    expect(dispositionForPath('page.html')).toBe('skip');
+  it('re-parses .html under the fatal-code policy (valid fragment passes)', () => {
+    const after = `<button type="button">ok</button>`;
+    expect(dispositionForPath('page.html')).toBe('parse');
     expect(checkScriptParses('page.html', after).ok).toBe(true);
     expect(refuseIfUnparseable([{ path: 'page.html', after }], 'html')).toBeNull();
   });
