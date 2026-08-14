@@ -15,12 +15,13 @@
  *    was silently disabled. Nested sections are legal HTML5 and routine in card
  *    markup.
  *
- * Generalised in one direction only: the section tag may now carry other
- * attributes (`<section id="x" class="y">`), because a real component tree does.
- * The id match itself stays exact.
+ * Open tags are found via `eachOpenTag` (quote-/brace-/generic-aware). The old
+ * `/<section\b[^>]*>/` form truncated on a `>` inside a JSX attribute and then
+ * either missed the section or handed a truncated tag to an insertion edit.
  */
 
-import { idAttrSource } from './attrs.js';
+import { getAttribute } from './attrs.js';
+import { eachOpenTag } from './tags.js';
 
 export type SectionWindow =
   | {
@@ -34,37 +35,45 @@ export type SectionWindow =
   | { readonly ok: false; readonly kind: 'target-not-found' | 'ambiguous-target'; readonly reason: string };
 
 export function sectionWindow(html: string, sectionId: string): SectionWindow {
-  const OPEN = new RegExp(`<section\\b[^>]*${idAttrSource(sectionId)}[^>]*>`, 'g');
-  const opens: number[] = [];
-  for (let m = OPEN.exec(html); m; m = OPEN.exec(html)) opens.push(m.index);
+  const sectionOpens = eachOpenTag(html).filter((t) => {
+    if (t.name !== 'section') return false;
+    return getAttribute(t.tag, 'id')?.value === sectionId;
+  });
 
-  if (opens.length === 0) {
+  if (sectionOpens.length === 0) {
     return { ok: false, kind: 'target-not-found', reason: `no <section id="${sectionId}"> in this source` };
   }
-  if (opens.length > 1) {
+  if (sectionOpens.length > 1) {
     return {
       ok: false,
       kind: 'ambiguous-target',
       reason:
-        `<section id="${sectionId}"> appears ${opens.length} times, so the rewrite window is ambiguous. ` +
+        `<section id="${sectionId}"> appears ${sectionOpens.length} times, so the rewrite window is ambiguous. ` +
         `Rewriting the first one reports a complete fix and leaves the rest defective.`,
     };
   }
 
-  const open = opens[0] as number;
-  const TAG = /<section\b[^>]*>|<\/section>/g;
-  TAG.lastIndex = open;
-  let depth = 0;
+  const open = sectionOpens[0]!;
+  const openEnd = open.index + open.tag.length;
+
+  // Depth-count nested `<section>` opens (brace-aware) against `</section>` closes.
+  const nestedOpens = eachOpenTag(html)
+    .filter((t) => t.name === 'section' && t.index > open.index)
+    .map((t) => t.index);
+  const CLOSE = /<\/section\s*>/gi;
+  CLOSE.lastIndex = openEnd;
+  let depth = 1;
   let close = -1;
-  for (let m = TAG.exec(html); m; m = TAG.exec(html)) {
-    if (m[0].startsWith('</')) {
-      depth--;
-      if (depth === 0) {
-        close = m.index;
-        break;
-      }
-    } else {
+  let nextNested = 0;
+  for (let m = CLOSE.exec(html); m; m = CLOSE.exec(html)) {
+    while (nextNested < nestedOpens.length && (nestedOpens[nextNested] as number) < m.index) {
       depth++;
+      nextNested++;
+    }
+    depth--;
+    if (depth === 0) {
+      close = m.index;
+      break;
     }
   }
   if (close < 0) {
@@ -77,5 +86,5 @@ export function sectionWindow(html: string, sectionId: string): SectionWindow {
     };
   }
 
-  return { ok: true, head: html.slice(0, open), body: html.slice(open, close), tail: html.slice(close), start: open };
+  return { ok: true, head: html.slice(0, open.index), body: html.slice(open.index, close), tail: html.slice(close), start: open.index };
 }

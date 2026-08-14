@@ -13,11 +13,16 @@
  * quietly: the ticket named a toolbar, and 2 of 2 name tickets in the eval set
  * turned out to touch every peer control, not the one instance reported
  * (COMPLETENESS §2).
+ *
+ * Open tags come from `eachOpenTag`, not `/<button\b[^>]*>/`. The truncated form
+ * fed `setAttribute` a half-tag and emitted
+ * `<button onClick={() = aria-label="…"> go()}>` — a syntax error in `.tsx`.
  */
 
 import { getAttribute, idAttrSource, setAttribute } from '../html/attrs.js';
 import { applyEdits, elementExtent, visibleText, type RangeEdit } from '../html/edit.js';
 import { sectionWindow } from '../html/section.js';
+import { eachOpenTag } from '../html/tags.js';
 import { locateUnique } from '../locate.js';
 import { nameEmission } from '../house-style.js';
 import { refuse, type AttributeChange } from '../types.js';
@@ -29,7 +34,7 @@ export const nameToolbarActions: Transform = (context) => {
 
   const located = locateUnique(
     context.files,
-    new RegExp(`<section\\b[^>]*${idAttrSource(section.value)}`),
+    new RegExp(idAttrSource(section.value)),
     `<section id="${section.value}">`,
   );
   if (isRefusal(located)) return located;
@@ -46,12 +51,10 @@ export const nameToolbarActions: Transform = (context) => {
   const notes: string[] = [];
   const unresolved: string[] = [];
 
-  const BUTTON = /<button\b[^>]*>/g;
-  for (let m = BUTTON.exec(body); m; m = BUTTON.exec(body)) {
-    const tag = m[0];
-    const selfClosing = /\/>\s*$/.test(tag);
+  for (const { name, tag, index, selfClosing } of eachOpenTag(body)) {
+    if (name !== 'button') continue;
     // A self-closing button has no content by definition; it is not unclosed.
-    const extent = selfClosing ? { inner: '' } : elementExtent(body, 'button', m.index, m.index + tag.length);
+    const extent = selfClosing ? { inner: '' } : elementExtent(body, 'button', index, index + tag.length);
     if (extent === null) {
       return refuse('target-not-found', `a <button> in <section id="${section.value}"> is never closed`, [file.path]);
     }
@@ -73,7 +76,7 @@ export const nameToolbarActions: Transform = (context) => {
     }
 
     const emission = nameEmission(context.houseStyle, action);
-    const at = base + m.index;
+    const at = base + index;
     if (emission.kind === 'attribute') {
       const next = setAttribute(tag, emission.name, emission.value);
       if (!next.ok) {
