@@ -157,27 +157,67 @@ means 'not verified', so it must not produce a PASS on its own."*
 | **B2** | **The dead lane.** Pin the count of `aria-at`/`announcement` assertions Gate 0 emits — today **0/0** — so it is visible and a change is a finding. Then a written determination: deliberate or not? If not, map `pattern:*` → APG pattern (`dialog-focus-management` → `modal-dialog` carries 4 of the 17 VSR assertions) and make calibration instantiate G4 | S–M | — |
 | **B3** | State what an AT buys, with the 17/539 number and **named defect classes** from UNIQUE-CASES.md (flex/grid tables where AT table commands die; Popover API without `dialog` role; virtualized lists with stale `posinset`; native `<dialog>` tabbing to browser chrome) — none of which is in the ACT corpus. Commit each to a fixture so the value is measurable rather than asserted | S | — |
 | **B4** | ADR 0005 amending decision 3 + quarantine tests: pin `VERIFIER_VERSION` **exactly** (today only a regex and `!== '0.0.1'`), and fail if any AT identifier appears in `GateId` / `STANDARD_VERIFY_GATE_IDS` / `ASSERTION_KIND_DECIDED_BY`. Promotion bar in house idiom: **0 verdict-flips per 100 runs** | S | B1, B3 |
-| **B5** | **Measure the flake.** Nobody has published one — searched Guidepup, ARIA-AT and Assistiv Labs, found none. `probe/at-flake.mjs`, N=30 consecutive runs, one machine, idle: how many produce byte-identical announcement logs. The repo's bar is not "low flake" but byte-identical, so any nonzero number settles the quarantine permanently | M | B6 (or hand-driven first, cheaper) |
-| **B6** | VoiceOver harness, macOS-only, advisory output. Typed `AT-LANE-UNAVAILABLE` with cause (`sip-enabled`/`permission-denied`/`at-not-installed`/`fka-off`) — an empty log must not be byte-identical to a clean one | M | B4 + decision D1 |
-| **B7** | **JAWS spike, ≤2 days.** Three numbers: a dealer quote, Assistive-Webdriver's last-commit date, and whether its JAWS path still runs. Any failure ⇒ ADR records **JAWS = OUT with the reason** and the ask is answered "2 of 3, honestly" | S | — |
+| **B5** | **Measure our own flake, with the prior now known.** Guidepup's CI gives 95.9% (VO) / 98.6% (NVDA) job-level **after up to 5 retries** — so single-attempt reliability is still unmeasured, and single-attempt is what a byte-identical bar requires. `probe/at-flake.mjs`, N=30 consecutive runs, **retries: 0**, one machine, idle: how many produce byte-identical announcement logs. Any nonzero number settles the quarantine permanently | M | B6 (or hand-driven first, cheaper) |
+| **B6** | **NVDA harness first, not VoiceOver** — push-based capture, 98.6% vs 95.9%, and 6× cheaper per runner-minute. Advisory output only. Typed `AT-LANE-UNAVAILABLE` with cause (`at-not-installed`/`permission-denied`/`remote-disabled`) — an empty log must not be byte-identical to a clean one. **Pin an exact AT version**, since a Guidepup bump can silently change the AT underneath | M | B4 |
+| **B6a** | VoiceOver harness, second. Its AppleScript polling is the mechanism W3C ruled out in 2022, so expect the lower ceiling and do not treat a VO miss as evidence about the page until B5 has a single-attempt number | M | B6, decision D1 |
+| **B7** | **JAWS: confirm the undocumented server, then buy a licence.** Not "does a path exist" — it does (`REMOTECOMMANDSERVER=1` → `ws://127.0.0.1:9002/session`, first-party, in W3C's CI). ≤2 days to confirm it works on a current JAWS build and that AT Driver's `interaction.capturedOutput` yields usable text. **Do not use demo mode** — the EULA is silent on automation, and farming 40-minute windows via snapshot restore is exactly what Vispero sells JAWS Inspect for. Professional Subscription is **$1,003/yr**, which is not the expensive part of this plan | S | — |
 | **B8** | **Consume ARIA-AT's published per-AT results as data.** PLAN §3 already answers this — *"No, consume as data"*. The cheapest, flake-free, licence-free source of real-AT knowledge is sitting unconsumed while the expensive one is being planned | M | — |
 | **B9** | Advisory AT evidence in the draft PR (`## Assistive technology (advisory — not a gate)`). Real demand signal: DMSMVR-4209 writes AT verification into its own acceptance criteria | S | B6 |
 | **B10** | NVDA lane — **ADR 0004 explicitly declines this.** Native Windows is "best-effort only", the headless pipeline "unsupported", and no session has ever booted a Windows box. Requires meeting ADR 0004's own bar on Windows first | L | B4–B6 + ADR 0004 amendment |
 | **B11** | CI does not exist (no `.github/`, every gate a local `node eval/…`). If CI is wanted, build it for the deterministic lane first and price everything else against that | L | — |
 
-### The verified costs
+### The verified costs — **CORRECTED 2026-08-14 after a second research pass**
 
-- **Guidepup drives VoiceOver (macOS) and NVDA (Windows). It does not support JAWS.**
-- **`@guidepup/setup` on macOS writes to the TCC database and therefore requires disabling System
-  Integrity Protection**, which its own docs warn has *"serious security implications"*.
-- **There is no headless mode** — guidepup issue #83 asks for one and is closed `wontfix`. A run owns
-  the desktop session and locks the machine.
-- **JAWS has no vendor automation API.** The JAWS Script API scripts JAWS's behaviour inside
-  applications; it is not a harness interface. The vendor's answer to "capture what JAWS said" is
-  JAWS Inspect, a separate paid human tool. The one real path is `AmadeusITGroup/Assistive-Webdriver`
-  — NVDA and JAWS in a VM, keystrokes at hypervisor level, speech via a TTS shim — which means a
-  Windows VM per run plus a per-seat licence.
-- **W3C AT Driver is a draft** with an NVDA-only implementation. No JAWS, no VoiceOver.
+An earlier draft of this section was wrong on four counts. Corrections below are verified against
+primary sources, two of them re-checked directly.
+
+- **NVDA should lead, not VoiceOver.** The capture mechanisms are not equivalent. NVDA uses a
+  **push/event stream** — a TLS socket to `127.0.0.1:6837`, i.e. NVDA's Remote Access, merged into
+  NVDA **core** in 2025.1. VoiceOver uses **AppleScript polling** with a word-count-based wait
+  estimate (`APPROX_WORDS_PER_SECOND = 90/12`) and comments in Guidepup's own source reading *"Attempt
+  to combat VO picking up previous spoken phrase"*. **W3C ruled this exact mechanism out in 2022**
+  (`w3c/at-driver#32`: polling can miss vocalizations dispatched between queries and cannot detect
+  repeated utterances), and Guidepup's maintainer confirmed the consequences in 2024. Windows runners
+  are also **$0.010/min vs macOS $0.062/min — 6× cheaper.** More reliable *and* cheaper.
+- **~~JAWS has no vendor automation API.~~ FALSE. JAWS ships a first-party AT Driver server inside
+  `jfw.exe` today.** **[verified here, primary source]** W3C's own ARIA-AT CI
+  (`bocoup/aria-at-gh-actions-helper`) installs JAWS with `MSIProperties=REMOTECOMMANDSERVER=1` and
+  connects to `ws://127.0.0.1:9002/session`. The asymmetry is decisive: **NVDA needs a third-party
+  add-on plus a separate Go server process on `:3031`; JAWS needs one MSI property.** No SAPI shim, no
+  VM, no demo-mode licensing risk. **The real risk is that Vispero documents none of this** — three
+  independent searches found no first-party mention of `REMOTECOMMANDSERVER`, port 9002 or AT Driver.
+  Treat it as an undocumented API that can vanish in a point release, and pin the JAWS version.
+- **~~SIP must be disabled.~~ Not for hosted CI.** **[verified here, primary source]** GitHub's macOS
+  runner images already write `/private/var/db/Accessibility/.VoiceOverAppleScriptEnabled` at
+  image-build time, guarded by `csrutil status`. On hosted runners Guidepup only touches the *user*
+  TCC DB plus a `defaults` key. **SIP is only a decision for a developer Mac or a persistent
+  self-hosted runner** — and there it is a real one, since the setup grants Full Disk Access,
+  Accessibility and Screen Capture to `/bin/bash` and `sshd`.
+- **~~Guidepup is stale.~~ The real-AT packages ship every few weeks** — `@guidepup/guidepup` 0.33.0
+  published 2026-08-09. **It is `@guidepup/virtual-screen-reader` — the one this repo actually depends
+  on — that is frozen**, last released 2025-05-19, every commit since then Dependabot. The repo
+  depends on the stale part of a healthy stack.
+- **Real ATs on stock GitHub-hosted runners work today** — Guidepup's own CI is green on
+  `[macos-14,15,26] × [chromium,firefox,webkit]` and `[windows-2022,2025] × [chromium,firefox]`, via
+  two commands. Not a research problem.
+- **Headless is still impossible, and it is unparallelisable** — `headless: false`, **`workers: 1`,
+  `fullyParallel: false`** in Guidepup's own shipped config: *"We can only run a single instance of
+  Screen Readers"*. **Wall-clock, not runner price, is the cost driver.**
+- **A flake number now exists** — derived from Guidepup's own post-merge CI, 2025-07 → 2026-08:
+  VoiceOver **95.9% job-level** (402/419), NVDA **98.6%** (213/216). Two caveats that matter more than
+  the numbers: those are **after up to 5 retries per test**, and at workflow level VoiceOver is
+  **67.3%**, because a ~4% per-job failure compounds across a 9-cell matrix (0.959⁹ = 0.685). The
+  ~3-point NVDA advantage is exactly what the push-vs-poll mechanism predicts.
+- **W3C AT Driver is an Editor's Draft** (16 July 2026, never published to `/TR/`), but implementations
+  exist for all three: NVDA (third-party add-on), VoiceOver (`@bocoup/macos-at-driver-server` 0.1.3),
+  and JAWS (first-party, undocumented). Its `interaction.capturedOutput` event is the push-based
+  announcement stream designed to replace polling.
+- **AT version churn is a first-class determinism hazard.** JAWS 2026's *December update* changed what
+  JAWS says on **every page load** ("JAWS No Longer Reads Web Pages Automatically When Loaded"), and
+  its AI Labeler now generates sentence-length descriptions for unlabeled graphics — non-reproducible
+  by construction. Guidepup's own NVDA pin sat at 2021.3.1 until 2026-06-28 and then jumped to
+  2026.1.1 in one step, so **upgrading `@guidepup/guidepup` can silently change the AT you assert
+  against.** Copy ARIA-AT's discipline: pin an `exactAtVersion`, not a floor.
 
 ---
 
@@ -277,10 +317,11 @@ need ("do real screen readers handle what we ship?") outright.
 
 | | Decision | Why it blocks |
 |---|---|---|
-| **D1** | **Disable SIP on a Mac?** Guidepup's macOS setup writes to the TCC database and requires it. Its own docs warn of "serious security implications" | Blocks B6, and therefore the entire VoiceOver lane |
+| **D1** | **SIP — only if you want VoiceOver on a developer Mac or a persistent self-hosted runner.** Hosted GitHub runners already have it handled at image-build time, so this is **not** a blocker for CI. On a dev Mac it grants Full Disk Access, Accessibility and Screen Capture to `/bin/bash` and `sshd` | Blocks B6a only, not the AT lane as a whole |
 | **D2** | **Does "Safari" mean Playwright WebKit or real Safari?** WebKit is CI-able today, one install line. Real Safari needs `safaridriver` — WebDriver only, macOS host, one session at a time, no CDP, **not drivable by Playwright**, i.e. a second `Substrate` implementation | Sizes all of workstream A |
-| **D3** | **JAWS budget.** No vendor automation API; the only path is a Windows VM per run plus a per-seat licence. Freedom Scientific publishes no prices | B7 either returns a quote or records JAWS = OUT |
-| **D4** | **Is a machine-locking, non-headless, nonzero-flake lane acceptable at all**, given the repo's credibility rests on byte-identical reproducibility? | Decides whether B5/B6 ever start |
+| **D3** | **JAWS licence — $1,003/yr Professional** (or $319 for a 90-day timed licence to run B7). The capability is free and first-party; the licence is the cost. **Demo mode is not an acceptable CI basis** | B7 |
+| **D4** | **Is a non-headless, `workers: 1`, nonzero-flake lane acceptable at all**, given the repo's credibility rests on byte-identical runs? The honest framing: it will never meet that bar, which is why it stays advisory. The question is whether advisory evidence is worth the wall-clock | Decides whether B5/B6 ever start |
+| **D5** | **CI host.** This repo has no CI at all. Real ATs cannot parallelise (`workers: 1`), so the cost is wall-clock, not the $0.062/min macOS rate. Build CI for the deterministic lane first and price the AT lane against that measured baseline | B11, and the real cost of B6 |
 
 ---
 
@@ -289,7 +330,16 @@ need ("do real screen readers handle what we ship?") outright.
 - **Calibration numbers in C1/C2 are predictions, not measurements.** They were computed by running
   axe directly per case; calibration compiles a Gate 0 spec and runs `verify()`. The repo already
   documents that gap for `bc659a`. Confirm by running before trusting.
-- **No published flake rate for real-AT automation exists, from anyone.** That is why B5 exists.
+- **No one has *published* a flake rate for real-AT automation.** The 95.9%/98.6% figures above were
+  derived from Guidepup's own CI history this session, not taken from a vendor or a study — and they
+  are post-retry. Treat them as a prior, not a measurement of what this repo would see.
+- **Vispero documents none of the JAWS AT Driver capability.** It works and W3C runs it in production,
+  but there is no support contract behind it and no announcement to point at. It can vanish.
+- **This section was rewritten after a second research pass falsified four claims in the first
+  draft** (Guidepup staleness, the SIP requirement, the absence of a JAWS automation path, and the
+  VoiceOver-first ordering). Both load-bearing corrections were re-verified against primary sources.
+  The lesson is the repo's own: a plan built on a single research pass is a plan built on one
+  reading.
 - **Headed Firefox was not measured** — the P0 stick may be a headless artifact. It is still a wrong
   verdict in the configuration the repo actually runs.
 - **Whether Guidepup's VoiceOver integration drives real Safari or Playwright's WebKit** is unverified
