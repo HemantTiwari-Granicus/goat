@@ -58,6 +58,24 @@ the engine did not deliver the key.** The second must abstain, never fail. This 
 
 Ship this before anything else in workstream A.
 
+> **DONE 2026-08-14 — and two claims above are wrong.** See
+> [SESSION-REPORT-A0-engine-tab.md](./SESSION-REPORT-A0-engine-tab.md); the guard is
+> `packages/a11y-verify/test/engine-tab-delivery.test.ts`.
+>
+> 1. **Not "all four cells".** Firefox was measured **correct in 3 of 4**. The defect is not about
+>    `body` scope — it fires for **any scope containing the document's last tab stop**, which for a
+>    component harness is the component itself. Larger blast radius than recorded, not smaller.
+> 2. **The key IS delivered.** A `keydown` for Tab arrives and is not cancelled; Firefox's focus
+>    manager declines to act on it. "Did not deliver the key" names the wrong mechanism.
+> 3. **A worse defect sat next to the recorded one.** `focus-trapped-in-dialog` reads the same
+>    `trapped` outcome as a **PASS**, so on Firefox a region with no trap at all was certified as
+>    containing focus — a **false PASS**, invisible to calibration because calibration runs on
+>    Chromium.
+> 4. **"A Tab that moved nothing ⇒ abstain" would have been the wrong fix.** A `blur`→refocus trap
+>    also moves nothing, and that rule would have stopped detecting it on all three engines. The
+>    discriminator is what the *page* did: cancelling the key, or a `focusout` proving focus left and
+>    was taken back. Neither ⇒ the engine, ⇒ abstain.
+
 ---
 
 ## Workstream A — cross-browser (do this first)

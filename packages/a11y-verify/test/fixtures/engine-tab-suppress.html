@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Engine tab delivery — a trap that only suppresses the key</title>
+  </head>
+  <body>
+    <!--
+      The third real-trap idiom and the hardest control: the page cancels Tab
+      and does nothing else. Focus does not move, no `focusout` fires, and the
+      only thing separating this from a broken engine is that the PAGE marked
+      the event handled.
+
+      This is the case that decides the order of the checks in `tabOutOfScope`:
+      `defaultPrevented` must be consulted before "focus never left", or this
+      genuine SC 2.1.2 failure abstains.
+    -->
+    <div id="suppress-trap">
+      <button id="s1">S1</button>
+    </div>
+
+    <button id="outside">Outside</button>
+
+    <script>
+      document.getElementById('s1').addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') e.preventDefault();
+      });
+    </script>
+  </body>
+</html>

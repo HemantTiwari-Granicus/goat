@@ -217,6 +217,18 @@ async function runScenario(
             `focus had not left ${scope} after ${MAX_TAB_STOPS} presses and no cycle was ` +
               `observed — the region may simply be larger than the budget`,
           );
+        case 'engine-ignored-tab':
+          // Previously a confident FAIL on correct markup. Measured on Firefox
+          // 1538 headless: focus never leaves the document's LAST tab stop, so
+          // every scope containing it — which for a component harness is the
+          // component itself — reported a cycle and failed.
+          return undecided(
+            id,
+            `Tab reached the page and focus did not move, while ${session.engine} reported ` +
+              `nothing that would explain it: the page did not cancel the key and focus never ` +
+              `left the element. A trap has to hold focus by doing one or the other, so this ` +
+              `is the engine declining to act on Tab, not evidence about ${scope}.`,
+          );
         case 'could-not-enter':
           // Previously returned "can leave" — i.e. a PASS. A region we failed to
           // focus into tells us nothing about whether it traps.
@@ -245,6 +257,20 @@ async function runScenario(
             id,
             `focus had not left ${dialog} after ${MAX_TAB_STOPS} presses, but no cycle was ` +
               `observed, so containment is not established`,
+          );
+        case 'engine-ignored-tab':
+          // The dangerous direction, and the one calibration cannot see because
+          // calibration runs on Chromium. Measured on Firefox: `#clean-last` —
+          // three plain buttons, no script, no trap of any kind — returned
+          // `trapped`, and this case turned that into "focus cycled within the
+          // dialog without escaping". A false PASS certifying containment that
+          // does not exist.
+          return undecided(
+            id,
+            `focus did not move on Tab and ${session.engine} reported nothing that would ` +
+              `explain it — the page neither cancelled the key nor took focus back. A Tab the ` +
+              `engine ignored looks identical to perfect containment, so ${dialog} holding ` +
+              `focus is not established.`,
           );
         case 'could-not-enter':
           return undecided(id, `could not place focus inside ${dialog}`);
@@ -1192,7 +1218,108 @@ async function collectTabStops(page: Page, scope: string): Promise<TabWalk> {
   return { stops, truncated, opaqueRegion };
 }
 
-type TrapOutcome = 'escaped' | 'trapped' | 'budget-exhausted' | 'could-not-enter';
+type TrapOutcome =
+  | 'escaped'
+  | 'trapped'
+  | 'budget-exhausted'
+  | 'could-not-enter'
+  /**
+   * Tab arrived, the page did nothing with it, and focus still did not move —
+   * so the stall is the engine's and nothing about the markup can be read off
+   * it. Measured, not inferred; see `tabStalled` below for the truth table.
+   */
+  | 'engine-ignored-tab';
+
+/** Where focus is, plus what the page did with the Tab press that put it there. */
+interface Sample {
+  readonly inside: boolean;
+  readonly body?: boolean;
+  /** Identity of the focused node, set only when it is inside the scope. */
+  readonly identity?: string;
+  /** Identity of the focused node wherever it is — `BODY`/`NONE` off-content. */
+  readonly position: string;
+  /** Running total of Tab keydowns seen on the document. */
+  readonly tabCount: number;
+  /** The page cancelled the most recent of them. */
+  readonly tabPrevented: boolean;
+  /** Running total of `focusout` events seen on the document. */
+  readonly focusOut: number;
+}
+
+/**
+ * Did the engine simply decline to act on Tab?
+ *
+ * "Focus did not move" has four causes and only three of them are about the
+ * markup. Measured on all three engines, one Tab press from the named state:
+ *
+ * | case                              | Tab seen | prevented | focusout | moved |
+ * |-----------------------------------|---------|-----------|----------|-------|
+ * | clean page, mid-document          | yes     | no        | 1        | yes   |
+ * | trap: `preventDefault` + refocus  | yes     | **yes**   | 1        | yes   |
+ * | trap: `preventDefault` only       | yes     | **yes**   | 0        | no    |
+ * | trap: `blur` -> refocus           | yes     | no        | **1**    | no    |
+ * | **Firefox on the last tab stop**  | yes     | **no**    | **0**    | no    |
+ *
+ * The last row is the only one where focus stayed put with nothing the page did
+ * to explain it: it did not cancel the key, and focus never left, so no handler
+ * of the page's ever ran. A page cannot hold focus invisibly — holding it means
+ * either cancelling the key or letting it go and taking it back, and both are
+ * observable. What is left is the engine, and the honest answer is that keyboard
+ * behaviour cannot be measured here.
+ *
+ * An undelivered press joins that row rather than deciding: a page CAN swallow
+ * the event before this probe sees it (a capture listener on `window` calling
+ * `stopPropagation`), and an unobservable cause is exactly what must not be
+ * turned into a verdict. Both directions of the guess are wrong — for
+ * `no-keyboard-trap` it invents a FAIL on clean markup, for
+ * `focus-trapped-in-dialog` a PASS on a dialog with no containment at all.
+ *
+ * Both readings are DELTAS against the state before the press. `reset()` reloads
+ * between assertions and that clears the probe, but nothing guarantees a reload
+ * between presses — so a `lastTab` left over from an earlier, cancelled press
+ * would otherwise be read as this press being cancelled, and the abstention
+ * would collapse back into the false verdict it exists to prevent.
+ */
+function tabStalled(state: Sample, prior: { tabCount: number; focusOut: number }): boolean {
+  const delivered = state.tabCount > prior.tabCount;
+  if (delivered && state.tabPrevented) return false;
+  if (state.focusOut > prior.focusOut) return false;
+  return true;
+}
+
+/**
+ * A passive record of what the page did with the last Tab press.
+ *
+ * Installed rather than inferred because "focus did not move" has three causes
+ * that demand three different verdicts, and only the page can tell them apart:
+ * it either cancelled the key, or let focus go and yanked it back, or did
+ * nothing at all. The listeners never call `preventDefault` and never move
+ * focus, so they cannot change the behaviour they measure; the gate already
+ * declares `mutatesPage`, and `opts.reset()` reloads between assertions, which
+ * is what clears them.
+ */
+async function installTabProbe(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const w = window as unknown as Record<string, unknown>;
+    if (w['__a11yTabProbe']) return;
+    const probe = { lastTab: null as KeyboardEvent | null, tabCount: 0, focusOut: 0 };
+    w['__a11yTabProbe'] = probe;
+    // Capture phase on `document`, so the record is taken before the page's own
+    // handlers run. `defaultPrevented` is read later, once dispatch is over.
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if ((e as KeyboardEvent).key !== 'Tab') return;
+        probe.tabCount++;
+        probe.lastTab = e as KeyboardEvent;
+      },
+      true,
+    );
+    document.addEventListener('focusout', () => {
+      probe.focusOut++;
+    }, true);
+  });
+}
 
 /**
  * Try to place focus inside `scope`, then see whether Tab can leave it.
@@ -1234,9 +1361,20 @@ async function tabOutOfScope(page: Page, scope: string): Promise<TrapOutcome> {
     .evaluate((el) => el === document.body || el === document.documentElement)
     .catch(() => false);
 
+  await installTabProbe(page);
+
   const visited = new Set<string>();
-  /** Where focus is now, relative to the scope, with a stable per-node identity. */
-  const sample = (): Promise<{ inside: boolean; body?: boolean; identity?: string }> =>
+  /**
+   * Where focus is now, relative to the scope, with a stable per-node identity —
+   * plus what the page did with the last Tab press.
+   *
+   * The probe readings are taken in the SAME round trip as the position on
+   * purpose. This loop runs up to `MAX_TAB_STOPS` times, so reading them
+   * separately would triple its cost; folded in here they are free, and the
+   * `focusOut` counter is read as a running total whose delta across one press
+   * is what matters.
+   */
+  const sample = (): Promise<Sample> =>
     page.evaluate(
       new Function('sel', `${PIERCE_HELPERS}
         // \`document.activeElement\` RETARGETS to the shadow host, so every tab
@@ -1248,10 +1386,27 @@ async function tabOutOfScope(page: Page, scope: string): Promise<TrapOutcome> {
         // \`collectTabStops\` has an equivalent guard; this walk never got one,
         // and \`focus-trapped-in-dialog\` is the one scenario that does not run
         // \`collectTabStops\` first, so the false-PASS was unprotected.
+        const probe = window['__a11yTabProbe'] || { lastTab: null, tabCount: 0, focusOut: 0 };
+        const ev = {
+          tabCount: probe.tabCount,
+          tabPrevented: !!(probe.lastTab && probe.lastTab.defaultPrevented),
+          focusOut: probe.focusOut,
+        };
         const el = __deepActive();
+        // A position for EVERY landing, including \`body\` and nothing-focused.
+        // Movement has to be decidable outside the scope too: focus parked on
+        // \`body\` is skipped rather than returned, so without this the stall
+        // there is invisible.
+        const stamp = function (n) {
+          n['__a11yTrapStamp'] = n['__a11yTrapStamp'] || ('t' + Math.random().toString(36).slice(2));
+          return n['__a11yTrapStamp'];
+        };
+        const position = !el ? 'NONE' : el === document.body ? 'BODY' : stamp(el);
         const root = __deepQuery(sel)[0];
-        if (!el || el === document.body) return { inside: false, body: true };
-        if (!root) return { inside: false, body: false };
+        if (!el || el === document.body)
+          return { inside: false, body: true, position: position, tabCount: ev.tabCount, tabPrevented: ev.tabPrevented, focusOut: ev.focusOut };
+        if (!root)
+          return { inside: false, body: false, position: position, tabCount: ev.tabCount, tabPrevented: ev.tabPrevented, focusOut: ev.focusOut };
         const contains = root === el || root.contains(el) ||
           (root.shadowRoot && root.shadowRoot.contains(el)) ||
           (function () {
@@ -1265,16 +1420,41 @@ async function tabOutOfScope(page: Page, scope: string): Promise<TrapOutcome> {
             }
             return false;
           })();
-        if (!contains) return { inside: false, body: false };
-        el['__a11yTrapStamp'] = el['__a11yTrapStamp'] || ('t' + Math.random().toString(36).slice(2));
-        return { inside: true, identity: el['__a11yTrapStamp'] };
-      `) as (sel: string) => { inside: boolean; body?: boolean; identity?: string },
+        if (!contains)
+          return { inside: false, body: false, position: position, tabCount: ev.tabCount, tabPrevented: ev.tabPrevented, focusOut: ev.focusOut };
+        return { inside: true, identity: position, position: position, tabCount: ev.tabCount, tabPrevented: ev.tabPrevented, focusOut: ev.focusOut };
+      `) as (sel: string) => Sample,
       scope,
-    ) as Promise<{ inside: boolean; body?: boolean; identity?: string }>;
+    ) as Promise<Sample>;
+
+  let prev = await sample();
 
   for (let i = 0; i < MAX_TAB_STOPS; i++) {
+    const priorPosition = prev.position;
+    const prior = { tabCount: prev.tabCount, focusOut: prev.focusOut };
+
     await page.keyboard.press('Tab');
     let state = await sample();
+    prev = state;
+
+    // Focus did not move. Before this can mean anything about the markup, the
+    // engine has to be ruled out — see `tabStalled`.
+    if (state.position === priorPosition) {
+      let stalled = tabStalled(state, prior);
+      if (stalled) {
+        // One more look, from the same baseline. A trap that re-focuses on a
+        // timer (`onblur="setTimeout(() => this.focus(), 10)"`, a real ACT
+        // corpus pattern) fires its `focusout` after the sample that follows
+        // the press — and that late event is the whole difference between a
+        // genuine trap and a broken engine.
+        await page.waitForTimeout(60);
+        const settled = await sample();
+        prev = settled;
+        stalled = settled.position === priorPosition && tabStalled(settled, prior);
+        if (stalled) return 'engine-ignored-tab';
+        state = settled;
+      }
+    }
 
     // Chromium's native `<dialog>.showModal()` focus cycle passes THROUGH
     // `document.body` at its wrap point. Treating body as outside reported the
@@ -1295,6 +1475,7 @@ async function tabOutOfScope(page: Page, scope: string): Promise<TrapOutcome> {
       // one transition where it can change the answer.
       await page.waitForTimeout(60);
       const settled = await sample();
+      prev = settled;
       if (!settled.inside) return 'escaped';
 
       // Focus was pulled BACK inside. **That is an observation, not a

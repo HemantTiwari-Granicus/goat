@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Engine tab delivery — a trap that refocuses instead of preventing</title>
+  </head>
+  <body>
+    <!--
+      The second real-trap idiom, and the control that keeps the stuck-Tab fix
+      honest. This trap never calls `preventDefault`: it lets focus leave and
+      yanks it straight back, so from a sampler's point of view focus "did not
+      move" — exactly what a broken engine looks like.
+
+      What separates them is that focus really did leave here, and the document
+      saw a `focusout` for it. `preventDefault` is therefore not the only
+      evidence a page can supply, which is why the fix looks for both.
+    -->
+    <div id="refocus-trap">
+      <button id="r1">R1</button>
+    </div>
+
+    <button id="outside">Outside</button>
+
+    <script>
+      // Synchronous re-focus in the blur handler: focus never visibly lands
+      // anywhere else, and no key event is prevented.
+      document.getElementById('r1').addEventListener('blur', (e) => {
+        e.target.focus();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Engine tab delivery — clean markup</title>
+  </head>
+  <body>
+    <!--
+      Deliberately trivial and script-free. Every keyboard verdict measured
+      against this page is a statement about the ENGINE, because there is
+      nothing here for the markup to get wrong: three plain buttons in a
+      region, with focusable content on either side of it.
+    -->
+    <button id="before">Before</button>
+
+    <div id="clean">
+      <button>C1</button><button>C2</button><button>C3</button>
+    </div>
+
+    <button id="after">After</button>
+
+    <!--
+      The same clean region again, but holding the document's LAST tab stop.
+      That is the discriminator: the engine stick is a property of the last
+      focusable element, not of `body`, so an inner scope containing it is
+      affected exactly as the whole document is. A component harness renders
+      the component and nothing after it, which is why this is the common
+      case rather than the edge one.
+    -->
+    <div id="clean-last">
+      <button>L1</button><button>L2</button><button>L3</button>
+    </div>
+  </body>
+</html>

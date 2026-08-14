@@ -455,17 +455,27 @@ retargets to the host, so it abstained on every shadow root — blind on exactly
 surface. It pierces now; an iframe still abstains, but **only when it is inside the region under test**
 (one unrelated iframe used to make every behaviour assertion on the page INCONCLUSIVE).
 
-**Cross-engine G6 is measured, and two of three engines cannot support it:**
-- **Firefox** — focus enters an iframe and NEVER leaves from the parent document, so the walk burned its
-  budget and blamed the budget. The skip is bounded now: seeing the same frame twice abstains with the
-  iframe reason.
-- **WebKit** — Tab reaches neither buttons nor most controls unless macOS "Full Keyboard Access" is on,
-  which Playwright does not expose. Measured on three plain buttons: Chromium walks all three, WebKit
-  yields `iframe → BODY → iframe → BODY`. "No focusable elements" was a confident lie about correct
-  markup; the gate now proves they are programmatically focusable and says the engine's tab order
-  excludes them.
-- **Keyboard behaviour is therefore Chromium-only in practice.** Not a limitation to paper over — an
-  engine that cannot Tab to a button cannot verify keyboard access.
+**Cross-engine G6 is measured. Two claims that stood here were wrong, and both were corrected by
+measurement on 2026-08-14** (`test/engine-tab-delivery.test.ts` is the standing guard; it measures all
+three engines rather than asserting from one):
+- **Firefox** — the recorded claim was that focus enters an iframe and never leaves. True, but it
+  named the harmless half. **No iframe is required**: Firefox headless never moves focus off the
+  document's *last* tab stop. The trap walk saw focus land on a node it had already visited, called it
+  a closed cycle, and produced two confident wrong answers — `no-keyboard-trap` FAILED three plain
+  buttons with no script on the page, and `focus-trapped-in-dialog` PASSED a region with no
+  containment at all. The second is a **false PASS**, and calibration cannot see it because
+  calibration runs on Chromium. Scope is not `body`: it is any scope containing the last tab stop,
+  which for a component harness is the component itself. Both now abstain — see `tabStalled`.
+- **WebKit** — the recorded claim, *"Tab reaches neither buttons nor most controls"*, is **false**.
+  Measured: WebKit tabs through three plain buttons and wraps correctly, and every cell of the trap
+  matrix matches Chromium exactly. What it excludes is **links**, which is Safari's documented
+  default. The `iframe → BODY` walk that produced the original claim was a property of that fixture,
+  not of the engine.
+- **Keyboard behaviour is therefore NOT Chromium-only.** WebKit agrees with Chromium on all 9 cells
+  of the trap matrix; Firefox agrees on 6 and honestly abstains on 3. The real limitation is
+  narrower and worth stating precisely: an engine that will not act on Tab cannot be used to *confirm*
+  keyboard access, but it can still *detect* a trap — all three engines catch all three real trap
+  idioms (`preventDefault`, `preventDefault`+refocus, and `blur`→refocus).
 
 **Still open (measured, not fixed):** the 7/10 ticket run is against reproduced markup, **not a live
 Apex** — and that is still the honest headline: the bot has never fixed a real open ticket. The other

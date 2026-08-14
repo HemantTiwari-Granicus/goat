@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Engine tab delivery — a real keyboard trap</title>
+  </head>
+  <body>
+    <!--
+      A genuine SC 2.1.2 violation, and the control for the clean page next to
+      it. `#outside` exists so that "focus cannot leave" is a real claim: there
+      IS somewhere else to go and Tab can never get there.
+
+      The trap MOVES focus on every press (t1 -> t2 -> t1), which is what makes
+      it the right control for the stuck-Tab fix: a cycle is observable as a
+      revisited node, and no engine's failure to deliver Tab can imitate it.
+    -->
+    <div id="trap">
+      <button id="t1">T1</button><button id="t2">T2</button>
+    </div>
+
+    <button id="outside">Outside</button>
+
+    <script>
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab') return;
+        e.preventDefault();
+        const items = [document.getElementById('t1'), document.getElementById('t2')];
+        const i = items.indexOf(document.activeElement);
+        items[(i + 1) % items.length].focus();
+      });
+    </script>
+  </body>
+</html>
