@@ -19,11 +19,7 @@ import { extname } from 'node:path';
 import { compileFromRule, hasTemplate } from '@wcag-bot/gate0';
 import { summarise, formatReport } from './calibration-report.mjs';
 import {
-  createRulesGate,
-  createAriaSnapshotGate,
-  createCdpAxTreeGate,
-  createBehaviorGate,
-  createContrastGate,
+  createStandardGates,
   verify,
 } from '../dist/index.js';
 
@@ -170,13 +166,7 @@ async function runCase(tc) {
         // PASSes — without this the 123 `passed` cases would all read
         // INCONCLUSIVE and the confirm direction would be unmeasurable.
         run: 'unpatched',
-        gates: [
-          createRulesGate(session),
-          createAriaSnapshotGate(session),
-          createCdpAxTreeGate(session),
-          createContrastGate(session),
-          createBehaviorGate(session, { reset }),
-        ],
+        gates: createStandardGates(session, { reset }),
       });
       return {
         ...base(tc),
@@ -237,7 +227,10 @@ const stable = [...results]
       ? r
       : { ...r, reasons: r.reasons.map((x) => String(x).split(ORIGIN).join('http://harness')) },
   );
-writeFileSync(join(corpus, 'derived/calibration-full.json'), JSON.stringify(stable, null, 1));
+writeFileSync(
+  process.env.GATE_PARITY_OUT ?? join(corpus, 'derived/calibration-full.json'),
+  JSON.stringify(stable, null, 1),
+);
 
 // ---------- report ----------
 //
@@ -248,4 +241,6 @@ writeFileSync(join(corpus, 'derived/calibration-full.json'), JSON.stringify(stab
 // `89/103` — and it silently held the false-PASS denominator open over cases
 // nobody measured.
 for (const line of formatReport(summarise(results, testcases.length))) console.log(line);
-console.log('\nwrote derived/calibration-full.json');
+console.log(
+  `\nwrote ${process.env.GATE_PARITY_OUT ?? 'derived/calibration-full.json'}`,
+);

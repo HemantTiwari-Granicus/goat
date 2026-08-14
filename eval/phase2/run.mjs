@@ -25,7 +25,7 @@ import { writeFileSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { compileFromKey } from '@wcag-bot/gate0';
-import { PlaywrightSubstrate, applySetup, createBehaviorGate, createAriaSnapshotGate, createCdpAxTreeGate, createDomGate, verify } from '@wcag-bot/a11y-verify';
+import { PlaywrightSubstrate, applySetup, createStandardGates, verify } from '@wcag-bot/a11y-verify';
 import { applyPatch, checkPatchScope, createCodemodFixer } from '@wcag-bot/codemod';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -231,7 +231,7 @@ async function check(t, file, run) {
   const r = await verify({
     spec,
     run,
-    gates: [createAriaSnapshotGate(session), createCdpAxTreeGate(session), createDomGate(session), createBehaviorGate(session, { reset })],
+    gates: createStandardGates(session, { reset }),
   });
   return r;
 }
@@ -421,4 +421,7 @@ if (other.length) {
   for (const r of other) console.log(`  ${r.key} [${r.outcome}]: ${r.detail}`);
 }
 
-writeFileSync(join(HERE, 'results.json'), JSON.stringify(results, null, 2));
+writeFileSync(
+  process.env.GATE_PARITY_OUT ?? join(HERE, 'results.json'),
+  JSON.stringify(results, null, 2),
+);
