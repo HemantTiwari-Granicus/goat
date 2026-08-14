@@ -103,6 +103,11 @@ export const BehaviorScenarioSchema = z.enum([
   'activation-moves-focus-to-target',
   /** Pointer activation reaches the target rather than being eaten by a blur handler. DMSMVR-5071. */
   'pointer-activation-reaches-target',
+  /**
+   * Keyboard focus on each action in a group exposes a non-empty accessible description
+   * (tooltip / aria-describedby that resolves). DMSMVR-5139. CDP-only: AriaNode has no description.
+   */
+  'focus-exposes-description',
 ]);
 
 /**

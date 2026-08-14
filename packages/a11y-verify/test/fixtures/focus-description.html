@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>focus-exposes-description fixtures</title>
+  <style>
+    .actions { display: flex; gap: 8px; margin: 16px 0; padding: 8px; border: 1px solid #ccc; }
+    .actions button { min-width: 2rem; min-height: 2rem; }
+    .tip { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    /* Tooltip content only under :focus-visible — keyboard-shaped focus. */
+    #pass-actions button .tip { display: none; }
+    #pass-actions button:focus-visible .tip {
+      display: block;
+      position: static;
+      width: auto;
+      height: auto;
+      left: auto;
+      overflow: visible;
+      background: #222;
+      color: #fff;
+      padding: 2px 6px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <a href="#pass-actions" id="before-pass">before pass</a>
+
+  <!-- PASS: icon-only actions; tooltip wired to focus via aria-describedby + visible tip. -->
+  <section id="pass-actions" class="actions" aria-label="pass actions">
+    <button type="button" id="pass-edit" aria-label="Edit">
+      ✎<span class="tip" id="pass-edit-tip" role="tooltip">Edit this record</span>
+    </button>
+    <button type="button" id="pass-delete" aria-label="Delete">
+      ✕<span class="tip" id="pass-delete-tip" role="tooltip">Delete this record</span>
+    </button>
+  </section>
+
+  <!-- FAIL: tooltip appears on hover only; focus exposes nothing. -->
+  <section id="hover-only-actions" class="actions" aria-label="hover-only actions">
+    <button type="button" id="hover-edit" aria-label="Edit">✎</button>
+    <button type="button" id="hover-delete" aria-label="Delete">✕</button>
+    <div id="hover-tip" class="tip" role="tooltip">Edit this record</div>
+  </section>
+
+  <!--
+    FAIL (Apex Link.tsx trap): aria-describedby present on every action but the
+    referenced id does not exist. Measured 16/16 links on the landing page —
+    Link.tsx spreads aria-describedby unconditionally while Tooltip renders
+    conditionally. Attribute presence would PASS; resolved AX description FAILs.
+  -->
+  <section id="dangling-actions" class="actions" aria-label="dangling actions">
+    <button
+      type="button"
+      id="dangling-edit"
+      aria-label="Edit"
+      aria-describedby="tooltip-edit-missing"
+    >✎</button>
+    <button
+      type="button"
+      id="dangling-delete"
+      aria-label="Delete"
+      aria-describedby="tooltip-delete-missing"
+    >✕</button>
+  </section>
+
+  <!-- ABSTAIN: named group has no keyboard-focusable action. -->
+  <section id="no-focusable-actions" class="actions" aria-label="no focusable actions">
+    <span id="inert-edit" aria-label="Edit">✎</span>
+    <span id="inert-delete" aria-label="Delete">✕</span>
+  </section>
+
+  <script>
+    // PASS group: expose aria-describedby only when :focus-visible matches.
+    for (const btn of document.querySelectorAll('#pass-actions button')) {
+      const tip = btn.querySelector('.tip');
+      if (!tip) continue;
+      const sync = () => {
+        if (btn.matches(':focus-visible')) btn.setAttribute('aria-describedby', tip.id);
+        else btn.removeAttribute('aria-describedby');
+      };
+      btn.addEventListener('focus', () => requestAnimationFrame(sync));
+      btn.addEventListener('blur', () => btn.removeAttribute('aria-describedby'));
+    }
+
+    // FAIL group: aria-describedby only on pointer enter — never on focus.
+    const hoverTip = document.getElementById('hover-tip');
+    for (const btn of document.querySelectorAll('#hover-only-actions button')) {
+      btn.addEventListener('mouseenter', () => {
+        hoverTip.textContent = btn.id === 'hover-delete' ? 'Delete this record' : 'Edit this record';
+        btn.setAttribute('aria-describedby', 'hover-tip');
+      });
+      btn.addEventListener('mouseleave', () => btn.removeAttribute('aria-describedby'));
+      // Deliberately no focus/focusin handler.
+    }
+  </script>
+</body>
+</html>

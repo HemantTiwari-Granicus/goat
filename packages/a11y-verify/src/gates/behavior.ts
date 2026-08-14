@@ -9,6 +9,7 @@ import {
 import type { Page } from 'playwright';
 import type { Gate, GateContext, GateResult, AssertionOutcome } from '../types.js';
 import type { PageSession } from '../substrate/playwright.js';
+import { readAccessibleNodes } from '../ax/read.js';
 
 /**
  * G6 — keyboard and focus behaviour.
@@ -83,7 +84,7 @@ export function createBehaviorGate(session: PageSession, opts: BehaviorGateOptio
         const scope =
           typeof params['within'] === 'string' ? params['within'] : ctx.spec.target.selector;
         outcomes.push(
-          await runScenario(session.page, assertion.id, assertion.scenario, scope, params),
+          await runScenario(session, assertion.id, assertion.scenario, scope, params),
         );
       }
 
@@ -98,12 +99,13 @@ export function createBehaviorGate(session: PageSession, opts: BehaviorGateOptio
 }
 
 async function runScenario(
-  page: Page,
+  session: PageSession,
   id: string,
   scenario: BehaviorScenario,
   scope: string,
   params: Record<string, unknown>,
 ): Promise<AssertionOutcome> {
+  const page = session.page;
   // Refuse before touching the page. A name this scenario does not read used to
   // be dropped in silence, and the assertion then evaluated against `scope` —
   // a different element, and normally a wider one. Nothing failed, nothing
@@ -742,6 +744,83 @@ async function runScenario(
           ? `no click event fired on ${item} — something consumed the pointer sequence`
           : `${item} was removed from the page between mousedown and mouseup`,
         [item],
+      );
+    }
+
+    case 'focus-exposes-description': {
+      // DMSMVR-5139: tabbing through page actions must expose tooltip content.
+      // Decided from the CDP accessible description of the focused node —
+      // Playwright's AriaNode carries no description, so a snapshot route would
+      // pass this vacuously. Attribute presence alone is also wrong: Apex's
+      // Link.tsx spreads aria-describedby while the Tooltip is conditional, so
+      // 16/16 landing-page links pointed at an id that did not exist.
+      const actions = need('actions');
+      if (!actions) return undecided(id, `scenario requires params.actions`);
+
+      if (!session.supportsCdp) {
+        return undecided(
+          id,
+          `accessible description requires CDP, which is Chromium-only; this run used ${session.engine}`,
+        );
+      }
+
+      if ((await page.locator(actions).count()) === 0) {
+        return undecided(id, `${actions} matched no element`);
+      }
+
+      const focusables = await listFocusableInGroup(page, actions);
+      if (focusables.length === 0) {
+        return undecided(id, `${actions} contains no keyboard-focusable action`);
+      }
+
+      // Measured on Chromium (2026-08-14): both locator.focus() and a real Tab
+      // set :focus-visible=true; a mouse click does not. A tooltip wired only to
+      // :focus-visible therefore behaves the same under either keyboard-shaped
+      // delivery. This walk still Tabs after the first stop so the scenario
+      // matches the ticket's "tabbing through the page actions".
+      for (let i = 0; i < focusables.length; i++) {
+        const target = focusables[i]!;
+        if (i === 0) {
+          await page.locator(target.selector).first().focus().catch(() => undefined);
+        } else {
+          await page.keyboard.press('Tab');
+        }
+        await settle(page);
+
+        if (!(await isFocused(page, target.selector))) {
+          // Tab order can insert stops the enumerator skipped (e.g. hidden
+          // controls that later became focusable). Fall back to direct focus —
+          // measured equivalent to Tab for :focus-visible — before abstaining.
+          await page.locator(target.selector).first().focus().catch(() => undefined);
+          await settle(page);
+          if (!(await isFocused(page, target.selector))) {
+            return undecided(
+              id,
+              `${target.label} could not be focused, so its accessible description was never observed`,
+            );
+          }
+        }
+
+        const description = await readCdpDescription(session, target.selector);
+        if (description === undefined) {
+          return undecided(
+            id,
+            `could not read the CDP accessible description of ${target.label}`,
+          );
+        }
+        if (description.trim() === '') {
+          return failed(
+            id,
+            `every keyboard-focusable action in ${actions} exposes a non-empty accessible description on focus`,
+            `${target.label} has an empty accessible description on focus`,
+            [target.selector],
+          );
+        }
+      }
+
+      return passed(
+        id,
+        `${focusables.length} action(s) in ${actions} expose a non-empty accessible description on keyboard focus`,
       );
     }
 
@@ -1633,6 +1712,88 @@ async function describeActiveElement(page: Page): Promise<string> {
       return 'focus is on ' + el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + host;
     `) as () => string,
   );
+}
+
+interface FocusableInGroup {
+  readonly selector: string;
+  readonly label: string;
+}
+
+/**
+ * Keyboard-focusable elements inside a group, in document order, identified by a
+ * stable selector a later Tab walk can re-target.
+ *
+ * Focusability is established by attempting focus (same rule as countTabbable):
+ * a selector heuristic would admit `<input type="hidden">` and then abstain or
+ * fail for the wrong reason.
+ */
+async function listFocusableInGroup(page: Page, group: string): Promise<FocusableInGroup[]> {
+  return page.evaluate(
+    new Function('sel', `${PIERCE_HELPERS}
+      const root = __deepQuery(sel)[0];
+      if (!root) return [];
+
+      const collect = (node) => {
+        const out = [];
+        for (const el of node.querySelectorAll('*')) {
+          out.push(el);
+          if (el.shadowRoot) out.push(...collect(el.shadowRoot));
+        }
+        return out;
+      };
+
+      const found = [];
+      const seen = new Set();
+      for (const el of [root, ...collect(root)]) {
+        if (seen.has(el)) continue;
+        if (el.getAttribute && el.getAttribute('tabindex') === '-1') continue;
+        if (!el.focus) continue;
+        el.focus();
+        const active = __deepActive();
+        if (active !== el) continue;
+        seen.add(el);
+
+        let selector;
+        if (el.id) {
+          selector = '#' + CSS.escape(el.id);
+        } else {
+          // Fall back to an nth match of the tag within the group — unique enough
+          // for the fixtures and for a triager reading the FAIL line.
+          const tag = el.tagName.toLowerCase();
+          const peers = Array.from(root.querySelectorAll(tag));
+          const index = peers.indexOf(el);
+          selector = sel + ' ' + tag + ' >> nth=' + index;
+        }
+
+        const name =
+          el.getAttribute('aria-label') ||
+          el.getAttribute('name') ||
+          (el.id ? '#' + el.id : null) ||
+          el.tagName.toLowerCase();
+        found.push({ selector, label: String(name) });
+      }
+      return found;
+    `) as (sel: string) => FocusableInGroup[],
+    group,
+  );
+}
+
+/**
+ * CDP accessible description of the element `selector` matches, or `undefined`
+ * when this gate could not look. An absent description is returned as `''` so
+ * the caller can FAIL rather than abstain — a dangling aria-describedby is
+ * exactly that case.
+ */
+async function readCdpDescription(
+  session: PageSession,
+  selector: string,
+): Promise<string | undefined> {
+  const result = await readAccessibleNodes(session, selector, { preferCdp: true });
+  if (result.matched === 0) return undefined;
+  if (result.route !== 'cdp-ax-tree' || result.downgradeReason) return undefined;
+  const read = result.nodes[0];
+  if (!read || read.retargeted || !read.node) return undefined;
+  return read.node.description ?? '';
 }
 
 const passed = (assertionId: string, actual: string): AssertionOutcome => ({

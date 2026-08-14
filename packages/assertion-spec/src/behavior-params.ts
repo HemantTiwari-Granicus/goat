@@ -159,6 +159,15 @@ export const BEHAVIOR_SCENARIO_PARAMS: Readonly<
     within,
     sel('item', 'The element the pointer must actually activate. Defaults to the scope.'),
   ],
+  // Names its group outright — no `within` fallback. Same shape as
+  // `focus-moves-into-region-on-open`: an under-specified group would otherwise
+  // silently retarget to the spec target and verify the wrong subtree.
+  'focus-exposes-description': [
+    req(
+      'actions',
+      'The group of keyboard-focusable actions that must expose a non-empty accessible description on focus',
+    ),
+  ],
 };
 
 export function behaviorParamsFor(scenario: BehaviorScenario): readonly BehaviorParamSpec[] {
