@@ -9,7 +9,7 @@
 import { describe, it, expect } from 'vitest';
 import * as ts from 'typescript';
 import { buildPatch } from '../src/patch.js';
-import { checkScriptParses, refuseIfUnparseable } from '../src/parse-guard.js';
+import { checkScriptParses, dispositionForPath, refuseIfUnparseable } from '../src/parse-guard.js';
 import { eachOpenTag, endOfTag } from '../src/html/tags.js';
 import { setAttribute } from '../src/html/attrs.js';
 import { TRANSFORMS, type TransformResult } from '../src/transforms/index.js';
@@ -257,8 +257,16 @@ describe('post-transform re-parse guard', () => {
   it('does not re-parse .html (ACT corpus path stays open)', () => {
     const after = `<button onClick={() => go()}>ok</button>`;
     // HTML is not under the guard — even if it looks like JSX.
+    expect(dispositionForPath('page.html')).toBe('skip');
     expect(checkScriptParses('page.html', after).ok).toBe(true);
     expect(refuseIfUnparseable([{ path: 'page.html', after }], 'html')).toBeNull();
+  });
+
+  it('does not re-parse .css (CSS transforms stay open)', () => {
+    const after = `:focus { outline: 2px solid blue; }`;
+    expect(dispositionForPath('app.css')).toBe('skip');
+    expect(checkScriptParses('app.css', after).ok).toBe(true);
+    expect(refuseIfUnparseable([{ path: 'app.css', after }], 'css')).toBeNull();
   });
 
   it('accepts parseable TSX that a transform actually emits', () => {
@@ -266,5 +274,31 @@ describe('post-transform re-parse guard', () => {
     expect(checkScriptParses('B.tsx', after).ok).toBe(true);
     const sf = ts.createSourceFile('B.tsx', after, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
     expect(sf.statements.length).toBeGreaterThan(0);
+  });
+
+  it('fails closed on unverifiable source extensions (.vue / .svelte / .astro)', () => {
+    // Pre-fix: disposition was effectively "skip" for anything non-JS/TS —
+    // a truncated edit on a Vue SFC shipped with no parse check at all.
+    const after = `<template><button onClick={() = aria-label="Save"> go()}>x</button></template>`;
+    for (const path of ['Card.vue', 'Widget.svelte', 'Page.astro', 'theme.scss', 'form.erb'] as const) {
+      expect(dispositionForPath(path)).toBe('refuse');
+      expect(checkScriptParses(path, after).ok).toBe(false);
+      const refusal = refuseIfUnparseable([{ path, after }], 'test-unverifiable');
+      expect(refusal).not.toBeNull();
+      expect(refusal!.kind).toBe('unparseable-output');
+      expect(refusal!.reason).toMatch(/cannot verify/i);
+    }
+
+    const built = buildPatch({
+      codemod: 'test-unverifiable',
+      specId: 'spec-test',
+      edits: [{ path: 'Card.vue', before: '<template><button>x</button></template>', after }],
+      changes: ['would have been silent'],
+      houseStyle: PLAIN_FORM,
+    });
+    expect(built.ok).toBe(false);
+    if (built.ok) return;
+    expect(built.kind).toBe('unparseable-output');
+    expect(built.reason).toMatch(/cannot verify/i);
   });
 });
