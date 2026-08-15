@@ -506,6 +506,8 @@ describe('wcag provider', () => {
   it('is documented in the usage, including that it costs no model call', () => {
     expect(USAGE).toContain('wcag provider [--json]');
     expect(USAGE).toContain('does NOT call the model');
+  });
+
   it('documents ledger activation as never defaulted on', () => {
     expect(USAGE).toContain('--ledger');
     expect(USAGE).toContain('ledger: off');

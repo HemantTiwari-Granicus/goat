@@ -623,6 +623,7 @@ export interface RunTicketDeps {
     session: PageSession,
     reset: () => Promise<void>,
   ) => readonly Gate[];
+  /**
    * Experience ledger sink (LEARNING.md §2). Injected at the CLI boundary;
    * **absent means off.** The runner calls it once with the completed result and
    * never reads a record back. Verification (`a11y-verify`, Gate 0, this control
