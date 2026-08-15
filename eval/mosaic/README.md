@@ -33,8 +33,9 @@ node eval/mosaic/acceptance.mjs \
 - `--baseline-ref` is checked out into a **temporary** `git worktree` (`git worktree add --detach`),
   built, and served — the user's checkout is never touched.
 - `--fix-ref`, if given, gets the same treatment. **Omit it** to build and serve the target repo's
-  **current working tree in place** (zero writes) — the common case when you are iterating on an
-  uncommitted fix.
+  **current working tree in place** — the common case when you are iterating on an uncommitted fix.
+  This path leaves the target repo **git-clean** (verified after each run) but does write gitignored
+  build outputs (`node_modules/`, `dist/`) from `pnpm install` and `build:esm`.
 - Every flag is a usage error if explicitly passed empty, or if a required one is absent. Nothing is
   inferred from the environment, the working directory, or repo state — `--port` defaulting to
   10021 is a stated default in the contract, not an inferred one.
@@ -64,17 +65,20 @@ caller controls, and disagreeing with it is a caller error to report, not a call
 | 3 | baseline arm PASSed — vacuous, the defect never reproduced on `--baseline-ref` |
 | 4 | baseline FAILed as expected, but the fix arm FAILs too |
 | 5 | either arm abstained (oracle `INCONCLUSIVE`) or hit a harness error (worktree/build/storybook/timeout failure) — **never** counted as a PASS |
+| 6 | teardown failed — Storybook, a temp worktree, or the port was not cleaned up; stderr names what leaked and how to remove it manually |
 
 An abstain, an unresolved selector, or a story that never renders the target element is exit code 5,
 never 0 — that is this repo's founding-defect class, and both arms' evidence strings print to stderr
-either way so the cause is never silent.
+either way so the cause is never silent. Exit code 6 means the oracle verdict may have been reached
+but cleanup did not complete — check stderr for the manual-removal commands.
 
 ## Hygiene
 
 Storybook is stopped and the port's freedom is verified on every path, including errors
-(`try`/`finally` in `runArm`). Temporary worktrees are removed on every path. Both repos' git state
-is left untouched — verified in [REPORT.md](../../REPORT.md) by running `git status --short` in both
-after the real smoke run.
+(`try`/`finally` in `runArm`). Temporary worktrees are removed on every path. `SIGINT`/`SIGTERM`
+(and uncaught errors as a last resort) run the same idempotent cleanup routine. A teardown failure
+on any path is exit code 6, not 0. Both repos' git state is left untouched — verified in
+[REPORT.md](../../REPORT.md) by running `git status --short` in both after the real smoke run.
 
 ## Tests
 
