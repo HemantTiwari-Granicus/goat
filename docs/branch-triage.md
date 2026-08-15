@@ -7,10 +7,12 @@ gets a verdict before anything happens to it.
 **Done in that pass:** 29 merged branches deleted, 14 spent worktrees removed. Nothing unmerged
 was touched.
 
-**Updated later the same day.** The seven branches this table listed as "repair in progress" all
-merged; two more were archived under their standing verdicts (see [Archived branches](#archived-branches)).
-Six remain open. Archiving is not GC and does not violate the rule above — an unmerged branch
-still gets a verdict first, and the archive preserves it rather than deleting it.
+**Updated later the same day.** Of the sixteen branches this table was written about: the seven
+listed as "repair in progress" all merged, `work/jira-tiers` merged once it became the blocker on
+§7's current step, two were archived under their standing verdicts (see
+[Archived branches](#archived-branches)), and **six remain open**. Archiving is not GC and does not
+violate the rule above — an unmerged branch still gets a verdict first, and the archive preserves
+it rather than deleting it.
 
 **One near-miss worth recording.** `work/I1-variance` was *merged*, so it was a GC candidate —
 but its worktree held `eval/variance/` (a variance measurement harness: `provider.mjs`,
