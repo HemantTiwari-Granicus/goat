@@ -92,13 +92,16 @@ describe('the runner adapter', () => {
     expect(out.patch.provenance).toBe('codemod:strip-generic-aria-label');
   });
 
-  it('folds the refusal kind and evidence into the single reason string the contract allows', async () => {
+  it('folds the refusal kind and evidence into the single reason string the contract allows, AND carries it structurally', async () => {
     const fix = createRunnerFixer();
     const out = await fix(request({ hint: hint({ params: { section: 'nope' } }) }));
     expect(out.ok).toBe(false);
     if (out.ok) return;
     expect(out.reason).toContain('[target-not-found]');
     expect(out.reason).toContain('searched:');
+    // Bug 1: the runner's `refusalDispositionFromOutcome` prefers this field
+    // over parsing the bracket back out of `reason`.
+    expect(out.cause).toBe('target-not-found');
   });
 
   it('refuses when no hint names a codemod, rather than picking one', async () => {
