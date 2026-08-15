@@ -303,6 +303,15 @@ live while 208 tests were green and the pipeline reported 7 solved. Fixed, with 
 false-PASSes.** Fixed, with regression tests in `test/adversarial-round6.test.ts` and
 `adversarial-round7.test.ts`. The generalisable lessons:
 
+- **Treat "optional, with a safe-looking default" as a defect smell.** Ten fields have now
+  defaulted to the wrong side: `expectedAssertionIds: []`, `EMPTY_REGRESSION`, `.catch(() => -1)`,
+  `mutatesPage?`, `applyPatch?`, `ApplyOutcome.written?` — and, on 2026-08-15, four more of the
+  identical shape found in one day: `aggregateMetrics([])` returning `measured(0)` so an unmeasured
+  run reported a confident zero; `couldNotVerify` able to default to `[]` so "I verified everything"
+  and "I did not look" shared a representation; `severityRank`'s `indexOf` returning `-1` for an
+  unknown severity, ranking it *below* `low` and failing open; and `nonBlank`'s `.trim()` letting
+  eleven invisible codepoints through. **The tell is that the default is the reassuring answer.**
+  A default that means "nothing was wrong" is a claim, and an absent value cannot make a claim.
 - **Fix a class, not an instance.** Round 6 closed shadow-root blindness in G2b and G8. G7 and
   `retarget.ts` had the identical defect and were not revisited — G7 checked 1 of 2 nodes and PASSed,
   and the retarget guard let three ARIA-AT priority-1 assertions pass against an element whose real role

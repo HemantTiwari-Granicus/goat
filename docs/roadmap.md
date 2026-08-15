@@ -96,6 +96,33 @@ stale-`dist` trap) · branch GC with a verdict per unmerged branch
 **Earlier:** Phases 0–5 built; A0 (a live wrong verdict, and the obvious fix would have been
 wrong); B2 (the dead AT lane pinned at 0/0); the framework parsers; the portability audit.
 
+## What is broken or limited, honestly
+
+Read this before trusting any number above. Carried forward from the 2026-08-13 roadmap, with
+each item re-checked on 2026-08-15 — the ones that had become false were dropped.
+
+- **Assume the next review round finds more.** Fifteen adversarial rounds, every one finding real
+  defects in code with passing tests. 2026-08-15 made it sixteen: **six of six** branches put
+  under refutation came back with real defects, every one having reported green gates. Two of them
+  had blockers that mutation testing had already "passed".
+- **One ticket is not a rate.** STABLE-5 produced five verified sv-mosaic fixes, but they are
+  unreviewed, unpushed and un-QE'd. The ledger denominator is zero.
+- **The orchestrator still does not dequeue anything unattended.** The driver skeleton landed
+  2026-08-15 with real semantics, but it is ports and fakes — nothing is wired to the runner or
+  CLI, and it spawns no process and calls no model by design.
+- **Calibration cannot see G4** — `calibrate-full.mjs` never instantiates it (verified: zero
+  matches). A green calibration after a G4 change means "not measured", not "safe".
+- **The ACT corpus cannot see most of what review finds.** Of 1,134 fixtures, zero have custom
+  elements, slots, RTL, CSS transitions, `outline-offset`, a native `<dialog>`, a modern colour
+  syntax, or an accessible name needing YAML quoting. Calibration and adversarial review measure
+  disjoint things; green calibration after a review round means "no regression", never "verified".
+- **Keyboard verification is Chromium-only.** Firefox cannot tab past an iframe from the parent
+  document; WebKit will not Tab to a button unless macOS Full Keyboard Access is on. G2b is
+  Chromium-only because CDP is. Both abstain with an accurate reason rather than a wrong one.
+- **The fully-live `--classify` path cannot reach PR-READY on a name-absence ticket** —
+  `UNRESOLVABLE-SELECTOR`, measured twice, for a structural reason: `resolve.ts` matches a target
+  by accessible name, and the ticket's whole defect is that the name is missing.
+
 ## Still open, stated plainly
 
 - **No git remote.** The entire project exists on one disk plus `~/wcag-bot-backups/*.bundle`.
