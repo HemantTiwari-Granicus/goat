@@ -252,6 +252,8 @@ importers:
         specifier: workspace:*
         version: link:../runner
 
+  packages/driver: {}
+
   packages/fix-agent:
     dependencies:
       '@wcag-bot/assertion-spec':

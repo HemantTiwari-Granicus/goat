@@ -1,0 +1,887 @@
+import { BudgetLedger, type BudgetSnapshot, type CostReading } from './budget.js';
+import {
+  CHECKPOINT_SCHEMA_VERSION,
+  parseCheckpoint,
+  type Checkpoint,
+  type CheckpointStore,
+  type StageName,
+  type TransitionRecord,
+} from './checkpoint.js';
+import { ITERATION_CAP, resolveDriverConfig, type CallKind, type DriverConfig, type ResolvedDriverConfig } from './config.js';
+import {
+  BudgetExceededError,
+  ConstantRationaleError,
+  InvalidConfigError,
+  StageContractViolationError,
+  VacuousJudgmentError,
+} from './errors.js';
+import { cloneJson, deepFreeze, type JsonValue } from './json.js';
+import {
+  AdjudicationLog,
+  validateJudgmentVerdict,
+  type AdjudicationPacket,
+  type GateExitCode,
+  type JudgmentVerdict,
+  type RefuteReport,
+  type RefuterFinding,
+} from './judgment.js';
+import type {
+  BriefInput,
+  ClusterIndex,
+  DiffPort,
+  DriverPorts,
+  FixJobResult,
+  GateRunner,
+  HumanAuthorization,
+  JobReportReader,
+  OracleRunner,
+  RefuteReportReader,
+  RenderedBrief,
+  SpecCompiler,
+  TelemetrySink,
+  TriageOutcome,
+} from './ports.js';
+import { projectStageView, putSlot, type SlotStore, type StageView } from './slots.js';
+import { isAwaitingHuman, isTerminal, transition, type TicketState, type TransitionTrigger } from './states.js';
+import type { Campaign, Clock, FalsePassEvidence } from './stopline.js';
+
+export type DriverStatus =
+  | 'escalated'
+  | 'awaiting-pr-authorization'
+  | 'awaiting-human-at-pr'
+  | 'awaiting-qe-gate'
+  | 'closed';
+
+export interface DriverOutcome {
+  readonly state: TicketState;
+  readonly status: DriverStatus;
+  readonly reason: string;
+  readonly iterations: number;
+  readonly budget: BudgetSnapshot;
+  /** `degraded` if any model call's cost could not be read. Do not publish a degraded total. */
+  readonly accounting: 'exact' | 'degraded';
+}
+
+export interface DriverSeed {
+  readonly ticket: JsonValue;
+  readonly catalogue: JsonValue;
+  /** The refutation charter (CURSOR-PLAYBOOK §3). */
+  readonly charter: JsonValue;
+  /**
+   * Campaign-wide history. Seeded so that "no stage can reach it" is a claim
+   * about real data rather than about an empty field.
+   */
+  readonly batchHistory: JsonValue;
+}
+
+/** Read-only window on the budget, for observability and for ordering tests. */
+export interface BudgetProbe {
+  readonly capTokens: number;
+  readonly committedTokens: number;
+  readonly callCount: number;
+  readonly unavailableCount: number;
+  readonly openReservations: number;
+  readonly accounting: 'exact' | 'degraded';
+}
+
+/**
+ * The headless per-ticket driver: ARCHITECTURE §6's state machine, executed.
+ *
+ * **It sequences and executes. It never judges.** Every question of the form
+ * "is this acceptable?" — an admitted gap, a refuter finding — leaves through
+ * the `JudgmentCaller` port or escalates to a human. The driver's own decisions
+ * are all mechanical: exit codes, counts, caps, and the transition table.
+ *
+ * Three properties are enforced structurally rather than by discipline, because
+ * discipline is the thing going headless removes:
+ *
+ *  - **Stop-the-line** is a persisted latch on `Campaign` (see `stopline.ts`).
+ *    Every public method here calls `assertRunnable()` first, so swallowing the
+ *    abort buys nothing.
+ *  - **Context scoping** is `projectStageView`: a stage is handed a fresh,
+ *    frozen, null-prototype copy of exactly its contracted slots. The driver
+ *    holds no method that passes a stage anything else.
+ *  - **Budget-before-call**: the raw model-facing ports are captured in
+ *    constructor closures and stored nowhere. Every one of them is reachable
+ *    only through `#gatedCall`, which reserves budget before invoking and throws
+ *    if the call cannot be afforded. There is no ungated path, including from
+ *    inside this class.
+ *
+ * `run()` also contains no path that pushes or opens a PR — publication is
+ * reachable only from `openPullRequest`, which demands a `HumanAuthorization`
+ * (NORTH-STAR §9).
+ */
+export class TicketDriver {
+  readonly #config: ResolvedDriverConfig;
+  readonly #campaign: Campaign;
+  readonly #clock: Clock;
+  readonly #checkpoints: CheckpointStore;
+  readonly #telemetry: TelemetrySink;
+  readonly #cluster: ClusterIndex;
+  readonly #compiler: SpecCompiler;
+  readonly #oracle: OracleRunner;
+  readonly #jobReports: JobReportReader;
+  readonly #refuteReports: RefuteReportReader;
+  readonly #gates: GateRunner;
+  readonly #diff: DiffPort;
+  readonly #adjudicationLog = new AdjudicationLog();
+
+  // --- gated model-call closures: the only references to the model ports ---
+  readonly #callTriage: (view: StageView<'triage'>) => Promise<TriageOutcome>;
+  readonly #callBrief: (input: BriefInput) => Promise<RenderedBrief>;
+  readonly #callFixer: (view: StageView<'fixer'>) => Promise<FixJobResult>;
+  readonly #callRefuter: (view: StageView<'refuter'>) => Promise<{ readonly jobId: string }>;
+  readonly #callJudgment: (packet: AdjudicationPacket) => Promise<JudgmentVerdict>;
+
+  // --- publication: reachable from openPullRequest and from nowhere else ---
+  readonly #publish: (auth: HumanAuthorization) => Promise<{ readonly url: string }>;
+
+  #ledger: BudgetLedger;
+  #state: TicketState = 'INTAKE';
+  #slots: SlotStore = {};
+  #completed = new Set<StageName>();
+  #iteration = 0;
+  #lastFailingCount: number | null = null;
+  #history: TransitionRecord[] = [];
+  #loaded = false;
+  #seed: DriverSeed;
+
+  constructor(args: {
+    readonly config: DriverConfig;
+    readonly ports: DriverPorts;
+    readonly campaign: Campaign;
+    readonly clock: Clock;
+    readonly checkpoints: CheckpointStore;
+    readonly seed: DriverSeed;
+  }) {
+    this.#config = resolveDriverConfig(args.config);
+    this.#campaign = args.campaign;
+    this.#clock = args.clock;
+    this.#checkpoints = args.checkpoints;
+    this.#seed = args.seed;
+    this.#ledger = new BudgetLedger(this.#config.budgetCapTokens);
+
+    const ports = args.ports;
+    this.#telemetry = ports.telemetry;
+    this.#cluster = ports.cluster;
+    this.#compiler = ports.compiler;
+    this.#oracle = ports.oracle;
+    this.#jobReports = ports.jobReports;
+    this.#refuteReports = ports.refuteReports;
+    this.#gates = ports.gates;
+    this.#diff = ports.diff;
+
+    // Capture the model-facing ports in closures. They are deliberately NOT
+    // assigned to fields: a field is reachable from every method of this class,
+    // and "call it without the gate" must not be reachable at all.
+    const triagePort = ports.triage;
+    const briefPort = ports.brief;
+    const fixerPort = ports.fixer;
+    const refuterPort = ports.refuter;
+    const judgmentPort = ports.judgment;
+    const publicationPort = ports.publication;
+
+    this.#callTriage = (view) => this.#gatedCall('triage', () => triagePort.classify(view));
+    this.#callBrief = (input) => this.#gatedCall('brief', () => briefPort.render(input));
+    this.#callFixer = (view) => this.#gatedCall('fix', () => fixerPort.apply(view));
+    this.#callRefuter = (view) => this.#gatedCall('refute', () => refuterPort.refute(view));
+    this.#callJudgment = (packet) => this.#gatedCall('adjudicate', () => judgmentPort.adjudicate(packet));
+    this.#publish = async (auth) => {
+      await publicationPort.pushBranch(this.#config.branch, auth);
+      return publicationPort.openPullRequest(this.#config.branch, this.#config.prTitle, auth);
+    };
+  }
+
+  get state(): TicketState {
+    return this.#state;
+  }
+  get iterations(): number {
+    return this.#iteration;
+  }
+  get budgetProbe(): BudgetProbe {
+    return {
+      capTokens: this.#ledger.capTokens,
+      committedTokens: this.#ledger.committedTokens,
+      callCount: this.#ledger.callCount,
+      unavailableCount: this.#ledger.unavailableCount,
+      openReservations: this.#ledger.openReservations,
+      accounting: this.#ledger.accounting,
+    };
+  }
+  get transitionHistory(): readonly TransitionRecord[] {
+    return this.#history;
+  }
+
+  // -------------------------------------------------------------------------
+  // Budget gate — every model call in this class goes through here
+  // -------------------------------------------------------------------------
+
+  async #gatedCall<T>(kind: CallKind, invoke: () => Promise<T>): Promise<T> {
+    const estimate = this.#config.callEstimates[kind];
+    // Reserve BEFORE invoking. If the ticket cannot afford the call, the call is
+    // never made — the throw propagates and the driver escalates.
+    const reservation = this.#ledger.reserve(kind, estimate);
+
+    let result: T | undefined;
+    let threw = false;
+    let thrown: unknown;
+    try {
+      result = await invoke();
+    } catch (err) {
+      threw = true;
+      thrown = err;
+    }
+
+    let reading: CostReading;
+    try {
+      reading = await this.#telemetry.recordModelCall({
+        ticketKey: this.#config.ticketKey,
+        kind,
+        reservationId: reservation.id,
+        estimateTokens: estimate,
+        at: this.#clock.now(),
+      });
+    } catch (err) {
+      // Telemetry itself failed. That is an unavailable reading, not a free
+      // call — the ledger charges the estimate.
+      reading = { available: false, reason: `telemetry threw: ${String(err)}` };
+    }
+    this.#ledger.settle(reservation, reading);
+
+    // Persist the spend immediately, not at the next transition. Otherwise a
+    // driver killed mid-stage and restarted repeatedly would spend without the
+    // checkpoint ever recording it — the cap would bound each attempt but not
+    // the ticket.
+    await this.#save();
+
+    if (threw) throw thrown;
+    return result as T;
+  }
+
+  // -------------------------------------------------------------------------
+  // Persistence
+  // -------------------------------------------------------------------------
+
+  async #load(): Promise<void> {
+    if (this.#loaded) return;
+    const raw = await this.#checkpoints.read(this.#config.ticketKey);
+    if (raw === null) {
+      putSlot(this.#slots, 'ticket', this.#seed.ticket);
+      putSlot(this.#slots, 'catalogue', this.#seed.catalogue);
+      putSlot(this.#slots, 'charter', this.#seed.charter);
+      putSlot(this.#slots, 'batchHistory', this.#seed.batchHistory);
+      this.#loaded = true;
+      await this.#save();
+      return;
+    }
+    const cp = parseCheckpoint(raw);
+    this.#state = cp.state;
+    this.#completed = new Set(cp.completedStages);
+    this.#iteration = cp.iteration;
+    this.#lastFailingCount = cp.lastFailingCount;
+    this.#history = [...cp.history];
+    this.#slots = { ...cp.slots };
+    // The cap comes from config (an operator may raise it between runs); the
+    // spend to date comes from the checkpoint, so a resume can never reset it.
+    this.#ledger = new BudgetLedger(this.#config.budgetCapTokens, {
+      ...cp.budget,
+      capTokens: this.#config.budgetCapTokens,
+    });
+    this.#loaded = true;
+  }
+
+  async #save(): Promise<void> {
+    const cp: Checkpoint = {
+      schemaVersion: CHECKPOINT_SCHEMA_VERSION,
+      ticketKey: this.#config.ticketKey,
+      state: this.#state,
+      completedStages: [...this.#completed],
+      iteration: this.#iteration,
+      lastFailingCount: this.#lastFailingCount,
+      budget: this.#ledger.snapshot(),
+      slots: { ...this.#slots },
+      history: [...this.#history],
+      updatedAt: this.#clock.now(),
+    };
+    await this.#checkpoints.write(this.#config.ticketKey, cp);
+  }
+
+  async #transition(trigger: TransitionTrigger, note: string | null = null): Promise<void> {
+    const edge = transition(this.#state, trigger);
+    this.#history.push({ from: edge.from, trigger: edge.trigger, to: edge.to, at: this.#clock.now(), note });
+    this.#state = edge.to;
+    await this.#save();
+  }
+
+  /** Re-entering the fix loop invalidates everything the previous pass produced. */
+  #clearLoopStages(): void {
+    this.#completed.delete('fix');
+    this.#completed.delete('verify');
+    this.#completed.delete('review');
+  }
+
+  // -------------------------------------------------------------------------
+  // The run loop
+  // -------------------------------------------------------------------------
+
+  async run(): Promise<DriverOutcome> {
+    this.#campaign.assertRunnable();
+    await this.#load();
+
+    for (;;) {
+      this.#campaign.assertRunnable();
+
+      if (isTerminal(this.#state)) return this.#outcome();
+      if (isAwaitingHuman(this.#state)) return this.#outcome();
+      if (this.#state === 'REVIEWING' && this.#completed.has('review')) return this.#outcome();
+
+      if (this.#ledger.overCap) {
+        await this.#transition('budget-exhausted');
+        continue;
+      }
+
+      try {
+        await this.#step();
+      } catch (err) {
+        if (err instanceof BudgetExceededError) {
+          await this.#transition('budget-exhausted');
+          continue;
+        }
+        if (err instanceof VacuousJudgmentError || err instanceof ConstantRationaleError) {
+          // The judgment seat did not produce a judgment. That is not something
+          // the driver may substitute for; it goes to a human.
+          await this.#transition('review-abstained');
+          continue;
+        }
+        throw err;
+      }
+    }
+  }
+
+  #outcome(): DriverOutcome {
+    const status: DriverStatus =
+      this.#state === 'ESCALATED'
+        ? 'escalated'
+        : this.#state === 'VERIFIED_CLOSED'
+          ? 'closed'
+          : this.#state === 'PR_OPEN'
+            ? 'awaiting-human-at-pr'
+            : this.#state === 'MERGED'
+              ? 'awaiting-qe-gate'
+              : 'awaiting-pr-authorization';
+    const last = this.#history[this.#history.length - 1];
+    const reason =
+      this.#state === 'REVIEWING'
+        ? 'G8 clean — waiting for a human to authorize the PR (NORTH-STAR §9)'
+        : (last === undefined ? 'no transitions recorded' : `${last.trigger}: ${transition(last.from, last.trigger).meaning}`);
+    return {
+      state: this.#state,
+      status,
+      reason,
+      iterations: this.#iteration,
+      budget: this.#ledger.snapshot(),
+      accounting: this.#ledger.accounting,
+    };
+  }
+
+  async #step(): Promise<void> {
+    switch (this.#state) {
+      case 'INTAKE':
+        return this.#stepTriage();
+      case 'CLUSTERED':
+        return this.#stepCluster();
+      case 'COMPILING':
+        return this.#stepCompile();
+      case 'BASELINING':
+        return this.#stepBaseline();
+      case 'FIXING':
+        return this.#stepFix();
+      case 'VERIFYING':
+        return this.#stepVerify();
+      case 'REVIEWING':
+        return this.#stepReview();
+      default:
+        throw new StageContractViolationError(this.#state, 'no stage runs in this state');
+    }
+  }
+
+  async #withStage<T>(stage: StageName, body: () => Promise<T>): Promise<T> {
+    const at = this.#clock.now();
+    await this.#telemetry.recordStageStart({
+      ticketKey: this.#config.ticketKey,
+      stage,
+      state: this.#state,
+      at,
+    });
+    try {
+      const out = await body();
+      await this.#telemetry.recordStageEnd({
+        ticketKey: this.#config.ticketKey,
+        stage,
+        state: this.#state,
+        at: this.#clock.now(),
+        outcome: 'ok',
+      });
+      return out;
+    } catch (err) {
+      await this.#telemetry.recordStageEnd({
+        ticketKey: this.#config.ticketKey,
+        stage,
+        state: this.#state,
+        at: this.#clock.now(),
+        outcome: `error: ${String(err)}`,
+      });
+      throw err;
+    }
+  }
+
+  // --- INTAKE -------------------------------------------------------------
+
+  async #stepTriage(): Promise<void> {
+    if (!this.#completed.has('triage')) {
+      const outcome = await this.#withStage('triage', async () =>
+        this.#callTriage(projectStageView('triage', this.#slots)),
+      );
+      putSlot(this.#slots, 'triageOutcome', {
+        actRuleId: outcome.actRuleId,
+        componentPath: outcome.componentPath,
+        classified: outcome.classified,
+        note: outcome.note,
+      });
+      this.#completed.add('triage');
+    }
+    await this.#transition('intake-complete');
+  }
+
+  // --- CLUSTERED ----------------------------------------------------------
+
+  async #stepCluster(): Promise<void> {
+    if (!this.#completed.has('cluster')) {
+      const triage = this.#readTriageOutcome();
+      await this.#withStage('cluster', async () => this.#cluster.assign(triage.componentPath));
+      this.#completed.add('cluster');
+    }
+    await this.#transition('cluster-assigned');
+  }
+
+  // --- COMPILING ----------------------------------------------------------
+
+  async #stepCompile(): Promise<void> {
+    if (!this.#completed.has('compile')) {
+      const triage = this.#readTriageOutcome();
+      const result = await this.#withStage('compile', async () => this.#compiler.compile(triage));
+      if (!result.ok) {
+        await this.#transition('no-spec');
+        return;
+      }
+      putSlot(this.#slots, 'spec', result.spec);
+      this.#completed.add('compile');
+    }
+    await this.#transition('spec-compiled');
+  }
+
+  // --- BASELINING ---------------------------------------------------------
+
+  /**
+   * BASELINING fails open. If the baseline run PASSES, the ticket is not
+   * reproducible on this substrate — stale, already fixed, or wrong substrate.
+   * Escalate; **never attempt a fix**. There is no branch here that reaches
+   * FIXING on a PASS.
+   */
+  async #stepBaseline(): Promise<void> {
+    const spec = this.#requireSlot('spec');
+    const result = await this.#withStage('baseline', async () => this.#oracle.baseline(spec));
+
+    if (result.verdict === 'PASS') {
+      await this.#transition('baseline-passes');
+      return;
+    }
+    if (result.verdict === 'INCONCLUSIVE') {
+      await this.#transition('baseline-inconclusive');
+      return;
+    }
+    if (result.failing.length === 0) {
+      // ARCHITECTURE §5: what goes back to the fixer is the failing assertions,
+      // never a count. A FAIL that names nothing cannot feed the loop.
+      throw new StageContractViolationError('baseline', 'oracle returned FAIL with no failing assertions');
+    }
+    putSlot(this.#slots, 'failingAssertions', result.failing);
+    this.#lastFailingCount = result.failing.length;
+    this.#completed.add('baseline');
+    await this.#transition('baseline-fails');
+  }
+
+  // --- FIXING -------------------------------------------------------------
+
+  async #stepFix(): Promise<void> {
+    // Iteration cap, enforced by the driver, never by the model.
+    if (this.#iteration >= ITERATION_CAP) {
+      await this.#transition('iteration-cap-hit');
+      return;
+    }
+
+    const result = await this.#withStage('fix', async () => {
+      const brief = await this.#callBrief({
+        ticket: this.#requireSlot('ticket'),
+        spec: this.#requireSlot('spec'),
+        failingAssertions: this.#requireSlot('failingAssertions'),
+      });
+      this.#assertBespokeBrief(brief.failureModeIFear, brief.whatNotToTouch);
+      putSlot(this.#slots, 'brief', {
+        markdown: brief.markdown,
+        failureModeIFear: brief.failureModeIFear,
+        whatNotToTouch: brief.whatNotToTouch,
+      });
+      return this.#callFixer(projectStageView('fixer', this.#slots));
+    });
+
+    putSlot(this.#slots, 'diff', result.diff);
+    putSlot(this.#slots, 'diffStat', result.diffStat);
+    this.#iteration += 1;
+    this.#completed.add('fix');
+
+    const report = await this.#jobReports.read(this.#config.ticketKey, result.jobId);
+    if (report.couldNotVerify.length > 0) {
+      // An admitted gap. The driver does not decide whether it is acceptable —
+      // that is judgment, and judgment is never mechanized.
+      await this.#transition('admitted-gap');
+      return;
+    }
+
+    await this.#transition('fix-attempted');
+  }
+
+  #assertBespokeBrief(failureModeIFear: string, whatNotToTouch: string): void {
+    if (failureModeIFear.trim().length === 0 || whatNotToTouch.trim().length === 0) {
+      throw new StageContractViolationError(
+        'fix',
+        'the brief is missing a mandatory-bespoke field (failureModeIFear / whatNotToTouch)',
+      );
+    }
+    const bp = this.#config.briefBoilerplate;
+    if (bp === null) return;
+    if (failureModeIFear.trim() === bp.failureModeIFear.trim() || whatNotToTouch.trim() === bp.whatNotToTouch.trim()) {
+      throw new StageContractViolationError(
+        'fix',
+        'a mandatory-bespoke brief field still matches the template boilerplate ' +
+          '(TICKET-CALIBRATION §9 lever 4: these two fields are lint-rejected when templated)',
+      );
+    }
+  }
+
+  // --- VERIFYING ----------------------------------------------------------
+
+  async #stepVerify(): Promise<void> {
+    const spec = this.#requireSlot('spec');
+    const result = await this.#withStage('verify', async () => this.#oracle.check(spec));
+
+    if (result.verdict === 'INCONCLUSIVE') {
+      // Never a retry. Infrastructure failure must not be laundered into a FAIL
+      // and burn an iteration (ARCHITECTURE §5).
+      await this.#transition('verify-inconclusive');
+      return;
+    }
+
+    if (result.verdict === 'PASS') {
+      this.#lastFailingCount = 0;
+      this.#completed.add('verify');
+      await this.#transition('verify-all-green');
+      return;
+    }
+
+    const failing = result.failing.length;
+    if (failing === 0) {
+      throw new StageContractViolationError('verify', 'oracle returned FAIL with no failing assertions');
+    }
+    // Monotonic progress: |failing| must strictly decrease. Enforced by the
+    // driver, never by the model.
+    if (this.#lastFailingCount !== null && failing >= this.#lastFailingCount) {
+      await this.#transition('non-monotonic-progress');
+      return;
+    }
+    this.#lastFailingCount = failing;
+    putSlot(this.#slots, 'failingAssertions', result.failing);
+    this.#clearLoopStages();
+    await this.#transition('verify-failed');
+  }
+
+  // --- REVIEWING (G8) -----------------------------------------------------
+
+  async #stepReview(): Promise<void> {
+    // 1. Gates first: exit codes are cheap and decisive, and a red gate makes
+    //    the refute round pointless. Never pay a model to confirm an exit code.
+    const exitCodes: GateExitCode[] = [];
+    for (const gate of this.#config.gates) {
+      exitCodes.push(await this.#withStage('review', async () => this.#gates.run(gate)));
+    }
+    putSlot(this.#slots, 'gateExitCodes', exitCodes);
+
+    const red = exitCodes.filter((g) => g.exitCode !== 0);
+    if (red.length > 0) {
+      this.#clearLoopStages();
+      await this.#transition('review-gate-failed');
+      return;
+    }
+
+    // 2. `git diff --stat` — the adjudicator's second input, read fresh.
+    const diffStat = await this.#withStage('review', async () => this.#diff.diffStat());
+    putSlot(this.#slots, 'diffStat', diffStat);
+
+    // 3. Different-family refutation. Read-only, and it sees diff + charter only.
+    const { jobId } = await this.#withStage('review', async () =>
+      this.#callRefuter(projectStageView('refuter', this.#slots)),
+    );
+    const refutation = await this.#refuteReports.read(this.#config.ticketKey, jobId);
+    putSlot(this.#slots, 'refutation', {
+      raw: refutation.raw,
+      findings: refutation.findings.map((f) => ({
+        id: f.id,
+        file: f.file,
+        line: f.line,
+        severity: f.severity,
+        scenario: f.scenario,
+        claimsDefectAlive: f.claimsDefectAlive,
+      })),
+    });
+
+    if (refutation.findings.length === 0) {
+      this.#completed.add('review');
+      await this.#save();
+      return;
+    }
+
+    // 4. The adjudication packet — assembled from the adjudicator's contracted
+    //    view and nothing else.
+    const packet = toAdjudicationPacket(projectStageView('adjudicator', this.#slots));
+    const verdict = await this.#callJudgment(packet);
+    validateJudgmentVerdict(packet, verdict);
+    this.#adjudicationLog.record(packet, verdict);
+
+    if (verdict.abstained) {
+      await this.#transition('review-abstained');
+      return;
+    }
+
+    const upheld = new Set(verdict.decisions.filter((d) => d.decision === 'uphold').map((d) => d.findingId));
+
+    // 5. STOP THE LINE. The verifier said PASS (REVIEWING is reachable only via
+    //    verify-all-green) and adjudication has now upheld a finding that the
+    //    defect is still alive. That is a false pass. It never returns.
+    const aliveAndUpheld = refutation.findings.find((f) => f.claimsDefectAlive && upheld.has(f.id));
+    if (aliveAndUpheld !== undefined) {
+      await this.#haltOnFalsePass({
+        ticketKey: this.#config.ticketKey,
+        detectedBy: 'refuter-upheld-by-adjudication',
+        finding: describeFinding(aliveAndUpheld),
+      });
+    }
+
+    if (upheld.size > 0) {
+      this.#clearLoopStages();
+      await this.#transition('refuter-finding-upheld');
+      return;
+    }
+
+    // Every finding overruled — the MOS-1917 shape. Proceed to the governance
+    // gate, which is where the driver stops.
+    this.#completed.add('review');
+    await this.#save();
+  }
+
+  // -------------------------------------------------------------------------
+  // Stop-the-line entry points
+  // -------------------------------------------------------------------------
+
+  async #haltOnFalsePass(evidence: FalsePassEvidence): Promise<never> {
+    // Persist the halt on the ticket's own record too, so a post-mortem starts
+    // from the checkpoint rather than only from the campaign sentinel.
+    putSlot(this.#slots, 'batchHistory', {
+      note: 'campaign halted — see the campaign halt record',
+      falsePass: { ticketKey: evidence.ticketKey, detectedBy: evidence.detectedBy, finding: evidence.finding },
+    });
+    await this.#save();
+    return this.#campaign.stopTheLine(evidence);
+  }
+
+  /**
+   * TICKET-CALIBRATION §3a / §3b: a human or QE comment showing the defect still
+   * alive after a PASS **is** the stop-the-line trigger. No adjudication: a
+   * human seeing the defect alive is not a claim to be weighed, it is the
+   * measurement the verifier got wrong.
+   */
+  async recordHumanFalsePass(detectedBy: 'human' | 'qe-gate' | 'independent-sweep', finding: string): Promise<never> {
+    this.#campaign.assertRunnable();
+    await this.#load();
+    return this.#haltOnFalsePass({ ticketKey: this.#config.ticketKey, detectedBy, finding });
+  }
+
+  // -------------------------------------------------------------------------
+  // Human-driven transitions (the driver cannot take these itself)
+  // -------------------------------------------------------------------------
+
+  /**
+   * NORTH-STAR §9. Publication runs only from here, only with a human's
+   * authorization, and the shipped `PublicationPort` refuses regardless — wiring
+   * a real one is a separate, reviewed change. `run()` has no reference to the
+   * publication port at all.
+   */
+  async openPullRequest(auth: HumanAuthorization): Promise<{ readonly url: string }> {
+    this.#campaign.assertRunnable();
+    await this.#load();
+    if (this.#state !== 'REVIEWING' || !this.#completed.has('review')) {
+      throw new StageContractViolationError('publish', `cannot open a PR from ${this.#state} before G8 is clean`);
+    }
+    if (typeof auth.grantedBy !== 'string' || auth.grantedBy.trim().length === 0 || auth.scope !== 'open-pr') {
+      throw new InvalidConfigError('a PR requires a HumanAuthorization naming who granted it, scoped to open-pr');
+    }
+    const pr = await this.#publish(auth);
+    await this.#transition('pr-authorized');
+    return pr;
+  }
+
+  async humanApproves(): Promise<void> {
+    this.#campaign.assertRunnable();
+    await this.#load();
+    await this.#transition('human-approves');
+  }
+
+  /** ARCHITECTURE §6: a human rejection is recorded with a failure-mode label. */
+  async humanRejects(failureModeLabel: string): Promise<void> {
+    this.#campaign.assertRunnable();
+    await this.#load();
+    if (failureModeLabel.trim().length === 0) {
+      throw new InvalidConfigError('a human rejection must carry a failure-mode label — that table is the input to prompt work');
+    }
+    await this.#transition('human-rejects', `failure-mode: ${failureModeLabel.trim()}`);
+  }
+
+  async prCommentRework(): Promise<void> {
+    this.#campaign.assertRunnable();
+    await this.#load();
+    this.#clearLoopStages();
+    await this.#transition('pr-comment-rework');
+  }
+
+  async qePasses(): Promise<void> {
+    this.#campaign.assertRunnable();
+    await this.#load();
+    await this.#transition('qe-passes');
+  }
+
+  async qeFailsRework(): Promise<void> {
+    this.#campaign.assertRunnable();
+    await this.#load();
+    this.#clearLoopStages();
+    await this.#transition('qe-fails-rework');
+  }
+
+  // -------------------------------------------------------------------------
+  // Slot helpers
+  // -------------------------------------------------------------------------
+
+  /**
+   * Read a slot for handing to a collaborator.
+   *
+   * Returns a frozen **copy**, never the stored object. `projectStageView` already
+   * copies for the four contracted roles, but the brief renderer and the oracle
+   * are handed slots directly, and handing out the live object made the driver's
+   * own state writable by a port: a `BriefRenderer` could rewrite `spec` — the
+   * AssertionSpec ARCHITECTURE §7 freezes and hashes, and that the oracle then
+   * verifies against — and the mutation would be persisted to the checkpoint.
+   * Slots leave this class as data, by every route, not just the contracted ones.
+   */
+  #requireSlot(name: keyof SlotStore): JsonValue {
+    const v = this.#slots[name];
+    if (v === undefined) throw new StageContractViolationError(this.#state, `slot '${String(name)}' is not populated`);
+    return deepFreeze(cloneJson(v, `slot.${String(name)}`));
+  }
+
+  #readTriageOutcome(): TriageOutcome {
+    const raw = this.#requireSlot('triageOutcome');
+    if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+      throw new StageContractViolationError('triage', 'triageOutcome is not an object');
+    }
+    const o = raw as Record<string, JsonValue>;
+    return {
+      actRuleId: typeof o['actRuleId'] === 'string' ? o['actRuleId'] : null,
+      componentPath: typeof o['componentPath'] === 'string' ? o['componentPath'] : null,
+      classified: o['classified'] === true,
+      note: typeof o['note'] === 'string' ? o['note'] : '',
+    };
+  }
+}
+
+function describeFinding(f: RefuterFinding): string {
+  return `${f.id} ${f.file}:${f.line} [${f.severity}] ${f.scenario}`;
+}
+
+/**
+ * Turn the adjudicator's contracted view into the packet. The view carries
+ * exactly `refutation`, `diffStat` and `gateExitCodes`, so the packet cannot
+ * contain anything else — the narrowness is a consequence of the projection,
+ * not of care taken here.
+ */
+export function toAdjudicationPacket(view: StageView<'adjudicator'>): AdjudicationPacket {
+  const refutationRaw = view.refutation;
+  if (typeof refutationRaw !== 'object' || refutationRaw === null || Array.isArray(refutationRaw)) {
+    throw new StageContractViolationError('adjudicate', 'refutation slot is not an object');
+  }
+  const r = refutationRaw as Record<string, JsonValue>;
+  const findingsRaw = r['findings'];
+  if (!Array.isArray(findingsRaw)) {
+    throw new StageContractViolationError('adjudicate', 'refutation.findings is not an array');
+  }
+  const findings: RefuterFinding[] = findingsRaw.map((f, i) => {
+    if (typeof f !== 'object' || f === null || Array.isArray(f)) {
+      throw new StageContractViolationError('adjudicate', `refutation.findings[${i}] is not an object`);
+    }
+    const o = f as Record<string, JsonValue>;
+    const severity = o['severity'];
+    if (severity !== 'blocker' && severity !== 'major' && severity !== 'minor') {
+      throw new StageContractViolationError('adjudicate', `refutation.findings[${i}].severity is not a known severity`);
+    }
+    return {
+      id: String(o['id'] ?? ''),
+      file: String(o['file'] ?? ''),
+      line: typeof o['line'] === 'number' ? o['line'] : 0,
+      severity,
+      scenario: String(o['scenario'] ?? ''),
+      claimsDefectAlive: o['claimsDefectAlive'] === true,
+    };
+  });
+
+  // Reject a refutation whose finding ids are not identities *before* paying for
+  // an adjudication call. Two findings under one id make "full coverage or
+  // abstain" satisfiable by a single decision, and the finding left unjudged can
+  // be the `claimsDefectAlive` one that stop-the-line keys on.
+  const ids = findings.map((f) => f.id);
+  const blank = ids.findIndex((id) => id.trim().length === 0);
+  if (blank !== -1) {
+    throw new StageContractViolationError('adjudicate', `refutation.findings[${blank}] has no id`);
+  }
+  if (new Set(ids).size !== ids.length) {
+    throw new StageContractViolationError(
+      'adjudicate',
+      `refutation.findings carry duplicate ids [${ids.join(', ')}]; a finding id must name exactly one finding`,
+    );
+  }
+
+  const gatesRaw = view.gateExitCodes;
+  if (!Array.isArray(gatesRaw)) {
+    throw new StageContractViolationError('adjudicate', 'gateExitCodes slot is not an array');
+  }
+  const gateExitCodes: GateExitCode[] = gatesRaw.map((g, i) => {
+    if (typeof g !== 'object' || g === null || Array.isArray(g)) {
+      throw new StageContractViolationError('adjudicate', `gateExitCodes[${i}] is not an object`);
+    }
+    const o = g as Record<string, JsonValue>;
+    return { gate: String(o['gate'] ?? ''), exitCode: typeof o['exitCode'] === 'number' ? o['exitCode'] : 1 };
+  });
+
+  const report: RefuteReport = { findings, raw: typeof r['raw'] === 'string' ? r['raw'] : '' };
+  return {
+    refutation: report,
+    diffStat: typeof view.diffStat === 'string' ? view.diffStat : '',
+    gateExitCodes,
+  };
+}
