@@ -252,6 +252,12 @@ importers:
         specifier: workspace:*
         version: link:../runner
 
+  packages/dossier:
+    devDependencies:
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
   packages/fix-agent:
     dependencies:
       '@wcag-bot/assertion-spec':
