@@ -1,0 +1,121 @@
+import { InvalidConfigError, UnknownConfigKeyError } from './errors.js';
+import type { GateName } from './ports.js';
+
+/** Which seat is making a model call. Each has its own pre-authorised estimate. */
+export type CallKind = 'triage' | 'brief' | 'fix' | 'refute' | 'adjudicate';
+
+export const CALL_KINDS: readonly CallKind[] = ['triage', 'brief', 'fix', 'refute', 'adjudicate'];
+
+/**
+ * ARCHITECTURE §6: iteration cap 3. A constant, not a setting — the cap is one
+ * of the two things §6 says the orchestrator enforces "never the model", and a
+ * knob is exactly how it stops being enforced.
+ */
+export const ITERATION_CAP = 3;
+
+/**
+ * Placeholder pre-authorisation sizes, in tokens, derived from the
+ * SESSION-REPORT-cost-critique §4 decomposition. **These are estimates, not
+ * measurements** — the per-stage telemetry that would measure them is a
+ * concurrent job. They are the amount pre-authorised per call, which is also
+ * what an unavailable cost reading is charged (see `BudgetLedger`), so a
+ * campaign should re-derive them from real telemetry before trusting a
+ * `degraded` ledger's totals.
+ */
+export const DEFAULT_CALL_ESTIMATES: Readonly<Record<CallKind, number>> = {
+  triage: 30_000,
+  /**
+   * The brief is a template render, not a model call today. It is gated anyway,
+   * at a small estimate: if a future renderer reaches for a model, it is already
+   * behind the budget rather than newly outside it. Over-counting a template is
+   * the harmless direction.
+   */
+  brief: 5_000,
+  fix: 500_000,
+  refute: 300_000,
+  adjudicate: 60_000,
+};
+
+export interface DriverConfig {
+  readonly ticketKey: string;
+  /** Per-ticket cap. The variance alarm of cost-critique §2.10. */
+  readonly budgetCapTokens: number;
+  readonly callEstimates?: Partial<Record<CallKind, number>>;
+  /** The gates G8 runs. Exit codes, not opinions. */
+  readonly gates?: readonly GateName[];
+  /**
+   * The brief template's boilerplate for the two mandatory-bespoke fields. When
+   * supplied, a rendered brief whose fields match it is rejected
+   * (TICKET-CALIBRATION §9 lever 4 guardrail).
+   */
+  readonly briefBoilerplate?: { readonly failureModeIFear: string; readonly whatNotToTouch: string };
+  readonly branch?: string;
+  readonly prTitle?: string;
+}
+
+export interface ResolvedDriverConfig {
+  readonly ticketKey: string;
+  readonly budgetCapTokens: number;
+  readonly callEstimates: Readonly<Record<CallKind, number>>;
+  readonly gates: readonly GateName[];
+  readonly briefBoilerplate: { readonly failureModeIFear: string; readonly whatNotToTouch: string } | null;
+  readonly branch: string;
+  readonly prTitle: string;
+}
+
+const KNOWN_KEYS: ReadonlySet<string> = new Set([
+  'ticketKey',
+  'budgetCapTokens',
+  'callEstimates',
+  'gates',
+  'briefBoilerplate',
+  'branch',
+  'prTitle',
+]);
+
+/**
+ * Config is a closed set.
+ *
+ * An unrecognised key is rejected rather than ignored. That matters for one
+ * property in particular: there is no way to disable stop-the-line, and a
+ * caller reaching for `{ continueOnFalsePass: true }` must be told the key does
+ * nothing rather than be left believing it took effect. Silently ignoring
+ * unknown keys is how a safety property becomes a setting people think they
+ * have.
+ */
+export function resolveDriverConfig(config: DriverConfig): ResolvedDriverConfig {
+  const unknown = Object.keys(config).filter((k) => !KNOWN_KEYS.has(k));
+  if (unknown.length > 0) throw new UnknownConfigKeyError(unknown.sort());
+
+  if (typeof config.ticketKey !== 'string' || config.ticketKey.trim().length === 0) {
+    throw new InvalidConfigError('ticketKey must be a non-empty string');
+  }
+  if (!Number.isFinite(config.budgetCapTokens) || config.budgetCapTokens <= 0) {
+    throw new InvalidConfigError(`budgetCapTokens must be a positive finite number, got ${String(config.budgetCapTokens)}`);
+  }
+
+  const estimates: Record<CallKind, number> = { ...DEFAULT_CALL_ESTIMATES };
+  const supplied = config.callEstimates;
+  if (supplied !== undefined) {
+    for (const [k, v] of Object.entries(supplied)) {
+      if (!CALL_KINDS.includes(k as CallKind)) {
+        throw new InvalidConfigError(`callEstimates has an unknown call kind '${k}'`);
+      }
+      if (v === undefined) continue;
+      if (!Number.isFinite(v) || v <= 0) {
+        throw new InvalidConfigError(`callEstimates.${k} must be a positive finite number, got ${String(v)}`);
+      }
+      estimates[k as CallKind] = v;
+    }
+  }
+
+  return {
+    ticketKey: config.ticketKey,
+    budgetCapTokens: config.budgetCapTokens,
+    callEstimates: estimates,
+    gates: config.gates ?? ['build', 'typecheck', 'test'],
+    briefBoilerplate: config.briefBoilerplate ?? null,
+    branch: config.branch ?? `wcag-bot/${config.ticketKey}`,
+    prTitle: config.prTitle ?? `${config.ticketKey} — accessibility fix`,
+  };
+}

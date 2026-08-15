@@ -1,0 +1,682 @@
+import { describe, expect, it } from 'vitest';
+import {
+  BudgetExceededError,
+  Campaign,
+  CampaignHaltedError,
+  GovernanceRefusalError,
+  InMemoryCheckpointStore,
+  InMemoryHaltStore,
+  TicketDriver,
+  UnknownCheckpointVersionError,
+  governanceDeniedPublication,
+  type AdjudicationPacket,
+  type DriverConfig,
+  type HumanAuthorization,
+  type JudgmentVerdict,
+  type PublicationPort,
+  type RefuterFinding,
+  type TransitionRecord,
+} from '../src/index.js';
+import {
+  FAKE_SEED,
+  FakeClock,
+  FakeKillSignal,
+  fakeAuthorizedPublication,
+  makeFakePorts,
+  type FakePortSet,
+} from '../src/testing.js';
+
+const AUTH: HumanAuthorization = { grantedBy: 'shri', grantedAt: '2026-08-15T10:00:00Z', scope: 'open-pr' };
+
+interface Rig {
+  driver: TicketDriver;
+  ports: FakePortSet;
+  checkpoints: InMemoryCheckpointStore;
+  campaign: Campaign;
+  haltStore: InMemoryHaltStore;
+}
+
+async function makeRig(opts?: {
+  config?: Partial<DriverConfig>;
+  ports?: FakePortSet;
+  checkpoints?: InMemoryCheckpointStore;
+  campaign?: Campaign;
+  haltStore?: InMemoryHaltStore;
+  publication?: PublicationPort;
+}): Promise<Rig> {
+  const haltStore = opts?.haltStore ?? new InMemoryHaltStore();
+  const campaign = opts?.campaign ?? (await Campaign.open(haltStore, new FakeClock()));
+  const ports = opts?.ports ?? makeFakePorts(opts?.publication ?? governanceDeniedPublication());
+  const checkpoints = opts?.checkpoints ?? new InMemoryCheckpointStore();
+  const driver = new TicketDriver({
+    config: { ticketKey: 'MOS-1917', budgetCapTokens: 2_000_000, ...opts?.config },
+    ports,
+    campaign,
+    clock: new FakeClock(),
+    checkpoints,
+    seed: FAKE_SEED,
+  });
+  return { driver, ports, checkpoints, campaign, haltStore };
+}
+
+function shape(history: readonly TransitionRecord[]): string[] {
+  return history.map((h) => `${h.from} -${h.trigger}-> ${h.to}`);
+}
+
+const finding = (over: Partial<RefuterFinding> = {}): RefuterFinding => ({
+  id: 'F1',
+  file: 'packages/x/src/Tooltip.tsx',
+  line: 42,
+  severity: 'major',
+  scenario: 'the tooltip is still exposed at rest, before focus',
+  claimsDefectAlive: false,
+  ...over,
+});
+
+const decide =
+  (decision: 'uphold' | 'overrule') =>
+  (packet: AdjudicationPacket): JudgmentVerdict => ({
+    abstained: false,
+    decisions: packet.refutation.findings.map((f, i) => ({
+      findingId: f.id,
+      decision,
+      rationale: `Read ${f.id} against the APG pattern and the ticket's own prescription (#${i}); ${decision}.`,
+      citedEvidence: f.scenario,
+    })),
+  });
+
+// ---------------------------------------------------------------------------
+
+describe('the happy path', () => {
+  it('walks INTAKE → REVIEWING and stops at the governance gate', async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+
+    const outcome = await driver.run();
+
+    expect(outcome.state).toBe('REVIEWING');
+    expect(outcome.status).toBe('awaiting-pr-authorization');
+    expect(outcome.iterations).toBe(1);
+    expect(shape(driver.transitionHistory)).toEqual([
+      'INTAKE -intake-complete-> CLUSTERED',
+      'CLUSTERED -cluster-assigned-> COMPILING',
+      'COMPILING -spec-compiled-> BASELINING',
+      'BASELINING -baseline-fails-> FIXING',
+      'FIXING -fix-attempted-> VERIFYING',
+      'VERIFYING -verify-all-green-> REVIEWING',
+    ]);
+  });
+
+  it('never pushes or opens a PR from run(), even when publication would succeed', async () => {
+    const publication = fakeAuthorizedPublication();
+    const { driver, ports } = await makeRig({ publication });
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+
+    await driver.run();
+
+    expect(publication.pushes).toBe(0);
+    expect(publication.prs).toBe(0);
+    expect(driver.state).toBe('REVIEWING');
+  });
+
+  it('hands each stage only its contracted slots', async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    await driver.run();
+
+    expect(Object.keys(ports.triage.views[0] ?? {}).sort()).toEqual(['catalogue', 'ticket']);
+    expect(Object.keys(ports.fixer.views[0] ?? {}).sort()).toEqual(['brief', 'failingAssertions', 'spec']);
+    expect(Object.keys(ports.refuter.views[0] ?? {}).sort()).toEqual(['charter', 'diff']);
+
+    // The batch history was seeded and is real data — and no stage saw it.
+    const everything = JSON.stringify([ports.triage.views, ports.fixer.views, ports.refuter.views]);
+    expect(everything).not.toContain('NOBODY-SEES-THE-BATCH-HISTORY');
+  });
+
+  it('hands every port data, not a handle — a port cannot rewrite the frozen spec', async () => {
+    // `projectStageView` copies for the four contracted roles, but the brief
+    // renderer and the oracle receive slots directly. Handing them the live
+    // object would let a port rewrite the AssertionSpec the oracle then verifies
+    // against — and the mutation would be checkpointed.
+    const { driver, ports, checkpoints } = await makeRig();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+
+    const render = ports.brief.render.bind(ports.brief);
+    const attempts: string[] = [];
+    ports.brief.render = async (input) => {
+      for (const [name, value] of [
+        ['spec', input.spec],
+        ['ticket', input.ticket],
+        ['failingAssertions', input.failingAssertions],
+      ] as const) {
+        expect(Object.isFrozen(value), name).toBe(true);
+        try {
+          (value as Record<string, unknown>)['tampered'] = 'TAMPERED';
+        } catch {
+          attempts.push(name);
+        }
+      }
+      return render(input);
+    };
+
+    await driver.run();
+
+    expect(attempts).toEqual(['spec', 'ticket', 'failingAssertions']);
+    expect(JSON.stringify(await checkpoints.read('MOS-1917'))).not.toContain('TAMPERED');
+  });
+});
+
+describe('BASELINING fails open', () => {
+  it('escalates a ticket whose baseline PASSES and never attempts a fix', async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.baselineResult = { verdict: 'PASS', failing: [] };
+
+    const outcome = await driver.run();
+
+    expect(outcome.state).toBe('ESCALATED');
+    expect(ports.fixer.calls).toBe(0);
+    expect(ports.brief.calls).toBe(0);
+    expect(shape(driver.transitionHistory).at(-1)).toBe('BASELINING -baseline-passes-> ESCALATED');
+  });
+
+  it('escalates an INCONCLUSIVE baseline to a human rather than retrying', async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.baselineResult = { verdict: 'INCONCLUSIVE', failing: [] };
+    const outcome = await driver.run();
+    expect(outcome.state).toBe('ESCALATED');
+    expect(ports.oracle.baselineCalls).toBe(1);
+    expect(ports.fixer.calls).toBe(0);
+  });
+
+  it('escalates when Gate 0 has no spec', async () => {
+    const { driver, ports } = await makeRig();
+    ports.compiler.result = { ok: false, reason: 'no template for b49b2e' };
+    const outcome = await driver.run();
+    expect(outcome.state).toBe('ESCALATED');
+    expect(ports.oracle.baselineCalls).toBe(0);
+  });
+});
+
+describe('the iteration cap and monotonic progress', () => {
+  it('aborts when |failing| does not strictly decrease', async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.baselineResult = { verdict: 'FAIL', failing: [{ a: 1 }, { a: 2 }] };
+    ports.oracle.checkResults.push({ verdict: 'FAIL', failing: [{ a: 1 }, { a: 2 }] });
+
+    const outcome = await driver.run();
+
+    expect(outcome.state).toBe('ESCALATED');
+    expect(shape(driver.transitionHistory).at(-1)).toBe('VERIFYING -non-monotonic-progress-> ESCALATED');
+    expect(ports.fixer.calls).toBe(1);
+  });
+
+  it('stops at three iterations even while progress is monotonic', async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.baselineResult = { verdict: 'FAIL', failing: [1, 2, 3, 4, 5] };
+    ports.oracle.checkResults.push(
+      { verdict: 'FAIL', failing: [1, 2, 3, 4] },
+      { verdict: 'FAIL', failing: [1, 2, 3] },
+      { verdict: 'FAIL', failing: [1, 2] },
+    );
+
+    const outcome = await driver.run();
+
+    expect(outcome.state).toBe('ESCALATED');
+    expect(outcome.iterations).toBe(3);
+    expect(ports.fixer.calls).toBe(3);
+    expect(shape(driver.transitionHistory).at(-1)).toBe('FIXING -iteration-cap-hit-> ESCALATED');
+  });
+
+  it('does not burn an iteration on an INCONCLUSIVE check', async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.checkResults.push({ verdict: 'INCONCLUSIVE', failing: [] });
+    const outcome = await driver.run();
+    expect(outcome.state).toBe('ESCALATED');
+    expect(shape(driver.transitionHistory).at(-1)).toBe('VERIFYING -verify-inconclusive-> ESCALATED');
+  });
+});
+
+describe('an admitted gap is never graded by the driver', () => {
+  it('escalates a job that lists something it could not verify', async () => {
+    const { driver, ports } = await makeRig();
+    ports.jobReports.report = {
+      gates: [],
+      claims: ['added aria-describedby'],
+      couldNotVerify: ['whether VoiceOver announces the description on Safari'],
+      filesTouched: ['Tooltip.tsx'],
+      prose: 'Fixed.',
+    };
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+
+    const outcome = await driver.run();
+
+    expect(outcome.state).toBe('ESCALATED');
+    expect(shape(driver.transitionHistory).at(-1)).toBe('FIXING -admitted-gap-> ESCALATED');
+    expect(ports.judgment.calls).toBe(0);
+  });
+});
+
+describe('the brief’s mandatory-bespoke fields', () => {
+  it('refuses a brief whose bespoke fields are still the template boilerplate', async () => {
+    const boiler = { failureModeIFear: '<the failure mode you fear>', whatNotToTouch: '<what not to touch>' };
+    const { driver, ports } = await makeRig({ config: { briefBoilerplate: boiler } });
+    ports.brief.rendered = { markdown: '# b', ...boiler };
+    await expect(driver.run()).rejects.toThrow(/mandatory-bespoke/);
+  });
+
+  it('refuses a brief with an empty bespoke field', async () => {
+    const { driver, ports } = await makeRig();
+    ports.brief.rendered = { markdown: '# b', failureModeIFear: '  ', whatNotToTouch: 'x' };
+    await expect(driver.run()).rejects.toThrow(/mandatory-bespoke/);
+  });
+});
+
+describe('G8 review', () => {
+  it('reworks on a red gate without paying for a refute round', async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.checkResults.push(
+      { verdict: 'PASS', failing: [] },
+      { verdict: 'PASS', failing: [] },
+      { verdict: 'PASS', failing: [] },
+    );
+    ports.gates.exitCodes.set('test', 1);
+
+    const outcome = await driver.run();
+
+    // Three fix rounds, each ending on a red gate, then the iteration cap.
+    // Never pay a model to look at a diff whose gates are red.
+    expect(outcome.state).toBe('ESCALATED');
+    expect(ports.refuter.calls).toBe(0);
+    expect(ports.judgment.calls).toBe(0);
+    expect(ports.diff.calls).toBe(0);
+    expect(
+      shape(driver.transitionHistory).filter((s) => s === 'REVIEWING -review-gate-failed-> FIXING'),
+    ).toHaveLength(3);
+    expect(shape(driver.transitionHistory).at(-1)).toBe('FIXING -iteration-cap-hit-> ESCALATED');
+  });
+
+  it('proceeds when every refuter finding is overruled — the MOS-1917 shape', async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    ports.refuteReports.report = { findings: [finding()], raw: 'the tooltip is still exposed at rest, before focus' };
+    ports.judgment.script.push(decide('overrule'));
+
+    const outcome = await driver.run();
+
+    expect(outcome.state).toBe('REVIEWING');
+    expect(outcome.status).toBe('awaiting-pr-authorization');
+    expect(ports.judgment.calls).toBe(1);
+  });
+
+  it('reworks when a finding is upheld', async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] }, { verdict: 'PASS', failing: [] });
+    ports.refuteReports.report = { findings: [finding()], raw: 'r' };
+    ports.judgment.script.push(decide('uphold'), decide('overrule'));
+
+    const outcome = await driver.run();
+
+    expect(shape(driver.transitionHistory)).toContain('REVIEWING -refuter-finding-upheld-> FIXING');
+    expect(outcome.state).toBe('REVIEWING');
+    expect(ports.fixer.calls).toBe(2);
+  });
+
+  it('escalates when the judgment seat abstains', async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    ports.refuteReports.report = { findings: [finding()], raw: 'r' };
+    ports.judgment.script.push(() => ({
+      abstained: true,
+      reason: 'The finding turns on a VoiceOver nuance the virtual plane does not claim to cover.',
+    }));
+
+    const outcome = await driver.run();
+    expect(outcome.state).toBe('ESCALATED');
+    expect(shape(driver.transitionHistory).at(-1)).toBe('REVIEWING -review-abstained-> ESCALATED');
+  });
+
+  it('escalates a verdict that did not engage the packet, rather than acting on it', async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    ports.refuteReports.report = { findings: [finding()], raw: 'r' };
+    ports.judgment.script.push(() => ({
+      abstained: false,
+      decisions: [{ findingId: 'F1', decision: 'uphold', rationale: 'ok', citedEvidence: 'nothing in the packet' }],
+    }));
+
+    const outcome = await driver.run();
+    expect(outcome.state).toBe('ESCALATED');
+    expect(shape(driver.transitionHistory).at(-1)).toBe('REVIEWING -review-abstained-> ESCALATED');
+    expect(ports.fixer.calls).toBe(1);
+  });
+
+  it('refuses a refutation whose ids are not identities, before paying for adjudication', async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    // Two findings, one id. Under a set-based coverage check, a single decision
+    // about the minor one would dispose of the blocker that claims the defect is
+    // still alive — and stop-the-line keys on exactly that flag.
+    ports.refuteReports.report = {
+      findings: [
+        finding({ id: 'F1', severity: 'minor', scenario: 'a cosmetic nit about import order' }),
+        finding({ id: 'F1', severity: 'blocker', claimsDefectAlive: true }),
+      ],
+      raw: 'r',
+    };
+
+    await expect(driver.run()).rejects.toThrow(/duplicate ids/);
+    expect(ports.judgment.calls).toBe(0);
+  });
+
+  it('hands the adjudicator the packet and nothing else', async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    ports.refuteReports.report = { findings: [finding()], raw: 'r' };
+    ports.judgment.script.push(decide('overrule'));
+    await driver.run();
+
+    const packet = ports.judgment.packets[0];
+    expect(packet).toBeDefined();
+    expect(Object.keys(packet ?? {}).sort()).toEqual(['diffStat', 'gateExitCodes', 'refutation']);
+    expect(JSON.stringify(packet)).not.toContain('NOBODY-SEES-THE-BATCH-HISTORY');
+    expect(JSON.stringify(packet)).not.toContain('+++ b');
+  });
+});
+
+describe('stop-the-line as a hard abort', () => {
+  it('halts the campaign when adjudication upholds a defect-still-alive finding', async () => {
+    const { driver, ports, haltStore } = await makeRig();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    ports.refuteReports.report = { findings: [finding({ claimsDefectAlive: true })], raw: 'r' };
+    ports.judgment.script.push(decide('uphold'));
+
+    await expect(driver.run()).rejects.toThrow(CampaignHaltedError);
+    expect((await haltStore.readHalt())?.detectedBy).toBe('refuter-upheld-by-adjudication');
+  });
+
+  it('does NOT halt when the same finding is overruled — refuters err toward strictness', async () => {
+    const { driver, ports, haltStore } = await makeRig();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    ports.refuteReports.report = { findings: [finding({ claimsDefectAlive: true })], raw: 'r' };
+    ports.judgment.script.push(decide('overrule'));
+
+    const outcome = await driver.run();
+    expect(outcome.state).toBe('REVIEWING');
+    expect(await haltStore.readHalt()).toBeNull();
+  });
+
+  it('halts immediately on a human or QE false pass, with no adjudication', async () => {
+    const { driver, ports, haltStore } = await makeRig();
+    await expect(
+      driver.recordHumanFalsePass('qe-gate', 'QE reproduced the original defect on the merged build'),
+    ).rejects.toThrow(CampaignHaltedError);
+    expect(ports.judgment.calls).toBe(0);
+    expect((await haltStore.readHalt())?.detectedBy).toBe('qe-gate');
+  });
+
+  it('cannot be swallowed: every later call on the same driver refuses', async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    try {
+      await driver.recordHumanFalsePass('human', 'the defect is still there');
+    } catch {
+      /* the tempting five lines */
+    }
+    await expect(driver.run()).rejects.toThrow(CampaignHaltedError);
+    await expect(driver.humanApproves()).rejects.toThrow(CampaignHaltedError);
+    await expect(driver.openPullRequest(AUTH)).rejects.toThrow(CampaignHaltedError);
+    await expect(driver.qePasses()).rejects.toThrow(CampaignHaltedError);
+  });
+
+  it('cannot be escaped by building a fresh driver on the same campaign store', async () => {
+    const haltStore = new InMemoryHaltStore();
+    const first = await makeRig({ haltStore });
+    await expect(first.driver.recordHumanFalsePass('human', 'the defect is still there')).rejects.toThrow(
+      CampaignHaltedError,
+    );
+    // A new campaign object, a new driver, the same store: still halted.
+    await expect(Campaign.open(haltStore, new FakeClock())).rejects.toThrow(CampaignHaltedError);
+  });
+
+  it('stops the whole run: no further ticket work happens after the halt', async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    ports.refuteReports.report = { findings: [finding({ claimsDefectAlive: true })], raw: 'r' };
+    ports.judgment.script.push(decide('uphold'));
+
+    await expect(driver.run()).rejects.toThrow(CampaignHaltedError);
+    const fixesBefore = ports.fixer.calls;
+    await expect(driver.run()).rejects.toThrow(CampaignHaltedError);
+    expect(ports.fixer.calls).toBe(fixesBefore);
+  });
+});
+
+describe('the budget is checked before the call, not after', () => {
+  it('never invokes the port it cannot afford', async () => {
+    const { driver, ports } = await makeRig({ config: { budgetCapTokens: 40_000 } });
+    const outcome = await driver.run();
+
+    expect(outcome.state).toBe('ESCALATED');
+    expect(shape(driver.transitionHistory).at(-1)).toBe('FIXING -budget-exhausted-> ESCALATED');
+    // The decisive assertion: if the check ran after the call, this would be 1.
+    expect(ports.fixer.calls).toBe(0);
+    expect(ports.triage.calls).toBe(1);
+  });
+
+  it('holds an open reservation while the call is in flight', async () => {
+    const { driver, ports } = await makeRig();
+    const observed: number[] = [];
+    ports.triage.onCall = () => observed.push(driver.budgetProbe.openReservations);
+    ports.fixer.onCall = () => observed.push(driver.budgetProbe.openReservations);
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+
+    await driver.run();
+
+    // A reservation exists at the moment each model port is invoked. A budget
+    // check that ran after the call would leave these at 0.
+    expect(observed).toEqual([1, 1]);
+    expect(driver.budgetProbe.openReservations).toBe(0);
+  });
+
+  it('escalates before the very first model call when the cap is below one call', async () => {
+    const { ports } = await makeRig();
+    const campaign = await Campaign.open(new InMemoryHaltStore(), new FakeClock());
+    const driver = new TicketDriver({
+      config: { ticketKey: 'MOS-1917', budgetCapTokens: 1_000 },
+      ports,
+      campaign,
+      clock: new FakeClock(),
+      checkpoints: new InMemoryCheckpointStore(),
+      seed: FAKE_SEED,
+    });
+    // The very first call (triage, 30_000) cannot be afforded at a 1_000 cap.
+    const outcome = await driver.run();
+    expect(outcome.state).toBe('ESCALATED');
+    expect(ports.triage.calls).toBe(0);
+    expect(ports.telemetry.modelCalls).toHaveLength(0);
+    expect(shape(driver.transitionHistory)).toEqual(['INTAKE -budget-exhausted-> ESCALATED']);
+  });
+
+  it('escalates rather than degrading verification or truncating work', async () => {
+    const { driver, ports } = await makeRig({ config: { budgetCapTokens: 40_000 } });
+    await driver.run();
+    // Nothing was half-done and waved through: no fix, no gates, no refute, no PR.
+    expect(ports.fixer.calls).toBe(0);
+    expect(ports.gates.ran).toHaveLength(0);
+    expect(ports.refuter.calls).toBe(0);
+    expect(driver.state).toBe('ESCALATED');
+  });
+
+  it('charges the estimate for an unavailable reading, never zero', async () => {
+    const { driver, ports } = await makeRig();
+    ports.telemetry.defaultReading = { available: false, reason: 'engine reported no usage' };
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+
+    const outcome = await driver.run();
+
+    // triage 30_000 + brief 5_000 + fix 500_000 + refute 300_000
+    expect(outcome.budget.committedTokens).toBe(835_000);
+    expect(outcome.budget.callCount).toBe(4);
+    expect(outcome.budget.unavailableCount).toBe(4);
+    expect(outcome.accounting).toBe('degraded');
+  });
+
+  it('treats a telemetry outage as unavailable, not as free', async () => {
+    const { driver, ports } = await makeRig();
+    ports.telemetry.throwOnCall = true;
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+
+    const outcome = await driver.run();
+    expect(outcome.budget.committedTokens).toBe(835_000);
+    expect(outcome.accounting).toBe('degraded');
+  });
+
+  it('reports exact accounting when every call was measured', async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    const outcome = await driver.run();
+    expect(outcome.budget.committedTokens).toBe(4_000);
+    expect(outcome.accounting).toBe('exact');
+  });
+});
+
+describe('checkpointing and resume', () => {
+  it('skips completed stages and lands in the same end state as an uninterrupted run', async () => {
+    // Reference run.
+    const ref = await makeRig();
+    ref.ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    const refOutcome = await ref.driver.run();
+
+    // Interrupted run: same ports and checkpoint store across both drivers.
+    const ports = makeFakePorts();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    ports.fixer.throwOnCall = 1;
+    const checkpoints = new InMemoryCheckpointStore();
+    const haltStore = new InMemoryHaltStore();
+
+    const a = await makeRig({ ports, checkpoints, haltStore });
+    await expect(a.driver.run()).rejects.toThrow(FakeKillSignal);
+    expect(a.driver.state).toBe('FIXING');
+
+    const b = await makeRig({ ports, checkpoints, haltStore, campaign: a.campaign });
+    const outcome = await b.driver.run();
+
+    expect(outcome.state).toBe(refOutcome.state);
+    expect(outcome.status).toBe(refOutcome.status);
+    expect(outcome.iterations).toBe(refOutcome.iterations);
+    expect(shape(b.driver.transitionHistory)).toEqual(shape(ref.driver.transitionHistory));
+
+    // The completed stages were not re-run.
+    expect(ports.triage.calls).toBe(1);
+    expect(ports.cluster.calls).toBe(1);
+    expect(ports.compiler.calls).toBe(1);
+    expect(ports.oracle.baselineCalls).toBe(1);
+    // The killed stage was.
+    expect(ports.fixer.calls).toBe(2);
+  });
+
+  it('carries the spend across the restart, so a resume cannot reset the cap', async () => {
+    const ports = makeFakePorts();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    ports.fixer.throwOnCall = 1;
+    ports.telemetry.defaultReading = { available: true, tokens: 10_000 };
+    const checkpoints = new InMemoryCheckpointStore();
+    const haltStore = new InMemoryHaltStore();
+
+    const a = await makeRig({ ports, checkpoints, haltStore });
+    await expect(a.driver.run()).rejects.toThrow(FakeKillSignal);
+    const spentBeforeKill = a.driver.budgetProbe.committedTokens;
+    expect(spentBeforeKill).toBe(30_000); // triage + brief + the killed fix call
+
+    const b = await makeRig({ ports, checkpoints, haltStore, campaign: a.campaign });
+    expect((await b.driver.run()).budget.committedTokens).toBeGreaterThan(spentBeforeKill);
+  });
+
+  it('writes a checkpoint on every transition', async () => {
+    const { driver, ports, checkpoints } = await makeRig();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    await driver.run();
+    // 6 transitions + the initial seed + one save per model call (4) + the
+    // review-clean save.
+    expect(checkpoints.writes.length).toBe(12);
+    expect(new Set(checkpoints.writes)).toEqual(new Set(['MOS-1917']));
+  });
+
+  it('refuses a checkpoint written by an unknown schema version', async () => {
+    const checkpoints = new InMemoryCheckpointStore();
+    checkpoints.poke('MOS-1917', JSON.stringify({ schemaVersion: 2, ticketKey: 'MOS-1917', state: 'FIXING' }));
+    const { driver } = await makeRig({ checkpoints });
+    await expect(driver.run()).rejects.toThrow(UnknownCheckpointVersionError);
+  });
+});
+
+describe('governance — NORTH-STAR §9', () => {
+  it('refuses to open a PR: the shipped publication port is a typed refusal', async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    await driver.run();
+    await expect(driver.openPullRequest(AUTH)).rejects.toThrow(GovernanceRefusalError);
+    expect(driver.state).toBe('REVIEWING');
+  });
+
+  it('refuses a PR before G8 is clean, whatever the authorization says', async () => {
+    const { driver } = await makeRig({ publication: fakeAuthorizedPublication() });
+    await expect(driver.openPullRequest(AUTH)).rejects.toThrow(/before G8 is clean/);
+  });
+
+  it('refuses an authorization that names nobody', async () => {
+    const publication = fakeAuthorizedPublication();
+    const { driver, ports } = await makeRig({ publication });
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    await driver.run();
+    await expect(driver.openPullRequest({ ...AUTH, grantedBy: '  ' })).rejects.toThrow(/naming who granted it/);
+    expect(publication.prs).toBe(0);
+  });
+
+  it('opens a PR only with an authorization and an implemented port', async () => {
+    const publication = fakeAuthorizedPublication();
+    const { driver, ports } = await makeRig({ publication });
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    await driver.run();
+    expect((await driver.openPullRequest(AUTH)).url).toContain('https://');
+    expect(driver.state).toBe('PR_OPEN');
+    expect(publication.pushes).toBe(1);
+  });
+});
+
+describe('the two human gates', () => {
+  async function toPrOpen(): Promise<Rig> {
+    const rig = await makeRig({ publication: fakeAuthorizedPublication() });
+    rig.ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    await rig.driver.run();
+    await rig.driver.openPullRequest(AUTH);
+    return rig;
+  }
+
+  it('closes only after the QE gate, not at the merge', async () => {
+    const { driver } = await toPrOpen();
+    await driver.humanApproves();
+    expect(driver.state).toBe('MERGED');
+    await driver.qePasses();
+    expect(driver.state).toBe('VERIFIED_CLOSED');
+  });
+
+  it('records a failure-mode label on a human rejection, and refuses one without', async () => {
+    const { driver } = await toPrOpen();
+    await expect(driver.humanRejects('   ')).rejects.toThrow(/failure-mode label/);
+    await driver.humanRejects('shallow discovery — the consumer was not updated');
+    expect(driver.state).toBe('ESCALATED');
+    expect(driver.transitionHistory.at(-1)?.note).toContain('shallow discovery');
+  });
+
+  it('re-enters the fix loop on a PR comment and on a QE failure', async () => {
+    const a = await toPrOpen();
+    await a.driver.prCommentRework();
+    expect(a.driver.state).toBe('FIXING');
+
+    const b = await toPrOpen();
+    await b.driver.humanApproves();
+    await b.driver.qeFailsRework();
+    expect(b.driver.state).toBe('FIXING');
+  });
+});

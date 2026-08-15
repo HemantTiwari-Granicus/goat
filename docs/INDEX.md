@@ -91,4 +91,5 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 - [`docs/history/sessions/2026-08-15-repo-reorg-phase1.md`](./history/sessions/2026-08-15-repo-reorg-phase1.md) — Phase 1 root sweep into `docs/`.
 - [`docs/history/sessions/2026-08-15-workspace-hygiene.md`](./history/sessions/2026-08-15-workspace-hygiene.md) — Phase 3.1: pnpm workspace globs and the three `allowBuilds` placeholders.
 - [`docs/history/sessions/2026-08-15-dossiers.md`](./history/sessions/2026-08-15-dossiers.md) — cost lever 2: SHA-stamped component dossiers, authoring-only.
+- [`docs/history/sessions/2026-08-15-headless-driver.md`](./history/sessions/2026-08-15-headless-driver.md) — cost lever 1: the headless per-ticket driver and budget cap.
 - [`docs/history/sessions/2026-08-15-parallel-plans-session.md`](./history/sessions/2026-08-15-parallel-plans-session.md) — cost ladder + repo reorg run in parallel; the rename to `goat`.
