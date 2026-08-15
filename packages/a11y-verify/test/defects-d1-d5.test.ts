@@ -25,7 +25,7 @@ const reader = () => import('../src/ax/read.js');
 const gate = () => import('../src/gates/aria-at.js');
 
 /**
- * DEFECTS.md D1 and D5 — the two defects the shared AX reader carries.
+ * docs/defects.md D1 and D5 — the two defects the shared AX reader carries.
  *
  * **D1 — G4 evaluated 1 of N while printing `matched N element(s)`.** The gate
  * resolved its target with `.first()` and never collapsed, so the "every match

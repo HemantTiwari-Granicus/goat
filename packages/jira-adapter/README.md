@@ -1,7 +1,7 @@
 # `@wcag-bot/jira-adapter`
 
 Step 1 of the goal — "a WCAG ticket enters the sprint and triggers the bot" — and the refusal
-write-back path (ROADMAP "Phase 5", PHASE5.md). Two transports, one interface:
+write-back path (ROADMAP "Phase 5", docs/plans/phase5.md). Two transports, one interface:
 
 - **`HttpJiraTransport`** — real Jira Server/DC REST API v2 (`jira.granicus.com`-shaped), over
   `fetch`. Nothing else in this package knows it is talking to a network.

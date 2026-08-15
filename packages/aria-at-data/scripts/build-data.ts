@@ -5,7 +5,7 @@
  *
  * The generated file is committed. Runtime does zero parsing and zero network —
  * a network dependency inside the oracle would make verdicts non-reproducible,
- * which breaks the eval harness (PLAN.md §7).
+ * which breaks the eval harness (docs/plan.md §7).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';

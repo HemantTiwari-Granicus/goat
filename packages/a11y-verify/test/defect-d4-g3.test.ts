@@ -11,7 +11,7 @@ import {
 } from '../src/index.js';
 
 /**
- * DEFECTS.md **D4** — G3 accepted a whitespace phrase, and turned "not found"
+ * docs/defects.md **D4** — G3 accepted a whitespace phrase, and turned "not found"
  * into FAIL.
  *
  * Two defects in one gate, both executed here rather than argued:

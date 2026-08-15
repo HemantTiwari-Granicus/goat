@@ -2,7 +2,7 @@
  * Typed, offline lookup over the W3C ARIA-AT corpus.
  *
  * Everything here is keyed lookup — no search, no similarity. Gate 0 produces a
- * pattern name, and that name indexes straight into the assertion set (PLAN.md §12).
+ * pattern name, and that name indexes straight into the assertion set (docs/plan.md §12).
  */
 import data from '../data/assertions.json' with { type: 'json' };
 import type {
@@ -40,7 +40,7 @@ export function isKnownPattern(pattern: string): boolean {
  *
  * Gate 4 requires priority 1 only. Priority 2 stays advisory: its unsatisfiable
  * rate is 12.5% against priority 1's 0.5%, because W3C were already filtering
- * AT-specific assertions out of priority 1 (BUILD.md §I.1).
+ * AT-specific assertions out of priority 1 (docs/build.md §I.1).
  */
 export function getAssertions(
   pattern: string,

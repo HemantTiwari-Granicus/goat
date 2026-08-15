@@ -1,5 +1,5 @@
 /**
- * The Phase 3 metric (PHASE3.md section 4).
+ * The Phase 3 metric (docs/plans/phase3.md section 4).
  *
  * Reads a predictions file and `labels.json`, and emits precision, recall,
  * abstention and param-slot agreement - for as many (arm, condition) pairs as
@@ -30,7 +30,7 @@
  *   }
  *
  * Optional per-ticket: `fixtureSelectors: { slot: "#css" }`, reported ONLY under
- * the labelled upper bound (PHASE3.md section 3 level 3) and never mixed in.
+ * the labelled upper bound (docs/plans/phase3.md section 3 level 3) and never mixed in.
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -60,7 +60,7 @@ export function loadLabels(path = DEFAULT_LABELS) {
 }
 
 // ---------------------------------------------------------------------------
-// Param-phrase agreement (PHASE3.md section 3 level 2)
+// Param-phrase agreement (docs/plans/phase3.md section 3 level 2)
 // ---------------------------------------------------------------------------
 const STOP = new Set([
   'a', 'an', 'the', 'of', 'in', 'on', 'for', 'to', 'and', 'or', 'its', 'with',
@@ -177,7 +177,7 @@ export function score({ labels, predictions, arm, condition }) {
     if (p.abstained === true) {
       if (hasKey) malformed.push({ ticket, why: 'abstained:true AND a key - counted as an abstention' });
       const reason = typeof p.reason === 'string' && p.reason.trim() ? p.reason.trim() : null;
-      if (!reason) malformed.push({ ticket, why: 'abstained with no reason - PHASE3.md section 4 requires one' });
+      if (!reason) malformed.push({ ticket, why: 'abstained with no reason - docs/plans/phase3.md section 4 requires one' });
       row.verdict = 'ABSTAIN';
       row.note = reason ?? '(no reason given)';
       abstentions.push({ ticket, reason: reason ?? '(no reason given)', kind: 'abstained' });
@@ -289,7 +289,7 @@ const rule = (n = 104) => '='.repeat(n);
 
 export function printReport(results, labels) {
   console.log(rule());
-  console.log('PHASE 3 - ticket prose -> compile key. Precision is the gate (PHASE3.md section 4).');
+  console.log('PHASE 3 - ticket prose -> compile key. Precision is the gate (docs/plans/phase3.md section 4).');
   console.log(rule());
   console.log(`\nIn scope: ${labels.inScope.length} tickets. Out of scope: ${labels.outOfScope.join(', ') || '(none)'}.`);
   console.log('A run with 4 correct and 6 abstentions beats one with 7 correct and 3 wrong.\n');
@@ -307,7 +307,7 @@ export function printReport(results, labels) {
     );
   }
 
-  // The gap between conditions IS the finding (PHASE3.md section 2).
+  // The gap between conditions IS the finding (docs/plans/phase3.md section 2).
   const byArm = new Map();
   for (const r of results) {
     if (!byArm.has(r.arm)) byArm.set(r.arm, {});
@@ -369,7 +369,7 @@ export function printReport(results, labels) {
     }
 
     if (r.fixtureSelectors.total) {
-      console.log('\n  FIXTURE SELECTORS - OPTIMISTIC UPPER BOUND, NOT EVIDENCE (PHASE3.md section 3 level 3)');
+      console.log('\n  FIXTURE SELECTORS - OPTIMISTIC UPPER BOUND, NOT EVIDENCE (docs/plans/phase3.md section 3 level 3)');
       console.log(`    exact matches ${r.fixtureSelectors.exact}/${r.fixtureSelectors.total}. The fixture ids are guessable`);
       console.log('    from the ticket key (#t5110-nav <- DMSMVR-5110), so this measures string arithmetic.');
     }
@@ -496,7 +496,7 @@ function selfTest(labelsPath) {
     ['7-correct/3-wrong: precision 0.700', near(scored['seven-correct-three-wrong'].precision, 0.7), pct(scored['seven-correct-three-wrong'].precision)],
     ['7-correct/3-wrong: recall 0.700', near(scored['seven-correct-three-wrong'].recall, 0.7), pct(scored['seven-correct-three-wrong'].recall)],
     [
-      'PHASE3.md section 4 ordering: 4-correct/6-abstain OUTRANKS 7-correct/3-wrong on precision',
+      'docs/plans/phase3.md section 4 ordering: 4-correct/6-abstain OUTRANKS 7-correct/3-wrong on precision',
       scored['four-correct-six-abstain'].precision > scored['seven-correct-three-wrong'].precision,
       `${pct(scored['four-correct-six-abstain'].precision)} > ${pct(scored['seven-correct-three-wrong'].precision)}`,
     ],

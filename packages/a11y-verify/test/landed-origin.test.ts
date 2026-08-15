@@ -2,7 +2,7 @@
  * D15's left-open half: the origin check as a component, not a call site.
  *
  * The instance was fixed in `eval/phase5/live-ticket.mjs` — one harness opener
- * — and DEFECTS.md said so plainly: "the same hole exists for any caller that
+ * — and docs/defects.md said so plainly: "the same hole exists for any caller that
  * supplies its own `openSession` and forgets this check. A shared
  * authenticated-opener helper would close the class rather than the instance."
  *

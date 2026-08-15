@@ -66,7 +66,7 @@ right.** Keep the PR gate on name-class fixes far longer than their pass rate su
 
 ## Two properties the IR could not state — found by fixing, then closed
 
-COMPLETENESS.md found the vocabulary gap by diffing specs against human fixes. Attempting the fixes found
+docs/completeness.md found the vocabulary gap by diffing specs against human fixes. Attempting the fixes found
 two more that reading could not, and both are now fixed.
 
 ### The oracle could not reproduce a baseline for an *absence* — DMSMVR-4196
@@ -122,7 +122,7 @@ all. Of the ten, three were repairs of existing logic — and all three refused.
 ## What was built to get here
 
 - **5 new behaviour scenarios** in `BehaviorScenarioSchema` and G6, closing the vocabulary gap
-  COMPLETENESS.md measured: `arrow-keys-traverse-composite`, `arrow-key-stays-within-composite`,
+  docs/completeness.md measured: `arrow-keys-traverse-composite`, `arrow-key-stays-within-composite`,
   `focus-moves-into-region-on-open`, `activation-moves-focus-to-target`,
   `pointer-activation-reaches-target`.
 - **22 adversarial tests** (`packages/a11y-verify/test/composites.test.ts`), each scenario attacked in

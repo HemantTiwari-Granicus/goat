@@ -1,7 +1,7 @@
 /**
  * Phase 0c — calibrate the oracle against the ACT corpus.
  *
- * BUILD.md makes this the hard gate on everything downstream: **false-PASS < 1%
+ * docs/build.md makes this the hard gate on everything downstream: **false-PASS < 1%
  * on cases labelled `failed`**. False-PASS is the only error class that reaches
  * production; a false-FAIL only costs an escalation.
  *

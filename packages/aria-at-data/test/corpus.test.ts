@@ -11,7 +11,7 @@ import {
 
 /**
  * These numbers are the measured result that the whole no-screen-reader argument
- * rests on (BUILD.md §I.1). They are asserted exactly, not approximately: if a
+ * rests on (docs/build.md §I.1). They are asserted exactly, not approximately: if a
  * corpus regeneration moves any of them, that is a finding to investigate, not a
  * test to relax.
  */

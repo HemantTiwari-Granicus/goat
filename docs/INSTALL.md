@@ -1,6 +1,6 @@
 # Install — macOS, Linux, Windows (via WSL2)
 
-[DEMO.md](../DEMO.md)'s install section is macOS-specific. This replaces it for every OS this
+[docs/demo.md](../docs/demo.md)'s install section is macOS-specific. This replaces it for every OS this
 project supports. The decided strategy for Windows is **WSL2, not native execution**: the bot runs
 inside a real Linux environment either way, and the only native-Windows surface is Cursor itself
 talking to that environment over stdio. There is no plan to chase native-Windows execution parity —
@@ -12,8 +12,8 @@ Be precise about this, because "should work" and "ran" are different claims:
 
 | Platform | Status |
 |---|---|
-| macOS | **Execution-verified** — build, full test suite (**1391 tests** across 12 packages), `eval/phase2/run.mjs`, `eval/phase4/verify-transforms.mjs`, and a live demo (see [DEMO.md](../DEMO.md)). |
-| Linux (native or WSL2) | **Execution-verified via a clean Debian arm64 container** — 1391 tests green, identical count to macOS; `eval/phase2` and `eval/phase4` also green. Because WSL2 *is* a real Linux kernel and filesystem, that same container run is offered as the WSL2 proof too, not a separate claim — see [decisions/0004](../decisions/0004-platform-support.md). Nothing here is Linux/WSL-specific enough to expect a divergent result, but no session in this line of work has booted a Windows or WSL2 box directly. |
+| macOS | **Execution-verified** — build, full test suite (**1391 tests** across 12 packages), `eval/phase2/run.mjs`, `eval/phase4/verify-transforms.mjs`, and a live demo (see [docs/demo.md](../docs/demo.md)). |
+| Linux (native or WSL2) | **Execution-verified via a clean Debian arm64 container** — 1391 tests green, identical count to macOS; `eval/phase2` and `eval/phase4` also green. Because WSL2 *is* a real Linux kernel and filesystem, that same container run is offered as the WSL2 proof too, not a separate claim — see [decisions/0004](../docs/decisions/0004-platform-support.md). Nothing here is Linux/WSL-specific enough to expect a divergent result, but no session in this line of work has booted a Windows or WSL2 box directly. |
 | Native Windows (no WSL) | **Review-verified only.** The MCP-in-Cursor path (below) is expected to work because it only requires Cursor and `wsl.exe` on the Windows side; it has not been executed on a Windows machine. |
 
 If something below turns out wrong for your platform, that gap is exactly what the table predicts —
@@ -63,7 +63,7 @@ if slightly redundant, on macOS where they're usually already present); it asks 
 
 ## macOS
 
-Execution-verified in this session. As [DEMO.md](../DEMO.md) has it:
+Execution-verified in this session. As [docs/demo.md](../docs/demo.md) has it:
 
 ```bash
 pnpm install && pnpm build
@@ -84,7 +84,7 @@ If `wcag --help` doesn't resolve, `~/.local/bin` isn't on your PATH yet — add
 shell) and open a new terminal.
 
 For Cursor or Claude Code running **outside this checkout** (e.g. pointed at Apex), register the
-server globally with an absolute path — see [DEMO.md § Using it on another repo](../DEMO.md#using-it-on-another-repo-eg-apex):
+server globally with an absolute path — see [docs/demo.md § Using it on another repo](../docs/demo.md#using-it-on-another-repo-eg-apex):
 
 ```bash
 node packages/mcp-server/scripts/print-host-config.mjs
@@ -171,7 +171,7 @@ pnpm test
 WSL2's Linux environment does not come with the shared libraries Chromium/Firefox need pre-installed,
 so `--with-deps` matters here specifically (it apt-installs them). Use the workspace filter — bare
 `npx` does not find the nested Playwright binary in this pnpm workspace — and install **both**
-engines, exactly as measured in the Linux container proof behind [decisions/0004](../decisions/0004-platform-support.md):
+engines, exactly as measured in the Linux container proof behind [decisions/0004](../docs/decisions/0004-platform-support.md):
 
 ```bash
 pnpm --filter @wcag-bot/a11y-verify exec playwright install --with-deps chromium firefox
@@ -191,7 +191,7 @@ wcag --help
 
 ### 5. `cursor-agent`, for the headless pipeline
 
-The headless ticket→PR pipeline ([ROADMAP.md § The headless-Cursor route](../ROADMAP.md)) runs
+The headless ticket→PR pipeline ([docs/roadmap.md § The headless-Cursor route](../docs/roadmap.md)) runs
 `wcag classify --live`, which spawns `cursor-agent` through the same hardened `createCursorInvoker`
 the fix path uses (`--mode ask`, timeout, process-group kill, empty scratch cwd). `cursor-agent`
 must be installed **inside WSL** (it's Cursor's CLI, a separate
@@ -199,7 +199,7 @@ install from the Cursor editor itself) — follow Cursor's own instructions for 
 Linux; it is a normal Linux binary from WSL's point of view, and there is nothing WSL-specific
 about invoking it once it's on PATH. For the exact current flags of each `wcag` subcommand in this
 pipeline, run `wcag --help` and `wcag <subcommand> --help` — check those against
-[ROADMAP.md](../ROADMAP.md)'s example rather than assuming the two stay in lockstep as the CLI
+[docs/roadmap.md](../docs/roadmap.md)'s example rather than assuming the two stay in lockstep as the CLI
 evolves.
 
 ### 6. Cursor the editor, running natively on Windows, driving the WSL-hosted bot

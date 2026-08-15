@@ -67,7 +67,7 @@ console.log(`load errors: ${results.filter((r) => r.verdict === 'ERROR').length}
 console.log('\n--- HEADLINE: false-PASS on cases known to FAIL ---');
 console.log(`  across all 91 ACT rules        : ${falsePassAll.length}/${failed.length} = ${pct(falsePassAll.length, failed.length)}`);
 console.log(`  across rules we implement (${implemented.length})  : ${falsePassScoped.length}/${inScopeFailed.length} = ${pct(falsePassScoped.length, inScopeFailed.length)}`);
-console.log(`\n  GATE (BUILD.md Phase 0c): scoped false-PASS must be < 1%  ->  ${
+console.log(`\n  GATE (docs/build.md Phase 0c): scoped false-PASS must be < 1%  ->  ${
   inScopeFailed.length && falsePassScoped.length / inScopeFailed.length < 0.01 ? 'PASS' : 'FAIL'
 }`);
 

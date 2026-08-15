@@ -7,7 +7,7 @@ import { PlaywrightSubstrate, createBehaviorGate, verify, type PageSession } fro
 /**
  * The five behaviour scenarios added in Phase 2, attacked in three directions.
  *
- * COMPLETENESS.md measured these as properties real closed tickets established
+ * docs/completeness.md measured these as properties real closed tickets established
  * that the IR could not state. A gate that only proves it can *detect* breakage
  * is half-tested: the fix loop depends on it recognising a fix, and three
  * templates in this codebase are measured to detect but never confirm.
