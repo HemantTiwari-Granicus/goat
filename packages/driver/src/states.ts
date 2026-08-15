@@ -77,6 +77,7 @@ export const TRANSITION_TRIGGERS = [
   'human-approves',
   'human-rejects',
   'pr-comment-rework',
+  'pr-cap-hit',
   'qe-passes',
   'qe-fails-rework',
   'qe-cap-hit',
@@ -146,6 +147,12 @@ export const TRANSITIONS: readonly TransitionEdge[] = [
   { from: 'PR_OPEN', trigger: 'human-approves', to: 'MERGED', source: A6, meaning: 'a human approved and merged' },
   { from: 'PR_OPEN', trigger: 'human-rejects', to: 'ESCALATED', source: A6, meaning: 'a human rejected — recorded with a failure-mode label' },
   { from: 'PR_OPEN', trigger: 'pr-comment-rework', to: 'FIXING', source: TC3A, meaning: 'a review comment re-enters the fix loop on the same branch' },
+  // Deliberately NOT `human-rejects`. That edge is ARCHITECTURE §6's and demands
+  // a failure-mode label, whose table §6 makes the input to prompt and
+  // pattern-library work; a spent cap is the bot giving up on its own budget, not
+  // a human's verdict, and filing it under one would poison that table with rows
+  // no human wrote. The trigger names *why*, so a distinct why gets a distinct edge.
+  { from: 'PR_OPEN', trigger: 'pr-cap-hit', to: 'ESCALATED', source: TC3A, meaning: '2 PR-comment rework rounds spent — escalate honestly on the PR instead of thrashing' },
 
   { from: 'MERGED', trigger: 'qe-passes', to: 'VERIFIED_CLOSED', source: TC3B, meaning: 'QE passed at the testing gate — the ledger row finalizes here' },
   { from: 'MERGED', trigger: 'qe-fails-rework', to: 'FIXING', source: TC3B, meaning: 'QE failed — rework lands as a follow-up PR' },

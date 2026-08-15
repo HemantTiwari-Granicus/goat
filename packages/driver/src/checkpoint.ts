@@ -11,8 +11,20 @@ import type { HaltRecord, HaltStore } from './stopline.js';
  * Checkpoints are why a headless driver is not a conversation. Every state
  * transition persists one; a driver killed at any point resumes from its last
  * checkpoint without redoing completed stages.
+ *
+ * **v2** added the two TICKET-CALIBRATION §3a/§3b rework counters.
+ *
+ * They are **required**, and the version was bumped rather than accepting them as
+ * optional-defaulting-to-0, because those are not the same thing on a cap. A v1
+ * checkpoint was written by a build that let `prCommentRework()` run unbounded, so
+ * its ticket may already have spent any number of rounds; reading the absent field
+ * as 0 would hand exactly those tickets a fresh allowance — the cap failing open on
+ * precisely the population it exists to bound, and silently, since a defaulted 0 is
+ * byte-identical to a measured 0. `UnknownCheckpointVersionError` already tells the
+ * operator the two honest ways out ("migrate the checkpoint or start the ticket from
+ * INTAKE"); a wrong number does not announce itself at all.
  */
-export const CHECKPOINT_SCHEMA_VERSION = 1;
+export const CHECKPOINT_SCHEMA_VERSION = 2;
 
 /** The stages a driver can complete. Completion is recorded, so it is skipped on resume. */
 export const STAGE_NAMES = ['triage', 'cluster', 'compile', 'baseline', 'fix', 'verify', 'review'] as const;
@@ -43,6 +55,17 @@ export interface Checkpoint {
   readonly iteration: number;
   /** `|failing|` at the last measurement. Monotonic progress is checked against it. */
   readonly lastFailingCount: number | null;
+  /**
+   * PR-comment rework rounds spent (TICKET-CALIBRATION §3a) and QE cycles spent
+   * (§3b), counted separately because they are separate caps at separate gates.
+   *
+   * Per **ticket**, never per pass: unlike `completedStages`, a rework loop does
+   * not clear them. They persist for the same reason `iteration` does — a cap a
+   * restart resets is not a cap, and these two bound the number of fix loops
+   * exactly as `iteration` bounds the length of one.
+   */
+  readonly prReworkRounds: number;
+  readonly qeCycles: number;
   readonly budget: BudgetSnapshot;
   readonly slots: Partial<Record<SlotName, JsonValue>>;
   /**
@@ -117,6 +140,9 @@ export function parseCheckpoint(raw: unknown): Checkpoint {
     throw new MalformedCheckpointError('lastFailingCount must be a non-negative integer or null');
   }
 
+  const prReworkRounds = counterField(raw, 'prReworkRounds');
+  const qeCycles = counterField(raw, 'qeCycles');
+
   const budgetRaw = raw['budget'];
   if (!isRecord(budgetRaw)) throw new MalformedCheckpointError('budget must be an object');
   const budget: BudgetSnapshot = {
@@ -168,11 +194,27 @@ export function parseCheckpoint(raw: unknown): Checkpoint {
     completedStages,
     iteration,
     lastFailingCount,
+    prReworkRounds,
+    qeCycles,
     budget,
     slots,
     history,
     updatedAt,
   };
+}
+
+/**
+ * A rework counter. Missing is rejected rather than read as 0 — see the note on
+ * `CHECKPOINT_SCHEMA_VERSION`. Within a v2 checkpoint the field is always written,
+ * so an absent one means the file was hand-edited or truncated, and neither is a
+ * reason to hand a ticket a fresh allowance.
+ */
+function counterField(o: Record<string, unknown>, key: string): number {
+  const v = o[key];
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < 0) {
+    throw new MalformedCheckpointError(`${key} must be a non-negative integer`);
+  }
+  return v;
 }
 
 function numberField(o: Record<string, unknown>, key: string): number {

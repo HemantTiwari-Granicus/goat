@@ -7,7 +7,14 @@ import {
   type StageName,
   type TransitionRecord,
 } from './checkpoint.js';
-import { ITERATION_CAP, resolveDriverConfig, type CallKind, type DriverConfig, type ResolvedDriverConfig } from './config.js';
+import {
+  ITERATION_CAP,
+  QE_CYCLE_CAP,
+  resolveDriverConfig,
+  type CallKind,
+  type DriverConfig,
+  type ResolvedDriverConfig,
+} from './config.js';
 import {
   BudgetExceededError,
   ConstantRationaleError,
@@ -72,6 +79,14 @@ export interface DriverSeed {
    * about real data rather than about an empty field.
    */
   readonly batchHistory: JsonValue;
+}
+
+/** Read-only window on the two rework caps of TICKET-CALIBRATION §3a/§3b. */
+export interface ReworkProbe {
+  readonly prReworkRounds: number;
+  readonly prReworkRoundCap: number;
+  readonly qeCycles: number;
+  readonly qeCycleCap: number;
 }
 
 /** Read-only window on the budget, for observability and for ordering tests. */
@@ -141,6 +156,8 @@ export class TicketDriver {
   #slots: SlotStore = {};
   #completed = new Set<StageName>();
   #iteration = 0;
+  #prReworkRounds = 0;
+  #qeCycles = 0;
   #lastFailingCount: number | null = null;
   #history: TransitionRecord[] = [];
   #loaded = false;
@@ -211,6 +228,18 @@ export class TicketDriver {
   get transitionHistory(): readonly TransitionRecord[] {
     return this.#history;
   }
+  /**
+   * Read-only window on the two rework caps. `iterations` bounds the length of one
+   * fix loop; these bound how many fix loops a ticket may be handed.
+   */
+  get reworkProbe(): ReworkProbe {
+    return {
+      prReworkRounds: this.#prReworkRounds,
+      prReworkRoundCap: this.#config.prReworkRoundCap,
+      qeCycles: this.#qeCycles,
+      qeCycleCap: QE_CYCLE_CAP,
+    };
+  }
 
   // -------------------------------------------------------------------------
   // Budget gate — every model call in this class goes through here
@@ -278,6 +307,8 @@ export class TicketDriver {
     this.#state = cp.state;
     this.#completed = new Set(cp.completedStages);
     this.#iteration = cp.iteration;
+    this.#prReworkRounds = cp.prReworkRounds;
+    this.#qeCycles = cp.qeCycles;
     this.#lastFailingCount = cp.lastFailingCount;
     this.#history = [...cp.history];
     this.#slots = { ...cp.slots };
@@ -298,6 +329,8 @@ export class TicketDriver {
       completedStages: [...this.#completed],
       iteration: this.#iteration,
       lastFailingCount: this.#lastFailingCount,
+      prReworkRounds: this.#prReworkRounds,
+      qeCycles: this.#qeCycles,
       budget: this.#ledger.snapshot(),
       slots: { ...this.#slots },
       history: [...this.#history],
@@ -755,11 +788,29 @@ export class TicketDriver {
     await this.#transition('human-rejects', `failure-mode: ${failureModeLabel.trim()}`);
   }
 
+  /**
+   * TICKET-CALIBRATION §3a: a review comment re-enters the fix loop — at most
+   * twice. Past the cap the ticket escalates on the PR "instead of thrashing",
+   * which is the failure this cap exists to prevent: the iteration cap bounds one
+   * fix loop, and without a bound on the *number* of loops a reviewer who keeps
+   * commenting keeps buying full fix-verify-review rounds.
+   */
   async prCommentRework(): Promise<void> {
     this.#campaign.assertRunnable();
     await this.#load();
+    const cap = this.#config.prReworkRoundCap;
+    if (this.#prReworkRounds >= cap) {
+      await this.#transition(
+        'pr-cap-hit',
+        `${this.#prReworkRounds} of ${cap} PR-comment rework rounds spent (TICKET-CALIBRATION §3a)`,
+      );
+      return;
+    }
+    this.#countReworkRound('pr-comment-rework', () => {
+      this.#prReworkRounds += 1;
+    });
     this.#clearLoopStages();
-    await this.#transition('pr-comment-rework');
+    await this.#transition('pr-comment-rework', `PR-comment rework round ${this.#prReworkRounds} of ${cap}`);
   }
 
   async qePasses(): Promise<void> {
@@ -768,11 +819,45 @@ export class TicketDriver {
     await this.#transition('qe-passes');
   }
 
+  /**
+   * TICKET-CALIBRATION §3b: QE failed, so the bot picks the ticket up again — at
+   * most twice. Past the cap it is "honest escalation to a human with the full
+   * history attached", and the history is the checkpoint's own `history` array:
+   * every round that was spent is a recorded edge, so the escalation carries them
+   * rather than a bare count.
+   */
   async qeFailsRework(): Promise<void> {
     this.#campaign.assertRunnable();
     await this.#load();
+    if (this.#qeCycles >= QE_CYCLE_CAP) {
+      await this.#transition(
+        'qe-cap-hit',
+        `${this.#qeCycles} of ${QE_CYCLE_CAP} QE cycles spent (TICKET-CALIBRATION §3b)`,
+      );
+      return;
+    }
+    this.#countReworkRound('qe-fails-rework', () => {
+      this.#qeCycles += 1;
+    });
     this.#clearLoopStages();
-    await this.#transition('qe-fails-rework');
+    await this.#transition('qe-fails-rework', `QE cycle ${this.#qeCycles} of ${QE_CYCLE_CAP}`);
+  }
+
+  /**
+   * Advance a rework counter, but only for a call that is actually a rework round.
+   *
+   * The edge is probed first — a pure table lookup that throws on an illegal
+   * (state, trigger) pair and mutates nothing. Incrementing before that check
+   * would let a caller burn a ticket's §3a allowance by calling
+   * `prCommentRework()` from a state with no such edge: the throw propagates
+   * either way, but the counter would keep the increment, unsaved and now
+   * disagreeing with the checkpoint — so the next legal round would be counted
+   * twice, and a cap that miscounts in the *strict* direction escalates tickets
+   * that were owed another round.
+   */
+  #countReworkRound(trigger: TransitionTrigger, bump: () => void): void {
+    transition(this.#state, trigger);
+    bump();
   }
 
   // -------------------------------------------------------------------------
