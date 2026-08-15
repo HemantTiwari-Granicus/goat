@@ -18,7 +18,9 @@
  */
 import {
   checkScope,
+  dispositionOfCause,
   dispositionOfRenderedRefusal,
+  isAnyRefusalCause,
   isRefusalDisposition,
   resolveSubstrate,
   SpecValidationError,
@@ -53,6 +55,7 @@ import {
   type Escalation,
   type EscalationBase,
   type FixAttempt,
+  type FixOutcome,
   type FixRefusalDisposition,
   type FixRequest,
   type OpenedSubstrate,
@@ -113,7 +116,13 @@ const FIX_REFUSED_UNCLASSIFIED_ACTION =
   'cause as a leading [cause] so the next run classifies itself.';
 
 /**
- * Who owns a `FIX-REFUSED`, from the one string the fixer contract carries.
+ * Who owns a `FIX-REFUSED`, from the rendered reason string alone.
+ *
+ * The fallback route — see `refusalDispositionFromOutcome`, which is what step
+ * 7 actually calls and which prefers `FixOutcome.cause` over this. Kept as its
+ * own exported function for a producer that only ever has a string: a renderer
+ * with no structured field, or a caller re-deriving a disposition from a
+ * `reason` it read back out of storage.
  *
  * Two guards on one trust boundary, deliberately: `dispositionOfRenderedRefusal`
  * looks the token up in a `Map` rather than with `in` (a prototype key such as
@@ -131,6 +140,42 @@ const FIX_REFUSED_UNCLASSIFIED_ACTION =
 export function refusalDispositionFromReason(reason: string): FixRefusalDisposition | null {
   const disposition = dispositionOfRenderedRefusal(reason);
   return isRefusalDisposition(disposition) ? disposition : null;
+}
+
+/**
+ * Who owns a `FIX-REFUSED` — **the one place precedence between the structured
+ * field and the rendered string is decided.**
+ *
+ * `outcome.cause` wins whenever the producer set it, full stop: this function
+ * never falls back to parsing `reason` once `cause` is present, even if the
+ * cause turns out to be unmapped (`dispositionOfCause` then answers `null`,
+ * same as an unrecognised bracket) — a producer that attaches a `cause` is
+ * making a claim, and a fixer that hands back a reason string disagreeing with
+ * its own structured field has a bug in the fixer, not something this function
+ * should paper over by trusting the string instead. Only when `cause` is
+ * **absent** does this fall back to `refusalDispositionFromReason`, for a
+ * producer — `@wcag-bot/codemod`'s runner adapter, `@wcag-bot/fix-agent`'s
+ * `renderRefusal` — that has not been updated to attach the field, or one like
+ * the fallback fixer's composed two-provider reason that deliberately never
+ * does.
+ *
+ * `isAnyRefusalCause` re-narrows before `dispositionOfCause` is even called —
+ * the same "two guards on one trust boundary" shape as
+ * `refusalDispositionFromReason` below, because `outcome` can arrive from a
+ * `Fixer` written in plain JS with no compiler holding it to `AnyRefusalCause`
+ * (`eval/phase5/fixer.mjs` is exactly that). `dispositionOfCause` alone would
+ * already answer `null` for a value neither map publishes, so this changes no
+ * outcome — it just means the boundary check that stands here does not depend
+ * on trusting the type declaration a `.mjs` file cannot enforce.
+ */
+export function refusalDispositionFromOutcome(
+  outcome: Extract<FixOutcome, { readonly ok: false }>,
+): FixRefusalDisposition | null {
+  if (outcome.cause !== undefined) {
+    const disposition = isAnyRefusalCause(outcome.cause) ? dispositionOfCause(outcome.cause) : null;
+    return isRefusalDisposition(disposition) ? disposition : null;
+  }
+  return refusalDispositionFromReason(outcome.reason);
 }
 
 /** What a settle cost, so the step trace and the escalations can state it. */
@@ -679,7 +724,7 @@ export async function runTicket(
     const chain = describeAttempts(fixOutcome.attempted);
     if (!fixOutcome.ok) {
       const refusalDisposition =
-        runnerAuthoredDisposition ?? refusalDispositionFromReason(fixOutcome.reason);
+        runnerAuthoredDisposition ?? refusalDispositionFromOutcome(fixOutcome);
       const refusalAction =
         refusalDisposition === 'infrastructure'
           ? FIX_REFUSED_INFRASTRUCTURE_ACTION

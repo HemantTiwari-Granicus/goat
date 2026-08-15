@@ -4,7 +4,9 @@ import {
   REFUSAL_CAUSES,
   codemodDispositionOf,
   dispositionOf,
+  dispositionOfCause,
   dispositionOfRenderedRefusal,
+  isAnyRefusalCause,
   isRefusalDisposition,
   parseCodemodRefusalKind,
   parseRefusalCause,
@@ -149,5 +151,50 @@ describe('parsing a rendered refusal', () => {
     expect(isRefusalDisposition(undefined)).toBe(false);
     expect(isRefusalDisposition(Object)).toBe(false);
     expect(isRefusalDisposition('Ticket')).toBe(false);
+  });
+});
+
+describe('dispositionOfCause — the structured-field route, Bug 1 (2026-08-15)', () => {
+  it('classifies a bare token from either namespace, no brackets involved', () => {
+    for (const cause of REFUSAL_CAUSES) expect(dispositionOfCause(cause)).toBe(dispositionOf(cause));
+    for (const kind of CODEMOD_REFUSAL_KINDS) expect(dispositionOfCause(kind)).toBe(codemodDispositionOf(kind));
+  });
+
+  it('agrees with the rendered-string route for every real token', () => {
+    // The two routes read the same underlying map; this pins that they cannot
+    // drift into disagreeing about a real member.
+    for (const cause of REFUSAL_CAUSES) {
+      expect(dispositionOfCause(cause)).toBe(dispositionOfRenderedRefusal(`[${cause}] prose`));
+    }
+  });
+
+  it('returns null rather than guessing for a token neither map publishes', () => {
+    expect(dispositionOfCause('not-a-real-cause')).toBeNull();
+    expect(dispositionOfCause('')).toBeNull();
+    expect(dispositionOfCause('constructor')).toBeNull();
+  });
+
+  it('is exactly what changed: a colon-joined, unbracketed reason now classifies via the field', () => {
+    // The DMSMVR-5192 shape `eval/phase5/fixer.mjs` renders: the prose route
+    // finds no bracket and returns null (pinned above), but a producer that
+    // also attaches the token as a value gets a real disposition.
+    const rendered = 'existing-behaviour: #t5192-nav already binds keydown';
+    expect(dispositionOfRenderedRefusal(rendered)).toBeNull();
+    expect(dispositionOfCause('existing-behaviour')).toBe('ticket');
+  });
+});
+
+describe('isAnyRefusalCause', () => {
+  it('accepts every member of both namespaces', () => {
+    for (const cause of REFUSAL_CAUSES) expect(isAnyRefusalCause(cause)).toBe(true);
+    for (const kind of CODEMOD_REFUSAL_KINDS) expect(isAnyRefusalCause(kind)).toBe(true);
+  });
+
+  it('rejects anything else, including an inherited key', () => {
+    expect(isAnyRefusalCause('not-a-real-cause')).toBe(false);
+    expect(isAnyRefusalCause('constructor')).toBe(false);
+    expect(isAnyRefusalCause(undefined)).toBe(false);
+    expect(isAnyRefusalCause(null)).toBe(false);
+    expect(isAnyRefusalCause(42)).toBe(false);
   });
 });

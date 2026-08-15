@@ -115,11 +115,13 @@ export function createRunnerFixer(
     });
 
     if (!outcome.ok) {
-      // The contract carries a single `reason` string, so the kind and the
-      // evidence are folded into it rather than dropped. A refusal is the
-      // product working correctly and a triager has to be able to act on it.
+      // `cause` carries `outcome.kind` structurally — the runner's
+      // `refusalDispositionFromOutcome` reads this directly and prefers it
+      // over parsing the bracket below. The bracket stays: it is what a
+      // human reads, and what any caller that predates the structured field
+      // still parses via `dispositionOfRenderedRefusal`.
       const evidence = outcome.evidence.length ? `\n  ${outcome.evidence.join('\n  ')}` : '';
-      return { ok: false, reason: `[${outcome.kind}] ${outcome.reason}${evidence}` };
+      return { ok: false, cause: outcome.kind, reason: `[${outcome.kind}] ${outcome.reason}${evidence}` };
     }
     return { ok: true, patch: stampProvenance(outcome.patch, hint.value.codemod) };
   };

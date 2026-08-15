@@ -34,17 +34,44 @@
  * is a single visible fact, and `refusal.test.ts` fails if either namespace grows
  * into the other.
  *
+ * ## Two routes in, one map underneath
+ *
+ * A producer that already knows its own cause attaches it structurally, on
+ * `FixOutcome.cause` (`@wcag-bot/runner`'s contract) — `dispositionOfCause`
+ * reads it directly. A renderer that only ever produces text — nothing else
+ * remains, once `@wcag-bot/codemod`'s runner adapter and `@wcag-bot/fix-agent`'s
+ * `renderRefusal` both set the field too — falls back to
+ * `dispositionOfRenderedRefusal`, which parses the same `[kind] reason` bracket
+ * either renderer writes. **Bug 1** (2026-08-15) found `eval/phase5/fixer.mjs`
+ * as exactly that gap: one of its refusal shapes rendered `kind: reason` (a
+ * colon, not a bracket) and carried no structural field either, so its cause
+ * was unrecoverable by either route. Fixed by attaching `cause` there — the
+ * text stayed a colon-join on purpose, so the escalation's summary sentence
+ * would not move, and the fix is one more producer choosing the direct route.
+ * `@wcag-bot/runner`'s `refusalDispositionFromOutcome` is the one place that
+ * decides between the two routes when both are available; see it for the
+ * precedence rule.
+ *
  * ## What `null` means
  *
  * *Not one of ours*: a runner-authored sentence, a fixer that threw, a composed
- * two-provider reason, or a harness that renders `kind: reason` rather than
- * `[kind] reason` (`eval/phase5/fixer.mjs` does exactly that). A caller must not
- * read `null` as either member. A refusal whose author is unknown has no
- * disposition, and guessing one in the reassuring direction is how an unattempted
- * ticket gets filed as triaged.
+ * two-provider reason (two providers can disagree on disposition, and nothing
+ * here ranks them), or a cause — structural or rendered — that names no token
+ * either map publishes. A caller must not read `null` as either member. A
+ * refusal whose author is unknown has no disposition, and guessing one in the
+ * reassuring direction is how an unattempted ticket gets filed as triaged.
  */
 
 export type RefusalDisposition = 'infrastructure' | 'ticket';
+
+/**
+ * Either namespace's cause, as a single type — what a producer attaches to
+ * `FixOutcome.cause` when it knows which one applies. `@wcag-bot/runner`
+ * imports this rather than restating the union, for the same reason the two
+ * disposition maps live here: `fix-agent` and `codemod` may not import each
+ * other, and both already depend on this package.
+ */
+export type AnyRefusalCause = ModelRefusalCause | CodemodRefusalKind;
 
 /**
  * `@wcag-bot/fix-agent`'s vocabulary: why the model-authored fix path declined.
@@ -229,9 +256,11 @@ const ALL_DISPOSITIONS = new Map<string, RefusalDisposition>([
 /**
  * Recover a model cause from a rendered refusal string.
  *
- * `renderRefusal` writes `[cause] prose` and the runner keeps only that string,
- * so reading the bracket back is the only route from a `FIX-REFUSED` to a
- * disposition. Written once, beside the vocabulary it parses.
+ * `renderRefusal` writes `[cause] prose` and a caller that never received the
+ * structured field has only this string, so reading the bracket back is
+ * *that caller's* route from a `FIX-REFUSED` to a disposition. It is not the
+ * only route any more — see `dispositionOfCause`, which a producer that knows
+ * its own cause should prefer. Written once, beside the vocabulary it parses.
  *
  * Returns `null` for a codemod kind too: this function answers "is this one of
  * fix-agent's?" and nothing else. `dispositionOfRenderedRefusal` is the one that
@@ -251,14 +280,51 @@ export function parseCodemodRefusalKind(rendered: string): CodemodRefusalKind | 
 }
 
 /**
+ * Who owns a refusal, given the cause **as a value** rather than as text to
+ * parse out of a rendered string.
+ *
+ * This is the preferred route: a producer that already knows its own cause
+ * (`FixOutcome.cause`) should hand it here directly rather than rendering it
+ * into a string for `dispositionOfRenderedRefusal` to parse back out.
+ * `dispositionOfRenderedRefusal` is now defined in terms of this function —
+ * one lookup, two entry points — so precedence between the two is a caller
+ * concern (see `@wcag-bot/runner`'s `refusalDispositionFromOutcome`, the one
+ * place that decides which to prefer), not a difference in what either
+ * returns for the same token.
+ *
+ * A cause not in either map returns `null`, same as an unrecognised bracket.
+ * Nothing here grows the vocabulary implicitly — a new cause becomes
+ * classified only by an explicit entry in `MODEL_REFUSAL_DISPOSITION` or
+ * `CODEMOD_REFUSAL_DISPOSITION`, never by falling through to a guess.
+ */
+export function dispositionOfCause(cause: string): RefusalDisposition | null {
+  return ALL_DISPOSITIONS.get(cause) ?? null;
+}
+
+/**
  * Who owns the refusal this string describes, across both namespaces, or `null`
  * when the string names no token either one publishes.
  *
- * Pure: one regex and two set lookups. No filesystem, no dynamic import, no
- * memoised failure, so the answer cannot depend on whether anything is built.
+ * Pure: one regex and one map lookup (`dispositionOfCause`). No filesystem, no
+ * dynamic import, no memoised failure, so the answer cannot depend on whether
+ * anything is built. This is the **fallback** route — for a renderer that only
+ * produces text, with no structured field alongside it — not the only route;
+ * see `dispositionOfCause`.
  */
 export function dispositionOfRenderedRefusal(rendered: string): RefusalDisposition | null {
   const candidate = bracketToken(rendered);
   if (candidate === undefined) return null;
-  return ALL_DISPOSITIONS.get(candidate) ?? null;
+  return dispositionOfCause(candidate);
+}
+
+/**
+ * Anything a caller hands us, narrowed to a token either namespace publishes.
+ *
+ * Used at the runner's consume boundary before trusting a `FixOutcome.cause`
+ * that arrived from an **injected**, unverified `Fixer` — including one
+ * written in plain JS with no compiler checking it against `AnyRefusalCause`
+ * at all, which is exactly what `eval/phase5/fixer.mjs` is.
+ */
+export function isAnyRefusalCause(value: unknown): value is AnyRefusalCause {
+  return typeof value === 'string' && ALL_DISPOSITIONS.has(value);
 }

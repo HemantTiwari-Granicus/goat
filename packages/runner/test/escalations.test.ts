@@ -518,6 +518,61 @@ describe('FIX-REFUSED — step 7, the load-bearing refusal', () => {
     expect(serialised['disposition']).toBeNull();
   }, 60_000);
 
+  it('carries a structured cause across the colon-join shape that has no bracket to parse', async () => {
+    // The end-to-end seam, not a unit on `dispositionOfCause`: a fixer whose
+    // rendered `reason` is a colon-join (`eval/phase5/fixer.mjs`'s real shape,
+    // and DMSMVR-5192's real escalation) publishes no bracket for
+    // `dispositionOfRenderedRefusal` to find. Before Bug 1's fix this reached
+    // `disposition: null`; the fixer now also attaches `cause`, and this test
+    // fails on the pre-fix runner because `FixOutcome` carried no such field
+    // for it to read.
+    const reason = 'existing-behaviour: #t5192-nav already binds keydown. This transform only ADDS behaviour.';
+    const result = await run(baseInput(), {
+      fix: () => ({ ok: false, cause: 'existing-behaviour', reason }),
+    });
+    if (result.outcome.kind !== 'FIX-REFUSED') throw new Error('expected FIX-REFUSED');
+    expect(result.outcome.disposition).toBe('ticket');
+    expect(result.outcome.action).toBe(TICKET_REFUSAL_ACTION);
+    // The reason a human reads is untouched — no bracket was invented.
+    expect(result.outcome.reason).toContain(reason);
+  }, 60_000);
+
+  it('prefers the structured cause over the rendered reason when the two disagree', async () => {
+    // Named failure mode: two sources of truth that drift. A fixer that sets
+    // `cause` to one disposition while its `reason` brackets a DIFFERENT one —
+    // a bug in that fixer, not something this runner should resolve by
+    // guessing — must still come out on the `cause` side, deterministically.
+    const result = await run(baseInput(), {
+      fix: () => ({
+        ok: false,
+        cause: 'model-unavailable', // → infrastructure
+        reason: '[patch-empty] the model declined to propose a patch', // → ticket, if parsed
+      }),
+    });
+    if (result.outcome.kind !== 'FIX-REFUSED') throw new Error('expected FIX-REFUSED');
+    expect(result.outcome.disposition).toBe('infrastructure');
+    expect(result.outcome.action).toBe(INFRASTRUCTURE_REFUSAL_ACTION);
+  }, 60_000);
+
+  it('reports null, not a guess, when a structured cause names no token either map publishes', async () => {
+    // A `cause` present but unmapped must not silently fall back to parsing
+    // `reason` — that would let a typo'd or made-up cause borrow whatever
+    // disposition the prose happens to bracket. It also must not grow the
+    // vocabulary by inventing a disposition for it.
+    const result = await run(baseInput(), {
+      fix: () => ({
+        ok: false,
+        // @ts-expect-error — deliberately outside `AnyRefusalCause`, the way an
+        // untyped `.mjs` producer (no compiler enforcing the union) could send one.
+        cause: 'not-a-real-cause',
+        reason: '[patch-empty] a reason that WOULD parse as ticket if `cause` were ignored',
+      }),
+    });
+    if (result.outcome.kind !== 'FIX-REFUSED') throw new Error('expected FIX-REFUSED');
+    expect(result.outcome.disposition).toBeNull();
+    expect(result.outcome.action).toBe(UNCLASSIFIED_REFUSAL_ACTION);
+  }, 60_000);
+
   it('treats a patch that changes nothing as a refusal, not a fix', async () => {
     // A transform reporting success while changing nothing is how DMSMVR-4196
     // shipped a false-PASS the first time.
