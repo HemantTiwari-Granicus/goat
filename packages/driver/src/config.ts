@@ -14,6 +14,28 @@ export const CALL_KINDS: readonly CallKind[] = ['triage', 'brief', 'fix', 'refut
 export const ITERATION_CAP = 3;
 
 /**
+ * TICKET-CALIBRATION §3b step 5: *"at most 2 QE cycles per ticket; past the cap,
+ * honest escalation to a human with the full history attached."*
+ *
+ * A constant, unlike its §3a counterpart below, and the asymmetry is the
+ * documents': §3a marks its cap tunable in as many words, §3b does not. §3b is
+ * also the gate that decides the contract's number — NORTH-STAR §2 counts *QE
+ * first-try pass at this gate* — so a knob here is a knob on the metric itself,
+ * raising the cycle count until a ticket eventually passes.
+ */
+export const QE_CYCLE_CAP = 2;
+
+/**
+ * TICKET-CALIBRATION §3a step 5: *"at most **2 rework rounds** (a config, not a
+ * constant)"*. Taken at its word — this is the one cap the charter explicitly
+ * marks tunable, because a PR thread's round count is process friction rather
+ * than a safety property. It still defaults to the documented 2, and it is still
+ * the orchestrator that enforces it; a config is not a suggestion to the model,
+ * which never sees this number.
+ */
+export const DEFAULT_PR_REWORK_ROUND_CAP = 2;
+
+/**
  * Placeholder pre-authorisation sizes, in tokens, derived from the
  * SESSION-REPORT-cost-critique §4 decomposition. **These are estimates, not
  * measurements** — the per-stage telemetry that would measure them is a
@@ -41,6 +63,12 @@ export interface DriverConfig {
   /** Per-ticket cap. The variance alarm of cost-critique §2.10. */
   readonly budgetCapTokens: number;
   readonly callEstimates?: Partial<Record<CallKind, number>>;
+  /**
+   * TICKET-CALIBRATION §3a: at most 2 PR-comment rework rounds, "a config, not a
+   * constant". Past the cap the ticket escalates on the PR rather than thrashing.
+   * Its §3b sibling, the QE cycle cap, is deliberately NOT here — see `QE_CYCLE_CAP`.
+   */
+  readonly prReworkRoundCap?: number;
   /** The gates G8 runs. Exit codes, not opinions. */
   readonly gates?: readonly GateName[];
   /**
@@ -57,6 +85,7 @@ export interface ResolvedDriverConfig {
   readonly ticketKey: string;
   readonly budgetCapTokens: number;
   readonly callEstimates: Readonly<Record<CallKind, number>>;
+  readonly prReworkRoundCap: number;
   readonly gates: readonly GateName[];
   readonly briefBoilerplate: { readonly failureModeIFear: string; readonly whatNotToTouch: string } | null;
   readonly branch: string;
@@ -67,6 +96,7 @@ const KNOWN_KEYS: ReadonlySet<string> = new Set([
   'ticketKey',
   'budgetCapTokens',
   'callEstimates',
+  'prReworkRoundCap',
   'gates',
   'briefBoilerplate',
   'branch',
@@ -94,6 +124,14 @@ export function resolveDriverConfig(config: DriverConfig): ResolvedDriverConfig 
     throw new InvalidConfigError(`budgetCapTokens must be a positive finite number, got ${String(config.budgetCapTokens)}`);
   }
 
+  // A cap of 0 is legal and means "no rework round at all — the first comment
+  // escalates". A fractional or negative one is not: the counter it bounds is a
+  // count of rounds, and `rounds >= 2.5` would silently allow a third round.
+  const prCap = config.prReworkRoundCap ?? DEFAULT_PR_REWORK_ROUND_CAP;
+  if (!Number.isInteger(prCap) || prCap < 0) {
+    throw new InvalidConfigError(`prReworkRoundCap must be a non-negative integer, got ${String(config.prReworkRoundCap)}`);
+  }
+
   const estimates: Record<CallKind, number> = { ...DEFAULT_CALL_ESTIMATES };
   const supplied = config.callEstimates;
   if (supplied !== undefined) {
@@ -113,6 +151,7 @@ export function resolveDriverConfig(config: DriverConfig): ResolvedDriverConfig 
     ticketKey: config.ticketKey,
     budgetCapTokens: config.budgetCapTokens,
     callEstimates: estimates,
+    prReworkRoundCap: prCap,
     gates: config.gates ?? ['build', 'typecheck', 'test'],
     briefBoilerplate: config.briefBoilerplate ?? null,
     branch: config.branch ?? `wcag-bot/${config.ticketKey}`,

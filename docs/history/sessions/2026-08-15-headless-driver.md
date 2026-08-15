@@ -504,10 +504,51 @@ Stated plainly, because an admitted gap beats a fake pass.
    recurring defect class can honestly earn the same sentence twice, and that escalates the ticket.
    I judged escalation the cheap side of the trade and did not build a suppression mechanism; if it
    fires spuriously in practice, that is a finding, not a bug to paper over.
-4. **The rework caps of TICKET-CALIBRATION §3a (2 PR rounds) and §3b (2 QE cycles) are not enforced.**
-   The state machine has the `qe-cap-hit` edge but the driver does not count rework rounds — a caller
-   can drive `prCommentRework()` indefinitely. The iteration cap bounds each fix loop; nothing bounds
-   the number of loops. This is a real gap and should be the first thing added.
+4. ~~**The rework caps of TICKET-CALIBRATION §3a (2 PR rounds) and §3b (2 QE cycles) are not
+   enforced.**~~ **Closed 2026-08-15** on `work/cost-driver-rework-caps`. Both caps now count and bind:
+   `prReworkRounds` and `qeCycles` are separate counters on the checkpoint, `qe-cap-hit` is emitted
+   rather than dead, and a spent PR cap emits the new `pr-cap-hit` edge (`PR_OPEN → ESCALATED`, cited
+   to §3a). Neither counter resets on a rework loop — `#clearLoopStages()` invalidates the previous
+   pass's output, not the ticket's allowance. Four decisions worth not re-litigating:
+
+   - **The PR cap is a config key; the QE cap is a constant, and the asymmetry is the charter's.**
+     §3a step 5 says "at most **2 rework rounds** (a config, not a constant)" in as many words; §3b
+     step 5 says only "at most 2 QE cycles per ticket". §3b is also where NORTH-STAR §2's number is
+     decided (*QE first-try pass at this gate*), so a knob there is a knob on the metric — raise the
+     cycle count and every ticket eventually passes. Note this does **not** contradict the
+     "orchestrator-enforced caps are constants" convention: ARCHITECTURE §6's enforced-by-the-
+     orchestrator list is iteration cap + monotonic progress, budget, clustering, and the
+     failure-mode label. Neither rework cap is on it. A config is still not a suggestion to the
+     model, which never sees either number.
+   - **`CHECKPOINT_SCHEMA_VERSION` bumped 1 → 2, counters required, no optional fallback.** A v1
+     checkpoint was written by the build that let `prCommentRework()` run unbounded, so its ticket
+     may already have spent any number of rounds; defaulting the absent field to 0 hands exactly
+     those tickets a fresh allowance — the cap failing open on the population it exists to bound, and
+     silently, since a defaulted 0 is byte-identical to a measured 0. This is the
+     `expectedAssertionIds`-defaulted-to-`[]` shape, refused here. The cost is real and accepted: any
+     in-flight v1 checkpoint is now refused, and `UnknownCheckpointVersionError` already names the two
+     honest ways out ("migrate the checkpoint or start the ticket from INTAKE"). No real port is
+     wired, so no such checkpoint exists yet — the cheapest moment this bump will ever have.
+   - **`pr-cap-hit` is a new edge rather than a reuse of `human-rejects`.** That edge is
+     ARCHITECTURE §6's and demands a failure-mode label, whose table §6 makes the input to prompt and
+     pattern-library work. A spent cap is the bot giving up on its own budget, not a human's verdict;
+     filing it as one would poison that table with rows no human wrote. The table's design is that
+     the trigger names *why*, so a distinct why earns a distinct edge. `TRANSITIONS` is 34 edges now,
+     re-pinned in `states.test.ts`.
+   - **The counter advances only after the edge is probed.** `#countReworkRound` does the pure
+     table lookup first, so `prCommentRework()` from a state with no such edge throws without
+     burning a round. Incrementing first would leave the counter unsaved and disagreeing with the
+     checkpoint, and a cap that miscounts in the *strict* direction escalates tickets that were owed
+     another round.
+
+   **Mutation-checked, four mutations, each reproduced** (137 driver tests, all green unmutated):
+   PR cap disabled → **5 red**; QE cap disabled → **2 red**; counters not persisted across a resume →
+   **3 red**; increment moved before the edge probe → **1 red**.
+
+   What this still does **not** verify: no watcher, PR thread, or Jira workflow calls these methods —
+   the caps are enforced against fakes, exactly as §6.1 says of everything else in this package. The
+   §3a/§3b *ingest* and *classify* steps (comments into the §3.7 lanes) remain unbuilt; only the cap
+   and the escalation are.
 5. **Clustering is a stub by design and untested against real ticket grouping.** `ClusterIndex.assign`
    is called and its result is discarded; nothing in this driver acts on a cluster id. The ladder is
    deliberately sequential (cost-critique §2.6), so this is correct for now and wrong later.

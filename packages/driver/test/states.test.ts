@@ -94,6 +94,17 @@ describe('the ARCHITECTURE §6 state machine', () => {
     }
   });
 
+  it('routes both rework caps to ESCALATED, and not through the human-rejects edge', () => {
+    expect(transition('PR_OPEN', 'pr-cap-hit').to).toBe('ESCALATED');
+    expect(transition('MERGED', 'qe-cap-hit').to).toBe('ESCALATED');
+    // A spent cap is the bot giving up on its own budget, not a human's verdict.
+    // `human-rejects` carries the failure-mode label ARCHITECTURE §6 makes the
+    // input to prompt work; a cap-hit must never be filed as a row in that table.
+    for (const trigger of ['pr-cap-hit', 'qe-cap-hit'] as const) {
+      expect(TRANSITIONS.find((e) => e.trigger === trigger)?.source).toContain('TICKET-CALIBRATION');
+    }
+  });
+
   it('has no duplicate (from, trigger) pairs — the table is a function, not a lookup race', () => {
     const seen = new Set<string>();
     for (const e of TRANSITIONS) {
@@ -103,8 +114,10 @@ describe('the ARCHITECTURE §6 state machine', () => {
     }
   });
 
-  it('measures the table: 33 edges over 11 states', () => {
-    expect(TRANSITIONS.length).toBe(33);
+  it('measures the table: 34 edges over 11 states', () => {
+    // 34 since `pr-cap-hit` (TICKET-CALIBRATION §3a) joined its §3b sibling
+    // `qe-cap-hit`; both were previously dead or absent.
+    expect(TRANSITIONS.length).toBe(34);
     const froms = new Set<TicketState>(TRANSITIONS.map((e) => e.from));
     expect(froms.size).toBe(9);
   });

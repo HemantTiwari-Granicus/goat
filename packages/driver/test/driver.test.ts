@@ -4,10 +4,14 @@ import {
   Campaign,
   CampaignHaltedError,
   GovernanceRefusalError,
+  IllegalTransitionError,
   InMemoryCheckpointStore,
   InMemoryHaltStore,
+  InvalidConfigError,
+  QE_CYCLE_CAP,
   TicketDriver,
   UnknownCheckpointVersionError,
+  UnknownConfigKeyError,
   governanceDeniedPublication,
   type AdjudicationPacket,
   type DriverConfig,
@@ -604,7 +608,7 @@ describe('checkpointing and resume', () => {
 
   it('refuses a checkpoint written by an unknown schema version', async () => {
     const checkpoints = new InMemoryCheckpointStore();
-    checkpoints.poke('MOS-1917', JSON.stringify({ schemaVersion: 2, ticketKey: 'MOS-1917', state: 'FIXING' }));
+    checkpoints.poke('MOS-1917', JSON.stringify({ schemaVersion: 99, ticketKey: 'MOS-1917', state: 'FIXING' }));
     const { driver } = await makeRig({ checkpoints });
     await expect(driver.run()).rejects.toThrow(UnknownCheckpointVersionError);
   });
@@ -678,5 +682,196 @@ describe('the two human gates', () => {
     await b.driver.humanApproves();
     await b.driver.qeFailsRework();
     expect(b.driver.state).toBe('FIXING');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The rework caps — TICKET-CALIBRATION §3a (2 PR rounds) and §3b (2 QE cycles).
+//
+// The iteration cap bounds the length of ONE fix loop. These bound how many fix
+// loops a ticket may be handed, which is the difference between a bot that
+// escalates honestly and one that re-fixes on every comment until someone
+// notices. Every test here drives the loop back to PR_OPEN/MERGED the way a real
+// campaign would, so the counter is exercised across genuine round trips rather
+// than by calling one method N times from a state it never leaves.
+// ---------------------------------------------------------------------------
+
+describe('the rework caps bound the NUMBER of fix loops', () => {
+  /** A ticket parked at PR_OPEN, with enough scripted PASSes for `rounds` more loops. */
+  async function atPrOpen(rounds: number, config?: Partial<DriverConfig>): Promise<Rig> {
+    const rig = await makeRig({ publication: fakeAuthorizedPublication(), config });
+    for (let i = 0; i <= rounds; i += 1) rig.ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    await rig.driver.run();
+    await rig.driver.openPullRequest(AUTH);
+    return rig;
+  }
+
+  /** One full PR-comment round trip: rework → run back to REVIEWING → PR open again. */
+  async function prRoundTrip(rig: Rig): Promise<void> {
+    await rig.driver.prCommentRework();
+    await rig.driver.run();
+    await rig.driver.openPullRequest(AUTH);
+  }
+
+  it('allows exactly 2 PR-comment rework rounds, then escalates instead of thrashing', async () => {
+    const rig = await atPrOpen(2);
+
+    await prRoundTrip(rig);
+    expect(rig.driver.state).toBe('PR_OPEN');
+    expect(rig.driver.reworkProbe.prReworkRounds).toBe(1);
+
+    await prRoundTrip(rig);
+    expect(rig.driver.state).toBe('PR_OPEN');
+    expect(rig.driver.reworkProbe.prReworkRounds).toBe(2);
+
+    // The third comment is past the cap. It escalates rather than buying a
+    // third fix-verify-review round.
+    const fixesBefore = rig.ports.fixer.calls;
+    await rig.driver.prCommentRework();
+
+    expect(rig.driver.state).toBe('ESCALATED');
+    expect(rig.ports.fixer.calls).toBe(fixesBefore);
+    expect(shape(rig.driver.transitionHistory).at(-1)).toBe('PR_OPEN -pr-cap-hit-> ESCALATED');
+    expect(rig.driver.transitionHistory.at(-1)?.note).toContain('2 of 2 PR-comment rework rounds spent');
+  });
+
+  it('allows exactly 2 QE cycles, then emits qe-cap-hit — the edge that was dead', async () => {
+    const rig = await atPrOpen(2);
+    await rig.driver.humanApproves();
+
+    for (const cycle of [1, 2]) {
+      await rig.driver.qeFailsRework();
+      expect(rig.driver.state).toBe('FIXING');
+      expect(rig.driver.reworkProbe.qeCycles).toBe(cycle);
+      await rig.driver.run();
+      await rig.driver.openPullRequest(AUTH);
+      await rig.driver.humanApproves();
+      expect(rig.driver.state).toBe('MERGED');
+    }
+
+    const fixesBefore = rig.ports.fixer.calls;
+    await rig.driver.qeFailsRework();
+
+    expect(rig.driver.state).toBe('ESCALATED');
+    expect(rig.ports.fixer.calls).toBe(fixesBefore);
+    expect(shape(rig.driver.transitionHistory).at(-1)).toBe('MERGED -qe-cap-hit-> ESCALATED');
+    expect(rig.driver.transitionHistory.at(-1)?.note).toContain('2 of 2 QE cycles spent');
+  });
+
+  it('escalates carrying the full history, not a bare count (§3b)', async () => {
+    const rig = await atPrOpen(2);
+    await rig.driver.humanApproves();
+    await rig.driver.qeFailsRework();
+    await rig.driver.run();
+    await rig.driver.openPullRequest(AUTH);
+    await rig.driver.humanApproves();
+    await rig.driver.qeFailsRework();
+    await rig.driver.run();
+    await rig.driver.openPullRequest(AUTH);
+    await rig.driver.humanApproves();
+    await rig.driver.qeFailsRework();
+
+    // Every spent cycle is a recorded edge, so the escalation is auditable.
+    const history = shape(rig.driver.transitionHistory);
+    expect(history.filter((s) => s === 'MERGED -qe-fails-rework-> FIXING')).toHaveLength(2);
+    expect(history.at(-1)).toBe('MERGED -qe-cap-hit-> ESCALATED');
+  });
+
+  it('counts the two caps separately — a spent QE cap does not consume the PR allowance', async () => {
+    const rig = await atPrOpen(3);
+    await prRoundTrip(rig);
+    await rig.driver.humanApproves();
+    await rig.driver.qeFailsRework();
+
+    expect(rig.driver.reworkProbe).toMatchObject({ prReworkRounds: 1, qeCycles: 1 });
+  });
+
+  it('never resets the counters: a rework loop clears stages, not the allowance', async () => {
+    const rig = await atPrOpen(2);
+    await prRoundTrip(rig);
+    await prRoundTrip(rig);
+    // Two full loops re-ran fix/verify/review — and the ticket is still spent.
+    expect(rig.driver.reworkProbe.prReworkRounds).toBe(2);
+    await rig.driver.prCommentRework();
+    expect(rig.driver.state).toBe('ESCALATED');
+  });
+
+  it('survives a resume: the counters are on the checkpoint, like iteration and budget', async () => {
+    const ports = makeFakePorts(fakeAuthorizedPublication());
+    for (let i = 0; i < 3; i += 1) ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    const checkpoints = new InMemoryCheckpointStore();
+    const haltStore = new InMemoryHaltStore();
+
+    const a = await makeRig({ ports, checkpoints, haltStore });
+    await a.driver.run();
+    await a.driver.openPullRequest(AUTH);
+    await prRoundTrip(a);
+    await a.driver.prCommentRework();
+    await a.driver.run();
+    await a.driver.openPullRequest(AUTH);
+    expect(a.driver.reworkProbe.prReworkRounds).toBe(2);
+
+    // A fresh driver on the same checkpoint — the process died and came back.
+    const b = await makeRig({ ports, checkpoints, haltStore, campaign: a.campaign });
+    await b.driver.prCommentRework();
+
+    expect(b.driver.reworkProbe.prReworkRounds).toBe(2);
+    expect(b.driver.state).toBe('ESCALATED');
+    expect(shape(b.driver.transitionHistory).at(-1)).toBe('PR_OPEN -pr-cap-hit-> ESCALATED');
+  });
+
+  it('takes the PR cap from config — §3a says "a config, not a constant"', async () => {
+    const rig = await atPrOpen(1, { prReworkRoundCap: 1 });
+    expect(rig.driver.reworkProbe.prReworkRoundCap).toBe(1);
+
+    await prRoundTrip(rig);
+    await rig.driver.prCommentRework();
+    expect(rig.driver.state).toBe('ESCALATED');
+  });
+
+  it('honours a PR cap of 0: the first comment escalates, with no fix loop at all', async () => {
+    const rig = await atPrOpen(0, { prReworkRoundCap: 0 });
+    const fixesBefore = rig.ports.fixer.calls;
+    await rig.driver.prCommentRework();
+    expect(rig.driver.state).toBe('ESCALATED');
+    expect(rig.ports.fixer.calls).toBe(fixesBefore);
+  });
+
+  it('refuses a nonsense PR cap rather than rounding it into a bound', async () => {
+    // `rounds >= 2.5` would silently allow a third round.
+    await expect(makeRig({ config: { prReworkRoundCap: 2.5 } })).rejects.toThrow(InvalidConfigError);
+    await expect(makeRig({ config: { prReworkRoundCap: -1 } })).rejects.toThrow(InvalidConfigError);
+  });
+
+  it('keeps the QE cap a constant: there is no config key that can raise it', async () => {
+    // §3b's cap decides the contract's number (NORTH-STAR §2 counts QE first-try
+    // pass), so a knob there is a knob on the metric. `resolveDriverConfig`
+    // rejects unknown keys, which is what makes this enforceable rather than a
+    // naming convention.
+    expect(QE_CYCLE_CAP).toBe(2);
+    await expect(
+      makeRig({ config: { qeCycleCap: 5 } as unknown as Partial<DriverConfig> }),
+    ).rejects.toThrow(UnknownConfigKeyError);
+  });
+
+  it('does not advance a counter for a call that was never a legal rework round', async () => {
+    // `prCommentRework()` from FIXING has no edge. The throw is right; keeping the
+    // increment would not be — the next legal round would count twice, and a cap
+    // that miscounts strictly escalates a ticket that was owed another round.
+    const rig = await atPrOpen(2);
+    await rig.driver.prCommentRework();
+    expect(rig.driver.state).toBe('FIXING');
+
+    await expect(rig.driver.prCommentRework()).rejects.toThrow(IllegalTransitionError);
+    expect(rig.driver.reworkProbe.prReworkRounds).toBe(1);
+  });
+
+  it('is unreachable once the campaign is halted, like every other entry point', async () => {
+    const rig = await atPrOpen(1);
+    await expect(rig.driver.recordHumanFalsePass('human', 'the defect is still alive')).rejects.toThrow(
+      CampaignHaltedError,
+    );
+    await expect(rig.driver.prCommentRework()).rejects.toThrow(CampaignHaltedError);
+    await expect(rig.driver.qeFailsRework()).rejects.toThrow(CampaignHaltedError);
   });
 });

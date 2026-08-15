@@ -30,6 +30,8 @@ const valid: Checkpoint = {
   completedStages: ['triage', 'cluster', 'compile', 'baseline'],
   iteration: 1,
   lastFailingCount: 2,
+  prReworkRounds: 0,
+  qeCycles: 0,
   budget: { capTokens: 2_000_000, committedTokens: 35_000, callCount: 2, unavailableCount: 0 },
   slots: { ticket: { key: 'MOS-1917' }, spec: { specId: 'abc' } },
   history: [{ from: 'INTAKE', trigger: 'intake-complete', to: 'CLUSTERED', at: 't0', note: null }],
@@ -43,8 +45,26 @@ describe('checkpoint schema version', () => {
   });
 
   it('refuses an unknown schema version rather than best-effort parsing it', () => {
-    const future = { ...valid, schemaVersion: 2 };
+    const future = { ...valid, schemaVersion: CHECKPOINT_SCHEMA_VERSION + 1 };
     expect(() => parseCheckpoint(future)).toThrow(UnknownCheckpointVersionError);
+  });
+
+  it('refuses a v1 checkpoint rather than defaulting the rework counters it predates', () => {
+    // The v1 build let `prCommentRework()` run unbounded, so this ticket may have
+    // spent any number of rounds. Reading the absent field as 0 would hand exactly
+    // those tickets a fresh §3a allowance — the cap failing open, silently, on the
+    // population it exists to bound.
+    const { prReworkRounds: _pr, qeCycles: _qe, ...v1 } = { ...valid, schemaVersion: 1 };
+    expect(() => parseCheckpoint(v1)).toThrow(UnknownCheckpointVersionError);
+  });
+
+  it('rejects a v2 checkpoint whose rework counters are missing or not counts', () => {
+    const { prReworkRounds: _drop, ...noPr } = valid;
+    expect(() => parseCheckpoint(noPr)).toThrow(MalformedCheckpointError);
+    const { qeCycles: _drop2, ...noQe } = valid;
+    expect(() => parseCheckpoint(noQe)).toThrow(MalformedCheckpointError);
+    expect(() => parseCheckpoint({ ...valid, prReworkRounds: -1 })).toThrow(MalformedCheckpointError);
+    expect(() => parseCheckpoint({ ...valid, qeCycles: 1.5 })).toThrow(MalformedCheckpointError);
   });
 
   it('checks the version before any other field, so the refusal names the real cause', () => {
@@ -57,7 +77,7 @@ describe('checkpoint schema version', () => {
     } catch (err) {
       expect(err).toBeInstanceOf(UnknownCheckpointVersionError);
       expect((err as UnknownCheckpointVersionError).found).toBe(99);
-      expect((err as UnknownCheckpointVersionError).expected).toBe(1);
+      expect((err as UnknownCheckpointVersionError).expected).toBe(CHECKPOINT_SCHEMA_VERSION);
     }
   });
 
@@ -85,6 +105,13 @@ describe('checkpoint validation', () => {
       MalformedCheckpointError,
     );
   });
+  it('accepts spent rework counters, which is the state a resumed rework ticket is in', () => {
+    expect(parseCheckpoint({ ...valid, prReworkRounds: 2, qeCycles: 2 })).toMatchObject({
+      prReworkRounds: 2,
+      qeCycles: 2,
+    });
+  });
+
   it('accepts a null lastFailingCount (nothing measured yet) but not a fractional one', () => {
     expect(() => parseCheckpoint({ ...valid, lastFailingCount: null })).not.toThrow();
     expect(() => parseCheckpoint({ ...valid, lastFailingCount: 1.5 })).toThrow(MalformedCheckpointError);
