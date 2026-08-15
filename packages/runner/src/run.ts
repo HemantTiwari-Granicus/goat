@@ -64,6 +64,88 @@ import {
 
 const stepIndex = (name: StepName): number => PIPELINE_STEPS.indexOf(name) + 1;
 
+/** F6's default bound on `deps.ledger`. Overridable via `deps.ledgerTimeoutMs`. */
+const DEFAULT_LEDGER_TIMEOUT_MS = 5000;
+
+/**
+ * Recursively freeze a structured-clone of a value so a sink's mutation is
+ * both impossible-in-effect (a frozen assignment is silently a no-op in
+ * sloppy mode and throws in strict mode — ESM output is strict, so it throws,
+ * and the caller here already treats a throwing sink as opaque) and loud.
+ * Only ever called on `structuredClone`'s OWN output, which contains no
+ * cycles it did not already have and no exotic objects `Object.freeze`
+ * cannot handle.
+ */
+function deepFreeze<T>(value: T): T {
+  if (value !== null && typeof value === 'object' && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const key of Object.keys(value as Record<string, unknown>)) {
+      deepFreeze((value as Record<string, unknown>)[key]);
+    }
+  }
+  return value;
+}
+
+/**
+ * Call the ledger sink with a deep-frozen CLONE of the result, bounded by
+ * `timeoutMs` — never the live object, and never allowed to hang the run
+ * (F6). Two failure modes are folded into "the ledger produced nothing this
+ * time", exactly like every other opaque-sink path in this file:
+ *
+ * - the sink throws, including by hitting the frozen clone (caught, same as
+ *   before this fix);
+ * - the sink's promise has not settled by `timeoutMs` (abandoned, and its
+ *   eventual rejection — if any — is caught so it can never surface as an
+ *   unhandled rejection).
+ *
+ * If `result` itself cannot be structurally cloned (no function in this
+ * runner's data model should ever produce that, but the guarantee holds
+ * regardless), the sink is not called at all — never a silent fallback to
+ * handing it the live object, which is the one thing this exists to prevent.
+ */
+async function callLedgerSink(
+  sink: (result: RunResult) => void | Promise<void>,
+  result: RunResult,
+  timeoutMs: number,
+): Promise<void> {
+  let clone: RunResult;
+  try {
+    clone = deepFreeze(structuredClone(result));
+  } catch {
+    // Non-cloneable payload: treated as a failed write, not a reason to fall
+    // back to the live object.
+    return;
+  }
+
+  const settled = (async () => {
+    try {
+      await sink(clone);
+    } catch {
+      // Opaque sink: the CLI/MCP boundary owns logging. Verification stays clean.
+    }
+  })();
+  // Whichever way the race below resolves, `settled` must never surface an
+  // unhandled rejection later — it cannot reject (the try/catch above), but
+  // this stays defensive against a future change to that block.
+  settled.catch(() => undefined);
+
+  if (timeoutMs <= 0) return; // 0 (or negative): don't wait, but let it run.
+
+  await new Promise<void>((resolveRace) => {
+    let done = false;
+    const finish = (): void => {
+      if (done) return;
+      done = true;
+      resolveRace();
+    };
+    const timer = setTimeout(finish, timeoutMs);
+    if (typeof (timer as { unref?: () => void }).unref === 'function') {
+      (timer as { unref: () => void }).unref();
+    }
+    settled.then(finish, finish);
+  });
+}
+
 /**
  * Step 10's two writes each get this long for the *served app* to reflect them —
  * see `RunTicketDeps.substrateSettleMs`, which overrides it, and `0` re-checks
@@ -107,14 +189,12 @@ export async function runTicket(
   deps: RunTicketDeps,
 ): Promise<RunResult> {
   // Ledger is called once the run has a result; never consulted for control
-  // flow. A sink failure must not change the outcome verification produced.
+  // flow. A sink failure must not change the outcome verification produced —
+  // and neither may a sink that mutates what it was handed or never returns
+  // (F6): it gets a frozen clone, bounded by `ledgerTimeoutMs`.
   const result = await runTicketBody(input, deps);
   if (deps.ledger) {
-    try {
-      await deps.ledger(result);
-    } catch {
-      // Opaque sink: the CLI/MCP boundary owns logging. Verification stays clean.
-    }
+    await callLedgerSink(deps.ledger, result, deps.ledgerTimeoutMs ?? DEFAULT_LEDGER_TIMEOUT_MS);
   }
   return result;
 }
