@@ -208,3 +208,84 @@ session is about to commit.
 - **`pnpm install --frozen-lockfile` on every arm costs ~10s** even though nothing changes between
   runs against the same ref; this is deliberate (the CLI contract does not offer a `--skip-install`
   escape hatch) and keeps every arm's environment provably reproducible from its ref alone.
+
+## 6. Fix round — refuter findings (2026-08-15)
+
+Four findings from adversarial review of the initial harness, all closed this round:
+
+1. **BLOCKING — no top-level signal handling.** Storybook is spawned detached; cleanup lived only in
+   `runArm`'s `finally`, so Ctrl-C could leave a live Storybook process and a temp worktree in the
+   target repo. Fixed: `performEmergencyCleanup` in `lib.mjs` tracks active resources globally
+   (Storybook process, temp worktrees, port); `acceptance.mjs` registers `SIGINT`/`SIGTERM` plus
+   `uncaughtException`/`unhandledRejection` handlers that call it before exiting nonzero.
+2. **BLOCKING — cleanup failures could not affect the exit code.** `runArm` recorded teardown
+   failures as warnings that `decideOutcome` ignored, so a FAIL→PASS run with a leaked worktree
+   could exit 0. Fixed: `teardownFailures` replaces `warnings`; any teardown failure forces exit
+   code **6** (`CLEANUP-FAILED`) with stderr naming what leaked and the manual-removal command.
+3. **FOLLOW-UP — README "zero writes" claim for the no-fix-ref path.** False: the path runs
+   `pnpm install` + `build:esm`, writing gitignored `node_modules/` and `dist/`. README now says
+   the path leaves the target repo git-clean (verified) but does write gitignored build outputs.
+4. **HARDENING — unknown verdict strings fell through toward success.** `decideOutcome` now
+   runtime-validates verdicts; anything outside `{PASS, FAIL, INCONCLUSIVE}` is exit 5 with loud
+   stderr.
+
+### 6.1 Tests added
+
+`eval/mosaic/test/acceptance.test.mjs` now has **59 tests** (was 51):
+
+- cleanup failure on an otherwise-successful run → exit 6, not 0
+- unrecognized verdict on either arm → exit 5
+- `performEmergencyCleanup` over fakes: stops Storybook, removes tracked worktrees, verifies port,
+  idempotent on second call
+
+**Signal-path gap (documented honestly):** a true subprocess SIGINT test (spawn `acceptance.mjs`,
+interrupt mid-Storybook-boot, assert cleanup) is not practical in the vitest fake suite — it would
+need a long-running real Storybook boot. The trap's cleanup routine is tested directly via
+`performEmergencyCleanup`; the handler wiring is straightforward `process.once` → that function.
+
+### 6.2 Gates (this worktree, after fix round)
+
+```
+$ pnpm build       # EXIT 0
+$ pnpm typecheck   # EXIT 0
+$ pnpm test        # EXIT 0 — 1761 tests, 0 failed (eval/mosaic: 59/59)
+```
+
+### 6.3 Real smoke run — re-run after fix round
+
+Same command as §4.3:
+
+```
+node eval/mosaic/acceptance.mjs --target-repo /Users/Shared/sv-kubernetes/containers/sv-mosaic \
+  --story components-button--playground --args tooltip:string \
+  --spec /tmp/mosaic-button-tooltip-spec.json --baseline-ref develop --fix-ref develop
+```
+
+Verbatim output (stderr; ~90s total):
+
+```
+====================================================================================================
+spec d83ab778a8c1f557f498a0ec44bf7562  target #storybook-root button
+baseline: FAIL — tooltip[fail]: Browse Mosaic has an empty accessible description on focus
+fix     : FAIL — tooltip[fail]: Browse Mosaic has an empty accessible description on focus
+----------------------------------------------------------------------------------------------------
+FIX-STILL-FAILS — baseline FAILed as expected, but the fix arm FAILs too
+====================================================================================================
+EXIT:4
+```
+
+Same expected result as §4.3: both arms measure unfixed `develop`, baseline FAIL is the real
+defect, exit 4 is correct.
+
+### 6.4 Hygiene, verified after the fix-round smoke run
+
+```
+$ git -C /Users/Shared/sv-kubernetes/containers/sv-mosaic status --short
+(no output — clean)
+$ git -C /Users/Shared/sv-kubernetes/containers/sv-mosaic worktree list
+/Users/Shared/sv-kubernetes/containers/sv-mosaic  5a5bad07 [develop]
+$ lsof -i :10021
+(no output — port free)
+```
+
+No leftover worktrees, port 10021 free, target repo git-clean.
