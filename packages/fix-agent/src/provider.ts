@@ -88,9 +88,14 @@ const refuse = (cause: ModelRefusalCause, reason: string, evidence: readonly str
   evidence,
 });
 
-/** Kept for the fallback's attempt chain, which reports the cause, not the paragraph. */
+/**
+ * Kept for the fallback's attempt chain, which reports the cause, not the
+ * paragraph — and now for `FixOutcome.cause`, the structured field the runner
+ * prefers over parsing `renderRefusal`'s bracket back out of `reason`.
+ */
 const refusalOutcome = (refusal: ModelRefusal): FixOutcome & { readonly refusal: ModelRefusal } => ({
   ok: false,
+  cause: refusal.cause,
   reason: renderRefusal(refusal),
   refusal,
 });

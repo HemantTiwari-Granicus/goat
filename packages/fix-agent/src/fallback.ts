@@ -93,6 +93,13 @@ export function createFallbackFixer(primary: Fixer, secondary: Fixer, names: Fal
         `${primaryName} refused, then ${secondaryName} refused.\n` +
         `  ${primaryName}: ${first.reason}\n` +
         `  ${secondaryName}: ${second.reason}`,
+      // Deliberately no `cause`: `first` and `second` can carry different
+      // causes with different dispositions (a codemod's `existing-behaviour`
+      // is `ticket`; a model's `model-timeout` is `infrastructure`), and
+      // picking one to represent a refusal that is really two would be a
+      // guess in whichever direction is more reassuring. The runner falls
+      // back to parsing this composed reason, which names no bracket either,
+      // and correctly lands on `null` — unknown owner, read both sentences.
       attempted,
     };
   };
