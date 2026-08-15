@@ -93,6 +93,8 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 - [`docs/history/sessions/2026-08-15-repo-reorg-phase1.md`](./history/sessions/2026-08-15-repo-reorg-phase1.md) — Phase 1 root sweep into `docs/`.
 - [`docs/history/sessions/2026-08-15-workspace-hygiene.md`](./history/sessions/2026-08-15-workspace-hygiene.md) — Phase 3.1: pnpm workspace globs and the three `allowBuilds` placeholders.
 - [`docs/history/sessions/2026-08-15-dossiers.md`](./history/sessions/2026-08-15-dossiers.md) — cost lever 2: SHA-stamped component dossiers, authoring-only.
+- [`docs/history/sessions/2026-08-15-structured-outputs-repair.md`](./history/sessions/2026-08-15-structured-outputs-repair.md) — structured outputs repair: a self-reported failure and a zero-gate run now route to judgment.
+- [`docs/history/sessions/2026-08-15-structured-outputs.md`](./history/sessions/2026-08-15-structured-outputs.md) — structured JSON for build jobs and refuters.
 - [`docs/history/sessions/2026-08-15-telemetry-repair.md`](./history/sessions/2026-08-15-telemetry-repair.md) — telemetry repair: unmeasured can no longer read as a confident zero.
 - [`docs/history/sessions/2026-08-15-telemetry.md`](./history/sessions/2026-08-15-telemetry.md) — cost telemetry: per-stage token accounting at the provider seam.
 - [`docs/history/sessions/2026-08-15-headless-driver.md`](./history/sessions/2026-08-15-headless-driver.md) — cost lever 1: the headless per-ticket driver and budget cap.

@@ -306,6 +306,12 @@ importers:
         specifier: workspace:*
         version: link:../runner
 
+  packages/job-report:
+    dependencies:
+      zod:
+        specifier: ^4.0.5
+        version: 4.4.3
+
   packages/ledger:
     dependencies:
       zod:
