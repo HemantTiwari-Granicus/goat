@@ -39,7 +39,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runTicket } from '@wcag-bot/runner';
 import { applyPatch } from '@wcag-bot/codemod';
-import { createCursorFixProvider, createFallbackFixer, stampCodemodProvenance } from '@wcag-bot/fix-agent';
+import {
+  createCursorFixProvider,
+  createFallbackFixer,
+  selectProvider,
+  stampCodemodProvenance,
+} from '@wcag-bot/fix-agent';
 import { createStagedCodemodFixer } from '../phase5/fixer.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -231,6 +236,13 @@ for (const t of TICKETS) {
           (req) => req.hint?.codemod,
         ),
         cursorFixer,
+        // D1 round 2, finding 3: `createFallbackFixer` no longer defaults this.
+        // It used to hardcode `'model:cursor-agent'`, which would silently
+        // mislabel the attempt trail if `cursorFixer` (built above with no
+        // `providerId`, so it takes the real `resolveInvoker` selection path,
+        // same as `loadable.ts`) ever resolved to a different provider. Derived
+        // the same way `loadable.ts` does, so the two do not drift apart.
+        { secondary: `model:${selectProvider().id}` },
       ),
       applyPatch: async (patch, req) => {
         if (!isModelPatch(patch)) return codemodFixer.applyPatch(patch, req);

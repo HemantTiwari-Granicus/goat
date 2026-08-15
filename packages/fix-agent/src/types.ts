@@ -336,7 +336,18 @@ export interface CursorFixProviderConfig {
     readonly version: string | null;
     readonly capturedAt: string;
   };
+  /**
+   * Which provider authored the patch — **only consulted when `invoke` is also
+   * given.** A directly-injected `invoke` bypasses `resolveInvoker` entirely (see
+   * `provider.ts`'s own comment on why: a stub must not be overridden by
+   * whatever `WCAG_BOT_PROVIDER` says in the ambient environment), so on that
+   * path there is no resolved provider id to read the stamp from — this is the
+   * test seam that supplies one. Defaults to `DEFAULT_PROVIDER_ID`
+   * (`cursor-agent`), which is what every existing test that omits it already
+   * expects. Passing this without `invoke` is a usage error: on the real
+   * selection path the resolved provider's own id is used and this field would
+   * be silently ignored, which is exactly the "argument silently dropped"
+   * defect class this codebase does not tolerate.
+   */
+  readonly providerId?: string;
 }
-
-/** The provider's own identity, and the value it stamps on every patch it makes. */
-export const MODEL_PROVENANCE = 'model:cursor-agent';

@@ -61,11 +61,15 @@ cross-model refuter in step 1 is for. Dropping the review entirely is the one wa
 **Caveat carried forward:** the routing table is *priors, not measurements* — nobody has A/B'd it on
 this repo. That is NEXT-SESSION.md's Ticket 0, and it is now load-bearing rather than optional.
 
-Three defects found and deliberately **not** fixed: `MODEL_PROVENANCE` is a hardcoded
-`'model:cursor-agent'` that `scm-adapter` reads to decide auto-merge (wrong the moment Bedrock lands);
-`FIX-REFUSED` conflates "no bounded pattern covers this" with "the binary is not installed", and its
-stock advice is actively wrong in the second case; `eval/fix-agent/phase5-fallback.mjs` overwrites its
-own recorded baseline, so a moved number there is undetectable.
+Three defects found; two are now fixed, one deliberately still open. ~~`MODEL_PROVENANCE` is a
+hardcoded `'model:cursor-agent'` that `scm-adapter` reads to decide auto-merge (wrong the moment
+Bedrock lands)~~, **fixed 2026-08-15** on `work/D1-provenance`: the stamp now follows the resolved
+provider, and `createFallbackFixer`'s own hardcoded secondary label (a second instance of the same
+defect class, found in the same round) is gone too, since `names.secondary` has no default and a
+caller that omits it is refused at construction. `FIX-REFUSED` conflates "no bounded pattern covers
+this" with "the binary is not installed", and its stock advice is actively wrong in the second case:
+**still open**. `eval/fix-agent/phase5-fallback.mjs` overwrites its own recorded baseline, so a moved
+number there is undetectable: **still open**.
 
 ---
 

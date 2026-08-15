@@ -37,9 +37,11 @@ function counted(inner: Fixer): { fixer: Fixer; calls: FixRequest[] } {
 describe('createFallbackFixer', () => {
   it('does not call the model when the codemod patched', async () => {
     const secondary = counted(patching('model:cursor-agent'));
-    const outcome = await createFallbackFixer(patching('codemod:apply-roving-tabindex'), secondary.fixer)(
-      makeRequest(),
-    );
+    const outcome = await createFallbackFixer(
+      patching('codemod:apply-roving-tabindex'),
+      secondary.fixer,
+      { secondary: 'model:cursor-agent' },
+    )(makeRequest());
 
     expect(secondary.calls).toHaveLength(0);
     expect(outcome.ok).toBe(true);
@@ -56,6 +58,7 @@ describe('createFallbackFixer', () => {
     const outcome = await createFallbackFixer(
       refusing('[existing-behaviour] the composite already binds keydown'),
       secondary.fixer,
+      { secondary: 'model:cursor-agent' },
     )(req);
 
     expect(secondary.calls).toHaveLength(1);
@@ -73,7 +76,9 @@ describe('createFallbackFixer', () => {
 
   it('does NOT call the model when the codemod threw — a crash is not a refusal', async () => {
     const secondary = counted(patching('model:cursor-agent'));
-    const fixer = createFallbackFixer(throwing('cannot read properties of undefined'), secondary.fixer);
+    const fixer = createFallbackFixer(throwing('cannot read properties of undefined'), secondary.fixer, {
+      secondary: 'model:cursor-agent',
+    });
 
     await expect(fixer(makeRequest())).rejects.toThrow('cannot read properties of undefined');
     expect(secondary.calls).toHaveLength(0);
@@ -85,7 +90,9 @@ describe('createFallbackFixer', () => {
     // transform into a model-authored patch.
     const secondary = counted(patching('model:cursor-agent'));
     const empty: Fixer = () => ({ ok: true, patch: { files: [], changes: [] } });
-    const outcome = await createFallbackFixer(empty, secondary.fixer)(makeRequest());
+    const outcome = await createFallbackFixer(empty, secondary.fixer, { secondary: 'model:cursor-agent' })(
+      makeRequest(),
+    );
 
     expect(secondary.calls).toHaveLength(0);
     expect(outcome.ok).toBe(true);
@@ -97,6 +104,7 @@ describe('createFallbackFixer', () => {
     const outcome = await createFallbackFixer(
       refusing('[existing-behaviour] the composite already binds keydown'),
       refusing('[patch-empty] the model declined: the defect is in a file not in scope'),
+      { secondary: 'model:cursor-agent' },
     )(makeRequest());
 
     expect(outcome.ok).toBe(false);
@@ -116,7 +124,9 @@ describe('createFallbackFixer', () => {
         reason: 'a long paragraph nobody wants in a table',
         refusal: { cause: 'model-timeout', reason: 'x', evidence: [] },
       }) as FixOutcome;
-    const outcome = await createFallbackFixer(refusing('[no-codemod] nothing covers this'), typed)(makeRequest());
+    const outcome = await createFallbackFixer(refusing('[no-codemod] nothing covers this'), typed, {
+      secondary: 'model:cursor-agent',
+    })(makeRequest());
 
     expect(outcome.ok).toBe(false);
     if (outcome.ok) return;
@@ -131,6 +141,7 @@ describe('createFallbackFixer', () => {
     const outcome = await createFallbackFixer(
       refusing('no bounded codemod covers pattern:dialog-focus-management\nsecond line'),
       refusing('[patch-empty] declined'),
+      { secondary: 'model:cursor-agent' },
     )(makeRequest());
 
     expect(outcome.ok).toBe(false);
@@ -152,8 +163,24 @@ describe('createFallbackFixer', () => {
 
   it('awaits a promise-returning provider', async () => {
     const async: Fixer = async () => ({ ok: true, patch: patch('model:cursor-agent') });
-    const outcome = await createFallbackFixer(refusing('[x] nope'), async)(makeRequest());
+    const outcome = await createFallbackFixer(refusing('[x] nope'), async, {
+      secondary: 'model:cursor-agent',
+    })(makeRequest());
     expect(outcome.ok).toBe(true);
+  });
+
+  // D1 round 2, finding 3: there is no default label any more. A caller that
+  // omits it (exactly the shape `eval/fix-agent/phase5-fallback.mjs` had)
+  // must be refused at construction, not silently mislabelled.
+  it.each([undefined, '', '   '])('refuses to construct when names.secondary is %j', (secondary) => {
+    expect(() =>
+      createFallbackFixer(
+        refusing('[x] nope'),
+        patching('model:whatever'),
+        // @ts-expect-error: exercising the runtime guard a plain-JS (.mjs) caller can hit
+        { secondary },
+      ),
+    ).toThrow(/requires names\.secondary/);
   });
 });
 
