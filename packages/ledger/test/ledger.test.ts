@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  assertInsideRoot,
   attributeNamesFromSnippet,
   buildLedgerRecord,
   collectLedgerStats,
@@ -14,7 +15,10 @@ import {
   createLedgerWriter,
   fingerprintFromEvidence,
   fingerprintNode,
+  formatLedgerStats,
+  ledgerOutcomeLine,
   ledgerStatusLine,
+  listLedgerTenants,
   parseLedgerRecord,
   resolveLedgerActivation,
   sanitiseTargetRepo,
@@ -283,5 +287,168 @@ describe('empty store', () => {
       }),
     );
     expect(await readFile(join(root, 'apex', 'records.jsonl'), 'utf8')).toContain('DMSMVR-5192');
+  });
+});
+
+describe('F8 — an explicit --ledger false is OFF and wins over the environment', () => {
+  it('does not fall through to WCAG_BOT_LEDGER when the flag says false', () => {
+    const a = resolveLedgerActivation({
+      flag: 'false',
+      env: { WCAG_BOT_LEDGER: '/tmp/from-env', WCAG_BOT_TARGET_REPO: 'apex' },
+    });
+    expect(a).toEqual({ enabled: false });
+  });
+
+  it('treats 0 / off / no, case-insensitively, the same way as false', () => {
+    for (const v of ['0', 'off', 'OFF', 'No', 'FALSE']) {
+      expect(
+        resolveLedgerActivation({
+          flag: v,
+          env: { WCAG_BOT_LEDGER: '/tmp/from-env', WCAG_BOT_TARGET_REPO: 'apex' },
+        }),
+      ).toEqual({ enabled: false });
+    }
+  });
+});
+
+describe('F4 — tenant isolation must survive a case-insensitive filesystem', () => {
+  it('folds apex / Apex / APEX to one recordsPath', () => {
+    const a = createLedgerWriter({ rootDir: '/tmp/wcag-ledger-store', targetRepo: 'apex' });
+    const b = createLedgerWriter({ rootDir: '/tmp/wcag-ledger-store', targetRepo: 'Apex' });
+    const c = createLedgerWriter({ rootDir: '/tmp/wcag-ledger-store', targetRepo: 'APEX' });
+    expect(a.recordsPath).toBe(b.recordsPath);
+    expect(a.recordsPath).toBe(c.recordsPath);
+    expect(a.targetRepo).toBe('apex');
+  });
+
+  it('shows the folded slug in the status line', () => {
+    const activation = resolveLedgerActivation({ flag: '/tmp/x', targetRepoFlag: 'Apex', env: {} });
+    expect(activation.enabled && activation.targetRepo).toBe('apex');
+  });
+
+  it('listLedgerTenants de-duplicates case-variant tenant directories', async () => {
+    const root = await tmpStore();
+    await mkdir(join(root, 'apex'), { recursive: true });
+    await writeFile(join(root, 'apex', 'records.jsonl'), '', 'utf8');
+    await mkdir(join(root, 'Apex'), { recursive: true });
+    await writeFile(join(root, 'Apex', 'records.jsonl'), '', 'utf8');
+    expect(await listLedgerTenants(root)).toEqual(['apex']);
+  });
+});
+
+describe('F5 — a malformed line must not destroy the valid rows', () => {
+  it('skips a conflict-marker line, reports it, and keeps the valid records (exit stays 0-shaped)', async () => {
+    const root = await tmpStore();
+    const dir = join(root, 'apex');
+    await mkdir(dir, { recursive: true });
+    const good1 = JSON.stringify(
+      buildLedgerRecord({ snapshot: baseSnapshot, now: () => new Date('2026-08-13T12:00:00.000Z') }),
+    );
+    const good2 = JSON.stringify(
+      buildLedgerRecord({
+        snapshot: { ...baseSnapshot, ticket: 'DMSMVR-2' },
+        now: () => new Date('2026-08-13T12:00:00.000Z'),
+      }),
+    );
+    // A git conflict marker: exactly what §8 decision 1's one-append-only-file
+    // per tenant guarantees you eventually get from a merge.
+    await writeFile(join(dir, 'records.jsonl'), [good1, '<<<<<<< HEAD', good2, ''].join('\n'), 'utf8');
+
+    const stats = await collectLedgerStats(root, 'apex');
+    expect(stats.total).toBe(2);
+    expect(stats.unparseable).toBe(1);
+    expect(formatLedgerStats(stats)).toContain('apex/records.jsonl:2');
+
+    const writer = createLedgerWriter({ rootDir: root, targetRepo: 'apex' });
+    const detailed = await writer.readAllDetailed();
+    expect(detailed.records).toHaveLength(2);
+    expect(detailed.malformed).toEqual([{ lineNumber: 2, reason: expect.any(String) }]);
+    // readAll() stays non-throwing and returns only the valid rows.
+    expect(await writer.readAll()).toHaveLength(2);
+  });
+
+  it('parses a CRLF file cleanly — a \\r\\n file must not report every line as malformed', async () => {
+    const root = await tmpStore();
+    const dir = join(root, 'apex');
+    await mkdir(dir, { recursive: true });
+    const rec = JSON.stringify(
+      buildLedgerRecord({ snapshot: baseSnapshot, now: () => new Date('2026-08-13T12:00:00.000Z') }),
+    );
+    await writeFile(join(dir, 'records.jsonl'), `${rec}\r\n${rec}\r\n`, 'utf8');
+    const writer = createLedgerWriter({ rootDir: root, targetRepo: 'apex' });
+    const detailed = await writer.readAllDetailed();
+    expect(detailed.malformed).toEqual([]);
+    expect(detailed.records).toHaveLength(2);
+  });
+});
+
+describe('F9 — the store-root escape guard must be a real, reachable check', () => {
+  it('assertInsideRoot throws for a candidate outside the root', () => {
+    expect(() => assertInsideRoot('/tmp/wcag-store', '/tmp/wcag-store-evil/records.jsonl')).toThrow(/escape/i);
+    expect(() => assertInsideRoot('/tmp/wcag-store', '/tmp/other/records.jsonl')).toThrow(/escape/i);
+    expect(() => assertInsideRoot('/tmp/wcag-store', '/tmp/wcag-store/../evil/records.jsonl')).toThrow(/escape/i);
+  });
+
+  it('does not throw for a candidate genuinely inside the root', () => {
+    expect(() => assertInsideRoot('/tmp/wcag-store', '/tmp/wcag-store/apex/records.jsonl')).not.toThrow();
+    expect(() => assertInsideRoot('/tmp/wcag-store', '/tmp/wcag-store/apex/sub/records.jsonl')).not.toThrow();
+  });
+});
+
+describe('F3 — ledgerOutcomeLine must never launder a write failure as "ledger: on"', () => {
+  const enabledOn = { enabled: true as const, rootDir: '/tmp/store', targetRepo: 'apex', source: 'flag' as const };
+
+  it('NEVER contains the substring "ledger: on" when failed > 0, whatever written is', () => {
+    for (const written of [0, 1, 5]) {
+      const line = ledgerOutcomeLine(enabledOn, { written, failed: 1, lastReason: 'boom' });
+      expect(line).not.toContain('ledger: on');
+      expect(line).toMatch(/^ledger: FAILED/);
+      expect(line).toContain('boom');
+    }
+  });
+
+  it('says "on" with a count when every write succeeded', () => {
+    const line = ledgerOutcomeLine(enabledOn, { written: 2, failed: 0 });
+    expect(line).toMatch(/^ledger: on/);
+    expect(line).toContain('2 record(s) written');
+  });
+
+  it('names the F10 shape — no record, not success — when nothing was ever written', () => {
+    const line = ledgerOutcomeLine(enabledOn, { written: 0, failed: 0 });
+    expect(line).not.toContain('ledger: on');
+    expect(line).toMatch(/no record/);
+  });
+
+  it('carries a misconfiguration reason when activation itself was refused (F7)', () => {
+    const line = ledgerOutcomeLine({ enabled: false, misconfigured: 'no target repo' }, { written: 0, failed: 0 });
+    expect(line).toBe('ledger: off (misconfigured: no target repo)');
+  });
+
+  it('is plain "ledger: off" when disabled with no misconfiguration', () => {
+    expect(ledgerOutcomeLine({ enabled: false }, { written: 0, failed: 0 })).toBe('ledger: off');
+  });
+});
+
+describe('DEFECT PIN (F1/F2): fingerprint does NOT discriminate on production-shaped evidence', () => {
+  // Blocks LEARNING.md §1's class tier (same rule key + same node fingerprint):
+  // real gates put a STRING in `actual`, and the one object payload
+  // (`summarise()` in packages/a11y-verify/src/ax/node.ts) carries no `tag`.
+  // The real fix is adding `tag` to the oracle's summarise() output — out of
+  // scope here (a11y-verify is not touched by this branch). See the doc
+  // comment atop packages/ledger/src/fingerprint.ts.
+  //
+  // WHEN THE FINGERPRINT IS FIXED, THIS TEST MUST FAIL LOUDLY AND BE
+  // REPLACED — NOT RELAXED. It pins a defect, not a spec.
+  it('collapses two unrelated tickets to the same fingerprint on string actuals', () => {
+    const a = fingerprintFromEvidence({ actuals: ['a dialog with no accessible name'] });
+    const b = fingerprintFromEvidence({ actuals: ['a button that does not announce its state'] });
+    expect(a).toBe(b);
+    expect(a).toMatch(/^unknown\|role=-\|attrs=-\|landmark=-#[0-9a-f]{16}$/);
+  });
+
+  it('tag stays "unknown" and landmark stays "-" on the real summarise() shape', () => {
+    // summarise()'s actual shape: { role, name, states? } — no tag, ever.
+    const fp = fingerprintFromEvidence({ actuals: [{ role: 'button', name: 'Submit', states: { pressed: 'false' } }] });
+    expect(fp).toMatch(/^unknown\|role=button\|attrs=aria-pressed\|landmark=-#[0-9a-f]{16}$/);
   });
 });

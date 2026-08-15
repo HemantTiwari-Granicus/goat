@@ -5,6 +5,48 @@
  * tag, role, attribute *names* (not values), parent landmark kind.
  * Never absolute URLs or filesystem paths (the specId lesson). Must survive a
  * checkout moving.
+ *
+ * ## KNOWN GAP (F1/F2) — the fingerprint is degenerate on production evidence
+ *
+ * This function is correct on the shape its own tests feed it. It is
+ * measurably NOT discriminating on the shape production evidence actually
+ * has: most gates put a plain **string** in an assertion's `actual` (nothing
+ * to read a role or attribute names off), and the one object payload that
+ * exists — `summarise()` in `packages/a11y-verify/src/ax/node.ts` — returns
+ * `{ role, name, states? }` with **no `tag` field at all**. So in real runs
+ * `tag` is permanently `'unknown'` and `parentLandmark` is permanently
+ * `null` unless a caller separately supplies `node` hints (which nothing in
+ * this repo's runner wiring does yet). Two structurally unrelated tickets can
+ * and do collapse to the identical fingerprint — pinned as a defect, not a
+ * spec, by `packages/ledger/test/ledger.test.ts`'s "DEFECT PIN (F1/F2)" block.
+ *
+ * **Consequence for LEARNING.md §1: the class tier (same rule key + same node
+ * fingerprint) is UNUSABLE today.** Any L1 recall work that ranks or filters
+ * by fingerprint is ranking by a near-constant and must treat a class-tier
+ * hit as no more informative than a rule-tier one until this is fixed.
+ *
+ * **The real fix is out of scope for the ledger package.** It means adding a
+ * `tag` (and ideally a few more discriminating fields) to the oracle's
+ * `summarise()` output in `@wcag-bot/a11y-verify`, which changes AX snapshot
+ * output and risks moving the calibration hash and the oracle's measured
+ * numbers (CALIBRATION.md) — that needs its own change with its own
+ * number-neutrality proof, never bundled into a ledger fix. When it lands,
+ * the DEFECT PIN test above must FAIL LOUDLY and be replaced, not relaxed.
+ *
+ * **Two more open gaps, worth naming here rather than losing:**
+ * - **F10 — a run that dies before the runner reaches step 12 leaves NO row
+ *   at all.** `packages/mcp-server/src/operations.ts`'s `unavailable` /
+ *   `no-fixer` / `runner-error` statuses never reach `deps.ledger`, so the
+ *   ledger under-counts exactly the failures LEARNING.md §2 calls
+ *   first-class. `ledgerOutcomeLine` in `activate.ts` names this state
+ *   explicitly ("no record … the run ended before the ledger step") so it is
+ *   at least visible, but nothing back-fills the row.
+ * - **Concurrent append is unverified.** Two runs appending to one tenant's
+ *   `records.jsonl` both call `fs.appendFile`, and Node's docs do not commit
+ *   to that being an atomic boundary for arbitrary payload sizes on every
+ *   platform — a record here is small (well under a typical pipe/page
+ *   buffer), so an interleaved write is unlikely, but "unlikely" is not
+ *   "measured". No test in this branch exercises two concurrent writers.
  */
 import { createHash } from 'node:crypto';
 

@@ -28,11 +28,15 @@ export {
 } from './fingerprint.js';
 
 export {
+  assertInsideRoot,
   createLedgerWriter,
+  foldTenantSlug,
   listLedgerTenants,
   sanitiseTargetRepo,
   type LedgerWriter,
   type LedgerWriterOptions,
+  type MalformedLedgerLine,
+  type ReadAllDetailed,
 } from './writer.js';
 
 export {
@@ -51,7 +55,10 @@ export {
 export {
   resolveLedgerActivation,
   ledgerStatusLine,
+  ledgerOutcomeLine,
+  isExplicitLedgerOff,
   createLedgerSink,
   type LedgerActivation,
+  type LedgerTally,
   type ResolveLedgerOptions,
 } from './activate.js';

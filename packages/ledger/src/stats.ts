@@ -8,6 +8,10 @@ export interface LedgerStats {
   readonly rootDir: string;
   readonly targetRepo: string | null;
   readonly total: number;
+  /** Lines that failed to parse, across every tenant scanned (F5). Never fatal. */
+  readonly unparseable: number;
+  /** Tenant → the 1-indexed line numbers that did not parse, for `records.jsonl`. */
+  readonly unparseableByTenant: Readonly<Record<string, readonly number[]>>;
   readonly byOutcome: Readonly<Record<string, number>>;
   readonly byRuleKey: Readonly<Record<string, number>>;
   readonly byProvenance: Readonly<Record<string, number>>;
@@ -19,12 +23,23 @@ export async function collectLedgerStats(
   targetRepo?: string,
 ): Promise<LedgerStats> {
   const records: LedgerRecord[] = [];
-  if (targetRepo) {
-    records.push(...(await createLedgerWriter({ rootDir, targetRepo }).readAll()));
-  } else {
-    for (const tenant of await listLedgerTenants(rootDir)) {
-      records.push(...(await createLedgerWriter({ rootDir, targetRepo: tenant }).readAll()));
+  const unparseableByTenant: Record<string, readonly number[]> = {};
+  let unparseable = 0;
+
+  const scanTenant = async (tenant: string): Promise<void> => {
+    const writer = createLedgerWriter({ rootDir, targetRepo: tenant });
+    const detailed = await writer.readAllDetailed();
+    records.push(...detailed.records);
+    if (detailed.malformed.length > 0) {
+      unparseableByTenant[writer.targetRepo] = detailed.malformed.map((m) => m.lineNumber);
+      unparseable += detailed.malformed.length;
     }
+  };
+
+  if (targetRepo) {
+    await scanTenant(targetRepo);
+  } else {
+    for (const tenant of await listLedgerTenants(rootDir)) await scanTenant(tenant);
   }
 
   const byOutcome: Record<string, number> = {};
@@ -43,6 +58,8 @@ export async function collectLedgerStats(
     rootDir,
     targetRepo: targetRepo ?? null,
     total: records.length,
+    unparseable,
+    unparseableByTenant,
     byOutcome,
     byRuleKey,
     byProvenance,
@@ -68,6 +85,14 @@ export function formatLedgerStats(stats: LedgerStats): string {
   ];
   if (Object.keys(stats.byEscalationCause).length > 0) {
     lines.push('  by escalationCause:', ...formatBag(stats.byEscalationCause));
+  }
+  if (stats.unparseable > 0) {
+    // Named, not just counted (F5): a triager needs the file and line to fix
+    // it, and "1 bad line" with no location is not actionable.
+    const where = Object.entries(stats.unparseableByTenant)
+      .flatMap(([tenant, nums]) => nums.map((n) => `${tenant}/records.jsonl:${n}`))
+      .join(', ');
+    lines.push(`  unparseable: ${stats.unparseable} line(s) — ${where}`);
   }
   return lines.join('\n');
 }

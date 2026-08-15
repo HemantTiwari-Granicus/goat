@@ -7,7 +7,7 @@
  * Patches must not leak across tenants; the namespace is the isolation boundary.
  */
 import { appendFile, mkdir, readFile, readdir, stat } from 'node:fs/promises';
-import { join, resolve, sep } from 'node:path';
+import { isAbsolute, join, relative, resolve } from 'node:path';
 import {
   assertSafeLedgerPath,
   parseLedgerRecord,
@@ -21,13 +21,44 @@ export interface LedgerWriterOptions {
   readonly targetRepo: string;
 }
 
+/** One line that failed to parse, named so it can be pointed at. */
+export interface MalformedLedgerLine {
+  /** 1-indexed, matching what an editor / `git blame` would show. */
+  readonly lineNumber: number;
+  readonly reason: string;
+}
+
+export interface ReadAllDetailed {
+  readonly records: readonly LedgerRecord[];
+  readonly malformed: readonly MalformedLedgerLine[];
+}
+
 export interface LedgerWriter {
   readonly rootDir: string;
   readonly targetRepo: string;
   /** Absolute path of this tenant's JSONL file. */
   readonly recordsPath: string;
   append(record: LedgerRecord): Promise<void>;
+  /** Valid records only. Never throws on a malformed line (F5) — see `readAllDetailed`. */
   readAll(): Promise<readonly LedgerRecord[]>;
+  /** Same, plus the lines that did not parse, named by line number. */
+  readAllDetailed(): Promise<ReadAllDetailed>;
+}
+
+/**
+ * Case-fold (and Unicode-normalise) a tenant slug so `apex` / `Apex` / `APEX`
+ * are the SAME tenant on every platform (F4) — never only on the ones whose
+ * filesystem happens to fold case for you. `.normalize('NFC')` first because
+ * macOS/APFS can hand back a decomposed form for the identical string a
+ * caller typed in precomposed form.
+ *
+ * `.toLowerCase()`, not `.toLocaleLowerCase()`: this is an on-disk identity
+ * key, not display text, and a locale-dependent fold (Turkish `I`/`ı`) would
+ * make the same slug map to two different tenants depending on the host's
+ * locale — the same class of trap as hashing a machine-specific path.
+ */
+export function foldTenantSlug(raw: string): string {
+  return raw.normalize('NFC').toLowerCase();
 }
 
 export function sanitiseTargetRepo(raw: string): string {
@@ -39,7 +70,24 @@ export function sanitiseTargetRepo(raw: string): string {
   if (/^[A-Za-z]:/.test(trimmed) || trimmed.startsWith('.')) {
     throw new Error(`targetRepo looks unsafe: ${JSON.stringify(raw)}`);
   }
-  return trimmed;
+  return foldTenantSlug(trimmed);
+}
+
+/**
+ * Real check, unlike the guard this replaced (F9): the old inline condition's
+ * second conjunct compared `recordsPath` against the textually identical
+ * expression that built it two lines above, so it was constant-false by
+ * construction and could never fire. `path.relative` is the actual test for
+ * "is B inside A" — an escaping candidate's relative path starts with `..`
+ * (checked on both `/`- and `\`-separated forms so a value built with the
+ * wrong platform's separator is still caught).
+ */
+export function assertInsideRoot(rootDir: string, candidate: string): void {
+  const rel = relative(resolve(rootDir), resolve(candidate));
+  const segments = rel.split(/[\\/]+/);
+  if (isAbsolute(rel) || segments[0] === '..') {
+    throw new Error(`ledger path escaped store root: ${candidate}`);
+  }
 }
 
 export function createLedgerWriter(opts: LedgerWriterOptions): LedgerWriter {
@@ -48,10 +96,41 @@ export function createLedgerWriter(opts: LedgerWriterOptions): LedgerWriter {
   const tenantDir = join(rootDir, targetRepo);
   const recordsPath = join(tenantDir, 'records.jsonl');
 
-  // Refuse a root that somehow resolves outside itself after join (defence in depth).
-  if (!recordsPath.startsWith(rootDir + sep) && recordsPath !== join(rootDir, targetRepo, 'records.jsonl')) {
-    throw new Error(`ledger path escaped store root: ${recordsPath}`);
-  }
+  assertInsideRoot(rootDir, recordsPath);
+
+  const readAllDetailed = async (): Promise<ReadAllDetailed> => {
+    let text: string;
+    try {
+      text = await readFile(recordsPath, 'utf8');
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') return { records: [], malformed: [] };
+      throw err;
+    }
+    const records: LedgerRecord[] = [];
+    const malformed: MalformedLedgerLine[] = [];
+    // `\r\n` is handled by `trim()` below, which strips a trailing `\r` along
+    // with the rest of the line's whitespace — CRLF must never read as N
+    // malformed lines just because this store was written or checked out on
+    // a CRLF-normalising platform.
+    const lines = text.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      const trimmed = lines[i]!.trim();
+      if (!trimmed) continue;
+      // One bad line (a git conflict marker is the case that reliably
+      // happens: §8 decision 1's one-append-only-file-per-tenant design
+      // guarantees it eventually) must never take the other rows with it —
+      // skip and report, never throw the whole file away (F5).
+      try {
+        records.push(parseLedgerRecord(JSON.parse(trimmed) as unknown));
+      } catch (err) {
+        malformed.push({
+          lineNumber: i + 1,
+          reason: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }
+    return { records, malformed };
+  };
 
   return {
     rootDir,
@@ -72,21 +151,9 @@ export function createLedgerWriter(opts: LedgerWriterOptions): LedgerWriter {
       // Append-only: one JSON object per line, trailing newline.
       await appendFile(recordsPath, `${JSON.stringify(parsed)}\n`, 'utf8');
     },
+    readAllDetailed,
     async readAll(): Promise<readonly LedgerRecord[]> {
-      let text: string;
-      try {
-        text = await readFile(recordsPath, 'utf8');
-      } catch (err) {
-        if ((err as NodeJS.ErrnoException).code === 'ENOENT') return [];
-        throw err;
-      }
-      const out: LedgerRecord[] = [];
-      for (const line of text.split('\n')) {
-        const trimmed = line.trim();
-        if (!trimmed) continue;
-        out.push(parseLedgerRecord(JSON.parse(trimmed) as unknown));
-      }
-      return out;
+      return (await readAllDetailed()).records;
     },
   };
 }
@@ -100,17 +167,20 @@ export async function listLedgerTenants(rootDir: string): Promise<readonly strin
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') return [];
     throw err;
   }
-  const tenants: string[] = [];
+  // Folded and de-duplicated (F4): a legacy mixed-case directory from before
+  // this fix, or one made by hand, must not make stats double-count a tenant
+  // that is really one tenant under the case fold.
+  const tenants = new Set<string>();
   for (const e of entries) {
     if (!e.isDirectory()) continue;
     try {
       await stat(join(root, e.name, 'records.jsonl'));
-      tenants.push(e.name);
+      tenants.add(foldTenantSlug(e.name));
     } catch {
       // empty namespace dir; fine
     }
   }
-  return tenants.sort();
+  return [...tenants].sort();
 }
 
 function rejectAbsOrUrl(value: string, field: string): void {
