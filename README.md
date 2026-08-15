@@ -51,13 +51,32 @@ reads as a measurement finding, not a refactor.
 
 ```bash
 pnpm install
-pnpm build          # tests import built dist/, not src/ — build before test
+pnpm build
 pnpm test           # runs every package's tests, plus the doc-link and repo-shape checks below
 pnpm typecheck
 ```
 
-The eval harnesses are exact-number instruments, run individually and asserted against their own
-recorded numbers rather than folded into `pnpm test`:
+These run through [Turborepo](https://turborepo.dev), which gives two things.
+
+**You no longer have to remember to build before you test.** Tests import built `dist/`, not `src/`,
+so a `src` edit used to be invisible until someone re-ran `pnpm build` — a trap that produced two
+false test diagnoses. `turbo.json` declares `test` as depending on `build`, so the task graph now
+enforces it: `@wcag-bot/gate0#test` → `@wcag-bot/gate0#build` → `@wcag-bot/assertion-spec#build`.
+The trap is structurally gone rather than documented.
+
+**Untouched packages are not rebuilt or retested.** Measured on this machine, 2026-08-15:
+
+| | Time |
+|---|---|
+| Cold build (`rm -rf .turbo`) | 4s |
+| Warm build, 14/14 cached | 10ms (`FULL TURBO`) |
+| Full `pnpm test`, 1921 tests | 166s |
+
+Remote caching is deliberately not enabled; revisit if CI appears.
+
+**The four eval harnesses stay outside turbo, uncached, on purpose.** They are measurement
+instruments — their exact numbers are findings, and replaying a cached result is not a measurement.
+Run them individually:
 
 ```bash
 node eval/phase2/run.mjs                                     # ticket-to-PR pipeline, phase 2
