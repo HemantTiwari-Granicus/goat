@@ -18,7 +18,7 @@
  * does not admit.
  */
 
-import type { AssertionSpec } from '@wcag-bot/assertion-spec';
+import type { AssertionSpec, CodemodRefusalKind } from '@wcag-bot/assertion-spec';
 
 /** A source file as read from disk. `path` is repo-relative, POSIX separators. */
 export interface SourceFile {
@@ -56,20 +56,15 @@ export interface SourceFile {
  *   (`.astro`, `.erb`, …): refuse rather than emit. Parsed today:
  *   `.ts`/`.tsx`/`.js`/`.jsx`/`.mjs`/`.cjs`/`.vue`/`.svelte`/`.scss`/`.css`.
  *   `.html`/`.htm` stay deliberately skipped for the ACT corpus path.
+ *
+ * The union itself lives in `@wcag-bot/assertion-spec`, beside the map that says
+ * which kinds are *infrastructure* refusals (`unknown-codemod`, `missing-param`,
+ * `spec-tampered`, `io-error`: nothing was learned about the ticket) and which are
+ * findings about the ticket. The runner reads that map to choose a triager's next
+ * action, and it may not import this package. Aliased rather than re-declared so
+ * the map cannot stop being exhaustive by drifting from the union.
  */
-export type RefusalKind =
-  | 'unknown-codemod'
-  | 'missing-param'
-  | 'target-not-found'
-  | 'ambiguous-target'
-  | 'existing-behaviour'
-  | 'attribute-conflict'
-  | 'signal-missing'
-  | 'no-change'
-  | 'whitespace-only'
-  | 'unparseable-output'
-  | 'spec-tampered'
-  | 'io-error';
+export type RefusalKind = CodemodRefusalKind;
 
 export interface Refusal {
   readonly ok: false;

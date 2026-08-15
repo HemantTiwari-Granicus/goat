@@ -27,6 +27,7 @@
  *    codemod refusal does. The one thing that must never happen is a ticket
  *    silently not being attempted.
  */
+import type { ModelRefusalCause as SharedModelRefusalCause } from '@wcag-bot/assertion-spec';
 import type { FixRequest } from '@wcag-bot/runner';
 
 /** A source file as read from disk. `path` is repo-relative, POSIX separators. */
@@ -114,54 +115,14 @@ export type ModelInvoker = (invocation: ModelInvocation) => Promise<ModelInvokeR
  * runner's contract flattens a refusal to one string, so these are rendered into
  * it with the cause in brackets, the way `@wcag-bot/codemod`'s runner adapter
  * renders its `RefusalKind`. A triager routes on the bracketed cause.
+ *
+ * The union itself, and the per-cause prose, live in `@wcag-bot/assertion-spec`
+ * beside the disposition map that classifies it — see the note on the re-export
+ * below. Aliased rather than re-declared: a union restated beside the table that
+ * must cover it is a second source of truth, and the table would stop being
+ * exhaustive the first time the two drifted.
  */
-export type ModelRefusalCause =
-  /** Nobody said which repository this is. A wiring error, and it says so. */
-  | 'no-sources'
-  /** A file named in `sources.files` could not be read. */
-  | 'source-unreadable'
-  /** The prompt would exceed what an OS will accept as one argv element. */
-  | 'prompt-too-large'
-  /** `cursor-agent` is not installed, or not under the configured name. */
-  | 'model-unavailable'
-  /**
-   * The configured provider could not be **selected** at all: an id outside the
-   * namespace, or a known id with no implementation in this build.
-   *
-   * Distinct from `model-unavailable`, which is "the right provider is missing
-   * from this host". This one is "the wrong provider was asked for" — a config
-   * error whose fix is an env var, not an install. Separated because a triager
-   * routes on the cause, and those two go to different people.
-   */
-  | 'provider-unresolved'
-  | 'model-timeout'
-  | 'model-nonzero-exit'
-  /** The reply did not parse, after the one retry the budget allows. */
-  | 'model-output-unparseable'
-  /** The scratch cwd was not empty afterwards: the model wrote something. */
-  | 'model-wrote-to-scratch'
-  /**
-   * The scratch cwd was **gone** afterwards: the model removed it.
-   *
-   * The same family as `model-wrote-to-scratch` and for a stronger reason —
-   * deleting the directory is a bigger filesystem action than writing a file
-   * into it. Separated only so a triager can tell the two apart on the cause,
-   * which is what they route on.
-   */
-  | 'model-removed-scratch'
-  /** The model named a file it was not given. This provider rewrites; it does not create. */
-  | 'patch-unknown-file'
-  /** The model declined, or returned no files. Its own words are the evidence. */
-  | 'patch-empty'
-  /** Every returned file was byte-identical to the source. */
-  | 'patch-no-change'
-  /**
-   * Every textual difference was whitespace-only. Distinct from `patch-no-change`
-   * so a triager sees corruption rather than "the model produced no fix".
-   */
-  | 'patch-whitespace-only'
-  /** The patch left the spec's write boundary — refused before anything is written. */
-  | 'patch-out-of-scope';
+export type ModelRefusalCause = SharedModelRefusalCause;
 
 export interface ModelRefusal {
   readonly cause: ModelRefusalCause;
@@ -172,74 +133,27 @@ export interface ModelRefusal {
 }
 
 /**
- * Who a refusal belongs to.
+ * The disposition split lives in `@wcag-bot/assertion-spec`, not here.
  *
- * - `infrastructure` — **this run could not happen.** The binary is missing, the
- *   provider was misconfigured, the budget ran out, the prompt would not fit,
- *   the model misbehaved. Nothing was learned about the ticket. Fix the host and
- *   run it again; the ticket is still whatever it was.
- * - `ticket` — **the run happened and produced a considered no.** The model read
- *   the sources and declined, or produced something the write boundary rejects.
- *   That is a finding about this ticket and it goes to a human.
+ * It classifies this package's vocabulary, so here is where it belongs by
+ * ownership — but the **runner** is what reads it, to decide whether a
+ * `FIX-REFUSED` gets the "a human must fix this ticket" sentence or the "fix your
+ * environment and retry" one, and runner may not import this package (fix-agent
+ * depends on runner for types, and the tsc project reference makes that a real
+ * cycle). Reaching it from the runner with a dynamic `import()` of this package's
+ * `dist/` made the field's value depend on whether anything had been built.
  *
- * The two are already separate members of `ModelRefusalCause`, but the runner
- * flattens every refusal into one free-text `reason` on one `FIX-REFUSED`
- * escalation, whose stock advice — *"A refusal is the product working… that is a
- * human fix, not a retry"* — is exactly wrong for the infrastructure half. This
- * map is the single place that says which is which, so a renderer, a CI job or a
- * future `FIX-REFUSED` field can route on it without re-deriving the split from
- * a string. Deriving it twice is how the two copies disagree.
+ * Same shape as `BEHAVIOR_SCENARIO_PARAMS`, same remedy: one table in the package
+ * both sides already depend on. Re-exported here so this package's public surface
+ * is unchanged, and so `ModelRefusalCause` still reads as fix-agent vocabulary at
+ * every use site in this package.
  */
-export type RefusalDisposition = 'infrastructure' | 'ticket';
-
-const REFUSAL_DISPOSITION: Readonly<Record<ModelRefusalCause, RefusalDisposition>> = {
-  'no-sources': 'infrastructure',
-  'source-unreadable': 'infrastructure',
-  'prompt-too-large': 'infrastructure',
-  'model-unavailable': 'infrastructure',
-  'provider-unresolved': 'infrastructure',
-  'model-timeout': 'infrastructure',
-  'model-nonzero-exit': 'infrastructure',
-  'model-output-unparseable': 'infrastructure',
-  'model-wrote-to-scratch': 'infrastructure',
-  'model-removed-scratch': 'infrastructure',
-  'patch-unknown-file': 'ticket',
-  'patch-empty': 'ticket',
-  'patch-no-change': 'ticket',
-  'patch-whitespace-only': 'ticket',
-  'patch-out-of-scope': 'ticket',
-};
-
-/** Every cause, so a caller can enumerate the namespace without importing the map. */
-export const REFUSAL_CAUSES: readonly ModelRefusalCause[] = Object.keys(
-  REFUSAL_DISPOSITION,
-) as ModelRefusalCause[];
-
-export function dispositionOf(cause: ModelRefusalCause): RefusalDisposition {
-  return REFUSAL_DISPOSITION[cause];
-}
-
-/**
- * Recover the cause from a rendered refusal string.
- *
- * `renderRefusal` writes `[cause] prose`, and the runner keeps only that string.
- * Until the runner carries the cause as a field, reading the bracket back is the
- * only route from a `FIX-REFUSED` to a disposition — so it is written **once**,
- * here, beside the vocabulary it parses, rather than re-invented by each caller
- * that needs it.
- *
- * Returns `null` for a string this package did not write — a codemod refusal, a
- * fixer that threw, a composed two-provider reason. `null` means *"not one of
- * ours"*, and a caller must not read it as "ticket-property": a refusal whose
- * author is unknown has no disposition, and guessing one in the reassuring
- * direction is how an unattempted ticket gets filed as triaged.
- */
-export function parseRefusalCause(rendered: string): ModelRefusalCause | null {
-  const match = /^\s*\[([a-z-]+)\]/.exec(rendered);
-  const candidate = match?.[1];
-  if (candidate === undefined) return null;
-  return candidate in REFUSAL_DISPOSITION ? (candidate as ModelRefusalCause) : null;
-}
+export type { RefusalDisposition } from '@wcag-bot/assertion-spec';
+export {
+  REFUSAL_CAUSES,
+  dispositionOf,
+  parseRefusalCause,
+} from '@wcag-bot/assertion-spec';
 
 /* ------------------------------------------------------------------------- *
  * Configuration
