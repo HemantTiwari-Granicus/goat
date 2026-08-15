@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "node --check ../../scripts/brief/boilerplate.mjs && node --check ../../scripts/brief/lint.mjs && node --check ../../scripts/brief/render.mjs && node --check ../../scripts/check-brief.mjs"
+    "typecheck": "node --check ../../scripts/brief/boilerplate.mjs && node --check ../../scripts/brief/grounding.mjs && node --check ../../scripts/brief/lint.mjs && node --check ../../scripts/brief/placeholders.mjs && node --check ../../scripts/brief/render.mjs && node --check ../../scripts/check-brief.mjs && node --check calibrate.mjs && node --check fixtures/lazy-calibration.mjs && node --check fixtures/lazy-holdout.mjs"
   },
   "license": "UNLICENSED"
 }
