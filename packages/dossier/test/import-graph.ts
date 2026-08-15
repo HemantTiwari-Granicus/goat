@@ -15,9 +15,17 @@
  *
  * `typescript` is already an established dependency in this repo for this
  * purpose: `packages/codemod/src/parse-guard.ts` uses the identical
- * `ts.createSourceFile` idiom, called with its "set parent nodes" flag on, to
- * re-parse edited source. Here it is a devDependency of `@wcag-bot/dossier`
- * only, used by tests — not shipped in `dist/`.
+ * `ts.createSourceFile` idiom to re-parse edited source. Here it is a
+ * devDependency of `@wcag-bot/dossier` only, used by tests — not shipped in
+ * `dist/`.
+ *
+ * One deliberate difference from `parse-guard.ts`: that call passes the "set
+ * parent nodes" flag ON, this one passes it OFF. The visitor below only ever
+ * descends (`ts.forEachChild`) and never reads `node.parent`, so building the
+ * parent pointers is pure overhead — measured at roughly a quarter of the
+ * parse time across the ~300 files this walks. Do not flip it back without a
+ * visitor that actually needs `.parent`; and note it changes nothing about
+ * WHICH specifiers are found, only how fast they are found.
  *
  * Relative-import reach-through is resolved too (`../../other-pkg/src/x.js`
  * instead of the `@wcag-bot/x` alias would otherwise be invisible to a graph
@@ -58,7 +66,18 @@ export function discoverPackages(packagesDir: string = PACKAGES_DIR): WorkspaceP
   return out;
 }
 
-const SKIP_DIRS = new Set(['node_modules', 'dist', '.git']);
+/**
+ * Vendor and build-output directories, skipped before descending into them —
+ * both to keep the walk honest (only first-party source can create an edge
+ * that ships) and to keep it cheap (`node_modules` in a pnpm workspace dwarfs
+ * the source tree by orders of magnitude).
+ *
+ * Skipping generated output cannot hide a real leak: anything reachable only
+ * from `dist/` or `.turbo/` is a copy of source that is itself scanned, or the
+ * residue of a source file that no longer exists. Either way the shipping code
+ * is covered. Never add a first-party source directory here.
+ */
+const SKIP_DIRS = new Set(['node_modules', 'dist', '.git', '.turbo']);
 
 /** Every `.ts`/`.tsx` file under `dir`, recursively, excluding build/vendor output. */
 export function listSourceFiles(dir: string): string[] {
@@ -98,7 +117,7 @@ function scriptKindFor(path: string): ts.ScriptKind {
  * comment/string-literal cases a regex-based scanner would get wrong.
  */
 export function extractModuleSpecifiersFromSource(path: string, text: string): string[] {
-  const sourceFile = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, /* setParentNodes */ true, scriptKindFor(path));
+  const sourceFile = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, /* setParentNodes */ false, scriptKindFor(path));
   const specifiers: string[] = [];
 
   function visit(node: ts.Node): void {
@@ -148,6 +167,30 @@ export function buildImportGraph(packagesDir: string = PACKAGES_DIR): ImportGrap
   const edges = new Map<string, Set<string>>();
   for (const p of packages) edges.set(p.name, new Set());
 
+  /**
+   * Resolved absolute path -> the workspace package that owns it (or `null`
+   * for "outside every package"). Relative specifiers repeat heavily — a
+   * package's files mostly import their own siblings, and every one of those
+   * used to re-scan all ~16 package directories to conclude "not another
+   * package". Ownership is a property of the path alone, so it is memoized
+   * once and reused; the self-package case is filtered at the call site, which
+   * is what the old inner `continue` did.
+   */
+  const ownerCache = new Map<string, string | null>();
+  const ownerOf = (resolved: string): string | null => {
+    const cached = ownerCache.get(resolved);
+    if (cached !== undefined) return cached;
+    let owner: string | null = null;
+    for (const other of packages) {
+      if (isPathInside(other.dir, resolved)) {
+        owner = other.name;
+        break;
+      }
+    }
+    ownerCache.set(resolved, owner);
+    return owner;
+  };
+
   for (const pkg of packages) {
     for (const file of listSourceFiles(pkg.dir)) {
       for (const spec of extractModuleSpecifiers(file)) {
@@ -157,13 +200,9 @@ export function buildImportGraph(packagesDir: string = PACKAGES_DIR): ImportGrap
             edges.get(pkg.name)!.add(pkgName);
           }
         } else if (spec.startsWith('.')) {
-          const resolved = resolve(dirname(file), spec);
-          for (const other of packages) {
-            if (other.name === pkg.name) continue;
-            if (isPathInside(other.dir, resolved)) {
-              edges.get(pkg.name)!.add(other.name);
-              break;
-            }
+          const owner = ownerOf(resolve(dirname(file), spec));
+          if (owner !== null && owner !== pkg.name) {
+            edges.get(pkg.name)!.add(owner);
           }
         }
       }
