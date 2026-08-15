@@ -21,7 +21,7 @@
  * document, so "parse succeeded" is not a check. The guard refuses only on
  * `FATAL_HTML_PARSE_CODES`: codes measured on tag-truncation corruption that
  * never appear in the 1,134 ACT corpus fixtures. Corpus codes are tolerated
- * (`TOLERATED_HTML_PARSE_CODES`). See SESSION-REPORT-html-parser.md.
+ * (`TOLERATED_HTML_PARSE_CODES`). See docs/history/sessions/2026-08-14-html-parser.md.
  *
  * `.astro`: `@astrojs/compiler/sync` is synchronous, but `parse()` emits no
  * diagnostics on truncated expressions or broken frontmatter (frontmatter is
@@ -357,7 +357,7 @@ const PARSER_BY_EXT: Readonly<Record<string, SourceParser>> = {
   // `.css` → parse: decided by running `node eval/phase4/verify-transforms.mjs`
   // after wiring postcss. If that gate broke, revert to skip (see session report).
   '.css': postcssCssParser,
-  // `.html`/`.htm` → parse with fatal-code policy (SESSION-REPORT-html-parser.md).
+  // `.html`/`.htm` → parse with fatal-code policy (docs/history/sessions/2026-08-14-html-parser.md).
   '.html': htmlParser,
   '.htm': htmlParser,
 };

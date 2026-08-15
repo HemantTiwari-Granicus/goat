@@ -22,7 +22,7 @@ import type { Assertion } from '@wcag-bot/assertion-spec';
  * selector's own fallback is whatever the caller passed — `body` in the worst
  * case. So an under-specified key does not fail: it silently compiles to a
  * whole-page scan that verifies something other than the ticket. That is the
- * "spec breadth ≠ substrate coverage" defect COMPLETENESS.md §5 measured, and it
+ * "spec breadth ≠ substrate coverage" defect docs/completeness.md §5 measured, and it
  * is why a missing or blank param refuses here rather than defaulting.
  */
 

@@ -9,7 +9,7 @@
  * is to be used *on another repo* (Apex), and there the relative entry silently
  * fails to launch.
  *
- * The fix is a global entry with an absolute path, and DEMO.md used to carry that
+ * The fix is a global entry with an absolute path, and docs/demo.md used to carry that
  * JSON with the path typed by hand — which is correct for exactly one machine and
  * one checkout location, and wrong the moment either changes. This derives it from
  * its own location instead, so it cannot go stale:

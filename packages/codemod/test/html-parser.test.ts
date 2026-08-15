@@ -1,6 +1,6 @@
 /**
  * HTML re-parse guard: fatal-code policy derived from ACT corpus vs
- * tag-truncation corruption (SESSION-REPORT-html-parser.md).
+ * tag-truncation corruption (docs/history/sessions/2026-08-14-html-parser.md).
  */
 
 import { describe, it, expect } from 'vitest';

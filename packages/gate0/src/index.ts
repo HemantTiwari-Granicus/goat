@@ -53,7 +53,7 @@ export interface CompileOptions {
 }
 
 /**
- * Measured against 10 real closed tickets (COMPLETENESS.md §6): the previous
+ * Measured against 10 real closed tickets (docs/completeness.md §6): the previous
  * default of `['src/**']` forbade **16 of 16** files the human fixes touched,
  * because Apex's layout is `containers/react/src/…`, which does not begin with
  * `src/`. Gate 0 would have compiled a valid spec and the write boundary would

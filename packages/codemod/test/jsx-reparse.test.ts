@@ -277,7 +277,7 @@ describe('post-transform re-parse guard', () => {
 
   it('fails closed on extensions with no verifying parser (.astro / .erb / .less)', () => {
     // .vue/.svelte/.scss are parsed now; .astro stays refused (sync compiler
-    // does not surface diagnostics — see SESSION-REPORT-framework-parsers.md).
+    // does not surface diagnostics — see docs/history/sessions/2026-08-14-framework-parsers.md).
     const after = `<button onClick={() = aria-label="Save"> go()}>x</button>`;
     for (const path of ['Page.astro', 'theme.less', 'form.erb'] as const) {
       expect(dispositionForPath(path)).toBe('refuse');

@@ -10,7 +10,7 @@
  * every line is about a login form that has no skip link.
  *
  * The D15 fix was written into `eval/phase5/live-ticket.mjs` — one harness
- * opener — and DEFECTS.md recorded the rest honestly: *"the same hole exists
+ * opener — and docs/defects.md recorded the rest honestly: *"the same hole exists
  * for any caller that supplies its own `openSession` and forgets this check. A
  * shared authenticated-opener helper would close the class rather than the
  * instance."* This module is that helper, and it is called from both

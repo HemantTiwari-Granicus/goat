@@ -3,14 +3,14 @@
  *
  * ARIA-AT assertions are deliberately assistive-technology-agnostic: they say
  * "role 'checkbox' is conveyed", never "NVDA utters the string X". That is what
- * makes them satisfiable without running a real screen reader — see PLAN.md §3.
+ * makes them satisfiable without running a real screen reader — see docs/plan.md §3.
  */
 
 export type Priority = 1 | 2 | 3;
 
 /**
  * What kind of evidence can satisfy an assertion, measured across all 40 APG
- * patterns. See BUILD.md §I.1 for the distribution.
+ * patterns. See docs/build.md §I.1 for the distribution.
  */
 export type Bucket =
   /** Readable from the accessibility tree at rest. */
@@ -28,7 +28,7 @@ export type Bucket =
  * The `aria-snapshot` / `cdp-ax-tree` split is not cosmetic. Playwright's ARIA
  * snapshot structurally omits accessible *descriptions* and every range value
  * (valuenow/valuetext/min/max) — verified by reading `ariaSnapshot.ts`. Those
- * assertions are invisible to it and must go through CDP. See ARCHITECTURE.md C1.
+ * assertions are invisible to it and must go through CDP. See docs/architecture.md C1.
  */
 export type EvidenceSource =
   /** G2a — Playwright `locator.ariaSnapshot()`. Cross-browser, cheap. */

@@ -1,0 +1,95 @@
+# Docs index
+
+The map of every document under `docs/`, one line each, grouped by directory. `scripts/check-repo-shape.mjs`
+fails if a file under `docs/` is missing from this list, so this file is a gate, not a courtesy.
+
+## docs/ (living reference)
+
+- [`docs/architecture.md`](./architecture.md) — how the bot works: gates, packages, the oracle stack.
+- [`docs/backlog-triage.md`](./backlog-triage.md) — real backlog triage against the live Jira queue (pulled 2026-08-11).
+- [`docs/build.md`](./build.md) — the concrete build plan and measured facts/backlog.
+- [`docs/calibration.md`](./calibration.md) — Phase 0c ACT calibration: methodology and results.
+- [`docs/completeness.md`](./completeness.md) — Phase 1 spec-completeness measurement against real closed tickets.
+- [`docs/cursor-playbook.md`](./cursor-playbook.md) — running `cursor-agent` as the execution engine.
+- [`docs/defects.md`](./defects.md) — the full open/closed defect record.
+- [`docs/demo.md`](./demo.md) — install, then run the full loop from a terminal.
+- [`docs/edgecases.md`](./edgecases.md) — WCAG edge cases and how this bot disposes of each.
+- [`docs/INSTALL.md`](./INSTALL.md) — install instructions for macOS, Linux, and Windows (via WSL2).
+- [`docs/learning.md`](./learning.md) — the experience-ledger plan: recall, promotion, and skills.
+- [`docs/next.md`](./next.md) — superseded handoff/next-queue (kept for history; not the live queue).
+- [`docs/next-session.md`](./next-session.md) — next-session queue: model routing and open work.
+- [`docs/north-star.md`](./north-star.md) — the mission contract.
+- [`docs/plan.md`](./plan.md) — the founding plan for high-accuracy remediation without screen readers.
+- [`docs/roadmap.md`](./roadmap.md) — roadmap to an autonomous bot that solves a ticket completely.
+- [`docs/roadmap-next.md`](./roadmap-next.md) — a second, overlapping roadmap: the road to the first merged fix.
+- [`docs/ticket-calibration.md`](./ticket-calibration.md) — calibration by ticket-solving: the ten-ticket ladder.
+- [`docs/unique-cases.md`](./unique-cases.md) — unusual WCAG/AT/tooling cases sourced from the open web.
+
+## docs/decisions/ (ADRs)
+
+- [`docs/decisions/0001-node-typescript.md`](./decisions/0001-node-typescript.md) — ADR 0001: Node/TypeScript for the oracle and codemods.
+- [`docs/decisions/0002-fingerprint-identity-blocks-g5.md`](./decisions/0002-fingerprint-identity-blocks-g5.md) — ADR 0002: axe node identity is unstable; how G5 was built anyway.
+- [`docs/decisions/0003-fix-path-and-at-decisions.md`](./decisions/0003-fix-path-and-at-decisions.md) — ADR 0003: the fix path, auto-merge, fallback order, and the AT simulator.
+- [`docs/decisions/0004-platform-support.md`](./decisions/0004-platform-support.md) — ADR 0004: platform support (macOS + Linux native, Windows via WSL2).
+
+## docs/plans/ (phase specs and proposals)
+
+- [`docs/plans/2026-08-15-repo-reorg.md`](./plans/2026-08-15-repo-reorg.md) — this repo-reorganization plan.
+- [`docs/plans/capabilities-plan.md`](./plans/capabilities-plan.md) — capabilities plan: real ATs, geometry, cross-browser.
+- [`docs/plans/phase3.md`](./plans/phase3.md) — Phase 3: ticket prose → compile key + params.
+- [`docs/plans/phase5.md`](./plans/phase5.md) — Phases 4+5: the spine, ticket in, PR or escalation out.
+- [`docs/plans/ux-plan.md`](./plans/ux-plan.md) — how a human should interact with this bot.
+
+## docs/research/ (external reference material)
+
+- [`docs/research/axe-rules.md`](./research/axe-rules.md) — local scrape cache of upstream axe rule descriptions.
+
+## docs/history/handoffs/
+
+- [`docs/history/handoffs/2026-08-13-handoff.md`](./history/handoffs/2026-08-13-handoff.md) — handoff, 2026-08-13.
+- [`docs/history/handoffs/2026-08-15-handoff.md`](./history/handoffs/2026-08-15-handoff.md) — handoff, 2026-08-15 00:30.
+- [`docs/history/handoffs/2026-08-15-handoff-bugs.md`](./history/handoffs/2026-08-15-handoff-bugs.md) — handoff, remaining bot bugs, 2026-08-15.
+
+## docs/history/generations/
+
+- [`docs/history/generations/GENERATION-2.md`](./history/generations/GENERATION-2.md) — generation 2: the re-baseline after the gate-parity merge.
+- [`docs/history/generations/GENERATION-3.md`](./history/generations/GENERATION-3.md) — generation 3: merge queue, framework parse verification, the classify seam.
+- [`docs/history/generations/GENERATION-4.md`](./history/generations/GENERATION-4.md) — generation 4: the stable baseline for the five-ticket campaign.
+- [`docs/history/generations/MOS-TICKET-DRAFT.md`](./history/generations/MOS-TICKET-DRAFT.md) — draft MOS ticket to file, 2026-08-15.
+- [`docs/history/generations/REPORT-INTEGRATE.md`](./history/generations/REPORT-INTEGRATE.md) — merge integration report, `main` into `fix/phase5-specid-path`.
+
+## docs/history/sessions/ (chronological session reports)
+
+- [`docs/history/sessions/2026-08-14-a0-engine-tab.md`](./history/sessions/2026-08-14-a0-engine-tab.md) — A0: a Tab the engine ignored is not evidence about the markup.
+- [`docs/history/sessions/2026-08-14-b2-dead-lane.md`](./history/sessions/2026-08-14-b2-dead-lane.md) — B2: pin the dead assistive-tech lane.
+- [`docs/history/sessions/2026-08-14-classify-hardening.md`](./history/sessions/2026-08-14-classify-hardening.md) — classify-path hardening.
+- [`docs/history/sessions/2026-08-14-e2e-walk.md`](./history/sessions/2026-08-14-e2e-walk.md) — the E2E walk: live Jira to a real PR, link by link.
+- [`docs/history/sessions/2026-08-14-focus-return.md`](./history/sessions/2026-08-14-focus-return.md) — the focus-return gap.
+- [`docs/history/sessions/2026-08-14-framework-parsers.md`](./history/sessions/2026-08-14-framework-parsers.md) — framework parsers.
+- [`docs/history/sessions/2026-08-14-gate-parity.md`](./history/sessions/2026-08-14-gate-parity.md) — gate-parity.
+- [`docs/history/sessions/2026-08-14-html-parser.md`](./history/sessions/2026-08-14-html-parser.md) — the HTML parser (`.html`/`.htm`).
+- [`docs/history/sessions/2026-08-14-i2-resolve.md`](./history/sessions/2026-08-14-i2-resolve.md) — I2 resolve instrumentation.
+- [`docs/history/sessions/2026-08-14-jsx-reparse.md`](./history/sessions/2026-08-14-jsx-reparse.md) — the JSX tag-truncation class + post-transform re-parse.
+- [`docs/history/sessions/2026-08-14-m1-funnel-remeasure.md`](./history/sessions/2026-08-14-m1-funnel-remeasure.md) — M1: re-measuring the classify funnel on generation 3.
+- [`docs/history/sessions/2026-08-14-portability-audit.md`](./history/sessions/2026-08-14-portability-audit.md) — the portability audit.
+- [`docs/history/sessions/2026-08-14-s1-whitespace.md`](./history/sessions/2026-08-14-s1-whitespace.md) — S1: the whitespace-hunk guard.
+- [`docs/history/sessions/2026-08-14-s5-provider.md`](./history/sessions/2026-08-14-s5-provider.md) — S5: the provider capability probe.
+- [`docs/history/sessions/2026-08-14-tooltip-key.md`](./history/sessions/2026-08-14-tooltip-key.md) — `pattern:keyboard-focus-exposes-tooltip`.
+- [`docs/history/sessions/2026-08-15-a-jira-live.md`](./history/sessions/2026-08-15-a-jira-live.md) — ticket A: `wcag jira-pull --live`.
+- [`docs/history/sessions/2026-08-15-b-generators.md`](./history/sessions/2026-08-15-b-generators.md) — ticket B: E2E generators (links 4 and 8).
+- [`docs/history/sessions/2026-08-15-c-review-ledger.md`](./history/sessions/2026-08-15-c-review-ledger.md) — ticket C: `eval/review-ledger/`, precision-at-merge's denominator.
+- [`docs/history/sessions/2026-08-15-cost-critique.md`](./history/sessions/2026-08-15-cost-critique.md) — adversarial architecture review of the token spend.
+- [`docs/history/sessions/2026-08-15-d1-provenance.md`](./history/sessions/2026-08-15-d1-provenance.md) — D1: make `MODEL_PROVENANCE` follow the selected provider.
+- [`docs/history/sessions/2026-08-15-d2-refusal-split.md`](./history/sessions/2026-08-15-d2-refusal-split.md) — D2: the FIX-REFUSED disposition.
+- [`docs/history/sessions/2026-08-15-d3-baseline-pin.md`](./history/sessions/2026-08-15-d3-baseline-pin.md) — D3: baseline pin fix round.
+- [`docs/history/sessions/2026-08-15-mosaic-acceptance.md`](./history/sessions/2026-08-15-mosaic-acceptance.md) — `eval/mosaic/acceptance.mjs` report.
+- [`docs/history/sessions/2026-08-15-overnight-2026-08-15.md`](./history/sessions/2026-08-15-overnight-2026-08-15.md) — overnight session, 2026-08-15.
+- [`docs/history/sessions/2026-08-15-phase5-specid-path.md`](./history/sessions/2026-08-15-phase5-specid-path.md) — Bug 2: phase5 specIds made path-stable.
+- [`docs/history/sessions/2026-08-15-refusal-cause-field.md`](./history/sessions/2026-08-15-refusal-cause-field.md) — Bug 1: refusal cause as a structured field.
+- [`docs/history/sessions/2026-08-15-stable5-run.md`](./history/sessions/2026-08-15-stable5-run.md) — the STABLE-5 run: five real tickets, zero dishonest outcomes.
+
+## History added by other, concurrent jobs
+
+None found under `docs/history/sessions/` at the time this phase ran (checked immediately before
+moving files); if a concurrent job lands files there before or after this phase merges, they are
+someone else's addition to index, not this phase's.

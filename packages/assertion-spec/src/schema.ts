@@ -2,7 +2,7 @@
  * The AssertionSpec IR — the central contract of the system.
  *
  * Gate 0 produces it, the fixer consumes it as a goal, `a11y-verify` consumes it
- * as a test definition, and the eval harness replays it. See ARCHITECTURE.md §4.
+ * as a test definition, and the eval harness replays it. See docs/architecture.md §4.
  *
  * Runtime validation is not optional here: specs are produced by a model, so an
  * unvalidated spec is unvalidated model output driving a filesystem-mutating loop.
@@ -55,7 +55,7 @@ export const SetupStepSchema = z.discriminatedUnion('do', [
  * Where the thing under test renders.
  *
  * `component` is the only substrate the fix loop may use — it must be fast,
- * hermetic and addressable (ARCHITECTURE.md §1). `page` runs at most once per
+ * hermetic and addressable (docs/architecture.md §1). `page` runs at most once per
  * run as pre-PR confirmation and never inside the loop.
  */
 /**
@@ -121,7 +121,7 @@ export const BehaviorScenarioSchema = z.enum([
   'single-tabbable-in-composite',
   'no-keyboard-trap',
 
-  // Added in Phase 2. Each of these was measured in COMPLETENESS.md as a
+  // Added in Phase 2. Each of these was measured in docs/completeness.md as a
   // property a real closed ticket's fix established and the IR could not state
   // — so the ticket compiled to nothing and the loop never started.
   //

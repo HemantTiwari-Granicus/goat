@@ -1,5 +1,5 @@
 /**
- * The contamination control for Phase 3 (PHASE3.md section 2).
+ * The contamination control for Phase 3 (docs/plans/phase3.md section 2).
  *
  * 5 of the 11 ticket descriptions carry a `Technical Requirements` block that
  * names the WCAG criterion, the owning repo, the affected files and sometimes
@@ -106,14 +106,14 @@ export const RULES = [
   headingBlockRule(
     'technical-requirements-block',
     /^Technical Requirements$/i,
-    'PHASE3.md section 2: the block names the WCAG criterion, the owning repo, the affected files and sometimes the code change. It is the answer, not the question.',
-    'Matches h1..h6, NOT just h2. DMSMVR-4195 writes its block as `h1. Technical Requirements` - it is the one ticket whose block is an attached Cursor plan, and it is 103 of the description\'s 112 lines. A rule keyed to `h2.` (the wording PHASE3.md section 2 uses) leaves the entire plan standing and the `prose` condition would be a lie for the most heavily contaminated ticket in the set.',
+    'docs/plans/phase3.md section 2: the block names the WCAG criterion, the owning repo, the affected files and sometimes the code change. It is the answer, not the question.',
+    'Matches h1..h6, NOT just h2. DMSMVR-4195 writes its block as `h1. Technical Requirements` - it is the one ticket whose block is an attached Cursor plan, and it is 103 of the description\'s 112 lines. A rule keyed to `h2.` (the wording docs/plans/phase3.md section 2 uses) leaves the entire plan standing and the `prose` condition would be a lie for the most heavily contaminated ticket in the set.',
   ),
   headingBlockRule(
     'technical-notes-block',
     /^Technical notes?$/i,
     'Same class of content under a different heading. DMSMVR-4913 carries `h2. Technical notes` describing the type-level enforcement and where the default icon colour moved.',
-    'EXTENSION beyond PHASE3.md section 2\'s enumeration of five tickets. Called out here rather than folded in silently: this rule fires only on DMSMVR-4913, which is a post-hoc PR write-up filed as a ticket rather than a defect report.',
+    'EXTENSION beyond docs/plans/phase3.md section 2\'s enumeration of five tickets. Called out here rather than folded in silently: this rule fires only on DMSMVR-4913, which is a post-hoc PR write-up filed as a ticket rather than a defect report.',
   ),
   headingBlockRule(
     'change-list-block',
@@ -260,7 +260,7 @@ export function strip(description, opts = {}) {
 // ---------------------------------------------------------------------------
 /**
  * Under-stripping is the chosen failure direction, so the honest thing is to
- * measure what is left. These patterns look for the four things PHASE3.md
+ * measure what is left. These patterns look for the four things docs/plans/phase3.md
  * section 2 identifies as the answer: the criterion, the repo, the files, the
  * code change.
  */
@@ -329,7 +329,7 @@ export function conditionText(key, condition, opts = {}) {
 // ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
-const IN_SCOPE_EXCLUDED = { 'DMSMVR-3227': 'not an accessibility ticket (COMPLETENESS.md) - out of scope for Phase 3' };
+const IN_SCOPE_EXCLUDED = { 'DMSMVR-3227': 'not an accessibility ticket (docs/completeness.md) - out of scope for Phase 3' };
 
 function report({ json = false, rules } = {}) {
   const rows = ticketKeys().map((key) => {

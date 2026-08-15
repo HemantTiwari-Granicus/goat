@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { parseSpec, withSpecId, SpecValidationError, type AssertionSpec } from '../src/index.js';
 
 /**
- * DEFECTS.md **D4**, first half — `expectPhrases: z.array(z.string().min(1))`
+ * docs/defects.md **D4**, first half — `expectPhrases: z.array(z.string().min(1))`
  * accepted `' '`.
  *
  * G3 normalises before matching, so `' '` became `''`, and an empty needle

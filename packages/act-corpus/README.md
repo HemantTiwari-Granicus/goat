@@ -2,8 +2,8 @@
 
 W3C ACT Rules corpus plus the fixability triage derived from it.
 
-Two jobs: it is the **calibration corpus** that Phase 0c gates on (BUILD.md §III), and it is the
-**source of the codemod backlog** (BUILD.md §III, Phase 1).
+Two jobs: it is the **calibration corpus** that Phase 0c gates on (docs/build.md §III), and it is the
+**source of the codemod backlog** (docs/build.md §III, Phase 1).
 
 ## Contents
 
@@ -25,7 +25,7 @@ Two jobs: it is the **calibration corpus** that Phase 0c gates on (BUILD.md §II
 ### `scripts/` — the derivation, auditable and re-runnable
 
 `build.py` (classification), `score.py` (frequency × ease ranking), `render.py` (markdown output).
-Python because this is corpus/stats work — see [ADR 0001](../../decisions/0001-node-typescript.md).
+Python because this is corpus/stats work — see [ADR 0001](../../docs/decisions/0001-node-typescript.md).
 
 ## Headline numbers
 
