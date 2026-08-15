@@ -14,12 +14,17 @@ import {
   EXIT_CODES,
   SpecRefusalError,
   UsageError,
+  beginActiveRun,
   canonicalIframeUrl,
   decideOutcome,
   parseCliArgs,
+  performEmergencyCleanup,
+  resetActiveResources,
   resolveSpec,
   runAcceptance,
   runArm,
+  setActiveServer,
+  trackTempWorktree,
   withReadinessSetup,
 } from '../lib.mjs';
 
@@ -235,6 +240,36 @@ describe('decideOutcome', () => {
     expect(r.message).toMatch(/fix arm errored/);
   });
 
+  it('INCONCLUSIVE(5): baseline arm returns an unrecognized verdict', () => {
+    const r = decideOutcome({ baseline: { ok: true, verdict: 'UNKNOWN', evidence: 'e' }, fix: PASS });
+    expect(r.code).toBe(EXIT_CODES.INCONCLUSIVE);
+    expect(r.message).toMatch(/unrecognized verdict/);
+  });
+
+  it('INCONCLUSIVE(5): fix arm returns an unrecognized verdict', () => {
+    const r = decideOutcome({ baseline: FAIL, fix: { ok: true, verdict: 'MAYBE', evidence: 'e' } });
+    expect(r.code).toBe(EXIT_CODES.INCONCLUSIVE);
+    expect(r.message).toMatch(/unrecognized verdict/);
+  });
+
+  it('CLEANUP_FAILED(6): teardown failure on an otherwise-successful run', () => {
+    const r = decideOutcome({
+      baseline: FAIL,
+      fix: { ...PASS, teardownFailures: ['failed to remove temp worktree /tmp/x'] },
+    });
+    expect(r.code).toBe(EXIT_CODES.CLEANUP_FAILED);
+    expect(r.message).toMatch(/CLEANUP-FAILED/);
+    expect(r.message).toMatch(/failed to remove temp worktree/);
+  });
+
+  it('CLEANUP_FAILED(6): teardown failure overrides a vacuous baseline', () => {
+    const r = decideOutcome({
+      baseline: { ...PASS, teardownFailures: ['port 10021 did not become free'] },
+      fix: PASS,
+    });
+    expect(r.code).toBe(EXIT_CODES.CLEANUP_FAILED);
+  });
+
   it('an abstain never counts as a PASS even when the other arm looks perfect', () => {
     // The named failure mode, stated as a property: no combination containing
     // INCONCLUSIVE or ok:false may produce EXIT_CODES.SUCCESS.
@@ -422,7 +457,7 @@ describe('runArm (fakes at the deps seam — no real process anywhere)', () => {
   it('the baseline arm creates and removes a temp worktree around a successful run', async () => {
     const { deps, calls } = fakeDeps();
     const result = await runArm({ armName: 'baseline', ref: 'develop', opts, spec, deps });
-    expect(result).toEqual({ ok: true, verdict: 'FAIL', evidence: 'fake evidence', warnings: [] });
+    expect(result).toEqual({ ok: true, verdict: 'FAIL', evidence: 'fake evidence', teardownFailures: [] });
     expect(calls[0]).toEqual(['mkTempWorktreeDir', 'baseline']);
     expect(calls).toContainEqual(['gitWorktreeAdd', '/repo', '/tmp/fake-baseline', 'develop']);
     expect(calls).toContainEqual(['installDeps', '/tmp/fake-baseline']);
@@ -477,7 +512,7 @@ describe('runArm (fakes at the deps seam — no real process anywhere)', () => {
     expect(calls.some((c) => c[0] === 'waitForPortFree')).toBe(true);
   });
 
-  it('a storybook.stop() failure is recorded as a warning without hiding the real verdict', async () => {
+  it('a storybook.stop() failure is recorded as a teardown failure', async () => {
     const { deps } = fakeDeps({
       async startStorybook() {
         return {
@@ -489,10 +524,10 @@ describe('runArm (fakes at the deps seam — no real process anywhere)', () => {
     });
     const result = await runArm({ armName: 'baseline', ref: undefined, opts, spec, deps });
     expect(result.ok).toBe(true);
-    expect(result.warnings).toEqual([expect.stringMatching(/failed to stop storybook cleanly/)]);
+    expect(result.teardownFailures).toEqual([expect.stringMatching(/failed to stop storybook cleanly/)]);
   });
 
-  it('a worktree-removal failure is a warning, not a thrown error', async () => {
+  it('a worktree-removal failure is a teardown failure, not a thrown error', async () => {
     const { deps } = fakeDeps({
       async gitWorktreeRemove() {
         throw new Error('worktree has modifications');
@@ -500,7 +535,7 @@ describe('runArm (fakes at the deps seam — no real process anywhere)', () => {
     });
     const result = await runArm({ armName: 'baseline', ref: 'develop', opts, spec, deps });
     expect(result.ok).toBe(true);
-    expect(result.warnings).toEqual([expect.stringMatching(/failed to remove temp worktree/)]);
+    expect(result.teardownFailures).toEqual([expect.stringMatching(/failed to remove temp worktree/)]);
   });
 });
 
@@ -525,4 +560,96 @@ describe('runAcceptance (end-to-end over fakes)', () => {
     // Both arms verified the exact same compiled spec.
     expect(armSeen[0].specId).toBe(armSeen[1].specId);
   });
+
+  it('CLEANUP_FAILED(6): teardown failure on one arm prevents exit 0', async () => {
+    const opts = parseCliArgs(BASE_ARGS());
+    let n = 0;
+    const { deps } = fakeDeps({
+      async runGate() {
+        const which = n === 0 ? 'FAIL' : 'PASS';
+        n++;
+        return { verdict: which, evidence: `${which} evidence` };
+      },
+      async gitWorktreeRemove() {
+        throw new Error('worktree has modifications');
+      },
+    });
+    const result = await runAcceptance(opts, deps);
+    expect(result.code).toBe(EXIT_CODES.CLEANUP_FAILED);
+    expect(result.message).toMatch(/CLEANUP-FAILED/);
+  });
 });
+
+describe('performEmergencyCleanup (signal-path seam)', () => {
+  const opts = { targetRepo: '/repo', port: 10021, story: 's', args: undefined };
+
+  afterEach(() => {
+    resetActiveResources();
+  });
+
+  it('stops the active storybook, removes tracked worktrees, and verifies the port', async () => {
+    const calls = [];
+    const stopped = [];
+    const deps = {
+      async gitWorktreeRemove(targetRepo, dir) {
+        calls.push(['gitWorktreeRemove', targetRepo, dir]);
+      },
+      async waitForPortFree(port) {
+        calls.push(['waitForPortFree', port]);
+      },
+    };
+    beginActiveRun(opts, deps);
+    trackTempWorktree('/repo', '/tmp/fake-baseline');
+    setActiveServer({
+      pid: 4242,
+      async stop() {
+        stopped.push(true);
+      },
+    });
+
+    const { failures } = await performEmergencyCleanup({ deps });
+    expect(failures).toEqual([]);
+    expect(stopped).toEqual([true]);
+    expect(calls).toContainEqual(['gitWorktreeRemove', '/repo', '/tmp/fake-baseline']);
+    expect(calls).toContainEqual(['waitForPortFree', 10021]);
+  });
+
+  it('records failures when storybook.stop or worktree removal fails', async () => {
+    const deps = {
+      async gitWorktreeRemove() {
+        throw new Error('worktree has modifications');
+      },
+      async waitForPortFree() {},
+    };
+    beginActiveRun(opts, deps);
+    trackTempWorktree('/repo', '/tmp/leaked');
+    setActiveServer({
+      async stop() {
+        throw new Error('SIGTERM ignored');
+      },
+    });
+
+    const { failures } = await performEmergencyCleanup({ deps });
+    expect(failures.some((f) => f.includes('failed to stop storybook'))).toBe(true);
+    expect(failures.some((f) => f.includes('failed to remove temp worktree'))).toBe(true);
+  });
+
+  it('is idempotent — a second call after a successful first call finds nothing to clean', async () => {
+    const deps = {
+      async gitWorktreeRemove() {},
+      async waitForPortFree() {},
+    };
+    beginActiveRun(opts, deps);
+    const first = await performEmergencyCleanup({ deps });
+    expect(first.failures).toEqual([]);
+    const second = await performEmergencyCleanup({ deps });
+    expect(second.failures).toEqual([]);
+  });
+});
+
+/**
+ * A true subprocess SIGINT test (spawn acceptance.mjs, interrupt mid-run, assert
+ * cleanup) is not practical in this vitest suite — it would need a long-running
+ * real Storybook boot. The `performEmergencyCleanup` tests above exercise the
+ * trap's cleanup routine directly; see REPORT.md §6 for the documented gap.
+ */
