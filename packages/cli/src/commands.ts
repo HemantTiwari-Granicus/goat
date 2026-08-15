@@ -5,7 +5,7 @@
  * rather than spawning a process and grepping stdout — a test that greps stdout
  * passes when the exit code is wrong, and the exit code is what a CI job reads.
  *
- * ## Exit codes, and why there are four
+ * ## Exit codes, and why there are five
  *
  *   0  the operation completed with its positive outcome — accepted, compiled,
  *      PASS, pipeline ran
@@ -14,6 +14,12 @@
  *   3  the oracle could not look, or the pipeline was not there: INCONCLUSIVE,
  *      a substrate that would not load, Track A's runner missing
  *   2  the command was used wrongly
+ *   4  `wcag run` only: the pipeline itself would have exited 0 (PR-READY),
+ *      but a ledger write failed. Never overrides 1/2/3 — those are already
+ *      not-success, and `1` keeps meaning "not PR-READY" on its own. Without
+ *      this, `$?` reads success while the experience ledger silently has zero
+ *      rows for the run (F3) — `git commit` has an analogous "nothing to
+ *      commit" vs "commit succeeded" split; the ledger deserves the same.
  *
  * 3 is separate from 1 deliberately. "I could not look" is never a pass and it
  * is also never a fail — collapsing INCONCLUSIVE into a non-zero "failure" is
@@ -45,9 +51,11 @@ import {
   collectLedgerStats,
   createLedgerSink,
   formatLedgerStats,
-  ledgerStatusLine,
+  isExplicitLedgerOff,
+  ledgerOutcomeLine,
   resolveLedgerActivation,
   type LedgerActivation,
+  type LedgerTally,
 } from '@wcag-bot/ledger';
 // `runPullCli` / `runCli` already parse their own argv and speak this file's
 // exit-code scheme (a subset: 0/1/2, no INCONCLUSIVE) — see `cmdJiraPull` /
@@ -155,7 +163,8 @@ export const USAGE = `wcag — WCAG fix bot, from a terminal
       Start the stdio MCP server on this process. Same operations, for an editor.
 
 Exit codes: 0 positive outcome · 1 refusal or FAIL · 3 INCONCLUSIVE / unavailable
-            · 2 usage. (jira-pull and prepare-pr use only 0/1/2 — see above.)`;
+            · 2 usage · 4 (wcag run only) PR-READY but a ledger write failed.
+            (jira-pull and prepare-pr use only 0/1/2 — see above.)`;
 
 /* ------------------------------------------------------------------------- *
  * commands
@@ -358,10 +367,14 @@ export async function cmdRun(args: Args, io: Io): Promise<number> {
       ...(targetRepoInput !== undefined ? { targetRepoInput } : {}),
     });
   } catch (err) {
-    io.err(err instanceof Error ? err.message : String(err));
-    return 2;
+    // A ledger CONFIGURATION error — a stray WCAG_BOT_LEDGER with no target
+    // repo, say — must never abort verification before it starts (F7 /
+    // LEARNING.md §0). Warn on stderr, run with the ledger off, and let the
+    // exit code below still be the outcome's, not a usage error.
+    const reason = err instanceof Error ? err.message : String(err);
+    io.err(`ledger misconfigured, running with it OFF: ${reason}`);
+    activation = { enabled: false, misconfigured: reason };
   }
-  io.out(ledgerStatusLine(activation));
 
   const ledger =
     activation.enabled
@@ -372,6 +385,7 @@ export async function cmdRun(args: Args, io: Io): Promise<number> {
         })
       : undefined;
 
+  const tally: { written: number; failed: number; lastReason?: string } = { written: 0, failed: 0 };
   const fixerModule = args.flags['fixer'];
   const result = await runTicket(input, {
     ...(fixerModule ? { fixerModule } : {}),
@@ -379,12 +393,20 @@ export async function cmdRun(args: Args, io: Io): Promise<number> {
       ? {
           ledger: async (runResult: unknown) => {
             const wrote = await ledger.sink(runResult as Parameters<typeof ledger.sink>[0]);
-            if (!wrote.ok) io.err(`ledger write failed: ${wrote.reason}`);
-            else io.out(`ledger: wrote ${wrote.path}`);
+            if (wrote.ok) {
+              tally.written += 1;
+            } else {
+              tally.failed += 1;
+              tally.lastReason = wrote.reason;
+            }
           },
         }
       : {}),
   });
+  // Printed AFTER the run, from what was actually written — never from
+  // activation alone (F3). A write failure can never read as "ledger: on"
+  // with the reason discarded.
+  io.out(ledgerOutcomeLine(activation, tally as LedgerTally));
 
   if (result.status === 'unavailable') {
     io.err(`PIPELINE UNAVAILABLE — ${result.reason}`);
@@ -405,12 +427,25 @@ export async function cmdRun(args: Args, io: Io): Promise<number> {
     io.out(renderRunResult(result.result));
   }
   const outcome = (result.result as { outcome?: { kind?: string } } | null)?.outcome?.kind;
-  return outcome === 'PR-READY' ? 0 : 1;
+  if (outcome !== 'PR-READY') return 1;
+  // The pipeline itself succeeded; a ledger write failure still turns that
+  // success into a distinct, non-zero exit so `$?` cannot read success with
+  // zero rows written (F3) — see the exit-code table at the top of this file.
+  return tally.failed > 0 ? 4 : 0;
 }
 
 export async function cmdLedgerStats(args: Args, io: Io): Promise<number> {
   // Read-only. Still never defaulted: a missing store path is usage, not `./ledger`.
   const flag = args.flags['ledger'];
+  if (isExplicitLedgerOff(flag)) {
+    // `--ledger false` is an operator's stated "no", never a literal
+    // directory named "false" (F8) — and unlike `run`, there is no run to
+    // fall back to here, so an explicit off is nothing to read stats from.
+    io.err(
+      `ledger stats: --ledger ${flag} means the ledger is explicitly off; there is nothing to read.`,
+    );
+    return 2;
+  }
   const envDir = process.env['WCAG_BOT_LEDGER']?.trim();
   if ((!flag || flag === 'true') && !envDir) {
     io.err(
