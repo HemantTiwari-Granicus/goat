@@ -9,7 +9,7 @@ was touched.
 
 **Updated later the same day.** The seven branches this table listed as "repair in progress" all
 merged; two more were archived under their standing verdicts (see [Archived branches](#archived-branches)).
-Seven remain open. Archiving is not GC and does not violate the rule above — an unmerged branch
+Six remain open. Archiving is not GC and does not violate the rule above — an unmerged branch
 still gets a verdict first, and the archive preserves it rather than deleting it.
 
 **One near-miss worth recording.** `work/I1-variance` was *merged*, so it was a GC candidate —
@@ -31,7 +31,7 @@ assumed.*
 | `learn/FP-abstain` | 19 commits, 82 files | **Keep, needs review.** Largest unmerged learning branch; no refutation on record. |
 | `learn/S1-skills` | 10 commits, 43 files | **Keep.** Sits on top of S0 — re-evaluate after S0's repair lands, since S0's schema and render changes may invalidate its assumptions. |
 | `work/D1-refusal-falsifier` | **ARCHIVED 2026-08-15** → tag `archive/D1-refusal-falsifier` | ~~Archive-tag, do not merge.~~ **Done.** Tagged, worktree removed, branch deleted. Evidence (`dry-run-results.json`, `dry-run.mjs`) is in the tagged tree. |
-| `work/jira-tiers` | 1 commit — catalogue coverage on nine real open Jira tickets | **Keep.** Real measurement against real tickets; feeds ticket selection for the ladder. |
+| `work/jira-tiers` | **MERGED 2026-08-15**, branch deleted | ~~Keep.~~ **Done.** Merged once it became the blocker: §7's "current step" dry-run reuses the staged RunnerTicket JSON, and `main` had no `tickets/`. Relocated on merge — see the note below. |
 | `work/live-apex-rungb` | **ARCHIVED 2026-08-15** → tag `archive/live-apex-rungb` | ~~Keep as evidence.~~ **Done.** Archived rather than merged, which keeps the record reachable without putting gen-2-superseded numbers on `main`. `eval/rung-b/` is in the tagged tree. |
 | `docs/expert-plans` | 1 commit, seven expert analyses with verification status | **Keep or fold into `docs/plans/`.** Pure documentation; no code risk. Cheapest to resolve. |
 
@@ -53,6 +53,21 @@ they were never in a commit. `work/D1-refusal-falsifier`'s worktree held 192K of
 copies of Apex source, gitignored deliberately so that source never lands in this repo — which was
 checked, confirmed regenerable by re-running `dry-run.mjs`, and let go with the worktree. Check for
 this before archiving anything, for the same reason the near-miss above exists.
+
+## Pre-reorg branches need relocating, not just merging
+
+`work/jira-tiers` merged with **zero git conflicts** and would still have failed `pnpm test`. It
+was cut before the 2026-08-15 reorg, so it carried `SESSION-REPORT.md` and `CURSOR-TASK.md` at the
+repo root and a root-level `tickets/` — and `scripts/check-repo-shape.mjs` now fails on any root
+`*.md` beyond `README.md`/`CLAUDE.md`. A clean merge is not a passing build.
+
+So every remaining branch older than the reorg gets the same check before merging: what does it add
+at the root, and is every `docs/**` file it adds listed in `docs/INDEX.md`? Both are mechanical —
+`git diff --name-only main...<branch> | grep -v /` answers the first.
+
+`docs/expert-plans` is the live example: it lands eight files under a **root-level `plans/`**, which
+slips past *both* gates (they inspect root `*.md` and `docs/**`, and `plans/` is neither) while
+quietly undoing the reorg. Fold it into `docs/plans/` with `docs/INDEX.md` entries, or leave it.
 
 ## Standing rule
 
