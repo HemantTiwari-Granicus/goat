@@ -1,7 +1,7 @@
 # A0 — a Tab the engine ignored is not evidence about the markup
 
 Ticket A0 from [docs/plans/capabilities-plan.md](../../plans/capabilities-plan.md) §P0, the queue's "do first" item in
-[docs/next-session.md](../../next-session.md). Fixed, measured on three engines, guarded by a test that was
+[docs/next-session.md](../2026-08-14-next-session.md). Fixed, measured on three engines, guarded by a test that was
 confirmed to fail without the fix.
 
 ---

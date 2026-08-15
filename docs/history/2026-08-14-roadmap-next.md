@@ -4,7 +4,7 @@
 # ROADMAP-NEXT — the road to the first merged fix
 
 **Written 2026-08-14**, against `main` at `cfaf660`. Supersedes the sequencing in
-[docs/next-session.md](../next-session.md) §"The work queue" and in
+[docs/next-session.md](./2026-08-14-next-session.md) §"The work queue" and in
 [docs/plans/capabilities-plan.md](../plans/capabilities-plan.md) §"Sequencing across all three". It does **not** supersede
 their ticket detail — every ticket id below refers to those files.
 

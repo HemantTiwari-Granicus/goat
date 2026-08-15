@@ -1,13 +1,17 @@
+> **SUPERSEDED 2026-08-15.** Its work queue is merged into [docs/roadmap.md](../roadmap.md);
+> its model routing and traps are in [docs/cursor-playbook.md](../cursor-playbook.md); its eight
+> standing invariants are now enforced text in `scripts/brief/template.md`. Kept for history.
+
 # Next session — model routing and the work queue
 
 Written 2026-08-14 at the end of the generation-3 session. Read this first, then
-[docs/plans/capabilities-plan.md](./plans/capabilities-plan.md) for the ticket detail.
+[docs/plans/capabilities-plan.md](../plans/capabilities-plan.md) for the ticket detail.
 
 ---
 
 ## ⚠️ START HERE — updated 2026-08-14 (generation-4 session)
 
-**[docs/roadmap-next.md](./history/2026-08-14-roadmap-next.md) supersedes the work queue below.** Read its §0 (status) and
+**[docs/roadmap-next.md](./2026-08-14-roadmap-next.md) supersedes the work queue below.** Read its §0 (status) and
 §2.3 (the E2E gate) before anything else. The queue in this file is kept for its ticket detail and
 its model-routing guidance, which are still current; its *sequencing* is not.
 
@@ -22,7 +26,7 @@ the four `SESSION-REPORT-*` files added this session.
 **Execution policy, decided this session: cursor-first.** cursor-agent does the building; Claude Code
 orchestrates, adjudicates and merges. Review moves into cursor too, on a *different model family*
 (`--mode plan`, read-only), so Claude Code reads only the refutation and verifies by running the
-gates. **[docs/cursor-playbook.md](./cursor-playbook.md)** is the how-to; roadmap §0.1 is the policy. The
+gates. **[docs/cursor-playbook.md](../cursor-playbook.md)** is the how-to; roadmap §0.1 is the policy. The
 routing table below is still the right routing table — and it is still unmeasured, which makes
 **Ticket 0 load-bearing rather than optional.**
 
@@ -148,7 +152,7 @@ Sequenced across the three capability workstreams plus the debt from this sessio
 
 | | Ticket | Model tier |
 |---|---|---|
-| ~~**1**~~ | ~~**A0 — Firefox reports a keyboard trap on clean markup.**~~ **Done, and three things here were wrong.** It is *not* "all four cells" — Firefox was correct in 3 of 4, and the defect fires for **any scope containing the document's last tab stop**, which for a component harness is the component itself. The key **is** delivered — Firefox's focus manager just declines to act on it. And the fix prescribed below would have been **wrong**: "a Tab that moved nothing ⇒ abstain" also describes a `blur`→refocus trap, and would have stopped detecting that real SC 2.1.2 failure on all three engines. See [docs/history/sessions/2026-08-14-a0-engine-tab.md](./history/sessions/2026-08-14-a0-engine-tab.md) | **judgment** — it is an oracle-correctness change |
+| ~~**1**~~ | ~~**A0 — Firefox reports a keyboard trap on clean markup.**~~ **Done, and three things here were wrong.** It is *not* "all four cells" — Firefox was correct in 3 of 4, and the defect fires for **any scope containing the document's last tab stop**, which for a component harness is the component itself. The key **is** delivered — Firefox's focus manager just declines to act on it. And the fix prescribed below would have been **wrong**: "a Tab that moved nothing ⇒ abstain" also describes a `blur`→refocus trap, and would have stopped detecting that real SC 2.1.2 failure on all three engines. See [docs/history/sessions/2026-08-14-a0-engine-tab.md](./sessions/2026-08-14-a0-engine-tab.md) | **judgment** — it is an oracle-correctness change |
 
 ### Then — the three cheap answers, in parallel
 
