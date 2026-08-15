@@ -6,6 +6,7 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 ## docs/ (living reference)
 
 - [`docs/architecture.md`](./architecture.md) — how the bot works: gates, packages, the oracle stack.
+- [`docs/branch-triage.md`](./branch-triage.md) — verdicts for every unmerged branch, and the GC rule.
 - [`docs/backlog-triage.md`](./backlog-triage.md) — real backlog triage against the live Jira queue (pulled 2026-08-11).
 - [`docs/build.md`](./build.md) — the concrete build plan and measured facts/backlog.
 - [`docs/calibration.md`](./calibration.md) — Phase 0c ACT calibration: methodology and results.
