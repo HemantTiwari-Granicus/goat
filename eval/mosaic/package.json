@@ -1,0 +1,17 @@
+{
+  "name": "@wcag-bot/eval-mosaic",
+  "private": true,
+  "type": "module",
+  "description": "The scripted FAIL-before/PASS-after acceptance harness for component-library tickets: baseline arm vs fix arm, through the bot's own oracle against a live Storybook.",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@wcag-bot/a11y-verify": "workspace:*",
+    "@wcag-bot/assertion-spec": "workspace:*",
+    "@wcag-bot/gate0": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^3.0.5"
+  }
+}

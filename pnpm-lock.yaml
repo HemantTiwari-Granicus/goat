@@ -66,6 +66,22 @@ importers:
         specifier: ^1.62.1
         version: 1.62.1
 
+  eval/mosaic:
+    dependencies:
+      '@wcag-bot/a11y-verify':
+        specifier: workspace:*
+        version: link:../../packages/a11y-verify
+      '@wcag-bot/assertion-spec':
+        specifier: workspace:*
+        version: link:../../packages/assertion-spec
+      '@wcag-bot/gate0':
+        specifier: workspace:*
+        version: link:../../packages/gate0
+    devDependencies:
+      vitest:
+        specifier: ^3.0.5
+        version: 3.2.7(@types/node@22.20.1)(tsx@4.23.12)
+
   eval/phase2:
     dependencies:
       '@wcag-bot/a11y-verify':

@@ -1,0 +1,528 @@
+/**
+ * Unit tests for the two things that must be checkable with no live browser,
+ * no git, no pnpm and no Storybook: CLI arg validation and the FAIL/PASS ->
+ * exit-code mapping. `runArm`/`runAcceptance` are exercised too, but only
+ * against fakes injected at the `deps` seam — never a real process.
+ */
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { withSpecId } from '@wcag-bot/assertion-spec';
+import { compileFromKey } from '@wcag-bot/gate0';
+import {
+  EXIT_CODES,
+  SpecRefusalError,
+  UsageError,
+  canonicalIframeUrl,
+  decideOutcome,
+  parseCliArgs,
+  resolveSpec,
+  runAcceptance,
+  runArm,
+  withReadinessSetup,
+} from '../lib.mjs';
+
+const dirs = [];
+function tmp() {
+  const d = mkdtempSync(join(tmpdir(), 'wcag-mosaic-test-'));
+  dirs.push(d);
+  return d;
+}
+afterEach(() => {
+  while (dirs.length) rmSync(dirs.pop(), { recursive: true, force: true });
+});
+
+const BASE_ARGS = () => {
+  const repo = tmp();
+  return [
+    '--target-repo', repo,
+    '--story', 'components-button--playground',
+    '--key', 'act:97a4e1',
+    '--baseline-ref', 'develop',
+  ];
+};
+
+describe('parseCliArgs', () => {
+  it('accepts the minimal valid contract and defaults --port to 10021', () => {
+    const opts = parseCliArgs(BASE_ARGS());
+    expect(opts.port).toBe(10021);
+    expect(opts.key).toBe('act:97a4e1');
+    expect(opts.specPath).toBeUndefined();
+    expect(opts.fixRef).toBeUndefined();
+    expect(opts.args).toBeUndefined();
+  });
+
+  it('accepts --spec in place of --key, and an explicit --port/--args/--fix-ref', () => {
+    const repo = tmp();
+    const specPath = join(tmp(), 'spec.json');
+    writeFileSync(specPath, '{}', 'utf8');
+    const opts = parseCliArgs([
+      '--target-repo', repo,
+      '--story', 'components-button--playground',
+      '--spec', specPath,
+      '--baseline-ref', 'develop',
+      '--fix-ref', 'MOS-1-fix',
+      '--port', '10099',
+      '--args', 'tooltip:string',
+    ]);
+    expect(opts.specPath).toBe(specPath);
+    expect(opts.key).toBeUndefined();
+    expect(opts.fixRef).toBe('MOS-1-fix');
+    expect(opts.port).toBe(10099);
+    expect(opts.args).toBe('tooltip:string');
+  });
+
+  it('supports --flag=value form', () => {
+    const repo = tmp();
+    const opts = parseCliArgs([
+      `--target-repo=${repo}`,
+      '--story=components-button--playground',
+      '--key=act:97a4e1',
+      '--baseline-ref=develop',
+    ]);
+    expect(opts.story).toBe('components-button--playground');
+  });
+
+  for (const missing of ['target-repo', 'story', 'baseline-ref']) {
+    it(`refuses when required --${missing} is absent`, () => {
+      const args = BASE_ARGS().filter((_, i, arr) => arr[i - 1] !== `--${missing}` && arr[i] !== `--${missing}`);
+      expect(() => parseCliArgs(args)).toThrow(UsageError);
+      expect(() => parseCliArgs(args)).toThrow(new RegExp(`--${missing}`));
+    });
+  }
+
+  it('refuses when neither --key nor --spec is supplied', () => {
+    const args = BASE_ARGS().filter((_, i, arr) => arr[i - 1] !== '--key' && arr[i] !== '--key');
+    expect(() => parseCliArgs(args)).toThrow(/missing required --key or --spec/);
+  });
+
+  it('refuses when both --key and --spec are supplied', () => {
+    const repo = tmp();
+    const specPath = join(tmp(), 'spec.json');
+    writeFileSync(specPath, '{}', 'utf8');
+    expect(() =>
+      parseCliArgs([
+        '--target-repo', repo,
+        '--story', 's',
+        '--key', 'act:97a4e1',
+        '--spec', specPath,
+        '--baseline-ref', 'develop',
+      ]),
+    ).toThrow(/exactly one of --key or --spec/);
+  });
+
+  it('treats an explicitly empty --target-repo as a usage error, not "absent"', () => {
+    expect(() => parseCliArgs(['--target-repo', '', '--story', 's', '--key', 'k', '--baseline-ref', 'r'])).toThrow(
+      /--target-repo must not be empty/,
+    );
+  });
+
+  it('treats an explicitly empty --fix-ref as a usage error', () => {
+    const args = [...BASE_ARGS(), '--fix-ref', ''];
+    expect(() => parseCliArgs(args)).toThrow(/--fix-ref must not be empty/);
+  });
+
+  it('treats an explicitly empty --args as a usage error', () => {
+    const args = [...BASE_ARGS(), '--args', ''];
+    expect(() => parseCliArgs(args)).toThrow(/--args must not be empty/);
+  });
+
+  it('treats an explicitly empty --port as a usage error rather than falling back to the default', () => {
+    const args = [...BASE_ARGS(), '--port', ''];
+    expect(() => parseCliArgs(args)).toThrow(/--port must not be empty/);
+  });
+
+  for (const bad of ['0', '-1', '65536', 'abc', '10021.5']) {
+    it(`refuses --port ${JSON.stringify(bad)}`, () => {
+      const args = [...BASE_ARGS(), '--port', bad];
+      expect(() => parseCliArgs(args)).toThrow(UsageError);
+    });
+  }
+
+  it('refuses an unknown flag', () => {
+    const args = [...BASE_ARGS(), '--nonesuch', 'x'];
+    expect(() => parseCliArgs(args)).toThrow(/unknown flag/);
+  });
+
+  it('refuses a bare positional argument', () => {
+    const args = [...BASE_ARGS(), 'positional'];
+    expect(() => parseCliArgs(args)).toThrow(/positional argument/);
+  });
+
+  it('refuses a flag with no following value', () => {
+    const repo = tmp();
+    expect(() => parseCliArgs(['--target-repo', repo, '--story'])).toThrow(/--story requires a value/);
+  });
+
+  it('refuses a --target-repo that does not exist', () => {
+    const args = BASE_ARGS();
+    args[1] = join(args[1], 'does-not-exist');
+    expect(() => parseCliArgs(args)).toThrow(/does not exist/);
+  });
+
+  it('refuses a --spec file that does not exist', () => {
+    const repo = tmp();
+    expect(() =>
+      parseCliArgs([
+        '--target-repo', repo,
+        '--story', 's',
+        '--spec', join(repo, 'missing.json'),
+        '--baseline-ref', 'develop',
+      ]),
+    ).toThrow(/--spec file does not exist/);
+  });
+
+  it('never infers --target-repo from the working directory when absent', () => {
+    const args = BASE_ARGS().filter((_, i, arr) => arr[i - 1] !== '--target-repo' && arr[i] !== '--target-repo');
+    expect(() => parseCliArgs(args)).toThrow(/missing required --target-repo/);
+  });
+});
+
+describe('canonicalIframeUrl', () => {
+  it('builds the literal form from TARGET REPO FACTS when --args is given', () => {
+    const url = canonicalIframeUrl({ port: 10021, story: 'components-button--playground', args: 'tooltip:string' });
+    expect(url).toBe('http://localhost:10021/iframe.html?id=components-button--playground&viewMode=story&args=tooltip:string');
+  });
+
+  it('omits &args when none is given', () => {
+    const url = canonicalIframeUrl({ port: 10021, story: 'components-button--playground' });
+    expect(url).not.toMatch(/args=/);
+  });
+
+  it('percent-encodes an unsafe story id', () => {
+    const url = canonicalIframeUrl({ port: 10021, story: 'a b' });
+    expect(url).toContain('id=a%20b');
+  });
+});
+
+describe('decideOutcome', () => {
+  const PASS = { ok: true, verdict: 'PASS', evidence: 'e' };
+  const FAIL = { ok: true, verdict: 'FAIL', evidence: 'e' };
+  const INCONCLUSIVE = { ok: true, verdict: 'INCONCLUSIVE', evidence: 'e' };
+  const ERROR = { ok: false, error: 'boom' };
+
+  it('SUCCESS(0): baseline FAIL, fix PASS', () => {
+    expect(decideOutcome({ baseline: FAIL, fix: PASS }).code).toBe(EXIT_CODES.SUCCESS);
+  });
+
+  it('BASELINE_VACUOUS(3): baseline PASS regardless of the fix arm', () => {
+    expect(decideOutcome({ baseline: PASS, fix: PASS }).code).toBe(EXIT_CODES.BASELINE_VACUOUS);
+    expect(decideOutcome({ baseline: PASS, fix: FAIL }).code).toBe(EXIT_CODES.BASELINE_VACUOUS);
+  });
+
+  it('FIX_STILL_FAILS(4): baseline FAIL, fix FAIL', () => {
+    expect(decideOutcome({ baseline: FAIL, fix: FAIL }).code).toBe(EXIT_CODES.FIX_STILL_FAILS);
+  });
+
+  it('INCONCLUSIVE(5): baseline abstains', () => {
+    expect(decideOutcome({ baseline: INCONCLUSIVE, fix: PASS }).code).toBe(EXIT_CODES.INCONCLUSIVE);
+  });
+
+  it('INCONCLUSIVE(5): fix abstains', () => {
+    expect(decideOutcome({ baseline: FAIL, fix: INCONCLUSIVE }).code).toBe(EXIT_CODES.INCONCLUSIVE);
+  });
+
+  it('INCONCLUSIVE(5): baseline arm harness error', () => {
+    const r = decideOutcome({ baseline: ERROR, fix: PASS });
+    expect(r.code).toBe(EXIT_CODES.INCONCLUSIVE);
+    expect(r.message).toMatch(/baseline arm errored/);
+  });
+
+  it('INCONCLUSIVE(5): fix arm harness error', () => {
+    const r = decideOutcome({ baseline: FAIL, fix: ERROR });
+    expect(r.code).toBe(EXIT_CODES.INCONCLUSIVE);
+    expect(r.message).toMatch(/fix arm errored/);
+  });
+
+  it('an abstain never counts as a PASS even when the other arm looks perfect', () => {
+    // The named failure mode, stated as a property: no combination containing
+    // INCONCLUSIVE or ok:false may produce EXIT_CODES.SUCCESS.
+    const arms = [PASS, FAIL, INCONCLUSIVE, ERROR];
+    for (const baseline of arms) {
+      for (const fix of arms) {
+        if (baseline === INCONCLUSIVE || fix === INCONCLUSIVE || !baseline.ok || !fix.ok) {
+          expect(decideOutcome({ baseline, fix }).code).not.toBe(EXIT_CODES.SUCCESS);
+        }
+      }
+    }
+  });
+});
+
+describe('withReadinessSetup', () => {
+  const specBase = {
+    specVersion: 1,
+    ticket: { key: 'k', url: 'about:blank', title: 't', body: '' },
+    criterion: { wcagSc: '1.4.13', level: 'AA' },
+    target: { selector: '#storybook-root button' },
+    assertions: [{ kind: 'behavior', id: 'tooltip', scenario: 'focus-exposes-description', params: { actions: '#storybook-root button' } }],
+    scope: { allowedWritePaths: ['src/**'], maxFilesChanged: 3, maxLinesChanged: 50 },
+  };
+
+  it('adds a waitFor setup step when the substrate has none', () => {
+    const spec = withSpecId({
+      ...specBase,
+      substrate: { kind: 'component', harnessUrl: 'http://localhost:10021/iframe.html', component: 's', fixture: 'default' },
+    });
+    const out = withReadinessSetup(spec);
+    expect(out.substrate.setup).toEqual([{ do: 'waitFor', selector: '#storybook-root button' }]);
+  });
+
+  it('leaves an existing setup untouched', () => {
+    const spec = withSpecId({
+      ...specBase,
+      substrate: {
+        kind: 'component',
+        harnessUrl: 'http://localhost:10021/iframe.html',
+        component: 's',
+        fixture: 'default',
+        setup: [{ do: 'click', selector: '#open' }],
+      },
+    });
+    const out = withReadinessSetup(spec);
+    expect(out).toBe(spec);
+  });
+
+  it('leaves a page substrate untouched', () => {
+    const spec = withSpecId({ ...specBase, substrate: { kind: 'page', url: 'http://localhost:10021/' } });
+    expect(withReadinessSetup(spec)).toBe(spec);
+  });
+});
+
+describe('resolveSpec', () => {
+  const opts = { port: 10021, story: 'components-button--playground', args: undefined };
+
+  it('compiles a --key with no required params (an act: rule) and injects readiness setup', () => {
+    const spec = resolveSpec({ ...opts, key: 'act:97a4e1' });
+    expect(spec.substrate.harnessUrl).toBe(canonicalIframeUrl(opts));
+    expect(spec.substrate.setup).toEqual([{ do: 'waitFor', selector: spec.target.selector }]);
+  });
+
+  it('refuses a pattern key that needs params the CLI has no flag for, naming compile-spec.mjs', () => {
+    expect(() => resolveSpec({ ...opts, key: 'pattern:keyboard-focus-exposes-tooltip' })).toThrow(SpecRefusalError);
+    try {
+      resolveSpec({ ...opts, key: 'pattern:keyboard-focus-exposes-tooltip' });
+      expect.unreachable();
+    } catch (err) {
+      expect(err.message).toMatch(/compile-spec\.mjs/);
+      expect(err.message).toMatch(/actions/);
+    }
+  });
+
+  it('accepts a --spec file whose harnessUrl matches --port/--story/--args exactly', () => {
+    const harnessUrl = canonicalIframeUrl(opts);
+    const compiled = compileFromKey({
+      key: 'act:97a4e1',
+      params: {},
+      ticket: { key: 'k', url: 'about:blank', title: 't', body: '' },
+      substrate: { kind: 'component', harnessUrl, component: opts.story, fixture: 'default' },
+    });
+    expect(compiled.ok).toBe(true);
+    const dir = tmp();
+    const specPath = join(dir, 'spec.json');
+    writeFileSync(specPath, JSON.stringify(compiled.spec), 'utf8');
+    const spec = resolveSpec({ ...opts, specPath });
+    expect(spec.specId).toBe(compiled.spec.specId);
+  });
+
+  it('refuses a --spec whose harnessUrl does not match --port/--story/--args, rather than silently retargeting', () => {
+    const compiled = compileFromKey({
+      key: 'act:97a4e1',
+      params: {},
+      ticket: { key: 'k', url: 'about:blank', title: 't', body: '' },
+      substrate: {
+        kind: 'component',
+        harnessUrl: canonicalIframeUrl({ port: 9999, story: 'other--story' }),
+        component: 'other--story',
+        fixture: 'default',
+      },
+    });
+    const dir = tmp();
+    const specPath = join(dir, 'spec.json');
+    writeFileSync(specPath, JSON.stringify(compiled.spec), 'utf8');
+    expect(() => resolveSpec({ ...opts, specPath })).toThrow(/does not match the URL computed/);
+  });
+
+  it('refuses a --spec with a page substrate', () => {
+    const spec = withSpecId({
+      specVersion: 1,
+      ticket: { key: 'k', url: 'about:blank', title: 't', body: '' },
+      criterion: { wcagSc: '1.4.13', level: 'AA' },
+      substrate: { kind: 'page', url: 'http://localhost:10021/' },
+      target: { selector: 'body' },
+      assertions: [{ kind: 'ax-node', id: 'x', selector: 'body', expect: { role: 'main' } }],
+      scope: { allowedWritePaths: ['src/**'], maxFilesChanged: 3, maxLinesChanged: 50 },
+    });
+    const dir = tmp();
+    const specPath = join(dir, 'spec.json');
+    writeFileSync(specPath, JSON.stringify(spec), 'utf8');
+    expect(() => resolveSpec({ ...opts, specPath })).toThrow(/substrate.kind must be "component"/);
+  });
+
+  it('refuses a --spec file that has been hand-tampered (specId no longer matches content)', () => {
+    const harnessUrl = canonicalIframeUrl(opts);
+    const compiled = compileFromKey({
+      key: 'act:97a4e1',
+      params: {},
+      ticket: { key: 'k', url: 'about:blank', title: 't', body: '' },
+      substrate: { kind: 'component', harnessUrl, component: opts.story, fixture: 'default' },
+    });
+    const tampered = { ...compiled.spec, target: { ...compiled.spec.target, selector: 'button.evil' } };
+    const dir = tmp();
+    const specPath = join(dir, 'spec.json');
+    writeFileSync(specPath, JSON.stringify(tampered), 'utf8');
+    expect(() => resolveSpec({ ...opts, specPath })).toThrow(UsageError);
+  });
+});
+
+/** A minimal fake `deps` — every call recorded, nothing touches a real process. */
+function fakeDeps(overrides = {}) {
+  const calls = [];
+  const stopped = [];
+  const base = {
+    log: () => {},
+    async mkTempWorktreeDir(label) {
+      calls.push(['mkTempWorktreeDir', label]);
+      return `/tmp/fake-${label}`;
+    },
+    async gitWorktreeAdd(targetRepo, dir, ref) {
+      calls.push(['gitWorktreeAdd', targetRepo, dir, ref]);
+    },
+    async gitWorktreeRemove(targetRepo, dir) {
+      calls.push(['gitWorktreeRemove', targetRepo, dir]);
+    },
+    async installDeps(cwd) {
+      calls.push(['installDeps', cwd]);
+    },
+    async buildEsm(cwd) {
+      calls.push(['buildEsm', cwd]);
+    },
+    async startStorybook(cwd, port) {
+      calls.push(['startStorybook', cwd, port]);
+      return { async stop() { stopped.push(port); } };
+    },
+    async waitForHttp200(url) {
+      calls.push(['waitForHttp200', url]);
+    },
+    async waitForPortFree(port) {
+      calls.push(['waitForPortFree', port]);
+    },
+    async runGate() {
+      calls.push(['runGate']);
+      return { verdict: 'FAIL', evidence: 'fake evidence' };
+    },
+  };
+  return { deps: { ...base, ...overrides }, calls, stopped };
+}
+
+describe('runArm (fakes at the deps seam — no real process anywhere)', () => {
+  const opts = { targetRepo: '/repo', port: 10021, story: 's', args: undefined };
+  const spec = { substrate: { kind: 'component' } };
+
+  it('the baseline arm creates and removes a temp worktree around a successful run', async () => {
+    const { deps, calls } = fakeDeps();
+    const result = await runArm({ armName: 'baseline', ref: 'develop', opts, spec, deps });
+    expect(result).toEqual({ ok: true, verdict: 'FAIL', evidence: 'fake evidence', warnings: [] });
+    expect(calls[0]).toEqual(['mkTempWorktreeDir', 'baseline']);
+    expect(calls).toContainEqual(['gitWorktreeAdd', '/repo', '/tmp/fake-baseline', 'develop']);
+    expect(calls).toContainEqual(['installDeps', '/tmp/fake-baseline']);
+    expect(calls.at(-1)).toEqual(['gitWorktreeRemove', '/repo', '/tmp/fake-baseline']);
+  });
+
+  it('the fix arm with no ref builds the working tree in place — never calls git worktree add', async () => {
+    const { deps, calls } = fakeDeps();
+    await runArm({ armName: 'fix', ref: undefined, opts, spec, deps });
+    expect(calls.some((c) => c[0] === 'gitWorktreeAdd')).toBe(false);
+    expect(calls.some((c) => c[0] === 'gitWorktreeRemove')).toBe(false);
+    expect(calls).toContainEqual(['installDeps', '/repo']);
+  });
+
+  it('a gitWorktreeAdd failure funnels into ok:false and still removes the temp worktree', async () => {
+    const { deps, calls } = fakeDeps({
+      async gitWorktreeAdd() {
+        throw new Error('ref does not exist');
+      },
+    });
+    const result = await runArm({ armName: 'baseline', ref: 'no-such-ref', opts, spec, deps });
+    expect(result.ok).toBe(false);
+    expect(result.error).toMatch(/ref does not exist/);
+    expect(calls.some((c) => c[0] === 'gitWorktreeRemove')).toBe(true);
+    // installDeps/buildEsm must never run against a worktree that was never created.
+    expect(calls.some((c) => c[0] === 'installDeps')).toBe(false);
+  });
+
+  it('a build failure stops storybook and frees the port even though it never started', async () => {
+    const { deps, calls, stopped } = fakeDeps({
+      async buildEsm() {
+        throw new Error('tsc failed');
+      },
+    });
+    const result = await runArm({ armName: 'fix', ref: undefined, opts, spec, deps });
+    expect(result.ok).toBe(false);
+    expect(result.error).toMatch(/tsc failed/);
+    expect(calls.some((c) => c[0] === 'startStorybook')).toBe(false);
+    expect(stopped).toEqual([]);
+  });
+
+  it('an HTTP-timeout failure still stops storybook and frees the port', async () => {
+    const { deps, calls, stopped } = fakeDeps({
+      async waitForHttp200() {
+        throw new Error('timed out waiting for HTTP 200');
+      },
+    });
+    const result = await runArm({ armName: 'fix', ref: undefined, opts, spec, deps });
+    expect(result.ok).toBe(false);
+    expect(result.error).toMatch(/timed out/);
+    expect(stopped).toEqual([10021]);
+    expect(calls.some((c) => c[0] === 'waitForPortFree')).toBe(true);
+  });
+
+  it('a storybook.stop() failure is recorded as a warning without hiding the real verdict', async () => {
+    const { deps } = fakeDeps({
+      async startStorybook() {
+        return {
+          async stop() {
+            throw new Error('SIGTERM ignored');
+          },
+        };
+      },
+    });
+    const result = await runArm({ armName: 'baseline', ref: undefined, opts, spec, deps });
+    expect(result.ok).toBe(true);
+    expect(result.warnings).toEqual([expect.stringMatching(/failed to stop storybook cleanly/)]);
+  });
+
+  it('a worktree-removal failure is a warning, not a thrown error', async () => {
+    const { deps } = fakeDeps({
+      async gitWorktreeRemove() {
+        throw new Error('worktree has modifications');
+      },
+    });
+    const result = await runArm({ armName: 'baseline', ref: 'develop', opts, spec, deps });
+    expect(result.ok).toBe(true);
+    expect(result.warnings).toEqual([expect.stringMatching(/failed to remove temp worktree/)]);
+  });
+});
+
+describe('runAcceptance (end-to-end over fakes)', () => {
+  it('SUCCESS: baseline FAIL, fix PASS, using the same spec for both arms', async () => {
+    const opts = parseCliArgs(BASE_ARGS());
+    const verdicts = { baseline: 'FAIL', fix: 'PASS' };
+    let n = 0;
+    const armSeen = [];
+    const { deps } = fakeDeps({
+      async runGate(spec) {
+        armSeen.push(spec);
+        const which = n === 0 ? 'baseline' : 'fix';
+        n++;
+        return { verdict: verdicts[which], evidence: `${which} evidence` };
+      },
+    });
+    const result = await runAcceptance(opts, deps);
+    expect(result.code).toBe(EXIT_CODES.SUCCESS);
+    expect(result.baseline.verdict).toBe('FAIL');
+    expect(result.fix.verdict).toBe('PASS');
+    // Both arms verified the exact same compiled spec.
+    expect(armSeen[0].specId).toBe(armSeen[1].specId);
+  });
+});
