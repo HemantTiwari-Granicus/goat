@@ -1,0 +1,12 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "too-vague: The ticket asks to verify several properties (skip link presence, meaningful label, keyboard reachability, visible focus, no mouse dependency) on “any module” without naming a specific element or reporting an observable failure. It would need a named skip link and the block it bypasses for pattern:bypass-block-skip-link alone, and the other checks map to different keys or none.",
+    "abstainKey": "abstain:too-vague",
+    "abstentionCode": "too-vague"
+  },
+  "attemptsUsed": 1
+}

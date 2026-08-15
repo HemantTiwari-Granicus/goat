@@ -1,0 +1,13 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": "act:afw4f7",
+    "params": {
+      "target": "blue link text"
+    },
+    "abstained": false,
+    "reason": null,
+    "abstainKey": null
+  },
+  "attemptsUsed": 1
+}

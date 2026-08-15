@@ -1,0 +1,214 @@
+[
+  {
+    "key": "DMSMVR-5098",
+    "tier": "easy",
+    "wall": 50.62,
+    "exit": 0,
+    "status": "accepted",
+    "outcome": "KEY act:97a4e1",
+    "catalogue": "act:97a4e1",
+    "detail": "{\"target\": \"header actions\"}",
+    "attempts": 1,
+    "raw": {
+      "status": "accepted",
+      "prediction": {
+        "key": "act:97a4e1",
+        "params": {
+          "target": "header actions"
+        },
+        "abstained": false,
+        "reason": null,
+        "abstainKey": null
+      },
+      "attemptsUsed": 1
+    }
+  },
+  {
+    "key": "DMSMVR-4996",
+    "tier": "easy",
+    "wall": 60.45,
+    "exit": 0,
+    "status": "accepted",
+    "outcome": "ABSTAIN abstain:too-vague",
+    "catalogue": "abstain:too-vague",
+    "detail": "too-vague: Would be pattern:generic-wrapper-has-no-aria-label (remove aria-label from non-interactive bulletin-row wrappers so the screen reader hears content, not machine strings), but the required count slot is unfilled \u2014 the ticket never states how many such wrappers must match. It also names two distinct wrappers (record-title and record-sub-info) while the key takes a single selector.",
+    "attempts": 1,
+    "raw": {
+      "status": "accepted",
+      "prediction": {
+        "key": null,
+        "params": {},
+        "abstained": true,
+        "reason": "too-vague: Would be pattern:generic-wrapper-has-no-aria-label (remove aria-label from non-interactive bulletin-row wrappers so the screen reader hears content, not machine strings), but the required count slot is unfilled \u2014 the ticket never states how many such wrappers must match. It also names two distinct wrappers (record-title and record-sub-info) while the key takes a single selector.",
+        "abstainKey": "abstain:too-vague",
+        "abstentionCode": "too-vague"
+      },
+      "attemptsUsed": 1
+    }
+  },
+  {
+    "key": "DMSMVR-4897",
+    "tier": "easy",
+    "wall": 34.54,
+    "exit": 0,
+    "status": "accepted",
+    "outcome": "ABSTAIN abstain:too-vague",
+    "catalogue": "abstain:too-vague",
+    "detail": "too-vague: The ticket names the Notes \"+\" button but only asks to verify its accessibility. It states no specific defect or observable symptom (e.g. missing accessible name, no focus indicator), so no catalogue key can be selected.",
+    "attempts": 1,
+    "raw": {
+      "status": "accepted",
+      "prediction": {
+        "key": null,
+        "params": {},
+        "abstained": true,
+        "reason": "too-vague: The ticket names the Notes \"+\" button but only asks to verify its accessibility. It states no specific defect or observable symptom (e.g. missing accessible name, no focus indicator), so no catalogue key can be selected.",
+        "abstainKey": "abstain:too-vague",
+        "abstentionCode": "too-vague"
+      },
+      "attemptsUsed": 1
+    }
+  },
+  {
+    "key": "DMSMVR-4577",
+    "tier": "medium",
+    "wall": 24.9,
+    "exit": 0,
+    "status": "accepted",
+    "outcome": "KEY act:afw4f7",
+    "catalogue": "act:afw4f7",
+    "detail": "{\"target\": \"blue link text\"}",
+    "attempts": 1,
+    "raw": {
+      "status": "accepted",
+      "prediction": {
+        "key": "act:afw4f7",
+        "params": {
+          "target": "blue link text"
+        },
+        "abstained": false,
+        "reason": null,
+        "abstainKey": null
+      },
+      "attemptsUsed": 1
+    }
+  },
+  {
+    "key": "DMSMVR-4993",
+    "tier": "medium",
+    "wall": 38.25,
+    "exit": 0,
+    "status": "accepted",
+    "outcome": "ABSTAIN abstain:too-vague",
+    "catalogue": "abstain:too-vague",
+    "detail": "too-vague: The ticket asks to verify several properties (skip link presence, meaningful label, keyboard reachability, visible focus, no mouse dependency) on \u201cany module\u201d without naming a specific element or reporting an observable failure. It would need a named skip link and the block it bypasses for pattern:bypass-block-skip-link alone, and the other checks map to different keys or none.",
+    "attempts": 1,
+    "raw": {
+      "status": "accepted",
+      "prediction": {
+        "key": null,
+        "params": {},
+        "abstained": true,
+        "reason": "too-vague: The ticket asks to verify several properties (skip link presence, meaningful label, keyboard reachability, visible focus, no mouse dependency) on \u201cany module\u201d without naming a specific element or reporting an observable failure. It would need a named skip link and the block it bypasses for pattern:bypass-block-skip-link alone, and the other checks map to different keys or none.",
+        "abstainKey": "abstain:too-vague",
+        "abstentionCode": "too-vague"
+      },
+      "attemptsUsed": 1
+    }
+  },
+  {
+    "key": "DMSMVR-5139",
+    "tier": "medium",
+    "wall": 40.46,
+    "exit": 0,
+    "status": "accepted",
+    "outcome": "ABSTAIN abstain:no-key",
+    "catalogue": "abstain:no-key",
+    "detail": "no-key: The ticket requires that when tabbing through summary-page header/page actions, the focused action exposes a tooltip. No catalogue key asserts tooltip (or other hover content) appearing on keyboard focus; act:oj04fd only asserts a perceptible focus indicator paint change, which is a different property.",
+    "attempts": 1,
+    "raw": {
+      "status": "accepted",
+      "prediction": {
+        "key": null,
+        "params": {},
+        "abstained": true,
+        "reason": "no-key: The ticket requires that when tabbing through summary-page header/page actions, the focused action exposes a tooltip. No catalogue key asserts tooltip (or other hover content) appearing on keyboard focus; act:oj04fd only asserts a perceptible focus indicator paint change, which is a different property.",
+        "abstainKey": "abstain:no-key",
+        "abstentionCode": "no-key"
+      },
+      "attemptsUsed": 1
+    }
+  },
+  {
+    "key": "DMSMVR-4937",
+    "tier": "hard",
+    "wall": 35.7,
+    "exit": 0,
+    "status": "accepted",
+    "outcome": "ABSTAIN abstain:too-vague",
+    "catalogue": "abstain:too-vague",
+    "detail": "too-vague: The ticket names a Custom Mosaic modal dialog and SC 2.4.3 Focus Order, plus cross-browser execution, but states no observable defect\u2014no symptom such as focus not entering on open, focus escaping the dialog, Escape not dismissing, or focus not returning to the invoker. A criterion and topic alone cannot be keyed.",
+    "attempts": 1,
+    "raw": {
+      "status": "accepted",
+      "prediction": {
+        "key": null,
+        "params": {},
+        "abstained": true,
+        "reason": "too-vague: The ticket names a Custom Mosaic modal dialog and SC 2.4.3 Focus Order, plus cross-browser execution, but states no observable defect\u2014no symptom such as focus not entering on open, focus escaping the dialog, Escape not dismissing, or focus not returning to the invoker. A criterion and topic alone cannot be keyed.",
+        "abstainKey": "abstain:too-vague",
+        "abstentionCode": "too-vague"
+      },
+      "attemptsUsed": 1
+    }
+  },
+  {
+    "key": "DMSMVR-5187",
+    "tier": "hard",
+    "wall": 95.71,
+    "exit": 0,
+    "status": "accepted",
+    "outcome": "KEY pattern:composite-arrow-traversal",
+    "catalogue": "pattern:composite-arrow-traversal",
+    "detail": "{\"composite\": \"Main Nav, Sub Nav, and Summary pages\"}",
+    "attempts": 1,
+    "raw": {
+      "status": "accepted",
+      "prediction": {
+        "key": "pattern:composite-arrow-traversal",
+        "params": {
+          "composite": "Main Nav, Sub Nav, and Summary pages"
+        },
+        "abstained": false,
+        "reason": null,
+        "abstainKey": null
+      },
+      "attemptsUsed": 1
+    }
+  },
+  {
+    "key": "DMSMVR-4994",
+    "tier": "hard",
+    "wall": 38.04,
+    "exit": 0,
+    "status": "accepted",
+    "outcome": "KEY pattern:bypass-block-skip-link",
+    "catalogue": "pattern:bypass-block-skip-link",
+    "detail": "{\"link\": \"the skip link\", \"bypasses\": \"header and navigation\"}",
+    "attempts": 1,
+    "raw": {
+      "status": "accepted",
+      "prediction": {
+        "key": "pattern:bypass-block-skip-link",
+        "params": {
+          "link": "the skip link",
+          "bypasses": "header and navigation"
+        },
+        "abstained": false,
+        "reason": null,
+        "abstainKey": null
+      },
+      "attemptsUsed": 1
+    }
+  }
+]

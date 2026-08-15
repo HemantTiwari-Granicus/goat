@@ -1,0 +1,12 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "too-vague: The ticket names a Custom Mosaic modal dialog and SC 2.4.3 Focus Order, plus cross-browser execution, but states no observable defect—no symptom such as focus not entering on open, focus escaping the dialog, Escape not dismissing, or focus not returning to the invoker. A criterion and topic alone cannot be keyed.",
+    "abstainKey": "abstain:too-vague",
+    "abstentionCode": "too-vague"
+  },
+  "attemptsUsed": 1
+}

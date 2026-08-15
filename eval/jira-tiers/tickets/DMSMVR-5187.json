@@ -1,0 +1,14 @@
+{
+  "ticket": {
+    "key": "DMSMVR-5187",
+    "url": "https://jira.granicus.com/browse/DMSMVR-5187",
+    "title": "Arrow Up / Arrow Down keyboard navigation in Main Nav, Sub Nav, and Summary pages",
+    "body": "Verifies that Arrow Up and Arrow Down keys move focus correctly through main navigation items, sub-navigation flyout panels (including multi-level: Admin \u2192 Configurable Fields \u2192 Modules), and Summary page sections.",
+    "status": "To Do",
+    "labels": [
+      "AI_Assisted_QE"
+    ],
+    "tier": "hard",
+    "tierReason": "Interactive: arrow-key traversal in main/sub nav composites; G6 composite behaviour."
+  }
+}

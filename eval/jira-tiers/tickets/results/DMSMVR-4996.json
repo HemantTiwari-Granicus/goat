@@ -1,0 +1,12 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "too-vague: Would be pattern:generic-wrapper-has-no-aria-label (remove aria-label from non-interactive bulletin-row wrappers so the screen reader hears content, not machine strings), but the required count slot is unfilled — the ticket never states how many such wrappers must match. It also names two distinct wrappers (record-title and record-sub-info) while the key takes a single selector.",
+    "abstainKey": "abstain:too-vague",
+    "abstentionCode": "too-vague"
+  },
+  "attemptsUsed": 1
+}

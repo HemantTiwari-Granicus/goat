@@ -1,0 +1,13 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": "act:97a4e1",
+    "params": {
+      "target": "header actions"
+    },
+    "abstained": false,
+    "reason": null,
+    "abstainKey": null
+  },
+  "attemptsUsed": 1
+}
