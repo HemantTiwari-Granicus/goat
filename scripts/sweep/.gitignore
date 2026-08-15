@@ -1,0 +1,4 @@
+# Generated per-run JSON output -- an artifact of running the sweep, not
+# something to commit. The report under docs/history/sessions/ carries a
+# verbatim copy of the run that mattered.
+results/

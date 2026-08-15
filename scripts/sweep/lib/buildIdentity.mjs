@@ -1,0 +1,113 @@
+// Build-identity hashing: "never measure across a concurrent rebuild"
+// (CURSOR-PLAYBOOK.md §5) turned into a check instead of a habit. The sweep
+// hashes the declared build-output paths before it starts and again after it
+// finishes; if the digest moved, whatever the other checks measured was
+// measured across a rebuild and the whole run is untrustworthy, regardless of
+// whether the individual checks happened to still pass.
+//
+// Hashing is over file *contents*, not mtimes -- a rebuild that reproduces
+// byte-identical output has not actually invalidated anything, and mtime
+// alone would flag that false positive on every run (tsc rewrites files it
+// didn't semantically change).
+//
+// Glob support is intentionally minimal: one `*` wildcard per path segment
+// (enough for "packages/*/dist"), no external glob dependency.
+
+import { readdirSync, statSync, readFileSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { createHash } from 'node:crypto';
+
+function isDir(p) {
+  try { return statSync(p).isDirectory(); } catch { return false; }
+}
+
+/** Expands a single-`*`-per-segment glob (e.g. "packages/*\/dist") to existing directories. */
+export function expandGlobDirs(root, pattern) {
+  const segments = pattern.split('/').filter(Boolean);
+  let current = [root];
+  for (const seg of segments) {
+    const next = [];
+    if (seg === '*') {
+      for (const base of current) {
+        let entries = [];
+        try {
+          entries = readdirSync(base, { withFileTypes: true });
+        } catch {
+          continue;
+        }
+        for (const e of entries) {
+          if (e.isDirectory()) next.push(join(base, e.name));
+        }
+      }
+    } else {
+      for (const base of current) next.push(join(base, seg));
+    }
+    current = next;
+  }
+  return current.filter(isDir);
+}
+
+function walkFiles(dir, out) {
+  let entries = [];
+  try {
+    entries = readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return;
+  }
+  entries.sort((a, b) => a.name.localeCompare(b.name));
+  for (const e of entries) {
+    const full = join(dir, e.name);
+    if (e.isDirectory()) walkFiles(full, out);
+    else if (e.isFile()) out.push(full);
+  }
+}
+
+/**
+ * @param {string} rootDir absolute repo root the patterns are relative to
+ * @param {string[]} patterns e.g. ["packages/*\/dist"]
+ * @returns {{ digest: string, fileCount: number, resolvedDirs: string[] }}
+ */
+export function hashPaths(rootDir, patterns) {
+  const files = [];
+  const resolvedDirs = [];
+  for (const pattern of patterns) {
+    const dirs = expandGlobDirs(rootDir, pattern);
+    resolvedDirs.push(...dirs);
+    for (const dir of dirs) walkFiles(dir, files);
+  }
+  files.sort();
+
+  const hash = createHash('sha256');
+  for (const f of files) {
+    const relPath = relative(rootDir, f).split(sep).join('/');
+    hash.update(relPath);
+    hash.update('\x00');
+    try {
+      hash.update(readFileSync(f));
+    } catch (e) {
+      // A file disappearing mid-hash (e.g. a rebuild deleting-then-writing)
+      // is itself drift -- fold the error into the digest rather than
+      // aborting, so it still shows up as "the hash moved."
+      hash.update(`ERR:${e.code || e.message}`);
+    }
+    hash.update('\x00');
+  }
+
+  return { digest: hash.digest('hex'), fileCount: files.length, resolvedDirs };
+}
+
+/**
+ * @param {{ digest: string, fileCount: number }} before
+ * @param {{ digest: string, fileCount: number }} after
+ */
+export function compareBuildIdentity(before, after) {
+  const pass = before.digest === after.digest;
+  return {
+    pass,
+    reason: pass
+      ? `build output unchanged across the sweep (${after.fileCount} file(s) hashed, digest ${after.digest.slice(0, 16)}…)`
+      : `build output CHANGED during the sweep run -- before: ${before.fileCount} file(s), digest ${before.digest.slice(0, 16)}…; ` +
+        `after: ${after.fileCount} file(s), digest ${after.digest.slice(0, 16)}…. A measurement taken across this run spans a ` +
+        `rebuild and must be rejected, not reported.`,
+  };
+}

@@ -1,0 +1,12 @@
+{
+  "name": "malformed fixture -- suite check with no expectedPassing",
+  "branches": [
+    {
+      "branch": "n/a",
+      "cwd": ".",
+      "checks": [
+        { "id": "no-expectation", "type": "suite", "command": "pnpm test" }
+      ]
+    }
+  ]
+}

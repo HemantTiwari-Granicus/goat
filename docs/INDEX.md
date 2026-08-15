@@ -93,6 +93,7 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 - [`docs/history/sessions/2026-08-15-repo-reorg-phase1.md`](./history/sessions/2026-08-15-repo-reorg-phase1.md) — Phase 1 root sweep into `docs/`.
 - [`docs/history/sessions/2026-08-15-workspace-hygiene.md`](./history/sessions/2026-08-15-workspace-hygiene.md) — Phase 3.1: pnpm workspace globs and the three `allowBuilds` placeholders.
 - [`docs/history/sessions/2026-08-15-dossiers.md`](./history/sessions/2026-08-15-dossiers.md) — cost lever 2: SHA-stamped component dossiers, authoring-only.
+- [`docs/history/sessions/2026-08-15-scripted-sweep.md`](./history/sessions/2026-08-15-scripted-sweep.md) — the mechanical verification sweep, scripted to exit codes.
 - [`docs/history/sessions/2026-08-15-brief-lint-repair.md`](./history/sessions/2026-08-15-brief-lint-repair.md) — brief lint redesigned around grounding density, with a held-out measurement.
 - [`docs/history/sessions/2026-08-15-brief-template.md`](./history/sessions/2026-08-15-brief-template.md) — the cursor-brief template, renderer and lint.
 - [`docs/history/sessions/2026-08-15-structured-outputs-repair.md`](./history/sessions/2026-08-15-structured-outputs-repair.md) — structured outputs repair: a self-reported failure and a zero-gate run now route to judgment.
