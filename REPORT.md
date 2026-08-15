@@ -153,3 +153,62 @@ DMSMVR-4584: 302d32f007d7d2167fac48bff517eab6
 - `7479a68` — derive `harnessUrl` from `harnessPath`, strict path validation
 - `12935e6` — wire `repoRoot` through compile and runner
 - `841ebe5` — phase5 harnessPath-only input; CLI/MCP scope docs
+
+---
+
+## Fix round 2 (mismatch-check bypass)
+
+Round-2 review found the round-1 guard could be skipped when both `harnessPath` and `harnessUrl` were present and `repoRoot` was absent (silent trust), and when patched compiles substituted `harnessUrl` on the spec substrate (conditional `repoRoot` at compile).
+
+### Changes
+
+1. **Mutual exclusion at the trust boundary.** `ComponentSubstrateSchema` and `resolveComponentSubstrate` reject both `harnessPath` and `harnessUrl` together — no silent-trust cell when `repoRoot` is absent.
+2. **`harnessPath` ⇒ non-empty `repoRoot`.** Compiling or resolving a path-backed substrate without `repoRoot`, or with explicit empty/whitespace `repoRoot`, is a usage error everywhere (`parseSpec` options and `requireRepoRoot`).
+3. **Patched-arm override is runner-internal.** `compileFromKey` always receives path-only substrate plus unconditional `repoRoot`; patched verification navigates via `specForVerify(target, url)` without recompiling against a staged URL on the spec. `specId` is unchanged across baseline and patched verify.
+4. **MCP/CLI stay URL-only, loudly.** Schemas unchanged; doc-comments state that `harnessPath`/`repoRoot` are not accepted and path-backed specs fail at compile without them.
+
+### Tests
+
+- `packages/assertion-spec/test/spec.test.ts` — matrix: both-present → error; path without `repoRoot` → error; `repoRoot` `''`/`'   '` → error; golden URL-only `specId` pin `cb49bedf88782277e88765054c6bf589`.
+- `packages/runner/test/harness-trust.test.ts` — baseline compile rejects the old bypass shape; patched override reaches PR-READY with a different navigation URL and unchanged `specId`.
+
+### Two-directory proof (git worktree)
+
+Detached worktree at a different absolute path, same commit, `pnpm install && pnpm build`, `node eval/phase5/run.mjs` in both roots. Worktree removed after.
+
+| Root | Absolute path |
+|---|---|
+| Primary | `/Users/shrinivas.shah/Wcag bot/.worktrees/bug2-specid` |
+| Proof worktree | `/Users/shrinivas.shah/Wcag bot/.worktrees/bug2-specid-proof-wt2` |
+
+**Result:** all ten `specId` values byte-identical across roots.
+
+```
+DMSMVR-4569: 8da0214dba0fdcc2bd78f2d397757b9d
+DMSMVR-4913: fb3c1e3ebcbcb354b75661b7a60b1403
+DMSMVR-4209: d5c85cea2269789c86581765a9169529
+DMSMVR-4196: 68fd5125afffa3101c892818e2eeed6d
+DMSMVR-4195: fa809ade8dc0f490924b6ebb0b717bd8
+DMSMVR-5055: 0cc6aeb637cf8f3aaa93ec057e8b82ff
+DMSMVR-5110: 3c462ad74fe1f922b3a90cd31c9e193d
+DMSMVR-5192: 40a34ec384700aae51bb2871d6220911
+DMSMVR-5071: 7ef7bcef66731b22feeb35417a71df3f
+DMSMVR-4584: 302d32f007d7d2167fac48bff517eab6
+```
+
+### Gate exit codes (fix round 2)
+
+| Gate | Exit | Counts / notes |
+|---|---|---|
+| `pnpm build` | 0 | clean |
+| `pnpm typecheck` | 0 | clean |
+| `pnpm test` | 0 | all packages green (assertion-spec 47 tests, +3; runner 109 tests, +2) |
+| `node eval/phase5/run.mjs` | 0 | **7 PR-READY / 3 escalated / 0 false PASSes** (unchanged); tree clean after |
+| `node eval/phase2/run.mjs` | 0 | **7 SOLVED / 2 REFUSED / 1 FIX-REFUSED** (unchanged) |
+| `node packages/a11y-verify/scripts/calibrate-full.mjs` ×2 | 0 | byte-identical across runs and vs committed artifact; hash `55902f0174e3df9f3c64dc0fd51db32b6d8ec0345e5a91a108e87b33ff501566` unchanged; **0/106 false-PASS** |
+
+### Commits on `fix/phase5-specid-path` (fix round 2)
+
+- `0d05172` — enforce harnessPath XOR harnessUrl at the assertion-spec boundary
+- `fc4a045` — keep patched harness URLs runner-internal and always compile with repoRoot
+- `a010528` — document that MCP and CLI surfaces remain URL-only for substrates
