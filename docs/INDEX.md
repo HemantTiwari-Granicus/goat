@@ -24,6 +24,7 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 - [`docs/north-star.md`](./north-star.md) — the mission contract.
 - [`docs/plan.md`](./plan.md) — the founding plan for high-accuracy remediation without screen readers.
 - [`docs/roadmap.md`](./roadmap.md) — roadmap to an autonomous bot that solves a ticket completely.
+- [`docs/traps.md`](./traps.md) — the measured record: every trap and every adversarial round, extracted from CLAUDE.md.
 - [`docs/ticket-calibration.md`](./ticket-calibration.md) — calibration by ticket-solving: the ten-ticket ladder.
 - [`docs/unique-cases.md`](./unique-cases.md) — unusual WCAG/AT/tooling cases sourced from the open web.
 
