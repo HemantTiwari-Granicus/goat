@@ -122,10 +122,21 @@ export function createFallbackFixer(primary: Fixer, secondary: Fixer, names: Fal
  */
 function entriesFor(outcome: FixOutcome, name: string): readonly FixAttempt[] {
   if (outcome.attempted && outcome.attempted.length > 0) return outcome.attempted;
+  const telemetry = outcome.telemetry;
   return [
     outcome.ok
-      ? { provider: name, outcome: 'patch', detail: describePatch(outcome) }
-      : { provider: name, outcome: 'refused', detail: causeOf(outcome) },
+      ? {
+          provider: name,
+          outcome: 'patch',
+          detail: describePatch(outcome),
+          ...(telemetry ? { telemetry } : {}),
+        }
+      : {
+          provider: name,
+          outcome: 'refused',
+          detail: causeOf(outcome),
+          ...(telemetry ? { telemetry } : {}),
+        },
   ];
 }
 

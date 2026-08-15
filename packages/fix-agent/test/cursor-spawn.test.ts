@@ -166,7 +166,26 @@ posixOnly('a binary that behaves', () => {
   it('returns its stdout and stderr on exit 0', async () => {
     const binary = script('ok.sh', ['echo "the reply"', 'echo "a warning" >&2', 'exit 0']);
     const result = await createCursorInvoker({ binary })({ prompt: 'p', cwd: dir, timeoutMs: 5_000 });
-    expect(result).toEqual({ ok: true, stdout: 'the reply\n', stderr: 'a warning\n' });
+    expect(result).toMatchObject({
+      ok: true,
+      stdout: 'the reply\n',
+      stderr: 'a warning\n',
+      reply: 'the reply\n',
+    });
+  });
+
+  it('extracts usage from cursor-agent JSON output when present', async () => {
+    const line =
+      '{"type":"result","result":"ok","usage":{"inputTokens":2,"outputTokens":4,"cacheReadTokens":8,"cacheWriteTokens":1}}';
+    const binary = script('json-ok.sh', [`echo '${line}'`, 'exit 0']);
+    const result = await createCursorInvoker({ binary })({ prompt: 'p', cwd: dir, timeoutMs: 5_000 });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.reply).toBe('ok');
+    expect(result.telemetry?.rawTokens).toEqual({
+      status: 'measured',
+      value: { inputTokens: 2, outputTokens: 4, cacheReadTokens: 8, cacheWriteTokens: 1 },
+    });
   });
 
   it('reports a non-zero exit with both streams as evidence', async () => {
@@ -209,7 +228,7 @@ posixOnly('a binary that behaves', () => {
 
     expect(result.ok).toBe(true);
     expect(readFileSync(argsFile, 'utf8')).toBe(
-      ['-p', prompt, '--output-format', 'text', '--trust', '--mode', 'ask', ''].join('\n'),
+      ['-p', prompt, '--output-format', 'json', '--trust', '--mode', 'ask', ''].join('\n'),
     );
     if (!result.ok) return;
     expect(result.stdout.trim()).toContain(dir.replace(/^\/private/, ''));

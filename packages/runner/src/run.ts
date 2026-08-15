@@ -47,6 +47,11 @@ import {
 import { resolveParams, resolutionNeedsPage } from './resolve.js';
 import { createPlaywrightOpener } from './substrate.js';
 import {
+  attemptTelemetryFromFixOutcome,
+  iterationsFromAttemptTelemetry,
+  summarizeRunTelemetry,
+} from './telemetry.js';
+import {
   PIPELINE_STEPS,
   type ApplyOutcome,
   type AssertionEvidence,
@@ -64,6 +69,7 @@ import {
   type PrReady,
   type RegressionEvidence,
   type ResolvedParams,
+  type RunIterationTelemetry,
   type RunResult,
   type RunTicketDeps,
   type RunTicketInput,
@@ -237,6 +243,7 @@ export async function runTicket(
 
   let compileKey: string | null = null;
   let specId: string | null = null;
+  let telemetryIterations: RunIterationTelemetry[] = [];
 
   /**
    * What step 8 put on disk, visible to the top-level handler.
@@ -262,6 +269,7 @@ export async function runTicket(
     compileKey,
     specId,
     outcome,
+    telemetry: summarizeRunTelemetry(telemetryIterations),
     steps,
     durationMs: clock() - startedAt,
   });
@@ -715,6 +723,9 @@ export async function runTicket(
       };
       runnerAuthoredDisposition = 'infrastructure';
     }
+    telemetryIterations = iterationsFromAttemptTelemetry(
+      attemptTelemetryFromFixOutcome(fixOutcome),
+    );
     // A composed fixer (codemod first, model second) is still one `deps.fix`, so
     // the runner cannot see that two providers ran — it is told. Folded into the
     // reason and the step line rather than stored unread: an optional field

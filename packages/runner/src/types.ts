@@ -82,6 +82,90 @@ export interface StepRecord {
 }
 
 /* ------------------------------------------------------------------------- *
+ * Telemetry — token/cost accounting (ARCHITECTURE §8)
+ * ------------------------------------------------------------------------- */
+
+/**
+ * Primitive counters as reported by a model provider.
+ *
+ * These are deliberately raw. Any cache-normalized view is derived from this
+ * record by one explicit function (`effectiveTokens` in `telemetry.ts`), never
+ * by mutating the primitive fields.
+ */
+export interface RawTokenUsage {
+  readonly inputTokens: number;
+  readonly outputTokens: number;
+  readonly cacheReadTokens: number;
+  readonly cacheWriteTokens: number;
+}
+
+/**
+ * A numeric measurement that may be unavailable.
+ *
+ * `measuredValue` is the sum over measured segments only. It is never an
+ * estimate for missing segments, so consumers cannot mistake "not measured"
+ * for zero.
+ */
+export type TelemetryValue =
+  | { readonly status: 'measured'; readonly value: number }
+  | {
+      readonly status: 'unavailable';
+      readonly measuredValue: number;
+      readonly unmeasuredSegments: number;
+      readonly reasons: readonly string[];
+    };
+
+/** The same measured/unavailable split, for the raw token tuple itself. */
+export type RawTokenUsageValue =
+  | { readonly status: 'measured'; readonly value: RawTokenUsage }
+  | {
+      readonly status: 'unavailable';
+      readonly measuredValue: RawTokenUsage;
+      readonly unmeasuredSegments: number;
+      readonly reasons: readonly string[];
+    };
+
+/**
+ * One model iteration's accounting row (`iteration.model`, `iteration.tokens`,
+ * `iteration.cost_usd`) with both derived and primitive counters.
+ */
+export interface RunIterationTelemetry {
+  readonly n: number;
+  readonly model: string;
+  /** `run.tokens_in` primitive, per iteration. */
+  readonly tokensIn: TelemetryValue;
+  /** `run.tokens_out` primitive, per iteration. */
+  readonly tokensOut: TelemetryValue;
+  /** `iteration.tokens` derived from `rawTokens` via `effectiveTokens()`. */
+  readonly tokens: TelemetryValue;
+  readonly costUsd: TelemetryValue;
+  readonly rawTokens: RawTokenUsageValue;
+}
+
+/**
+ * A provider's accounting payload before the runner assigns iteration numbers.
+ */
+export interface AttemptTelemetry {
+  readonly model: string;
+  readonly rawTokens: RawTokenUsageValue;
+  readonly costUsd: TelemetryValue;
+}
+
+/**
+ * Per-run accounting row (`run.tokens_in`, `run.tokens_out`, `run.cost_usd`)
+ * plus iteration breakdown and explicit unknown coverage.
+ */
+export interface RunTelemetrySummary {
+  readonly tokensIn: TelemetryValue;
+  readonly tokensOut: TelemetryValue;
+  readonly tokens: TelemetryValue;
+  readonly costUsd: TelemetryValue;
+  readonly iterations: readonly RunIterationTelemetry[];
+  /** Count of segments where at least one metric was unavailable. */
+  readonly unmeasuredSegments: number;
+}
+
+/* ------------------------------------------------------------------------- *
  * Input
  * ------------------------------------------------------------------------- */
 
@@ -336,6 +420,13 @@ export interface FixAttempt {
   readonly outcome: 'patch' | 'refused';
   /** The typed refusal cause when it refused; what it produced when it did not. */
   readonly detail: string;
+  /**
+   * Optional provider accounting for this attempt.
+   *
+   * Present on model providers that publish token/cost usage; absent on
+   * deterministic providers and legacy integrations.
+   */
+  readonly telemetry?: AttemptTelemetry;
 }
 
 export interface FixRequest {
@@ -356,6 +447,8 @@ export type FixOutcome =
       readonly patch: Patch;
       /** Every provider that ran, in order. Present only from a composed fixer. */
       readonly attempted?: readonly FixAttempt[];
+      /** Optional accounting for this provider call. */
+      readonly telemetry?: AttemptTelemetry;
     }
   /**
    * A refusal, and the reason is load-bearing evidence, not an error string.
@@ -392,6 +485,8 @@ export type FixOutcome =
       readonly cause?: AnyRefusalCause;
       /** Every provider that ran, in order. Present only from a composed fixer. */
       readonly attempted?: readonly FixAttempt[];
+      /** Optional accounting for this provider call. */
+      readonly telemetry?: AttemptTelemetry;
     };
 
 export type Fixer = (req: FixRequest) => Promise<FixOutcome> | FixOutcome;
@@ -989,6 +1084,8 @@ export interface RunResult {
   readonly compileKey: string | null;
   readonly specId: string | null;
   readonly outcome: Outcome;
+  /** Per-run token/cost accounting, with typed unknowns. */
+  readonly telemetry: RunTelemetrySummary;
   /** What ran, in order. Present on every result, including escalations. */
   readonly steps: readonly StepRecord[];
   readonly durationMs: number;

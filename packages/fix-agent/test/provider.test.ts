@@ -18,7 +18,12 @@ import { dirname, join } from 'node:path';
 import { createCursorFixProvider } from '../src/provider.js';
 import { resolveInvoker, type ProviderId } from '../src/provider-select.js';
 import { fixedSources } from '../src/sources.js';
-import type { ModelInvocation, ModelInvokeResult, ModelRefusal } from '../src/types.js';
+import type {
+  ModelInvocation,
+  ModelInvocationTelemetry,
+  ModelInvokeResult,
+  ModelRefusal,
+} from '../src/types.js';
 import type { ModelFixOutcome } from '../src/provider.js';
 import {
   FIXED_TEXT,
@@ -140,6 +145,54 @@ describe('a patch that arrives', () => {
     const file = (outcome.patch as unknown as { files: { before: string; after: string }[] }).files[0];
     expect(file?.before).toBe(SOURCE_TEXT);
     expect(file?.after).toBe(FIXED_TEXT);
+  });
+});
+
+describe('provider telemetry from the invocation seam', () => {
+  const measuredTelemetry: ModelInvocationTelemetry = {
+    rawTokens: {
+      status: 'measured',
+      value: {
+        inputTokens: 101,
+        outputTokens: 7,
+        cacheReadTokens: 50,
+        cacheWriteTokens: 3,
+      },
+    },
+    costUsd: {
+      status: 'unavailable',
+      measuredValue: 0,
+      unmeasuredSegments: 1,
+      reasons: ['cursor-agent JSON output omitted costUsd'],
+    },
+  };
+
+  it('records measured usage exactly when the invoker reports it', async () => {
+    const reply = replyFixing(FIXED_TEXT);
+    const { invoke } = fake([
+      {
+        ok: true,
+        stdout: reply,
+        stderr: '',
+        reply,
+        telemetry: measuredTelemetry,
+      },
+    ]);
+    const outcome = (await provider(invoke)(makeRequest())) as ModelFixOutcome;
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok || !outcome.telemetry) return;
+    expect(outcome.telemetry.rawTokens).toEqual(measuredTelemetry.rawTokens);
+  });
+
+  it('marks usage unavailable when an invoker does not publish telemetry', async () => {
+    const { invoke } = fake([replyFixing(FIXED_TEXT)]);
+    const outcome = (await provider(invoke)(makeRequest())) as ModelFixOutcome;
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok || !outcome.telemetry) return;
+    expect(outcome.telemetry.rawTokens.status).toBe('unavailable');
+    if (outcome.telemetry.rawTokens.status !== 'unavailable') return;
+    expect(outcome.telemetry.rawTokens.unmeasuredSegments).toBe(1);
+    expect(outcome.telemetry.rawTokens.reasons.join(' ')).toContain('invoker did not publish telemetry');
   });
 });
 

@@ -28,7 +28,12 @@
  *    silently not being attempted.
  */
 import type { ModelRefusalCause as SharedModelRefusalCause } from '@wcag-bot/assertion-spec';
-import type { FixRequest } from '@wcag-bot/runner';
+import type {
+  FixRequest,
+  RawTokenUsage,
+  RawTokenUsageValue,
+  TelemetryValue,
+} from '@wcag-bot/runner';
 
 /** A source file as read from disk. `path` is repo-relative, POSIX separators. */
 export interface SourceFile {
@@ -76,10 +81,66 @@ export interface ModelInvocation {
   readonly timeoutMs: number;
 }
 
+export interface ModelInvocationTelemetry {
+  readonly rawTokens: RawTokenUsageValue;
+  readonly costUsd: TelemetryValue;
+}
+
+export const ZERO_RAW_TOKENS: RawTokenUsage = {
+  inputTokens: 0,
+  outputTokens: 0,
+  cacheReadTokens: 0,
+  cacheWriteTokens: 0,
+};
+
+export function unavailableRawTokens(reason: string): RawTokenUsageValue {
+  return {
+    status: 'unavailable',
+    measuredValue: ZERO_RAW_TOKENS,
+    unmeasuredSegments: 1,
+    reasons: [reason],
+  };
+}
+
+export function unavailableCostUsd(reason: string): TelemetryValue {
+  return {
+    status: 'unavailable',
+    measuredValue: 0,
+    unmeasuredSegments: 1,
+    reasons: [reason],
+  };
+}
+
+export function unavailableInvocationTelemetry(reason: string): ModelInvocationTelemetry {
+  return {
+    rawTokens: unavailableRawTokens(reason),
+    costUsd: unavailableCostUsd(reason),
+  };
+}
+
 export type ModelInvokeResult =
-  | { readonly ok: true; readonly stdout: string; readonly stderr: string }
+  | {
+      readonly ok: true;
+      readonly stdout: string;
+      readonly stderr: string;
+      /**
+       * Assistant text extracted from `stdout` when available.
+       *
+       * `cursor-agent` JSON mode wraps the text under `result`; this field carries
+       * the unwrapped answer while `stdout` preserves the captured raw output.
+       */
+      readonly reply?: string;
+      /** Provider-reported usage/cost. Missing is treated as unavailable. */
+      readonly telemetry?: ModelInvocationTelemetry;
+    }
   /** The binary could not be started — not installed, not executable, wrong name. */
-  | { readonly ok: false; readonly kind: 'spawn-failed'; readonly detail: string }
+  | {
+      readonly ok: false;
+      readonly kind: 'spawn-failed';
+      readonly detail: string;
+      readonly reply?: string;
+      readonly telemetry?: ModelInvocationTelemetry;
+    }
   /** It ran past the budget and was killed. `stderr` is whatever it had said by then. */
   | {
       readonly ok: false;
@@ -87,6 +148,8 @@ export type ModelInvokeResult =
       readonly timeoutMs: number;
       readonly stdout: string;
       readonly stderr: string;
+      readonly reply?: string;
+      readonly telemetry?: ModelInvocationTelemetry;
       /** Whether SIGTERM was enough, or SIGKILL had to follow. */
       readonly killedWith: 'SIGTERM' | 'SIGKILL';
     }
@@ -97,6 +160,8 @@ export type ModelInvokeResult =
       readonly signal: string | null;
       readonly stdout: string;
       readonly stderr: string;
+      readonly reply?: string;
+      readonly telemetry?: ModelInvocationTelemetry;
     };
 
 /**

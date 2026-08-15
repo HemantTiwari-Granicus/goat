@@ -101,7 +101,7 @@ export async function invokeInEmptyScratch(
     }
 
     if (!result.ok) return { ok: false, kind: 'invoke-failed', result };
-    return { ok: true, reply: result.stdout, cwd };
+    return { ok: true, reply: result.reply ?? result.stdout, cwd };
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }

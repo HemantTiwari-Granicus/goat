@@ -46,7 +46,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { checkScope, type PatchFile, type PatchProvenance } from '@wcag-bot/assertion-spec';
 import { buildPatch, measureHouseStyle, type HouseStyle } from '@wcag-bot/codemod';
-import type { FixOutcome, FixRequest, Fixer, Patch } from '@wcag-bot/runner';
+import type {
+  AttemptTelemetry,
+  FixOutcome,
+  FixRequest,
+  Fixer,
+  Patch,
+  RawTokenUsage,
+  RawTokenUsageValue,
+  TelemetryValue,
+} from '@wcag-bot/runner';
 import { resolveCursorBinary } from './cursor.js';
 import { parseModelReply, type ModelPatchDocument } from './parse.js';
 import {
@@ -61,10 +70,12 @@ import {
   MAX_MODEL_ATTEMPTS,
   MAX_PROMPT_BYTES,
   type CursorFixProviderConfig,
+  type ModelInvocationTelemetry,
   type ModelInvokeResult,
   type ModelRefusal,
   type ModelRefusalCause,
   type SourceFile,
+  unavailableInvocationTelemetry,
 } from './types.js';
 
 /** The prefix of every scratch cwd, so a stray one is identifiable on sight. */
@@ -93,14 +104,138 @@ const refuse = (cause: ModelRefusalCause, reason: string, evidence: readonly str
  * paragraph — and now for `FixOutcome.cause`, the structured field the runner
  * prefers over parsing `renderRefusal`'s bracket back out of `reason`.
  */
-const refusalOutcome = (refusal: ModelRefusal): FixOutcome & { readonly refusal: ModelRefusal } => ({
+const refusalOutcome = (
+  refusal: ModelRefusal,
+  telemetry?: AttemptTelemetry,
+): FixOutcome & { readonly refusal: ModelRefusal } => ({
   ok: false,
   cause: refusal.cause,
   reason: renderRefusal(refusal),
   refusal,
+  ...(telemetry ? { telemetry } : {}),
 });
 
 export type ModelFixOutcome = FixOutcome & { readonly refusal?: ModelRefusal };
+
+interface TelemetryAccumulator {
+  readonly model: string;
+  invocations: number;
+  rawMeasured: {
+    inputTokens: number;
+    outputTokens: number;
+    cacheReadTokens: number;
+    cacheWriteTokens: number;
+  };
+  rawUnmeasuredSegments: number;
+  rawReasons: string[];
+  costMeasuredUsd: number;
+  costUnmeasuredSegments: number;
+  costReasons: string[];
+}
+
+function createTelemetryAccumulator(model: string): TelemetryAccumulator {
+  return {
+    model,
+    invocations: 0,
+    rawMeasured: { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 },
+    rawUnmeasuredSegments: 0,
+    rawReasons: [],
+    costMeasuredUsd: 0,
+    costUnmeasuredSegments: 0,
+    costReasons: [],
+  };
+}
+
+function pushReason(target: string[], reasons: readonly string[]): void {
+  for (const reason of reasons) {
+    const trimmed = reason.trim();
+    if (trimmed === '' || target.includes(trimmed)) continue;
+    target.push(trimmed);
+  }
+}
+
+function addTelemetrySample(
+  acc: TelemetryAccumulator,
+  sample: ModelInvocationTelemetry | undefined,
+): void {
+  const telemetry =
+    sample ??
+    unavailableInvocationTelemetry('invoker did not publish telemetry');
+  acc.invocations += 1;
+
+  if (telemetry.rawTokens.status === 'measured') {
+    acc.rawMeasured.inputTokens += telemetry.rawTokens.value.inputTokens;
+    acc.rawMeasured.outputTokens += telemetry.rawTokens.value.outputTokens;
+    acc.rawMeasured.cacheReadTokens += telemetry.rawTokens.value.cacheReadTokens;
+    acc.rawMeasured.cacheWriteTokens += telemetry.rawTokens.value.cacheWriteTokens;
+  } else {
+    acc.rawMeasured.inputTokens += telemetry.rawTokens.measuredValue.inputTokens;
+    acc.rawMeasured.outputTokens += telemetry.rawTokens.measuredValue.outputTokens;
+    acc.rawMeasured.cacheReadTokens += telemetry.rawTokens.measuredValue.cacheReadTokens;
+    acc.rawMeasured.cacheWriteTokens += telemetry.rawTokens.measuredValue.cacheWriteTokens;
+    acc.rawUnmeasuredSegments += telemetry.rawTokens.unmeasuredSegments;
+    pushReason(acc.rawReasons, telemetry.rawTokens.reasons);
+  }
+
+  if (telemetry.costUsd.status === 'measured') {
+    acc.costMeasuredUsd += telemetry.costUsd.value;
+  } else {
+    acc.costMeasuredUsd += telemetry.costUsd.measuredValue;
+    acc.costUnmeasuredSegments += telemetry.costUsd.unmeasuredSegments;
+    pushReason(acc.costReasons, telemetry.costUsd.reasons);
+  }
+}
+
+function measuredOrUnavailable(
+  measuredValue: number,
+  unmeasuredSegments: number,
+  reasons: readonly string[],
+): TelemetryValue {
+  if (unmeasuredSegments === 0) return { status: 'measured', value: measuredValue };
+  return {
+    status: 'unavailable',
+    measuredValue,
+    unmeasuredSegments,
+    reasons:
+      reasons.length > 0
+        ? reasons
+        : ['provider did not publish this metric for one or more segments'],
+  };
+}
+
+function rawMeasuredOrUnavailable(
+  measuredValue: RawTokenUsage,
+  unmeasuredSegments: number,
+  reasons: readonly string[],
+): RawTokenUsageValue {
+  if (unmeasuredSegments === 0) return { status: 'measured', value: measuredValue };
+  return {
+    status: 'unavailable',
+    measuredValue,
+    unmeasuredSegments,
+    reasons:
+      reasons.length > 0
+        ? reasons
+        : ['provider did not publish raw token counters for one or more segments'],
+  };
+}
+
+function finalizeTelemetry(acc: TelemetryAccumulator): AttemptTelemetry | undefined {
+  if (acc.invocations === 0) return undefined;
+  return {
+    model: acc.model,
+    rawTokens: rawMeasuredOrUnavailable(
+      { ...acc.rawMeasured },
+      acc.rawUnmeasuredSegments,
+      acc.rawReasons,
+    ),
+    costUsd: measuredOrUnavailable(
+      acc.costMeasuredUsd,
+      acc.costUnmeasuredSegments,
+      acc.costReasons,
+    ),
+  };
+}
 
 /**
  * The provider. `config.sources` is required; everything else has a documented
@@ -183,6 +318,7 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
   const provenance: PatchProvenance = `model:${providerId}`;
 
   return async (req: FixRequest): Promise<ModelFixOutcome> => {
+    const telemetry = createTelemetryAccumulator(provenance);
     if (!probed) {
       probed = true;
       const probe = await preflightProviderProbe({
@@ -260,7 +396,8 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
     let lastParseError = '';
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       const invocation = await invokeInScratch(invoke, prompt, timeoutMs, scratchRoot);
-      if (!invocation.ok) return refusalOutcome(invocation.refusal);
+      addTelemetrySample(telemetry, invocation.telemetry);
+      if (!invocation.ok) return refusalOutcome(invocation.refusal, finalizeTelemetry(telemetry));
 
       const parsed = parseModelReply(invocation.reply);
       if (!parsed.ok) {
@@ -282,10 +419,19 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
               `on disk.`,
             [`last reply (${invocation.reply.length} chars):`, truncate(invocation.reply)],
           ),
+          finalizeTelemetry(telemetry),
         );
       }
 
-      return finishPatch(req, sources, parsed.document, houseStyle, invocation.reply.length, provenance);
+      return finishPatch(
+        req,
+        sources,
+        parsed.document,
+        houseStyle,
+        invocation.reply.length,
+        provenance,
+        finalizeTelemetry(telemetry),
+      );
     }
 
     /* istanbul ignore next — the loop returns on every path; this is the type-level backstop. */
@@ -298,8 +444,16 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
  * ------------------------------------------------------------------------- */
 
 type Invoked =
-  | { readonly ok: true; readonly reply: string }
-  | { readonly ok: false; readonly refusal: ModelRefusal };
+  | {
+      readonly ok: true;
+      readonly reply: string;
+      readonly telemetry: ModelInvocationTelemetry;
+    }
+  | {
+      readonly ok: false;
+      readonly refusal: ModelRefusal;
+      readonly telemetry: ModelInvocationTelemetry;
+    };
 
 /**
  * One model call, in a directory created for it and thrown away after.
@@ -327,6 +481,9 @@ async function invokeInScratch(
   const cwd = await mkdtemp(join(scratchRoot, SCRATCH_PREFIX));
   try {
     const result = await invoke({ prompt, cwd, timeoutMs });
+    const telemetry =
+      result.telemetry ??
+      unavailableInvocationTelemetry('invoker did not publish telemetry');
 
     // Checked before the result is even looked at: a model that wrote is not
     // trusted about what it returned either.
@@ -353,6 +510,7 @@ async function invokeInScratch(
             `more than this one, so the patch is discarded unread.`,
           [`scratch directory gone: ${cwd}`],
         ),
+        telemetry,
       };
     }
     if (left.length > 0) {
@@ -366,11 +524,12 @@ async function invokeInScratch(
             `patch is discarded unread.`,
           left.map((name) => `scratch entry: ${name}`),
         ),
+        telemetry,
       };
     }
 
-    if (!result.ok) return { ok: false, refusal: invokeRefusal(result) };
-    return { ok: true, reply: result.stdout };
+    if (!result.ok) return { ok: false, refusal: invokeRefusal(result), telemetry };
+    return { ok: true, reply: result.reply ?? result.stdout, telemetry };
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }
@@ -419,6 +578,7 @@ function finishPatch(
   houseStyle: HouseStyle,
   replyLength: number,
   provenance: PatchProvenance,
+  telemetry: AttemptTelemetry | undefined,
 ): ModelFixOutcome {
   // The model's own decline. Its reason is the escalation's reason: nothing is
   // gained by paraphrasing it, and a refusal with its author's words is what a
@@ -431,6 +591,7 @@ function finishPatch(
           `reproduced and the ticket goes to a human with it.`,
         document.changes.map((c) => `model: ${c}`),
       ),
+      telemetry,
     );
   }
 
@@ -448,6 +609,7 @@ function finishPatch(
           `in scope: ${sources.map((f) => f.path).join(', ')}`,
         ],
       ),
+      telemetry,
     );
   }
 
@@ -504,6 +666,7 @@ function finishPatch(
         `${lead}Reported as a refusal rather than an empty success: ${built.reason}`,
         [...built.evidence, ...document.changes.map((c) => `claimed: ${c}`)],
       ),
+      telemetry,
     );
   }
 
@@ -518,11 +681,12 @@ function finishPatch(
           `must not depend on a single caller remembering to run it.`,
         [...scope.reasons, ...files.map((f) => `${f.path}: ${f.linesChanged} line(s) changed`)],
       ),
+      telemetry,
     );
   }
 
   const patch: Patch = { ...built.patch, provenance };
-  return { ok: true, patch };
+  return telemetry ? { ok: true, patch, telemetry } : { ok: true, patch };
 }
 
 /** Enough of a reply to diagnose it, bounded so an escalation stays readable. */

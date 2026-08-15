@@ -66,14 +66,19 @@ import {
   DRAIN_GRACE_MS,
   KILL_GRACE_MS,
   type ModelInvocation,
+  type ModelInvocationTelemetry,
   type ModelInvokeResult,
   type ModelInvoker,
+  unavailableCostUsd,
+  unavailableInvocationTelemetry,
+  unavailableRawTokens,
 } from './types.js';
 
 /**
  * The flags, each measured rather than assumed.
  *
- * - `--output-format text` — the reply on stdout, nothing else to unwrap.
+ * - `--output-format json` — one JSON object carrying both `result` and
+ *   `usage`, so token telemetry can be measured at this seam.
  * - `--trust` — **required, and it is the narrow one.** A fresh `mkdtemp`
  *   directory has never been seen before, so the CLI stops with *"Workspace
  *   Trust Required"* and exits 1 without calling the model at all (measured:
@@ -87,7 +92,101 @@ import {
  *   directory makes a write visible; this makes it unavailable. Both, because a
  *   guarantee that depends on a flag is worth having a check behind.
  */
-export const CURSOR_ARGS = ['--output-format', 'text', '--trust', '--mode', 'ask'] as const;
+export const CURSOR_ARGS = ['--output-format', 'json', '--trust', '--mode', 'ask'] as const;
+
+interface CursorJsonEnvelope {
+  readonly result?: unknown;
+  readonly usage?: unknown;
+  readonly costUsd?: unknown;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function toNumber(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+function parseEnvelope(stdout: string): CursorJsonEnvelope | null {
+  const lines = stdout
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== '');
+  for (let idx = lines.length - 1; idx >= 0; idx -= 1) {
+    const line = lines[idx];
+    if (line === undefined) continue;
+    try {
+      const parsed = JSON.parse(line);
+      if (isRecord(parsed)) {
+        return {
+          result: parsed['result'],
+          usage: parsed['usage'],
+          costUsd: parsed['costUsd'],
+        };
+      }
+    } catch {
+      // Ignore non-JSON lines and keep searching for the last JSON object.
+    }
+  }
+  return null;
+}
+
+function telemetryFromStdout(
+  stdout: string,
+): { readonly reply: string; readonly telemetry: ModelInvocationTelemetry } {
+  const envelope = parseEnvelope(stdout);
+  if (!envelope) {
+    return {
+      reply: stdout,
+      telemetry: unavailableInvocationTelemetry(
+        'cursor-agent stdout was not JSON; usage telemetry unavailable',
+      ),
+    };
+  }
+
+  const reply =
+    typeof envelope.result === 'string' ? envelope.result : stdout;
+
+  const usage = envelope.usage;
+  const usageRecord = isRecord(usage) ? usage : null;
+  const inputTokens = toNumber(usageRecord?.['inputTokens']);
+  const outputTokens = toNumber(usageRecord?.['outputTokens']);
+  const cacheReadTokens = toNumber(usageRecord?.['cacheReadTokens']);
+  const cacheWriteTokens = toNumber(usageRecord?.['cacheWriteTokens']);
+
+  const rawTokens =
+    inputTokens === null ||
+    outputTokens === null ||
+    cacheReadTokens === null ||
+    cacheWriteTokens === null
+      ? unavailableRawTokens(
+          usageRecord
+            ? 'cursor-agent JSON usage was missing one or more token fields'
+            : 'cursor-agent JSON output omitted usage',
+        )
+      : {
+          status: 'measured' as const,
+          value: {
+            inputTokens,
+            outputTokens,
+            cacheReadTokens,
+            cacheWriteTokens,
+          },
+        };
+
+  // Cursor's JSON usage object currently carries token counters but no USD.
+  const usageCost = usageRecord?.['costUsd'];
+  const topLevelCost = envelope.costUsd;
+  const costCandidate = usageCost ?? topLevelCost;
+  const costNumber = toNumber(costCandidate);
+  const costUsd =
+    costNumber === null
+      ? unavailableCostUsd('cursor-agent JSON output omitted costUsd')
+      : { status: 'measured' as const, value: costNumber };
+
+  return { reply, telemetry: { rawTokens, costUsd } };
+}
 
 export interface SpawnOptions {
   /** Defaults to `$WCAG_BOT_CURSOR_BIN`, then `cursor-agent`. */
@@ -213,6 +312,7 @@ export function createCursorInvoker(options: SpawnOptions = {}): ModelInvoker {
       let drainTimer: NodeJS.Timeout | undefined;
 
       const settleFromExit = (): void => {
+        const observed = telemetryFromStdout(stdout);
         if (timedOut) {
           finish({
             ok: false,
@@ -220,15 +320,32 @@ export function createCursorInvoker(options: SpawnOptions = {}): ModelInvoker {
             timeoutMs: invocation.timeoutMs,
             stdout,
             stderr,
+            reply: observed.reply,
+            telemetry: observed.telemetry,
             killedWith,
           });
           return;
         }
         if (exitCode === 0) {
-          finish({ ok: true, stdout, stderr });
+          finish({
+            ok: true,
+            stdout,
+            stderr,
+            reply: observed.reply,
+            telemetry: observed.telemetry,
+          });
           return;
         }
-        finish({ ok: false, kind: 'nonzero-exit', code: exitCode, signal: exitSignal, stdout, stderr });
+        finish({
+          ok: false,
+          kind: 'nonzero-exit',
+          code: exitCode,
+          signal: exitSignal,
+          stdout,
+          stderr,
+          reply: observed.reply,
+          telemetry: observed.telemetry,
+        });
       };
 
       /** Bounded, and armed once: whatever stdio is still in flight has this long. */
@@ -265,6 +382,10 @@ export function createCursorInvoker(options: SpawnOptions = {}): ModelInvoker {
               ? `${binary} is not on PATH. Install Cursor's CLI, or set ${CURSOR_BIN_ENV} to the ` +
                 `name this host uses. (${error.message})`
               : `${binary} could not be started: ${error.message}`,
+          reply: '',
+          telemetry: unavailableInvocationTelemetry(
+            `cursor-agent process failed before usage could be observed (${error.code ?? 'spawn-error'})`,
+          ),
         });
       });
 
