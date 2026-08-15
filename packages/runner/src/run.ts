@@ -16,7 +16,7 @@
  *
  * Only `PASS` + vacuity-guarded + G5-clean produces a patch.
  */
-import { checkScope, type AssertionSpec, type Substrate } from '@wcag-bot/assertion-spec';
+import { checkScope, resolveSubstrate, SpecValidationError, type AssertionSpec, type Substrate } from '@wcag-bot/assertion-spec';
 import { compileFromKey, ACT_KEY_PREFIX, type CompileResult } from '@wcag-bot/gate0';
 import {
   applySetup,
@@ -93,7 +93,13 @@ function settleNote(s: SettleResult): string {
 
 /** Where the substrate renders. Mirrors `substrateUrl` without needing a spec. */
 function urlOf(substrate: Substrate): string {
-  return substrate.kind === 'component' ? substrate.harnessUrl : substrate.url;
+  if (substrate.kind === 'component') {
+    if (!substrate.harnessUrl) {
+      throw new Error('component substrate is missing harnessUrl after resolution');
+    }
+    return substrate.harnessUrl;
+  }
+  return substrate.url;
 }
 
 function withUrl(substrate: Substrate, url: string): Substrate {
@@ -157,6 +163,28 @@ export async function runTicket(
   });
 
   try {
+    let substrate: Substrate;
+    try {
+      substrate = resolveSubstrate(input.substrate, input.repoRoot);
+    } catch (err) {
+      const message = err instanceof SpecValidationError ? err.message : String(err);
+      return escalate(
+        {
+          ...base(
+            'classify',
+            `substrate could not be resolved: ${message}`,
+            'When harnessPath is set, supply repoRoot and ensure harnessPath is a valid repo-relative path. ' +
+              'When harnessPath is absent, supply harnessUrl directly.',
+          ),
+          kind: 'RUNNER-FAULT',
+          error: message,
+          errorName: err instanceof Error ? err.constructor.name : 'Error',
+          substrateLeft: 'clean',
+        },
+        clock(),
+      );
+    }
+
     /* ---- 1. classify — prose to a key + prose params ---------------------- */
     let t = clock();
     let classification = input.classification;
@@ -221,15 +249,15 @@ export async function runTicket(
       if (opened) return undefined;
       const at = clock();
       try {
-        opened = await openSession(input.substrate);
+        opened = await openSession(substrate);
         // D15's left-open half. The default opener checks this too, but
         // `openSession` is INJECTED — the live-Apex harness hand-rolled its own
         // and measured a login page for twelve steps because HTTP 200 is what
         // an identity provider returns. A check that only exists inside one
         // opener protects only the callers who did not need protecting, so the
         // runner re-asks the question of whatever opener it was handed.
-        assertLandedOnRequestedOrigin(urlOf(input.substrate), opened.session.page.url());
-        record('open', 'ok', `${urlOf(input.substrate)}${why}`, at);
+        assertLandedOnRequestedOrigin(urlOf(substrate), opened.session.page.url());
+        record('open', 'ok', `${urlOf(substrate)}${why}`, at);
         return undefined;
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
@@ -242,7 +270,7 @@ export async function runTicket(
               'is reachable, then re-run. Nothing about this ticket has been measured.',
           ),
           kind: 'SUBSTRATE-UNAVAILABLE',
-          url: urlOf(input.substrate),
+          url: urlOf(substrate),
           error: message,
         };
       }
@@ -317,13 +345,16 @@ export async function runTicket(
           title: input.ticket.title,
           body: input.ticket.body,
         },
-        substrate: withUrl(input.substrate, url),
+        substrate: withUrl(substrate, url),
         ...(targetSelector ? { targetSelector } : {}),
         ...(input.componentPath ? { componentPath: input.componentPath } : {}),
         ...(input.scope ? { scope: input.scope } : {}),
+        // harnessPath→URL agreement is checked only against the baseline fixture.
+        // Patched compiles point harnessUrl at the staged copy on purpose.
+        ...(input.repoRoot && url === baselineUrl ? { repoRoot: input.repoRoot } : {}),
       });
 
-    const baselineUrl = urlOf(input.substrate);
+    const baselineUrl = urlOf(substrate);
     const compiled = compileAt(baselineUrl);
     if (!compiled.ok) {
       return escalate(

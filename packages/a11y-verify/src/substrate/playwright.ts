@@ -118,7 +118,16 @@ const ENGINES = { chromium, firefox, webkit } as const;
 
 /** Resolve the address of the thing under test from the spec's substrate. */
 export function substrateUrl(spec: AssertionSpec): string {
-  return spec.substrate.kind === 'component' ? spec.substrate.harnessUrl : spec.substrate.url;
+  if (spec.substrate.kind === 'component') {
+    const { harnessUrl } = spec.substrate;
+    if (!harnessUrl) {
+      throw new Error(
+        'component substrate is missing harnessUrl — resolve harnessPath with repoRoot before opening',
+      );
+    }
+    return harnessUrl;
+  }
+  return spec.substrate.url;
 }
 
 /**

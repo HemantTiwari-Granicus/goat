@@ -128,6 +128,11 @@ export interface RunTicketInput {
   /** Where the thing under test renders. Also carries `setup`. */
   readonly substrate: Substrate;
   /**
+   * Absolute path to the repository root. Required when `substrate.harnessPath`
+   * is set — used to derive `harnessUrl` from the repo-relative fixture path.
+   */
+  readonly repoRoot?: string;
+  /**
    * Skip step 1 by supplying the classification directly.
    *
    * The production path is host-as-classifier (PHASE3 §6): the editor's model

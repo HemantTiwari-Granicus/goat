@@ -39,6 +39,11 @@ export interface CompileOptions {
   readonly ticket: AssertionSpec['ticket'];
   readonly substrate: Substrate;
   /**
+   * Repo root for deriving `harnessUrl` from `substrate.harnessPath`. Required
+   * when the substrate carries a harnessPath.
+   */
+  readonly repoRoot?: string;
+  /**
    * Element(s) under test. Defaults to the rule's own applicability selector,
    * which is the right scope when the ticket does not name a narrower one.
    */
@@ -115,7 +120,7 @@ export function compileFromRule(opts: CompileOptions): CompileResult {
 
   // Validate our own output before handing it downstream: a template bug should
   // surface here, not as a confusing gate failure three layers away.
-  return validateOwnOutput(spec, opts.actRuleId);
+  return validateOwnOutput(spec, opts.actRuleId, opts.repoRoot);
 }
 
 /**
@@ -126,7 +131,11 @@ export function compileFromRule(opts: CompileOptions): CompileResult {
  * a new shape that fails the schema must escalate here rather than reaching a
  * gate, which would report it as a property of the page.
  */
-function validateOwnOutput(spec: AssertionSpec, label: string): CompileResult {
+function validateOwnOutput(
+  spec: AssertionSpec,
+  label: string,
+  repoRoot?: string,
+): CompileResult {
   // A behaviour assertion whose params the gate does not read is a template bug
   // that used to ship as a working spec. `escape-closes` reads `target`; this
   // file emitted `dialog`; the gate dropped it in silence and evaluated the
@@ -152,7 +161,7 @@ function validateOwnOutput(spec: AssertionSpec, label: string): CompileResult {
   }
 
   try {
-    return { ok: true, spec: parseSpec(spec) };
+    return { ok: true, spec: parseSpec(spec, repoRoot ? { repoRoot } : undefined) };
   } catch (err) {
     const issues =
       err && typeof err === 'object' && 'issues' in err
@@ -189,6 +198,8 @@ export interface CompileKeyOptions {
   readonly targetSelector?: string;
   readonly componentPath?: string;
   readonly scope?: AssertionSpec['scope'];
+  /** See `CompileOptions.repoRoot`. */
+  readonly repoRoot?: string;
 }
 
 /**
@@ -233,6 +244,7 @@ export function compileFromKey(opts: CompileKeyOptions): CompileResult {
       ...(opts.targetSelector ? { targetSelector: opts.targetSelector } : {}),
       ...(opts.componentPath ? { componentPath: opts.componentPath } : {}),
       ...(opts.scope ? { scope: opts.scope } : {}),
+      ...(opts.repoRoot ? { repoRoot: opts.repoRoot } : {}),
     });
   }
 
@@ -303,7 +315,7 @@ export function compileFromKey(opts: CompileKeyOptions): CompileResult {
     scope: opts.scope ?? DEFAULT_SCOPE,
   });
 
-  return validateOwnOutput(spec, key);
+  return validateOwnOutput(spec, key, opts.repoRoot);
 }
 
 /** Every key the compiler accepts, with the params each requires. */
