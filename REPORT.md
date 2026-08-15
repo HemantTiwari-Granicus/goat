@@ -231,24 +231,35 @@ Four findings from adversarial review of the initial harness, all closed this ro
 
 ### 6.1 Tests added
 
-`eval/mosaic/test/acceptance.test.mjs` now has **59 tests** (was 51):
+`eval/mosaic/test/acceptance.test.mjs` now has **60 tests** (was 51):
 
 - cleanup failure on an otherwise-successful run → exit 6, not 0
 - unrecognized verdict on either arm → exit 5
 - `performEmergencyCleanup` over fakes: stops Storybook, removes tracked worktrees, verifies port,
-  idempotent on second call
+  idempotent on second call; **spawn-to-tracked window** — cleanup during the post-spawn ready-await
+  still group-kills via `onSpawned` registration (fails on pre-fix code that registered only after
+  `await deps.startStorybook`)
 
 **Signal-path gap (documented honestly):** a true subprocess SIGINT test (spawn `acceptance.mjs`,
 interrupt mid-Storybook-boot, assert cleanup) is not practical in the vitest fake suite — it would
 need a long-running real Storybook boot. The trap's cleanup routine is tested directly via
 `performEmergencyCleanup`; the handler wiring is straightforward `process.once` → that function.
 
+### 6.5 Spawn-to-tracked window fix (micro, no live smoke re-run)
+
+`startStorybookProcess` now registers the spawned child for emergency cleanup synchronously at
+`spawn()` — before the 500 ms ready-await — via `onSpawned` / `setActiveServer`. Invariant stated
+in source: no await may sit between spawn and cleanup registration.
+
+**Live smoke not re-run** for this internal harness change; §6.3 remains the last recorded real run.
+Gates: `pnpm build` / `pnpm typecheck` / `pnpm test` only.
+
 ### 6.2 Gates (this worktree, after fix round)
 
 ```
 $ pnpm build       # EXIT 0
 $ pnpm typecheck   # EXIT 0
-$ pnpm test        # EXIT 0 — 1761 tests, 0 failed (eval/mosaic: 59/59)
+$ pnpm test        # EXIT 0 — 1762 tests, 0 failed (eval/mosaic: 60/60)
 ```
 
 ### 6.3 Real smoke run — re-run after fix round

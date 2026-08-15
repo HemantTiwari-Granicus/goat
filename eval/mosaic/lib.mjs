@@ -517,7 +517,7 @@ function runCommand(cmd, args, { cwd, log, timeoutMs } = {}) {
  * plus whatever Vite spawns) with one signal to `-pid` rather than hoping each
  * layer forwards SIGTERM.
  */
-async function startStorybookProcess(cwd, port, { log } = {}) {
+async function startStorybookProcess(cwd, port, { log, onSpawned } = {}) {
   const child = spawn(
     'pnpm',
     [
@@ -556,17 +556,7 @@ async function startStorybookProcess(cwd, port, { log } = {}) {
     exitInfo = { error: err.message };
   });
 
-  // Long enough to surface an immediate spawn failure (bad cwd, missing
-  // binary) without pretending to confirm full startup — that is the HTTP
-  // poll's job, run by the caller against the exact URL it is about to verify.
-  await delay(500);
-  if (exited) {
-    throw new Error(
-      `storybook process for port ${port} in ${cwd} exited immediately (${JSON.stringify(exitInfo)}):\n${tail}`,
-    );
-  }
-
-  return {
+  const server = {
     async stop() {
       if (exited || child.exitCode !== null || child.killed) return;
       await new Promise((res) => {
@@ -597,6 +587,24 @@ async function startStorybookProcess(cwd, port, { log } = {}) {
     tail: () => tail,
     pid: child.pid,
   };
+
+  // Invariant: no await may sit between spawn() and cleanup registration — a
+  // signal in that window must still group-kill the detached storybook tree.
+  if (onSpawned) onSpawned(server);
+  else setActiveServer(server);
+
+  // Long enough to surface an immediate spawn failure (bad cwd, missing
+  // binary) without pretending to confirm full startup — that is the HTTP
+  // poll's job, run by the caller against the exact URL it is about to verify.
+  await delay(500);
+  if (exited) {
+    clearActiveServer();
+    throw new Error(
+      `storybook process for port ${port} in ${cwd} exited immediately (${JSON.stringify(exitInfo)}):\n${tail}`,
+    );
+  }
+
+  return server;
 }
 
 async function waitForHttp200(url, timeoutMs, intervalMs = 500) {
@@ -685,8 +693,8 @@ export function createDefaultDeps({ log = () => {} } = {}) {
         timeoutMs: 5 * 60_000,
       });
     },
-    async startStorybook(cwd, port) {
-      return startStorybookProcess(cwd, port, { log });
+    async startStorybook(cwd, port, hooks = {}) {
+      return startStorybookProcess(cwd, port, { log, ...hooks });
     },
     async waitForHttp200(url, timeoutMs) {
       await waitForHttp200(url, timeoutMs);
@@ -745,8 +753,7 @@ export async function runArm({ armName, ref, opts, spec, deps }) {
       await deps.buildEsm(workDir);
 
       log(`starting storybook on port ${opts.port}`);
-      server = await deps.startStorybook(workDir, opts.port);
-      setActiveServer(server);
+      server = await deps.startStorybook(workDir, opts.port, { onSpawned: setActiveServer });
 
       const iframeUrl = canonicalIframeUrl(opts);
       log(`waiting for HTTP 200 at ${iframeUrl}`);

@@ -432,9 +432,11 @@ function fakeDeps(overrides = {}) {
     async buildEsm(cwd) {
       calls.push(['buildEsm', cwd]);
     },
-    async startStorybook(cwd, port) {
+    async startStorybook(cwd, port, { onSpawned } = {}) {
       calls.push(['startStorybook', cwd, port]);
-      return { async stop() { stopped.push(port); } };
+      const handle = { async stop() { stopped.push(port); } };
+      onSpawned?.(handle);
+      return handle;
     },
     async waitForHttp200(url) {
       calls.push(['waitForHttp200', url]);
@@ -645,11 +647,67 @@ describe('performEmergencyCleanup (signal-path seam)', () => {
     const second = await performEmergencyCleanup({ deps });
     expect(second.failures).toEqual([]);
   });
+
+  it('stops storybook registered at spawn before the ready-await completes', async () => {
+    const stopped = [];
+    let releaseReady;
+    let atReadyAwait;
+    const readyGate = new Promise((resolve) => {
+      releaseReady = resolve;
+    });
+    const reachedReadyAwait = new Promise((resolve) => {
+      atReadyAwait = resolve;
+    });
+    const deps = {
+      log: () => {},
+      async gitWorktreeRemove() {},
+      async waitForPortFree() {},
+      async mkTempWorktreeDir() {
+        return '/tmp/fake';
+      },
+      async gitWorktreeAdd() {},
+      async installDeps() {},
+      async buildEsm() {},
+      async waitForHttp200() {},
+      async runGate() {
+        return { verdict: 'FAIL', evidence: 'fake' };
+      },
+      async startStorybook(_cwd, _port, { onSpawned } = {}) {
+        const server = {
+          pid: 4242,
+          async stop() {
+            stopped.push(true);
+          },
+        };
+        onSpawned?.(server);
+        atReadyAwait();
+        await readyGate;
+        return server;
+      },
+    };
+    beginActiveRun(opts, deps);
+    const armPromise = runArm({
+      armName: 'fix',
+      ref: undefined,
+      opts,
+      spec: { substrate: { kind: 'component' } },
+      deps,
+    });
+
+    await reachedReadyAwait;
+    const { failures } = await performEmergencyCleanup({ deps });
+    expect(failures).toEqual([]);
+    expect(stopped).toEqual([true]);
+
+    releaseReady();
+    await armPromise;
+  });
 });
 
 /**
  * A true subprocess SIGINT test (spawn acceptance.mjs, interrupt mid-run, assert
  * cleanup) is not practical in this vitest suite — it would need a long-running
  * real Storybook boot. The `performEmergencyCleanup` tests above exercise the
- * trap's cleanup routine directly; see REPORT.md §6 for the documented gap.
+ * trap's cleanup routine directly, including the spawn-to-tracked window via a
+ * fake `startStorybook` that mirrors the ready-await; see REPORT.md §6.
  */
