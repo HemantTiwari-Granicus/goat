@@ -19,7 +19,8 @@
   "dependencies": {
     "@wcag-bot/assertion-spec": "workspace:*",
     "@wcag-bot/codemod": "workspace:*",
-    "@wcag-bot/inference": "workspace:*"
+    "@wcag-bot/inference": "workspace:*",
+    "@wcag-bot/skills": "workspace:*"
   },
 
   "license": "UNLICENSED",

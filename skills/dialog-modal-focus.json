@@ -1,0 +1,114 @@
+{
+  "id": "dialog-modal-focus",
+  "reviewStatus": "DRAFT",
+  "reviewNote": "DRAFT pending human review 2026-08-14/15 (LEARNING.md §8 decision 4). Do not treat as REVIEWED until signed off.",
+  "appliesTo": {
+    "ruleKeys": [
+      "pattern:dialog-focus-management",
+      "pattern:focus-moves-into-region-on-open",
+      "pattern:composite-arrow-boundary",
+      "pattern:composite-arrow-traversal"
+    ]
+  },
+  "sources": [
+    {
+      "title": "WAI-ARIA APG: Dialog (Modal) Pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+      "retrieved": "2026-08-13"
+    },
+    {
+      "title": "WAI-ARIA 1.2: dialog role / aria-modal",
+      "url": "https://www.w3.org/TR/wai-aria-1.2/#dialog",
+      "retrieved": "2026-08-13"
+    },
+    {
+      "title": "HTML-AAM: dialog element accessibility mappings",
+      "url": "https://www.w3.org/TR/html-aam-1.0/#el-dialog",
+      "retrieved": "2026-08-13"
+    },
+    {
+      "title": "W3C ARIA-AT modal-dialog priority-1 assertions (vendored)",
+      "retrieved": "2026-08-13",
+      "vendorRef": "@wcag-bot/aria-at-data pattern modal-dialog"
+    },
+    {
+      "title": "MDN: Popover API (behaviour ≠ dialog role)",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using",
+      "retrieved": "2026-08-13"
+    },
+    {
+      "title": "web.dev: The inert attribute",
+      "url": "https://web.dev/articles/inert",
+      "retrieved": "2026-08-13"
+    }
+  ],
+  "guidance": "Dialog / modal focus management (4584 + 5192 class).\n\n1. Modal dialog while open: Tab/Shift+Tab cycle inside the dialog; Escape dismisses; opening moves focus into the dialog (APG Dialog Modal). role=dialog + aria-modal=true on the container; name via aria-labelledby or aria-label.\n\n2. Popover API ≠ dialog. Browsers may light-dismiss, splice Tab order, toggle aria-expanded on popovertarget — they do NOT assign dialog/menu/tooltip roles, do NOT focus-trap, do NOT inert the page. Do not bolt a modal trap onto a light-dismiss popover; do not classify popover tickets as pattern:dialog-focus-management without an author dialog role.\n\n3. Close-path ordering with inert / aria-hidden: lift inert (or aria-hidden) on the background BEFORE restoring focus to the invoker, then hide the overlay shell. Restoring focus into a still-inert ancestor is a silent no-op (focus jumps to body). Prefer inert over aria-hidden for backgrounds; aria-hidden alone leaves ghost Tab stops (act:6cfa84 / axe aria-hidden-focus).\n\n4. Native <dialog showModal()>: author content behind the dialog must be unreachable; Tab may leave into browser chrome. Do not FAIL a native modal because focus reached the address bar. Custom APG traps that cycle forever inside are for non-native overlays — do not prevent leaving to UA chrome on native modals.\n\n5. Repair wrong existing keyboard logic; do not stack a second keydown handler beside a broken one (see antiPatterns). Additive listeners report success while focus still escapes.\n\n6. Focus return to the invoker on close is APG-required; the catalogue has no key yet (NO_KEY focus-returns-to-invoker) — still implement it when authoring a dialog fix; the oracle can decide the behaviour assertion when a hand-built spec includes it.\n\n7. Portalled dialogs (MUI): Escape / trap selectors must name the dialog itself, not an outer drawer that also listens for Escape.",
+  "antiPatterns": [
+    {
+      "id": "second-keyboard-handler",
+      "summary": "Injecting a second keydown / roving-tabindex listener beside an existing broken handler. Focus still escapes; the transform reports success. Refuse and escalate when the composite or dialog already binds keydown.",
+      "evidence": "DMSMVR-5192 (founding defect); apply-roving-tabindex refusal guard"
+    },
+    {
+      "id": "dialog-pattern-on-popover",
+      "summary": "Applying modal focus-trap / aria-modal recipes to a Popover API surface that should stay light-dismiss. Breaks expected Esc/light-dismiss and invents a dialog role the platform did not give.",
+      "evidence": "UNIQUE-CASES §4.1"
+    },
+    {
+      "id": "inert-before-restore",
+      "summary": "Setting inert or aria-hidden on the invoker's ancestor before .focus() on close. Focus restore silently fails; user lands on body or stays in a fading overlay.",
+      "evidence": "UNIQUE-CASES §4.2"
+    },
+    {
+      "id": "fail-native-tab-to-chrome",
+      "summary": "Treating Tab reaching browser chrome from a native showModal() dialog as a keyboard trap failure. Wrong for native modals; traps author content behind the dialog, not UA UI.",
+      "evidence": "UNIQUE-CASES §4.3; G6 no-keyboard-trap history"
+    }
+  ],
+  "atNotes": [
+    "ARIA-AT modal-dialog P1 covers role/name/description and reading-cursor containment at dialog edges under aria-modal — import from @wcag-bot/aria-at-data; do not restate assertion CSV here.",
+    "aria-modal=true without actually inerting background content harms AT users who then cannot perceive outside content while keyboard users still can (APG warning).",
+    "Legacy aria-hidden on the page behind a dialog: dialog must NOT be a descendant of an aria-hidden subtree (APG).",
+    "No live NVDA/JAWS/VO re-check in this draft (UNIQUE-CASES §10); atNotes that depend on AT product quirks stay lore until a reviewer logs a dated observation."
+  ],
+  "testableClaims": [
+    {
+      "id": "trap-while-open",
+      "claim": "While a modal dialog is open, Tab cycles inside it and does not reach author content behind it.",
+      "oracle": "G6 focus-trapped-in-dialog"
+    },
+    {
+      "id": "escape-dismisses",
+      "claim": "Escape dismisses the open dialog.",
+      "oracle": "G6 escape-closes"
+    },
+    {
+      "id": "focus-on-open",
+      "claim": "Activating the opener moves focus into the dialog/region.",
+      "oracle": "G6 focus-moves-into-region-on-open"
+    },
+    {
+      "id": "aria-hidden-focusable",
+      "claim": "A focusable control must not sit under aria-hidden=true.",
+      "oracle": "G1 axe aria-hidden-focus (act:6cfa84)"
+    }
+  ],
+  "lore": [
+    {
+      "id": "popover-guards-not-role",
+      "claim": "Popover API may set aria-expanded / Tab splice / Esc dismiss without assigning dialog role or a focus trap. Specialist write-ups; Safari may omit some guards. Re-check before encoding as a gate."
+    },
+    {
+      "id": "inert-restore-order",
+      "claim": "Correct close sequence is lift-inert → restore focus synchronously → then hide overlay. Chrome warns on focused aria-hidden. Close-path stranding is easy for open-state-only vacuity to miss."
+    },
+    {
+      "id": "native-tab-to-chrome",
+      "claim": "APA/WHATWG reading of native modal dialogs: Tab may enter browser UI; must not reach author content behind. Encoded partly in G6; keep as lore for authoring until a dedicated native vs custom fixture pair is REVIEWED."
+    },
+    {
+      "id": "focus-return-no-key",
+      "claim": "APG requires focus return to the invoker on close; catalogue key absent (NO_KEY_DEFECTS). G6 can decide focus-returns-to-invoker on a hand-built spec."
+    }
+  ]
+}

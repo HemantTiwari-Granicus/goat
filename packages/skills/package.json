@@ -1,0 +1,27 @@
+{
+  "name": "@wcag-bot/skills",
+  "version": "0.0.1",
+  "description": "Prepared knowledge packs for hard interactive a11y classes. Loaded into the fix prompt by rule key; never into verification.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@wcag-bot/aria-at-data": "workspace:*",
+    "@wcag-bot/assertion-spec": "workspace:*",
+    "zod": "^4.0.5"
+  },
+  "devDependencies": {
+    "@wcag-bot/a11y-verify": "workspace:*",
+    "@wcag-bot/gate0": "workspace:*"
+  },
+  "license": "UNLICENSED"
+}

@@ -210,6 +210,17 @@ const cursorFixer = createCursorFixProvider({
   // test-hook path is exercised, but showing a model a file it must not edit is
   // an invitation, and the prompt budget is finite.
   sources: (req) => ({ ok: true, sources: { repoRoot: stageForModel(req.ticket.key), files: [SOURCE_REL] } }),
+  // Pinned, not omitted: this harness IS the permanent skills-off baseline
+  // (LEARNING.md §6: "10/10 phase5-fallback" stays the baseline forever) and
+  // §4's measurement discipline is "skill presence the only variable". Two of
+  // these ten tickets (DMSMVR-4584, DMSMVR-5192) match the dialog-modal-focus
+  // skill's `appliesTo.ruleKeys` — `@wcag-bot/skills`' `resolveSkillsMode`
+  // defaults to `'on'`, so leaving this field out would have silently turned
+  // "the baseline" into "the baseline, except for two tickets, depending on
+  // which skills happen to exist on a given day". Do not remove this pin;
+  // flip it only inside a harness that is deliberately measuring the A/B
+  // delta (see `eval/skills/ab.mjs`, which renders both sides explicitly).
+  skills: 'off',
 });
 
 const isModelPatch = (patch) => (patch.provenance ?? '').startsWith('model:');

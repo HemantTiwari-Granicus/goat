@@ -100,3 +100,5 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 - [`docs/history/sessions/2026-08-15-headless-driver.md`](./history/sessions/2026-08-15-headless-driver.md) — cost lever 1: the headless per-ticket driver and budget cap.
 - [`docs/history/sessions/2026-08-15-ledger-repair.md`](./history/sessions/2026-08-15-ledger-repair.md) — L0 ledger: eight integrity defects fixed, the degenerate-fingerprint blocker pinned and deferred.
 - [`docs/history/sessions/2026-08-15-parallel-plans-session.md`](./history/sessions/2026-08-15-parallel-plans-session.md) — cost ladder + repo reorg run in parallel; the rename to `goat`.
+- [`docs/history/sessions/2026-08-15-s0-skills.md`](./history/sessions/2026-08-15-s0-skills.md) — S0: the skill file format, rule-key loader, and the first skill (dialog/modal focus).
+- [`docs/history/sessions/2026-08-15-skills-repair.md`](./history/sessions/2026-08-15-skills-repair.md) — S0 repair: schema fail-open, prompt-structure injection, and the silent skills-on eval baseline.

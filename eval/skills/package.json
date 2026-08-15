@@ -1,0 +1,12 @@
+{
+  "name": "@wcag-bot/eval-skills",
+  "private": true,
+  "type": "module",
+  "description": "Skills A/B harness: prompt-on vs prompt-off for 4584/5192. Live model deltas pending.",
+  "dependencies": {
+    "@wcag-bot/assertion-spec": "workspace:*",
+    "@wcag-bot/codemod": "workspace:*",
+    "@wcag-bot/fix-agent": "workspace:*",
+    "@wcag-bot/skills": "workspace:*"
+  }
+}

@@ -44,7 +44,7 @@
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { checkScope, type PatchFile, type PatchProvenance } from '@wcag-bot/assertion-spec';
+import { checkScope, withSkillIds, type PatchFile, type PatchProvenance } from '@wcag-bot/assertion-spec';
 import { buildPatch, measureHouseStyle, type HouseStyle } from '@wcag-bot/codemod';
 import type {
   AttemptTelemetry,
@@ -58,6 +58,15 @@ import type {
   TelemetryValue,
 } from '@wcag-bot/runner';
 import { UNMEASURED, UNMEASURED_RAW_TOKENS } from '@wcag-bot/runner';
+import {
+  loadSkillCatalog,
+  renderSkillsSection,
+  resolveSkillsMode,
+  skillsForRuleKey,
+  type SkillCatalog,
+} from '@wcag-bot/skills';
+// `createCursorInvoker` is no longer imported here: provider selection moved
+// behind `resolveInvoker` (provider-select.js), which builds the invoker.
 import { resolveCursorBinary } from './cursor.js';
 import { parseModelReply, type ModelPatchDocument } from './parse.js';
 import {
@@ -280,6 +289,7 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
   const timeoutMs = config.timeoutMs ?? DEFAULT_MODEL_TIMEOUT_MS;
   const maxAttempts = config.maxAttempts ?? MAX_MODEL_ATTEMPTS;
   const scratchRoot = config.scratchRoot ?? tmpdir();
+  const skillsOpt = config.skills;
 
   // An explicitly empty or whitespace-only providerId is a usage error, not a
   // value to interpolate: the same class as the contradictory case just
@@ -432,7 +442,12 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
     // inferred. A repo that spells screen-reader text one way and gets a patch
     // spelling it the other passes every gate and is rejected in review.
     const houseStyle = measureHouseStyle(sources);
-    const basePrompt = renderFixPrompt({ req, sources, houseStyle });
+    const { prompt: basePrompt, skillIds } = buildPromptWithSkills(
+      req,
+      sources,
+      houseStyle,
+      skillsOpt,
+    );
 
     const promptBytes = Buffer.byteLength(basePrompt, 'utf8');
     if (promptBytes > MAX_PROMPT_BYTES) {
@@ -488,6 +503,7 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
         invocation.reply.length,
         provenance,
         finalizeTelemetry(telemetry),
+        skillIds,
       );
     }
 
@@ -497,6 +513,57 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
       finalizeTelemetry(telemetry),
     );
   };
+}
+
+/**
+ * Render the fix prompt, injecting skills under the remaining byte budget.
+ *
+ * Skills truncate first: the bare prompt (ticket + assertions + sources) is
+ * rendered, then skills fill whatever is left under `MAX_PROMPT_BYTES`. If the
+ * splice would still overflow, skills are dropped entirely — never the ticket.
+ */
+export function buildPromptWithSkills(
+  req: FixRequest,
+  sources: readonly SourceFile[],
+  houseStyle: HouseStyle,
+  skillsOpt: CursorFixProviderConfig['skills'],
+): { readonly prompt: string; readonly skillIds: readonly string[] } {
+  const bare = renderFixPrompt({ req, sources, houseStyle });
+  const mode = resolveSkillsMode(
+    typeof skillsOpt === 'object' && skillsOpt !== null ? skillsOpt.mode : skillsOpt,
+  );
+  if (mode === 'off') return { prompt: bare, skillIds: [] };
+
+  const dir =
+    typeof skillsOpt === 'object' && skillsOpt !== null && skillsOpt.dir !== undefined
+      ? skillsOpt.dir
+      : undefined;
+  let catalog: SkillCatalog;
+  try {
+    catalog = loadSkillCatalog(dir);
+  } catch {
+    // A missing or broken skills dir must not crash the fixer — author without
+    // skills rather than refuse the ticket.
+    return { prompt: bare, skillIds: [] };
+  }
+
+  const matched = skillsForRuleKey(req.compileKey, catalog);
+  if (matched.length === 0) return { prompt: bare, skillIds: [] };
+
+  const remaining = MAX_PROMPT_BYTES - Buffer.byteLength(bare, 'utf8');
+  const rendered = renderSkillsSection(matched, Math.max(0, remaining));
+  if (rendered.section === '') return { prompt: bare, skillIds: [] };
+
+  const withSkills = renderFixPrompt({
+    req,
+    sources,
+    houseStyle,
+    skillsSection: rendered.section,
+  });
+  if (Buffer.byteLength(withSkills, 'utf8') > MAX_PROMPT_BYTES) {
+    return { prompt: bare, skillIds: [] };
+  }
+  return { prompt: withSkills, skillIds: rendered.includedIds };
 }
 
 /* ------------------------------------------------------------------------- *
@@ -651,6 +718,7 @@ function finishPatch(
   replyLength: number,
   provenance: PatchProvenance,
   telemetry: AttemptTelemetry,
+  skillIds: readonly string[] = [],
 ): ModelFixOutcome {
   // The model's own decline. Its reason is the escalation's reason: nothing is
   // gained by paraphrasing it, and a refusal with its author's words is what a
@@ -757,7 +825,12 @@ function finishPatch(
     );
   }
 
-  const patch: Patch = { ...built.patch, provenance };
+  // Skill ids ride provenance (`docs/learning.md` §4) so efficacy is auditable
+  // per PR. The base stamp is the *resolved* provider (D1), not a literal — so
+  // the two facts compose: which model authored it, and which skills it was
+  // shown. `withSkillIds` is a no-op when no skill reached the prompt, which is
+  // what keeps every pre-skills provenance assertion byte-identical.
+  const patch: Patch = { ...built.patch, provenance: withSkillIds(provenance, skillIds) };
   return { ok: true, patch, telemetry };
 }
 

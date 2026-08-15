@@ -47,3 +47,6 @@ packages/act-corpus/data/cases-patched/
 # the directory's contract is still documented for a fresh checkout.
 ledger/*
 !ledger/README.md
+
+# A/B measurement output from eval/skills/ab.mjs — a run artifact, not a source.
+eval/skills/results/
