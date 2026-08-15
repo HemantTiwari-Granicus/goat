@@ -611,7 +611,13 @@ export function createTools(store: SessionStore): ToolDefinition[] {
             additionalProperties: { type: ['string', 'number'] },
           },
           targetSelector: { type: 'string' },
-          componentPath: { type: 'string' },
+          componentPath: {
+            type: 'string',
+            description:
+              'Repo-relative path of the component the patch touches, e.g. "src/components/Foo.tsx". ' +
+              'Never absolute — ledger records must be portable across checkouts, and when the ' +
+              'ledger is on an absolute path fails every write for this run.',
+          },
           scope: {
             type: 'object',
             description:
@@ -698,36 +704,50 @@ export function createTools(store: SessionStore): ToolDefinition[] {
           ...(args['fixHint'] === undefined ? {} : { fixHint: args['fixHint'] }),
         };
 
-        const { resolveLedgerActivation, createLedgerSink, ledgerStatusLine } = await import(
+        const { resolveLedgerActivation, createLedgerSink, ledgerOutcomeLine } = await import(
           '@wcag-bot/ledger'
         );
-        let ledgerLine = 'ledger: off';
+        let activation: ReturnType<typeof resolveLedgerActivation> = { enabled: false };
         let ledgerSink: ((result: unknown) => Promise<void>) | undefined;
+        const tally: { written: number; failed: number; lastReason?: string } = { written: 0, failed: 0 };
         try {
-          const activation = resolveLedgerActivation({
+          activation = resolveLedgerActivation({
             ...(ledgerDir !== undefined ? { flag: ledgerDir } : {}),
             ...(targetRepo !== undefined ? { targetRepoFlag: targetRepo } : {}),
             env: process.env,
           });
-          ledgerLine = ledgerStatusLine(activation);
-          if (activation.enabled) {
-            const sink = createLedgerSink({
-              rootDir: activation.rootDir,
-              targetRepo: activation.targetRepo,
-              ...(componentPath !== undefined ? { componentPath } : {}),
-            });
-            ledgerSink = async (runResult: unknown) => {
-              await sink.sink(runResult as Parameters<typeof sink.sink>[0]);
-            };
-          }
         } catch (err) {
-          return badCall(err instanceof Error ? err.message : String(err));
+          // A ledger CONFIGURATION error — a stray WCAG_BOT_LEDGER with no
+          // target repo, say — must never block the run it was never
+          // allowed to gate (F7 / LEARNING.md §0). Degrade to off, name why,
+          // and let the ticket run anyway.
+          activation = { enabled: false, misconfigured: err instanceof Error ? err.message : String(err) };
+        }
+        if (activation.enabled) {
+          const sink = createLedgerSink({
+            rootDir: activation.rootDir,
+            targetRepo: activation.targetRepo,
+            ...(componentPath !== undefined ? { componentPath } : {}),
+          });
+          ledgerSink = async (runResult: unknown) => {
+            const outcome = await sink.sink(runResult as Parameters<typeof sink.sink>[0]);
+            if (outcome.ok) {
+              tally.written += 1;
+            } else {
+              tally.failed += 1;
+              tally.lastReason = outcome.reason;
+            }
+          };
         }
 
         const result = await runTicketWithSession(store, input, {
           ...(fixerModule === undefined ? {} : { fixerModule }),
           ...(ledgerSink ? { ledger: ledgerSink } : {}),
         });
+        // Computed AFTER the run, from what was actually written — never
+        // from activation alone (F3). A write failure can never read as
+        // "ledger: on" with the reason discarded.
+        const ledgerLine = ledgerOutcomeLine(activation, tally);
 
         if (result.status === 'unclassified') {
           return text(`NOT CLASSIFIED — ${result.reason}`, json({ status: 'unclassified' }));
@@ -753,6 +773,7 @@ export function createTools(store: SessionStore): ToolDefinition[] {
           json({
             status: 'ran',
             ledger: ledgerLine,
+            ledgerWrites: { written: tally.written, failed: tally.failed, reason: tally.lastReason ?? null },
             fixer: result.fixer,
             fixerProvides: result.fixerProvides,
             result: result.result,
