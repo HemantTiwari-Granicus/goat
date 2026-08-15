@@ -1,0 +1,17 @@
+{
+  "arm": "classify",
+  "ticketKey": "DMSMVR-4209",
+  "runIndex": 3,
+  "condition": "prose",
+  "expectedKey": "pattern:generic-wrapper-has-no-aria-label",
+  "success": false,
+  "status": "accepted",
+  "predictedKey": null,
+  "abstained": true,
+  "abstainKey": "abstain:too-vague",
+  "reason": "too-vague: The ticket’s core defect is unnecessary aria-label on non-interactive wrapper divs (record-title / record-sub-info), which would be pattern:generic-wrapper-has-no-aria-label, but it never states how many such wrappers must match, so the required count slot cannot be filled.",
+  "attemptsUsed": 1,
+  "wallClockMs": 71593,
+  "completedAt": "2026-08-14T09:00:23.012Z",
+  "binary": "cursor-agent"
+}

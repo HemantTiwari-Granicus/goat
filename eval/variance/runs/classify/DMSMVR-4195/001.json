@@ -1,0 +1,17 @@
+{
+  "arm": "classify",
+  "ticketKey": "DMSMVR-4195",
+  "runIndex": 1,
+  "condition": "prose",
+  "expectedKey": "pattern:focus-moves-into-region-on-open",
+  "success": false,
+  "status": "accepted",
+  "predictedKey": null,
+  "abstained": true,
+  "abstainKey": "abstain:ambiguous",
+  "reason": "ambiguous: The ticket states both that focus stays on the search input when the overlay opens (pattern:focus-moves-into-region-on-open: trigger opens region but focus does not land inside it) and that the overlay cannot be closed with Escape/a close control returning focus to the search input (pattern:dialog-focus-management). The deciding fact is whether Escape/dismiss-and-return fails on its own, or whether the only observed defect is that opening the overlay leaves focus on the search input.",
+  "attemptsUsed": 1,
+  "wallClockMs": 48410,
+  "completedAt": "2026-08-14T09:13:29.987Z",
+  "binary": "cursor-agent"
+}

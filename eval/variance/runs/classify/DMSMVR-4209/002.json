@@ -1,0 +1,17 @@
+{
+  "arm": "classify",
+  "ticketKey": "DMSMVR-4209",
+  "runIndex": 2,
+  "condition": "prose",
+  "expectedKey": "pattern:generic-wrapper-has-no-aria-label",
+  "success": true,
+  "status": "accepted",
+  "predictedKey": "pattern:generic-wrapper-has-no-aria-label",
+  "abstained": false,
+  "abstainKey": null,
+  "reason": null,
+  "attemptsUsed": 1,
+  "wallClockMs": 56760,
+  "completedAt": "2026-08-14T08:59:11.418Z",
+  "binary": "cursor-agent"
+}

@@ -1,0 +1,17 @@
+{
+  "arm": "classify",
+  "ticketKey": "DMSMVR-5110",
+  "runIndex": 1,
+  "condition": "prose",
+  "expectedKey": "pattern:composite-arrow-traversal",
+  "success": true,
+  "status": "accepted",
+  "predictedKey": "pattern:composite-arrow-traversal",
+  "abstained": false,
+  "abstainKey": null,
+  "reason": null,
+  "attemptsUsed": 1,
+  "wallClockMs": 90682,
+  "completedAt": "2026-08-14T09:33:12.088Z",
+  "binary": "cursor-agent"
+}

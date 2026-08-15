@@ -1,0 +1,17 @@
+{
+  "arm": "classify",
+  "ticketKey": "DMSMVR-4913",
+  "runIndex": 4,
+  "condition": "prose",
+  "expectedKey": "act:97a4e1",
+  "success": false,
+  "status": "accepted",
+  "predictedKey": null,
+  "abstained": true,
+  "abstainKey": "abstain:no-key",
+  "reason": "no-key: The ticket asks for visible text labels on summary toolbar icon actions (Restore and peers) for consistency with other buttons. No catalogue key asserts that interactive controls expose visible label text; act:97a4e1 only asserts a non-empty accessible name, which this ticket never claims is missing (icon-only can still be named via aria/tooltip). 'Sensible names' is also a descriptiveness judgment with no key.",
+  "attemptsUsed": 1,
+  "wallClockMs": 46496,
+  "completedAt": "2026-08-14T08:51:58.668Z",
+  "binary": "cursor-agent"
+}

@@ -1,0 +1,17 @@
+{
+  "arm": "classify",
+  "ticketKey": "DMSMVR-4913",
+  "runIndex": 3,
+  "condition": "prose",
+  "expectedKey": "act:97a4e1",
+  "success": false,
+  "status": "accepted",
+  "predictedKey": null,
+  "abstained": true,
+  "abstainKey": "abstain:no-key",
+  "reason": "no-key: The ticket reports that summary toolbar actions (Restore and peers such as Edit, Delete, Approve) are icon-only / inconsistent and should show visible text labels (and matching tooltips). No catalogue key asserts that controls must expose visible label text or that toolbar labels must be consistent; act:97a4e1 only asserts a non-empty accessible name, which the ticket never states is empty or missing.",
+  "attemptsUsed": 1,
+  "wallClockMs": 59656,
+  "completedAt": "2026-08-14T08:51:12.171Z",
+  "binary": "cursor-agent"
+}

@@ -1,0 +1,17 @@
+{
+  "arm": "classify",
+  "ticketKey": "DMSMVR-4195",
+  "runIndex": 3,
+  "condition": "prose",
+  "expectedKey": "pattern:focus-moves-into-region-on-open",
+  "success": true,
+  "status": "accepted",
+  "predictedKey": "pattern:focus-moves-into-region-on-open",
+  "abstained": false,
+  "abstainKey": null,
+  "reason": null,
+  "attemptsUsed": 1,
+  "wallClockMs": 95109,
+  "completedAt": "2026-08-14T09:16:22.854Z",
+  "binary": "cursor-agent"
+}
