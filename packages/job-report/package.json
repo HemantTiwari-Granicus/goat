@@ -1,0 +1,26 @@
+{
+  "name": "@wcag-bot/job-report",
+  "version": "0.0.1",
+  "description": "Typed JSON for build jobs and refuters (TICKET-CALIBRATION.md §9) — the 'Fixed./Left open:' prose tell as a schema field, plus a driver-facing routing helper that decides nothing.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.0.5"
+  },
+  "license": "UNLICENSED"
+}
