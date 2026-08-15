@@ -19,6 +19,7 @@
  *     lets the escalation paths be tested without a browser.
  */
 import type {
+  AnyRefusalCause,
   AssertionSpec,
   PatchFile,
   PatchProvenance,
@@ -360,6 +361,30 @@ export type FixOutcome =
   | {
       readonly ok: false;
       readonly reason: string;
+      /**
+       * Who this refusal belongs to, **as a value** — set by a producer that
+       * already knows its own cause, in `@wcag-bot/fix-agent`'s or
+       * `@wcag-bot/codemod`'s vocabulary (`AnyRefusalCause` is their union,
+       * declared once in `@wcag-bot/assertion-spec` so neither package has to
+       * import the other).
+       *
+       * **Preferred over parsing `reason`.** `refusalDispositionFromOutcome` in
+       * `run.ts` is the one place that reads this field, and it takes
+       * precedence over anything recovered from the rendered string — a
+       * producer that sets both must keep them in agreement itself; the runner
+       * does not reconcile a disagreement, it trusts the field. Absent means
+       * "this producer did not attach one", not "infrastructure" or "ticket";
+       * the runner then falls back to `dispositionOfRenderedRefusal(reason)`,
+       * the only route before Bug 1 (2026-08-15) — kept for producers that
+       * still only emit text, most visibly the fallback fixer's composed
+       * "primary refused, then secondary refused" reason, which deliberately
+       * carries no `cause` because two providers can disagree on who owns it.
+       *
+       * A value present but unmapped by either disposition table resolves to
+       * `null`, exactly like an unrecognised bracket — this field cannot grow
+       * the vocabulary by itself, only an explicit map entry can.
+       */
+      readonly cause?: AnyRefusalCause;
       /** Every provider that ran, in order. Present only from a composed fixer. */
       readonly attempted?: readonly FixAttempt[];
     };
