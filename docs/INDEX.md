@@ -38,6 +38,7 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 
 ## docs/plans/ (phase specs and proposals)
 
+- [`docs/plans/2026-08-15-batch-two-headless.md`](./plans/2026-08-15-batch-two-headless.md) — batch two: ten mosaic tickets, headless Claude Code, smarter every commit.
 - [`docs/plans/2026-08-15-repo-reorg.md`](./plans/2026-08-15-repo-reorg.md) — this repo-reorganization plan.
 - [`docs/plans/capabilities-plan.md`](./plans/capabilities-plan.md) — capabilities plan: real ATs, geometry, cross-browser.
 - [`docs/plans/phase3.md`](./plans/phase3.md) — Phase 3: ticket prose → compile key + params.
