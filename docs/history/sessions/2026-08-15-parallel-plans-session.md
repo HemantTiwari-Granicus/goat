@@ -85,22 +85,69 @@ No specId moved. Nothing needed re-pinning.
    definition in ADR 0005 safe for a before/after comparison when the orchestration goes
    headless.
 
-## Open — nothing here is merged
+## Final state — everything above landed
 
-Branches carry the work; seven were terminated mid-task and their partial state is committed
-as `WIP — INCOMPLETE, DO NOT MERGE`.
+After the session limit reset, all seven terminated agents were resumed and every branch
+merged. Tagged **`generation-5-cost-ladder`**.
 
-- **Repairs briefed and unfinished:** `work/cost-telemetry` (C1), `work/cost-brief-template`
-  (C5 redesign), `work/cost-structured-outputs` (C6), `learn/L0-ledger`, `learn/S0-skills`.
-- **Builds unfinished:** `work/cost-driver` (headless driver + budget cap — cost lever 1, the
-  ~35% item; it had reported "all four mutations caught" before dying),
-  `work/cost-sweep-script` (scripted sweep).
+| Final gate | Result |
+|---|---|
+| `pnpm test` | **2392 passed**, exit 0 |
+| `pnpm build` / `typecheck` | exit 0 |
+| `eval/phase2` | 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED |
+| `eval/phase4` | 38/38 decidable |
+| repo shape / doc links | green (root = 2 files, all docs indexed) |
+
+**Cost §9's entire "sequencing before batch two" list is now merged:** telemetry, the L0
+ledger, component dossiers, the headless driver + budget cap, and the brief template — plus
+the adopted items (structured outputs, the scripted sweep).
+
+Branches went 45 → 11; worktrees 31 → 11.
+
+### What the resumed agents added beyond their briefs
+
+- **Driver:** two bypasses that mutation testing never reached. A duplicate refuter finding id
+  defeated full-coverage-or-abstain (Sets deduped it), so an unjudged blocker read as an
+  overruled one — **the bypass landed on stop-the-line**. And gated ports received live
+  references, letting a `BriefRenderer` rewrite the spec the oracle verifies against. Its own
+  lesson is the keeper: *a mutation proves a test is not vacuous; it does not prove a property
+  is exhaustively enforced.*
+- **Telemetry:** the blocker-1 class ("absent telemetry becomes a confident number") had **four
+  more sites**, three live. And enumerating every `invoke()` found classify's call genuinely
+  outside any accumulator — measured at the seam, dropped because `ClassifierResult`'s contract
+  is frozen, and now recorded as an explicit unmeasured segment so such runs report INCOMPLETE
+  rather than zero.
+- **Brief lint:** redesigned from echo-similarity to grounding **density**, which beats the
+  verbosity attack by construction. Held out 12 sections written by a separate agent barred
+  from reading the lint code, after thresholds were frozen: 10/12 caught, and 11 of those 12
+  came from the density channel rather than the length floor. It refused to tune away the two
+  survivors.
+- **Sweep:** found that `eval/phase2/run.mjs` and `calibrate-full.mjs` contain **zero
+  `process.exit` calls** — they always exit 0. Any gate reading them by exit code was reading
+  nothing. They must be judged by printed headline.
+
+### Two mistakes made and corrected
+
+1. **A botched merge.** Resolving the ledger conflicts by concatenating both sides produced
+   non-compiling code twice — two sides sharing a `/**` opener, and two sides sharing a block
+   closer. Both parents parsed alone, which identified the composition as the fault. Rule:
+   *"both sides only added things" does not make concatenation safe; only non-shared enclosing
+   syntax does.* The working technique was `diff base ours > p; patch theirs < p`.
+2. **`phase2 exit 0` was cited as evidence all session.** It never meant anything (see above).
+   The headline counts were the real evidence throughout.
+
+## Still open
+
+
+
 - **`packages/dossier` is merged but unrefuted** — unwired, so blast radius is zero.
+- **`learn/L1-recall` is blocked**, not merely unmerged: class-tier recall is "same rule key +
+  same node fingerprint", and the fingerprint collides everything onto one constant. See
+  `docs/branch-triage.md` for a verdict on every remaining unmerged branch.
+- **The driver's rework caps are unenforced** — `qe-cap-hit` is a dead edge nothing emits, so a
+  caller can loop rework rounds forever.
 - **Reorg P2 (full)** — CLAUDE.md diet, merging the four next-queues into one roadmap,
   merging `edgecases.md` into `unique-cases.md`. Deliberately deferred: the plan scopes it as
   judgment work to review with the user. All four queues moved intact.
-- **Reorg P4 (Turborepo)** — not started; dropped to protect time for the rename.
-- **Reorg P3.2 (branch GC)** — not started. 28 merged branches and their worktrees are
-  candidates; the 10 unmerged ones need a triage verdict each first.
 - **No git remote.** Reorg P0 step 2 needs the user's GitHub auth and publishes the repo, so
   it was not done unattended. Local tag + `~/wcag-bot-backups/*.bundle` cover the loss risk.
