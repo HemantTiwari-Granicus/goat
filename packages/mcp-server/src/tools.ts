@@ -127,7 +127,9 @@ const SUBSTRATE_SCHEMA = {
   description:
     'Where the thing under test renders. "component" is an isolated harness (Storybook or ' +
     'equivalent) and is the only substrate the fix loop may iterate on; "page" is a whole page ' +
-    'and runs at most once as pre-PR confirmation.',
+    'and runs at most once as pre-PR confirmation. This tool accepts harnessUrl (or page url) only — ' +
+    'not harnessPath and not repoRoot. A substrate carrying harnessPath without repoRoot is a usage ' +
+    'error at compile time, so file:// harness URLs compiled here remain path-sensitive by design.',
   properties: {
     kind: { type: 'string', enum: ['component', 'page'] },
     url: { type: 'string', description: 'kind=page: the page URL (file:// is accepted).' },

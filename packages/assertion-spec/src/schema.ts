@@ -8,6 +8,7 @@
  * unvalidated spec is unvalidated model output driving a filesystem-mutating loop.
  */
 import { z } from 'zod';
+import { normalizeHarnessPath } from './harness-path.js';
 
 /** 1 = MUST (gate-enforcing), 2 = SHOULD, 3 = MAY. */
 export const PrioritySchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
@@ -57,14 +58,52 @@ export const SetupStepSchema = z.discriminatedUnion('do', [
  * hermetic and addressable (ARCHITECTURE.md §1). `page` runs at most once per
  * run as pre-PR confirmation and never inside the loop.
  */
-export const SubstrateSchema = z.discriminatedUnion('kind', [
-  z.object({
+/**
+ * Repo-relative POSIX path to a file-backed harness fixture.
+ *
+ * Included in `specId` identity; `harnessUrl` is runtime-only when this is set,
+ * so parallel worktrees do not rewrite ids for the same logical fixture.
+ */
+const HarnessPathSchema = z.string().superRefine((raw, ctx) => {
+  try {
+    normalizeHarnessPath(raw);
+  } catch (err) {
+    const message =
+      err && typeof err === 'object' && 'issues' in err
+        ? ((err as { issues: readonly { message: string }[] }).issues[0]?.message ?? String(err))
+        : String(err);
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+  }
+});
+
+const ComponentSubstrateSchema = z
+  .object({
     kind: z.literal('component'),
-    harnessUrl: z.string().url(),
+    harnessUrl: z.string().url().optional(),
+    harnessPath: HarnessPathSchema.optional(),
     component: z.string().min(1),
     fixture: z.string().min(1),
     setup: z.array(SetupStepSchema).optional(),
-  }),
+  })
+  .superRefine((substrate, ctx) => {
+    if (substrate.harnessPath && substrate.harnessUrl) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'component substrate must carry harnessPath or harnessUrl, not both',
+        path: ['harnessPath'],
+      });
+    }
+    if (!substrate.harnessPath && !substrate.harnessUrl) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'component substrate requires harnessUrl or harnessPath',
+        path: ['harnessUrl'],
+      });
+    }
+  });
+
+export const SubstrateSchema = z.discriminatedUnion('kind', [
+  ComponentSubstrateSchema,
   z.object({
     kind: z.literal('page'),
     url: z.string().url(),

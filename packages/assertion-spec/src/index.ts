@@ -1,9 +1,32 @@
 import { createHash } from 'node:crypto';
-import { AssertionSpecSchema, type AssertionSpec, type Assertion } from './schema.js';
+import { AssertionSpecSchema, type AssertionSpec, type Assertion, type Substrate } from './schema.js';
+import { SpecValidationError } from './errors.js';
+import { resolveSubstrate } from './harness-path.js';
 
 export * from './schema.js';
 export * from './behavior-params.js';
+export * from './errors.js';
 export * from './refusal.js';
+export {
+  normalizeHarnessPath,
+  harnessUrlFromPath,
+  requireRepoRoot,
+  resolveComponentSubstrate,
+  resolveSubstrate,
+} from './harness-path.js';
+
+/**
+ * Substrate fields that carry absolute checkout paths are runtime-only when a
+ * stable repo-relative token is declared. Gates read `harnessUrl`/`url`; identity
+ * reads `harnessPath` instead so two worktrees compile the same `specId`.
+ */
+function substrateForIdentity(substrate: Substrate): unknown {
+  if (substrate.kind === 'component' && substrate.harnessPath) {
+    const { harnessUrl: _runtimeOnly, ...rest } = substrate;
+    return rest;
+  }
+  return substrate;
+}
 
 /** Stable stringify — key order must not change the hash. */
 function canonical(value: unknown): string {
@@ -23,8 +46,9 @@ function canonical(value: unknown): string {
  * The filesystem permission is the primary defence; this is the detector.
  */
 export function computeSpecId(spec: Omit<AssertionSpec, 'specId'> & { specId?: string }): string {
-  const { specId: _ignored, ...rest } = spec;
-  return createHash('sha256').update(canonical(rest)).digest('hex').slice(0, 32);
+  const { specId: _ignored, substrate, ...rest } = spec;
+  const identity = { ...rest, substrate: substrateForIdentity(substrate) };
+  return createHash('sha256').update(canonical(identity)).digest('hex').slice(0, 32);
 }
 
 export function withSpecId(spec: Omit<AssertionSpec, 'specId'>): AssertionSpec {
@@ -35,21 +59,21 @@ export function verifySpecId(spec: AssertionSpec): boolean {
   return computeSpecId(spec) === spec.specId;
 }
 
-export class SpecValidationError extends Error {
-  constructor(
-    message: string,
-    readonly issues: readonly { path: string; message: string }[],
-  ) {
-    super(message);
-    this.name = 'SpecValidationError';
-  }
+export interface ParseSpecOptions {
+  /** Required when `substrate.harnessPath` is set — derives the absolute `harnessUrl`. */
+  readonly repoRoot?: string;
 }
 
 /**
  * Parse and validate. Use for anything crossing a trust boundary — model output,
  * a file on disk, an MCP tool argument.
  */
-export function parseSpec(input: unknown): AssertionSpec {
+export function parseSpec(input: unknown, options?: ParseSpecOptions): AssertionSpec {
+  if (options?.repoRoot !== undefined && options.repoRoot.trim() === '') {
+    throw new SpecValidationError('repoRoot must not be empty or whitespace', [
+      { path: 'repoRoot', message: 'must not be empty or whitespace' },
+    ]);
+  }
   const result = AssertionSpecSchema.safeParse(input);
   if (!result.success) {
     const issues = result.error.issues.map((i) => ({
@@ -61,12 +85,17 @@ export function parseSpec(input: unknown): AssertionSpec {
       issues,
     );
   }
-  return result.data;
+  try {
+    return { ...result.data, substrate: resolveSubstrate(result.data.substrate, options?.repoRoot) };
+  } catch (err) {
+    if (err instanceof SpecValidationError) throw err;
+    throw err;
+  }
 }
 
 /** Parse and additionally require the content hash to match. */
-export function parseSpecStrict(input: unknown): AssertionSpec {
-  const spec = parseSpec(input);
+export function parseSpecStrict(input: unknown, options?: ParseSpecOptions): AssertionSpec {
+  const spec = parseSpec(input, options);
   if (!verifySpecId(spec)) {
     throw new SpecValidationError('specId does not match spec content — spec was modified', [
       { path: 'specId', message: 'content hash mismatch' },

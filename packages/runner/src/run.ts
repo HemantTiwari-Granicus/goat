@@ -20,6 +20,8 @@ import {
   checkScope,
   dispositionOfRenderedRefusal,
   isRefusalDisposition,
+  resolveSubstrate,
+  SpecValidationError,
   type AssertionSpec,
   type Substrate,
 } from '@wcag-bot/assertion-spec';
@@ -147,13 +149,35 @@ function settleNote(s: SettleResult): string {
 
 /** Where the substrate renders. Mirrors `substrateUrl` without needing a spec. */
 function urlOf(substrate: Substrate): string {
-  return substrate.kind === 'component' ? substrate.harnessUrl : substrate.url;
+  if (substrate.kind === 'component') {
+    if (!substrate.harnessUrl) {
+      throw new Error('component substrate is missing harnessUrl after resolution');
+    }
+    return substrate.harnessUrl;
+  }
+  return substrate.url;
 }
 
-function withUrl(substrate: Substrate, url: string): Substrate {
-  return substrate.kind === 'component'
-    ? { ...substrate, harnessUrl: url }
-    : { ...substrate, url };
+/**
+ * Verify against a navigation URL without putting that URL on the spec.
+ *
+ * When `harnessPath` carries identity, `parseSpec` rejects both path and URL on
+ * the same substrate. The runner's patched-arm override navigates separately;
+ * verify sees a URL-only substrate copy whose `specId` is unchanged.
+ */
+function specForVerify(target: AssertionSpec, url: string): AssertionSpec {
+  if (target.substrate.kind !== 'component') return target;
+  const { harnessPath: _identity, harnessUrl: _runtime, ...rest } = target.substrate;
+  return { ...target, substrate: { ...rest, harnessUrl: url } };
+}
+
+/** Gate 0 compile input: path-only when identity is repo-relative. */
+function substrateForCompile(substrate: Substrate): Substrate {
+  if (substrate.kind === 'component' && substrate.harnessPath) {
+    const { harnessUrl: _runtimeOnly, ...rest } = substrate;
+    return rest;
+  }
+  return substrate;
 }
 
 export async function runTicket(
@@ -211,6 +235,28 @@ export async function runTicket(
   });
 
   try {
+    let substrate: Substrate;
+    try {
+      substrate = resolveSubstrate(input.substrate, input.repoRoot);
+    } catch (err) {
+      const message = err instanceof SpecValidationError ? err.message : String(err);
+      return escalate(
+        {
+          ...base(
+            'classify',
+            `substrate could not be resolved: ${message}`,
+            'When harnessPath is set, supply repoRoot and ensure harnessPath is a valid repo-relative path. ' +
+              'When harnessPath is absent, supply harnessUrl directly.',
+          ),
+          kind: 'RUNNER-FAULT',
+          error: message,
+          errorName: err instanceof Error ? err.constructor.name : 'Error',
+          substrateLeft: 'clean',
+        },
+        clock(),
+      );
+    }
+
     /* ---- 1. classify — prose to a key + prose params ---------------------- */
     let t = clock();
     let classification = input.classification;
@@ -275,15 +321,15 @@ export async function runTicket(
       if (opened) return undefined;
       const at = clock();
       try {
-        opened = await openSession(input.substrate);
+        opened = await openSession(substrate);
         // D15's left-open half. The default opener checks this too, but
         // `openSession` is INJECTED — the live-Apex harness hand-rolled its own
         // and measured a login page for twelve steps because HTTP 200 is what
         // an identity provider returns. A check that only exists inside one
         // opener protects only the callers who did not need protecting, so the
         // runner re-asks the question of whatever opener it was handed.
-        assertLandedOnRequestedOrigin(urlOf(input.substrate), opened.session.page.url());
-        record('open', 'ok', `${urlOf(input.substrate)}${why}`, at);
+        assertLandedOnRequestedOrigin(urlOf(substrate), opened.session.page.url());
+        record('open', 'ok', `${urlOf(substrate)}${why}`, at);
         return undefined;
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
@@ -296,7 +342,7 @@ export async function runTicket(
               'is reachable, then re-run. Nothing about this ticket has been measured.',
           ),
           kind: 'SUBSTRATE-UNAVAILABLE',
-          url: urlOf(input.substrate),
+          url: urlOf(substrate),
           error: message,
         };
       }
@@ -355,7 +401,7 @@ export async function runTicket(
     t = clock();
     const targetSelector = input.targetSelector ?? resolution.targetSelector;
     const key = compileKey;
-    const compileAt = (url: string): CompileResult =>
+    const compile = (): CompileResult =>
       compileFromKey({
         key,
         // An ACT template declares no params and refuses any that are passed —
@@ -371,14 +417,19 @@ export async function runTicket(
           title: input.ticket.title,
           body: input.ticket.body,
         },
-        substrate: withUrl(input.substrate, url),
+        substrate: substrateForCompile(substrate),
         ...(targetSelector ? { targetSelector } : {}),
         ...(input.componentPath ? { componentPath: input.componentPath } : {}),
         ...(input.scope ? { scope: input.scope } : {}),
+        ...(substrate.kind === 'component' && substrate.harnessPath
+          ? { repoRoot: input.repoRoot }
+          : input.repoRoot
+            ? { repoRoot: input.repoRoot }
+            : {}),
       });
 
-    const baselineUrl = urlOf(input.substrate);
-    const compiled = compileAt(baselineUrl);
+    const baselineUrl = urlOf(substrate);
+    const compiled = compile();
     if (!compiled.ok) {
       return escalate(
         {
@@ -487,7 +538,7 @@ export async function runTicket(
       };
       await reset();
       return verify({
-        spec: target,
+        spec: specForVerify(target, url),
         run: declaration,
         gates: [...composeGates(reset)],
       });
@@ -865,32 +916,9 @@ export async function runTicket(
     /* ---- 9. verify the patched substrate — must PASS ---------------------- */
     t = clock();
     const patchedUrl = appliedUrl ?? patch.patchedSubstrateUrl ?? baselineUrl;
-    const patchedCompiled = compileAt(patchedUrl);
-    if (!patchedCompiled.ok) {
-      // Reached only if the compiler is not deterministic in its URL handling,
-      // which is a defect in Gate 0 rather than an outcome for this ticket. It
-      // still escalates rather than throwing: one broken key must not take down
-      // a batch of nine other tickets.
-      return escalate(
-        {
-          ...base(
-            'verify',
-            `Gate 0 refused the same key against the patched substrate: ${patchedCompiled.reason}`,
-            'A compiler defect, not a ticket outcome — the identical key compiled moments ago ' +
-              'against the unpatched URL. Report it with both URLs.',
-          ),
-          kind: 'GATE0-REFUSED',
-          compileKey,
-          refusal: patchedCompiled.refusal,
-          reason: patchedCompiled.reason,
-        },
-        t,
-      );
-    }
-    const patchedSpec = patchedCompiled.spec;
-    // Hoisted because step 10 re-runs this same check after re-applying the
-    // patch, and a different declaration there would make the two verdicts
-    // incomparable — "the fix is back" has to mean what it meant here.
+    // Patched navigation uses `overrideHarnessUrl` via `run(..., url)` — the
+    // compiled spec keeps baseline identity; specId is unchanged.
+    const patchedSpec = spec;
     const patchedRun: RunDeclaration = {
       patched: true,
       // Truthful, not a shortcut: verify() holds no before-scan at this step.

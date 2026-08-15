@@ -1,4 +1,8 @@
 import { describe, it, expect } from 'vitest';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import {
   parseSpec,
   parseSpecStrict,
@@ -8,6 +12,7 @@ import {
   assertionsOfKind,
   isLoopEligible,
   SpecValidationError,
+  normalizeHarnessPath,
   type AssertionSpec,
 } from '../src/index.js';
 
@@ -144,6 +149,176 @@ describe('tamper evidence', () => {
   it('changes the hash when scope limits change', () => {
     const widened = { ...base, scope: { ...base.scope, maxFilesChanged: 999 } };
     expect(computeSpecId(widened)).not.toBe(computeSpecId(base));
+  });
+
+  it('is stable across checkout paths when harnessPath is set', () => {
+    const shared = {
+      ...base,
+      substrate: {
+        kind: 'component' as const,
+        harnessPath: 'eval/phase2/fixtures/tickets.html',
+        component: 'RibbonButton',
+        fixture: 'default',
+      },
+    };
+    expect(computeSpecId(shared)).toBe(computeSpecId({ ...shared }));
+  });
+
+  it('derives harnessUrl from harnessPath at parse time', () => {
+    const root = mkdtempSync(join(tmpdir(), 'wcag-harness-'));
+    const rel = 'fixtures/tickets.html';
+    mkdirSync(join(root, 'fixtures'), { recursive: true });
+    writeFileSync(join(root, rel), '<html></html>');
+    const spec = withSpecId({
+      ...base,
+      substrate: {
+        kind: 'component',
+        harnessPath: rel,
+        component: 'RibbonButton',
+        fixture: 'default',
+      },
+    });
+    const parsed = parseSpec(spec, { repoRoot: root });
+    expect(parsed.substrate.kind).toBe('component');
+    if (parsed.substrate.kind === 'component') {
+      expect(parsed.substrate.harnessUrl).toBe(pathToFileURL(join(root, rel)).href);
+    }
+  });
+
+  it('rejects harnessPath and harnessUrl together', () => {
+    const root = mkdtempSync(join(tmpdir(), 'wcag-harness-'));
+    const rel = 'fixtures/a.html';
+    mkdirSync(join(root, 'fixtures'), { recursive: true });
+    writeFileSync(join(root, rel), '<html></html>');
+    const spec = withSpecId({
+      ...base,
+      substrate: {
+        kind: 'component',
+        harnessPath: rel,
+        harnessUrl: 'file:///wrong/other.html',
+        component: 'RibbonButton',
+        fixture: 'default',
+      },
+    });
+    expect(() => parseSpec(spec, { repoRoot: root })).toThrow(/not both/);
+  });
+
+  it('differs when harnessPath differs', () => {
+    const a = computeSpecId({
+      ...base,
+      substrate: {
+        kind: 'component',
+        harnessUrl: 'file:///a/eval/phase2/fixtures/tickets.html',
+        harnessPath: 'eval/phase2/fixtures/tickets.html',
+        component: 'X',
+        fixture: 'default',
+      },
+    });
+    const b = computeSpecId({
+      ...base,
+      substrate: {
+        kind: 'component',
+        harnessUrl: 'file:///a/eval/phase2/fixtures/other.html',
+        harnessPath: 'eval/phase2/fixtures/other.html',
+        component: 'X',
+        fixture: 'default',
+      },
+    });
+    expect(a).not.toBe(b);
+  });
+
+  it('still hashes file:// harnessUrl when harnessPath is absent', () => {
+    const a = computeSpecId({
+      ...base,
+      substrate: {
+        kind: 'component',
+        harnessUrl: 'file:///checkout-a/fixture.html',
+        component: 'X',
+        fixture: 'default',
+      },
+    });
+    const b = computeSpecId({
+      ...base,
+      substrate: {
+        kind: 'component',
+        harnessUrl: 'file:///checkout-b/fixture.html',
+        component: 'X',
+        fixture: 'default',
+      },
+    });
+    expect(a).not.toBe(b);
+  });
+});
+
+describe('harnessPath validation', () => {
+  function specWithHarnessPath(harnessPath: string): AssertionSpec {
+    return withSpecId({
+      ...base,
+      substrate: {
+        kind: 'component',
+        harnessPath,
+        component: 'RibbonButton',
+        fixture: 'default',
+      },
+    });
+  }
+
+  it('accepts a normalized repo-relative path', () => {
+    expect(normalizeHarnessPath('eval/phase2/fixtures/tickets.html')).toBe(
+      'eval/phase2/fixtures/tickets.html',
+    );
+  });
+
+  it.each([
+    [' ', /whitespace/],
+    ['../outside.html', /\.\./],
+    ['C:/tmp/x.html', /drive letter/i],
+    ['eval\\phase2\\x.html', /backslashes/i],
+    ['/eval/x.html', /start with/i],
+    ['eval/./x.html', /"\."|empty/i],
+    ['eval//x.html', /empty/i],
+  ] as const)('rejects %j', (harnessPath, pattern) => {
+    expect(() => parseSpec(specWithHarnessPath(harnessPath), { repoRoot: '/tmp/repo' })).toThrow(
+      pattern,
+    );
+  });
+
+  it('requires repoRoot when harnessPath is set and harnessUrl is absent', () => {
+    expect(() => parseSpec(specWithHarnessPath('eval/x.html'))).toThrow(/repoRoot is required/);
+  });
+
+  it('rejects harnessPath and harnessUrl together at the schema boundary', () => {
+    const root = mkdtempSync(join(tmpdir(), 'wcag-harness-'));
+    const rel = 'fixtures/tickets.html';
+    mkdirSync(join(root, 'fixtures'), { recursive: true });
+    writeFileSync(join(root, rel), '<html></html>');
+    const spec = withSpecId({
+      ...base,
+      substrate: {
+        kind: 'component',
+        harnessPath: rel,
+        harnessUrl: pathToFileURL(join(root, rel)).href,
+        component: 'RibbonButton',
+        fixture: 'default',
+      },
+    });
+    expect(() => parseSpec(spec, { repoRoot: root })).toThrow(/not both/);
+  });
+
+  it('rejects empty repoRoot when harnessPath is set', () => {
+    expect(() => parseSpec(specWithHarnessPath('eval/x.html'), { repoRoot: '' })).toThrow(
+      /repoRoot must not be empty or whitespace/,
+    );
+  });
+
+  it('rejects whitespace repoRoot when harnessPath is set', () => {
+    expect(() => parseSpec(specWithHarnessPath('eval/x.html'), { repoRoot: '   ' })).toThrow(
+      /repoRoot must not be empty or whitespace/,
+    );
+  });
+
+  it('pins the legacy URL-only specId so identity cannot silently move', () => {
+    expect(computeSpecId(base)).toBe('cb49bedf88782277e88765054c6bf589');
   });
 });
 

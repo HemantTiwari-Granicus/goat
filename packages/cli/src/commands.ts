@@ -661,6 +661,9 @@ function buildCompileInput(args: Args): { input: CompileSpecInput } | { error: s
   }
 
   const kind = args.flags['kind'] ?? 'page';
+  // This command accepts harnessUrl (or page url) only — not harnessPath and not
+  // repoRoot. A substrate carrying harnessPath without repoRoot fails at compile
+  // time; file:// specs compiled here therefore remain path-sensitive by design.
   const substrate: Substrate =
     kind === 'component'
       ? {
