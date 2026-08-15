@@ -790,8 +790,21 @@ async function runScenario(
         );
       }
 
-      if ((await page.locator(actions).count()) === 0) {
+      const actionsMatches = await page.locator(actions).count();
+      if (actionsMatches === 0) {
         return undecided(id, `${actions} matched no element`);
+      }
+      if (actionsMatches > 1) {
+        // The per-action selectors are built as `${actions} > <path>`, so a
+        // group selector matching more than one group makes them ambiguous
+        // too: `isFocused` accepts ANY match and `readCdpDescription` reads
+        // the FIRST, which can be a structurally identical element in a
+        // different group. That is a false PASS built from another element's
+        // description, so refuse the ambiguity rather than pick a group.
+        return undecided(
+          id,
+          `${actions} matched ${actionsMatches} elements; the group selector must identify exactly one group, or an action's description could be read from a different one`,
+        );
       }
 
       const focusables = await listFocusableInGroup(page, actions);
@@ -806,6 +819,15 @@ async function runScenario(
       // matches the ticket's "tabbing through the page actions".
       for (let i = 0; i < focusables.length; i++) {
         const target = focusables[i]!;
+        if (target.selector === null) {
+          // A focusable action the enumerator cannot address. Abstaining is the
+          // only safe answer: continuing would report a verdict for the group
+          // while ignoring one of its actions.
+          return undecided(
+            id,
+            `${target.label} in ${actions} sits behind a shadow boundary and cannot be addressed from the group, so its accessible description was never observed`,
+          );
+        }
         if (i === 0) {
           await page.locator(target.selector).first().focus().catch(() => undefined);
         } else {
@@ -1896,7 +1918,14 @@ async function describeActiveElement(page: Page): Promise<string> {
 }
 
 interface FocusableInGroup {
-  readonly selector: string;
+  /**
+   * `null` when the element is focusable but cannot be addressed by a CSS
+   * selector rooted at the group — it sits behind a shadow boundary. The
+   * caller must abstain rather than skip it: dropping a focusable action
+   * silently would let a group PASS while containing an action nobody looked
+   * at, which is a false PASS.
+   */
+  readonly selector: string | null;
   readonly label: string;
 }
 
@@ -1938,12 +1967,41 @@ async function listFocusableInGroup(page: Page, group: string): Promise<Focusabl
         if (el.id) {
           selector = '#' + CSS.escape(el.id);
         } else {
-          // Fall back to an nth match of the tag within the group — unique enough
-          // for the fixtures and for a triager reading the FAIL line.
-          const tag = el.tagName.toLowerCase();
-          const peers = Array.from(root.querySelectorAll(tag));
-          const index = peers.indexOf(el);
-          selector = sel + ' ' + tag + ' >> nth=' + index;
+          // Fall back to a :nth-child path down from the group.
+          //
+          // This MUST be valid CSS. The previous fallback emitted Playwright's
+          // own '>> nth=' engine syntax, which only the Playwright side
+          // understands: isFocused() and readCdpDescription() re-evaluate the
+          // selector in the page with querySelectorAll, where it throws
+          // SyntaxError and is swallowed by a catch. The measured effect was
+          // that every focusable element WITHOUT a DOM id abstained with
+          // "could not be focused" even while genuinely focused — so this
+          // scenario could only ever decide id-bearing markup, which the
+          // fixtures all are and real component output almost never is.
+          // It was also wrong for shadow content, where indexOf returned -1
+          // and produced 'nth=-1'.
+          const path = [];
+          let node = el;
+          while (node && node !== root) {
+            const parent = node.parentElement;
+            // No parentElement means a shadow boundary (or a detached node);
+            // a path from the light-DOM group cannot address it.
+            if (!parent) break;
+            const index = Array.prototype.indexOf.call(parent.children, node) + 1;
+            path.unshift(node.tagName.toLowerCase() + ':nth-child(' + index + ')');
+            node = parent;
+          }
+          if (node !== root) {
+            // Not addressable from the group root (a shadow boundary). Report
+            // it with a null selector so the caller ABSTAINS. Emitting a
+            // best-guess selector could resolve to a different element, and
+            // silently skipping it would let the group PASS with an action
+            // nobody measured — the previous code abstained here, and turning
+            // an abstention into a PASS is the one direction that is never safe.
+            selector = null;
+          } else {
+            selector = path.length ? sel + ' > ' + path.join(' > ') : sel;
+          }
         }
 
         const name =
