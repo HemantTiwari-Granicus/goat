@@ -81,6 +81,17 @@ export function createStagedCodemodFixer({ workDir, files, sourceRel }) {
     async fix(req) {
       const covered = COVERAGE[req.compileKey];
       if (!covered) {
+        // No `cause`, deliberately (Bug 1, 2026-08-15): this is the coverage
+        // table itself refusing, before any codemod has run — nothing in
+        // `@wcag-bot/codemod`'s `CodemodRefusalKind` describes "no transform
+        // exists for this key at all" (its members are about one named
+        // transform's own run: an unknown name, a missing param, a target it
+        // could not find). Inventing a member for it would be exactly the
+        // vocabulary growth CLAUDE.md warns against — a coverage gap in this
+        // EVAL HARNESS's own routing table, not a finding either real
+        // vocabulary has a slot for. Left honestly unclassified: the runner's
+        // `refusalDispositionFromOutcome` falls back to parsing `reason`,
+        // finds no bracket, and reports `disposition: null`.
         return {
           ok: false,
           reason:
@@ -90,6 +101,9 @@ export function createStagedCodemodFixer({ workDir, files, sourceRel }) {
       }
       const codemod = req.hint?.codemod;
       if (typeof codemod !== 'string') {
+        // Same decision, same reason: nobody chose a recipe is a fact about
+        // this harness's own dispatch, not about a codemod that ran and
+        // declined. No `cause` here either.
         return {
           ok: false,
           reason:
@@ -108,8 +122,23 @@ export function createStagedCodemodFixer({ workDir, files, sourceRel }) {
         files: [sourceRel],
       });
       if (!outcome.ok) {
+        // Bug 1 (2026-08-15): `outcome.kind` IS a real `CodemodRefusalKind` —
+        // the transform ran and declined for a reason the vocabulary already
+        // names (DMSMVR-5192 lands on `existing-behaviour` → `ticket`). It
+        // used to reach the runner only as `${kind}: ${reason}`, a colon-join
+        // neither `parseCodemodRefusalKind` nor `dispositionOfRenderedRefusal`
+        // can read (they parse a leading `[kind]`), so the cause was silently
+        // unrecoverable and every such escalation reported `disposition:
+        // null`. Fixed by attaching `cause` structurally rather than by
+        // reformatting `reason` into a bracket: a bracket here would be a
+        // THIRD string format claiming to carry the same fact the other two
+        // already do, which is the drift this fix exists to avoid. The
+        // colon-join in `reason` is therefore UNCHANGED on purpose — it is
+        // what a human reads, and DMSMVR-5192's escalation summary is
+        // byte-identical before and after this fix (see REPORT.md).
         return {
           ok: false,
+          cause: outcome.kind,
           reason:
             `${outcome.kind}: ${outcome.reason}` +
             (outcome.evidence?.length ? ` [${outcome.evidence.join('; ')}]` : ''),

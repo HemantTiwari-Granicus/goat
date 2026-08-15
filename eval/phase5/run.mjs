@@ -246,6 +246,10 @@ for (const { ticket, result } of escalated) {
   console.log(`  ${ticket.key} [${o.kind}] at step ${o.stepIndex} (${o.step})`);
   console.log(`    what : ${o.summary}`);
   console.log(`    do   : ${o.action}`);
+  // Printed because it used to be silent evidence: `disposition` decides which
+  // `do` sentence prints above, and nothing in this script's output named the
+  // value driving that choice — see HANDOFF-2026-08-15-bugs.md "Bug 1".
+  if ('disposition' in o) console.log(`    disp : ${o.disposition ?? 'null (unclassified)'}`);
   if ('reason' in o && o.reason) console.log(`    why  : ${o.reason}`);
   if ('baseline' in o && o.baseline) {
     console.log(
