@@ -1,0 +1,26 @@
+{
+  "name": "@wcag-bot/dossier",
+  "version": "0.0.1",
+  "description": "Component dossiers: a SHA-stamped, freshness-checked discovery asset that feeds authoring briefs only — never the verifier (LEARNING.md §0).",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}
