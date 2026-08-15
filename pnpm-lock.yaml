@@ -65,6 +65,16 @@ importers:
       playwright:
         specifier: ^1.62.1
         version: 1.62.1
+    devDependencies:
+      '@types/node':
+        specifier: ^22.10.5
+        version: 22.20.1
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+      vitest:
+        specifier: ^3.0.5
+        version: 3.2.7(@types/node@22.20.1)(tsx@4.23.12)
 
   eval/phase2:
     dependencies:
