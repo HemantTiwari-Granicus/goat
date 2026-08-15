@@ -11,6 +11,33 @@ function harnessPathIssue(message: string): never {
   ]);
 }
 
+function repoRootIssue(message: string): never {
+  throw new SpecValidationError(message, [{ path: 'repoRoot', message }]);
+}
+
+function bothPresentIssue(): never {
+  throw new SpecValidationError(
+    'component substrate must carry harnessPath or harnessUrl, not both',
+    [
+      {
+        path: 'substrate.harnessPath',
+        message: 'mutually exclusive with harnessUrl — supply one or the other',
+      },
+    ],
+  );
+}
+
+/** Reject absent, empty, or whitespace-only repo roots at the trust boundary. */
+export function requireRepoRoot(repoRoot: string | undefined): string {
+  if (repoRoot === undefined) {
+    repoRootIssue('repoRoot is required when substrate.harnessPath is set');
+  }
+  if (repoRoot !== repoRoot.trim() || repoRoot.trim() === '') {
+    repoRootIssue('repoRoot must not be empty or whitespace');
+  }
+  return repoRoot;
+}
+
 /**
  * Strict repo-relative POSIX path for file-backed harness fixtures.
  *
@@ -59,7 +86,7 @@ type ComponentSubstrate = Extract<Substrate, { kind: 'component' }>;
 
 /**
  * When `harnessPath` is set it is the single source of truth: derive
- * `harnessUrl` from `repoRoot` + path and hard-error on mismatch.
+ * `harnessUrl` from `repoRoot` + path. Callers must not supply both fields.
  */
 export function resolveComponentSubstrate(
   substrate: ComponentSubstrate,
@@ -75,35 +102,13 @@ export function resolveComponentSubstrate(
     return substrate;
   }
 
-  const path = normalizeHarnessPath(substrate.harnessPath);
-
   if (substrate.harnessUrl !== undefined) {
-    if (repoRoot === undefined || repoRoot.trim() === '') {
-      return { ...substrate, harnessPath: path };
-    }
-    const derived = harnessUrlFromPath(repoRoot, path);
-    if (substrate.harnessUrl !== derived) {
-      throw new SpecValidationError(
-        'harnessUrl disagrees with harnessPath-derived URL',
-        [
-          {
-            path: 'substrate.harnessUrl',
-            message: `expected ${derived} from repoRoot + harnessPath, got ${substrate.harnessUrl}`,
-          },
-        ],
-      );
-    }
-    return { ...substrate, harnessPath: path, harnessUrl: derived };
+    bothPresentIssue();
   }
 
-  if (repoRoot === undefined || repoRoot.trim() === '') {
-    throw new SpecValidationError(
-      'repoRoot is required when substrate.harnessPath is set and harnessUrl is absent',
-      [{ path: 'repoRoot', message: 'required to derive harnessUrl from harnessPath' }],
-    );
-  }
-
-  const derived = harnessUrlFromPath(repoRoot, path);
+  const path = normalizeHarnessPath(substrate.harnessPath);
+  const root = requireRepoRoot(repoRoot);
+  const derived = harnessUrlFromPath(root, path);
   return { ...substrate, harnessPath: path, harnessUrl: derived };
 }
 

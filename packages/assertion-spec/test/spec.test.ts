@@ -185,7 +185,7 @@ describe('tamper evidence', () => {
     }
   });
 
-  it('rejects harnessPath and harnessUrl that disagree', () => {
+  it('rejects harnessPath and harnessUrl together', () => {
     const root = mkdtempSync(join(tmpdir(), 'wcag-harness-'));
     const rel = 'fixtures/a.html';
     mkdirSync(join(root, 'fixtures'), { recursive: true });
@@ -200,7 +200,7 @@ describe('tamper evidence', () => {
         fixture: 'default',
       },
     });
-    expect(() => parseSpec(spec, { repoRoot: root })).toThrow(/disagree/);
+    expect(() => parseSpec(spec, { repoRoot: root })).toThrow(/not both/);
   });
 
   it('differs when harnessPath differs', () => {
@@ -284,26 +284,41 @@ describe('harnessPath validation', () => {
   });
 
   it('requires repoRoot when harnessPath is set and harnessUrl is absent', () => {
-    expect(() => parseSpec(specWithHarnessPath('eval/x.html'))).toThrow(/repoRoot/);
+    expect(() => parseSpec(specWithHarnessPath('eval/x.html'))).toThrow(/repoRoot is required/);
   });
 
-  it('accepts an already-resolved harnessPath + harnessUrl without repoRoot', () => {
+  it('rejects harnessPath and harnessUrl together at the schema boundary', () => {
     const root = mkdtempSync(join(tmpdir(), 'wcag-harness-'));
     const rel = 'fixtures/tickets.html';
     mkdirSync(join(root, 'fixtures'), { recursive: true });
     writeFileSync(join(root, rel), '<html></html>');
-    const harnessUrl = pathToFileURL(join(root, rel)).href;
     const spec = withSpecId({
       ...base,
       substrate: {
         kind: 'component',
         harnessPath: rel,
-        harnessUrl,
+        harnessUrl: pathToFileURL(join(root, rel)).href,
         component: 'RibbonButton',
         fixture: 'default',
       },
     });
-    expect(() => parseSpec(spec)).not.toThrow();
+    expect(() => parseSpec(spec, { repoRoot: root })).toThrow(/not both/);
+  });
+
+  it('rejects empty repoRoot when harnessPath is set', () => {
+    expect(() => parseSpec(specWithHarnessPath('eval/x.html'), { repoRoot: '' })).toThrow(
+      /repoRoot must not be empty or whitespace/,
+    );
+  });
+
+  it('rejects whitespace repoRoot when harnessPath is set', () => {
+    expect(() => parseSpec(specWithHarnessPath('eval/x.html'), { repoRoot: '   ' })).toThrow(
+      /repoRoot must not be empty or whitespace/,
+    );
+  });
+
+  it('pins the legacy URL-only specId so identity cannot silently move', () => {
+    expect(computeSpecId(base)).toBe('cb49bedf88782277e88765054c6bf589');
   });
 });
 

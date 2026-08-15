@@ -86,6 +86,13 @@ const ComponentSubstrateSchema = z
     setup: z.array(SetupStepSchema).optional(),
   })
   .superRefine((substrate, ctx) => {
+    if (substrate.harnessPath && substrate.harnessUrl) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'component substrate must carry harnessPath or harnessUrl, not both',
+        path: ['harnessPath'],
+      });
+    }
     if (!substrate.harnessPath && !substrate.harnessUrl) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

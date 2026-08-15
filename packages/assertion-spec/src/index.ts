@@ -9,6 +9,7 @@ export * from './errors.js';
 export {
   normalizeHarnessPath,
   harnessUrlFromPath,
+  requireRepoRoot,
   resolveComponentSubstrate,
   resolveSubstrate,
 } from './harness-path.js';
@@ -67,6 +68,11 @@ export interface ParseSpecOptions {
  * a file on disk, an MCP tool argument.
  */
 export function parseSpec(input: unknown, options?: ParseSpecOptions): AssertionSpec {
+  if (options?.repoRoot !== undefined && options.repoRoot.trim() === '') {
+    throw new SpecValidationError('repoRoot must not be empty or whitespace', [
+      { path: 'repoRoot', message: 'must not be empty or whitespace' },
+    ]);
+  }
   const result = AssertionSpecSchema.safeParse(input);
   if (!result.success) {
     const issues = result.error.issues.map((i) => ({
