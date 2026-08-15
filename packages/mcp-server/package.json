@@ -20,7 +20,8 @@
     "@wcag-bot/a11y-verify": "workspace:*",
     "@wcag-bot/assertion-spec": "workspace:*",
     "@wcag-bot/gate0": "workspace:*",
-    "@wcag-bot/inference": "workspace:*"
+    "@wcag-bot/inference": "workspace:*",
+    "@wcag-bot/ledger": "workspace:*"
   },
   "license": "UNLICENSED"
 }

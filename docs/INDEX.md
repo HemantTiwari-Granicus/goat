@@ -61,6 +61,7 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 
 ## docs/history/sessions/ (chronological session reports)
 
+- [`docs/history/sessions/2026-08-13-l0-ledger-writer.md`](./history/sessions/2026-08-13-l0-ledger-writer.md) — L0: the experience-ledger writer, as originally built.
 - [`docs/history/sessions/2026-08-14-a0-engine-tab.md`](./history/sessions/2026-08-14-a0-engine-tab.md) — A0: a Tab the engine ignored is not evidence about the markup.
 - [`docs/history/sessions/2026-08-14-b2-dead-lane.md`](./history/sessions/2026-08-14-b2-dead-lane.md) — B2: pin the dead assistive-tech lane.
 - [`docs/history/sessions/2026-08-14-classify-hardening.md`](./history/sessions/2026-08-14-classify-hardening.md) — classify-path hardening.
@@ -92,4 +93,5 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 - [`docs/history/sessions/2026-08-15-workspace-hygiene.md`](./history/sessions/2026-08-15-workspace-hygiene.md) — Phase 3.1: pnpm workspace globs and the three `allowBuilds` placeholders.
 - [`docs/history/sessions/2026-08-15-dossiers.md`](./history/sessions/2026-08-15-dossiers.md) — cost lever 2: SHA-stamped component dossiers, authoring-only.
 - [`docs/history/sessions/2026-08-15-headless-driver.md`](./history/sessions/2026-08-15-headless-driver.md) — cost lever 1: the headless per-ticket driver and budget cap.
+- [`docs/history/sessions/2026-08-15-ledger-repair.md`](./history/sessions/2026-08-15-ledger-repair.md) — L0 ledger: eight integrity defects fixed, the degenerate-fingerprint blocker pinned and deferred.
 - [`docs/history/sessions/2026-08-15-parallel-plans-session.md`](./history/sessions/2026-08-15-parallel-plans-session.md) — cost ladder + repo reorg run in parallel; the rename to `goat`.

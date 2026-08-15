@@ -531,6 +531,11 @@ export interface RunTicketOptions {
   /** Module exporting the fixer to inject. No default — see `resolveFixer`. */
   readonly fixerModule?: string;
   readonly env?: NodeJS.ProcessEnv;
+  /**
+   * Experience ledger sink (LEARNING.md §2). Opaque callback; this package does
+   * not import `@wcag-bot/ledger`. Absent means off; the CLI prints `ledger: off`.
+   */
+  readonly ledger?: (result: unknown) => void | Promise<void>;
 }
 
 export type RunTicketResult =
@@ -587,7 +592,11 @@ export async function runTicket(
   }
 
   try {
-    const result = await resolved.runner.runTicket(input, fixer.deps);
+    const deps =
+      opts.ledger === undefined
+        ? fixer.deps
+        : { ...fixer.deps, ledger: opts.ledger };
+    const result = await resolved.runner.runTicket(input, deps);
     return {
       status: 'ran',
       specifier: resolved.specifier,

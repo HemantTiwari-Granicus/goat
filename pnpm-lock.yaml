@@ -217,6 +217,9 @@ importers:
       '@wcag-bot/jira-adapter':
         specifier: workspace:*
         version: link:../jira-adapter
+      '@wcag-bot/ledger':
+        specifier: workspace:*
+        version: link:../ledger
       '@wcag-bot/mcp-server':
         specifier: workspace:*
         version: link:../mcp-server
@@ -303,6 +306,12 @@ importers:
         specifier: workspace:*
         version: link:../runner
 
+  packages/ledger:
+    dependencies:
+      zod:
+        specifier: ^4.0.5
+        version: 4.4.3
+
   packages/mcp-server:
     dependencies:
       '@wcag-bot/a11y-verify':
@@ -317,6 +326,9 @@ importers:
       '@wcag-bot/inference':
         specifier: workspace:*
         version: link:../inference
+      '@wcag-bot/ledger':
+        specifier: workspace:*
+        version: link:../ledger
 
   packages/runner:
     dependencies:

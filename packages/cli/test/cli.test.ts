@@ -15,7 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { parseArgs, run, USAGE, type Io } from '../src/commands.js';
 
 /** A capturing `Io`, with the buffers still reachable after the call. */
@@ -506,5 +506,203 @@ describe('wcag provider', () => {
   it('is documented in the usage, including that it costs no model call', () => {
     expect(USAGE).toContain('wcag provider [--json]');
     expect(USAGE).toContain('does NOT call the model');
+  it('documents ledger activation as never defaulted on', () => {
+    expect(USAGE).toContain('--ledger');
+    expect(USAGE).toContain('ledger: off');
+    expect(USAGE).toContain('wcag ledger stats');
+  });
+});
+
+const stubFixture = (name: string): string => new URL(`./${name}`, import.meta.url).href;
+
+describe('F3 — a ledger write failure turns a would-be success into exit 4', () => {
+  let previousRunner: string | undefined;
+  beforeEach(() => {
+    previousRunner = process.env['WCAG_BOT_RUNNER'];
+    process.env['WCAG_BOT_RUNNER'] = stubFixture('stub-runner-ledger.mjs');
+  });
+  afterEach(() => {
+    if (previousRunner === undefined) delete process.env['WCAG_BOT_RUNNER'];
+    else process.env['WCAG_BOT_RUNNER'] = previousRunner;
+  });
+
+  it('an absolute componentPath makes the write fail — exit 4, not 0, despite PR-READY', async () => {
+    const path = await tmpFile(
+      'input.json',
+      JSON.stringify({
+        ticket: { key: 'T-LEDGER-1', url: 'https://example.test/x', title: 't', body: '' },
+        substrate: { kind: 'page', url: 'https://example.test/' },
+        intendedScope: null,
+        classification: { key: 'act:97a4e1', params: {} },
+        componentPath: '/abs/not/repo/relative.tsx',
+      }),
+    );
+    const ledgerDir = await mkdtemp(join(tmpdir(), 'wcag-cli-ledger-'));
+    const { io: sink, out } = io();
+    const code = await run(
+      [
+        'run',
+        '--input', path,
+        '--fixer', stubFixture('stub-fixer.mjs'),
+        '--ledger', ledgerDir,
+        '--target-repo', 'apex',
+      ],
+      sink,
+    );
+    expect(code).toBe(4);
+    const text = out.join('\n');
+    expect(text).not.toContain('ledger: on');
+    expect(text).toMatch(/ledger: FAILED/);
+  });
+
+  it('the happy path (repo-relative componentPath) still prints "ledger: on" and exits 0', async () => {
+    const path = await tmpFile(
+      'input.json',
+      JSON.stringify({
+        ticket: { key: 'T-LEDGER-2', url: 'https://example.test/x', title: 't', body: '' },
+        substrate: { kind: 'page', url: 'https://example.test/' },
+        intendedScope: null,
+        classification: { key: 'act:97a4e1', params: {} },
+        componentPath: 'containers/react/src/Stub.tsx',
+      }),
+    );
+    const ledgerDir = await mkdtemp(join(tmpdir(), 'wcag-cli-ledger-'));
+    const { io: sink, out } = io();
+    const code = await run(
+      [
+        'run',
+        '--input', path,
+        '--fixer', stubFixture('stub-fixer.mjs'),
+        '--ledger', ledgerDir,
+        '--target-repo', 'apex',
+      ],
+      sink,
+    );
+    expect(code).toBe(0);
+    expect(out.join('\n')).toMatch(/^ledger: on/);
+  });
+});
+
+describe('F7 — a stray WCAG_BOT_LEDGER must not abort the run', () => {
+  let previousRunner: string | undefined;
+  let previousTargetRepo: string | undefined;
+  beforeEach(() => {
+    previousRunner = process.env['WCAG_BOT_RUNNER'];
+    previousTargetRepo = process.env['WCAG_BOT_TARGET_REPO'];
+    process.env['WCAG_BOT_RUNNER'] = stubFixture('stub-runner-ledger.mjs');
+    delete process.env['WCAG_BOT_TARGET_REPO'];
+  });
+  afterEach(() => {
+    if (previousRunner === undefined) delete process.env['WCAG_BOT_RUNNER'];
+    else process.env['WCAG_BOT_RUNNER'] = previousRunner;
+    if (previousTargetRepo === undefined) delete process.env['WCAG_BOT_TARGET_REPO'];
+    else process.env['WCAG_BOT_TARGET_REPO'] = previousTargetRepo;
+  });
+
+  it('WCAG_BOT_LEDGER with no target repo: the run proceeds, exit is the outcome\'s, stderr names it', async () => {
+    const path = await tmpFile(
+      'input.json',
+      JSON.stringify({
+        ticket: { key: 'T-LEDGER-3', url: 'https://example.test/x', title: 't', body: '' },
+        substrate: { kind: 'page', url: 'https://example.test/' },
+        intendedScope: null,
+        classification: { key: 'act:97a4e1', params: {} },
+      }),
+    );
+    const previousLedgerEnv = process.env['WCAG_BOT_LEDGER'];
+    process.env['WCAG_BOT_LEDGER'] = '/tmp/stray-ledger-from-env';
+    try {
+      const { io: sink, out, err } = io();
+      const code = await run(['run', '--input', path, '--fixer', stubFixture('stub-fixer.mjs')], sink);
+      // The run proceeded — exit is the outcome's (PR-READY → 0), not the
+      // usage-error 2 a ledger CONFIG problem used to produce.
+      expect(code).toBe(0);
+      expect(err.join('\n')).toMatch(/misconfigured.*target repo/i);
+      expect(out.join('\n')).toMatch(/ledger: off \(misconfigured:/);
+    } finally {
+      if (previousLedgerEnv === undefined) delete process.env['WCAG_BOT_LEDGER'];
+      else process.env['WCAG_BOT_LEDGER'] = previousLedgerEnv;
+    }
+  });
+});
+
+describe('F8 — --ledger false is an explicit off, never inherited from the environment', () => {
+  it('run: --ledger false wins over WCAG_BOT_LEDGER — the ledger stays off', async () => {
+    const path = await tmpFile(
+      'input.json',
+      JSON.stringify({
+        ticket: { key: 'T-LEDGER-4', url: 'https://example.test/x', title: 't', body: '' },
+        substrate: { kind: 'page', url: 'https://example.test/' },
+        intendedScope: null,
+        classification: { key: 'act:97a4e1', params: {} },
+      }),
+    );
+    const previousRunner = process.env['WCAG_BOT_RUNNER'];
+    const previousLedgerEnv = process.env['WCAG_BOT_LEDGER'];
+    process.env['WCAG_BOT_RUNNER'] = stubFixture('stub-runner-ledger.mjs');
+    process.env['WCAG_BOT_LEDGER'] = '/tmp/stray-ledger-from-env';
+    try {
+      const { io: sink, out } = io();
+      const code = await run(
+        ['run', '--input', path, '--fixer', stubFixture('stub-fixer.mjs'), '--ledger', 'false'],
+        sink,
+      );
+      expect(code).toBe(0);
+      expect(out.join('\n')).toMatch(/^ledger: off$/m);
+    } finally {
+      if (previousRunner === undefined) delete process.env['WCAG_BOT_RUNNER'];
+      else process.env['WCAG_BOT_RUNNER'] = previousRunner;
+      if (previousLedgerEnv === undefined) delete process.env['WCAG_BOT_LEDGER'];
+      else process.env['WCAG_BOT_LEDGER'] = previousLedgerEnv;
+    }
+  });
+
+  it('ledger stats --ledger false is a usage error, exit 2 — never an empty store named "false"', async () => {
+    const previousLedgerEnv = process.env['WCAG_BOT_LEDGER'];
+    process.env['WCAG_BOT_LEDGER'] = '/tmp/stray-ledger-from-env';
+    try {
+      const { io: sink, err } = io();
+      const code = await run(['ledger', 'stats', '--ledger', 'false'], sink);
+      expect(code).toBe(2);
+      expect(err.join('\n')).toMatch(/explicitly off/i);
+    } finally {
+      if (previousLedgerEnv === undefined) delete process.env['WCAG_BOT_LEDGER'];
+      else process.env['WCAG_BOT_LEDGER'] = previousLedgerEnv;
+    }
+  });
+});
+
+describe('wcag ledger stats', () => {
+  it('exits 2 when no store is named (never invents ./ledger)', async () => {
+    const { io: sink, err } = io();
+    const prev = process.env['WCAG_BOT_LEDGER'];
+    delete process.env['WCAG_BOT_LEDGER'];
+    try {
+      expect(await run(['ledger', 'stats'], sink)).toBe(2);
+      expect(err.join('')).toMatch(/never defaulted/i);
+    } finally {
+      if (prev !== undefined) process.env['WCAG_BOT_LEDGER'] = prev;
+    }
+  });
+
+  it('reports counts from a store', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'wcag-cli-ledger-'));
+    const { createLedgerWriter, buildLedgerRecord } = await import('@wcag-bot/ledger');
+    const writer = createLedgerWriter({ rootDir: dir, targetRepo: 'apex' });
+    await writer.append(
+      buildLedgerRecord({
+        snapshot: {
+          ticket: 'T-1',
+          compileKey: 'act:97a4e1',
+          specId: 's1',
+          outcome: { kind: 'PR-READY', patch: { files: [], changes: ['x'], provenance: 'codemod:x' } },
+        },
+        now: () => new Date('2026-08-13T12:00:00.000Z'),
+      }),
+    );
+    const { io: sink, out } = io();
+    expect(await run(['ledger', 'stats', '--ledger', dir, '--target-repo', 'apex'], sink)).toBe(0);
+    expect(out.join('\n')).toContain('1 record');
+    expect(out.join('\n')).toContain('act:97a4e1');
   });
 });

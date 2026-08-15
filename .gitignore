@@ -37,3 +37,12 @@ packages/act-corpus/data/cases-patched/
 
 # Turborepo task cache
 .turbo/
+# Experience ledger records (F11). This partially reverses LEARNING.md §8
+# decision 1, which committed the whole store: a record embeds fragments of
+# the TARGET repo's own source ("For Apex that is company code in a bot
+# repo"), so a routine `git add -A` here would commit a customer's code into
+# this repo. The metric substrate can be rebuilt by re-running tickets; a
+# leaked source fragment cannot be un-committed. README.md stays tracked so
+# the directory's contract is still documented for a fresh checkout.
+ledger/*
+!ledger/README.md

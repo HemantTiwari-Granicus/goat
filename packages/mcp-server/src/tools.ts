@@ -619,7 +619,13 @@ export function createTools(store: SessionStore): ToolDefinition[] {
             additionalProperties: { type: ['string', 'number'] },
           },
           targetSelector: { type: 'string' },
-          componentPath: { type: 'string' },
+          componentPath: {
+            type: 'string',
+            description:
+              'Repo-relative path of the component the patch touches, e.g. "src/components/Foo.tsx". ' +
+              'Never absolute — ledger records must be portable across checkouts, and when the ' +
+              'ledger is on an absolute path fails every write for this run.',
+          },
           scope: {
             type: 'object',
             description:
@@ -641,6 +647,18 @@ export function createTools(store: SessionStore): ToolDefinition[] {
               'fixer as a dependency so the transform layer can be replaced without touching the ' +
               'pipeline, and this server will not pick one on your behalf. WCAG_BOT_FIXER does ' +
               'the same job from the environment.',
+          },
+          ledgerDir: {
+            type: 'string',
+            description:
+              'Experience ledger store root. Absent (and WCAG_BOT_LEDGER unset) means off ' +
+              '(prints "ledger: off"). Never defaulted on. Requires targetRepo / WCAG_BOT_TARGET_REPO.',
+          },
+          targetRepo: {
+            type: 'string',
+            description:
+              'Per-tenant namespace inside the ledger store (ledger/<targetRepo>/records.jsonl). ' +
+              'Required when ledgerDir or WCAG_BOT_LEDGER is set.',
           },
           fixHint: {
             type: 'object',
@@ -673,6 +691,8 @@ export function createTools(store: SessionStore): ToolDefinition[] {
         const targetSelector = str(args, 'targetSelector');
         const componentPath = str(args, 'componentPath');
         const fixerModule = str(args, 'fixerModule');
+        const ledgerDir = str(args, 'ledgerDir');
+        const targetRepo = str(args, 'targetRepo');
         // The write boundary. Dropping it silently would widen what the patch is
         // allowed to touch to Gate 0's deliberately broad default, which is the
         // opposite of what a caller who passed one meant.
@@ -692,9 +712,50 @@ export function createTools(store: SessionStore): ToolDefinition[] {
           ...(args['fixHint'] === undefined ? {} : { fixHint: args['fixHint'] }),
         };
 
+        const { resolveLedgerActivation, createLedgerSink, ledgerOutcomeLine } = await import(
+          '@wcag-bot/ledger'
+        );
+        let activation: ReturnType<typeof resolveLedgerActivation> = { enabled: false };
+        let ledgerSink: ((result: unknown) => Promise<void>) | undefined;
+        const tally: { written: number; failed: number; lastReason?: string } = { written: 0, failed: 0 };
+        try {
+          activation = resolveLedgerActivation({
+            ...(ledgerDir !== undefined ? { flag: ledgerDir } : {}),
+            ...(targetRepo !== undefined ? { targetRepoFlag: targetRepo } : {}),
+            env: process.env,
+          });
+        } catch (err) {
+          // A ledger CONFIGURATION error — a stray WCAG_BOT_LEDGER with no
+          // target repo, say — must never block the run it was never
+          // allowed to gate (F7 / LEARNING.md §0). Degrade to off, name why,
+          // and let the ticket run anyway.
+          activation = { enabled: false, misconfigured: err instanceof Error ? err.message : String(err) };
+        }
+        if (activation.enabled) {
+          const sink = createLedgerSink({
+            rootDir: activation.rootDir,
+            targetRepo: activation.targetRepo,
+            ...(componentPath !== undefined ? { componentPath } : {}),
+          });
+          ledgerSink = async (runResult: unknown) => {
+            const outcome = await sink.sink(runResult as Parameters<typeof sink.sink>[0]);
+            if (outcome.ok) {
+              tally.written += 1;
+            } else {
+              tally.failed += 1;
+              tally.lastReason = outcome.reason;
+            }
+          };
+        }
+
         const result = await runTicketWithSession(store, input, {
           ...(fixerModule === undefined ? {} : { fixerModule }),
+          ...(ledgerSink ? { ledger: ledgerSink } : {}),
         });
+        // Computed AFTER the run, from what was actually written — never
+        // from activation alone (F3). A write failure can never read as
+        // "ledger: on" with the reason discarded.
+        const ledgerLine = ledgerOutcomeLine(activation, tally);
 
         if (result.status === 'unclassified') {
           return text(`NOT CLASSIFIED — ${result.reason}`, json({ status: 'unclassified' }));
@@ -716,9 +777,11 @@ export function createTools(store: SessionStore): ToolDefinition[] {
           );
         }
         return text(
-          renderRunResult(result.result),
+          `${ledgerLine}\n${renderRunResult(result.result)}`,
           json({
             status: 'ran',
+            ledger: ledgerLine,
+            ledgerWrites: { written: tally.written, failed: tally.failed, reason: tally.lastReason ?? null },
             fixer: result.fixer,
             fixerProvides: result.fixerProvides,
             result: result.result,

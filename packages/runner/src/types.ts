@@ -623,6 +623,25 @@ export interface RunTicketDeps {
     session: PageSession,
     reset: () => Promise<void>,
   ) => readonly Gate[];
+   * Experience ledger sink (LEARNING.md §2). Injected at the CLI boundary;
+   * **absent means off.** The runner calls it once with the completed result and
+   * never reads a record back. Verification (`a11y-verify`, Gate 0, this control
+   * flow) imports nothing from the ledger package; this is an opaque callback.
+   *
+   * **Two guarantees hold regardless of what the sink does (F6):** it is
+   * handed a deep-frozen clone, never the live `RunResult`, so mutating it —
+   * `readonly` is compile-time only — cannot change what the caller receives;
+   * and it is bounded by `ledgerTimeoutMs`, so a sink that never resolves
+   * cannot hang the run.
+   */
+  readonly ledger?: (result: RunResult) => void | Promise<void>;
+  /**
+   * How long `deps.ledger` is given to settle, in ms. Default 5000. A sink
+   * that has not resolved by then is abandoned — the run returns the real
+   * result regardless, and the abandoned promise is never left to surface as
+   * an unhandled rejection.
+   */
+  readonly ledgerTimeoutMs?: number;
 }
 
 /* ------------------------------------------------------------------------- *
@@ -716,6 +735,8 @@ export interface PrReady {
   readonly specId: string;
   readonly params: ResolvedParams;
   readonly patch: Patch;
+  /** Provider chain when the fixer is a composition. */
+  readonly attempted?: readonly FixAttempt[];
   readonly baseline: VerdictEvidence;
   readonly fixed: VerdictEvidence;
   /** The unpatched substrate, re-verified AFTER the fix. Must still FAIL. */
@@ -797,6 +818,8 @@ export type Escalation =
       readonly disposition: FixRefusalDisposition | null;
       readonly reason: string;
       readonly baseline: VerdictEvidence;
+      /** Provider chain when the fixer is a composition. */
+      readonly attempted?: readonly FixAttempt[];
     })
   /** Step 8. The patch left the write boundary. */
   | (EscalationBase & {
