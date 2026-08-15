@@ -35,6 +35,7 @@ export {
 export {
   SKILL_FENCE_TOKEN,
   skillFence,
+  neutralizePromptSyntax,
   renderSkillBody,
   renderSkillsSection,
   type RenderSkillsResult,

@@ -147,6 +147,17 @@ const provider = createCursorFixProvider({
     observed = { cwd: invocation.cwd, before, after: await readdir(invocation.cwd) };
     return result;
   },
+  // Pinned 'on', not left implicit: this script's whole job is "does the real
+  // binary, with the real prompt, return something this parser accepts?" —
+  // and the real prompt in production includes skill injection by rule key
+  // (`@wcag-bot/skills`' product default). DMSMVR-5192 (the ticket below)
+  // matches the dialog-modal-focus skill, so 'on' is what actually exercises
+  // the skill-injection path against a live model. Unlike
+  // `eval/fix-agent/phase5-fallback.mjs`, this is a one-ticket integration
+  // smoke test, not a controlled A/B baseline — so matching the product
+  // default is the deliberate choice here, not a bug. Stated explicitly so
+  // the next reader does not have to guess which of the two this file is.
+  skills: 'on',
 });
 
 // Rendered here only to report its size; the provider renders its own.

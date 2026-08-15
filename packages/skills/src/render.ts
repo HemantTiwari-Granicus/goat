@@ -5,8 +5,69 @@
  * token grows until it cannot appear in the content. Skills enter under the
  * existing MAX_PROMPT_BYTES budget and are truncated before the ticket or
  * failing assertions ever are — callers pass the remaining byte budget.
+ *
+ * ## FIX 2 (refuter finding, serious): skill text cannot forge this prompt's
+ * own structural syntax
+ *
+ * `skillFence`'s growing token stops skill content from *closing the SKILL
+ * section early*. It does nothing to stop that content from *impersonating a
+ * different section* — the real prompt (`@wcag-bot/fix-agent`'s `prompt.ts`)
+ * marks every section it cares about with three devices, and all three are
+ * plain text a `guidance` string is free to contain verbatim:
+ *
+ *   - a line starting with `#`/`##` (every heading, including
+ *     `## OUTPUT — read this twice`, `## FILES IN SCOPE`, `## TICKET`)
+ *   - a run of three-plus backticks (the `wcag-patch` reply fence, the `json`
+ *     spec fence)
+ *   - a run of three-plus `<` (the heredoc fences: `<<<TICKET`, `<<<SKILL`)
+ *
+ * A skill is reviewed like code (LEARNING.md §4), but review is a gate before
+ * *merge*; nothing stops a DRAFT skill sitting on a branch from carrying a
+ * forged `## OUTPUT` header or a fake `<<<TICKET ... TICKET` block, and
+ * `renderSkillBody` used to splice every field in verbatim.
+ *
+ * The chosen mechanism is **render-time neutralisation, not parse-time
+ * rejection**. `parseSkill` still accepts any prose; `renderSkillBody` runs
+ * every free-text field through `neutralizePromptSyntax` before it is
+ * spliced in, escaping (not deleting) each occurrence with a leading
+ * backslash — the same convention Markdown itself uses to write about its
+ * own syntax. Two reasons this is the render boundary's job and not the
+ * schema's:
+ *
+ *   1. **A legitimate skill can need to discuss this bot's own format** — a
+ *      future skill about authoring skills, or about common wcag-patch
+ *      mistakes, is a real case (the task that produced this fix names it
+ *      explicitly). Rejecting at parse time makes that skill unwritable.
+ *      Escaping keeps it writable: the prose still reads as "here is what a
+ *      `## OUTPUT` heading / a fenced `wcag-patch` block looks like", just
+ *      not byte-identical to the real thing once rendered.
+ *   2. **The risk exists only at the render boundary.** A skill file sitting
+ *      on disk carrying these bytes is inert data; the risk is the moment it
+ *      is concatenated next to the *real* `## OUTPUT`, `## TICKET`, and
+ *      `` ```wcag-patch `` markers in one prompt string. That is exactly
+ *      where `renderSkillBody` sits, so that is where the fix sits — the
+ *      same reasoning `skillFence`'s own token-growth already uses for the
+ *      section-boundary half of this problem.
+ *
+ * This is deliberately **not** a denylist of the three literal strings the
+ * refuter's payload used (`## OUTPUT`, `` ```wcag-patch ``, `<<<TICKET`).
+ * Every line-initial `#`, every 3+ backtick run and every 3+ `<` run is
+ * escaped, anywhere in any free-text field — so a different heading
+ * (`## FILES IN SCOPE`), a different fence info-string (`` ```json ``), or a
+ * skill-authored `<<<SKILLX` token racing `skillFence`'s own growth is
+ * defused the same way, not just the exact bytes shown once.
+ *
+ * Scope note, carried over from the report that produced this fix: this is
+ * not a false-PASS path. Skills never reach the verifier (§0 of this file's
+ * header comment), and any patch a model produces after seeing a forged
+ * section still faces `parse.ts`'s strict reply grammar, the write-boundary
+ * scope check, an independent oracle re-verification, and the vacuity guard.
+ * The realistic damage this closes is a wasted or misdirected model attempt,
+ * not a silently-merged wrong fix — and today's only other defence against
+ * it is a human reading the skill file before merge, which is a process
+ * control, not a code one.
  */
-import type { Skill } from './schema.js';
+import type { Skill, SkillAntiPattern, SkillClaim, SkillSource } from './schema.js';
 
 export const SKILL_FENCE_TOKEN = 'SKILL';
 
@@ -16,8 +77,75 @@ export function skillFence(content: string): { readonly open: string; readonly c
   return { open: `<<<${token}`, close: token };
 }
 
+/**
+ * Escape this prompt format's own structural syntax inside one string:
+ * line-initial `#` runs (headings), 3+ backtick runs (fences), 3+ `<` runs
+ * (heredoc fence-opens). Each occurrence gets a leading backslash per
+ * character — legible as "this is depicting the syntax", inert as the
+ * syntax itself. Deliberately whole-family, not a match on the exact bytes
+ * of any one known marker (`## OUTPUT`, `` ```wcag-patch ``, `<<<TICKET`).
+ */
+export function neutralizePromptSyntax(text: string): string {
+  const headingEscaped = text
+    .split('\n')
+    .map((line) => line.replace(/^(\s*)(#+)/, (_m, indent: string, hashes: string) => `${indent}\\${hashes}`))
+    .join('\n');
+  const fenceEscaped = headingEscaped.replace(/`{3,}/g, (run) => run.replace(/`/g, '\\`'));
+  return fenceEscaped.replace(/<{3,}/g, (run) => run.replace(/</g, '\\<'));
+}
+
+/** `undefined` stays `undefined`; only a present string is escaped. */
+function neutralizeOptional(text: string | undefined): string | undefined {
+  return text === undefined ? undefined : neutralizePromptSyntax(text);
+}
+
+/**
+ * A copy of `skill` with every free-text field passed through
+ * `neutralizePromptSyntax`. `renderSkillBody` runs its ordinary rendering
+ * logic over this copy instead of the raw skill, so there is exactly one
+ * place that decides which fields are "free text" — this function — rather
+ * than one call to remember at each of the splice points below. `id` fields
+ * are included even though `skill.id` itself is regex-constrained
+ * (kebab-case, `schema.ts`): `SkillAntiPattern.id` and `SkillClaim.id` are
+ * not, and both are rendered.
+ */
+function sanitizeSkillForRender(skill: Skill): Skill {
+  const sanitizeAntiPattern = (ap: SkillAntiPattern): SkillAntiPattern => ({
+    ...ap,
+    id: neutralizePromptSyntax(ap.id),
+    summary: neutralizePromptSyntax(ap.summary),
+    evidence: neutralizeOptional(ap.evidence),
+  });
+  const sanitizeClaim = (c: SkillClaim): SkillClaim => ({
+    ...c,
+    id: neutralizePromptSyntax(c.id),
+    claim: neutralizePromptSyntax(c.claim),
+    oracle: neutralizeOptional(c.oracle),
+  });
+  const sanitizeSource = (s: SkillSource): SkillSource => ({
+    ...s,
+    title: neutralizePromptSyntax(s.title),
+    vendorRef: neutralizeOptional(s.vendorRef),
+  });
+  return {
+    ...skill,
+    reviewNote: neutralizeOptional(skill.reviewNote),
+    appliesTo: {
+      ...skill.appliesTo,
+      ruleKeys: skill.appliesTo.ruleKeys.map((k) => neutralizePromptSyntax(k)),
+    },
+    guidance: neutralizePromptSyntax(skill.guidance),
+    antiPatterns: skill.antiPatterns.map(sanitizeAntiPattern),
+    atNotes: skill.atNotes.map((n) => neutralizePromptSyntax(n)),
+    testableClaims: skill.testableClaims.map(sanitizeClaim),
+    lore: skill.lore.map(sanitizeClaim),
+    sources: skill.sources.map(sanitizeSource),
+  };
+}
+
 /** Stable, sorted-key projection of one skill for the prompt body. */
-export function renderSkillBody(skill: Skill): string {
+export function renderSkillBody(rawSkill: Skill): string {
+  const skill = sanitizeSkillForRender(rawSkill);
   const lines: string[] = [];
   lines.push(`# skill:${skill.id}`);
   lines.push(`reviewStatus: ${skill.reviewStatus}`);
