@@ -17,6 +17,8 @@
  *   4  baseline FAILed but the fix arm FAILs too
  *   5  either arm abstained (oracle INCONCLUSIVE) or hit a harness error
  *      (worktree/build/storybook/timeout failure) — never counted as a PASS
+ *   6  teardown failed — Storybook, a temp worktree, or the port was not
+ *      cleaned up; stderr names what leaked and how to remove it manually
  */
 import {
   EXIT_CODES,
@@ -24,6 +26,7 @@ import {
   UsageError,
   createDefaultDeps,
   parseCliArgs,
+  performEmergencyCleanup,
   runAcceptance,
 } from './lib.mjs';
 
@@ -32,6 +35,38 @@ const USAGE = `Usage:
     (--key <catalogue key> | --spec <path to compiled spec json>) \\
     --baseline-ref <git ref> [--fix-ref <git ref>] [--port <int=10021>] \\
     [--args <storybook args string>]`;
+
+let shuttingDown = false;
+
+function installShutdownHandlers(deps) {
+  const log = (m) => process.stderr.write(`${m}\n`);
+
+  const onShutdown = async (reason) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    process.stderr.write(`\nreceived ${reason} — running emergency cleanup...\n`);
+    const { failures } = await performEmergencyCleanup({ log, deps });
+    if (failures.length === 0) {
+      process.stderr.write('emergency cleanup completed\n');
+    }
+    process.exit(EXIT_CODES.CLEANUP_FAILED);
+  };
+
+  process.once('SIGINT', () => {
+    void onShutdown('SIGINT');
+  });
+  process.once('SIGTERM', () => {
+    void onShutdown('SIGTERM');
+  });
+  process.on('uncaughtException', (err) => {
+    process.stderr.write(`uncaught exception: ${err instanceof Error ? err.stack : String(err)}\n`);
+    void onShutdown('uncaughtException');
+  });
+  process.on('unhandledRejection', (reason) => {
+    process.stderr.write(`unhandled rejection: ${reason instanceof Error ? reason.stack : String(reason)}\n`);
+    void onShutdown('unhandledRejection');
+  });
+}
 
 function printArm(name, arm) {
   if (!arm) {
@@ -43,8 +78,8 @@ function printArm(name, arm) {
   } else {
     process.stderr.write(`${name}: ${arm.verdict} — ${arm.evidence}\n`);
   }
-  for (const w of arm.warnings ?? []) {
-    process.stderr.write(`${name}: WARNING — ${w}\n`);
+  for (const f of arm.teardownFailures ?? []) {
+    process.stderr.write(`${name}: TEARDOWN — ${f}\n`);
   }
 }
 
@@ -62,6 +97,7 @@ async function main() {
   }
 
   const deps = createDefaultDeps({ log: (m) => process.stderr.write(`${m}\n`) });
+  installShutdownHandlers(deps);
 
   let result;
   try {
@@ -73,6 +109,14 @@ async function main() {
       return;
     }
     process.stderr.write(`harness error: ${err instanceof Error ? err.stack : String(err)}\n`);
+    const { failures } = await performEmergencyCleanup({
+      log: (m) => process.stderr.write(`${m}\n`),
+      deps,
+    });
+    if (failures.length > 0) {
+      process.exitCode = EXIT_CODES.CLEANUP_FAILED;
+      return;
+    }
     process.exitCode = EXIT_CODES.INCONCLUSIVE;
     return;
   }
@@ -88,7 +132,10 @@ async function main() {
   process.exitCode = result.code;
 }
 
-main().catch((err) => {
+main().catch(async (err) => {
   process.stderr.write(`unexpected error: ${err instanceof Error ? err.stack : String(err)}\n`);
-  process.exitCode = EXIT_CODES.INCONCLUSIVE;
+  const { failures } = await performEmergencyCleanup({
+    log: (m) => process.stderr.write(`${m}\n`),
+  });
+  process.exitCode = failures.length > 0 ? EXIT_CODES.CLEANUP_FAILED : EXIT_CODES.INCONCLUSIVE;
 });
