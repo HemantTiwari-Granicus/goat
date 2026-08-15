@@ -51,7 +51,7 @@ import { runTicket } from '../src/operations.js';
 
 // Absolute, and via `fileURLToPath`/`pathToFileURL(...).href` — never a
 // hand-built `file://` string and never a `.pathname` round-trip. This
-// checkout's own path ("Wcag bot") contains a space; `.pathname` would
+// checkout lived at a path containing a space ("Wcag bot") until 2026-08-15; other checkouts still can; `.pathname` would
 // percent-encode it and double-encode on the way back, which is the exact
 // defect this session already found once in a different test.
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');

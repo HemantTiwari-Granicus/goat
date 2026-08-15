@@ -428,7 +428,7 @@ function report({ json = false, rules } = {}) {
 }
 
 // `file://${process.argv[1]}` is wrong the moment a path contains a space, and
-// this repo lives in one ("Wcag bot"). It fails silently: the CLI just prints
+// this repo lived in one ("Wcag bot", until 2026-08-15). It fails silently: the CLI just prints
 // nothing. Compare resolved paths instead.
 export const isMain = (url) => process.argv[1] && fileURLToPath(url) === resolve(process.argv[1]);
 

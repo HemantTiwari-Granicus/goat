@@ -14,7 +14,7 @@ import { isMainModule } from '../src/server.js';
  * percent-encode — `#`, `?`, `%`. `server-process.test.ts` proves the
  * end-to-end spawned case still works; these are the predicate's edge cases in
  * isolation, including the one this repo's own checkout has today (a space —
- * "Wcag bot") and the ones that actually reproduce the defect.
+ * a space, as this checkout did until 2026-08-15) and the ones that actually reproduce the defect.
  */
 describe('isMainModule', () => {
   it('is true when argv1 resolves to the same file as the module URL', () => {

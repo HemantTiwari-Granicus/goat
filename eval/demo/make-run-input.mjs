@@ -17,7 +17,7 @@
  * plausible-looking fake path — and this script is the one place that fills
  * them in for real, via `pathToFileURL(...).href`, never a hand-built
  * `file://` string and never a `.pathname` round-trip. (This checkout's own
- * path, "Wcag bot", contains a space; `.pathname` percent-encodes it and
+ * path contained a space ("Wcag bot", until 2026-08-15); `.pathname` percent-encodes it and
  * double-encodes on the way back — the exact bug this session already found
  * once in a different test. `pathToFileURL(...).href` is the only safe
  * direction.)
