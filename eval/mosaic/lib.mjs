@@ -26,7 +26,124 @@ export const EXIT_CODES = Object.freeze({
   BASELINE_VACUOUS: 3,
   FIX_STILL_FAILS: 4,
   INCONCLUSIVE: 5,
+  CLEANUP_FAILED: 6,
 });
+
+const KNOWN_VERDICTS = new Set(['PASS', 'FAIL', 'INCONCLUSIVE']);
+
+/**
+ * Resources created during a run, tracked globally so a signal handler can tear
+ * them down at any lifecycle point. Reset at the start of each `runAcceptance`.
+ */
+const activeResources = {
+  deps: null,
+  port: null,
+  server: null,
+  /** @type {{ targetRepo: string, dir: string }[]} */
+  tempWorktrees: [],
+  cleaning: false,
+};
+
+export function resetActiveResources() {
+  activeResources.deps = null;
+  activeResources.port = null;
+  activeResources.server = null;
+  activeResources.tempWorktrees = [];
+  activeResources.cleaning = false;
+}
+
+export function beginActiveRun(opts, deps) {
+  resetActiveResources();
+  activeResources.deps = deps;
+  activeResources.port = opts.port;
+}
+
+export function trackTempWorktree(targetRepo, dir) {
+  activeResources.tempWorktrees.push({ targetRepo, dir });
+}
+
+export function untrackTempWorktree(targetRepo, dir) {
+  activeResources.tempWorktrees = activeResources.tempWorktrees.filter(
+    (w) => !(w.targetRepo === targetRepo && w.dir === dir),
+  );
+}
+
+export function setActiveServer(server) {
+  activeResources.server = server;
+}
+
+export function clearActiveServer() {
+  activeResources.server = null;
+}
+
+/**
+ * Idempotent emergency teardown — kills the active Storybook process group,
+ * removes every temp worktree registered this run, and verifies the port is
+ * free. Safe to call from a signal handler, from `runArm`'s `finally`, or twice
+ * in a row.
+ */
+export async function performEmergencyCleanup({ log = () => {}, deps: depsOverride } = {}) {
+  if (activeResources.cleaning) {
+    return { failures: ['cleanup already in progress'] };
+  }
+  activeResources.cleaning = true;
+  const failures = [];
+  try {
+    const deps = depsOverride ?? activeResources.deps;
+    const port = activeResources.port;
+
+    const server = activeResources.server;
+    if (server) {
+      try {
+        await server.stop();
+      } catch (err) {
+        failures.push(
+          `failed to stop storybook (pid ${server.pid ?? 'unknown'}): ${err instanceof Error ? err.message : String(err)}`,
+        );
+      }
+      clearActiveServer();
+    }
+
+    if (port != null && deps?.waitForPortFree) {
+      try {
+        await deps.waitForPortFree(port, 10_000);
+      } catch (err) {
+        failures.push(
+          `port ${port} did not become free: ${err instanceof Error ? err.message : String(err)} — ` +
+            `check with "lsof -i :${port}" and kill any leftover process`,
+        );
+      }
+    }
+
+    const worktrees = [...activeResources.tempWorktrees];
+    for (const { targetRepo, dir } of worktrees) {
+      if (!deps?.gitWorktreeRemove) {
+        failures.push(
+          `temp worktree ${dir} was not removed (no gitWorktreeRemove) — remove by hand with ` +
+            `"git -C ${targetRepo} worktree remove --force ${dir}"`,
+        );
+        continue;
+      }
+      try {
+        await deps.gitWorktreeRemove(targetRepo, dir);
+        untrackTempWorktree(targetRepo, dir);
+      } catch (err) {
+        failures.push(
+          `failed to remove temp worktree ${dir}: ${err instanceof Error ? err.message : String(err)} — ` +
+            `remove by hand with "git -C ${targetRepo} worktree remove --force ${dir}"`,
+        );
+      }
+    }
+
+    if (failures.length > 0) {
+      for (const f of failures) log(`CLEANUP-FAILED: ${f}`);
+    }
+
+    return { failures };
+  } finally {
+    activeResources.cleaning = false;
+  }
+}
 
 const KNOWN_FLAGS = new Set([
   'target-repo',
@@ -268,7 +385,41 @@ export function formatEvidence(result) {
  * failure mode is "abstain / unresolved selector / harness error", one class,
  * not three.
  */
+function collectTeardownFailures(baseline, fix) {
+  const failures = [];
+  for (const [name, arm] of [
+    ['baseline', baseline],
+    ['fix', fix],
+  ]) {
+    for (const f of arm.teardownFailures ?? []) {
+      failures.push(`${name}: ${f}`);
+    }
+  }
+  return failures;
+}
+
+function unrecognizedVerdictOutcome(arm, armName) {
+  if (!arm.ok) return null;
+  if (KNOWN_VERDICTS.has(arm.verdict)) return null;
+  return {
+    code: EXIT_CODES.INCONCLUSIVE,
+    message:
+      `INCONCLUSIVE — ${armName} arm returned unrecognized verdict ` +
+      `"${arm.verdict}" (expected PASS, FAIL, or INCONCLUSIVE)`,
+  };
+}
+
 export function decideOutcome({ baseline, fix }) {
+  const teardownFailures = collectTeardownFailures(baseline, fix);
+  if (teardownFailures.length > 0) {
+    return {
+      code: EXIT_CODES.CLEANUP_FAILED,
+      message:
+        'CLEANUP-FAILED — teardown left resources behind:\n' +
+        teardownFailures.map((f) => `  ${f}`).join('\n'),
+    };
+  }
+
   if (!baseline.ok) {
     return {
       code: EXIT_CODES.INCONCLUSIVE,
@@ -281,6 +432,12 @@ export function decideOutcome({ baseline, fix }) {
       message: `INCONCLUSIVE — fix arm errored before a verdict was reached: ${fix.error}`,
     };
   }
+
+  const baselineVerdict = unrecognizedVerdictOutcome(baseline, 'baseline');
+  if (baselineVerdict) return baselineVerdict;
+  const fixVerdict = unrecognizedVerdictOutcome(fix, 'fix');
+  if (fixVerdict) return fixVerdict;
+
   if (baseline.verdict === 'INCONCLUSIVE') {
     return {
       code: EXIT_CODES.INCONCLUSIVE,
@@ -560,7 +717,7 @@ export async function runArm({ armName, ref, opts, spec, deps }) {
   const log = (msg) => deps.log(`[${armName}] ${msg}`);
   let workDir = opts.targetRepo;
   let tempDir = null;
-  const warnings = [];
+  const teardownFailures = [];
 
   // One try/catch around the ENTIRE body, not just the install-onward part:
   // `gitWorktreeAdd` failing (a real case — a ref that does not exist) used to
@@ -573,6 +730,7 @@ export async function runArm({ armName, ref, opts, spec, deps }) {
     try {
       if (ref !== undefined) {
         tempDir = await deps.mkTempWorktreeDir(armName);
+        trackTempWorktree(opts.targetRepo, tempDir);
         log(`git -C ${opts.targetRepo} worktree add --detach ${tempDir} ${ref}`);
         await deps.gitWorktreeAdd(opts.targetRepo, tempDir, ref);
         workDir = tempDir;
@@ -588,6 +746,7 @@ export async function runArm({ armName, ref, opts, spec, deps }) {
 
       log(`starting storybook on port ${opts.port}`);
       server = await deps.startStorybook(workDir, opts.port);
+      setActiveServer(server);
 
       const iframeUrl = canonicalIframeUrl(opts);
       log(`waiting for HTTP 200 at ${iframeUrl}`);
@@ -595,21 +754,24 @@ export async function runArm({ armName, ref, opts, spec, deps }) {
 
       log('running the oracle gate');
       const result = await deps.runGate(spec);
-      return { ok: true, verdict: result.verdict, evidence: result.evidence, warnings };
+      return { ok: true, verdict: result.verdict, evidence: result.evidence, teardownFailures };
     } catch (err) {
-      return { ok: false, error: err instanceof Error ? err.message : String(err), warnings };
+      return { ok: false, error: err instanceof Error ? err.message : String(err), teardownFailures };
     } finally {
       if (server) {
         log('stopping storybook');
         try {
           await server.stop();
+          clearActiveServer();
         } catch (err) {
-          warnings.push(`failed to stop storybook cleanly: ${err instanceof Error ? err.message : String(err)}`);
+          teardownFailures.push(
+            `failed to stop storybook cleanly: ${err instanceof Error ? err.message : String(err)}`,
+          );
         }
         try {
           await deps.waitForPortFree(opts.port, 10_000);
         } catch (err) {
-          warnings.push(err instanceof Error ? err.message : String(err));
+          teardownFailures.push(err instanceof Error ? err.message : String(err));
         }
       }
     }
@@ -618,8 +780,9 @@ export async function runArm({ armName, ref, opts, spec, deps }) {
       log(`removing temp worktree ${tempDir}`);
       try {
         await deps.gitWorktreeRemove(opts.targetRepo, tempDir);
+        untrackTempWorktree(opts.targetRepo, tempDir);
       } catch (err) {
-        warnings.push(
+        teardownFailures.push(
           `failed to remove temp worktree ${tempDir}: ${err instanceof Error ? err.message : String(err)} — ` +
             `it may be left behind; remove it by hand with "git -C ${opts.targetRepo} worktree remove --force ${tempDir}"`,
         );
@@ -630,9 +793,16 @@ export async function runArm({ armName, ref, opts, spec, deps }) {
 
 /** Resolve the spec once (both arms verify the SAME spec) and drive both arms in sequence. */
 export async function runAcceptance(opts, deps) {
-  const spec = resolveSpec(opts);
-  const baseline = await runArm({ armName: 'baseline', ref: opts.baselineRef, opts, spec, deps });
-  const fix = await runArm({ armName: 'fix', ref: opts.fixRef, opts, spec, deps });
-  const { code, message } = decideOutcome({ baseline, fix });
-  return { spec, baseline, fix, code, message };
+  beginActiveRun(opts, deps);
+  try {
+    const spec = resolveSpec(opts);
+    const baseline = await runArm({ armName: 'baseline', ref: opts.baselineRef, opts, spec, deps });
+    const fix = await runArm({ armName: 'fix', ref: opts.fixRef, opts, spec, deps });
+    const { code, message } = decideOutcome({ baseline, fix });
+    return { spec, baseline, fix, code, message };
+  } finally {
+    activeResources.deps = null;
+    activeResources.port = null;
+    activeResources.cleaning = false;
+  }
 }
