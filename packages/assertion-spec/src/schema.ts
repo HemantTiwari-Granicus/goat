@@ -8,6 +8,7 @@
  * unvalidated spec is unvalidated model output driving a filesystem-mutating loop.
  */
 import { z } from 'zod';
+import { normalizeHarnessPath } from './harness-path.js';
 
 /** 1 = MUST (gate-enforcing), 2 = SHOULD, 3 = MAY. */
 export const PrioritySchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
@@ -63,22 +64,39 @@ export const SetupStepSchema = z.discriminatedUnion('do', [
  * Included in `specId` identity; `harnessUrl` is runtime-only when this is set,
  * so parallel worktrees do not rewrite ids for the same logical fixture.
  */
-const HarnessPathSchema = z
-  .string()
-  .min(1)
-  .refine((p) => !p.includes('\\') && !p.startsWith('/'), {
-    message: 'harnessPath must be a repo-relative POSIX path (no backslashes, no leading slash)',
-  });
+const HarnessPathSchema = z.string().superRefine((raw, ctx) => {
+  try {
+    normalizeHarnessPath(raw);
+  } catch (err) {
+    const message =
+      err && typeof err === 'object' && 'issues' in err
+        ? ((err as { issues: readonly { message: string }[] }).issues[0]?.message ?? String(err))
+        : String(err);
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+  }
+});
 
-export const SubstrateSchema = z.discriminatedUnion('kind', [
-  z.object({
+const ComponentSubstrateSchema = z
+  .object({
     kind: z.literal('component'),
-    harnessUrl: z.string().url(),
+    harnessUrl: z.string().url().optional(),
     harnessPath: HarnessPathSchema.optional(),
     component: z.string().min(1),
     fixture: z.string().min(1),
     setup: z.array(SetupStepSchema).optional(),
-  }),
+  })
+  .superRefine((substrate, ctx) => {
+    if (!substrate.harnessPath && !substrate.harnessUrl) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'component substrate requires harnessUrl or harnessPath',
+        path: ['harnessUrl'],
+      });
+    }
+  });
+
+export const SubstrateSchema = z.discriminatedUnion('kind', [
+  ComponentSubstrateSchema,
   z.object({
     kind: z.literal('page'),
     url: z.string().url(),
