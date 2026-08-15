@@ -26,6 +26,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { FixOutcome, FixRequest } from '@wcag-bot/runner';
 import { createCursorInvoker } from '../src/cursor.js';
+import { unavailableInvocationTelemetry } from '../src/types.js';
 import { SOURCE_REL, SOURCE_TEXT, makeRequest } from './fixture.js';
 
 const posixOnly = describe.skipIf(process.platform === 'win32');
@@ -166,12 +167,25 @@ posixOnly('a binary that behaves', () => {
   it('returns its stdout and stderr on exit 0', async () => {
     const binary = script('ok.sh', ['echo "the reply"', 'echo "a warning" >&2', 'exit 0']);
     const result = await createCursorInvoker({ binary })({ prompt: 'p', cwd: dir, timeoutMs: 5_000 });
-    expect(result).toMatchObject({
+    // **Exact shape, not `toMatchObject`.** This assertion was loosened when the
+    // telemetry fields were added, and a loosened one stops pinning what is NOT
+    // there: an unwanted field, a `reply` silently diverging from `stdout`, or a
+    // telemetry block claiming usage was measured on a path where the output was
+    // never JSON. This is that path — "cursor did not emit JSON" — so the
+    // unavailable record with its reason is part of the contract, not decoration.
+    expect(result).toEqual({
       ok: true,
       stdout: 'the reply\n',
       stderr: 'a warning\n',
       reply: 'the reply\n',
+      telemetry: unavailableInvocationTelemetry(
+        'cursor-agent stdout was not JSON; usage telemetry unavailable',
+      ),
     });
+    // Said again, structurally, so the pin survives a rewording of the reason:
+    // a plain-text reply must never come back typed `measured`.
+    expect(result.ok && result.telemetry?.rawTokens.status).toBe('unavailable');
+    expect(result.ok && result.telemetry?.costUsd.status).toBe('unavailable');
   });
 
   it('extracts usage from cursor-agent JSON output when present', async () => {
@@ -186,6 +200,104 @@ posixOnly('a binary that behaves', () => {
       status: 'measured',
       value: { inputTokens: 2, outputTokens: 4, cacheReadTokens: 8, cacheWriteTokens: 1 },
     });
+  });
+
+  /**
+   * SERIOUS 6 — the envelope was selected by POSITION ("the last line that
+   * parses"), which is right only for a CLI emitting exactly one line. Anything
+   * appended, and `reply` became the wrong object, `parseModelReply` failed, and
+   * the run refused `model-output-unparseable` — blaming the model for a
+   * harness unwrap failure.
+   */
+  it('selects the type:"result" envelope even when another JSON line follows it', async () => {
+    const envelope =
+      '{"type":"result","result":"ok","usage":{"inputTokens":2,"outputTokens":4,"cacheReadTokens":8,"cacheWriteTokens":1}}';
+    const binary = script('json-trailing.sh', [
+      `echo '${envelope}'`,
+      `echo '{"type":"telemetry","note":"appended after the envelope"}'`,
+      'exit 0',
+    ]);
+    const result = await createCursorInvoker({ binary })({ prompt: 'p', cwd: dir, timeoutMs: 5_000 });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.reply).toBe('ok');
+    expect(result.telemetry?.rawTokens).toMatchObject({ status: 'measured' });
+  });
+
+  it('reads a pretty-printed envelope, which no line scanner could ever see', async () => {
+    const binary = script('json-pretty.sh', [
+      `printf '%s\\n' '{'`,
+      `printf '%s\\n' '  "type": "result",'`,
+      `printf '%s\\n' '  "result": "ok",'`,
+      `printf '%s\\n' '  "usage": { "inputTokens": 2, "outputTokens": 4, "cacheReadTokens": 8, "cacheWriteTokens": 1 }'`,
+      `printf '%s\\n' '}'`,
+      'exit 0',
+    ]);
+    const result = await createCursorInvoker({ binary })({ prompt: 'p', cwd: dir, timeoutMs: 5_000 });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.reply).toBe('ok');
+    expect(result.telemetry?.rawTokens).toMatchObject({
+      status: 'measured',
+      value: { inputTokens: 2 },
+    });
+  });
+
+  it('fails CLOSED and names the harness when JSON arrived with no result envelope', async () => {
+    // Exit 0, JSON on stdout, no `type:"result"`. `reply` must NOT fall back to
+    // raw stdout: that handed a JSON blob on as the model's prose.
+    const binary = script('json-no-envelope.sh', [
+      `echo '{"type":"assistant","message":"thinking out loud"}'`,
+      'exit 0',
+    ]);
+    const result = await createCursorInvoker({ binary })({ prompt: 'p', cwd: dir, timeoutMs: 5_000 });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.kind).toBe('output-unwrappable');
+    if (result.kind !== 'output-unwrappable') return;
+    expect(result.detail).toContain('This harness could not unwrap the reply');
+    expect(result.telemetry?.rawTokens.status).toBe('unavailable');
+  });
+
+  it('does not mistake a JSON ARRAY for an envelope', async () => {
+    // `isRecord` admitted arrays; one read `result`/`usage` off it, got
+    // `undefined` for both, and reported "no usage" for output that may have
+    // carried some.
+    const binary = script('json-array.sh', [`echo '[{"type":"result","result":"ok"}]'`, 'exit 0']);
+    const result = await createCursorInvoker({ binary })({ prompt: 'p', cwd: dir, timeoutMs: 5_000 });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.kind).toBe('output-unwrappable');
+  });
+
+  it('does not treat an ARRAY `usage` as a usage record', async () => {
+    // `isRecord` admitting arrays is invisible at the envelope (an array has no
+    // `type` key either way) and visible HERE: an array `usage` read as a record
+    // reports "missing one or more token fields", i.e. that a usage object was
+    // present and incomplete. It was not present at all, and the two reasons
+    // send a reader to different places.
+    const binary = script('json-array-usage.sh', [
+      `echo '{"type":"result","result":"ok","usage":[1,2,3]}'`,
+      'exit 0',
+    ]);
+    const result = await createCursorInvoker({ binary })({ prompt: 'p', cwd: dir, timeoutMs: 5_000 });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.telemetry?.rawTokens.status).toBe('unavailable');
+    if (result.telemetry?.rawTokens.status !== 'unavailable') return;
+    expect(result.telemetry.rawTokens.reasons.join(' ')).toContain('omitted usage');
+    expect(result.telemetry.rawTokens.reasons.join(' ')).not.toContain('missing one or more');
+  });
+
+  it('fails closed when the envelope is there but its `result` is not a string', async () => {
+    const binary = script('json-badresult.sh', [
+      `echo '{"type":"result","result":{"nested":"object"}}'`,
+      'exit 0',
+    ]);
+    const result = await createCursorInvoker({ binary })({ prompt: 'p', cwd: dir, timeoutMs: 5_000 });
+    expect(result.ok).toBe(false);
+    if (result.ok || result.kind !== 'output-unwrappable') return;
+    expect(result.detail).toContain('no string `result` field');
   });
 
   it('reports a non-zero exit with both streams as evidence', async () => {

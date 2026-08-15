@@ -25,6 +25,14 @@ definition has to be:
 3. **Compatible with fail-closed accounting.** When one segment is unmeasured,
    totals are typed unavailable with explicit unmeasured counts; no silent
    normalization fills gaps.
+4. **The four counters are disjoint, which is what makes raw summation correct.**
+   Measured on `cursor-agent` across three runs of the same prompt:
+   `inputTokens` and `cacheReadTokens` are constant-sum — a cache hit moves
+   tokens from the first into the second rather than adding them to both, so no
+   token is counted twice and the sum is *cache-neutral*: a cached and an
+   uncached run of the same prompt score identically. This was assumed and never
+   written down; recording it here is what a future reader needs before deciding
+   the metric double-counts and "fixing" it.
 
 ## What This Forecloses
 

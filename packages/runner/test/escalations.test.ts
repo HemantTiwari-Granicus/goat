@@ -8,6 +8,7 @@ import type { AssertionSpec } from '@wcag-bot/assertion-spec';
 import {
   runTicket,
   PIPELINE_STEPS,
+  type FixOutcome,
   type Fixer,
   type RunResult,
   type RunTicketDeps,
@@ -771,5 +772,95 @@ describe('REGRESSION-DETECTED and REGRESSION-NOT-MEASURED — step 11', () => {
     expect(result.outcome.regression.measured).toBe(false);
     expect(result.outcome.fixed.verdict).toBe('PASS');
     expect(String(result.outcome.regression.detail['error'])).toContain('entire scanned document');
+  }, 120_000);
+});
+
+/**
+ * Run-level accounting, through the real pipeline.
+ *
+ * The unit tests in `telemetry.test.ts` prove the aggregator; these prove
+ * `run.ts` hands it the right facts — which is the half that turned an absent
+ * measurement into `costUsd: {status:'measured', value:0}` on a real run.
+ */
+describe('run telemetry — every result carries it, and none of it is guessed', () => {
+  it('refuses to total a fixer that published nothing, on a run that SUCCEEDED', async () => {
+    // PR-READY is the dangerous case: the outcome is good news, and a confident
+    // zero attached to good news is what a §9 cost row would be read off.
+    const result = await run(baseInput());
+    expect(result.outcome.kind).toBe('PR-READY');
+    expect(result.telemetry.costUsd.status).toBe('unavailable');
+    expect(result.telemetry.tokens.status).toBe('unavailable');
+    expect(result.telemetry.unmeasuredSegments).toBeGreaterThan(0);
+    expect(result.telemetry.unmeasuredReasons.join(' ')).toContain('the fixer published no telemetry');
+  }, 120_000);
+
+  it('counts an injected classifier as an unmeasured segment — it publishes no usage', async () => {
+    const input = { ...baseInput() };
+    delete (input as { classification?: unknown }).classification;
+    const result = await run(input as RunTicketInput, {
+      classify: () => ({ ok: false, reason: 'no key covers this', code: 'no-key' }),
+    });
+    expect(result.outcome.kind).toBe('NO-KEY');
+    expect(result.telemetry.unmeasuredSegments).toBeGreaterThan(0);
+    expect(result.telemetry.unmeasuredReasons.join(' ')).toContain('step 1 ran an injected classifier');
+    expect(result.telemetry.costUsd.status).toBe('unavailable');
+  }, 60_000);
+
+  it('claims a real zero when the runner never called a fixer and classified nothing', async () => {
+    // Classification supplied, escalation before step 7: the runner knows it
+    // asked no model, and that is a claim it is entitled to make.
+    const result = await run(baseInput({ classification: { key: 'pattern:not-a-key', params: {} } }));
+    expect(result.outcome.kind).toBe('GATE0-REFUSED');
+    expect(result.telemetry.costUsd).toEqual({ status: 'measured', value: 0 });
+    expect(result.telemetry.tokens).toEqual({ status: 'measured', value: 0 });
+    expect(result.telemetry.unmeasuredSegments).toBe(0);
+    expect(result.telemetry.unmeasuredReasons).toEqual([]);
+  }, 60_000);
+
+  it('records a fixer that THREW as unmeasured, never as a zero', async () => {
+    const result = await run(baseInput(), {
+      fix: () => {
+        throw new TypeError('cannot read properties of undefined');
+      },
+    });
+    expect(result.outcome.kind).toBe('FIX-REFUSED');
+    expect(result.telemetry.costUsd.status).toBe('unavailable');
+    expect(result.telemetry.unmeasuredReasons.join(' ')).toContain('the fixer threw at step 7');
+  }, 60_000);
+
+  it('totals a fixer that DID publish, and says the run is complete', async () => {
+    const measuredFix: Fixer = (req) => {
+      const served = fixerServing(FIXED)(req) as Extract<FixOutcome, { ok: true }>;
+      return {
+        ...served,
+        telemetry: {
+          model: 'model:cursor-agent',
+          invocations: 1,
+          calls: [
+            {
+              model: 'model:cursor-agent',
+              phase: 'fix',
+              rawTokens: {
+                status: 'measured',
+                value: { inputTokens: 12, outputTokens: 3, cacheReadTokens: 0, cacheWriteTokens: 5 },
+              },
+              costUsd: { status: 'measured', value: 0.031 },
+            },
+          ],
+          rawTokens: {
+            status: 'measured',
+            value: { inputTokens: 12, outputTokens: 3, cacheReadTokens: 0, cacheWriteTokens: 5 },
+          },
+          costUsd: { status: 'measured', value: 0.031 },
+        },
+      };
+    };
+    const result = await run(baseInput(), { fix: measuredFix });
+    expect(result.outcome.kind).toBe('PR-READY');
+    expect(result.telemetry.tokens).toEqual({ status: 'measured', value: 20 });
+    expect(result.telemetry.costUsd).toEqual({ status: 'measured', value: 0.031 });
+    expect(result.telemetry.unmeasuredSegments).toBe(0);
+    expect(result.telemetry.iterations).toHaveLength(1);
+    expect(result.telemetry.iterations[0]?.phase).toBe('fix');
   }, 120_000);
 });

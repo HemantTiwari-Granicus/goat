@@ -27,6 +27,7 @@ import { pathToFileURL } from 'node:url';
 import { resolve as resolvePath } from 'node:path';
 import type {
   ApplyOutcome,
+  AttemptTelemetry,
   PatchReverter,
   RevertOutcome,
   FixOutcome as RunnerFixOutcome,
@@ -71,6 +72,30 @@ export interface CodemodFixHint {
   readonly substratePath?: string;
 }
 
+/**
+ * **This package calls no model, and it says so rather than staying silent.**
+ *
+ * The runner cannot tell "a deterministic transform ran and spent nothing" from
+ * "a provider ran and published nothing" — both arrive as a missing field, and
+ * reading a missing field as zero is precisely how an unmeasured run reported
+ * `costUsd: {status:'measured', value:0}`. `invocations: 0` is the claim only a
+ * transform that knows its own nature can make, so it makes it.
+ *
+ * Declared as a literal rather than imported at runtime: `@wcag-bot/runner` is a
+ * **devDependency** here (types only, no runtime import, no cycle — see this
+ * file's header), and `satisfies` still makes the compiler check the shape.
+ */
+const NO_MODEL_CALLS = {
+  model: 'codemod',
+  invocations: 0,
+  calls: [],
+  rawTokens: {
+    status: 'measured',
+    value: { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 },
+  },
+  costUsd: { status: 'measured', value: 0 },
+} as const satisfies AttemptTelemetry;
+
 /** A `Patch` this package produced, as opposed to one the runner got elsewhere. */
 export function isCodemodPatch(patch: RunnerPatch): patch is Patch {
   const p = patch as Partial<Patch>;
@@ -102,7 +127,7 @@ export function createRunnerFixer(
 
   return async (request: RunnerFixRequest): Promise<RunnerFixOutcome> => {
     const hint = mergeHint(defaults, request.hint);
-    if (!hint.ok) return { ok: false, reason: hint.reason };
+    if (!hint.ok) return { ok: false, reason: hint.reason, telemetry: NO_MODEL_CALLS };
 
     const outcome = await fixer.fix({
       spec: request.spec,
@@ -121,9 +146,18 @@ export function createRunnerFixer(
       // human reads, and what any caller that predates the structured field
       // still parses via `dispositionOfRenderedRefusal`.
       const evidence = outcome.evidence.length ? `\n  ${outcome.evidence.join('\n  ')}` : '';
-      return { ok: false, cause: outcome.kind, reason: `[${outcome.kind}] ${outcome.reason}${evidence}` };
+      return {
+        ok: false,
+        cause: outcome.kind,
+        reason: `[${outcome.kind}] ${outcome.reason}${evidence}`,
+        telemetry: NO_MODEL_CALLS,
+      };
     }
-    return { ok: true, patch: stampProvenance(outcome.patch, hint.value.codemod) };
+    return {
+      ok: true,
+      patch: stampProvenance(outcome.patch, hint.value.codemod),
+      telemetry: NO_MODEL_CALLS,
+    };
   };
 }
 

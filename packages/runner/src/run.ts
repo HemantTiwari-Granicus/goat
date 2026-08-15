@@ -47,9 +47,9 @@ import {
 import { resolveParams, resolutionNeedsPage } from './resolve.js';
 import { createPlaywrightOpener } from './substrate.js';
 import {
-  attemptTelemetryFromFixOutcome,
-  iterationsFromAttemptTelemetry,
+  mergeTelemetryInputs,
   summarizeRunTelemetry,
+  telemetryInputFromFixOutcome,
 } from './telemetry.js';
 import {
   PIPELINE_STEPS,
@@ -69,8 +69,9 @@ import {
   type PrReady,
   type RegressionEvidence,
   type ResolvedParams,
-  type RunIterationTelemetry,
   type RunResult,
+  type RunTelemetryInput,
+  type UnmeasuredSegment,
   type RunTicketDeps,
   type RunTicketInput,
   type ScopeEvidence,
@@ -243,7 +244,39 @@ export async function runTicket(
 
   let compileKey: string | null = null;
   let specId: string | null = null;
-  let telemetryIterations: RunIterationTelemetry[] = [];
+
+  /**
+   * The fix step's own accounting, once step 7 has run.
+   *
+   * `null` means step 7 was never reached, and that is a **claim the runner is
+   * entitled to make**: it knows it never asked a fixer, so the fix-side model
+   * spend really is zero. It is spelled as a zero-call declaration rather than
+   * as an empty row set, because an empty row set is what "nobody told us
+   * anything" looks like and the two must not aggregate the same way.
+   */
+  let fixTelemetry: RunTelemetryInput | null = null;
+
+  /**
+   * Stretches of this run that made model calls nobody accounted for.
+   *
+   * Step 1 is the standing one: `Classifier` returns `{ok, classification}` and
+   * publishes no usage, so a classifier that drives a model spends tokens this
+   * record cannot see. Saying so is the whole discipline — an instrument that
+   * omitted the classifier would report a complete total for a run it had only
+   * half measured.
+   */
+  const unmeasuredSegments: UnmeasuredSegment[] = [];
+
+  const telemetryNow = (): RunTelemetryInput =>
+    mergeTelemetryInputs(
+      fixTelemetry ?? {
+        iterations: [],
+        unmeasured: [],
+        // The runner declaring its own zero: the fixer was never called.
+        zeroCallDeclarations: 1,
+      },
+      { iterations: [], unmeasured: unmeasuredSegments, zeroCallDeclarations: 0 },
+    );
 
   /**
    * What step 8 put on disk, visible to the top-level handler.
@@ -269,7 +302,7 @@ export async function runTicket(
     compileKey,
     specId,
     outcome,
-    telemetry: summarizeRunTelemetry(telemetryIterations),
+    telemetry: summarizeRunTelemetry(telemetryNow()),
     steps,
     durationMs: clock() - startedAt,
   });
@@ -332,6 +365,14 @@ export async function runTicket(
           t,
         );
       }
+      // Recorded BEFORE the call, so a classifier that throws still leaves the
+      // segment behind: the tokens it spent before throwing are exactly as
+      // unaccounted as the ones it spent before returning.
+      unmeasuredSegments.push({
+        reason:
+          'step 1 ran an injected classifier; the Classifier contract publishes no telemetry, so ' +
+          'any model call it made is unaccounted',
+      });
       const answer = await deps.classify(input);
       if (!answer.ok) {
         return escalate(
@@ -713,19 +754,36 @@ export async function runTicket(
      * here means "ask the reason string", not "unknown".
      */
     let runnerAuthoredDisposition: FixRefusalDisposition | null = null;
+    /** Set when the fixer threw: there is no outcome to read accounting off. */
+    let fixThrew: string | null = null;
     try {
       fixOutcome = await deps.fix(fixRequest);
     } catch (err) {
+      fixThrew = err instanceof Error ? err.message : String(err);
       fixOutcome = {
         ok: false as const,
-        reason:
-          `the fixer threw rather than refusing: ${err instanceof Error ? err.message : String(err)}`,
+        reason: `the fixer threw rather than refusing: ${fixThrew}`,
       };
       runnerAuthoredDisposition = 'infrastructure';
     }
-    telemetryIterations = iterationsFromAttemptTelemetry(
-      attemptTelemetryFromFixOutcome(fixOutcome),
-    );
+    // A throw discards whatever the fixer had spent by then. That is an
+    // unmeasured segment with a stated cause — never an empty row set, which
+    // would total to a confident zero for a provider that may have made several
+    // model calls before it exploded.
+    fixTelemetry =
+      fixThrew === null
+        ? telemetryInputFromFixOutcome(fixOutcome)
+        : {
+            iterations: [],
+            unmeasured: [
+              {
+                reason:
+                  `the fixer threw at step 7 (${fixThrew}), so any model call it made before the ` +
+                  `throw went unrecorded`,
+              },
+            ],
+            zeroCallDeclarations: 0,
+          };
     // A composed fixer (codemod first, model second) is still one `deps.fix`, so
     // the runner cannot see that two providers ran — it is told. Folded into the
     // reason and the step line rather than stored unread: an optional field

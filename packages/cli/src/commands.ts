@@ -55,6 +55,7 @@ import type { AssertionSpec, Substrate } from '@wcag-bot/assertion-spec';
 // same-named exports on the other two packages.
 import { runPullCli } from '@wcag-bot/jira-adapter';
 import { runCli as runPrepareCli } from '@wcag-bot/scm-adapter';
+import { renderTelemetrySummary, telemetryOf } from './telemetry.js';
 
 export interface Io {
   out(text: string): void;
@@ -134,6 +135,16 @@ export const USAGE = `wcag — WCAG fix bot, from a terminal
       The full 12-step pipeline (packages/runner, owned by Track A). The input
       carries {ticket, substrate, intendedScope, classification, ...}. The fixer
       is injected, has no default, and can also come from WCAG_BOT_FIXER.
+      Without --json it also prints the run's token/cost accounting, including
+      how many segments of the run nobody measured and why.
+
+  wcag telemetry --input <file> [--json]
+      Read the token/cost accounting back off a stored \`wcag run --json\`
+      artifact: effective tokens, the measured/unavailable split, the per-model-
+      call rows, and the unmeasured-segment count with its reasons. The count is
+      never omitted — a total printed without it reads as complete when it is
+      not. Exit 0 = every segment measured, 1 = incomplete (a partial subtotal,
+      printed with \`≥\`), 3 = the file carries no telemetry block at all.
 
   wcag jira-pull --fixtures <dir> --key <ISSUE> --base-url <url> [--out <file>]
   wcag jira-pull --live --key <ISSUE> --base-url <url> [--out <file>]
@@ -300,7 +311,12 @@ async function cmdClassifyLive(args: Args, io: Io): Promise<number> {
           ? result.result.detail
           : result.result.kind === 'timeout'
             ? `model timed out after ${result.result.timeoutMs} ms (${result.result.killedWith})`
-            : `model exited ${result.result.code ?? 'null'}`
+            : result.result.kind === 'output-unwrappable'
+              ? // Not "the model failed". This harness could not open the
+                // envelope; naming the model here would send a reader to the
+                // wrong place, which is the whole point of the separate kind.
+                `HARNESS could not unwrap the provider's output: ${result.result.detail}`
+              : `model exited ${result.result.code ?? 'null'}`
         : `${result.kind}: ${result.reason}`;
     io.err(`MODEL FAILED — ${detail}`);
   } else {
@@ -544,9 +560,62 @@ export async function cmdRun(args: Args, io: Io): Promise<number> {
     io.out(JSON.stringify(result.result, null, 2));
   } else {
     io.out(renderRunResult(result.result));
+    // Printed on **every** human-readable run, not behind a flag. §9's ladder is
+    // a before/after claim about spend, and a claim nobody can read off an
+    // ordinary run is one somebody will estimate instead.
+    io.out(renderTelemetrySummary(telemetryOf(result.result), 'telemetry'));
   }
   const outcome = (result.result as { outcome?: { kind?: string } } | null)?.outcome?.kind;
   return outcome === 'PR-READY' ? 0 : 1;
+}
+
+/**
+ * `wcag telemetry --input <run.json>` — read spend back off a stored run.
+ *
+ * The other half of printing it live: a `wcag run --json` artifact is what a
+ * §9 before/after row would actually be computed from, and until this command
+ * existed nothing in the repository could read one. Deliberately tiny, and
+ * deliberately not a summariser of anything else — it prints one record's
+ * accounting and says what is missing from it.
+ *
+ * **Exit code 1 when the record is incomplete.** A total with unmeasured
+ * segments is not a measurement, and a caller piping this into a report needs
+ * that answer in `$?` rather than in prose it may not read. `0` means: every
+ * segment of this run was accounted for.
+ */
+export async function cmdTelemetry(args: Args, io: Io): Promise<number> {
+  const inputFile = args.flags['input'];
+  if (!inputFile) {
+    io.err('telemetry requires --input <file>, a `wcag run --json` artifact');
+    return 2;
+  }
+  let document: unknown;
+  try {
+    document = JSON.parse(await readFile(resolvePath(inputFile), 'utf8'));
+  } catch (error) {
+    io.err(`could not read ${inputFile}: ${error instanceof Error ? error.message : String(error)}`);
+    return 2;
+  }
+
+  const telemetry = telemetryOf(document);
+  if (telemetry === undefined) {
+    // Not zero, and not an empty summary either. A file with no telemetry block
+    // is a file this command cannot answer from, and saying "0 tokens" for it
+    // would be the exact laundering the instrument was repaired to stop.
+    io.err(
+      `${inputFile} carries no "telemetry" block (looked at the top level and under "result"). ` +
+        `That is unknown spend, not zero spend.`,
+    );
+    return 3;
+  }
+
+  if (args.flags['json'] === 'true') {
+    io.out(JSON.stringify(telemetry, null, 2));
+  } else {
+    io.out(renderTelemetrySummary(telemetry, `telemetry (${inputFile})`));
+  }
+  const segments = (telemetry as { unmeasuredSegments?: unknown }).unmeasuredSegments;
+  return segments === 0 ? 0 : 1;
 }
 
 /**
@@ -616,6 +685,8 @@ export async function run(argv: readonly string[], io: Io = consoleIo): Promise<
       return cmdVerify(args, io);
     case 'run':
       return cmdRun(args, io);
+    case 'telemetry':
+      return cmdTelemetry(args, io);
     case 'provider':
       return cmdProvider(args, io);
     case 'provider-probe':

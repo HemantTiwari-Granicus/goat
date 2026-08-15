@@ -104,6 +104,18 @@ export type ModelRefusalCause =
   | 'model-nonzero-exit'
   /** The reply did not parse, after the one retry the budget allows. */
   | 'model-output-unparseable'
+  /**
+   * **The harness could not unwrap the provider's output envelope.**
+   *
+   * Distinct from `model-output-unparseable`, and the distinction is who is
+   * being accused. That one means *the model's answer was not a readable
+   * patch*; this one means *this code asked for `--output-format json`, the CLI
+   * exited 0, and the wrapper around the answer was not the shape this code
+   * knows how to open*. Nothing has been established about the reply, because
+   * the reply was never reached. Reported separately so a triager fixes the
+   * harness instead of re-reading a model that did nothing wrong.
+   */
+  | 'harness-output-unwrappable'
   /** The scratch cwd was not empty afterwards: the model wrote something. */
   | 'model-wrote-to-scratch'
   /**
@@ -168,6 +180,7 @@ const MODEL_REFUSAL_DISPOSITION: Readonly<Record<ModelRefusalCause, RefusalDispo
   'model-timeout': 'infrastructure',
   'model-nonzero-exit': 'infrastructure',
   'model-output-unparseable': 'infrastructure',
+  'harness-output-unwrappable': 'infrastructure',
   'model-wrote-to-scratch': 'infrastructure',
   'model-removed-scratch': 'infrastructure',
   'patch-unknown-file': 'ticket',

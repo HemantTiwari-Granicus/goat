@@ -100,15 +100,75 @@ interface CursorJsonEnvelope {
   readonly costUsd?: unknown;
 }
 
+/**
+ * `type: "result"` — the discriminator cursor stamps on its final envelope, and
+ * the only thing that should select it.
+ *
+ * Selecting by *position* ("the last line that parses as JSON") was a guess that
+ * happened to be right for a CLI that emits exactly one line. It is wrong the
+ * moment anything is appended — and `--output-format stream-json` in the same
+ * binary emits a line per event, so the appended line is not hypothetical.
+ */
+const RESULT_ENVELOPE_TYPE = 'result';
+
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
+  // Arrays are objects and `null` is an object; neither is an envelope. An array
+  // admitted here read `result`/`usage` off it, found `undefined` for both, and
+  // reported "no usage" for output that may well have carried some.
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function toNumber(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
-function parseEnvelope(stdout: string): CursorJsonEnvelope | null {
+/**
+ * What stdout turned out to be. Three answers, and the third is a harness fault.
+ *
+ * - `envelope` — a `type:"result"` record was found.
+ * - `plain-text` — nothing on stdout parsed as JSON at all, which is what
+ *   `--output-format text` and any non-cursor binary produce. The reply is the
+ *   output, and that path is unchanged.
+ * - `unrecognised` — JSON was there and no `type:"result"` envelope was in it.
+ *   This code asked for JSON and cannot open what came back, so it fails closed
+ *   rather than handing the raw envelope on as if it were the model's answer.
+ */
+type EnvelopeScan =
+  | { readonly kind: 'envelope'; readonly envelope: CursorJsonEnvelope }
+  | { readonly kind: 'plain-text' }
+  | { readonly kind: 'unrecognised'; readonly detail: string };
+
+function asEnvelope(parsed: unknown): CursorJsonEnvelope | null {
+  if (!isRecord(parsed)) return null;
+  if (parsed['type'] !== RESULT_ENVELOPE_TYPE) return null;
+  return {
+    result: parsed['result'],
+    usage: parsed['usage'],
+    costUsd: parsed['costUsd'],
+  };
+}
+
+function scanEnvelope(stdout: string): EnvelopeScan {
+  let sawJson = 0;
+  let sawRecord = 0;
+
+  // Pretty-printed output is one JSON value spread over many lines, so the
+  // whole-buffer parse has to be tried before the per-line one. `cursor-agent`
+  // emits one dense line today; `jq`-style formatting anywhere in the chain
+  // turns that into a shape the line scanner alone could never see.
+  const whole = stdout.trim();
+  if (whole !== '') {
+    try {
+      const parsed: unknown = JSON.parse(whole);
+      sawJson += 1;
+      if (isRecord(parsed)) sawRecord += 1;
+      const envelope = asEnvelope(parsed);
+      if (envelope) return { kind: 'envelope', envelope };
+    } catch {
+      // Not one JSON value. Fall through to the line scan.
+    }
+  }
+
   const lines = stdout
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -116,27 +176,42 @@ function parseEnvelope(stdout: string): CursorJsonEnvelope | null {
   for (let idx = lines.length - 1; idx >= 0; idx -= 1) {
     const line = lines[idx];
     if (line === undefined) continue;
+    let parsed: unknown;
     try {
-      const parsed = JSON.parse(line);
-      if (isRecord(parsed)) {
-        return {
-          result: parsed['result'],
-          usage: parsed['usage'],
-          costUsd: parsed['costUsd'],
-        };
-      }
+      parsed = JSON.parse(line);
     } catch {
-      // Ignore non-JSON lines and keep searching for the last JSON object.
+      continue; // Not JSON. Keep looking for the envelope.
     }
+    sawJson += 1;
+    if (isRecord(parsed)) sawRecord += 1;
+    const envelope = asEnvelope(parsed);
+    if (envelope) return { kind: 'envelope', envelope };
   }
-  return null;
+
+  if (sawJson === 0) return { kind: 'plain-text' };
+  return {
+    kind: 'unrecognised',
+    detail:
+      `${CURSOR_ARGS.join(' ')} was requested and stdout carried ${sawJson} JSON value(s) ` +
+      `(${sawRecord} object(s)), none of them a \`"type":"${RESULT_ENVELOPE_TYPE}"\` envelope. ` +
+      `This harness could not unwrap the reply; nothing here is a statement about what the model ` +
+      `said.`,
+  };
 }
 
-function telemetryFromStdout(
-  stdout: string,
-): { readonly reply: string; readonly telemetry: ModelInvocationTelemetry } {
-  const envelope = parseEnvelope(stdout);
-  if (!envelope) {
+interface ObservedOutput {
+  readonly reply: string;
+  readonly telemetry: ModelInvocationTelemetry;
+  /**
+   * Set when the harness could not unwrap the output. Non-empty means the
+   * invocation must fail closed — `reply` is not the model's answer.
+   */
+  readonly fault?: string;
+}
+
+function telemetryFromStdout(stdout: string): ObservedOutput {
+  const scan = scanEnvelope(stdout);
+  if (scan.kind === 'plain-text') {
     return {
       reply: stdout,
       telemetry: unavailableInvocationTelemetry(
@@ -144,9 +219,33 @@ function telemetryFromStdout(
       ),
     };
   }
+  if (scan.kind === 'unrecognised') {
+    return {
+      reply: stdout,
+      fault: scan.detail,
+      telemetry: unavailableInvocationTelemetry(
+        `cursor-agent stdout carried no \`"type":"${RESULT_ENVELOPE_TYPE}"\` envelope; usage telemetry unavailable`,
+      ),
+    };
+  }
 
-  const reply =
-    typeof envelope.result === 'string' ? envelope.result : stdout;
+  const envelope = scan.envelope;
+  // The envelope was found and its `result` is not a string. That is the same
+  // class as no envelope at all: the answer is not where the contract says it
+  // is, and falling back to raw stdout would hand a JSON blob on as prose.
+  if (typeof envelope.result !== 'string') {
+    return {
+      reply: stdout,
+      fault:
+        `the \`"type":"${RESULT_ENVELOPE_TYPE}"\` envelope carried no string \`result\` field ` +
+        `(got ${envelope.result === undefined ? 'nothing' : typeof envelope.result}). This ` +
+        `harness could not unwrap the reply.`,
+      telemetry: unavailableInvocationTelemetry(
+        'cursor-agent result envelope carried no string `result`; usage telemetry not trusted',
+      ),
+    };
+  }
+  const reply = envelope.result;
 
   const usage = envelope.usage;
   const usageRecord = isRecord(usage) ? usage : null;
@@ -327,6 +426,21 @@ export function createCursorInvoker(options: SpawnOptions = {}): ModelInvoker {
           return;
         }
         if (exitCode === 0) {
+          // Exit 0 with output this harness cannot open is not a success. It
+          // used to be: `reply` fell back to raw stdout and the failure surfaced
+          // two layers up as the model returning an unreadable patch.
+          if (observed.fault !== undefined) {
+            finish({
+              ok: false,
+              kind: 'output-unwrappable',
+              detail: observed.fault,
+              stdout,
+              stderr,
+              reply: observed.reply,
+              telemetry: observed.telemetry,
+            });
+            return;
+          }
           finish({
             ok: true,
             stdout,

@@ -1,22 +1,39 @@
+/**
+ * The instrument's own tests — **and the thing under test is a zero.**
+ *
+ * `aggregateMetrics([])` returned `measured(0)`, so a `FixOutcome` carrying no
+ * telemetry produced `costUsd: {status:'measured', value:0}` beside
+ * `unmeasuredSegments: 0`: a total actively asserting that nothing was missing
+ * from it, for a run nobody had published a single number about. Every test
+ * here that asserts `unavailable` is red on that build, and the ones asserting
+ * `measured(0)` are the other half — the repair must not make a *declared* zero
+ * unavailable too, or the aggregate can never be complete and the honest answer
+ * becomes unreadable noise.
+ */
 import { describe, expect, it } from 'vitest';
-import type { AttemptTelemetry, FixOutcome } from '../src/index.js';
+import type { AttemptTelemetry, FixOutcome, ModelCallTelemetry } from '../src/index.js';
 import {
-  attemptTelemetryFromFixOutcome,
+  FIXER_PUBLISHED_NO_TELEMETRY,
+  NOTHING_RECORDED_REASON,
   effectiveTokens,
   iterationsFromAttemptTelemetry,
+  noModelCallsTelemetry,
   summarizeRunTelemetry,
+  telemetryInputFromFixOutcome,
+  unrecordedRunTelemetry,
 } from '../src/index.js';
 
-function measuredAttempt(
-  model: string,
+function call(
+  phase: string,
   inputTokens: number,
   outputTokens: number,
   cacheReadTokens: number,
   cacheWriteTokens: number,
   costUsd: number,
-): AttemptTelemetry {
+): ModelCallTelemetry {
   return {
-    model,
+    model: 'model:cursor-agent',
+    phase,
     rawTokens: {
       status: 'measured',
       value: { inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens },
@@ -25,7 +42,67 @@ function measuredAttempt(
   };
 }
 
-describe('effectiveTokens', () => {
+function attempt(...calls: readonly ModelCallTelemetry[]): AttemptTelemetry {
+  let inputTokens = 0;
+  let outputTokens = 0;
+  let cacheReadTokens = 0;
+  let cacheWriteTokens = 0;
+  let costUsd = 0;
+  for (const c of calls) {
+    if (c.rawTokens.status === 'measured') {
+      inputTokens += c.rawTokens.value.inputTokens;
+      outputTokens += c.rawTokens.value.outputTokens;
+      cacheReadTokens += c.rawTokens.value.cacheReadTokens;
+      cacheWriteTokens += c.rawTokens.value.cacheWriteTokens;
+    }
+    if (c.costUsd.status === 'measured') costUsd += c.costUsd.value;
+  }
+  return {
+    model: 'model:cursor-agent',
+    invocations: calls.length,
+    calls: [...calls],
+    rawTokens: {
+      status: 'measured',
+      value: { inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens },
+    },
+    costUsd: { status: 'measured', value: costUsd },
+  };
+}
+
+const unavailableAttempt = (reason: string, invocations = 1): AttemptTelemetry => ({
+  model: 'model:cursor-agent',
+  invocations,
+  calls: [],
+  rawTokens: {
+    status: 'unavailable',
+    value: {
+      inputTokens: 'unmeasured',
+      outputTokens: 'unmeasured',
+      cacheReadTokens: 'unmeasured',
+      cacheWriteTokens: 'unmeasured',
+    },
+    measuredValue: { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 },
+    unmeasuredSegments: 1,
+    reasons: [reason],
+  },
+  costUsd: {
+    status: 'unavailable',
+    value: 'unmeasured',
+    measuredValue: 0,
+    unmeasuredSegments: 1,
+    reasons: [reason],
+  },
+});
+
+const summarize = (outcome: FixOutcome) =>
+  summarizeRunTelemetry(telemetryInputFromFixOutcome(outcome));
+
+const PATCH: FixOutcome = {
+  ok: true,
+  patch: { files: [{ path: 'containers/x.tsx', linesChanged: 1 }], changes: ['x'] },
+};
+
+describe('effectiveTokens — ADR 0005, unchanged', () => {
   it('is the raw sum of all four primitive counters', () => {
     expect(
       effectiveTokens({
@@ -38,120 +115,308 @@ describe('effectiveTokens', () => {
   });
 });
 
-describe('run telemetry aggregation', () => {
-  it('records measured usage exactly when every segment is measured', () => {
-    const iterations = iterationsFromAttemptTelemetry([
-      measuredAttempt('model:cursor-agent', 12, 3, 0, 5, 0.031),
+describe('BLOCKER 1 — an empty metric set is unavailable, never a measured zero', () => {
+  it('refuses to total a run nobody published anything about', () => {
+    const summary = summarizeRunTelemetry({
+      iterations: [],
+      unmeasured: [],
+      zeroCallDeclarations: 0,
+    });
+
+    for (const metric of [summary.tokensIn, summary.tokensOut, summary.tokens, summary.costUsd]) {
+      expect(metric.status).toBe('unavailable');
+      if (metric.status !== 'unavailable') throw new Error('expected unavailable');
+      expect(metric.value).toBe('unmeasured');
+      expect(metric.measuredValue).toBe(0);
+      expect(metric.unmeasuredSegments).toBe(1);
+    }
+    expect(summary.unmeasuredSegments).toBe(1);
+    expect(summary.unmeasuredReasons).toContain(NOTHING_RECORDED_REASON);
+  });
+
+  it('still totals a DECLARED zero as measured zero — the repair is not "everything is unknown"', () => {
+    const summary = summarizeRunTelemetry({
+      iterations: [],
+      unmeasured: [],
+      zeroCallDeclarations: 1,
+    });
+
+    expect(summary.tokens).toEqual({ status: 'measured', value: 0 });
+    expect(summary.costUsd).toEqual({ status: 'measured', value: 0 });
+    expect(summary.unmeasuredSegments).toBe(0);
+    expect(summary.unmeasuredReasons).toEqual([]);
+  });
+
+  it('turns a telemetry-less FixOutcome into an unmeasured segment, not a zero', () => {
+    const summary = summarize(PATCH);
+
+    expect(summary.costUsd.status).toBe('unavailable');
+    expect(summary.tokens.status).toBe('unavailable');
+    expect(summary.unmeasuredSegments).toBe(1);
+    expect(summary.unmeasuredReasons).toContain(FIXER_PUBLISHED_NO_TELEMETRY);
+  });
+
+  it('accepts a deterministic fixer’s zero-call CLAIM as a real zero', () => {
+    const summary = summarize({ ...PATCH, telemetry: noModelCallsTelemetry('codemod') });
+
+    expect(summary.tokens).toEqual({ status: 'measured', value: 0 });
+    expect(summary.costUsd).toEqual({ status: 'measured', value: 0 });
+    expect(summary.unmeasuredSegments).toBe(0);
+  });
+
+  it('keeps silent attempts visible even when the OUTER record published (the branch next door)', () => {
+    // The chain says two providers ran and neither published. The outcome
+    // carries one record. Nothing states that record covers both, so the total
+    // is a subtotal — reading it as complete is blocker 1 one branch away.
+    const summary = summarize({
+      ...PATCH,
+      telemetry: attempt(call('fix', 10, 2, 0, 0, 0.02)),
+      attempted: [
+        { provider: 'codemod', outcome: 'refused', detail: 'no-transform' },
+        { provider: 'model:cursor-agent', outcome: 'patch', detail: 'model:cursor-agent' },
+      ],
+    });
+
+    expect(summary.tokens.status).toBe('unavailable');
+    if (summary.tokens.status !== 'unavailable') throw new Error('expected unavailable');
+    expect(summary.tokens.measuredValue).toBe(12);
+    expect(summary.unmeasuredSegments).toBe(2);
+    expect(summary.unmeasuredReasons.join(' ')).toContain('codemod');
+  });
+
+  it('refuses a contradictory zero: invocations 0 while carrying numbers no row records', () => {
+    const summary = summarize({
+      ...PATCH,
+      telemetry: {
+        model: 'model:cursor-agent',
+        invocations: 0,
+        calls: [],
+        rawTokens: {
+          status: 'measured',
+          value: { inputTokens: 900, outputTokens: 5, cacheReadTokens: 0, cacheWriteTokens: 0 },
+        },
+        costUsd: { status: 'measured', value: 0.4 },
+      },
+    });
+
+    expect(summary.tokens.status).toBe('unavailable');
+    expect(summary.unmeasuredSegments).toBe(1);
+    expect(summary.unmeasuredReasons.join(' ')).toContain('invocations: 0');
+  });
+
+  it('adds the silent attempts to the segments a chain already had, never over them', () => {
+    // Two different absences in one chain: one attempt said nothing at all, and
+    // the one that did speak contradicted itself. Both must survive to the
+    // total — an `unmeasured:` assignment that *replaced* rather than appended
+    // silently discarded whichever came first.
+    const summary = summarize({
+      ...PATCH,
+      attempted: [
+        { provider: 'codemod', outcome: 'refused', detail: 'no-transform' },
+        {
+          provider: 'model:cursor-agent',
+          outcome: 'patch',
+          detail: 'model:cursor-agent',
+          telemetry: {
+            model: 'model:cursor-agent',
+            invocations: 0,
+            calls: [],
+            rawTokens: {
+              status: 'measured',
+              value: { inputTokens: 700, outputTokens: 4, cacheReadTokens: 0, cacheWriteTokens: 0 },
+            },
+            costUsd: { status: 'measured', value: 0.3 },
+          },
+        },
+      ],
+    });
+
+    expect(summary.unmeasuredSegments).toBe(2);
+    const reasons = summary.unmeasuredReasons.join(' | ');
+    expect(reasons).toContain('published no telemetry for its attempt');
+    expect(reasons).toContain('invocations: 0');
+  });
+
+  it('names the run unrecorded when a caller says so outright', () => {
+    const summary = unrecordedRunTelemetry('the fixer threw at step 7');
+
+    expect(summary.costUsd.status).toBe('unavailable');
+    expect(summary.unmeasuredSegments).toBe(1);
+    expect(summary.unmeasuredReasons).toEqual(['the fixer threw at step 7']);
+  });
+});
+
+describe('ADVISORY 8 — a persisted unavailable cannot be read as zero', () => {
+  it('survives JSON round-tripping as a string sentinel, so `?? 0` cannot fire', () => {
+    const summary = summarizeRunTelemetry({
+      iterations: [],
+      unmeasured: [{ reason: 'nobody measured this' }],
+      zeroCallDeclarations: 0,
+    });
+    const persisted = JSON.parse(JSON.stringify(summary)) as {
+      costUsd: { value?: number | string };
+    };
+
+    // The naive consumer, written out. It must NOT produce a number.
+    const naive = persisted.costUsd.value ?? 0;
+    expect(naive).toBe('unmeasured');
+    expect(typeof naive).not.toBe('number');
+    expect(Number.isNaN(Number(naive))).toBe(true);
+  });
+});
+
+describe('SERIOUS 3 — `n` numbers model calls, not providers', () => {
+  it('emits one row per call, numbered across the whole run', () => {
+    const rows = iterationsFromAttemptTelemetry([
+      attempt(call('capability-probe', 14_000, 60, 900, 40, 0.11), call('fix', 12, 3, 0, 5, 0.031)),
     ]);
-    const summary = summarizeRunTelemetry(iterations);
+
+    expect(rows.map((r) => r.n)).toEqual([1, 2]);
+    expect(rows.map((r) => r.phase)).toEqual(['capability-probe', 'fix']);
+    expect(rows[0]?.tokens).toEqual({ status: 'measured', value: 15_000 });
+    expect(rows[1]?.tokens).toEqual({ status: 'measured', value: 20 });
+  });
+
+  it('continues the numbering across attempts rather than restarting it', () => {
+    const rows = iterationsFromAttemptTelemetry([
+      attempt(call('fix', 1, 1, 0, 0, 0.01)),
+      attempt(call('fix', 2, 2, 0, 0, 0.02), call('fix-retry', 3, 3, 0, 0, 0.03)),
+    ]);
+
+    expect(rows.map((r) => r.n)).toEqual([1, 2, 3]);
+  });
+
+  it('summarises a producer that published totals without a breakdown, and says so', () => {
+    const rows = iterationsFromAttemptTelemetry([
+      { ...attempt(call('fix', 5, 5, 0, 0, 0.05)), calls: [], invocations: 2 },
+    ]);
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.phase).toContain('2 call(s), no per-call breakdown');
+    expect(rows[0]?.tokens).toEqual({ status: 'measured', value: 10 });
+  });
+});
+
+describe('aggregation across measured and unmeasured segments', () => {
+  it('records measured usage exactly when every segment is measured', () => {
+    const summary = summarizeRunTelemetry(
+      telemetryInputFromFixOutcome({ ...PATCH, telemetry: attempt(call('fix', 12, 3, 0, 5, 0.031)) }),
+    );
 
     expect(summary.tokensIn).toEqual({ status: 'measured', value: 12 });
     expect(summary.tokensOut).toEqual({ status: 'measured', value: 3 });
     expect(summary.tokens).toEqual({ status: 'measured', value: 20 });
     expect(summary.costUsd).toEqual({ status: 'measured', value: 0.031 });
     expect(summary.unmeasuredSegments).toBe(0);
-    expect(summary.iterations[0]).toMatchObject({
-      n: 1,
-      model: 'model:cursor-agent',
-      tokens: { status: 'measured', value: 20 },
-      costUsd: { status: 'measured', value: 0.031 },
-    });
+    expect(summary.unmeasuredReasons).toEqual([]);
   });
 
   it('keeps unavailable telemetry typed, never as numeric zero', () => {
-    const iterations = iterationsFromAttemptTelemetry([
-      {
-        model: 'model:cursor-agent',
-        rawTokens: {
-          status: 'unavailable',
-          measuredValue: { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 },
-          unmeasuredSegments: 1,
-          reasons: ['cursor-agent JSON output omitted usage'],
-        },
-        costUsd: {
-          status: 'unavailable',
-          measuredValue: 0,
-          unmeasuredSegments: 1,
-          reasons: ['cursor-agent JSON output omitted costUsd'],
-        },
-      },
-    ]);
-    const summary = summarizeRunTelemetry(iterations);
+    const summary = summarize({
+      ...PATCH,
+      telemetry: unavailableAttempt('cursor-agent JSON output omitted usage'),
+    });
 
     expect(summary.tokensIn.status).toBe('unavailable');
     if (summary.tokensIn.status !== 'unavailable') throw new Error('expected unavailable');
     expect(summary.tokensIn.measuredValue).toBe(0);
     expect(summary.tokensIn.unmeasuredSegments).toBe(1);
     expect(summary.tokensIn.reasons.join(' ')).toContain('omitted usage');
-    expect(summary.costUsd.status).toBe('unavailable');
     expect(summary.unmeasuredSegments).toBe(1);
   });
 
-  it('reports measured subtotal plus explicit unmeasured segment count on mixed runs', () => {
-    const iterations = iterationsFromAttemptTelemetry([
-      measuredAttempt('model:cursor-agent', 10, 2, 4, 1, 0.02),
-      {
-        model: 'model:cursor-agent',
-        rawTokens: {
-          status: 'unavailable',
-          measuredValue: { inputTokens: 5, outputTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0 },
-          unmeasuredSegments: 1,
-          reasons: ['provider did not publish usage for retry call'],
-        },
-        costUsd: {
-          status: 'unavailable',
-          measuredValue: 0.01,
-          unmeasuredSegments: 1,
-          reasons: ['provider did not publish cost_usd'],
-        },
-      },
-    ]);
-    const summary = summarizeRunTelemetry(iterations);
+  it('reports a measured subtotal beside the count of what is missing from it', () => {
+    const summary = summarizeRunTelemetry({
+      iterations: iterationsFromAttemptTelemetry([attempt(call('fix', 10, 2, 4, 1, 0.02))]),
+      unmeasured: [{ reason: 'step 1 ran an injected classifier' }],
+      zeroCallDeclarations: 0,
+    });
 
-    expect(summary.tokensIn).toMatchObject({
-      status: 'unavailable',
-      measuredValue: 15,
-      unmeasuredSegments: 1,
-    });
-    expect(summary.tokensOut).toMatchObject({
-      status: 'unavailable',
-      measuredValue: 3,
-      unmeasuredSegments: 1,
-    });
     expect(summary.tokens).toMatchObject({
       status: 'unavailable',
-      measuredValue: 23,
+      measuredValue: 17,
       unmeasuredSegments: 1,
     });
-    expect(summary.costUsd).toMatchObject({
-      status: 'unavailable',
-      measuredValue: 0.03,
-      unmeasuredSegments: 1,
-    });
-    expect(summary.unmeasuredSegments).toBe(1);
+    expect(summary.costUsd).toMatchObject({ status: 'unavailable', measuredValue: 0.02 });
+    expect(summary.unmeasuredReasons).toContain('step 1 ran an injected classifier');
+  });
+
+  it('holds the invariant the type claims: reasons are empty IFF the count is zero', () => {
+    for (const input of [
+      { iterations: [], unmeasured: [], zeroCallDeclarations: 0 },
+      { iterations: [], unmeasured: [], zeroCallDeclarations: 2 },
+      { iterations: [], unmeasured: [{ reason: 'a' }], zeroCallDeclarations: 1 },
+      {
+        iterations: iterationsFromAttemptTelemetry([attempt(call('fix', 1, 1, 0, 0, 0.1))]),
+        unmeasured: [],
+        zeroCallDeclarations: 0,
+      },
+      {
+        iterations: iterationsFromAttemptTelemetry([unavailableAttempt('no usage')]),
+        unmeasured: [],
+        zeroCallDeclarations: 0,
+      },
+    ]) {
+      const summary = summarizeRunTelemetry(input);
+      expect(summary.unmeasuredReasons.length === 0).toBe(summary.unmeasuredSegments === 0);
+    }
   });
 });
 
 describe('telemetry source precedence', () => {
   it('prefers attempt-level telemetry when a fixer publishes an attempt chain', () => {
-    const attempt = measuredAttempt('model:cursor-agent', 1, 1, 0, 0, 0.01);
-    const outcome = {
-      ok: true,
-      patch: { files: [{ path: 'containers/x.tsx', linesChanged: 1 }], changes: ['x'] },
-      telemetry: measuredAttempt('model:cursor-agent', 50, 50, 0, 0, 2),
-      attempted: [{ provider: 'model:cursor-agent', outcome: 'patch', detail: 'model:cursor-agent', telemetry: attempt }],
-    } as FixOutcome;
+    const perAttempt = attempt(call('fix', 1, 1, 0, 0, 0.01));
+    const summary = summarize({
+      ...PATCH,
+      telemetry: attempt(call('fix', 50, 50, 0, 0, 2)),
+      attempted: [
+        {
+          provider: 'model:cursor-agent',
+          outcome: 'patch',
+          detail: 'model:cursor-agent',
+          telemetry: perAttempt,
+        },
+      ],
+    });
 
-    expect(attemptTelemetryFromFixOutcome(outcome)).toEqual([attempt]);
+    expect(summary.tokens).toEqual({ status: 'measured', value: 2 });
+    expect(summary.costUsd).toEqual({ status: 'measured', value: 0.01 });
   });
 
   it('falls back to top-level telemetry for single-provider fixers', () => {
-    const telemetry = measuredAttempt('model:cursor-agent', 3, 4, 0, 0, 0.1);
-    const outcome = {
+    const summary = summarize({
       ok: false,
       reason: '[model-timeout] no answer',
-      telemetry,
-    } as FixOutcome;
-    expect(attemptTelemetryFromFixOutcome(outcome)).toEqual([telemetry]);
+      telemetry: attempt(call('fix', 3, 4, 0, 0, 0.1)),
+    });
+
+    expect(summary.tokens).toEqual({ status: 'measured', value: 7 });
+    expect(summary.costUsd).toEqual({ status: 'measured', value: 0.1 });
+    expect(summary.unmeasuredSegments).toBe(0);
+  });
+
+  it('sums a real fallback chain: a codemod that spent nothing, then a model that did', () => {
+    const summary = summarize({
+      ...PATCH,
+      attempted: [
+        {
+          provider: 'codemod',
+          outcome: 'refused',
+          detail: 'existing-behaviour',
+          telemetry: noModelCallsTelemetry('codemod'),
+        },
+        {
+          provider: 'model:cursor-agent',
+          outcome: 'patch',
+          detail: 'model:cursor-agent',
+          telemetry: attempt(call('fix', 100, 20, 5, 0, 0.5)),
+        },
+      ],
+    });
+
+    expect(summary.tokens).toEqual({ status: 'measured', value: 125 });
+    expect(summary.costUsd).toEqual({ status: 'measured', value: 0.5 });
+    expect(summary.unmeasuredSegments).toBe(0);
+    expect(summary.iterations).toHaveLength(1);
   });
 });

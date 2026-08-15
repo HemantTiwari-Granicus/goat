@@ -34,6 +34,7 @@ import type {
   RawTokenUsageValue,
   TelemetryValue,
 } from '@wcag-bot/runner';
+import { UNMEASURED, UNMEASURED_RAW_TOKENS } from '@wcag-bot/runner';
 
 /** A source file as read from disk. `path` is repo-relative, POSIX separators. */
 export interface SourceFile {
@@ -96,6 +97,7 @@ export const ZERO_RAW_TOKENS: RawTokenUsage = {
 export function unavailableRawTokens(reason: string): RawTokenUsageValue {
   return {
     status: 'unavailable',
+    value: UNMEASURED_RAW_TOKENS,
     measuredValue: ZERO_RAW_TOKENS,
     unmeasuredSegments: 1,
     reasons: [reason],
@@ -105,9 +107,21 @@ export function unavailableRawTokens(reason: string): RawTokenUsageValue {
 export function unavailableCostUsd(reason: string): TelemetryValue {
   return {
     status: 'unavailable',
+    value: UNMEASURED,
     measuredValue: 0,
     unmeasuredSegments: 1,
     reasons: [reason],
+  };
+}
+
+/** A call that was made and fully accounted. */
+export function measuredInvocationTelemetry(
+  rawTokens: RawTokenUsage,
+  costUsd: number,
+): ModelInvocationTelemetry {
+  return {
+    rawTokens: { status: 'measured', value: rawTokens },
+    costUsd: { status: 'measured', value: costUsd },
   };
 }
 
@@ -158,6 +172,26 @@ export type ModelInvokeResult =
       readonly kind: 'nonzero-exit';
       readonly code: number | null;
       readonly signal: string | null;
+      readonly stdout: string;
+      readonly stderr: string;
+      readonly reply?: string;
+      readonly telemetry?: ModelInvocationTelemetry;
+    }
+  /**
+   * **The harness asked for JSON, the process exited 0, and this code could not
+   * unwrap the answer.**
+   *
+   * A separate kind because it is a defect *here*, not there. Before it existed,
+   * an envelope the parser did not recognise fell back to `reply = stdout`, the
+   * patch parser then saw an envelope instead of a fenced patch, both attempts
+   * burned, and the run refused `model-output-unparseable` — a refusal whose
+   * prose blames the model for a harness unwrap failure and sends a triager to
+   * read a reply that was never the problem. `detail` names the harness.
+   */
+  | {
+      readonly ok: false;
+      readonly kind: 'output-unwrappable';
+      readonly detail: string;
       readonly stdout: string;
       readonly stderr: string;
       readonly reply?: string;
