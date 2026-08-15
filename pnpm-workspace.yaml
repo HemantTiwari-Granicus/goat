@@ -1,11 +1,9 @@
 packages:
   - "eval/*"
-  - 'packages/*'
-  - 'adapters/*'
-  - 'services/*'
+  - "packages/*"
 allowBuilds:
   # esbuild is vitest's bundler; its postinstall links the platform binary.
-  accessibility-checker: set this to true or false
-  chromedriver: set this to true or false
+  accessibility-checker: false
+  chromedriver: false
   esbuild: true
-  puppeteer: set this to true or false
+  puppeteer: false
