@@ -319,7 +319,8 @@ describe('make-run-input.mjs', () => {
     const input = assertRunTicketInputAcceptable(JSON.parse(stdout));
     expect(input.substrate.kind).toBe('component');
     if (input.substrate.kind === 'component') {
-      expect(fileURLToPath(input.substrate.harnessUrl)).toBe(spacedHtml);
+      expect(input.substrate.harnessUrl).toBeDefined();
+      expect(fileURLToPath(input.substrate.harnessUrl!)).toBe(spacedHtml);
     }
     expect(input.fixHint).toMatchObject({ repoRoot: resolve(repoRoot) });
   });

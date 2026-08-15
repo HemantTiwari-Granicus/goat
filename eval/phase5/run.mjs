@@ -28,11 +28,12 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { runTicket } from '@wcag-bot/runner';
 import { createStagedCodemodFixer } from './fixer.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = join(HERE, '../..');
 
 if (process.argv.includes('--resolve-live')) {
   await import('../resolve-live/run.mjs');
@@ -41,12 +42,10 @@ if (process.argv.includes('--resolve-live')) {
   process.exit(0);
 }
 const BASELINE = join(HERE, '../phase2/fixtures/tickets.html');
-/** Stable identity token — POSIX, repo-relative; absolute URL resolved at runtime. */
+/** Stable identity token — POSIX, repo-relative; harnessUrl derived from repoRoot at load. */
 const HARNESS_PATH = 'eval/phase2/fixtures/tickets.html';
 const WORK = join(HERE, '.work');
 mkdirSync(WORK, { recursive: true });
-
-const BASELINE_URL = pathToFileURL(BASELINE).href;
 
 /**
  * The write boundary this run enforces at step 8. Passed explicitly rather than
@@ -179,12 +178,12 @@ for (const t of TICKETS) {
       },
       substrate: {
         kind: 'component',
-        harnessUrl: BASELINE_URL,
         harnessPath: HARNESS_PATH,
         component: t.key,
         fixture: 'default',
         ...(t.setup ? { setup: t.setup } : {}),
       },
+      repoRoot: REPO_ROOT,
       classification: { key: t.compileKey, params: {} },
       ...(t.selectors ? { selectors: t.selectors } : {}),
       targetSelector: t.targetSelector,
