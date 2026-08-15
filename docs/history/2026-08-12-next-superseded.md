@@ -1,6 +1,6 @@
 # Handoff — SUPERSEDED
 
-> **Read [docs/roadmap.md](./roadmap.md).** It is the current handoff: what to run, what to build next, and
+> **Read [docs/roadmap.md](../roadmap.md).** It is the current handoff: what to run, what to build next, and
 > what is honestly broken.
 >
 > **This file is stale as of 2026-08-12** and kept only for its history. Everything it lists as pending
@@ -8,11 +8,11 @@
 > below was closed across eight review rounds. Do not plan from it.
 
 Written 2026-08-12 at the end of a long session. Everything below is actionable without that
-conversation. Start a new chat in `/Users/shrinivas.shah/Wcag bot` and `CLAUDE.md` loads automatically.
+conversation. Start a new chat in `/Users/shrinivas.shah/goat` and `CLAUDE.md` loads automatically.
 
 **Orientation, in reading order:** `CLAUDE.md` (constraints, traps, invariants — read fully, it is short)
 · `docs/calibration.md` (where quality actually stands) · `docs/backlog-triage.md` (what the real Jira backlog says)
-· `docs/plan.md` §2–3 (why no screen readers) · `docs/architecture.md` §4 (the IR) · `decisions/`.
+· `docs/plan.md` §2–3 (why no screen readers) · `docs/architecture.md` §4 (the IR) · `docs/decisions/`.
 
 ---
 

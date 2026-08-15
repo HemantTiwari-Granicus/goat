@@ -3,8 +3,9 @@
 A standalone bot that fixes WCAG accessibility tickets and verifies the fixes **without running any real
 screen reader**. Ships as an MCP server (Cursor, Claude Code, Codex, …), a CLI, and optionally a service.
 
-**Starting a new session? Read [docs/roadmap.md](./docs/roadmap.md) first** — the phased plan to an autonomous
-ticket→PR bot. [docs/next.md](./docs/next.md) is the short-horizon queue and the defect list.
+**Starting a new session? Read [docs/roadmap.md](./docs/roadmap.md) first** — the single live queue:
+what is in flight, what is next, and what is honestly broken. There is exactly one such document;
+if you find another, it is history and says so at the top.
 
 **Read before changing anything:** [docs/plan.md](./docs/plan.md) (why) · [docs/architecture.md](./docs/architecture.md) (how) ·
 [docs/build.md](./docs/build.md) (measured facts + backlog) · [docs/decisions/](./docs/decisions/) (ADRs).

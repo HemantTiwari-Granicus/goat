@@ -17,7 +17,7 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 - [`docs/edgecases.md`](./edgecases.md) — WCAG edge cases and how this bot disposes of each.
 - [`docs/INSTALL.md`](./INSTALL.md) — install instructions for macOS, Linux, and Windows (via WSL2).
 - [`docs/learning.md`](./learning.md) — the experience-ledger plan: recall, promotion, and skills.
-- [`docs/next.md`](./next.md) — superseded handoff/next-queue (kept for history; not the live queue).
+- [`docs/history/2026-08-12-next-superseded.md`](./history/2026-08-12-next-superseded.md) — SUPERSEDED 2026-08-12; archived, kept for history only.
 - [`docs/next-session.md`](./next-session.md) — next-session queue: model routing and open work.
 - [`docs/north-star.md`](./north-star.md) — the mission contract.
 - [`docs/plan.md`](./plan.md) — the founding plan for high-accuracy remediation without screen readers.
