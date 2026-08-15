@@ -46,25 +46,80 @@ import { SEVERITY_ORDER, type Finding, type GateResult, type JobReport, type Ref
  */
 export const SEVERITY_FLOOR: Severity = 'medium';
 
-function severityRank(s: Severity): number {
-  return SEVERITY_ORDER.indexOf(s);
+/**
+ * `low` < `medium` < `high` < `critical`, per {@link SEVERITY_ORDER}.
+ *
+ * **Fails closed for anything not in that list.** The parameter is typed
+ * `string`, not `Severity`, on purpose: `Severity` only describes what a
+ * value *should* be after `SeveritySchema.parse` accepted it, and this
+ * function cannot enforce that at runtime — `buildAdjudicationPacket`'s own
+ * `refute: RefuteReport` parameter is exactly this kind of unchecked
+ * boundary, since TypeScript types are erased and a caller can hand it an
+ * object that was never run through `parseRefuteReport` (see
+ * `test/verdict.test.ts`'s "fails closed" block, which does exactly that).
+ *
+ * `Array.prototype.indexOf` returning `-1` for "not found" is the wrong
+ * default for a safety floor: `-1 < 0`, so an unrecognized severity —
+ * `"blocker"`, `"URGENT"`, a case mismatch like `"Medium"`, or `""` — would
+ * rank as the LEAST severe possible value and silently lose every floor
+ * comparison, never routing to judgment. A safety mechanism must fail
+ * closed, so an unrecognized value here ranks ABOVE `'critical'` (one past
+ * the end of {@link SEVERITY_ORDER}) instead — guaranteed to be at or above
+ * any real floor, never silently below `'low'`.
+ */
+function severityRank(s: string): number {
+  const idx = (SEVERITY_ORDER as readonly string[]).indexOf(s);
+  return idx === -1 ? SEVERITY_ORDER.length : idx;
 }
 
 function isAtOrAboveFloor(f: Finding, floor: Severity): boolean {
   return severityRank(f.severity) >= severityRank(floor);
 }
 
-/** A gate that ran (not skipped) and returned a non-zero exit code. */
+/**
+ * A gate that ran (not skipped) and failed — by a non-zero exit code, by a
+ * self-reported `status: 'failed'`, or both. **BLOCKER 1 fix.** Neither
+ * field is trusted alone, in either direction — the full `status` x
+ * `exitCode` table for the two variants that carry an exit code:
+ *
+ * | status   | exitCode | in failingGates? | why                                              |
+ * |----------|----------|-------------------|--------------------------------------------------|
+ * | passed   | 0        | no                | both agree: success                              |
+ * | passed   | nonzero  | YES               | exit code overrides a false "passed" (STABLE-5)  |
+ * | failed   | 0        | YES               | status overrides a falsely-clean exit code (the bug this fixes) |
+ * | failed   | nonzero  | YES               | both agree: failure                              |
+ * | skipped  | (none)   | no — see {@link buildAdjudicationPacket}'s zero/all-skipped check (BLOCKER 2) instead |
+ *
+ * The previous version only ever consulted `exitCode`, which correctly
+ * caught row 2 (a lying "passed") but silently dropped row 3: a gate that
+ * self-reports `'failed'` with `exitCode: 0` — plausible whenever an author
+ * only knows a gate failed and has no real number to write, and guesses `0`
+ * — read as clean. `status.'failed'` must never be overridden by a
+ * coincidentally-clean exit code; `exitCode !== 0` must still independently
+ * catch a lying `'passed'`. Both conditions are checked, OR'd together.
+ */
 function failingGates(gates: readonly GateResult[]): Array<Extract<GateResult, { status: 'passed' | 'failed' }>> {
   return gates.filter(
-    (g): g is Extract<GateResult, { status: 'passed' | 'failed' }> => g.status !== 'skipped' && g.exitCode !== 0,
+    (g): g is Extract<GateResult, { status: 'passed' | 'failed' }> =>
+      g.status !== 'skipped' && (g.status === 'failed' || g.exitCode !== 0),
   );
+}
+
+/** True when every gate in a non-empty list has `status: 'skipped'` — none of them actually ran. */
+function allSkipped(gates: readonly GateResult[]): boolean {
+  return gates.length > 0 && gates.every((g) => g.status === 'skipped');
 }
 
 export interface AdjudicationPacket {
   readonly ticketKey: string;
   readonly gates: readonly GateResult[];
-  /** Gate ids with a non-zero exit code — the number, read off every gate regardless of its self-reported status word. */
+  /**
+   * Gate ids that failed — by a non-zero exit code, by a self-reported
+   * `status: 'failed'`, or both; see {@link failingGates}'s table. Neither
+   * signal alone is trusted: a self-reported "passed" cannot suppress a
+   * non-zero exit code, and a self-reported "failed" cannot be waved off by
+   * a coincidentally-clean `exitCode: 0`.
+   */
   readonly failingGates: readonly string[];
   readonly filesTouched: readonly string[];
   readonly claims: readonly string[];
@@ -87,14 +142,18 @@ export interface AdjudicationPacket {
  * Build the adjudication packet for one job+refute pair.
  *
  * `needsJudgment` is `true` whenever any of the following holds — this is
- * the required set from the ticket, plus one addition documented below:
+ * the required set from the ticket, plus the additions documented below:
  *
  * 1. `job.leftOpen` is non-empty.
- * 2. Any gate's exit code is non-zero (checked on the number, never on the
- *    gate's own `status` word — see `schema.ts`'s header for why a gate may
- *    validly claim `'passed'` next to a non-zero `exitCode`).
+ * 2. Any gate failed — by exit code, by self-reported `status`, or both; see
+ *    {@link failingGates}'s table (never trust either signal alone — see
+ *    `schema.ts`'s header for why a gate may validly claim `'passed'` next
+ *    to a non-zero `exitCode`, and BLOCKER 1 in the accompanying repair
+ *    report for the mirror case this also now catches).
  * 3. `job.couldNotVerify` is non-empty.
- * 4. Any refuter finding is at or above {@link SEVERITY_FLOOR}.
+ * 4. Any refuter finding is at or above {@link SEVERITY_FLOOR} — ranked by a
+ *    fail-closed `severityRank` (an unrecognized severity ranks above
+ *    `'critical'`, never silently below `'low'`).
  * 5. **Addition:** `refute.decision === 'refuted'`, even if every attached
  *    finding is below the floor. The floor is tuned for silence (how loud
  *    does an UNNOTICED defect have to be before it needs a human), not for
@@ -102,6 +161,12 @@ export interface AdjudicationPacket {
  *    only attached low-severity findings is still a refuter saying no, and
  *    routing that through a floor built for the other case would let an
  *    explicit "refuted" get silently absorbed.
+ * 6. **Addition (BLOCKER 2):** `job.gates` is empty, or every gate in it has
+ *    `status: 'skipped'` — a job that ran or exercised zero gates must not
+ *    read as may-proceed. Deliberately independent of #2: {@link failingGates}
+ *    only looks at gates that ran and returned a bad signal, so an empty or
+ *    all-skipped `gates` array produces an empty `failingGates` list —
+ *    indistinguishable, without this check, from a genuinely clean run.
  *
  * A `ticketKey` mismatch between the two reports also forces judgment: they
  * cannot be adjudicated as a pair if they are not describing the same run.
@@ -115,14 +180,30 @@ export function buildAdjudicationPacket(job: JobReport, refute: RefuteReport): A
     );
   }
 
+  // BLOCKER 2: zero gates, or every gate skipped, must not read as "clean".
+  // Checked ahead of failingGates deliberately — both an empty list and an
+  // all-skipped list make failingGates() return [] too, which is the exact
+  // silent-launder shape this guards against.
+  if (job.gates.length === 0) {
+    reasons.push('job.gates is empty — zero gates were run; a report that verified nothing must not read as may-proceed');
+  } else if (allSkipped(job.gates)) {
+    reasons.push(
+      `all ${job.gates.length} gate(s) were skipped, none actually executed (${job.gates.map((g) => g.gate).join(', ')}) — a report that verified nothing must not read as may-proceed`,
+    );
+  }
+
   if (job.leftOpen.length > 0) {
     reasons.push(`leftOpen is non-empty (${job.leftOpen.length}): ${job.leftOpen.join('; ')}`);
   }
 
   const failing = failingGates(job.gates);
   if (failing.length > 0) {
+    // Keep the `gate=exitCode` token intact (existing tests match on it,
+    // e.g. "test=1") and append the self-reported status alongside it, since
+    // BLOCKER 1 means the exit code alone no longer tells the whole story —
+    // `test=0 (self-reported status: failed)` is exactly the mirror case.
     reasons.push(
-      `gate(s) with a non-zero exit code: ${failing.map((g) => `${g.gate}=${g.exitCode}`).join(', ')}`,
+      `gate(s) that failed: ${failing.map((g) => `${g.gate}=${g.exitCode} (self-reported status: ${g.status})`).join(', ')}`,
     );
   }
 

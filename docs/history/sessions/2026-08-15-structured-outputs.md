@@ -191,7 +191,7 @@ $ vitest run
 ```
 
 ```
-$ pnpm test        # pnpm -r test, all 22 packages, ~224s wall-clock
+$ pnpm test        # pnpm -r test, ~224s wall-clock
 packages/aria-at-data test:     Test Files  1 passed (1)   Tests  17 passed (17)
 eval/review-ledger test:        Test Files  1 passed (1)   Tests  45 passed (45)
 packages/assertion-spec test:   Test Files  4 passed (4)   Tests  64 passed (64)
@@ -210,8 +210,24 @@ packages/fix-agent test:        Test Files 10 passed (10)  Tests  171 passed (17
 packages/cli test:               Test Files  1 passed (1)   Tests   32 passed (32)
 eval/fix-agent test:             Test Files  1 passed (1)   Tests   21 passed (21)
 
-Total: ~1,902 tests, 0 failed, across every package including the 59 new ones.
+Total: ~1,902 tests, 0 failed, across the 17 vitest-based projects shown above
+(job-report contributing the 59 new ones).
 ```
+
+**Correction (added during the structured-outputs repair pass, 2026-08-15):** the
+line above originally read "pnpm -r test, all 22 packages" and "across every
+package" — both wrong. `pnpm -r test` is in scope for 22 of the workspace's 23
+projects (the 23rd being the root package itself, excluded so its own `"test":
+"pnpm -r test"` script doesn't recurse into itself), but only 18 of those 22
+define a `test` script at all: the 17 vitest-based ones in the transcript above,
+plus `eval/phase3`'s `node score.mjs --self-test`, which isn't shaped like a
+vitest summary and was left out of this excerpt rather than mislabeled as one.
+The other 4 (`eval/phase4`, `eval/phase5`, `eval/resolve-live`, and
+`eval/phase2`, which is invoked directly via `node eval/phase2/run.mjs` rather
+than a package script) legitimately have no `test` script — `pnpm -r test`
+skips them without error, which is correct pnpm behaviour, not a gap. See
+`docs/history/sessions/2026-08-15-structured-outputs-repair.md` for the full
+repair record this correction is part of.
 
 No existing test's expected number moved. `packages/job-report` is the only new test suite; every
 other package's count matches what was already green before this change (this session did not

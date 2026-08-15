@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { parseRefuteReport, type RefuteReport } from '../src/index.js';
 
+/** See job-report.test.ts's `cp` helper doc comment for why this is built from a numeric code point. */
+const ZWSP = String.fromCodePoint(0x200b); // ZERO WIDTH SPACE
+
 const upheldReport: RefuteReport = {
   schemaVersion: 1,
   ticketKey: 'MOS-1913',
@@ -65,6 +68,14 @@ describe('a finding without a concrete failing scenario is an opinion (CURSOR-PL
     expect(result.ok).toBe(false);
   });
 
+  it('rejects a finding whose scenario is only a zero-width space (SERIOUS 3) — a "refuted" decision needs real evidence, not an invisible one', () => {
+    const result = parseRefuteReport({
+      ...refutedReport,
+      findings: [{ ...refutedReport.findings[0]!, scenario: ZWSP }],
+    });
+    expect(result.ok).toBe(false);
+  });
+
   it('rejects a finding with no line number', () => {
     const { line: _drop, ...findingWithoutLine } = refutedReport.findings[0]!;
     const result = parseRefuteReport({ ...refutedReport, findings: [findingWithoutLine] });
@@ -89,6 +100,10 @@ describe('reviewer — the model/family identity, required so the different-fami
   it('rejects a blank reviewer', () => {
     expect(parseRefuteReport({ ...upheldReport, reviewer: '' }).ok).toBe(false);
   });
+
+  it('rejects a reviewer that is only a zero-width space (SERIOUS 3) — would make the different-family constraint unverifiable while looking recorded', () => {
+    expect(parseRefuteReport({ ...upheldReport, reviewer: ZWSP }).ok).toBe(false);
+  });
 });
 
 describe('malformed input — typed failure, never a throw', () => {
@@ -110,4 +125,30 @@ describe('malformed input — typed failure, never a throw', () => {
       if (!result.ok) expect(result.issues.length).toBeGreaterThan(0);
     });
   }
+});
+
+describe('never throws — even for a hostile object, not just malformed JSON (ADVISORY 4)', () => {
+  // Mirrors job-report.test.ts's block for parseJobReport — both entry
+  // points share the same `safely()` wrapper in validate.ts, but each is
+  // exercised directly here so the guarantee is proven for both exports, not
+  // assumed from one.
+  it('does not throw for a Proxy with a throwing "get" trap', () => {
+    const hostile = new Proxy(
+      { ...upheldReport },
+      {
+        get() {
+          throw new Error('boom from a Proxy get trap');
+        },
+      },
+    );
+    expect(() => parseRefuteReport(hostile)).not.toThrow();
+    expect(parseRefuteReport(hostile).ok).toBe(false);
+  });
+
+  it('does not throw for a revoked Proxy', () => {
+    const { proxy, revoke } = Proxy.revocable({ ...upheldReport }, {});
+    revoke();
+    expect(() => parseRefuteReport(proxy)).not.toThrow();
+    expect(parseRefuteReport(proxy).ok).toBe(false);
+  });
 });

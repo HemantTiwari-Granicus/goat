@@ -27,7 +27,37 @@
 import { z } from 'zod';
 
 /**
- * A string that is not empty AND not whitespace-only.
+ * Codepoints that render as no visible glyph, beyond what `.trim()` already
+ * strips. `String.prototype.trim()` only removes the ECMA-262
+ * WhiteSpace/LineTerminator set (which already includes NBSP U+00A0, BOM
+ * U+FEFF, and ideographic space U+3000 — those are handled without this
+ * regex). What it does NOT remove: zero-width joiners/spacers and
+ * bidi/format controls (`\p{Cf}`), C0/C1 controls (`\p{Cc}`), and three
+ * specific "looks blank when rendered" codepoints that Unicode does not
+ * classify as Format or Control, so `\p{Cf}`/`\p{Cc}` alone would miss them:
+ *
+ *   - U+180E MONGOLIAN VOWEL SEPARATOR — recategorized OUT of Cf into Mn
+ *     (nonspacing mark) in Unicode 6.3; still renders as nothing.
+ *   - U+3164 HANGUL FILLER — category Lo (Letter, other); renders as a blank cell.
+ *   - U+2800 BRAILLE PATTERN BLANK — category So (Symbol, other); an empty braille cell.
+ *
+ * Deliberately narrow: this does not strip ordinary combining marks or
+ * emoji-joining ZWJs sitting *between* visible base characters — a family
+ * emoji (base characters joined by U+200D) still has non-invisible content
+ * left after stripping and is correctly accepted. See
+ * `test/job-report.test.ts`'s `nonBlank — invisible codepoints` block for
+ * the full set this was checked against, both individually and mixed with
+ * real content.
+ */
+// Built from numeric code points rather than literal characters or `\u`
+// source escapes: an invisible codepoint typed directly into this file would
+// be exactly as unreviewable in a diff as the bug it fixes.
+const EXTRA_BLANK_CODE_POINTS = [0x180e, 0x3164, 0x2800].map((cp) => String.fromCodePoint(cp)).join('');
+const INVISIBLE = new RegExp(`[\\s\\p{Cf}\\p{Cc}${EXTRA_BLANK_CODE_POINTS}]`, 'gu');
+
+/**
+ * A string that is not empty AND not whitespace-only AND not made entirely of
+ * codepoints that render as nothing (see {@link INVISIBLE}).
  *
  * `z.string().min(1)` is a counted-characters check, so `' '` satisfies it —
  * this is the exact validator-vs-consumer disagreement CLAUDE.md's history
@@ -35,10 +65,13 @@ import { z } from 'zod';
  * accepts a value which is empty in every sense that matters downstream. A
  * blank `couldNotVerify` entry, blank `scenario`, or blank `gate` id all read
  * as "something was written" while asserting nothing — worse than omitting
- * the field, because it *looks* filled in.
+ * the field, because it *looks* filled in. `.trim().length > 0` alone still
+ * has this problem for eleven invisible-but-not-whitespace codepoints (a
+ * lone `U+200B` ZERO WIDTH SPACE survives `.trim()` unchanged) — same defect
+ * class, smaller alphabet.
  */
 function nonBlank(label: string) {
-  return z.string().refine((v) => v.trim().length > 0, {
+  return z.string().refine((v) => v.replace(INVISIBLE, '').length > 0, {
     message: `${label} must not be empty or whitespace-only`,
   });
 }
@@ -47,8 +80,17 @@ function nonBlank(label: string) {
 export const SeveritySchema = z.enum(['critical', 'high', 'medium', 'low']);
 export type Severity = z.infer<typeof SeveritySchema>;
 
-/** Order low → high, for floor comparisons. Exported so a caller need not restate it. */
-export const SEVERITY_ORDER: readonly Severity[] = ['low', 'medium', 'high', 'critical'];
+/**
+ * Order low → high, for floor comparisons. Exported so a caller need not
+ * restate it. `Object.freeze`d because it is exported, mutable-by-default
+ * `Array`s are shared by reference, and `verdict.ts`'s `severityRank` trusts
+ * this exact order to decide what forces a human/model judgment seat — a
+ * caller (test or otherwise) that pushes, reorders, or reassigns an element
+ * from outside this module would silently change every floor comparison in
+ * the package. Freezing makes that a thrown `TypeError` instead of a quiet
+ * corruption; ES modules are always strict mode, so the throw is unconditional.
+ */
+export const SEVERITY_ORDER: readonly Severity[] = Object.freeze(['low', 'medium', 'high', 'critical']);
 
 /**
  * One gate's outcome, as `iteration_id`'s `gate_result` row would carry it
@@ -127,7 +169,25 @@ export const JobReportSchema = z.object({
    * written, not defaulted — see the file header.
    */
   couldNotVerify: z.array(nonBlank('couldNotVerify[]')),
-  /** Repo-relative paths the job wrote to, so the driver can check remit without a diff. */
+  /**
+   * Paths the job touched, so the driver can check remit without a diff.
+   *
+   * **Advisory 6, decided as: document the gap rather than close it.** This
+   * field is NOT validated as repo-relative — it accepts any non-blank
+   * string, including an absolute path (`/etc/passwd`), a `..`-traversal
+   * (`../../../../etc/shadow`), a Windows drive path, a home-relative
+   * `~/...` path, or a URL, and nothing downstream in this package checks
+   * remit against it yet (see the report doc's "what I could not verify":
+   * there is no runner/CLI wiring). `@wcag-bot/assertion-spec`'s
+   * `normalizeHarnessPath` (`packages/assertion-spec/src/harness-path.ts`)
+   * already implements exactly this shape of check for a sibling field
+   * (`substrate.harnessPath`) via a `superRefine`, and reusing it is the
+   * right move once something actually consumes this field to check remit —
+   * but doing that here would add this package's first cross-package
+   * dependency for a field nothing reads yet, which is a real cost against a
+   * package whose original design deliberately added zero new dependencies.
+   * Reconsider then, not now.
+   */
   filesTouched: z.array(nonBlank('filesTouched[]')),
   /**
    * The "Fixed. / Left open:" tell, as a first-class field instead of a

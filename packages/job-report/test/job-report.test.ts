@@ -1,6 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import { parseJobReport, type JobReport } from '../src/index.js';
 
+/**
+ * Built from numeric code points, never typed as literal characters or `\u`
+ * source escapes — an invisible codepoint sitting directly in this file's
+ * source would be exactly as unreviewable in a diff as the SERIOUS 3 bug
+ * these tests exist to pin down.
+ */
+const cp = (codePoint: number): string => String.fromCodePoint(codePoint);
+const ZWSP = cp(0x200b); // ZERO WIDTH SPACE — the ticket's headline example.
+
 const validReport: JobReport = {
   schemaVersion: 1,
   ticketKey: 'MOS-1913',
@@ -135,6 +144,22 @@ describe('gates — exit code is the number, not a boolean or a word', () => {
     });
     expect(result.ok).toBe(true);
   });
+
+  it('rejects a gate id that is only a zero-width space (SERIOUS 3) — naming nothing while looking named', () => {
+    const result = parseJobReport({
+      ...validReport,
+      gates: [{ status: 'passed', gate: ZWSP, command: 'pnpm build', exitCode: 0 }],
+    });
+    expect(result.ok).toBe(false);
+  });
+
+  it('rejects a gate command that is only a zero-width space (SERIOUS 3)', () => {
+    const result = parseJobReport({
+      ...validReport,
+      gates: [{ status: 'passed', gate: 'build', command: ZWSP, exitCode: 0 }],
+    });
+    expect(result.ok).toBe(false);
+  });
 });
 
 describe('malformed input — a typed failure, never a throw, never a coerced default', () => {
@@ -166,6 +191,142 @@ describe('malformed input — a typed failure, never a throw, never a coerced de
           expect(issue.message.length).toBeGreaterThan(0);
         }
       }
+    });
+  }
+});
+
+describe('never throws — even for a hostile object, not just malformed JSON (ADVISORY 4)', () => {
+  it('does not throw when a top-level property has a throwing getter', () => {
+    const hostile: Record<string, unknown> = {};
+    Object.defineProperty(hostile, 'schemaVersion', {
+      enumerable: true,
+      get() {
+        throw new Error('boom from a throwing getter');
+      },
+    });
+    expect(() => parseJobReport(hostile)).not.toThrow();
+    expect(parseJobReport(hostile).ok).toBe(false);
+  });
+
+  it('does not throw for a Proxy with a throwing "get" trap', () => {
+    const hostile = new Proxy(
+      { ...validReport },
+      {
+        get() {
+          throw new Error('boom from a Proxy get trap');
+        },
+      },
+    );
+    expect(() => parseJobReport(hostile)).not.toThrow();
+    expect(parseJobReport(hostile).ok).toBe(false);
+  });
+
+  it('does not throw for a Proxy with a throwing "has" trap (zod may probe key presence before reading)', () => {
+    const hostile = new Proxy(
+      { ...validReport },
+      {
+        has() {
+          throw new Error('boom from a Proxy has trap');
+        },
+      },
+    );
+    expect(() => parseJobReport(hostile)).not.toThrow();
+    expect(parseJobReport(hostile).ok).toBe(false);
+  });
+
+  it('does not throw for a revoked Proxy', () => {
+    const { proxy, revoke } = Proxy.revocable({ ...validReport }, {});
+    revoke();
+    expect(() => parseJobReport(proxy)).not.toThrow();
+    expect(parseJobReport(proxy).ok).toBe(false);
+  });
+});
+
+describe('SERIOUS 3 — nonBlank rejects invisible codepoints beyond whitespace, everywhere claims[] does', () => {
+  // Full list from the repair brief: accepted before the fix, all must be
+  // rejected now. Labels are plain ASCII on purpose (see the `cp` helper's
+  // doc comment) even though these render as nothing.
+  const invisibleCodepoints: ReadonlyArray<[string, string]> = [
+    ['U+200B ZERO WIDTH SPACE', cp(0x200b)],
+    ['U+200C ZERO WIDTH NON-JOINER', cp(0x200c)],
+    ['U+200D ZERO WIDTH JOINER', cp(0x200d)],
+    ['U+2060 WORD JOINER', cp(0x2060)],
+    ['U+180E MONGOLIAN VOWEL SEPARATOR', cp(0x180e)],
+    ['U+3164 HANGUL FILLER', cp(0x3164)],
+    ['U+2800 BRAILLE PATTERN BLANK', cp(0x2800)],
+    ['U+00AD SOFT HYPHEN', cp(0x00ad)],
+    ['U+0000 NULL', cp(0x0000)],
+    ['U+061C ARABIC LETTER MARK', cp(0x061c)],
+    ['U+200E LEFT-TO-RIGHT MARK', cp(0x200e)],
+  ];
+
+  for (const [label, ch] of invisibleCodepoints) {
+    it(`rejects a claims[] entry that is only ${label}`, () => {
+      const result = parseJobReport({ ...validReport, claims: [ch] });
+      expect(result.ok).toBe(false);
+    });
+  }
+
+  it('rejects the same zero-width-space claim via the JSON-string path too, not just the object path', () => {
+    const result = parseJobReport(JSON.stringify({ ...validReport, claims: [ZWSP] }));
+    expect(result.ok).toBe(false);
+  });
+
+  // Already-correct before the fix (`.trim()` alone catches these) — pinned
+  // here so a future change to INVISIBLE cannot silently regress them.
+  const alreadyRejected: ReadonlyArray<[string, string]> = [
+    ['U+0020 SPACE', cp(0x0020)],
+    ['U+00A0 NO-BREAK SPACE', cp(0x00a0)],
+    ['U+FEFF ZERO WIDTH NO-BREAK SPACE / BOM', cp(0xfeff)],
+    ['U+3000 IDEOGRAPHIC SPACE', cp(0x3000)],
+  ];
+  for (const [label, ch] of alreadyRejected) {
+    it(`still rejects ${label} (already correct pre-fix — pinned against regression)`, () => {
+      const result = parseJobReport({ ...validReport, claims: [ch] });
+      expect(result.ok).toBe(false);
+    });
+  }
+
+  it('accepts a real emoji ZWJ sequence — a rule that rejects real content is its own defect', () => {
+    // MAN, ZWJ, WOMAN, ZWJ, GIRL — a "family" emoji rendered as one glyph by
+    // joining three base emoji with U+200D. The base characters are not in
+    // \p{Cf}/\p{Cc} and are not among the three extra blank code points, so
+    // plenty of non-invisible content survives the strip.
+    const familyEmoji = [0x1f468, 0x200d, 0x1f469, 0x200d, 0x1f467].map(cp).join('');
+    const result = parseJobReport({ ...validReport, claims: [familyEmoji] });
+    expect(result.ok).toBe(true);
+  });
+
+  it('accepts ordinary visible text with a stray invisible codepoint mixed in', () => {
+    const result = parseJobReport({ ...validReport, claims: [`fixed${ZWSP}it`] });
+    expect(result.ok).toBe(true);
+  });
+});
+
+describe('ADVISORY 7 — duplicate JSON keys resolve last-write-wins (documented gap, not fixed — see validate.ts)', () => {
+  it('a duplicated "leftOpen" key silently keeps only the last value', () => {
+    const withDuplicateLeftOpen =
+      '{"schemaVersion":1,"ticketKey":"MOS-1913","gates":[],"claims":["x"],' +
+      '"couldNotVerify":[],"filesTouched":[],' +
+      '"leftOpen":["a real gap that was left open"],"leftOpen":[]}';
+    const result = parseJobReport(withDuplicateLeftOpen);
+    expect(result.ok).toBe(true);
+    // This is the documented gap, not a desired outcome: the honest first
+    // value is gone without a trace, not merged, not flagged as a collision.
+    if (result.ok) expect(result.value.leftOpen).toEqual([]);
+  });
+});
+
+describe('ADVISORY 6 — filesTouched is NOT validated as repo-relative (documented gap, not fixed — see schema.ts)', () => {
+  // Characterization tests: this pins CURRENT behaviour so a future change is
+  // deliberate, not accidental. If this package later reuses
+  // normalizeHarnessPath (see schema.ts's filesTouched doc comment), these
+  // should flip to `false` as part of that change.
+  const nonRepoRelativePaths = ['/etc/passwd', '../../../../etc/shadow', 'C:\\Windows\\system32', '~/.aws/credentials', 'https://evil/x'];
+  for (const p of nonRepoRelativePaths) {
+    it(`currently accepts the non-repo-relative path ${JSON.stringify(p)}`, () => {
+      const result = parseJobReport({ ...validReport, filesTouched: [p] });
+      expect(result.ok).toBe(true);
     });
   }
 });
