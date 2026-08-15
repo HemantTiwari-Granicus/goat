@@ -1,0 +1,66 @@
+{
+  "name": "wcag-bot self-sweep @ 57e93b4",
+  "branches": [
+    {
+      "branch": "work/cost-sweep-script",
+      "cwd": ".",
+      "checks": [
+        {
+          "id": "root-suite",
+          "type": "suite",
+          "label": "pnpm test (whole workspace, vitest)",
+          "command": "pnpm test",
+          "expectedPassing": 1843
+        },
+        {
+          "id": "git-diff-check",
+          "type": "git-diff-check",
+          "label": "trailing whitespace / conflict markers (staged: plain git diff is blind to new untracked files)",
+          "staged": true,
+          "expectedExitCode": 0
+        },
+        {
+          "id": "phase2-eval",
+          "type": "exec",
+          "kind": "gate",
+          "label": "eval/phase2/run.mjs -- 10 real closed Apex tickets, compiled from keys",
+          "command": "node eval/phase2/run.mjs",
+          "expectedExitCode": 0
+        },
+        {
+          "id": "phase4-eval",
+          "type": "exec",
+          "kind": "gate",
+          "label": "eval/phase4/verify-transforms.mjs -- ACT corpus FAIL-to-PASS per transform",
+          "command": "node eval/phase4/verify-transforms.mjs",
+          "expectedExitCode": 0
+        }
+      ]
+    }
+  ],
+  "hygiene": {
+    "worktrees": {
+      "allow": [
+        "<repoRoot>",
+        "<repoRoot>/.worktrees/*"
+      ]
+    },
+    "processes": {
+      "watchPatterns": [
+        "cursor-agent",
+        "\\bvitest\\b",
+        "\\bplaywright\\b",
+        "chrome-headless-shell",
+        "Chromium"
+      ],
+      "allow": []
+    },
+    "ports": {
+      "watch": [6006, 10021, 10001],
+      "allow": []
+    }
+  },
+  "buildIdentity": {
+    "paths": ["packages/*/dist"]
+  }
+}
