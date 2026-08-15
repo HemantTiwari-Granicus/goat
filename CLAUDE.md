@@ -3,11 +3,11 @@
 A standalone bot that fixes WCAG accessibility tickets and verifies the fixes **without running any real
 screen reader**. Ships as an MCP server (Cursor, Claude Code, Codex, …), a CLI, and optionally a service.
 
-**Starting a new session? Read [ROADMAP.md](./ROADMAP.md) first** — the phased plan to an autonomous
-ticket→PR bot. [NEXT.md](./NEXT.md) is the short-horizon queue and the defect list.
+**Starting a new session? Read [docs/roadmap.md](./docs/roadmap.md) first** — the phased plan to an autonomous
+ticket→PR bot. [docs/next.md](./docs/next.md) is the short-horizon queue and the defect list.
 
-**Read before changing anything:** [PLAN.md](./PLAN.md) (why) · [ARCHITECTURE.md](./ARCHITECTURE.md) (how) ·
-[BUILD.md](./BUILD.md) (measured facts + backlog) · [decisions/](./decisions/) (ADRs).
+**Read before changing anything:** [docs/plan.md](./docs/plan.md) (why) · [docs/architecture.md](./docs/architecture.md) (how) ·
+[docs/build.md](./docs/build.md) (measured facts + backlog) · [docs/decisions/](./docs/decisions/) (ADRs).
 
 ## The two constraints that shape everything
 
@@ -25,7 +25,7 @@ ticket→PR bot. [NEXT.md](./NEXT.md) is the short-horizon queue and the defect 
 - **No agent framework.** Fixed gates + a bounded loop = ordinary control flow and a Postgres queue.
 - **Build the oracle before the fixer.** Phase 0c (<1% false-PASS on 1,134 ACT cases) is a hard gate on
   everything downstream. An uncalibrated oracle makes every number meaningless.
-- **Node/TS is settled** — [ADR 0001](./decisions/0001-node-typescript.md) — because 4 of 7 gates are JS
+- **Node/TS is settled** — [ADR 0001](./docs/decisions/0001-node-typescript.md) — because 4 of 7 gates are JS
   injected into the page and the codemods rewrite TSX. Python stays for the eval harness only.
 - **Never couple verification to a host repo's existing e2e suite.** Their infra flake gets attributed to
   the bot and destroys precision-at-merge.
@@ -55,7 +55,7 @@ ticket→PR bot. [NEXT.md](./NEXT.md) is the short-horizon queue and the defect 
   delays blamed in run 7 never navigate, the colon-separated forms never navigate, and the fixture round
   12 named as an infinite self-refresh navigates once, off-origin, at 5 ms. Each round's *fix* was sound
   anyway, which is exactly why nobody checked. **For anything timing-shaped, observe it in a browser
-  before writing down a cause.** (`probe/meta-refresh.mjs` is the one-liner that settles it.)
+  before writing down a cause.** (`packages/a11y-verify/scripts/probe-meta-refresh.mjs` is the one-liner that settles it.)
 - **An errored case must leave the denominator, not just the numerator.** Calibration counted an
   unscoreable case inside its expected bucket's denominator while it left the numerator, so a *harness*
   fault read as an *oracle* miss (`88/106`; the truth was `89/103`) — and on the safety gate the same
@@ -139,13 +139,13 @@ re-fixes correct code until the budget runs out.
 `assertion-spec` or `aria-at-data` is invisible to `a11y-verify`'s tests until `pnpm build`. Two
 apparent test failures in round 3 were stale builds, not defects — run `pnpm build && pnpm test`.
 
-**Validated against the real backlog** — see [BACKLOG-TRIAGE.md](./BACKLOG-TRIAGE.md). The oracle
+**Validated against the real backlog** — see [docs/backlog-triage.md](./docs/backlog-triage.md). The oracle
 reproduces four genuinely-reported defects (DMSMVR-4200/4204/4213/4585) from their own markup, and a
 simulated fix flips the baseline FAIL to PASS. Two findings change the plan: **the fixes belong in
 sv-mosaic, not Apex** (20 of 24 tickets say "confirm when Mosaic has implemented"), and the deck's
 "63 open" does not reproduce against any Jira query.
 
-**Phase 0c PASSES** — [CALIBRATION.md](./CALIBRATION.md). **0 false-PASSes on 106 cases known to fail**,
+**Phase 0c PASSES** — [docs/calibration.md](./docs/calibration.md). **0 false-PASSes on 106 cases known to fail**,
 against a <1% gate, across the full gate stack via Gate 0. Coverage is **28.1%** of the corpus and six
 rules were removed from scope rather than fixed (`KNOWN_ENGINE_GAPS`). False-FAIL sits at 8.9%.
 Re-run after adversarial rounds 6-8: **every number identical**, so 60+ defect fixes caused no regression.
@@ -193,7 +193,7 @@ So: **run a transform against the real codebase's idiom before trusting it.** A 
   it structurally impossible. `about:blank` alone lost a race and the contamination recurred.
   (This bullet used to say *same-origin*. Measured in a browser: **the corpus contains zero same-origin
   refreshes**; all six that navigate are off-origin, and the two that outlive their own case are
-  `content="30; URL='https://w3.org'"`. See CALIBRATION.md run 12.)
+  `content="30; URL='https://w3.org'"`. See docs/calibration.md run 12.)
 - **Calibration caught an over-reach 217 unit tests did not.** The native-`<dialog>` fix (body sits in
   Chromium's modal focus cycle) inverted `no-keyboard-trap` on a whole-page scope, where body is exactly
   where focus goes on leaving the content. **Re-run calibration after every review round** — the unit
@@ -216,7 +216,7 @@ Two traps it left behind:
 - **The axe on the import graph is not the axe that runs.** `@axe-core/playwright@4.12.1` bundles its
   own copy; the `axe-core@^4.13.0` dependency supplies types only. Interrogate the injected one.
 
-~~**Blocked:** G5~~ — **built 2026-08-12**, [ADR 0002](./decisions/0002-fingerprint-identity-blocks-g5.md)
+~~**Blocked:** G5~~ — **built 2026-08-12**, [ADR 0002](./docs/decisions/0002-fingerprint-identity-blocks-g5.md)
 resolved. Nothing is blocked now.
 
 **The write boundary is enforced** — `checkScope()` in `@wcag-bot/assertion-spec`, on the fixer's path.
@@ -483,7 +483,7 @@ two entries here were stale and are struck 2026-08-14 after checking the source:
 text was fixed (see above), and `allowedWritePaths` **is** enforced — the runner exists and
 `run.ts` scope-checks every patch against it.
 
-**Phase 1 is done — [COMPLETENESS.md](./COMPLETENESS.md), and it redefines Phase 2.** Measured against 10
+**Phase 1 is done — [docs/completeness.md](./docs/completeness.md), and it redefines Phase 2.** Measured against 10
 closed Apex tickets whose human fix is in git history: **only 2 of 10 compile to a spec at all.** The
 predicted failure (a complete fix of an incomplete spec) is real but secondary — the dominant one is that
 Gate 0 refuses 8 of 10 real tickets. Safe, correct, and a hard cap on autonomy at 20%.
@@ -512,7 +512,7 @@ but state it as *stricter than human*, not parity. And note `5110`→`5192` is a
 a11y feature with both states axe-clean — **exactly what G5 exists to catch, and G5 is blocked.**
 
 **The real Jira label is `Apex-Accessibility`** (43 total / 28 open / 15 closed), not `wcag` (148/60).
-`BACKLOG-TRIAGE.md` never found it. Neither query alone finds the set — 3 of these 10 carry no
+`docs/backlog-triage.md` never found it. Neither query alone finds the set — 3 of these 10 carry no
 accessibility label at all and surfaced only through commit messages.
 
 **Phase 2 ran the 10 tickets end to end — [eval/phase2/RESULTS.md](./eval/phase2/RESULTS.md). 7 solved,
@@ -539,7 +539,7 @@ Four things that run taught, each of which cost a rewrite:
 
 Phase order: 0a data → 0b oracle → **0c calibration** → **1 completeness** → **2 schema + fixer** — all
 done — → **3 ticket→rule (NEXT)** → 4 codemods at scale → 5 loop → 6 direct merge.
-**[ROADMAP.md](./ROADMAP.md) is the handoff**: what to run, what to build next, and what is honestly
+**[docs/roadmap.md](./docs/roadmap.md) is the handoff**: what to run, what to build next, and what is honestly
 broken.
 
 ## Working here

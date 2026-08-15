@@ -49,36 +49,18 @@ const CODE_PATH_EXTS = new Set([
 // pairs only — no patterns, no globs. Each entry names the phase that owns
 // removing it. This must never grow silently; every entry here is a defect
 // this checker intentionally reports as "known" rather than "new".
-// CLAUDE.md's 11 markdown-link entries below are NOT the pre-existing gap the
-// Phase 1 ticket named (that is `probe/meta-refresh.mjs`, right after this
-// block) — they are new breakage this phase's own moves caused. Every one of
-// these files moved out of root in the Phase 1 sweep; CLAUDE.md still links
-// to the old root paths because Phase 1 is explicitly forbidden from editing
-// CLAUDE.md (Phase 2 owns that file, per the reorg plan's own phase split —
-// docs/plans/2026-08-15-repo-reorg.md §5 Phase 2 step 2 is where "every file
-// reference in the new CLAUDE.md must resolve" is scoped to happen). Each
-// entry is exact and explicit — no pattern, no directory-wide exemption — so
-// this list cannot silently grow to cover an unrelated future break.
+// Phase 1 originally carried 12 CLAUDE.md entries here — 11 caused by its own
+// moves, plus the pre-existing `probe/meta-refresh.mjs` gap — because Phase 1
+// was forbidden from editing CLAUDE.md. All 12 were repaired immediately after
+// the Phase 1 merge and removed from this list; CLAUDE.md's references now
+// resolve, so nothing about it is excused here any more.
+//
+// The two remaining entries are genuine pre-existing content defects that
+// predate the reorg entirely (verified against the pre-reorg-2026-08-15 tag),
+// not path breakage. Each is exact and explicit — no pattern, no
+// directory-wide exemption — so this list cannot silently grow to cover an
+// unrelated future break.
 const ALLOWLIST = [
-  { file: 'CLAUDE.md', text: './ROADMAP.md', reason: 'moved to docs/roadmap.md in Phase 1; Phase 2 rewrites CLAUDE.md' },
-  { file: 'CLAUDE.md', text: './NEXT.md', reason: 'moved to docs/next.md in Phase 1; Phase 2 rewrites CLAUDE.md' },
-  { file: 'CLAUDE.md', text: './PLAN.md', reason: 'moved to docs/plan.md in Phase 1; Phase 2 rewrites CLAUDE.md' },
-  { file: 'CLAUDE.md', text: './ARCHITECTURE.md', reason: 'moved to docs/architecture.md in Phase 1; Phase 2 rewrites CLAUDE.md' },
-  { file: 'CLAUDE.md', text: './BUILD.md', reason: 'moved to docs/build.md in Phase 1; Phase 2 rewrites CLAUDE.md' },
-  { file: 'CLAUDE.md', text: './decisions/', reason: 'moved to docs/decisions/ in Phase 1; Phase 2 rewrites CLAUDE.md' },
-  { file: 'CLAUDE.md', text: './decisions/0001-node-typescript.md', reason: 'moved to docs/decisions/0001-node-typescript.md in Phase 1; Phase 2 rewrites CLAUDE.md' },
-  { file: 'CLAUDE.md', text: './BACKLOG-TRIAGE.md', reason: 'moved to docs/backlog-triage.md in Phase 1; Phase 2 rewrites CLAUDE.md' },
-  { file: 'CLAUDE.md', text: './CALIBRATION.md', reason: 'moved to docs/calibration.md in Phase 1; Phase 2 rewrites CLAUDE.md' },
-  { file: 'CLAUDE.md', text: './decisions/0002-fingerprint-identity-blocks-g5.md', reason: 'moved to docs/decisions/0002-fingerprint-identity-blocks-g5.md in Phase 1; Phase 2 rewrites CLAUDE.md' },
-  { file: 'CLAUDE.md', text: './COMPLETENESS.md', reason: 'moved to docs/completeness.md in Phase 1; Phase 2 rewrites CLAUDE.md' },
-  {
-    file: 'CLAUDE.md',
-    text: 'probe/meta-refresh.mjs',
-    reason:
-      "Pre-existing (not introduced by the Phase 1 sweep): the real file is " +
-      "packages/a11y-verify/scripts/probe-meta-refresh.mjs. CLAUDE.md is Phase 2's " +
-      "file — Phase 1 does not edit it, not even for a path fix. Phase 2 removes this entry.",
-  },
   {
     file: 'docs/history/sessions/2026-08-14-e2e-walk.md',
     text: 'file',

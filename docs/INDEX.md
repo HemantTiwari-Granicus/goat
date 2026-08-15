@@ -87,10 +87,5 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 - [`docs/history/sessions/2026-08-15-phase5-specid-path.md`](./history/sessions/2026-08-15-phase5-specid-path.md) — Bug 2: phase5 specIds made path-stable.
 - [`docs/history/sessions/2026-08-15-refusal-cause-field.md`](./history/sessions/2026-08-15-refusal-cause-field.md) — Bug 1: refusal cause as a structured field.
 - [`docs/history/sessions/2026-08-15-stable5-run.md`](./history/sessions/2026-08-15-stable5-run.md) — the STABLE-5 run: five real tickets, zero dishonest outcomes.
-- [`docs/history/sessions/2026-08-15-repo-reorg-phase1.md`](./history/sessions/2026-08-15-repo-reorg-phase1.md) — this report: Phase 1 root sweep into `docs/`.
-
-## History added by other, concurrent jobs
-
-None found under `docs/history/sessions/` at the time this phase ran (checked immediately before
-moving files); if a concurrent job lands files there before or after this phase merges, they are
-someone else's addition to index, not this phase's.
+- [`docs/history/sessions/2026-08-15-repo-reorg-phase1.md`](./history/sessions/2026-08-15-repo-reorg-phase1.md) — Phase 1 root sweep into `docs/`.
+- [`docs/history/sessions/2026-08-15-workspace-hygiene.md`](./history/sessions/2026-08-15-workspace-hygiene.md) — Phase 3.1: pnpm workspace globs and the three `allowBuilds` placeholders.
