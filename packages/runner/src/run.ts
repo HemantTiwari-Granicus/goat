@@ -102,10 +102,26 @@ function urlOf(substrate: Substrate): string {
   return substrate.url;
 }
 
-function withUrl(substrate: Substrate, url: string): Substrate {
-  return substrate.kind === 'component'
-    ? { ...substrate, harnessUrl: url }
-    : { ...substrate, url };
+/**
+ * Verify against a navigation URL without putting that URL on the spec.
+ *
+ * When `harnessPath` carries identity, `parseSpec` rejects both path and URL on
+ * the same substrate. The runner's patched-arm override navigates separately;
+ * verify sees a URL-only substrate copy whose `specId` is unchanged.
+ */
+function specForVerify(target: AssertionSpec, url: string): AssertionSpec {
+  if (target.substrate.kind !== 'component') return target;
+  const { harnessPath: _identity, harnessUrl: _runtime, ...rest } = target.substrate;
+  return { ...target, substrate: { ...rest, harnessUrl: url } };
+}
+
+/** Gate 0 compile input: path-only when identity is repo-relative. */
+function substrateForCompile(substrate: Substrate): Substrate {
+  if (substrate.kind === 'component' && substrate.harnessPath) {
+    const { harnessUrl: _runtimeOnly, ...rest } = substrate;
+    return rest;
+  }
+  return substrate;
 }
 
 export async function runTicket(
@@ -329,7 +345,7 @@ export async function runTicket(
     t = clock();
     const targetSelector = input.targetSelector ?? resolution.targetSelector;
     const key = compileKey;
-    const compileAt = (url: string): CompileResult =>
+    const compile = (): CompileResult =>
       compileFromKey({
         key,
         // An ACT template declares no params and refuses any that are passed —
@@ -345,17 +361,19 @@ export async function runTicket(
           title: input.ticket.title,
           body: input.ticket.body,
         },
-        substrate: withUrl(substrate, url),
+        substrate: substrateForCompile(substrate),
         ...(targetSelector ? { targetSelector } : {}),
         ...(input.componentPath ? { componentPath: input.componentPath } : {}),
         ...(input.scope ? { scope: input.scope } : {}),
-        // harnessPath→URL agreement is checked only against the baseline fixture.
-        // Patched compiles point harnessUrl at the staged copy on purpose.
-        ...(input.repoRoot && url === baselineUrl ? { repoRoot: input.repoRoot } : {}),
+        ...(substrate.kind === 'component' && substrate.harnessPath
+          ? { repoRoot: input.repoRoot }
+          : input.repoRoot
+            ? { repoRoot: input.repoRoot }
+            : {}),
       });
 
     const baselineUrl = urlOf(substrate);
-    const compiled = compileAt(baselineUrl);
+    const compiled = compile();
     if (!compiled.ok) {
       return escalate(
         {
@@ -464,7 +482,7 @@ export async function runTicket(
       };
       await reset();
       return verify({
-        spec: target,
+        spec: specForVerify(target, url),
         run: declaration,
         gates: [...composeGates(reset)],
       });
@@ -822,32 +840,9 @@ export async function runTicket(
     /* ---- 9. verify the patched substrate — must PASS ---------------------- */
     t = clock();
     const patchedUrl = appliedUrl ?? patch.patchedSubstrateUrl ?? baselineUrl;
-    const patchedCompiled = compileAt(patchedUrl);
-    if (!patchedCompiled.ok) {
-      // Reached only if the compiler is not deterministic in its URL handling,
-      // which is a defect in Gate 0 rather than an outcome for this ticket. It
-      // still escalates rather than throwing: one broken key must not take down
-      // a batch of nine other tickets.
-      return escalate(
-        {
-          ...base(
-            'verify',
-            `Gate 0 refused the same key against the patched substrate: ${patchedCompiled.reason}`,
-            'A compiler defect, not a ticket outcome — the identical key compiled moments ago ' +
-              'against the unpatched URL. Report it with both URLs.',
-          ),
-          kind: 'GATE0-REFUSED',
-          compileKey,
-          refusal: patchedCompiled.refusal,
-          reason: patchedCompiled.reason,
-        },
-        t,
-      );
-    }
-    const patchedSpec = patchedCompiled.spec;
-    // Hoisted because step 10 re-runs this same check after re-applying the
-    // patch, and a different declaration there would make the two verdicts
-    // incomparable — "the fix is back" has to mean what it meant here.
+    // Patched navigation uses `overrideHarnessUrl` via `run(..., url)` — the
+    // compiled spec keeps baseline identity; specId is unchanged.
+    const patchedSpec = spec;
     const patchedRun: RunDeclaration = {
       patched: true,
       // Truthful, not a shortcut: verify() holds no before-scan at this step.
