@@ -47,7 +47,12 @@ Jira access: `mcp-atlassian` was configured in Cursor but not usable in this age
 | [DMSMVR-5187](https://jira.granicus.com/browse/DMSMVR-5187) | Arrow Up/Down traversal in main nav, sub nav, summary | **`pattern:composite-arrow-traversal`** | 95.7s |
 | [DMSMVR-4994](https://jira.granicus.com/browse/DMSMVR-4994) | Skip-link must move focus into main and preserve order | **`pattern:bypass-block-skip-link`** | 38.0s |
 
-Artifacts: `tickets/*.json` (tier recorded), `tickets/*.txt` (classify input), `tickets/results/*.json` (raw `--live` output).
+Artifacts: `eval/jira-tiers/tickets/*.json` (tier recorded), `eval/jira-tiers/tickets/*.txt` (classify
+input), `eval/jira-tiers/tickets/results/*.json` (raw `--live` output). *These sat at a root-level
+`tickets/` on the branch, which predates the 2026-08-15 reorg; they were moved into `eval/` on merge,
+alongside the other measurement inputs. Nothing reads them by path — they are data, not a fixture wired
+to a runner — so the move is inert. The branch's `CURSOR-TASK.md` was not merged, per the standing
+convention that a task brief is scratch, not a product artifact.*
 
 ## Named missing catalogue keys
 

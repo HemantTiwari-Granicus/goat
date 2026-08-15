@@ -74,6 +74,7 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 - [`docs/history/sessions/2026-08-14-gate-parity.md`](./history/sessions/2026-08-14-gate-parity.md) — gate-parity.
 - [`docs/history/sessions/2026-08-14-html-parser.md`](./history/sessions/2026-08-14-html-parser.md) — the HTML parser (`.html`/`.htm`).
 - [`docs/history/sessions/2026-08-14-i2-resolve.md`](./history/sessions/2026-08-14-i2-resolve.md) — I2 resolve instrumentation.
+- [`docs/history/sessions/2026-08-14-jira-tiers.md`](./history/sessions/2026-08-14-jira-tiers.md) — real Jira tiers × classify coverage: 4 of 9 compiled, abstention is the finding.
 - [`docs/history/sessions/2026-08-14-jsx-reparse.md`](./history/sessions/2026-08-14-jsx-reparse.md) — the JSX tag-truncation class + post-transform re-parse.
 - [`docs/history/sessions/2026-08-14-m1-funnel-remeasure.md`](./history/sessions/2026-08-14-m1-funnel-remeasure.md) — M1: re-measuring the classify funnel on generation 3.
 - [`docs/history/sessions/2026-08-14-portability-audit.md`](./history/sessions/2026-08-14-portability-audit.md) — the portability audit.
