@@ -1,8 +1,11 @@
+> **SUPERSEDED 2026-08-15.** Merged into [docs/roadmap.md](../roadmap.md), the single
+> live queue. Kept for its history and its ticket detail; do not plan from it.
+
 # ROADMAP-NEXT — the road to the first merged fix
 
 **Written 2026-08-14**, against `main` at `cfaf660`. Supersedes the sequencing in
-[docs/next-session.md](./next-session.md) §"The work queue" and in
-[docs/plans/capabilities-plan.md](./plans/capabilities-plan.md) §"Sequencing across all three". It does **not** supersede
+[docs/next-session.md](../next-session.md) §"The work queue" and in
+[docs/plans/capabilities-plan.md](../plans/capabilities-plan.md) §"Sequencing across all three". It does **not** supersede
 their ticket detail — every ticket id below refers to those files.
 
 Note before reading: docs/next-session.md:10 says `main` is at `f1fa814`. It is at `cfaf660`, one commit
@@ -33,13 +36,13 @@ real SC 1.4.13 defect on live Apex (DMSMVR-5139). **Link 6 is blocked: the fix l
 
 The gate's own exit criterion — a draft PR URL — is **not met**, so the gate remains formally open.
 What the walk produced is the re-plan §2.3 predicted as its likely outcome.
-Full log: [docs/history/sessions/2026-08-14-e2e-walk.md](./history/sessions/2026-08-14-e2e-walk.md).
+Full log: [docs/history/sessions/2026-08-14-e2e-walk.md](./sessions/2026-08-14-e2e-walk.md).
 
 ### 0.1 Execution policy — cursor-first
 
 **cursor-agent is the execution engine. Claude Code orchestrates, adjudicates and merges.** Cursor's
 budget is the abundant one; Claude Code's is the scarce one, so every piece of work that can be
-written as a brief goes to cursor. **[docs/cursor-playbook.md](./cursor-playbook.md) is the operational
+written as a brief goes to cursor. **[docs/cursor-playbook.md](../cursor-playbook.md) is the operational
 how-to** — brief template, model routing across the 208 available ids, worktree hygiene, and the
 traps already paid for.
 
@@ -121,7 +124,7 @@ Seven steps. Everything in §3 is subordinate to this.
 | # | Step | Who | Blocking today | Instrument |
 |---|---|---|---|---|
 | **0** | **Fresh `APEX_STATE`** | **human only** | `eval/phase5/capture-session.mjs:29` launches `headless:false` and polls the URL for up to 8 min while a person authenticates; it types nothing. There is **no TTL and no refresh path** — the only automated guard is `assertLandedOnRequestedOrigin` (`substrate/landed.ts:98`), which fires *after* a run starts and by its own stated limit cannot see a same-origin login page. D15 is what happens without it | `eval/phase5/capture-session.mjs` |
-| ~~**1**~~ | ~~Re-measure the funnel on generation-3~~ | — | **DONE 2026-08-14 — 4/9 → 6/9, k=5** | [docs/history/sessions/2026-08-14-m1-funnel-remeasure.md](./history/sessions/2026-08-14-m1-funnel-remeasure.md) |
+| ~~**1**~~ | ~~Re-measure the funnel on generation-3~~ | — | **DONE 2026-08-14 — 4/9 → 6/9, k=5** | [docs/history/sessions/2026-08-14-m1-funnel-remeasure.md](./sessions/2026-08-14-m1-funnel-remeasure.md) |
 | **2** | **Pick one ticket on evidence, not ambition** | agent | Nothing | §2.1 below |
 | **3** | **Run it live, with a human-supplied selector** | agent + step 0 | `APEX_STATE`; Apex running | `eval/phase5/live-ticket.mjs` |
 | **3.5** | **🛑 STOP — walk the whole chain, Jira → PR, once, by hand** | **human + agent** | **Never been done. Six of the twenty steps have no command behind them** | §2.3 — the E2E gate |
@@ -154,7 +157,7 @@ the loop, jira-tiers on classification, live-Apex on reproduction. **Nobody has 
 end to end** — from a ticket pulled out of live Jira to a pull request a human can open in a browser.
 A product assembled from separately-green segments and never run whole is a product whose seams are
 untested, and the seams are where this one is weakest: of the 20 steps
-[docs/plans/ux-plan.md](./plans/ux-plan.md) §1 counts, **six have no command behind them**.
+[docs/plans/ux-plan.md](../plans/ux-plan.md) §1 counts, **six have no command behind them**.
 
 #### The chain, and what is actually missing at each link
 

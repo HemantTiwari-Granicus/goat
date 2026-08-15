@@ -115,7 +115,7 @@ verifier. Any record stamped `oracle-c967892dbaa5` before this commit and after 
 provenance that does not exist, and re-measurement across the boundary is illegible in exactly the way
 the version was introduced to prevent.
 
-This is [docs/roadmap-next.md](../../roadmap-next.md)'s **C3a**, which it promotes from a 1.4.11 sub-task to a
+This is [docs/roadmap-next.md](../2026-08-14-roadmap-next.md)'s **C3a**, which it promotes from a 1.4.11 sub-task to a
 standalone safety ticket. That promotion is correct, and this is no longer a hypothetical: the hole
 was demonstrated by the first gate-behaviour change that went past it. The version needs to cover gate
 behaviour, not just gate composition.

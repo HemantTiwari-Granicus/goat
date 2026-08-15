@@ -7,7 +7,7 @@ Written 2026-08-14 at the end of the generation-3 session. Read this first, then
 
 ## ⚠️ START HERE — updated 2026-08-14 (generation-4 session)
 
-**[docs/roadmap-next.md](./roadmap-next.md) supersedes the work queue below.** Read its §0 (status) and
+**[docs/roadmap-next.md](./history/2026-08-14-roadmap-next.md) supersedes the work queue below.** Read its §0 (status) and
 §2.3 (the E2E gate) before anything else. The queue in this file is kept for its ticket detail and
 its model-routing guidance, which are still current; its *sequencing* is not.
 
