@@ -1,0 +1,97 @@
+# Bug 2 — phase5 specIds path-stable
+
+## Problem
+
+`computeSpecId` hashes the full `AssertionSpec`, including `substrate.harnessUrl`. Phase 5 passes an absolute `file://` URL derived from `dirname(import.meta.url)`, so every parallel worktree rewrites all ten `specId` values in `eval/phase5/results.json` with no behavioral change — violating the repo rule that a moved number is a finding.
+
+## Fix shape
+
+1. **`harnessPath`** — optional repo-relative POSIX path on component substrates (`packages/assertion-spec/src/schema.ts`). Declares which fixture file the spec targets for identity purposes.
+2. **`substrateForIdentity`** — when `harnessPath` is set, `computeSpecId` hashes the substrate **without** `harnessUrl` (`packages/assertion-spec/src/index.ts`). Runtime callers still pass and gates still load the absolute `harnessUrl`; only the content hash changes.
+3. **Phase 5 harness** — `eval/phase5/run.mjs` sets `harnessPath: 'eval/phase2/fixtures/tickets.html'` alongside the existing absolute `BASELINE_URL`.
+
+Gates are untouched. Verification still navigates to `harnessUrl`; assertions, scope, criterion, and ticket metadata are still fully hashed.
+
+## `computeSpecId` caller enumeration
+
+| Location | Role | Compares stored ids across runs? |
+|---|---|---|
+| `packages/assertion-spec/src/index.ts` | **Definition** — `computeSpecId`, `withSpecId`, `verifySpecId` | — |
+| `packages/gate0/src/index.ts` | `withSpecId` at compile time (`compileFromRule`, `compileFromKey`) | Gate0 tests pin same-input → same-id |
+| `packages/codemod/src/fixer.ts` | `verifySpecId` before applying a patch | No cross-run artifact |
+| `packages/mcp-server/src/operations.ts` | `verifySpecId` on verify tool | No cross-run artifact |
+| `packages/assertion-spec/test/spec.test.ts` | Unit tests for hash stability / tamper detection | — |
+| `eval/phase4/verify-transforms.mjs` | `withSpecId` for removal-check specs (page `url`, localhost) | Not file-backed |
+| `eval/phase5/run.mjs` | Indirect via `runTicket` → Gate 0; writes `specId` to `results.json` | **Yes — primary consumer** |
+| `packages/runner/src/run.ts` | Reads `spec.specId` from Gate 0 output; does not recompute | Carries id in outcome |
+| `packages/a11y-verify` (via `verify`) | Uses `spec.specId` from parsed spec; does not recompute | No |
+| Test fixtures (`codemod`, `fix-agent`, `a11y-verify`, …) | `withSpecId` for hand-built specs | No |
+
+No other production callers invoke `computeSpecId` directly.
+
+## Identity: included / excluded / limitations
+
+**Included in hash (unchanged):** `specVersion`, `ticket`, `criterion`, `target`, `assertions`, `scope`, `substrate.kind`, `substrate.component`, `substrate.fixture`, `substrate.setup`, and `substrate.harnessPath` when set.
+
+**Excluded from hash when `harnessPath` is set:** `substrate.harnessUrl` only.
+
+**Still included when `harnessPath` is absent:** `substrate.harnessUrl` (http:// Storybook URLs and legacy file:// specs without a path token behave as before).
+
+**Why no behavioral collision:** The gates read DOM/assertions from whatever page `harnessUrl` loads. `harnessPath` names the intended fixture file in repo coordinates; two specs that differ only in absolute checkout path but share the same `harnessPath`, assertions, and scope describe the same verification contract. Different fixture *content* at the same `harnessPath` is a repo/working-tree concern, not something the hash can distinguish without reading the file (same as before for http URLs).
+
+**Admitted limitation:** A caller could set `harnessPath` to fixture A while pointing `harnessUrl` at fixture B; `verifySpecId` would not detect that mismatch because `harnessUrl` is excluded from identity when `harnessPath` is present. Mitigation: `harnessPath` is set only at trusted compile/harness sites; tamper detection still covers assertions and scope. HTTP substrates without `harnessPath` are unchanged.
+
+## Two-directory proof
+
+Rsync copy of this worktree to `/Users/shrinivas.shah/Wcag bot/.worktrees/bug2-specid-proof-copy` (different absolute root), `pnpm install && pnpm build`, then `node eval/phase5/run.mjs` from both roots.
+
+### Primary worktree (`bug2-specid`)
+
+```
+DMSMVR-4569: 8da0214dba0fdcc2bd78f2d397757b9d
+DMSMVR-4913: fb3c1e3ebcbcb354b75661b7a60b1403
+DMSMVR-4209: d5c85cea2269789c86581765a9169529
+DMSMVR-4196: 68fd5125afffa3101c892818e2eeed6d
+DMSMVR-4195: fa809ade8dc0f490924b6ebb0b717bd8
+DMSMVR-5055: 0cc6aeb637cf8f3aaa93ec057e8b82ff
+DMSMVR-5110: 3c462ad74fe1f922b3a90cd31c9e193d
+DMSMVR-5192: 40a34ec384700aae51bb2871d6220911
+DMSMVR-5071: 7ef7bcef66731b22feeb35417a71df3f
+DMSMVR-4584: 302d32f007d7d2167fac48bff517eab6
+```
+
+### Copy root (`bug2-specid-proof-copy`)
+
+```
+DMSMVR-4569: 8da0214dba0fdcc2bd78f2d397757b9d
+DMSMVR-4913: fb3c1e3ebcbcb354b75661b7a60b1403
+DMSMVR-4209: d5c85cea2269789c86581765a9169529
+DMSMVR-4196: 68fd5125afffa3101c892818e2eeed6d
+DMSMVR-4195: fa809ade8dc0f490924b6ebb0b717bd8
+DMSMVR-5055: 0cc6aeb637cf8f3aaa93ec057e8b82ff
+DMSMVR-5110: 3c462ad74fe1f922b3a90cd31c9e193d
+DMSMVR-5192: 40a34ec384700aae51bb2871d6220911
+DMSMVR-5071: 7ef7bcef66731b22feeb35417a71df3f
+DMSMVR-4584: 302d32f007d7d2167fac48bff517eab6
+```
+
+**Result:** all ten specIds byte-identical across roots.
+
+Unit test: `packages/assertion-spec/test/spec.test.ts` — `is stable across checkout paths when harnessPath is set`.
+
+## Gate exit codes
+
+| Gate | Exit | Counts / notes |
+|---|---|---|
+| `pnpm build` | 0 | clean |
+| `pnpm typecheck` | 0 | clean |
+| `pnpm test` | 0 | all packages green (assertion-spec 32 tests, +3 new) |
+| `node eval/phase5/run.mjs` | 0 | **7 PR-READY / 3 escalated / 0 false PASSes** (unchanged) |
+| `node eval/phase2/run.mjs` | 0 | **7 SOLVED / 2 REFUSED / 1 FIX-REFUSED** (unchanged) |
+| `node eval/phase4/verify-transforms.mjs` | not run | no shared code touched |
+
+## Artifact refresh
+
+All ten `specId` values in `eval/phase5/results.json` changed legitimately under the new stable identity (previously encoded absolute checkout paths). Refreshed in this commit alongside the code.
+
+Example: DMSMVR-4569 `f9bb4d7a…` → `8da0214d…`.

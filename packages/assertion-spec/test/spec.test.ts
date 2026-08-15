@@ -145,6 +145,73 @@ describe('tamper evidence', () => {
     const widened = { ...base, scope: { ...base.scope, maxFilesChanged: 999 } };
     expect(computeSpecId(widened)).not.toBe(computeSpecId(base));
   });
+
+  it('is stable across checkout paths when harnessPath is set', () => {
+    const shared = {
+      ...base,
+      substrate: {
+        kind: 'component' as const,
+        harnessUrl: 'file:///Users/alice/wcag-bot/eval/phase2/fixtures/tickets.html',
+        harnessPath: 'eval/phase2/fixtures/tickets.html',
+        component: 'RibbonButton',
+        fixture: 'default',
+      },
+    };
+    const otherRoot = {
+      ...shared,
+      substrate: {
+        ...shared.substrate,
+        harnessUrl: 'file:///tmp/other-worktree/eval/phase2/fixtures/tickets.html',
+      },
+    };
+    expect(computeSpecId(otherRoot)).toBe(computeSpecId(shared));
+  });
+
+  it('differs when harnessPath differs', () => {
+    const a = computeSpecId({
+      ...base,
+      substrate: {
+        kind: 'component',
+        harnessUrl: 'file:///a/eval/phase2/fixtures/tickets.html',
+        harnessPath: 'eval/phase2/fixtures/tickets.html',
+        component: 'X',
+        fixture: 'default',
+      },
+    });
+    const b = computeSpecId({
+      ...base,
+      substrate: {
+        kind: 'component',
+        harnessUrl: 'file:///a/eval/phase2/fixtures/other.html',
+        harnessPath: 'eval/phase2/fixtures/other.html',
+        component: 'X',
+        fixture: 'default',
+      },
+    });
+    expect(a).not.toBe(b);
+  });
+
+  it('still hashes file:// harnessUrl when harnessPath is absent', () => {
+    const a = computeSpecId({
+      ...base,
+      substrate: {
+        kind: 'component',
+        harnessUrl: 'file:///checkout-a/fixture.html',
+        component: 'X',
+        fixture: 'default',
+      },
+    });
+    const b = computeSpecId({
+      ...base,
+      substrate: {
+        kind: 'component',
+        harnessUrl: 'file:///checkout-b/fixture.html',
+        component: 'X',
+        fixture: 'default',
+      },
+    });
+    expect(a).not.toBe(b);
+  });
 });
 
 describe('helpers', () => {

@@ -41,6 +41,8 @@ if (process.argv.includes('--resolve-live')) {
   process.exit(0);
 }
 const BASELINE = join(HERE, '../phase2/fixtures/tickets.html');
+/** Stable identity token — POSIX, repo-relative; absolute URL resolved at runtime. */
+const HARNESS_PATH = 'eval/phase2/fixtures/tickets.html';
 const WORK = join(HERE, '.work');
 mkdirSync(WORK, { recursive: true });
 
@@ -178,6 +180,7 @@ for (const t of TICKETS) {
       substrate: {
         kind: 'component',
         harnessUrl: BASELINE_URL,
+        harnessPath: HARNESS_PATH,
         component: t.key,
         fixture: 'default',
         ...(t.setup ? { setup: t.setup } : {}),

@@ -57,10 +57,24 @@ export const SetupStepSchema = z.discriminatedUnion('do', [
  * hermetic and addressable (ARCHITECTURE.md §1). `page` runs at most once per
  * run as pre-PR confirmation and never inside the loop.
  */
+/**
+ * Repo-relative POSIX path to a file-backed harness fixture.
+ *
+ * Included in `specId` identity; `harnessUrl` is runtime-only when this is set,
+ * so parallel worktrees do not rewrite ids for the same logical fixture.
+ */
+const HarnessPathSchema = z
+  .string()
+  .min(1)
+  .refine((p) => !p.includes('\\') && !p.startsWith('/'), {
+    message: 'harnessPath must be a repo-relative POSIX path (no backslashes, no leading slash)',
+  });
+
 export const SubstrateSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('component'),
     harnessUrl: z.string().url(),
+    harnessPath: HarnessPathSchema.optional(),
     component: z.string().min(1),
     fixture: z.string().min(1),
     setup: z.array(SetupStepSchema).optional(),

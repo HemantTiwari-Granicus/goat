@@ -1,8 +1,21 @@
 import { createHash } from 'node:crypto';
-import { AssertionSpecSchema, type AssertionSpec, type Assertion } from './schema.js';
+import { AssertionSpecSchema, type AssertionSpec, type Assertion, type Substrate } from './schema.js';
 
 export * from './schema.js';
 export * from './behavior-params.js';
+
+/**
+ * Substrate fields that carry absolute checkout paths are runtime-only when a
+ * stable repo-relative token is declared. Gates read `harnessUrl`/`url`; identity
+ * reads `harnessPath` instead so two worktrees compile the same `specId`.
+ */
+function substrateForIdentity(substrate: Substrate): unknown {
+  if (substrate.kind === 'component' && substrate.harnessPath) {
+    const { harnessUrl: _runtimeOnly, ...rest } = substrate;
+    return rest;
+  }
+  return substrate;
+}
 
 /** Stable stringify — key order must not change the hash. */
 function canonical(value: unknown): string {
@@ -22,8 +35,9 @@ function canonical(value: unknown): string {
  * The filesystem permission is the primary defence; this is the detector.
  */
 export function computeSpecId(spec: Omit<AssertionSpec, 'specId'> & { specId?: string }): string {
-  const { specId: _ignored, ...rest } = spec;
-  return createHash('sha256').update(canonical(rest)).digest('hex').slice(0, 32);
+  const { specId: _ignored, substrate, ...rest } = spec;
+  const identity = { ...rest, substrate: substrateForIdentity(substrate) };
+  return createHash('sha256').update(canonical(identity)).digest('hex').slice(0, 32);
 }
 
 export function withSpecId(spec: Omit<AssertionSpec, 'specId'>): AssertionSpec {
