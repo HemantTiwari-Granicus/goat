@@ -3,6 +3,10 @@
   "private": true,
   "type": "module",
   "description": "The model-authored fix path, end to end: the phase-5 ten tickets with the codemod fixer as primary and cursor-agent as fallback, plus a gated one-ticket smoke against the real CLI.",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
   "dependencies": {
     "@wcag-bot/a11y-verify": "workspace:*",
     "@wcag-bot/codemod": "workspace:*",
@@ -10,5 +14,10 @@
     "@wcag-bot/gate0": "workspace:*",
     "@wcag-bot/runner": "workspace:*",
     "playwright": "^1.62.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.5"
   }
 }

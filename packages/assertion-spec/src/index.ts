@@ -6,6 +6,7 @@ import { resolveSubstrate } from './harness-path.js';
 export * from './schema.js';
 export * from './behavior-params.js';
 export * from './errors.js';
+export * from './refusal.js';
 export {
   normalizeHarnessPath,
   harnessUrlFromPath,

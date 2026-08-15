@@ -8,8 +8,10 @@
     .actions button { min-width: 2rem; min-height: 2rem; }
     .tip { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
     /* Tooltip content only under :focus-visible — keyboard-shaped focus. */
-    #pass-actions button .tip { display: none; }
-    #pass-actions button:focus-visible .tip {
+    #pass-actions button .tip,
+    #no-id-actions button .tip { display: none; }
+    #pass-actions button:focus-visible .tip,
+    #no-id-actions button:focus-visible .tip {
       display: block;
       position: static;
       width: auto;
@@ -70,9 +72,70 @@
     <span id="inert-delete" aria-label="Delete">✕</span>
   </section>
 
+  <!--
+    PASS, and the regression guard for the selector fallback: these buttons
+    carry NO id, which is what real component output looks like (styled
+    -components and MUI emit none). The enumerator's fallback selector used
+    Playwright's '>> nth=' engine syntax, which querySelectorAll cannot parse,
+    so isFocused() threw, was swallowed, and every id-less action abstained
+    with "could not be focused" while genuinely focused. Measured on a live
+    sv-mosaic Button in Storybook before this group existed.
+  -->
+  <section id="no-id-actions" class="actions" aria-label="no id actions">
+    <button type="button" aria-label="Edit">
+      ✎<span class="tip" id="no-id-edit-tip" role="tooltip">Edit this record</span>
+    </button>
+    <button type="button" aria-label="Delete">
+      ✕<span class="tip" id="no-id-delete-tip" role="tooltip">Delete this record</span>
+    </button>
+  </section>
+
+  <!--
+    ABSTAIN, and the false-PASS guard: a group holding one correct action and
+    one focusable action inside a shadow root. The shadow one cannot be
+    addressed by a CSS path rooted at the group, so the enumerator reports it
+    with a null selector and the scenario must abstain. Skipping it would let
+    this group PASS on the strength of the correct action alone, while an
+    action with no description at all went unmeasured.
+  -->
+  <section id="shadow-actions" class="actions" aria-label="shadow actions">
+    <button type="button" aria-label="Edit" aria-describedby="shadow-edit-tip">
+      ✎<span id="shadow-edit-tip" role="tooltip">Edit this record</span>
+    </button>
+    <div id="shadow-host"></div>
+  </section>
+
+  <!--
+    ABSTAIN: two groups share the class `ambiguous-group`. The per-action
+    selectors are built as `${actions} > <path>`, so a non-unique group
+    selector makes them non-unique too — and the first match wins when the
+    description is read. Group A would PASS, group B has an action with no
+    description at all. Picking a group is how the gate would report a verdict
+    from the wrong element's description.
+  -->
+  <section class="actions ambiguous-group" aria-label="ambiguous group A">
+    <button type="button" aria-label="Edit" aria-describedby="ambiguous-a-tip">
+      ✎<span id="ambiguous-a-tip" role="tooltip">Edit this record</span>
+    </button>
+  </section>
+  <section class="actions ambiguous-group" aria-label="ambiguous group B">
+    <button type="button" aria-label="Delete">✕</button>
+  </section>
+
   <script>
+    // The undescribed action lives in a shadow root, out of reach of any CSS
+    // path rooted at #shadow-actions.
+    const shadowHost = document.getElementById('shadow-host');
+    const shadowRoot = shadowHost.attachShadow({ mode: 'open' });
+    const shadowButton = document.createElement('button');
+    shadowButton.type = 'button';
+    shadowButton.setAttribute('aria-label', 'Delete');
+    shadowButton.textContent = '✕';
+    shadowRoot.appendChild(shadowButton);
+
     // PASS group: expose aria-describedby only when :focus-visible matches.
-    for (const btn of document.querySelectorAll('#pass-actions button')) {
+    // Same wiring for the id-less group, which is the selector-fallback guard.
+    for (const btn of document.querySelectorAll('#pass-actions button, #no-id-actions button')) {
       const tip = btn.querySelector('.tip');
       if (!tip) continue;
       const sync = () => {

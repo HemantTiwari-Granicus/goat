@@ -393,12 +393,15 @@ Plus one entry in `PROVIDERS` and one `case` in `resolveInvoker`. Then:
 5. **Identity capture needs a non-binary path.** `captureProviderIdentity` runs
    `binary --version`. For Bedrock, identity is the model id + region + endpoint.
    `ProviderIdentity` already permits `absolutePath: null`.
-6. **`MODEL_PROVENANCE` must follow the selection.** It is still the literal
-   `model:cursor-agent`, and it is what gets stamped on a model-authored patch.
-   Nothing can stamp it wrongly today because there is only one built provider —
-   but `scm-adapter`'s provenance classifier reads that field to decide what may
-   auto-merge, so a second provider **must** fix it in the same change. This is
-   the single highest-risk item in adding one.
+6. **`MODEL_PROVENANCE` must follow the selection.** ~~It is still the literal
+   `model:cursor-agent`~~, **fixed 2026-08-15 on branch `work/D1-provenance`.**
+   `types.ts` no longer exports `MODEL_PROVENANCE` at all; `provider.ts` stamps
+   `model:${resolution.id}` from the resolved provider (`provider-select.ts`),
+   computed once at construction. `scm-adapter`'s provenance classifier reads
+   that field to decide what may auto-merge, so this was the single
+   highest-risk item in adding a second provider, closed before one landed
+   rather than after. See `provider.test.ts`'s "provenance follows the resolved
+   provider (D1)" describe block.
 7. **Credentials stay with the host.** PHASE3 §6 is a product decision: the bot
    holds no key. A Bedrock provider reads AWS credentials the SDK already
    resolved; it must not add a key-reading path to this repository.
@@ -474,15 +477,15 @@ as a `[bracket]` grep convention. **Fix:** add an optional `disposition` +
 `attempted` to `FIX-REFUSED`; `dispositionOf` (built this session) is the classifier.
 I did not do it because the runner is Track A's and outside the brief's build scope.
 
-**2. `MODEL_PROVENANCE` is a hard-coded literal on the patch-provenance path.**
-`types.ts` stamps every model-authored patch `model:cursor-agent` regardless of
-provider. Harmless today (one built provider); a correctness bug the moment there
-are two, because `scm-adapter` reads provenance to decide what may auto-merge.
-Detailed in §4 item 6.
+**2. ~~`MODEL_PROVENANCE` is a hard-coded literal on the patch-provenance path.~~**
+**Fixed 2026-08-15** (`work/D1-provenance`), see §4 item 6.
 
-**3. `eval/fix-agent/phase5-fallback.mjs:220` composes its own `createFallbackFixer`
-without names**, so it still hard-codes `model:cursor-agent` in its output. The
-shipped `loadable.ts` path is fixed; this eval harness is a second, separate spot.
+**3. ~~`eval/fix-agent/phase5-fallback.mjs:220` composes its own `createFallbackFixer`
+without names`~~** **Fixed 2026-08-15** (`work/D1-provenance`): `createFallbackFixer`'s
+`names.secondary` has no default any more, so a caller that omits it now throws at
+construction instead of silently getting `model:cursor-agent`, and the eval
+harness now derives its label the same way `loadable.ts` does
+(`model:${selectProvider().id}`).
 
 **4. The `wcag` binary was never shipped** — fixed this session, but worth
 recording as a defect class: the docs, USAGE strings and code comments all

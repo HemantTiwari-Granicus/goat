@@ -34,15 +34,38 @@
  * and the same scope re-check. **There is one write path and adding a model did
  * not add a second.**
  */
-import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runTicket } from '@wcag-bot/runner';
 import { applyPatch } from '@wcag-bot/codemod';
-import { createCursorFixProvider, createFallbackFixer, stampCodemodProvenance } from '@wcag-bot/fix-agent';
+import {
+  createCursorFixProvider,
+  createFallbackFixer,
+  selectProvider,
+  stampCodemodProvenance,
+} from '@wcag-bot/fix-agent';
 import { createStagedCodemodFixer } from '../phase5/fixer.mjs';
+import {
+  parseUpdateBaselineFlag,
+  resolveBaselinePath,
+  syncPhase5Baseline,
+} from './baseline-compare.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const DEFAULT_BASELINE = join(HERE, 'phase5-fallback-results.json');
+
+const cli = parseUpdateBaselineFlag(process.argv.slice(2));
+if (!cli.ok) {
+  console.error(cli.message);
+  process.exit(2);
+}
+const baselinePathResolved = resolveBaselinePath(process.env.GATE_PARITY_OUT, DEFAULT_BASELINE);
+if (!baselinePathResolved.ok) {
+  console.error(baselinePathResolved.message);
+  process.exit(2);
+}
+const BASELINE_PATH = baselinePathResolved.path;
 const BASELINE = join(HERE, '../phase2/fixtures/tickets.html');
 const NUTSHELL = join(HERE, '../phase2/fixtures/NutshellContent.ts');
 const WORK = join(HERE, '.work');
@@ -231,6 +254,13 @@ for (const t of TICKETS) {
           (req) => req.hint?.codemod,
         ),
         cursorFixer,
+        // D1 round 2, finding 3: `createFallbackFixer` no longer defaults this.
+        // It used to hardcode `'model:cursor-agent'`, which would silently
+        // mislabel the attempt trail if `cursorFixer` (built above with no
+        // `providerId`, so it takes the real `resolveInvoker` selection path,
+        // same as `loadable.ts`) ever resolved to a different provider. Derived
+        // the same way `loadable.ts` does, so the two do not drift apart.
+        { secondary: `model:${selectProvider().id}` },
       ),
       applyPatch: async (patch, req) => {
         if (!isModelPatch(patch)) return codemodFixer.applyPatch(patch, req);
@@ -331,7 +361,12 @@ const summary = results.map(({ ticket, result }) => ({
       : ('patch' in result.outcome ? (result.outcome.patch?.provenance ?? null) : null),
   steps: result.steps.map((s) => `${s.index}:${s.step}:${s.status}`),
 }));
-writeFileSync(
-  process.env.GATE_PARITY_OUT ?? join(HERE, 'phase5-fallback-results.json'),
-  JSON.stringify(summary, null, 2),
-);
+const baselineSync = syncPhase5Baseline({
+  baselinePath: BASELINE_PATH,
+  summary,
+  updateBaseline: cli.updateBaseline,
+});
+for (const line of baselineSync.lines) {
+  console.log(line);
+}
+process.exit(baselineSync.exitCode);

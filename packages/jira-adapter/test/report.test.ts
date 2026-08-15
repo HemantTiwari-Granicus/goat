@@ -28,6 +28,7 @@ const FIX_REFUSED: Escalation = {
   summary: 'The composite already binds keydown; an additive transform cannot repair existing logic.',
   action: 'Escalate to a human — this is a repair, not a missing-behaviour fix.',
   compileKey: 'pattern:composite-arrow-boundary',
+  disposition: null,
   reason: 'apply-roving-tabindex refuses: composite already binds keydown',
   baseline: verdict({ verdict: 'FAIL' }),
 };

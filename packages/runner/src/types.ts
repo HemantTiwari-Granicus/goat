@@ -22,6 +22,7 @@ import type {
   AssertionSpec,
   PatchFile,
   PatchProvenance,
+  RefusalDisposition,
   Scope,
   ScopeViolation,
   Substrate,
@@ -674,6 +675,16 @@ export interface EscalationBase {
   readonly action: string;
 }
 
+/**
+ * Who a FIX-REFUSED refusal belongs to, when the fixer publishes a cause in a
+ * classified namespace (`@wcag-bot/fix-agent`'s or `@wcag-bot/codemod`'s).
+ *
+ * An alias, not a copy: the members and the cause-to-member map are one table in
+ * `@wcag-bot/assertion-spec`, which is the only package all three sides may
+ * depend on.
+ */
+export type FixRefusalDisposition = RefusalDisposition;
+
 export interface PrReady {
   readonly kind: 'PR-READY';
   readonly compileKey: string;
@@ -750,6 +761,15 @@ export type Escalation =
   | (EscalationBase & {
       readonly kind: 'FIX-REFUSED';
       readonly compileKey: string;
+      /**
+       * Who this refusal belongs to, when the cause can be recovered from the
+       * rendered reason string.
+       *
+       * `null` means "unknown author" (for example: a codemod refusal, or a
+       * composed reason this parser did not write). Deliberately not defaulted
+       * to either member: unknown is a third state that callers can route on.
+       */
+      readonly disposition: FixRefusalDisposition | null;
       readonly reason: string;
       readonly baseline: VerdictEvidence;
     })

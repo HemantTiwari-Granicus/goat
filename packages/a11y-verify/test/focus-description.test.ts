@@ -86,6 +86,51 @@ describe('focus-exposes-description', () => {
     expect(r.target[0]?.actual).toMatch(/Edit|Delete|dangling/i);
   });
 
+  it('decides a group whose actions have no DOM id', async () => {
+    // The regression guard for the selector fallback. Every other group in this
+    // fixture gives its buttons an id, so the enumerator took the '#' + id
+    // branch and the fallback was never exercised by a test. The fallback
+    // emitted Playwright's '>> nth=' engine syntax, which the page's own
+    // querySelectorAll cannot parse — isFocused() threw, the catch turned it
+    // into false, and the scenario abstained with "could not be focused" on
+    // markup it had in fact focused.
+    //
+    // Measured against a live sv-mosaic Button in Storybook: INCONCLUSIVE
+    // before this fix, PASS after, with the pre-fix build of the same
+    // component correctly FAILing. Real component output (styled-components,
+    // MUI) carries no ids, so this path — not the '#id' one — is the path
+    // real tickets take.
+    const r = await run([scenario('#no-id-actions')], '#no-id-actions');
+    expect(r.verdict).toBe('PASS');
+    expect(r.target[0]?.actual).toMatch(/expose a non-empty accessible description/);
+  });
+
+  it('abstains rather than PASSing when one action is unreachable in a shadow root', async () => {
+    // The false-PASS guard for the selector change. #shadow-actions holds one
+    // correct action and one focusable action inside a shadow root with no
+    // description at all. A CSS path rooted at the group cannot address the
+    // shadow one, so it must abstain — skipping it would PASS the group on the
+    // strength of the correct action while the undescribed one went unmeasured,
+    // and abstain→PASS is the one direction that is never safe here.
+    const r = await run([scenario('#shadow-actions')], '#shadow-actions');
+    expect(r.verdict).toBe('INCONCLUSIVE');
+    expect(r.target[0]?.reason).toMatch(/shadow boundary/);
+    expect(r.verdict).not.toBe('PASS');
+  });
+
+  it('abstains rather than picking a group when the group selector is ambiguous', async () => {
+    // The second false-PASS guard. Per-action selectors are built as
+    // `${actions} > <path>`, so a group selector matching two groups makes
+    // them ambiguous: isFocused accepts ANY match and readCdpDescription reads
+    // the FIRST. Group A would PASS and group B's action has no description at
+    // all, so picking a group means reporting a verdict from the wrong
+    // element's description.
+    const r = await run([scenario('.ambiguous-group')], '.ambiguous-group');
+    expect(r.verdict).toBe('INCONCLUSIVE');
+    expect(r.target[0]?.reason).toMatch(/matched 2 elements/);
+    expect(r.verdict).not.toBe('PASS');
+  });
+
   it('abstains when the named group contains no focusable action', async () => {
     const r = await run([scenario('#no-focusable-actions')], '#no-focusable-actions');
     expect(r.verdict).toBe('INCONCLUSIVE');
