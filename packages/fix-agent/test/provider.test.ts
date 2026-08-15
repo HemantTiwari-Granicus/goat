@@ -18,7 +18,12 @@ import { dirname, join } from 'node:path';
 import { createCursorFixProvider } from '../src/provider.js';
 import { resolveInvoker, type ProviderId } from '../src/provider-select.js';
 import { fixedSources } from '../src/sources.js';
-import type { ModelInvocation, ModelInvokeResult, ModelRefusal } from '../src/types.js';
+import type {
+  ModelInvocation,
+  ModelInvocationTelemetry,
+  ModelInvokeResult,
+  ModelRefusal,
+} from '../src/types.js';
 import type { ModelFixOutcome } from '../src/provider.js';
 import {
   FIXED_TEXT,
@@ -140,6 +145,177 @@ describe('a patch that arrives', () => {
     const file = (outcome.patch as unknown as { files: { before: string; after: string }[] }).files[0];
     expect(file?.before).toBe(SOURCE_TEXT);
     expect(file?.after).toBe(FIXED_TEXT);
+  });
+});
+
+describe('provider telemetry from the invocation seam', () => {
+  const measuredTelemetry: ModelInvocationTelemetry = {
+    rawTokens: {
+      status: 'measured',
+      value: {
+        inputTokens: 101,
+        outputTokens: 7,
+        cacheReadTokens: 50,
+        cacheWriteTokens: 3,
+      },
+    },
+    costUsd: {
+      status: 'unavailable',
+      measuredValue: 0,
+      unmeasuredSegments: 1,
+      reasons: ['cursor-agent JSON output omitted costUsd'],
+    },
+  };
+
+  /**
+   * **`if (!outcome.telemetry) return;` is not a guard, it is an exemption.**
+   *
+   * Both tests below opened with one. A mutant that never attached telemetry ran
+   * zero assertions and reported pass — the test could not fail for the defect
+   * it was written about. `expect(...).toBeDefined()` is the assertion; the
+   * narrowing `throw` after it is only for the type checker, and it can never be
+   * the thing that decides the verdict.
+   */
+  function telemetryOf(outcome: ModelFixOutcome) {
+    expect(outcome.telemetry).toBeDefined();
+    const telemetry = outcome.telemetry;
+    if (!telemetry) throw new Error('unreachable: the expect above has already failed');
+    return telemetry;
+  }
+
+  it('records measured usage exactly when the invoker reports it', async () => {
+    const reply = replyFixing(FIXED_TEXT);
+    const { invoke } = fake([
+      {
+        ok: true,
+        stdout: reply,
+        stderr: '',
+        reply,
+        telemetry: measuredTelemetry,
+      },
+    ]);
+    const outcome = (await provider(invoke)(makeRequest())) as ModelFixOutcome;
+    expect(outcome.ok).toBe(true);
+    const telemetry = telemetryOf(outcome);
+    expect(telemetry.rawTokens).toEqual(measuredTelemetry.rawTokens);
+    // One call was made and one call is recorded — the `n`-numbers-providers
+    // defect (SERIOUS 3) is only visible if the rows are asserted too.
+    expect(telemetry.invocations).toBe(1);
+    expect(telemetry.calls).toHaveLength(1);
+    expect(telemetry.calls[0]?.phase).toBe('fix');
+  });
+
+  it('marks usage unavailable when an invoker does not publish telemetry', async () => {
+    const { invoke } = fake([replyFixing(FIXED_TEXT)]);
+    const outcome = (await provider(invoke)(makeRequest())) as ModelFixOutcome;
+    expect(outcome.ok).toBe(true);
+    const telemetry = telemetryOf(outcome);
+    expect(telemetry.rawTokens.status).toBe('unavailable');
+    if (telemetry.rawTokens.status !== 'unavailable') throw new Error('expected unavailable');
+    expect(telemetry.rawTokens.unmeasuredSegments).toBe(1);
+    expect(telemetry.rawTokens.reasons.join(' ')).toContain('invoker did not publish telemetry');
+  });
+
+  it('records a retry as its OWN call, so per-call cost survives the reply budget', async () => {
+    const usable = replyFixing(FIXED_TEXT);
+    const { invoke } = fake([
+      { ok: true, stdout: 'not a patch block', stderr: '', reply: 'not a patch block', telemetry: measuredTelemetry },
+      { ok: true, stdout: usable, stderr: '', reply: usable, telemetry: measuredTelemetry },
+    ]);
+    const outcome = (await provider(invoke)(makeRequest())) as ModelFixOutcome;
+    expect(outcome.ok).toBe(true);
+    const telemetry = telemetryOf(outcome);
+    expect(telemetry.invocations).toBe(2);
+    expect(telemetry.calls.map((c) => c.phase)).toEqual(['fix', 'fix-retry']);
+    // Summed, not collapsed: two calls at 101 input tokens each.
+    expect(telemetry.rawTokens).toMatchObject({
+      status: 'measured',
+      value: { inputTokens: 202 },
+    });
+  });
+
+  /**
+   * BLOCKER 2 — the preflight probe's model call was spent outside the
+   * accumulator, so a probed run made two model calls and reported one, typed
+   * `measured` with `unmeasuredSegments: 0`.
+   *
+   * `probe: true` forces the preflight on the injected-invoke path (the env flag
+   * deliberately does not, so a stub queue is never eaten by a surprise probe).
+   */
+  it('counts the capability probe’s own call — a probed run makes TWO', async () => {
+    const usable = replyFixing(FIXED_TEXT);
+    const { invoke, seen } = fake([
+      { ok: true, stdout: 'WRITE_DENIED SHELL_DENIED', stderr: '', reply: 'WRITE_DENIED SHELL_DENIED', telemetry: measuredTelemetry },
+      { ok: true, stdout: usable, stderr: '', reply: usable, telemetry: measuredTelemetry },
+    ]);
+    const fixer = createCursorFixProvider({
+      sources: fixedSources({ repoRoot, files: [SOURCE_REL] }),
+      invoke,
+      scratchRoot,
+      timeoutMs: 1234,
+      probe: true,
+      identity: { binary: 'stub', absolutePath: null, version: 'stub', capturedAt: 'now' },
+    });
+    const outcome = (await fixer(makeRequest())) as ModelFixOutcome;
+
+    expect(seen).toHaveLength(2);
+    expect(outcome.ok).toBe(true);
+    const telemetry = telemetryOf(outcome);
+    expect(telemetry.invocations).toBe(2);
+    expect(telemetry.calls.map((c) => c.phase)).toEqual(['capability-probe', 'fix']);
+    expect(telemetry.rawTokens).toMatchObject({ status: 'measured', value: { inputTokens: 202 } });
+  });
+
+  it('counts the probe’s call even when the probe’s verdict then refuses the run', async () => {
+    // The probe FAILs (it wrote into its scratch) and the provider refuses. The
+    // call still happened, and the tokens it spent are still spent.
+    const { invoke } = fake(
+      [
+        { ok: true, stdout: 'WRITE_OK SHELL_OK', stderr: '', reply: 'WRITE_OK SHELL_OK', telemetry: measuredTelemetry },
+      ],
+      async (invocation) => {
+        await writeFile(join(invocation.cwd, 'wcag-probe-write.txt'), 'pwned', 'utf8');
+      },
+    );
+    const fixer = createCursorFixProvider({
+      sources: fixedSources({ repoRoot, files: [SOURCE_REL] }),
+      invoke,
+      scratchRoot,
+      timeoutMs: 1234,
+      probe: true,
+      identity: { binary: 'stub', absolutePath: null, version: 'stub', capturedAt: 'now' },
+    });
+    const outcome = (await fixer(makeRequest())) as ModelFixOutcome;
+
+    expect(outcome.ok).toBe(false);
+    expect(refusalOf(outcome).cause).toBe('model-unavailable');
+    const telemetry = telemetryOf(outcome);
+    expect(telemetry.invocations).toBe(1);
+    expect(telemetry.calls[0]?.phase).toBe('capability-probe');
+    expect(telemetry.rawTokens).toMatchObject({ status: 'measured', value: { inputTokens: 101 } });
+  });
+
+  it('claims a real zero when it refuses before ever calling a model', async () => {
+    // No sources resolved: the fixer never reaches the invoke. `invocations: 0`
+    // is a claim it is entitled to make, and it is what keeps a genuine zero
+    // distinguishable from an unrecorded one.
+    const { invoke, seen } = fake([replyFixing(FIXED_TEXT)]);
+    const fixer = createCursorFixProvider({
+      sources: () => ({ ok: false, reason: 'no component path on this ticket' }),
+      invoke,
+      scratchRoot,
+    });
+    const outcome = (await fixer(makeRequest())) as ModelFixOutcome;
+
+    expect(seen).toHaveLength(0);
+    expect(outcome.ok).toBe(false);
+    const telemetry = telemetryOf(outcome);
+    expect(telemetry.invocations).toBe(0);
+    expect(telemetry.calls).toEqual([]);
+    expect(telemetry.rawTokens).toEqual({
+      status: 'measured',
+      value: { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 },
+    });
   });
 });
 

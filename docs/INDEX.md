@@ -32,6 +32,7 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 - [`docs/decisions/0002-fingerprint-identity-blocks-g5.md`](./decisions/0002-fingerprint-identity-blocks-g5.md) — ADR 0002: axe node identity is unstable; how G5 was built anyway.
 - [`docs/decisions/0003-fix-path-and-at-decisions.md`](./decisions/0003-fix-path-and-at-decisions.md) — ADR 0003: the fix path, auto-merge, fallback order, and the AT simulator.
 - [`docs/decisions/0004-platform-support.md`](./decisions/0004-platform-support.md) — ADR 0004: platform support (macOS + Linux native, Windows via WSL2).
+- [`docs/decisions/0005-effective-tokens.md`](./decisions/0005-effective-tokens.md) — the frozen definition of an effective token (raw sum; cursor's input and cacheRead are disjoint).
 
 ## docs/plans/ (phase specs and proposals)
 
@@ -92,6 +93,8 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 - [`docs/history/sessions/2026-08-15-repo-reorg-phase1.md`](./history/sessions/2026-08-15-repo-reorg-phase1.md) — Phase 1 root sweep into `docs/`.
 - [`docs/history/sessions/2026-08-15-workspace-hygiene.md`](./history/sessions/2026-08-15-workspace-hygiene.md) — Phase 3.1: pnpm workspace globs and the three `allowBuilds` placeholders.
 - [`docs/history/sessions/2026-08-15-dossiers.md`](./history/sessions/2026-08-15-dossiers.md) — cost lever 2: SHA-stamped component dossiers, authoring-only.
+- [`docs/history/sessions/2026-08-15-telemetry-repair.md`](./history/sessions/2026-08-15-telemetry-repair.md) — telemetry repair: unmeasured can no longer read as a confident zero.
+- [`docs/history/sessions/2026-08-15-telemetry.md`](./history/sessions/2026-08-15-telemetry.md) — cost telemetry: per-stage token accounting at the provider seam.
 - [`docs/history/sessions/2026-08-15-headless-driver.md`](./history/sessions/2026-08-15-headless-driver.md) — cost lever 1: the headless per-ticket driver and budget cap.
 - [`docs/history/sessions/2026-08-15-ledger-repair.md`](./history/sessions/2026-08-15-ledger-repair.md) — L0 ledger: eight integrity defects fixed, the degenerate-fingerprint blocker pinned and deferred.
 - [`docs/history/sessions/2026-08-15-parallel-plans-session.md`](./history/sessions/2026-08-15-parallel-plans-session.md) — cost ladder + repo reorg run in parallel; the rename to `goat`.

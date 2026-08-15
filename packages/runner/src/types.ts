@@ -82,6 +82,200 @@ export interface StepRecord {
 }
 
 /* ------------------------------------------------------------------------- *
+ * Telemetry — token/cost accounting (ARCHITECTURE §8)
+ * ------------------------------------------------------------------------- */
+
+/**
+ * Primitive counters as reported by a model provider.
+ *
+ * These are deliberately raw. Any cache-normalized view is derived from this
+ * record by one explicit function (`effectiveTokens` in `telemetry.ts`), never
+ * by mutating the primitive fields.
+ */
+export interface RawTokenUsage {
+  readonly inputTokens: number;
+  readonly outputTokens: number;
+  readonly cacheReadTokens: number;
+  readonly cacheWriteTokens: number;
+}
+
+/**
+ * The literal that stands in for a number nobody measured.
+ *
+ * **It is a string on purpose, and the purpose is a persisted record.** In
+ * process, `status` discriminates and TypeScript stops a consumer reading a
+ * value that is not there. Once a summary has been through `JSON.stringify` and
+ * back — which is the whole point of an instrument, and the shape a §9
+ * before/after claim would be taken from — nothing stops
+ * `record.costUsd.value ?? 0`. An omitted field answers that with `0`; so does
+ * `null`; so does `NaN`, because `JSON.stringify(NaN)` is `null`. A string
+ * answers it with `'unmeasured'`, which reaches any arithmetic as `NaN` or as
+ * visible garbage in a concatenation, and is therefore the one reading a naive
+ * consumer cannot mistake for a measurement.
+ */
+export const UNMEASURED = 'unmeasured';
+export type Unmeasured = typeof UNMEASURED;
+
+/** `RawTokenUsage`'s shape with every counter replaced by the sentinel. */
+export interface UnmeasuredRawTokens {
+  readonly inputTokens: Unmeasured;
+  readonly outputTokens: Unmeasured;
+  readonly cacheReadTokens: Unmeasured;
+  readonly cacheWriteTokens: Unmeasured;
+}
+
+export const UNMEASURED_RAW_TOKENS: UnmeasuredRawTokens = {
+  inputTokens: UNMEASURED,
+  outputTokens: UNMEASURED,
+  cacheReadTokens: UNMEASURED,
+  cacheWriteTokens: UNMEASURED,
+};
+
+/**
+ * A numeric measurement that may be unavailable.
+ *
+ * `measuredValue` is the sum over measured segments only. It is never an
+ * estimate for missing segments, so consumers cannot mistake "not measured"
+ * for zero. `value` is present on **both** variants — see `UNMEASURED` for why
+ * the unavailable one carries a string rather than omitting the field.
+ */
+export type TelemetryValue =
+  | { readonly status: 'measured'; readonly value: number }
+  | {
+      readonly status: 'unavailable';
+      readonly value: Unmeasured;
+      readonly measuredValue: number;
+      readonly unmeasuredSegments: number;
+      readonly reasons: readonly string[];
+    };
+
+/** The same measured/unavailable split, for the raw token tuple itself. */
+export type RawTokenUsageValue =
+  | { readonly status: 'measured'; readonly value: RawTokenUsage }
+  | {
+      readonly status: 'unavailable';
+      readonly value: UnmeasuredRawTokens;
+      readonly measuredValue: RawTokenUsage;
+      readonly unmeasuredSegments: number;
+      readonly reasons: readonly string[];
+    };
+
+/**
+ * One **model call**'s accounting row, as the provider that made it reports it.
+ *
+ * One row per call, never per attempt and never per provider. §9's cost ladder
+ * is a claim about what a call costs, so a record that sums two calls into one
+ * row cannot answer the question it exists to answer — and the summed row read
+ * as `n: 1`, which said the opposite of what happened.
+ */
+export interface ModelCallTelemetry {
+  readonly model: string;
+  /**
+   * What this call was for, in the provider's own vocabulary —
+   * `capability-probe`, `fix`, `fix-retry`. Free text, printed, never routed on.
+   */
+  readonly phase: string;
+  readonly rawTokens: RawTokenUsageValue;
+  readonly costUsd: TelemetryValue;
+}
+
+/**
+ * One model call's accounting row after the runner has numbered it.
+ *
+ * `n` counts **model calls across the whole run**, in order, starting at 1.
+ */
+export interface RunIterationTelemetry {
+  readonly n: number;
+  readonly model: string;
+  /** `ModelCallTelemetry.phase`, carried through. */
+  readonly phase: string;
+  /** `run.tokens_in` primitive, for this call. */
+  readonly tokensIn: TelemetryValue;
+  /** `run.tokens_out` primitive, for this call. */
+  readonly tokensOut: TelemetryValue;
+  /** `iteration.tokens` derived from `rawTokens` via `effectiveTokens()`. */
+  readonly tokens: TelemetryValue;
+  readonly costUsd: TelemetryValue;
+  readonly rawTokens: RawTokenUsageValue;
+}
+
+/**
+ * A provider's accounting payload for its whole turn at step 7.
+ *
+ * **`invocations` is a claim, not a count the runner infers.** `0` means *this
+ * provider made no model call* — which a deterministic transform knows about
+ * itself and nobody else can know — and it is what keeps a genuine zero
+ * distinguishable from an unrecorded one. Absence of the whole record means
+ * "this producer said nothing", and the runner turns that into an unmeasured
+ * segment rather than into zero.
+ */
+export interface AttemptTelemetry {
+  readonly model: string;
+  /** How many model calls this provider made. `0` is an assertion. */
+  readonly invocations: number;
+  /**
+   * One row per model call, in order. Empty with `invocations: 0` means no call
+   * was made; empty with `invocations > 0` means the producer summed its calls
+   * and published no breakdown, which the runner records as a single
+   * `attempt-total` row rather than inventing per-call numbers.
+   */
+  readonly calls: readonly ModelCallTelemetry[];
+  /** Totals over `calls`. */
+  readonly rawTokens: RawTokenUsageValue;
+  readonly costUsd: TelemetryValue;
+}
+
+/**
+ * One stretch of the run nobody accounted for, and why.
+ *
+ * A segment is never merged into a number. It is counted, and its reason is
+ * printed beside the total it is missing from.
+ */
+export interface UnmeasuredSegment {
+  readonly reason: string;
+}
+
+/**
+ * Everything the run knows about its own accounting, before it is summarized.
+ *
+ * The three fields are three different facts and none of them can stand in for
+ * another: rows that were measured, segments nobody measured, and producers
+ * that positively declared they made no model call at all.
+ */
+export interface RunTelemetryInput {
+  readonly iterations: readonly RunIterationTelemetry[];
+  readonly unmeasured: readonly UnmeasuredSegment[];
+  /**
+   * How many producers positively declared **zero** model calls.
+   *
+   * Without this an empty run is indistinguishable from an unrecorded one, and
+   * the aggregator has to guess. It does not guess: with no rows, no unmeasured
+   * segments and no declaration, every total is `unavailable`.
+   */
+  readonly zeroCallDeclarations: number;
+}
+
+/**
+ * Per-run accounting row (`run.tokens_in`, `run.tokens_out`, `run.cost_usd`)
+ * plus per-call breakdown and explicit unknown coverage.
+ */
+export interface RunTelemetrySummary {
+  readonly tokensIn: TelemetryValue;
+  readonly tokensOut: TelemetryValue;
+  readonly tokens: TelemetryValue;
+  readonly costUsd: TelemetryValue;
+  readonly iterations: readonly RunIterationTelemetry[];
+  /** Count of segments where at least one metric was unavailable. */
+  readonly unmeasuredSegments: number;
+  /**
+   * Why, one line per distinct reason. Empty **iff** `unmeasuredSegments` is 0,
+   * so a reporter cannot print a total without being able to print what is
+   * missing from it.
+   */
+  readonly unmeasuredReasons: readonly string[];
+}
+
+/* ------------------------------------------------------------------------- *
  * Input
  * ------------------------------------------------------------------------- */
 
@@ -336,6 +530,13 @@ export interface FixAttempt {
   readonly outcome: 'patch' | 'refused';
   /** The typed refusal cause when it refused; what it produced when it did not. */
   readonly detail: string;
+  /**
+   * Optional provider accounting for this attempt.
+   *
+   * Present on model providers that publish token/cost usage; absent on
+   * deterministic providers and legacy integrations.
+   */
+  readonly telemetry?: AttemptTelemetry;
 }
 
 export interface FixRequest {
@@ -356,6 +557,8 @@ export type FixOutcome =
       readonly patch: Patch;
       /** Every provider that ran, in order. Present only from a composed fixer. */
       readonly attempted?: readonly FixAttempt[];
+      /** Optional accounting for this provider call. */
+      readonly telemetry?: AttemptTelemetry;
     }
   /**
    * A refusal, and the reason is load-bearing evidence, not an error string.
@@ -392,6 +595,8 @@ export type FixOutcome =
       readonly cause?: AnyRefusalCause;
       /** Every provider that ran, in order. Present only from a composed fixer. */
       readonly attempted?: readonly FixAttempt[];
+      /** Optional accounting for this provider call. */
+      readonly telemetry?: AttemptTelemetry;
     };
 
 export type Fixer = (req: FixRequest) => Promise<FixOutcome> | FixOutcome;
@@ -1013,6 +1218,8 @@ export interface RunResult {
   readonly compileKey: string | null;
   readonly specId: string | null;
   readonly outcome: Outcome;
+  /** Per-run token/cost accounting, with typed unknowns. */
+  readonly telemetry: RunTelemetrySummary;
   /** What ran, in order. Present on every result, including escalations. */
   readonly steps: readonly StepRecord[];
   readonly durationMs: number;

@@ -46,7 +46,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { checkScope, type PatchFile, type PatchProvenance } from '@wcag-bot/assertion-spec';
 import { buildPatch, measureHouseStyle, type HouseStyle } from '@wcag-bot/codemod';
-import type { FixOutcome, FixRequest, Fixer, Patch } from '@wcag-bot/runner';
+import type {
+  AttemptTelemetry,
+  FixOutcome,
+  FixRequest,
+  Fixer,
+  ModelCallTelemetry,
+  Patch,
+  RawTokenUsage,
+  RawTokenUsageValue,
+  TelemetryValue,
+} from '@wcag-bot/runner';
+import { UNMEASURED, UNMEASURED_RAW_TOKENS } from '@wcag-bot/runner';
 import { resolveCursorBinary } from './cursor.js';
 import { parseModelReply, type ModelPatchDocument } from './parse.js';
 import {
@@ -61,10 +72,12 @@ import {
   MAX_MODEL_ATTEMPTS,
   MAX_PROMPT_BYTES,
   type CursorFixProviderConfig,
+  type ModelInvocationTelemetry,
   type ModelInvokeResult,
   type ModelRefusal,
   type ModelRefusalCause,
   type SourceFile,
+  unavailableInvocationTelemetry,
 } from './types.js';
 
 /** The prefix of every scratch cwd, so a stray one is identifiable on sight. */
@@ -93,14 +106,170 @@ const refuse = (cause: ModelRefusalCause, reason: string, evidence: readonly str
  * paragraph — and now for `FixOutcome.cause`, the structured field the runner
  * prefers over parsing `renderRefusal`'s bracket back out of `reason`.
  */
-const refusalOutcome = (refusal: ModelRefusal): FixOutcome & { readonly refusal: ModelRefusal } => ({
+const refusalOutcome = (
+  refusal: ModelRefusal,
+  telemetry?: AttemptTelemetry,
+): FixOutcome & { readonly refusal: ModelRefusal } => ({
   ok: false,
   cause: refusal.cause,
   reason: renderRefusal(refusal),
   refusal,
+  ...(telemetry ? { telemetry } : {}),
 });
 
 export type ModelFixOutcome = FixOutcome & { readonly refusal?: ModelRefusal };
+
+/**
+ * Every model call this provider makes, in order, plus the running totals.
+ *
+ * **`calls` is not a nicety.** The totals alone reported two real invocations as
+ * one row numbered `n: 1`, so per-call cost — the thing §9's ladder is a claim
+ * about — was unrecoverable from the record. The rows are kept; the totals are
+ * derived from them.
+ */
+interface TelemetryAccumulator {
+  readonly model: string;
+  invocations: number;
+  calls: ModelCallTelemetry[];
+  rawMeasured: {
+    inputTokens: number;
+    outputTokens: number;
+    cacheReadTokens: number;
+    cacheWriteTokens: number;
+  };
+  rawUnmeasuredSegments: number;
+  rawReasons: string[];
+  costMeasuredUsd: number;
+  costUnmeasuredSegments: number;
+  costReasons: string[];
+}
+
+/** What a model call was for. Printed beside its row; never routed on. */
+export type ModelCallPhase = 'capability-probe' | 'fix' | 'fix-retry';
+
+function createTelemetryAccumulator(model: string): TelemetryAccumulator {
+  return {
+    model,
+    invocations: 0,
+    calls: [],
+    rawMeasured: { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 },
+    rawUnmeasuredSegments: 0,
+    rawReasons: [],
+    costMeasuredUsd: 0,
+    costUnmeasuredSegments: 0,
+    costReasons: [],
+  };
+}
+
+function pushReason(target: string[], reasons: readonly string[]): void {
+  for (const reason of reasons) {
+    const trimmed = reason.trim();
+    if (trimmed === '' || target.includes(trimmed)) continue;
+    target.push(trimmed);
+  }
+}
+
+function addTelemetrySample(
+  acc: TelemetryAccumulator,
+  sample: ModelInvocationTelemetry | undefined,
+  phase: ModelCallPhase,
+): void {
+  const telemetry =
+    sample ??
+    unavailableInvocationTelemetry('invoker did not publish telemetry');
+  acc.invocations += 1;
+  acc.calls.push({
+    model: acc.model,
+    phase,
+    rawTokens: telemetry.rawTokens,
+    costUsd: telemetry.costUsd,
+  });
+
+  if (telemetry.rawTokens.status === 'measured') {
+    acc.rawMeasured.inputTokens += telemetry.rawTokens.value.inputTokens;
+    acc.rawMeasured.outputTokens += telemetry.rawTokens.value.outputTokens;
+    acc.rawMeasured.cacheReadTokens += telemetry.rawTokens.value.cacheReadTokens;
+    acc.rawMeasured.cacheWriteTokens += telemetry.rawTokens.value.cacheWriteTokens;
+  } else {
+    acc.rawMeasured.inputTokens += telemetry.rawTokens.measuredValue.inputTokens;
+    acc.rawMeasured.outputTokens += telemetry.rawTokens.measuredValue.outputTokens;
+    acc.rawMeasured.cacheReadTokens += telemetry.rawTokens.measuredValue.cacheReadTokens;
+    acc.rawMeasured.cacheWriteTokens += telemetry.rawTokens.measuredValue.cacheWriteTokens;
+    acc.rawUnmeasuredSegments += telemetry.rawTokens.unmeasuredSegments;
+    pushReason(acc.rawReasons, telemetry.rawTokens.reasons);
+  }
+
+  if (telemetry.costUsd.status === 'measured') {
+    acc.costMeasuredUsd += telemetry.costUsd.value;
+  } else {
+    acc.costMeasuredUsd += telemetry.costUsd.measuredValue;
+    acc.costUnmeasuredSegments += telemetry.costUsd.unmeasuredSegments;
+    pushReason(acc.costReasons, telemetry.costUsd.reasons);
+  }
+}
+
+function measuredOrUnavailable(
+  measuredValue: number,
+  unmeasuredSegments: number,
+  reasons: readonly string[],
+): TelemetryValue {
+  if (unmeasuredSegments === 0) return { status: 'measured', value: measuredValue };
+  return {
+    status: 'unavailable',
+    value: UNMEASURED,
+    measuredValue,
+    unmeasuredSegments,
+    reasons:
+      reasons.length > 0
+        ? reasons
+        : ['provider did not publish this metric for one or more segments'],
+  };
+}
+
+function rawMeasuredOrUnavailable(
+  measuredValue: RawTokenUsage,
+  unmeasuredSegments: number,
+  reasons: readonly string[],
+): RawTokenUsageValue {
+  if (unmeasuredSegments === 0) return { status: 'measured', value: measuredValue };
+  return {
+    status: 'unavailable',
+    value: UNMEASURED_RAW_TOKENS,
+    measuredValue,
+    unmeasuredSegments,
+    reasons:
+      reasons.length > 0
+        ? reasons
+        : ['provider did not publish raw token counters for one or more segments'],
+  };
+}
+
+/**
+ * **Always a record, never `undefined`.**
+ *
+ * It used to return `undefined` at zero invocations, and that absence was read
+ * one layer up as "there is nothing to account for" — which the aggregator then
+ * turned into `measured: 0`. Zero invocations is a *fact this provider knows*
+ * and the only place in the system that can state it: `invocations: 0` with
+ * measured zeros is a claim, and a claim is what stops the runner guessing.
+ */
+function finalizeTelemetry(acc: TelemetryAccumulator): AttemptTelemetry {
+  return {
+    model: acc.model,
+    invocations: acc.invocations,
+    calls: [...acc.calls],
+    rawTokens: rawMeasuredOrUnavailable(
+      { ...acc.rawMeasured },
+      acc.rawUnmeasuredSegments,
+      acc.rawReasons,
+    ),
+    costUsd: measuredOrUnavailable(
+      acc.costMeasuredUsd,
+      acc.costUnmeasuredSegments,
+      acc.costReasons,
+    ),
+  };
+}
 
 /**
  * The provider. `config.sources` is required; everything else has a documented
@@ -165,7 +334,13 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
       ...resolution.missing.map((m) => `missing: ${m}`),
       `run \`wcag provider\` to see the selection and the built providers`,
     ]);
-    return async (): Promise<ModelFixOutcome> => refusalOutcome(refusal);
+    // No provider was selected, so no model call was made — and that is stated,
+    // not left to be inferred from a missing field. `invocations: 0` is the
+    // claim; an absent record would aggregate to a confident zero instead.
+    const unresolvedTelemetry = finalizeTelemetry(
+      createTelemetryAccumulator(`model:${resolution.id}`),
+    );
+    return async (): Promise<ModelFixOutcome> => refusalOutcome(refusal, unresolvedTelemetry);
   }
 
   const binary = resolution?.ok === true ? resolution.binary : resolveCursorBinary(config.binary);
@@ -183,6 +358,7 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
   const provenance: PatchProvenance = `model:${providerId}`;
 
   return async (req: FixRequest): Promise<ModelFixOutcome> => {
+    const telemetry = createTelemetryAccumulator(provenance);
     if (!probed) {
       probed = true;
       const probe = await preflightProviderProbe({
@@ -195,6 +371,17 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
         ...(config.identity ? { identity: config.identity } : {}),
       });
       if (probe !== null) {
+        // **The probe's call enters the accumulator before its verdict is
+        // read.** It is a real model call — one probe-shaped call measured
+        // ~15 000 effective tokens — and it used to be spent entirely outside
+        // this record, so a probed run reported the fix call alone and typed the
+        // total `measured` with `unmeasuredSegments: 0`. `invocation === null`
+        // is the probe stating that no call was made (the flag check failed, the
+        // provider would not resolve, the scratch was dirty), which is the one
+        // case where adding nothing is correct.
+        if (probe.invocation !== null) {
+          addTelemetrySample(telemetry, probe.invocation, 'capability-probe');
+        }
         if (probe.verdict === 'fail') {
           return refusalOutcome(
             refuse(
@@ -202,6 +389,7 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
               `provider capability probe FAIL — ${probe.reason}`,
               [`identity: ${probe.identityString}`, ...probe.evidence],
             ),
+            finalizeTelemetry(telemetry),
           );
         }
         if (probe.verdict === 'unknown' && !allowUnknownProbe()) {
@@ -215,13 +403,16 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
                 ...probe.evidence,
               ],
             ),
+            finalizeTelemetry(telemetry),
           );
         }
       }
     }
 
     const resolved = await config.sources(req);
-    if (!resolved.ok) return refusalOutcome(refuse('no-sources', resolved.reason));
+    if (!resolved.ok) {
+      return refusalOutcome(refuse('no-sources', resolved.reason), finalizeTelemetry(telemetry));
+    }
 
     const read = await readSources(resolved.sources);
     if (!read.ok) {
@@ -232,6 +423,7 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
             `wiring or staging error, not a property of the ticket.`,
           [`${read.path}: ${read.detail}`],
         ),
+        finalizeTelemetry(telemetry),
       );
     }
     const sources = read.files;
@@ -253,6 +445,7 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
             `\`fixHint.files\` to the source that actually holds the defect.`,
           sources.map((f) => `${f.path}: ${Buffer.byteLength(f.text, 'utf8')} bytes`),
         ),
+        finalizeTelemetry(telemetry),
       );
     }
 
@@ -260,7 +453,8 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
     let lastParseError = '';
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       const invocation = await invokeInScratch(invoke, prompt, timeoutMs, scratchRoot);
-      if (!invocation.ok) return refusalOutcome(invocation.refusal);
+      addTelemetrySample(telemetry, invocation.telemetry, attempt === 1 ? 'fix' : 'fix-retry');
+      if (!invocation.ok) return refusalOutcome(invocation.refusal, finalizeTelemetry(telemetry));
 
       const parsed = parseModelReply(invocation.reply);
       if (!parsed.ok) {
@@ -282,14 +476,26 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
               `on disk.`,
             [`last reply (${invocation.reply.length} chars):`, truncate(invocation.reply)],
           ),
+          finalizeTelemetry(telemetry),
         );
       }
 
-      return finishPatch(req, sources, parsed.document, houseStyle, invocation.reply.length, provenance);
+      return finishPatch(
+        req,
+        sources,
+        parsed.document,
+        houseStyle,
+        invocation.reply.length,
+        provenance,
+        finalizeTelemetry(telemetry),
+      );
     }
 
     /* istanbul ignore next — the loop returns on every path; this is the type-level backstop. */
-    return refusalOutcome(refuse('model-output-unparseable', 'the attempt budget ended', [lastParseError]));
+    return refusalOutcome(
+      refuse('model-output-unparseable', 'the attempt budget ended', [lastParseError]),
+      finalizeTelemetry(telemetry),
+    );
   };
 }
 
@@ -298,8 +504,16 @@ export function createCursorFixProvider(config: CursorFixProviderConfig): Fixer 
  * ------------------------------------------------------------------------- */
 
 type Invoked =
-  | { readonly ok: true; readonly reply: string }
-  | { readonly ok: false; readonly refusal: ModelRefusal };
+  | {
+      readonly ok: true;
+      readonly reply: string;
+      readonly telemetry: ModelInvocationTelemetry;
+    }
+  | {
+      readonly ok: false;
+      readonly refusal: ModelRefusal;
+      readonly telemetry: ModelInvocationTelemetry;
+    };
 
 /**
  * One model call, in a directory created for it and thrown away after.
@@ -327,6 +541,9 @@ async function invokeInScratch(
   const cwd = await mkdtemp(join(scratchRoot, SCRATCH_PREFIX));
   try {
     const result = await invoke({ prompt, cwd, timeoutMs });
+    const telemetry =
+      result.telemetry ??
+      unavailableInvocationTelemetry('invoker did not publish telemetry');
 
     // Checked before the result is even looked at: a model that wrote is not
     // trusted about what it returned either.
@@ -353,6 +570,7 @@ async function invokeInScratch(
             `more than this one, so the patch is discarded unread.`,
           [`scratch directory gone: ${cwd}`],
         ),
+        telemetry,
       };
     }
     if (left.length > 0) {
@@ -366,11 +584,12 @@ async function invokeInScratch(
             `patch is discarded unread.`,
           left.map((name) => `scratch entry: ${name}`),
         ),
+        telemetry,
       };
     }
 
-    if (!result.ok) return { ok: false, refusal: invokeRefusal(result) };
-    return { ok: true, reply: result.stdout };
+    if (!result.ok) return { ok: false, refusal: invokeRefusal(result), telemetry };
+    return { ok: true, reply: result.reply ?? result.stdout, telemetry };
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }
@@ -405,6 +624,18 @@ function invokeRefusal(result: Extract<ModelInvokeResult, { ok: false }>): Model
           `needed".`,
         [`stderr: ${truncate(result.stderr) || '(empty)'}`, `stdout: ${truncate(result.stdout) || '(empty)'}`],
       );
+    case 'output-unwrappable':
+      // **Named at the harness, on purpose.** The model exited 0 and may have
+      // answered perfectly; this code could not open the wrapper around the
+      // answer. Rendering it as `model-output-unparseable` sent a triager to
+      // re-read a reply that was never reached.
+      return refuse(
+        'harness-output-unwrappable',
+        `the provider exited 0 and THIS HARNESS could not unwrap its output envelope, so the ` +
+          `model's reply was never read. Nothing here is a statement about the model or about the ` +
+          `ticket: fix the unwrapping (or the requested --output-format) and run it again.`,
+        [result.detail, `stdout: ${truncate(result.stdout) || '(empty)'}`],
+      );
   }
 }
 
@@ -419,6 +650,7 @@ function finishPatch(
   houseStyle: HouseStyle,
   replyLength: number,
   provenance: PatchProvenance,
+  telemetry: AttemptTelemetry,
 ): ModelFixOutcome {
   // The model's own decline. Its reason is the escalation's reason: nothing is
   // gained by paraphrasing it, and a refusal with its author's words is what a
@@ -431,6 +663,7 @@ function finishPatch(
           `reproduced and the ticket goes to a human with it.`,
         document.changes.map((c) => `model: ${c}`),
       ),
+      telemetry,
     );
   }
 
@@ -448,6 +681,7 @@ function finishPatch(
           `in scope: ${sources.map((f) => f.path).join(', ')}`,
         ],
       ),
+      telemetry,
     );
   }
 
@@ -504,6 +738,7 @@ function finishPatch(
         `${lead}Reported as a refusal rather than an empty success: ${built.reason}`,
         [...built.evidence, ...document.changes.map((c) => `claimed: ${c}`)],
       ),
+      telemetry,
     );
   }
 
@@ -518,11 +753,12 @@ function finishPatch(
           `must not depend on a single caller remembering to run it.`,
         [...scope.reasons, ...files.map((f) => `${f.path}: ${f.linesChanged} line(s) changed`)],
       ),
+      telemetry,
     );
   }
 
   const patch: Patch = { ...built.patch, provenance };
-  return { ok: true, patch };
+  return { ok: true, patch, telemetry };
 }
 
 /** Enough of a reply to diagnose it, bounded so an escalation stays readable. */

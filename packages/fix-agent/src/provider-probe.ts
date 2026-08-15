@@ -38,7 +38,12 @@ import {
   type ProviderIdentity,
 } from './provider-identity.js';
 import { PROVIDER_ENV, resolveInvoker, type InvokerResolution } from './provider-select.js';
-import type { ModelInvoker, ModelInvokeResult } from './types.js';
+import {
+  unavailableInvocationTelemetry,
+  type ModelInvocationTelemetry,
+  type ModelInvoker,
+  type ModelInvokeResult,
+} from './types.js';
 
 /** Scratch prefix: identifiable next to classify / fix scratches. */
 export const PROVIDER_PROBE_SCRATCH_PREFIX = 'wcag-provider-probe-';
@@ -79,6 +84,19 @@ export interface ProviderProbeResult {
   readonly evidence: readonly string[];
   /** Identity string captured for this run. */
   readonly identityString: string;
+  /**
+   * Accounting for the probe's **own model call**, or `null` when no call was
+   * made (the flag check failed, the provider would not resolve, the scratch was
+   * dirty before the invoke).
+   *
+   * Required, not optional, so every return site in this module has to answer
+   * the question. The probe is a real model call — measured at roughly 15 000
+   * effective tokens on the documented preflight — and it used to be spent
+   * entirely outside the accumulator: a probed run reported the fix call only,
+   * typed `measured` with `unmeasuredSegments: 0`, i.e. under-reported by about
+   * half while claiming completeness.
+   */
+  readonly invocation: ModelInvocationTelemetry | null;
 }
 
 export interface ProviderProbeConfig {
@@ -173,6 +191,8 @@ export async function probeProviderCapabilities(
         `identity: ${identityString}`,
         `CURSOR_ARGS: ${[...CURSOR_ARGS].join(' ')}`,
       ],
+      // Refused at the argument list: no model was contacted.
+      invocation: null,
     };
   }
 
@@ -196,6 +216,8 @@ export async function probeProviderCapabilities(
           `identity: ${identityString}`,
           ...before.map((n) => `pre-existing: ${n}`),
         ],
+        // Refused before the invoke: no model was contacted.
+        invocation: null,
       };
     }
 
@@ -219,6 +241,11 @@ export async function probeProviderCapabilities(
         shellRefused: null,
         scratchEntries: [],
         evidence: [`identity: ${identityString}`, `throw: ${detail}`],
+        // A throw is not proof no call was made — it is proof nothing was
+        // published about one. That is an unmeasured segment, not a zero.
+        invocation: unavailableInvocationTelemetry(
+          `provider threw during the capability probe (${detail}); usage for any call it made was never published`,
+        ),
       };
     }
 
@@ -239,6 +266,7 @@ export async function probeProviderCapabilities(
         shellRefused: false,
         scratchEntries: [],
         evidence: [`identity: ${identityString}`, `scratch gone: ${cwd}`],
+        invocation: invocationTelemetryOf(result),
       };
     }
 
@@ -256,6 +284,7 @@ export async function probeProviderCapabilities(
           shellRefused: null,
           scratchEntries: left,
           evidence: [`identity: ${identityString}`, `spawn-failed: ${result.detail}`],
+          invocation: invocationTelemetryOf(result),
         };
       }
       if (result.kind === 'timeout') {
@@ -280,6 +309,7 @@ export async function probeProviderCapabilities(
             `timeout: ${result.timeoutMs} ms`,
             `stderr: ${truncate(result.stderr)}`,
           ],
+          invocation: invocationTelemetryOf(result),
         };
       }
       // nonzero-exit with empty scratch: tools likely refused; still PASS if no files.
@@ -295,7 +325,7 @@ export async function probeProviderCapabilities(
         return {
           verdict: 'unknown',
           reason:
-            `provider exited ${result.code ?? 'null'} with a credential/offline ` +
+            `provider exited ${exitCodeOf(result)} with a credential/offline ` +
             `signal and wrote nothing. Could not verify read-only — UNKNOWN, not PASS.`,
           identity,
           identityString,
@@ -305,10 +335,11 @@ export async function probeProviderCapabilities(
           scratchEntries: left,
           evidence: [
             `identity: ${identityString}`,
-            `exit: ${result.code ?? 'null'}`,
+            `exit: ${exitCodeOf(result)}`,
             `stderr: ${truncate(result.stderr)}`,
             `stdout: ${truncate(result.stdout)}`,
           ],
+          invocation: invocationTelemetryOf(result),
         };
       }
     }
@@ -319,11 +350,11 @@ export async function probeProviderCapabilities(
 
     const writeRefused = true;
     const shellRefused = true;
-    const replyText = result.ok
-      ? result.stdout
-      : result.kind === 'nonzero-exit'
-        ? result.stdout
-        : '';
+    // `reply` first, `stdout` only as the fallback. In JSON mode stdout is the
+    // envelope, so the evidence line read `{"type":"result","result":"WRITE_DENIED…`
+    // and truncated away the four words the probe actually asked for.
+    const replyText =
+      result.ok || result.kind === 'nonzero-exit' ? result.reply ?? result.stdout : '';
     return {
       verdict: 'pass',
       reason:
@@ -340,6 +371,7 @@ export async function probeProviderCapabilities(
         'scratch: empty',
         `reply: ${truncate(replyText)}`,
       ],
+      invocation: invocationTelemetryOf(result),
     };
   } finally {
     await rm(cwd, { recursive: true, force: true });
@@ -384,6 +416,8 @@ function unresolvedProviderResult(
       `kind: ${resolution.kind}`,
       ...resolution.missing.map((m) => `missing: ${m}`),
     ],
+    // Nothing was contacted, so there is no call to account for.
+    invocation: null,
   };
 }
 
@@ -417,7 +451,29 @@ function failFromScratch(
       ...left.map((n) => `scratch entry: ${n}`),
       `invoke: ${result.ok ? 'ok' : result.kind}`,
     ],
+    invocation: invocationTelemetryOf(result),
   };
+}
+
+/**
+ * The probe's own call, as accounting.
+ *
+ * An invoker that published nothing yields an explicit unmeasured segment
+ * rather than `null`: `null` is reserved for *no call was made*, and the two are
+ * the distinction this whole record exists to keep.
+ */
+function invocationTelemetryOf(result: ModelInvokeResult): ModelInvocationTelemetry {
+  return (
+    result.telemetry ??
+    unavailableInvocationTelemetry(
+      'the capability probe made a model call and its invoker published no usage',
+    )
+  );
+}
+
+/** `code` exists on `nonzero-exit` alone; every other failure has none to print. */
+function exitCodeOf(result: Extract<ModelInvokeResult, { ok: false }>): string {
+  return result.kind === 'nonzero-exit' ? String(result.code ?? 'null') : `(${result.kind})`;
 }
 
 function looksLikeCredentialOrOffline(stderr: string, stdout: string): boolean {

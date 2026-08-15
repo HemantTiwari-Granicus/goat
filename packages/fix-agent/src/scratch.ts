@@ -101,7 +101,21 @@ export async function invokeInEmptyScratch(
     }
 
     if (!result.ok) return { ok: false, kind: 'invoke-failed', result };
-    return { ok: true, reply: result.stdout, cwd };
+    // **`result.telemetry` is dropped here, knowingly.** This is the third of
+    // the three `invoke(` sites in this package — the classify path — and the
+    // only one outside a telemetry accumulator. The seam measures it
+    // (`createCursorInvoker` publishes usage off the JSON envelope); nothing
+    // downstream can carry it, because the runner's `Classifier` contract
+    // returns `{ok, classification}` with no accounting field and that contract
+    // is frozen for this round.
+    //
+    // What must NOT happen is the loss going unstated: `runTicket` records step
+    // 1 as an explicit unmeasured segment whenever a classifier is injected, so
+    // a run that classified with a model reports its totals as INCOMPLETE with
+    // this call named — never as a confident zero. Closing the gap for real
+    // means widening `ClassifierResult`, which is a contract change and belongs
+    // with the packages that implement it.
+    return { ok: true, reply: result.reply ?? result.stdout, cwd };
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }

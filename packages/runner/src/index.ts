@@ -14,3 +14,4 @@ export * from './resolve.js';
 export * from './resolution-metrics.js';
 export * from './run.js';
 export * from './substrate.js';
+export * from './telemetry.js';

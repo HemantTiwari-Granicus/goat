@@ -11,3 +11,4 @@
  * them without spawning a process or capturing stdout.
  */
 export * from './commands.js';
+export * from './telemetry.js';

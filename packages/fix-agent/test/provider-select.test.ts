@@ -284,7 +284,11 @@ describe('the fix provider refuses every request when the provider cannot be sel
 
 describe('refusal disposition — infrastructure vs a statement about the ticket', () => {
   it('every cause in the union has a disposition', () => {
-    expect(REFUSAL_CAUSES.length).toBe(15);
+    // 16 since `harness-output-unwrappable` joined the union: the harness could
+    // not open the provider's envelope, which is not a statement about the
+    // model. The sibling assertion in `@wcag-bot/assertion-spec`'s own suite
+    // moves with it — one union, two counts, and they must not drift.
+    expect(REFUSAL_CAUSES.length).toBe(16);
     for (const cause of REFUSAL_CAUSES) {
       expect(['infrastructure', 'ticket']).toContain(dispositionOf(cause));
     }

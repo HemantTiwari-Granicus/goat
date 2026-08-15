@@ -50,7 +50,7 @@ const LEXICALLY_ELIGIBLE = PROTOTYPE_KEYS.filter((k) => /^[a-z-]+$/.test(k));
 
 describe('the two namespaces', () => {
   it('are the sizes the two packages publish', () => {
-    expect(REFUSAL_CAUSES.length).toBe(15);
+    expect(REFUSAL_CAUSES.length).toBe(16);
     expect(CODEMOD_REFUSAL_KINDS.length).toBe(12);
   });
 
