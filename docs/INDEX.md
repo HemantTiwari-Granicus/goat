@@ -45,6 +45,14 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 - [`docs/plans/phase3.md`](./plans/phase3.md) — Phase 3: ticket prose → compile key + params.
 - [`docs/plans/phase5.md`](./plans/phase5.md) — Phases 4+5: the spine, ticket in, PR or escalation out.
 - [`docs/plans/ux-plan.md`](./plans/ux-plan.md) — how a human should interact with this bot.
+- [`docs/plans/expert-2026-08-14/README.md`](./plans/expert-2026-08-14/README.md) — the seven 2026-08-14 expert analyses: what each is, per-file verification status.
+- [`docs/plans/expert-2026-08-14/PM-PLAN.md`](./plans/expert-2026-08-14/PM-PLAN.md) — expert product plan (analysis, not verified truth).
+- [`docs/plans/expert-2026-08-14/PM-ROADMAP.md`](./plans/expert-2026-08-14/PM-ROADMAP.md) — expert ticket roadmap; history, docs/roadmap.md governs.
+- [`docs/plans/expert-2026-08-14/EM-PLAN.md`](./plans/expert-2026-08-14/EM-PLAN.md) — expert engineering audit; two findings verified in source and fixed.
+- [`docs/plans/expert-2026-08-14/EM-DIFFICULTY-MECHANISM.md`](./plans/expert-2026-08-14/EM-DIFFICULTY-MECHANISM.md) — difficulty-estimator spec; FALSIFIED by D1, do not build.
+- [`docs/plans/expert-2026-08-14/AI-PLAN.md`](./plans/expert-2026-08-14/AI-PLAN.md) — expert AI-reliability audit of the model layer.
+- [`docs/plans/expert-2026-08-14/AI-ROADMAP-REVIEW.md`](./plans/expert-2026-08-14/AI-ROADMAP-REVIEW.md) — adversarial review of the expert roadmap.
+- [`docs/plans/expert-2026-08-14/A11Y-DIFFICULTY-RUBRIC.md`](./plans/expert-2026-08-14/A11Y-DIFFICULTY-RUBRIC.md) — domain difficulty rubric; source of the decidability gap Δ.
 
 ## docs/research/ (external reference material)
 
