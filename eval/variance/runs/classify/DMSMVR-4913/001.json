@@ -1,0 +1,17 @@
+{
+  "arm": "classify",
+  "ticketKey": "DMSMVR-4913",
+  "runIndex": 1,
+  "condition": "prose",
+  "expectedKey": "act:97a4e1",
+  "success": false,
+  "status": "accepted",
+  "predictedKey": null,
+  "abstained": true,
+  "abstainKey": "abstain:no-key",
+  "reason": "no-key: The ticket reports that summary toolbar actions (especially Restore) are icon-only and need visible text labels (and matching tooltips) for consistency with other toolbar buttons. No catalogue key asserts that interactive controls must expose visible label text; act:97a4e1 only asserts a non-empty accessible name, which the ticket never states was missing.",
+  "attemptsUsed": 1,
+  "wallClockMs": 50719,
+  "completedAt": "2026-08-14T08:49:13.952Z",
+  "binary": "cursor-agent"
+}

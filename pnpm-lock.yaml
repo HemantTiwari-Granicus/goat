@@ -180,6 +180,18 @@ importers:
         specifier: workspace:*
         version: link:../../packages/skills
 
+  eval/variance:
+    dependencies:
+      '@wcag-bot/codemod':
+        specifier: workspace:*
+        version: link:../../packages/codemod
+      '@wcag-bot/fix-agent':
+        specifier: workspace:*
+        version: link:../../packages/fix-agent
+      '@wcag-bot/runner':
+        specifier: workspace:*
+        version: link:../../packages/runner
+
   packages/a11y-verify:
     dependencies:
       '@axe-core/playwright':

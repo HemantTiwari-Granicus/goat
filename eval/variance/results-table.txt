@@ -1,0 +1,30 @@
+I1 variance report (intervals only; no capability conclusions)
+generatedAt: 2026-08-14T08:42:39.748Z
+classify condition: prose
+provider: cursor-agent version=2026.08.11-e8db854 sha256=eed61c5224668c9236334c4c68936a16…
+
+TICKET        ARM          k     x/k    pHat  Wilson95              medianMs         p10–p90
+----------------------------------------------------------------------------------------------------
+DMSMVR-4569   classify     1     1/1   1.000  [0.207, 1.000]           31628     31628–31628
+DMSMVR-4913   classify     0     0/0     n/a  (n=0)                      n/a             n/a
+DMSMVR-4209   classify     0     0/0     n/a  (n=0)                      n/a             n/a
+DMSMVR-4196   classify     0     0/0     n/a  (n=0)                      n/a             n/a
+DMSMVR-4195   classify     0     0/0     n/a  (n=0)                      n/a             n/a
+DMSMVR-5055   classify     0     0/0     n/a  (n=0)                      n/a             n/a
+DMSMVR-5110   classify     0     0/0     n/a  (n=0)                      n/a             n/a
+DMSMVR-5192   classify     0     0/0     n/a  (n=0)                      n/a             n/a
+DMSMVR-5071   classify     0     0/0     n/a  (n=0)                      n/a             n/a
+DMSMVR-4584   classify     0     0/0     n/a  (n=0)                      n/a             n/a
+DMSMVR-5192   fix          0     0/0     n/a  (n=0)                      n/a             n/a
+DMSMVR-5071   fix          0     0/0     n/a  (n=0)                      n/a             n/a
+DMSMVR-4584   fix          0     0/0     n/a  (n=0)                      n/a             n/a
+
+Power implication (sample-size maths only):
+  McNemar discordant-pair floor at OR=4: 22
+  Planning range (task reference): 100–150 paired tickets; 60–85 per arm unpaired.
+  Wilson half-width target used for k guidance: 0.15
+  classify DMSMVR-4569: pHat=1.000 achieved k=1 half-width=0.397 k for half-width≤0.15: 9
+
+k listed under kForHalfWidth015 is the replicate count per ticket that would bring the Wilson half-width to ≤ 0.15 at the observed pHat. A future A/B that treats a single draw as truth inherits the width at k=1; the table states what the measured floor implies for replicate count. No claim is made about which arm would win.
+
+Wrote /Users/shrinivas.shah/Wcag bot/.worktrees/I1-variance/eval/variance/results.json

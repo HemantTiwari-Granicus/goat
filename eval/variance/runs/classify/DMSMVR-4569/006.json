@@ -1,0 +1,17 @@
+{
+  "arm": "classify",
+  "ticketKey": "DMSMVR-4569",
+  "runIndex": 6,
+  "condition": "prose",
+  "expectedKey": "act:97a4e1",
+  "success": true,
+  "status": "accepted",
+  "predictedKey": "act:97a4e1",
+  "abstained": false,
+  "abstainKey": null,
+  "reason": null,
+  "attemptsUsed": 1,
+  "wallClockMs": 32862,
+  "completedAt": "2026-08-14T08:45:43.017Z",
+  "binary": "cursor-agent"
+}

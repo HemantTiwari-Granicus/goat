@@ -1,0 +1,17 @@
+{
+  "arm": "classify",
+  "ticketKey": "DMSMVR-5110",
+  "runIndex": 8,
+  "condition": "prose",
+  "expectedKey": "pattern:composite-arrow-traversal",
+  "success": false,
+  "status": "accepted",
+  "predictedKey": null,
+  "abstained": true,
+  "abstainKey": "abstain:ambiguous",
+  "reason": "ambiguous: Arrow Up/Down do not move focus to the next item — that is pattern:composite-arrow-traversal — but the ticket reports it for three distinct composites (Main Nav / side navigation, Sub Nav, and the Summary page list / result rows). The key needs one composite param and the text never picks a single target. Deciding fact: which of those three widgets this ticket should assert against.",
+  "attemptsUsed": 1,
+  "wallClockMs": 95335,
+  "completedAt": "2026-08-14T09:42:39.936Z",
+  "binary": "cursor-agent"
+}

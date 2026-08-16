@@ -1,0 +1,17 @@
+{
+  "arm": "classify",
+  "ticketKey": "DMSMVR-4913",
+  "runIndex": 6,
+  "condition": "prose",
+  "expectedKey": "act:97a4e1",
+  "success": false,
+  "status": "accepted",
+  "predictedKey": null,
+  "abstained": true,
+  "abstainKey": "abstain:no-key",
+  "reason": "no-key: The ticket reports summary toolbar actions (Restore and peers) as icon-only without visible text labels, for consistency with other toolbar buttons (plus matching tooltips). No catalogue key asserts that controls must show visible label text or consistent visible labeling; act:97a4e1 only covers empty vs non-empty accessible name, which the ticket does not claim was missing.",
+  "attemptsUsed": 1,
+  "wallClockMs": 57481,
+  "completedAt": "2026-08-14T08:53:52.199Z",
+  "binary": "cursor-agent"
+}

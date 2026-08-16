@@ -1,0 +1,17 @@
+{
+  "arm": "classify",
+  "ticketKey": "DMSMVR-4913",
+  "runIndex": 9,
+  "condition": "prose",
+  "expectedKey": "act:97a4e1",
+  "success": false,
+  "status": "accepted",
+  "predictedKey": null,
+  "abstained": true,
+  "abstainKey": "abstain:no-key",
+  "reason": "no-key: The ticket asks for visible text labels on summary toolbar icon actions (Restore was icon-only) so they match peer actions; no catalogue key asserts that controls must show visible label text. It does not state that accessible names are empty (only that SR names should be sensible), and toolbar icon contrast is SC 1.4.11 with no key.",
+  "attemptsUsed": 1,
+  "wallClockMs": 43878,
+  "completedAt": "2026-08-14T08:56:22.670Z",
+  "binary": "cursor-agent"
+}

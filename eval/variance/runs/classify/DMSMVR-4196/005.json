@@ -1,0 +1,17 @@
+{
+  "arm": "classify",
+  "ticketKey": "DMSMVR-4196",
+  "runIndex": 5,
+  "condition": "prose",
+  "expectedKey": "pattern:bypass-block-skip-link",
+  "success": true,
+  "status": "accepted",
+  "predictedKey": "pattern:bypass-block-skip-link",
+  "abstained": false,
+  "abstainKey": null,
+  "reason": null,
+  "attemptsUsed": 1,
+  "wallClockMs": 47308,
+  "completedAt": "2026-08-14T09:10:12.709Z",
+  "binary": "cursor-agent"
+}

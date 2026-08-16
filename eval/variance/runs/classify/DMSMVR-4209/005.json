@@ -1,0 +1,17 @@
+{
+  "arm": "classify",
+  "ticketKey": "DMSMVR-4209",
+  "runIndex": 5,
+  "condition": "prose",
+  "expectedKey": "pattern:generic-wrapper-has-no-aria-label",
+  "success": false,
+  "status": "accepted",
+  "predictedKey": null,
+  "abstained": true,
+  "abstainKey": "abstain:too-vague",
+  "reason": "too-vague: Would be pattern:generic-wrapper-has-no-aria-label (delete aria-label=\"record-title\" and aria-label=\"record-sub-info\" from wrapper divs in the Bulletins section), but the required count slot is unfilled — the ticket names those aria-label values to remove, not how many such wrappers must match.",
+  "attemptsUsed": 1,
+  "wallClockMs": 61768,
+  "completedAt": "2026-08-14T09:02:36.139Z",
+  "binary": "cursor-agent"
+}

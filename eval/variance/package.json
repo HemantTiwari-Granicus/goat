@@ -1,0 +1,11 @@
+{
+  "name": "@wcag-bot/eval-variance",
+  "private": true,
+  "type": "module",
+  "description": "I1 resampling harness: k≥10 draws per ticket through classifyLive / model-fix, Wilson intervals, no conclusions.",
+  "dependencies": {
+    "@wcag-bot/codemod": "workspace:*",
+    "@wcag-bot/fix-agent": "workspace:*",
+    "@wcag-bot/runner": "workspace:*"
+  }
+}

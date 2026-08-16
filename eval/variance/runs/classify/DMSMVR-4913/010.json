@@ -1,0 +1,17 @@
+{
+  "arm": "classify",
+  "ticketKey": "DMSMVR-4913",
+  "runIndex": 10,
+  "condition": "prose",
+  "expectedKey": "act:97a4e1",
+  "success": false,
+  "status": "accepted",
+  "predictedKey": null,
+  "abstained": true,
+  "abstainKey": "abstain:no-key",
+  "reason": "no-key: The ticket asks for visible text labels on summary toolbar icon actions (Restore and peers) so they are not icon-only and match other buttons; that is visible-label/UX consistency (plus optional SR name quality checks), not empty accessible name. No catalogue key asserts that icon controls must show visible label text, and act:97a4e1 only covers non-empty accessible name, which this ticket does not claim is missing.",
+  "attemptsUsed": 1,
+  "wallClockMs": 40629,
+  "completedAt": "2026-08-14T08:57:03.300Z",
+  "binary": "cursor-agent"
+}
