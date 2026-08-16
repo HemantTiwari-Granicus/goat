@@ -33,7 +33,8 @@ until there is one.
 | Item | Evidence |
 |---|---|
 | **`VERIFIER_VERSION` covers composition, not behaviour** (was C3a) | `packages/a11y-verify/src/standard-gates.ts:53,72` — the comment says only a change to the map or the id list must move it. Extending a gate *in place* therefore changes what the oracle decides without moving the version. That is a hole in the repo's central determinism claim, and it is independent of any criterion work |
-| **`learn/FP-abstain`** — pull it out of the learning freeze and treat it as safety | 3 of the 7 `pattern:` keys would have FAILED a correct widget, plus one genuine axe false positive observed. A bot that "repairs" correct markup is the worst output it can produce. Needs a rebase (it collides with the merged tooltip key) |
+| **`learn/FP-abstain`** — pull it out of the learning freeze and treat it as safety | 3 of the 7 `pattern:` keys would have FAILED a correct widget, plus one genuine axe false positive observed. A bot that "repairs" correct markup is the worst output it can produce. **Measured 2026-08-16: needs a rebuild, not a rebase** — its history contains all of blocked `learn/L1-recall`, its catalogue commits conflict with the merged tooltip key in five `inference` files, and its coalesce commit edits L1-only files. The L1-independent piece (the G1 pointer reset) was extracted to `main` 2026-08-16 and verified number-neutral run-vs-run on all four instruments. What remains is the five-key `tooling-fp:` family re-derived on the 34-key namespace, FN guards included — a cursor brief, per [branch-triage.md](./branch-triage.md) |
+| **Turbo cache scope hole on cross-package guard tests** (found 2026-08-16) | `fix-agent`'s eval-skills-pin guard greps `eval/**`, which is outside its turbo `test` inputs — across the I1 merge it replayed a stale green while the working tree was genuinely red, and only an unrelated `a11y-verify` rebuild forced the real run that caught it. A guard that can replay stale green is a check that cannot fail, on exactly the class it defends. Structural fix: declare `eval/**` (and `probe/**`) in the guard package's turbo test inputs |
 | **The degenerate node fingerprint** | Every real run collides onto one constant string, so three of the four components [learning.md](./learning.md) §1 specifies are dead. Fixing it means adding `tag` to the oracle's `summarise()`, which changes AX snapshot output — so it needs its own ticket with its own number-neutrality proof. **Blocks `learn/L1-recall` entirely** |
 | **Stale `56 of 395`** (was A9) | Still live at `packages/a11y-verify/src/gates/cdp-ax-tree.ts:39` and `substrate/playwright.ts:11`; the number is 78. A wrong number in an abstention message a triager reads |
 | **A7 — an ADR for what "Safari" means** | Playwright WebKit or real Safari sizes all of workstream A and half of B. One hour to decide, expensive to discover mid-build |
@@ -77,6 +78,17 @@ expected, 2–3M stretch.
 | **Spot-check sweeps (1-in-3)** | Rejected until QE ledger rows exist; "clean track record" has a denominator of zero |
 
 ---
+
+## Done — 2026-08-16
+
+The branch-verification pass over the six idle branches ([branch-triage.md](./branch-triage.md), updated
+in place; session report
+[2026-08-16-branch-verification.md](./history/sessions/2026-08-16-branch-verification.md)):
+`work/I1-variance` merged — `eval/variance` graduated with a `skills: 'off'` pin the S0 guard caught ·
+`docs/expert-plans` folded into `docs/plans/expert-2026-08-14/` with history/FALSIFIED banners · the G1
+pointer reset extracted from `learn/FP-abstain` and verified number-neutral (calibration byte-identical,
+phase2/phase4 byte-identical, phase5 verdict-identical, all run-vs-run on one tree) · L1/L2/S1 confirmed
+frozen, with the L2-contains-L1 stacking measured and recorded.
 
 ## Done — 2026-08-15
 

@@ -14,6 +14,14 @@ listed as "repair in progress" all merged, `work/jira-tiers` merged once it beca
 violate the rule above — an unmerged branch still gets a verdict first, and the archive preserves
 it rather than deleting it.
 
+**Updated 2026-08-16.** The branch-verification pass (session report
+[2026-08-16-branch-verification.md](./history/sessions/2026-08-16-branch-verification.md)) resolved two
+of the six — `work/I1-variance` and `docs/expert-plans` merged under their standing verdicts — and
+extracted the one L1-independent commit from `learn/FP-abstain`. **Four remain open:** `learn/FP-abstain`
+(rebuild brief pending), `learn/L1-recall` (blocked), `learn/L2-replay` (frozen, and now measured to
+contain L1 entirely), `learn/S1-skills` (frozen; its worktree holds uncommitted material — a modified
+`SESSION-REPORT.md` and untracked `research-scrapes/axe-rules.md` — protected by the standing rule below).
+
 **One near-miss worth recording.** `work/I1-variance` was *merged*, so it was a GC candidate —
 but its worktree held `eval/variance/` (a variance measurement harness: `provider.mjs`,
 `report.mjs`, `run.mjs`, per-ticket run records, a results table) as **untracked files present
@@ -27,15 +35,15 @@ assumed.*
 | Branch | State | Verdict |
 |---|---|---|
 | `learn/L0-ledger`, `learn/S0-skills`, `work/cost-telemetry`, `work/cost-brief-template`, `work/cost-structured-outputs`, `work/cost-driver`, `work/cost-sweep-script` | **ALL MERGED 2026-08-15**, branches deleted | Each carried a "merge once X is fixed" condition when this table was written; every one was met and merged the same day. The conditions live in the merge commits now, so this table can stay a list of what is still open. |
-| `work/I1-variance` | carries the variance harness, otherwise merged | **Keep.** Decide separately whether `eval/variance/` graduates into `eval/` proper; it is a real instrument and should not sit on a side branch forever. |
+| `work/I1-variance` | **MERGED 2026-08-16**, branch deleted | ~~Keep.~~ **Done.** `eval/variance/` graduated into `eval/` proper (reviewed: Wilson math checked against the classic 9/10 interval; errored draws count as named non-successes; partial records excluded by filename; enters through the real `classifyLive`/`runTicket` seam). The worktree's untracked cursor brief was preserved to `docs/history/2026-08-14-i1-variance-brief.md` before removal — the near-miss above, closed the same way it was found. One post-merge catch by the S0 guard: the fix arm now pins `skills: 'off'` (see the turbo cache-scope finding in the 2026-08-16 session report). |
 | `learn/L1-recall` | 14 commits, 67 files; report says "A/B pending" | **Keep, blocked.** L1 is class-tier recall — and the L0 refutation proved the node fingerprint is degenerate in production, so the class tier cannot be built until that is fixed. Do not merge until then. |
-| `learn/L2-replay` | 19 commits, 77 files; report claims zero-model and fall-through tests | **Keep.** Replay tier is the ≈0.1–0.3M/ticket floor in the cost ladder. Needs a refute pass before merge; nothing has adversarially reviewed it. |
-| `learn/FP-abstain` | 19 commits, 82 files | **Keep, needs review.** Largest unmerged learning branch; no refutation on record. |
+| `learn/L2-replay` | 19 commits, 77 files; report claims zero-model and fall-through tests | **Keep.** Replay tier is the ≈0.1–0.3M/ticket floor in the cost ladder. Needs a refute pass before merge; nothing has adversarially reviewed it. **Measured 2026-08-16: its history contains all of `learn/L1-recall`** (`git merge-base --is-ancestor` confirms), so merging L2 merges L1 — the fingerprint blocker applies transitively until L1 unblocks or L2 is rebuilt off it. |
+| `learn/FP-abstain` | stacked: S0 → L1 → five tooling-fp commits | ~~Keep, needs review.~~ **Keep; partially extracted 2026-08-16.** Its history contains all of blocked `learn/L1-recall`, so the branch itself must never merge as-is. The one L1-independent commit — the G1 pointer reset (`93a6590`) — cherry-picked clean and landed on `main` (verified run-vs-run on the same tree: calibration byte-identical, phase2/phase4 byte-identical, phase5 verdict-identical). The remaining payload, the five-key `tooling-fp:` abstain family + FN guards, needs a **cursor rebuild against `main`'s 34-key namespace**, not a rebase: a trial cherry-pick measured conflicts in five `inference` files (the tooltip-key collision) and the coalesce commit edits `packages/ledger/src/exemplars.ts`, an L1-only file absent from `main`. Its root `SESSION-REPORT*.md` files also need relocating per the pre-reorg rule below. |
 | `learn/S1-skills` | 10 commits, 43 files | **Keep.** Sits on top of S0 — re-evaluate after S0's repair lands, since S0's schema and render changes may invalidate its assumptions. |
 | `work/D1-refusal-falsifier` | **ARCHIVED 2026-08-15** → tag `archive/D1-refusal-falsifier` | ~~Archive-tag, do not merge.~~ **Done.** Tagged, worktree removed, branch deleted. Evidence (`dry-run-results.json`, `dry-run.mjs`) is in the tagged tree. |
 | `work/jira-tiers` | **MERGED 2026-08-15**, branch deleted | ~~Keep.~~ **Done.** Merged once it became the blocker: §7's "current step" dry-run reuses the staged RunnerTicket JSON, and `main` had no `tickets/`. Relocated on merge — see the note below. |
 | `work/live-apex-rungb` | **ARCHIVED 2026-08-15** → tag `archive/live-apex-rungb` | ~~Keep as evidence.~~ **Done.** Archived rather than merged, which keeps the record reachable without putting gen-2-superseded numbers on `main`. `eval/rung-b/` is in the tagged tree. |
-| `docs/expert-plans` | 1 commit, seven expert analyses with verification status | **Keep or fold into `docs/plans/`.** Pure documentation; no code risk. Cheapest to resolve. |
+| `docs/expert-plans` | **MERGED 2026-08-16**, branch deleted | ~~Keep or fold into `docs/plans/`.~~ **Done.** Folded into `docs/plans/expert-2026-08-14/` with `docs/INDEX.md` entries, exactly as the relocation note below prescribed. Three honesty edits during the fold: the README's "not on `main`" line updated, a history banner on `PM-ROADMAP.md` (docs/roadmap.md governs), and a FALSIFIED banner on `EM-DIFFICULTY-MECHANISM.md` (it still said "ready to implement" above a mechanism D1 disproved). Worktree verified clean and removed. |
 
 ## Archived branches
 
