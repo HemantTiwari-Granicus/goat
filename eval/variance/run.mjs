@@ -242,6 +242,10 @@ async function runFixOnce(ticket, runIndex, codemodFixer, modelRoots) {
   freshStage(modelRoots, ticket.key);
 
   const cursorFixer = createCursorFixProvider({
+    // Pinned off: the recorded 2026-08-14 draws predate skills injection, and a
+    // variance study holds the measured process fixed. Omitting this defaults to
+    // 'on' and would silently change the process between recorded and future k.
+    skills: 'off',
     sources: (req) => ({
       ok: true,
       sources: { repoRoot: stagedRoot(modelRoots, req.ticket.key), files: [SOURCE_REL] },
