@@ -21,6 +21,7 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 - [`docs/history/2026-08-13-roadmap.md`](./history/2026-08-13-roadmap.md) — SUPERSEDED 2026-08-15; merged into docs/roadmap.md.
 - [`docs/history/2026-08-12-next-superseded.md`](./history/2026-08-12-next-superseded.md) — SUPERSEDED 2026-08-12; archived, kept for history only.
 - [`docs/history/2026-08-14-next-session.md`](./history/2026-08-14-next-session.md) — next-session queue: model routing and open work.
+- [`docs/history/2026-08-14-i1-variance-brief.md`](./history/2026-08-14-i1-variance-brief.md) — the I1 variance-harness cursor brief, preserved from its worktree.
 - [`docs/north-star.md`](./north-star.md) — the mission contract.
 - [`docs/plan.md`](./plan.md) — the founding plan for high-accuracy remediation without screen readers.
 - [`docs/roadmap.md`](./roadmap.md) — roadmap to an autonomous bot that solves a ticket completely.
