@@ -100,8 +100,19 @@ difference is a `claude-haiku-4-5` call that is present in all seven runs, is **
 
 It receives the prompt text **uncached**, so its cost scales with prompt size while the main call's
 copy of the same text goes into the cache-write counter. That is why the gap grows from 24% to 76%.
-A run asking for `--model claude-sonnet-5` bills **two** models, not one. What this auxiliary call
-is *for* was not determined and is not asserted here.
+
+**The identity is exact, and it took two models to see it.** `modelUsage` aggregates **by model
+id**. When the requested model is Sonnet, the auxiliary Haiku call lands under its own key and
+`modelUsage["claude-sonnet-5"]` is then **byte-identical to `usage`** — `2 / 4 / 3289 / 16377` on
+one run, `2 / 4 / 3289 / 1965` on the other. When the requested model is Haiku, the auxiliary call
+shares the key and the two are **summed into one entry**, which is what makes the gap look like
+noise in the requested model's own counters. The auxiliary amounts are the same either way (900
+input on the short prompt, 9,310 on the long one), so it is the same call in both cases.
+
+So the rule is: **`usage` is the requested model's turn; `modelUsage` is every call, grouped by
+model id.** A Haiku-only measurement cannot separate the two, which is why the 2026-08-20 session
+could see the 897-token gap but not its cause. What this auxiliary call is *for* was not determined
+and is not asserted here.
 
 **The consequence for this repository.** `packages/fix-agent/src/claude.ts:227` `readTokens` reads
 `usage`, while `costUsd` comes from `total_cost_usd`. So a telemetry row pairs a **complete** cost
