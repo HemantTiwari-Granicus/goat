@@ -71,6 +71,7 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 
 - [`docs/history/handoffs/2026-08-13-handoff.md`](./history/handoffs/2026-08-13-handoff.md) — handoff, 2026-08-13.
 - [`docs/history/handoffs/2026-08-15-handoff.md`](./history/handoffs/2026-08-15-handoff.md) — handoff, 2026-08-15 00:30.
+- [`docs/history/handoffs/2026-08-21-next-moves.md`](./history/handoffs/2026-08-21-next-moves.md) — next-moves snapshot after the Move 1 session: the two paths (first QE verdicts; batch two), the three open Shri decisions, and what stays frozen. The roadmap remains the live queue.
 - [`docs/history/handoffs/2026-08-15-handoff-bugs.md`](./history/handoffs/2026-08-15-handoff-bugs.md) — handoff, remaining bot bugs, 2026-08-15.
 
 ## docs/history/generations/
