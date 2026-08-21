@@ -1,0 +1,177 @@
+Working tree restored clean after mutation testing. Findings below, most severe first. Every one was executed, not read off.
+
+---
+
+## 1. No test asserts any rate. The two rates you warned about are dead code.
+
+`packages/campaign/src/price-schedule.ts:31-47`
+
+`priceTokenMix` is called by exactly one caller: `priceInputTokenEquivalent` (`price-schedule.ts:95`), which hardcodes `outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0`. Its only caller is `tierDefaultUsd` (`predicted-cost.ts:53`). So lines 76 (`outputUsd`), 77-80 (`cacheReadUsd`) and 81-84 (`cacheWriteUsd`) never execute anywhere in the package, and `cacheWriteMultiplier`, `cacheReadMultiplier` and all three `outputUsdPerMillion` values are never read at runtime and never asserted.
+
+I planted the exact wrong answers your brief names and ran the suite:
+
+```
+cacheWriteMultiplier: 2.0  -> 1.25
+cacheReadMultiplier:  0.1  -> 0.5
+sonnet:  3.0/15.0  -> 2.0/10.0   (the intro rate)
+
+Test Files  5 passed (5)
+     Tests  9 passed (9)
+```
+
+All three of the failure modes the ticket was written to prevent survive the full gate. The rates in the committed file happen to be right; nothing holds them there. `predicted-cost.test.ts:30-32` looks like it pins a dollar figure but recomputes the expected value by calling the same function with the same arguments, so it is a mirror of the implementation, not a check on it.
+
+**The single line that would make this catchable does not exist.** There is no test of the form `expect(priceTokenMix('claude-sonnet-5', {input:0,output:0,cacheRead:0,cacheWrite:1_000_000})).toBeCloseTo(6.00)`.
+
+## 2. The "one price table" guard does not guard.
+
+`packages/campaign/test/price-literals.test.ts:12-16`
+
+`PRICE_LITERALS = ['0.1','1.0','2.0','3.0','5.0','15.0','25.0']` matches only those seven exact decimal spellings. I planted a complete second price table in `select.ts`:
+
+```ts
+const SHADOW_RATES = { haikuIn: 1, haikuOut: 5, sonnetIn: 3, sonnetOut: 15, cacheWrite: 1.25 };
+```
+
+```
+✓ test/price-literals.test.ts (1 test) 2ms
+```
+
+Haiku, Sonnet and a 1.25 cache-write multiplier, all outside the price module, all invisible, because integer spellings and `1.25` are not in the list. This is precisely the drift bug the test claims to prevent, and the test is the reason a reviewer would not look for it.
+
+## 3. `predictCost` returns dollars for an unresolvable tier.
+
+`packages/campaign/src/predicted-cost.ts:70` and `:43-54`
+
+The guard is `if (input.tier === undefined)`. `tierDefaultUsd` never reads `input.tier` at all. Measured:
+
+```
+predictCost({tier:'catastrophic'}) -> {usd: 0.895, provenance:'tier-default'}
+predictCost({tier:''})             -> {usd: 0.895, provenance:'tier-default'}
+predictCost({tier:null})           -> {usd: 0.895, provenance:'tier-default'}
+predictCost({tier:'easy'|'medium'|'hard'}) -> 0.895 in all three cases
+```
+
+This is the third path you asked about. `provenance: 'tier-default'` is a claim that the number was derived from the tier. It was not: the same $0.895 comes back for every tier and for garbage. A backlog carrying `"tier": null` gets a confident dollar figure. The refusal is reachable only for a literal `undefined`.
+
+## 4. Through the real seam, the refusal can never fire.
+
+`packages/campaign/src/cli.ts:172-174` and `src/select.ts:97-99`
+
+`parseTicket` throws if `prediction.difficulty` is absent, and `resolveTier` returns `ticket.tier ?? ticket.prediction.difficulty`. So `tier` is always defined by the time `predictCost` is called, and the `predict-cost-refused` branch (`select.ts:128-137`, plus its CLI message at `cli.ts:284-288`) is unreachable from a backlog file. The anti-vacuity test the session report cites (`predicted-cost.test.ts:36`) calls `predictCost({})` directly at the module boundary, which is not the seam a ticket enters through. The refusal path has zero coverage where it matters and cannot be triggered there.
+
+## 5. The frozen prediction block can be filled from the operator's own input.
+
+`packages/campaign/src/cli.ts:162` and `:169`
+
+```ts
+const predictionRecord = isRecord(predictionRaw) ? predictionRaw : raw;
+const difficulty = parseTier(predictionRecord['difficulty'] ?? raw['tier'], ...);
+```
+
+Two silent fall-throughs. Run against a backlog with no `prediction` object at all:
+
+```json
+{"ticketKey":"MOS-1","tier":"easy","outcome":"NOT_COVERED","planes":["ARIA"],"fixLocation":"src/A.tsx"}
+```
+```
+emitted row.prediction = {classifyVerdict:"NOT_COVERED", difficulty:"easy", planes:["ARIA"], fixLocation:"src/A.tsx"}
+```
+
+And with a prediction block whose `difficulty` is missing:
+
+```json
+{"ticketKey":"MOS-2","tier":"hard","prediction":{"classifyVerdict":"NOT_COVERED","planes":["ARIA"],"fixLocation":"src/B.tsx"}}
+```
+```
+frozen difficulty = hard
+```
+
+The scorecard's whole reason to freeze a prediction is to compare it against the outcome later. Here the "prediction" is silently backfilled from the operator's tier choice, so prediction-versus-outcome on difficulty grades the operator against themselves and will look accurate. No warning is printed. `cli.ts:160` does the same thing for `ticketKey ?? key` and `cli.ts:165` for `classifyVerdict ?? outcome`.
+
+## 6. The predicted number prices the wrong token object and the wrong mix, and every error is in the underpredict direction.
+
+`packages/campaign/src/predicted-cost.ts:30-33, 53`
+
+`tierDefaultUsd` sums `DEFAULT_CALL_ESTIMATES` to 895,000 and prices it as **100% input tokens at Haiku's $1.00/M**, giving $0.895. Four separate problems, all pointing the same way:
+
+- **The mix is the cheapest possible one.** ADR 0005 §A.6 measures Haiku at 1.048 to 2.780 $/M actual. The code uses exactly 1.000 $/M, below every measured value. Priced in the shape §A.4 actually measured (cache-write dominated, `input_tokens: 10` beside `cache_creation: 12201`), the same 895,000 tokens cost **$1.85**, which is 2.07× what the code predicts. The module has a `priceTokenMix` that takes a mix and the predictor throws the mix away.
+- **The token base is the object §A.3 says is wrong.** `DEFAULT_CALL_ESTIMATES` is a `usage`-style decomposition; §A.3 measures `usage` undercounting `modelUsage` by 24% on a small prompt and 76% on a 40 KB one.
+- **The auxiliary Haiku call is unpriced.** §A.3: every run bills a second `claude-haiku-4-5` call, 900 to 9,310 input tokens, not removed by `--safe-mode`. Five stages means five of them, entirely absent from the estimate.
+- **One of six stages is missing.** `CallKind` in `packages/driver/src/config.ts:5` is `triage|brief|fix|refute|adjudicate`. `STAGE_NAMES` in `scorecard.ts:8-15` adds `sweep`. The scorecard has a `sweep` column the predicted cost never pays for.
+
+This is a budget cap instrument. It underpredicts by roughly 2× at minimum, silently, and the `ponytail:` comment at `predicted-cost.ts:47-52` admits only the tier-flatness ceiling, not any of this.
+
+## 7. The Opus rate is not in ADR 0005 §A.4, and the comment says it is.
+
+`packages/campaign/src/price-schedule.ts:35-38, 40-45`
+
+ADR 0005 §A.4 contains no Opus row. `$5.00/$25.00` comes from `docs/plans/2026-08-21-ten-ticket-dollar-budget.md:81`, where the row is explicitly labelled *"by ratio, unmeasured"*. The code drops that label and files the number next to two measured ones under a JSDoc reading `Source: ADR 0005 Appendix A.4. Measured multipliers on this host`. The schedule record has no field distinguishing a measured rate from a derived one, so nothing downstream can. The session report repeats the Opus rate under the heading "Exact rates used from ADR 0005 Appendix A.4", which is not true of that line.
+
+## 8. `priceScheduleId` is optional at the only constructor and defaults to whatever is active now.
+
+`packages/campaign/src/scorecard.ts:122, 134`
+
+```ts
+readonly priceScheduleId?: string;
+...
+priceScheduleId: input.priceScheduleId ?? ACTIVE_PRICE_SCHEDULE.id,
+```
+
+Confirmed: a row built with the field omitted comes back stamped `claude-list-2026-08-21`. The type makes it required on the row and the input makes it optional, which is the "optional with a safe-looking default" shape, and the default is the reassuring answer. Rebuild a scorecard after a schedule change and the old rows re-stamp themselves as current, so the run-vs-run comparison you wanted this field to protect reports a regression that is a price change. `capEvents: input.capEvents ?? []` on line 133 is the same defect: "no caps were hit" and "nobody recorded caps" share one representation.
+
+## 9. A measured prior gets stamped with today's schedule.
+
+`packages/campaign/src/predicted-cost.ts:57, 65`
+
+```
+predictCost({measuredPriorUsd: 1.23}) -> {usd:1.23, provenance:'measured-prior', scheduleId:'claude-list-2026-08-21'}
+```
+
+A measured prior is a historical dollar priced under whatever schedule was in force when it was measured. The function attaches the *current* schedule id to it unconditionally. The row then asserts a pairing that never happened, and it is the only path where the schedule id is guaranteed wrong after any price change.
+
+## 10. Every emitted checklist tells the operator to run a command that does not exist.
+
+`packages/campaign/src/checklist.ts:30`
+
+```
+- Command: `pnpm exec wcag drive --ticket MOS-1909 --ledger "ledger/mosaic"`
+```
+
+`packages/cli/src/commands.ts:795-815` registers `keys, prompt, classify, compile, verify, run, telemetry, provider, provider-probe, mcp, help`. There is no `drive`, and no command takes `--ticket`. `checklist.test.ts:12` asserts the exact string the template emits, so the test is a copy of the source and cannot ever catch this. To make it fail you would change `checklist.ts:30`, and the test would need editing in the same commit, which is what a mirror test means.
+
+## 11. `measuredPriorUsd: 0` is admitted as a measured prior.
+
+`predicted-cost.ts:59` uses `assertFiniteNonNegative`, which permits 0. `predictCost({measuredPriorUsd: 0})` returns `{usd: 0, provenance: 'measured-prior'}`. A run that happened cannot have cost zero; a zero here means the prior was never populated. It becomes a free ticket in the budget with the strongest provenance label available.
+
+## 12. `assertNonBlank` re-introduces the `.trim()` trap already recorded in CLAUDE.md.
+
+`scorecard.ts:96-102`, `select.ts:83-89`, `checklist.ts:7-13`, three copies. `createIncompleteScorecardRow({ticketKey:'\u200b', ...})` is accepted and produces a row keyed on a zero-width space. Separately, `scorecard.ts:126` calls `assertNonBlank('ticketKey', input.ticketKey)` and **discards the return value**, then stores the untrimmed `input.ticketKey` on line 129, while `incompleteReason` on line 138 does use the trimmed one. `"MOS-1850 "` and `"MOS-1850"` become two different rows, and `cli.ts:219` would write them to two different `.md` files.
+
+## 13. The NOT_COVERED refusal gives the wrong instruction.
+
+`select.ts:178-189`. The seat check runs after `slice(0, maxTickets)`. With ten easy tickets and the NOT_COVERED one eleventh:
+
+```
+REFUSED: Selection requires at least one NOT_COVERED ticket in the chosen window.
+Mark a candidate with notCovered: true or classifyVerdict: "NOT_COVERED".
+```
+
+The ticket already carries `notCovered: true`. It failed the tier sort, not the marking. This one is loud rather than silent, so it is low severity, but the operator is told to do the thing they already did.
+
+---
+
+## Attacks that came back clean
+
+- **Network (7).** Nothing. The only match in the package is the string at `cli.ts:29` saying it does not call Jira. No `fetch`, no HTTP, no Jira client import.
+- **Forbidden files (8).** `git diff --name-only 112cb0b..HEAD` touches nothing under `packages/runner`, `packages/fix-agent`, `packages/driver` or `packages/a11y-verify`. `DEFAULT_CALL_ESTIMATES` is unchanged. Both driver and fix-agent are imported only.
+- **The INCOMPLETE mean (4), for `meanMeasuredCostUsd`.** This one holds. I mutated the guard to `if (false)` and the reducer to `sum + (row.measuredCostUsd ?? 0)`; `scorecard-mean.test.ts` failed. No `costUsd` defaults to 0 anywhere in that function, the empty-array case returns unavailable rather than 0, and the type union genuinely forces `measuredCostUsd: null` on INCOMPLETE. The risk has moved rather than vanished: `predictedCostUsd` at `scorecard.ts:50` is a plain required number with no unavailable representation, and finding 3 is how a baseless one gets in.
+- **No campaign dollar total published in a doc (9).** The session report publishes rates, not a projection. Finding 7 is the qualifier.
+
+## On the session report's gate claims
+
+The pasted `pnpm build`, `pnpm typecheck` and `pnpm test` blocks all end in `Cached: N cached, N total` and `>>> FULL TURBO` at 15 to 17ms. That is a log replay, not a run. It is honest as far as it goes, but a brand-new package cannot be a cache hit on its first build, so the pasted evidence does not show `@wcag-bot/campaign` compiling or its tests executing; it shows turbo reprinting stored output. The `9 passed` line is real (I reproduced it), but as finding 1 shows, nine passing tests is compatible with all three warned-about rates being wrong. The doc-link and repo-shape lines at the bottom are genuine and did run.
+
+---
+
+**The one thing I would most want a second reviewer to check:** whether `resolveTier` at `select.ts:98` conflating gate 0's `prediction.difficulty` with the campaign's `tier` is a deliberate design choice or an accident. Everything in findings 3, 4 and 5 hangs off it. If those two fields are meant to be the same thing, the scorecard cannot measure prediction accuracy on difficulty and should stop pretending to. If they are meant to be different, then `predictCost`'s refusal is being defeated by a fallback to a field that means something else, and the fix is to delete the `??` rather than to add validation on top of it.

@@ -1,0 +1,52 @@
+# Refute B5 — campaign scaffolding, the price schedule and the predicted-cost column
+
+You are trying to **REFUTE** this work, not assess it. Do not summarise it and do not praise it.
+Find the case where it silently does the wrong thing. **Default to "refuted" when uncertain.**
+
+Read the diff on this branch (`git diff work/B5-campaign-scaffolding^...HEAD` or against the branch
+point) and `SESSION-REPORT-B5.md`.
+
+## What the change was supposed to do
+
+Build `campaign/` scorecard scaffolding, a single dated price-schedule module, a predicted-cost
+function that carries the provenance of its number, and a tier/selection script. The measured price
+schedule is in `docs/decisions/0005-effective-tokens.md` Appendix A §A.4.
+
+## The specific attacks I want run
+
+1. **Are the rates right?** Check every rate literal against ADR 0005 §A.4. The two easy ones to get
+   wrong, because the obvious answer is the wrong one: cache **write** is **2.0×** the input rate,
+   not 1.25×, because the CLI writes 1-hour entries; and Sonnet is charged at **list**
+   ($3.00/$15.00), **not** the introductory rate. If the code used 1.25× or $2.00-in Sonnet
+   anywhere, that is a finding.
+2. **Is there a rate literal outside the price module?** Grep for `1.25`, `0.1`, `3.00`, `15`, `2.0`
+   and the per-million constants across the whole diff. Two copies of a price table is a drift bug
+   waiting for the next schedule change.
+3. **Can `predictCost` return a number with no basis?** Find any fall-through, `??`, default
+   parameter or catch that produces dollars for a ticket with neither a measured prior nor a
+   resolvable tier. The provenance field must have exactly two admissible values and there must be
+   no third silent path. If a `default:` case in a switch returns a number, that is the defect.
+4. **Can a mean average an INCOMPLETE row?** Construct the case: a set of rows where one has
+   INCOMPLETE accounting. If the mean returns a number rather than unavailable, the batch will
+   report a cost *reduction* that is really a run of unaccounted tickets. Check whether `costUsd`
+   defaults to `0` on an incomplete row anywhere — that is how this fails.
+5. **Does the scorecard record which price schedule was in force?** If a row can exist without a
+   schedule id, a run-vs-run comparison across a price change reports a regression that is a price
+   change. Check it is required, not optional.
+6. **Can any new test fail?** For each test added, name the single line you would change in the
+   source to make it fail. A test that cannot fail is worse than no test — say which ones those are.
+7. **Does anything call the network?** This ticket was told not to. Grep for `fetch`, `http`,
+   `axios`, any Jira client import.
+8. **Did the diff touch forbidden files?** It was told to stay out of `packages/runner/**`,
+   `packages/fix-agent/**` (another job owns those right now), `packages/driver/**` beyond imports,
+   `packages/a11y-verify/**`, and not to change `DEFAULT_CALL_ESTIMATES`.
+9. **Did it write a dollar figure into a doc?** It was told to build the instrument, not publish a
+   number.
+
+## How to report
+
+Findings only, most severe first. For each: **file:line**, the concrete failing scenario (inputs →
+wrong output), and why it is silent. If the session report claims a gate passed, say whether the
+pasted output actually shows that.
+
+End with the one thing you would most want a second reviewer to check.

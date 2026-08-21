@@ -102,9 +102,62 @@ than a convention. That is the structural version, and it is the right one.
 My 13/13 check was a one-off. As a fixture test it would make that correctness a **gate** — the
 cheapest durable win in this branch.
 
-**Recommendation: mergeable after finding 1.** Findings 2 and 3 are a decision and a documentation
-fix, not defects. The cross-family refutation was still running when this was written; **do not
-merge before reading it.**
+~~**Recommendation: mergeable after finding 1.**~~ **Overturned by the refutation below. Read
+§3b instead — this recommendation was wrong.**
+
+## 3b. The refutation overturned my adjudication — B5 is NOT mergeable
+
+`claude-opus-5-thinking-high`, read-only, against a `gpt-5.3-codex-xhigh` build. **Thirteen
+findings, every one executed rather than read.** Full transcript, both briefs:
+[`docs/history/evidence/2026-08-21-b5-refutation/`](../evidence/2026-08-21-b5-refutation/).
+I re-ran the three most severe myself; all three reproduce.
+
+**The one that matters most, and that I got wrong.** I reported that the price module reproduces
+13/13 real envelopes, and treated a fixture test as a nice-to-have. The refuter planted the three
+exact wrong answers the brief warned about — cache write 1.25×, cache read 0.5×, Sonnet at the
+intro rate — and **all nine tests still passed**. I reproduced it: 5 files, 9 passed, with every
+warned-about rate wrong.
+
+The rates are correct *and* completely unprotected. Worse, they are unreachable: `priceTokenMix`
+has one caller, `priceInputTokenEquivalent`, which hardcodes output, cache-read and cache-write to
+zero. **The cache multipliers — the whole point of the B2 measurement — never execute inside the
+package.** My 13/13 check was the only thing that has ever exercised them, and it was a one-off I
+ran by hand.
+
+**The other severe findings, verified by me where noted:**
+
+| # | Finding | Status |
+|---|---|---|
+| 3 | `predictCost` returns $0.895 with `provenance: 'tier-default'` for `'catastrophic'`, `''`, `null`, `0`, `{}` — every garbage tier | **I reproduced all six** |
+| 4 | Through the real seam the refusal **can never fire** — `resolveTier` falls back to `prediction.difficulty`, which `parseTicket` already requires. The anti-vacuity test I verified calls `predictCost({})` at the module boundary, not the seam | Repo's own rule: every eval must enter through the real seam |
+| 5 | The **frozen prediction block is backfilled from the operator's own input** (`cli.ts:162,169`). Prediction-versus-outcome on difficulty then grades the operator against themselves, silently | — |
+| 6 | The prediction **underpredicts by ~2×**: it prices 895,000 tokens as 100% input at $1.00/M, below every rate in §A.6. At the mix §A.4 actually measured, the same tokens cost **$1.85**. Also unpriced: the auxiliary Haiku call, and `sweep` is in `STAGE_NAMES` but not in `CallKind` | — |
+| 8 | `priceScheduleId?` and `capEvents?` are **optional at the constructor with defaults** — the exact "optional, with a safe-looking default" shape, and the default is the reassuring answer. Old rows re-stamp as current after a price change | **I reproduced** |
+| 12 | `assertNonBlank`'s `.trim()` trap re-introduced in three copies, and at `scorecard.ts:126` the return value is **discarded**, so `"MOS-1850 "` and `"MOS-1850"` become two rows | — |
+
+**Finding 2** kills the guard I had counted as protection: `price-literals.test.ts` matches seven
+exact decimal spellings, so a planted shadow price table using integers and `1.25` passed
+unnoticed. **Finding 9** is my own finding 1, found independently.
+
+**What came back clean:** no network, no forbidden file touched, `DEFAULT_CALL_ESTIMATES`
+unchanged — and `meanMeasuredCostUsd` **survived mutation**. The INCOMPLETE-mean protection is
+real.
+
+**One thing the refuter caught about the report that I did not.** B5's pasted gate output ends in
+`>>> FULL TURBO` at 15–17 ms — a turbo cache replay, not a run, and a brand-new package cannot be a
+cache hit on its first build. My own `pnpm test` did execute them (46/46, and I saw the campaign
+suite actually run), so the branch is genuinely green. But the *report's* evidence was a replay.
+That is exactly why the playbook says run the gates yourself.
+
+**Verdict: not mergeable.** Findings 1, 3, 4 and 5 are each sufficient on their own — a budget
+instrument whose rates no test holds, a provenance label that lies, a refusal that cannot fire on
+the real path, and a frozen prediction that is not a prediction.
+
+**The open question the refuter raised, which is Shri's to answer:** is
+`resolveTier`'s `ticket.tier ?? ticket.prediction.difficulty` deliberate? If gate 0's `difficulty`
+and the campaign's `tier` are the same thing, the scorecard cannot measure prediction accuracy on
+difficulty and should stop claiming to. If they are different, the fix is to delete the `??`, not
+to validate on top of it. Findings 3, 4 and 5 all hang off that one line.
 
 ## 4. What is ready to go, and what needs Shri
 

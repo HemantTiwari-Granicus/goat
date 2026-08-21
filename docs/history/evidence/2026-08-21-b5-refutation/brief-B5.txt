@@ -1,0 +1,131 @@
+# B5 — campaign scaffolding: the scorecard, the price schedule, and the predicted-cost column
+
+## Situation
+
+`campaign/` does not exist. Batch two's plan
+([`docs/plans/2026-08-15-batch-two-headless.md`](docs/plans/2026-08-15-batch-two-headless.md) §5)
+requires a scorecard row per ticket, and its §3.2 prediction block must be **written and frozen
+before any fix work** or the first scorecard grades nothing. The dollar plan
+([`docs/plans/2026-08-21-ten-ticket-dollar-budget.md`](docs/plans/2026-08-21-ten-ticket-dollar-budget.md)
+§2 step 3, §6) adds one column to that: a **predicted cost in dollars per ticket**, frozen with the
+rest of the block and graded afterwards.
+
+The inputs already exist. `packages/driver/src/config.ts:47` exports `DEFAULT_CALL_ESTIMATES`
+(`triage: 30_000`, `brief: 5_000`, `fix: 500_000`, `refute: 300_000`, `adjudicate: 60_000`) and
+`DriverConfig.budgetCapTokens`. `packages/fix-agent/src/claude.ts:93` exports
+`CLAUDE_MODEL_LADDER` (`claude-haiku-4-5-20251001` → `claude-sonnet-5` → `claude-opus-5`).
+
+**The price schedule was measured on 2026-08-21 and is recorded in
+[`docs/decisions/0005-effective-tokens.md`](docs/decisions/0005-effective-tokens.md) Appendix A.**
+Read §A.4 before writing a single rate. Two of the numbers are not the obvious ones:
+
+- Cache **write** is **2.0× the input rate**, not 1.25×, because the CLI writes **1-hour** cache
+  entries. Measured 7 of 7: `ephemeral_5m_input_tokens` is 0 and `ephemeral_1h_input_tokens`
+  carries every cached token.
+- Sonnet is charged at **list** ($3.00 in / $15.00 out), **not** the introductory rate. Measured.
+- Cache read is 0.1× input. Per-million list rates: Haiku $1.00/$5.00, Sonnet $3.00/$15.00,
+  Opus $5.00/$25.00.
+
+§A.3 also settles which object a dollar is computed from: `total_cost_usd` equals
+`sum(modelUsage[*].costUSD)` exactly, in 7 of 7 runs.
+
+## What to build
+
+1. **A price-schedule module**, one place, no rate literal anywhere else. It must be a *dated,
+   named record* — an id, an effective date, the per-model input/output rates, the cache-read
+   multiplier and the cache-**write** multiplier — plus a function that prices a token mix. Every
+   scorecard row records **which schedule id was in force**, because the plan's trap 1 is a price
+   change landing mid-window and being read as a cost regression. Cite ADR 0005 §A.4 in the
+   module's header as the source of the two measured multipliers.
+2. **A predicted-cost function.** Input: a ticket's tier and, when one exists, its measured prior.
+   Output: dollars **and the provenance of that number**, as a required field with exactly two
+   admissible values — `measured-prior` or `tier-default`. Derive the tier default from
+   `DEFAULT_CALL_ESTIMATES` priced at the ladder's Haiku rates. Import the estimates; do not
+   re-type the numbers.
+3. **The `campaign/` scorecard**, one row per ticket, carrying at minimum: the frozen §3.2
+   prediction block fields (classify verdict, difficulty, planes, fix location), **predicted $ with
+   its provenance**, **measured $**, **cap events**, the price-schedule id, effective tokens by
+   stage (triage / brief / fix / refute / adjudicate / sweep), and the accounting status
+   (`COMPLETE` / `INCOMPLETE`). An `INCOMPLETE` row must be structurally excluded from any mean the
+   scaffolding computes — see the failure mode.
+4. **The tier/selection script** in `scripts/`: backlog → tiers → the NOT_COVERED seat pick, per
+   batch-two §2. It emits the predicted-$ column for each tiered ticket. It reads a backlog file;
+   **it does not call Jira** — the intake pull is a separate, human-authorised step.
+5. Wire `--ledger` explicitly ON in the per-ticket checklist the scaffolding renders (batch-two §5
+   step 7).
+
+## What NOT to do
+
+- **Do not call Jira, and do not add a network call anywhere in this ticket.** The intake pull is
+  read-only, human-authorised and separate.
+- **Do not touch `packages/runner/**` or `packages/fix-agent/**`.** A job on branch
+  `work/B4-classifier-accounting` owns `packages/runner/src/types.ts`,
+  `packages/fix-agent/src/classify.ts` and `packages/fix-agent/src/scratch.ts` right now.
+- **Do not change `DEFAULT_CALL_ESTIMATES`.** Recalibrating them is B8, and it happens *during* the
+  batch off tickets 1–2, then freezes. A cap that moves mid-window is a finding.
+- Do not touch `packages/driver/**` beyond importing from it. The per-ticket dollar ledger is B3.
+- Do not touch any gate or anything under `packages/a11y-verify/**`.
+- Do not write a dollar figure into any doc. This ticket builds the instrument; it does not publish
+  a number.
+
+## The failure mode I am most worried about
+
+**A predicted cost that is really a guess wearing a measurement's clothes.** The concrete shape:
+`predictCost(ticket)` returns `0.35` for a ticket with no measured prior and no tier, because some
+branch fell through to a default. Downstream that number is frozen into the scorecard, graded
+against reality, and a grader cannot tell it apart from a prediction that had a basis. This
+repository has paid for that exact shape ten times (CLAUDE.md, "Optional, with a safe-looking
+default") — most recently `aggregateMetrics([])` returning `measured(0)`, so an unmeasured run
+reported a confident zero.
+
+So: **provenance is a required field, there are exactly two admissible values, and there is no
+third silent path.** A ticket with neither a measured prior nor a resolvable tier must produce a
+typed refusal, not a number. Write the test that proves the refusal happens — and make sure it
+fails if someone adds a fallback.
+
+Second, and just as expensive: **a mean that quietly averages `INCOMPLETE` rows.** Plan §3 says an
+INCOMPLETE row is never averaged into the headline mean. If the mean is computed by summing a
+`costUsd` field that is `0` on incomplete rows, the batch reports a cost *reduction* that is really
+a run of unaccounted tickets. Make it structurally impossible: a mean over a set containing an
+INCOMPLETE row must return unavailable, not a smaller number. Test both directions — a set with one
+INCOMPLETE returns unavailable, a set of COMPLETE rows returns the arithmetic mean.
+
+Third: a price table copied into two files, which then drift. One module, no rate literals
+elsewhere. A test that greps for stray rate literals is a reasonable way to hold that.
+
+## Gates — all must pass
+
+`pnpm build` · `pnpm typecheck` · `pnpm test` (the whole suite — `check-repo-shape.mjs` and
+`check-doc-links.mjs` run inside it, and any new file under `docs/` needs a line in
+`docs/INDEX.md`). The eval harnesses are **not** in your blast radius: this ticket adds scaffolding
+and touches no gate, no verifier and no runner. If you find yourself needing to run `phase2` or
+`phase5`, stop — it means the diff grew past its remit, and that is a finding to report rather than
+a gate to run.
+
+If a test that already existed fails, that is a finding: report it, do not edit it to go green.
+
+## Standing rules
+
+1. Tests assert measured numbers exactly. A moved number is a finding, never a test to relax.
+2. An admitted gap beats a fake pass. A check that cannot fail is worse than no check.
+3. Fail closed on anything unverifiable, with a typed refusal carrying evidence.
+4. Do not weaken an existing test to make a new one pass.
+5. Cross-platform: no `.pathname`-as-path, no Unix-only shell tools, handle CRLF.
+6. `git diff --check` must be clean before you commit — no trailing whitespace. Verify it.
+7. No `git stash`, no rebasing, no touching other branches. Commit on the current branch. Do not push.
+8. State what you could not verify. An unverified claim presented as fact is the worst outcome.
+9. Match the host repo, not your own style. Read `packages/driver/src/config.ts` and
+   `packages/driver/src/budget.ts` first — they are the closest neighbours in shape and in voice,
+   and `budget.ts` shows how this repo types "we do not know" as a value rather than a zero.
+10. Minimal diff. Touch only what the scaffolding requires.
+11. Comments follow the host's own practice: this repo comments the *why* of a fail-closed
+    decision, and little else.
+12. Tests only on functional change.
+
+## Deliverable
+
+The price-schedule module, the predicted-cost function, the `campaign/` scorecard, the
+tier/selection script, plus `SESSION-REPORT-B5.md` at the root of your worktree with: pasted real
+output of every gate, the three anti-vacuity tests named in the failure-mode section and what each
+asserts, the exact rates you took from ADR 0005 §A.4 and where you put them, and an explicit
+**"what I could not verify"** section. Commit on the current branch. Do not push.
