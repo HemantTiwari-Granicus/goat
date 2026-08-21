@@ -42,6 +42,20 @@ And **`--max-budget-usd` bounds the work, not the spend**: a $0.02 cap cost $0.0
 The fix — reading `modelUsage` — is a code change and rides **B3**. The brief for it is written and
 ready to launch: `B3-dollar-ledger.md` (see §4).
 
+## Bottom line, if you read nothing else
+
+| Item | State | Your call |
+|---|---|---|
+| **B2** | **Done.** Four plan numbers corrected, ADR 0005 gains Appendix A | Confirm the §5 definitions (see §4) |
+| **B4** | Built, refuted, **mergeable after a one-line ordering fix** | Approve the fix, then merge |
+| **B5** | Built, refuted, **NOT mergeable** — 13 findings, 4 of them sufficient alone | Answer the `resolveTier` question in §3b, then re-brief |
+| **B3** | Brief written and linted, **not launched** | Launch when B4 merges |
+
+**Both refutations found real defects in branches whose gates were green — and in B5's case, in a
+branch I had already adjudicated as mergeable.** That is now seventeen rounds. The cross-family
+refutation is the thing that works; my own hand-checking was not sufficient on its own, and I
+should not have offered a merge recommendation before it ran.
+
 ## 3. Two cursor jobs, built but NOT adjudicated
 
 | Branch | What | Builder | Refuter (planned) |
