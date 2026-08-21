@@ -1,0 +1,23 @@
+{
+  "name": "@wcag-bot/campaign",
+  "version": "0.0.1",
+  "description": "Batch-two campaign scaffolding: price schedule, predicted cost, scorecard rows, and backlog selection.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+  },
+  "bin": { "wcag-campaign-select": "./dist/cli.js" },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@wcag-bot/driver": "workspace:*",
+    "@wcag-bot/fix-agent": "workspace:*"
+  },
+  "license": "UNLICENSED"
+}

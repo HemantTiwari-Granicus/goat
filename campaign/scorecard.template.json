@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "<ISO-8601>",
+  "provenanceEnum": ["measured-prior", "tier-default"],
+  "rows": [
+    {
+      "ticketKey": "<MOS-0000>",
+      "prediction": {
+        "classifyVerdict": "<KEY|ABSTAIN|NOT_COVERED>",
+        "difficulty": "<easy|medium|hard>",
+        "planes": ["<ARIA|keyboard|VoiceOver|functionality>"],
+        "fixLocation": "<repo path or component>"
+      },
+      "predictedCostUsd": "<predicted dollars>",
+      "predictedCostProvenance": "<measured-prior|tier-default>",
+      "capEvents": [],
+      "priceScheduleId": "claude-list-2026-08-21",
+      "accountingStatus": "INCOMPLETE",
+      "measuredCostUsd": null,
+      "effectiveTokensByStage": {
+        "triage": null,
+        "brief": null,
+        "fix": null,
+        "refute": null,
+        "adjudicate": null,
+        "sweep": null
+      },
+      "incompleteReason": "<why this row is not complete>"
+    }
+  ]
+}

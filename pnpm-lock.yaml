@@ -240,6 +240,15 @@ importers:
         specifier: ^5.7.2
         version: 5.9.3
 
+  packages/campaign:
+    dependencies:
+      '@wcag-bot/driver':
+        specifier: workspace:*
+        version: link:../driver
+      '@wcag-bot/fix-agent':
+        specifier: workspace:*
+        version: link:../fix-agent
+
   packages/cli:
     dependencies:
       '@wcag-bot/assertion-spec':

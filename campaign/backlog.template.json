@@ -1,0 +1,17 @@
+{
+  "tickets": [
+    {
+      "ticketKey": "<MOS-0000>",
+      "tier": "<easy|medium|hard>",
+      "tierReason": "<why this tier applies>",
+      "measuredPriorUsd": "<number, optional>",
+      "notCovered": "<boolean, at least one selected ticket should be true or classifyVerdict should be NOT_COVERED>",
+      "prediction": {
+        "classifyVerdict": "<KEY ...|ABSTAIN ...|NOT_COVERED>",
+        "difficulty": "<easy|medium|hard>",
+        "planes": ["<ARIA|keyboard|VoiceOver|functionality>"],
+        "fixLocation": "<repo path or component>"
+      }
+    }
+  ]
+}
