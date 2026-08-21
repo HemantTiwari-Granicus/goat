@@ -23,6 +23,10 @@ const ticket = {
 };
 
 describe('keyboard-focus-exposes-tooltip has no codemod', () => {
+  // 30s, not the 5s default. This case dynamically loads a sibling package's
+  // dist and does real filesystem work, and `pnpm test` runs it alongside ~40
+  // other turbo tasks. Measured on one tree on 2026-08-21: 385ms standalone,
+  // 5,013ms under that load — a timeout flake, with no assertion relaxed.
   it('compiles, and the real codemod fixer refuses with a typed unknown-codemod reason', async () => {
     // Import the built sibling package by URL so gate0 does not grow a runtime
     // dependency on the fixer. pnpm build runs before pnpm test across packages.
@@ -68,7 +72,7 @@ describe('keyboard-focus-exposes-tooltip has no codemod', () => {
     if (outcome.ok) throw new Error('unreachable');
     expect(outcome.reason).toMatch(/\[unknown-codemod\]/);
     expect(outcome.reason).toMatch(/keyboard-focus-exposes-tooltip/);
-  });
+  }, 30_000);
 
   it('refuses Gate 0 compilation when params.actions is missing (typed cause)', () => {
     const r = compileFromKey({
