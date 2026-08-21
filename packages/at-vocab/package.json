@@ -1,0 +1,28 @@
+{
+  "name": "@wcag-bot/at-vocab",
+  "version": "0.1.0",
+  "description": "Pinned, provenance-carrying reference data for how NVDA and JAWS render an accessibility tree into speech. Annotates and abstains; never passes.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./advisory": {
+      "types": "./dist/advisory.d.ts",
+      "default": "./dist/advisory.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  },
+  "license": "UNLICENSED"
+}

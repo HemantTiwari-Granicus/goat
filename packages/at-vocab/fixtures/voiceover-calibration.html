@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VoiceOver calibration fixture</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    max-width: 46rem; margin: 0 auto; padding: 2rem 1.5rem 8rem;
+  }
+  h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.1rem; margin-top: 2.5rem; border-top: 1px solid; padding-top: 1rem; }
+  .t {
+    display: flex; align-items: center; gap: 1rem;
+    padding: .6rem .8rem; margin: .4rem 0;
+    border: 1px solid; border-radius: 6px;
+  }
+  .id {
+    font: 700 1rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    min-width: 3.2rem; letter-spacing: .05em;
+  }
+  .want { font-size: .85rem; opacity: .75; margin-left: auto; text-align: right; }
+  .how { padding: 1rem; border: 2px solid; border-radius: 8px; }
+  input, select, button { font: inherit; padding: .25rem .4rem; }
+  table { border-collapse: collapse; }
+  th, td { border: 1px solid; padding: .3rem .6rem; }
+  dialog { padding: 1.5rem; border-radius: 8px; }
+  ul { margin: 0; }
+</style>
+</head>
+<body>
+
+<h1>VoiceOver calibration fixture</h1>
+
+<div class="how">
+  <p><strong>What this is for.</strong> Every row below is one question about what VoiceOver
+  actually says. The package <code>@wcag-bot/at-vocab</code> predicts an answer for each; this page
+  is how those predictions get checked against the real reader.</p>
+
+  <p><strong>How to run it.</strong> Open this file in <strong>Safari</strong> (not Chrome — the
+  page's accessibility tree is built by the browser, and only Safari's is the one being modelled).
+  Turn VoiceOver on with <kbd>⌘F5</kbd>. Turn the caption panel on if it is not already showing.
+  Click the first row, then press <kbd>Control-Option-→</kbd> to step through one element at a
+  time. Screenshot the caption panel whenever the <code>T-number</code> is visible.</p>
+
+  <p><strong>If you only do one section, do Block A.</strong> Those five answers decide which
+  phrases the verifier is allowed to assert at all. Everything after that is refinement.</p>
+</div>
+
+<h2>Block A — the words that decide the safe-assertion table</h2>
+
+<div class="t"><span class="id">T01</span>
+  <label><input type="checkbox"> Subscribe</label>
+  <span class="want">checkbox or check box? unchecked or not checked?</span></div>
+
+<div class="t"><span class="id">T02</span>
+  <label><input type="checkbox" checked> Subscribe</label>
+  <span class="want">checked?</span></div>
+
+<div class="t"><span class="id">T03</span>
+  <span role="checkbox" aria-checked="mixed" tabindex="0">Select all</span>
+  <span class="want">mixed, or half checked?</span></div>
+
+<div class="t"><span class="id">T04</span>
+  <label>Search <input type="text" placeholder="type query"></label>
+  <span class="want">text field or edit? does it say blank / empty?</span></div>
+
+<div class="t"><span class="id">T05</span>
+  <img src="data:image/svg+xml;utf8,&lt;svg xmlns='http://www.w3.org/2000/svg' width='40' height='24'&gt;&lt;rect width='40' height='24' fill='%23888'/&gt;&lt;/svg&gt;" alt="Company logo" width="40" height="24">
+  <span class="want">image or graphic?</span></div>
+
+<h2>Block B — states</h2>
+
+<div class="t"><span class="id">T06</span>
+  <button type="button">Save</button>
+  <span class="want">button. name before role?</span></div>
+
+<div class="t"><span class="id">T07</span>
+  <a href="https://example.test/docs">Documentation</a>
+  <span class="want">link. hint after 0.5s?</span></div>
+
+<div class="t"><span class="id">T08</span>
+  <label>Email <input type="email" required aria-invalid="true" value="nope"></label>
+  <span class="want">required + invalid data? in what order?</span></div>
+
+<div class="t"><span class="id">T09</span>
+  <button type="button" disabled>Delete</button>
+  <span class="want">dimmed, or unavailable?</span></div>
+
+<div class="t"><span class="id">T10</span>
+  <button type="button" aria-pressed="true">Mute</button>
+  <span class="want">checked (toggle→AXCheckBox), or pressed?</span></div>
+
+<div class="t"><span class="id">T11</span>
+  <span role="switch" aria-checked="true" tabindex="0">Notifications</span>
+  <span class="want">switch + on?</span></div>
+
+<div class="t"><span class="id">T12</span>
+  <span role="switch" aria-checked="false" tabindex="0">Notifications</span>
+  <span class="want">off?</span></div>
+
+<div class="t"><span class="id">T13</span>
+  <button type="button" aria-expanded="false" aria-controls="t13p">Details</button>
+  <span class="want">collapsed?</span></div>
+<div id="t13p" hidden>panel</div>
+
+<div class="t"><span class="id">T14</span>
+  <a href="#t14" aria-current="page">Current page link</a>
+  <span class="want">current page?</span></div>
+
+<div class="t"><span class="id">T15</span>
+  <label>Country
+    <select><option>Choose…</option><option>Ireland</option></select>
+  </label>
+  <span class="want">pop up button, or combo box?</span></div>
+
+<h2>Block C — landmarks (the abstention logic depends on these)</h2>
+
+<p>These are the words that are <em>WebKit-specific</em> — the ones the Electron capture could not
+settle. Step into and out of each; note both the <code>Entering</code> and <code>Leaving</code>
+announcements.</p>
+
+<header><div class="t"><span class="id">T16</span> Banner content
+  <span class="want">Entering banner?</span></div></header>
+
+<nav aria-label="Primary"><div class="t"><span class="id">T17</span> Nav content
+  <span class="want">Entering Primary navigation?</span></div></nav>
+
+<main><div class="t"><span class="id">T18</span> Main content
+  <span class="want">Entering main?</span></div></main>
+
+<aside><div class="t"><span class="id">T19</span> Aside content
+  <span class="want">complementary?</span></div></aside>
+
+<footer><div class="t"><span class="id">T20</span> Footer content
+  <span class="want">content information?</span></div></footer>
+
+<div role="search"><div class="t"><span class="id">T21</span> Search region
+  <span class="want">search?</span></div></div>
+
+<section aria-label="Filters"><div class="t"><span class="id">T22</span> Named region
+  <span class="want">Filters region?</span></div></section>
+
+<h2>Block D — containers and structure</h2>
+
+<h3 id="t23">T23 — this is a level-3 heading</h3>
+<p class="want">heading level 3 as one phrase, or split?</p>
+
+<div class="t"><span class="id">T24</span>
+  <ul><li>Alpha</li><li>Beta</li><li>Gamma</li></ul>
+  <span class="want">list 3 items … end of list?</span></div>
+
+<div class="t"><span class="id">T25</span>
+  <table>
+    <caption>Prices</caption>
+    <tr><th scope="col">Item</th><th scope="col">Cost</th></tr>
+    <tr><td>Pen</td><td>2</td></tr>
+  </table>
+  <span class="want">rows first or columns first? header word = column, or column header?</span></div>
+
+<div class="t"><span class="id">T26</span>
+  <button type="button" id="t26open">Open dialog</button>
+  <span class="want">web dialog, or dialog?</span></div>
+
+<dialog id="t26dlg" aria-label="Confirm deletion">
+  <p>Dialog content.</p>
+  <button type="button" id="t26close">Close</button>
+</dialog>
+
+<div class="t"><span class="id">T27</span>
+  <div role="status" id="t27live"></div>
+  <button type="button" id="t27fire">Fire a status message</button>
+  <span class="want">is the text announced? any wrapper word?</span></div>
+
+<script>
+  document.getElementById('t26open').addEventListener('click', function () {
+    document.getElementById('t26dlg').showModal();
+  });
+  document.getElementById('t26close').addEventListener('click', function () {
+    document.getElementById('t26dlg').close();
+  });
+  document.getElementById('t27fire').addEventListener('click', function () {
+    // The container pre-exists and only its text changes — the authoring rule
+    // that makes an announcement predictable across every reader.
+    document.getElementById('t27live').textContent = 'Saved';
+  });
+</script>
+
+</body>
+</html>
