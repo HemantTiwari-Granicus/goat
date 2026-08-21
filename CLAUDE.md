@@ -158,6 +158,10 @@ the build if this is violated.
 ## Open questions
 
 - **No git remote.** The project exists on one disk plus `~/wcag-bot-backups/*.bundle`.
-- **The ledger denominator is zero** — five verified sv-mosaic fixes are built but unreviewed,
-  unpushed and un-QE'd. Every sequencing decision is provisional until that changes.
+- **The ledger denominator is zero** — five sv-mosaic fixes are built and reviewed by Shri
+  (2026-08-21, 5/5 approved on substance, zero false passes), but unpushed and un-QE'd. Every
+  sequencing decision is provisional until that changes. **Three of the five carry an oracle
+  FAIL→PASS; two do not and never could** — MOS-1912's defect state is unreachable through story
+  args, and MOS-1917's defect class is invisible to axe. Those two rest on component tests. Say
+  "three oracle-verified and two component-test-verified", never "five verified".
 - Full list, with evidence: [docs/roadmap.md](./docs/roadmap.md) §"Still open".

@@ -163,8 +163,13 @@ each item re-checked on 2026-08-15 — the ones that had become false were dropp
   defects in code with passing tests. 2026-08-15 made it sixteen: **six of six** branches put
   under refutation came back with real defects, every one having reported green gates. Two of them
   had blockers that mutation testing had already "passed".
-- **One ticket is not a rate.** STABLE-5 produced five verified sv-mosaic fixes, but they are
-  unreviewed, unpushed and un-QE'd. The ledger denominator is zero.
+- **One ticket is not a rate.** STABLE-5 produced five sv-mosaic fixes. They are reviewed as of
+  2026-08-21 and still unpushed and un-QE'd, so the ledger denominator is zero. Measured the same
+  day by re-running every acceptance invocation: **three carry an oracle FAIL→PASS (MOS-1850,
+  MOS-1913, MOS-1929) and two do not** — MOS-1912 returns `BASELINE-VACUOUS-PASS` because a checked
+  row is unreachable through story args, and MOS-1917 returns `INCONCLUSIVE` because axe does not
+  resolve `aria-describedby` ID references under `aria-valid-attr-value`. Both rest on component
+  tests instead. Every bundle said so individually on 2026-08-15; nobody had added them up.
 - **The orchestrator still does not dequeue anything unattended.** The driver skeleton landed
   2026-08-15 with real semantics, but it is ports and fakes — nothing is wired to the runner or
   CLI, and it spawns no process and calls no model by design.
