@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
-const DIR = new URL('./runs/', import.meta.url);
+const DIR = new URL('./', import.meta.url);
 
-const runs = readdirSync(DIR).filter(n => n.endsWith('.json')).sort().map(f => {
+const runs = readdirSync(DIR).filter(n => n.endsWith('.json') && !n.startsWith('cap-')).sort().map(f => {
   const t = readFileSync(new URL(f, DIR), 'utf8').trim();
   return { tag: f.replace(/\.json$/, ''), e: JSON.parse(t) };
 });

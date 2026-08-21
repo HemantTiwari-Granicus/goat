@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync } from 'node:fs';
-const DIR = new URL('./runs/', import.meta.url);
+const DIR = new URL('./', import.meta.url);
 const M = 1e-6;
 
 // List prices per million, checked 2026-08-21 (plan §4). Cache-read = 0.1x input.
@@ -24,7 +24,7 @@ function price(schedule, model, u, writeMultiplier) {
 }
 
 const rows = [];
-for (const f of readdirSync(DIR).filter((n) => n.endsWith('.json')).sort()) {
+for (const f of readdirSync(DIR).filter((n) => n.endsWith('.json') && !n.startsWith('cap-')).sort()) {
   const text = readFileSync(new URL(f, DIR), 'utf8').trim();
   if (!text) { console.log(`${f}: EMPTY`); continue; }
   const e = JSON.parse(text);
