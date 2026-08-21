@@ -56,6 +56,56 @@ Appendix A.
 code with passing gates, six of six on one day. Treat both as unreviewed until the refutation runs
 and the gates are re-run by hand.
 
+## 3a. B5 adjudicated — gates verified by hand, three findings
+
+**Gates re-run by me, not taken from the report:** `pnpm test` → **46 successful, 46 total**, exit
+0, both doc gates green. The campaign package contributes 9 tests across 5 files. The job stayed
+exactly in remit: **0 files touched** in `packages/runner`, `packages/fix-agent`,
+`packages/driver` or `packages/a11y-verify`; `DEFAULT_CALL_ESTIMATES` unchanged; no network call;
+1,423 insertions, **0 deletions**.
+
+**The strongest check available, and it passes.** I fed the price module every real envelope from
+the B2 evidence and compared its output to the `costUSD` the CLI actually reported: **13 of 13
+model-rows reproduce exactly**, worst absolute error $8.674e-19 — the four capped aborts included.
+The two corrected multipliers landed correctly (cache write 2.0×, Sonnet at list).
+
+The three anti-vacuity properties hold when exercised directly, not just read:
+
+| Property | Result |
+|---|---|
+| No prior **and** no tier | typed refusal, no number |
+| Mean over a set containing an INCOMPLETE row | `unavailable`, naming the ticket keys |
+| Mean over an **empty** set | `unavailable` — the `aggregateMetrics([])` trap handled |
+
+`measuredCostUsd` is typed `null` on the INCOMPLETE arm, so summing it is a **type error** rather
+than a convention. That is the structural version, and it is the right one.
+
+### Findings — none blocking, one worth fixing before it matters
+
+1. **A measured prior is stamped with today's schedule id, not the one it was measured under**
+   (`packages/campaign/src/predicted-cost.ts:58-67`). A prior from 2026-08-20 comes back labelled
+   `claude-list-2026-08-21`. That is the exact provenance error the plan's **trap 1** exists to
+   prevent — a price change read as a cost regression — so the field defeats its own purpose on the
+   one input where it matters most. Cheap to fix: the prior carries its schedule.
+2. **The tier default ignores the tier.** `easy`, `medium` and `hard` all return **$0.895**.
+   The code says so in a comment, and it is honest — `DEFAULT_CALL_ESTIMATES` genuinely has no tier
+   dimension, so there is nothing to discriminate on. But it means the **predicted-cost column
+   cannot sort tickets**, which is what §2 step 3 wanted it for. This needs Shri's call: accept it
+   and say so in the plan, or give B8 a tier dimension when it recalibrates. Note also that $0.895
+   prices all 895,000 estimated tokens at the **input** rate, so it is likely an under-estimate —
+   and an under-predicting default makes every ticket look like it will come in under budget.
+3. **The ceilings are admitted in the wrong place.** Both of the above are in code comments; the
+   report's *"what I could not verify"* section lists neither. A gap admitted where the reviewer
+   does not read it is most of the way to an unadmitted gap.
+
+**Also worth having, and not there:** nothing pins the price module against the recorded envelopes.
+My 13/13 check was a one-off. As a fixture test it would make that correctness a **gate** — the
+cheapest durable win in this branch.
+
+**Recommendation: mergeable after finding 1.** Findings 2 and 3 are a decision and a documentation
+fix, not defects. The cross-family refutation was still running when this was written; **do not
+merge before reading it.**
+
 ## 4. What is ready to go, and what needs Shri
 
 **Ready — briefs written and linted, not launched:**
