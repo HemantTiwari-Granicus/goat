@@ -122,8 +122,14 @@ If a test that already existed fails, that is a finding: report it, do not edit 
 7. State what you could not verify. An unverified claim presented as fact is the worst outcome.
 
 ## Deliverable
-<Files, plus SESSION-REPORT-<id>.md with measured numbers, real gate output, and an explicit
-"what I could not verify" section. Commit on the current branch. Do not push.>
+<Files, plus a session report with measured numbers, real gate output, and an explicit
+"what I could not verify" section. Commit on the current branch. Do not push.
+
+**Name the report `docs/history/sessions/YYYY-MM-DD-<id>.md`, and tell the job to add its line to
+`docs/INDEX.md`.** Never `SESSION-REPORT-<id>.md` at the repo root: `scripts/check-repo-shape.mjs`
+allows exactly `README.md` and `CLAUDE.md` there and runs inside `pnpm test`, so a root report
+turns the job's own gate red for a reason that has nothing to do with its work. This template said
+"root" until 2026-08-21, when a job caught the contradiction and routed around it by itself.>
 ```
 
 **Always name the failure mode you fear.** It is the single highest-leverage line in the brief.

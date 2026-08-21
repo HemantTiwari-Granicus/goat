@@ -35,6 +35,17 @@ is a fast path, not the roadmap. Nothing here overrides the charter.
 ---
 
 ## Traps that cost real time to rediscover
+- **The brief template told every cursor job to create a file the repo's own gate rejects.**
+  `docs/cursor-playbook.md` §4 said the deliverable is `SESSION-REPORT-<id>.md`, at the repository
+  root. `scripts/check-repo-shape.mjs:15` allows exactly `README.md` and `CLAUDE.md` at root and
+  runs inside `pnpm test`. So a job that followed the template exactly turned its own gate red, for
+  a reason unrelated to its work — and the brief also says *"if a test that already existed fails,
+  that is a finding: report it, do not edit it to go green"*, which points the job at the wrong
+  conclusion. Found 2026-08-21 when the B5 job noticed the contradiction, put its report in
+  `docs/history/sessions/` instead, and said so. **The template is fixed; the lesson is that a
+  brief can carry an instruction that a later gate made illegal, and nothing checks briefs against
+  gates.** `scripts/check-brief.mjs` lints structure and grounding, not consistency with the repo's
+  own rules.
 
 - **13 of 40 ARIA-AT patterns have no `assertions.csv`** — pre-2021 schema, assertions inline in `tests.csv`
   with a `"2:"` priority prefix. A naive fetcher silently loses a third of the corpus *including both
