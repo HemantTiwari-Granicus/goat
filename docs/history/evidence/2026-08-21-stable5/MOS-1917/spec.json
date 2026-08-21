@@ -1,0 +1,44 @@
+{
+  "specVersion": 1,
+  "ticket": {
+    "key": "mosaic-acceptance",
+    "url": "about:blank",
+    "title": "acceptance: components-content--playground",
+    "body": "no catalogue key (abstain:no-key) — hand-authored rule assertion for MOS-1917"
+  },
+  "criterion": {
+    "wcagSc": "4.1.2",
+    "level": "A"
+  },
+  "substrate": {
+    "kind": "component",
+    "harnessUrl": "http://localhost:10035/iframe.html?id=components-content--playground&viewMode=story",
+    "component": "components-content--playground",
+    "fixture": "default",
+    "setup": [
+      {
+        "do": "waitFor",
+        "selector": "[data-testid=\"mos:Content:tooltipIcon\"]"
+      }
+    ]
+  },
+  "target": {
+    "selector": "[data-testid=\"mos:Content:tooltipIcon\"]"
+  },
+  "assertions": [
+    {
+      "kind": "rule",
+      "id": "no-dangling-describedby",
+      "engine": "axe",
+      "ruleId": "aria-valid-attr-value"
+    }
+  ],
+  "scope": {
+    "allowedWritePaths": [
+      "packages/mosaic/src/components/Tooltip/**"
+    ],
+    "maxFilesChanged": 5,
+    "maxLinesChanged": 50
+  },
+  "specId": "1756b1ca97a2f0042d1aa36d1f8886d7"
+}

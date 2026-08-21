@@ -1,0 +1,58 @@
+{
+  "specVersion": 1,
+  "ticket": {
+    "key": "mosaic-acceptance",
+    "url": "about:blank",
+    "title": "acceptance: components-dialog--playground",
+    "body": "pattern:dialog-focus-management"
+  },
+  "criterion": {
+    "wcagSc": "2.4.3",
+    "level": "A"
+  },
+  "substrate": {
+    "kind": "component",
+    "harnessUrl": "http://localhost:10034/iframe.html?id=components-dialog--playground&viewMode=story",
+    "component": "components-dialog--playground",
+    "fixture": "default",
+    "setup": [
+      {
+        "do": "waitFor",
+        "selector": "button[aria-label=\"Open Dialog\"]"
+      }
+    ]
+  },
+  "target": {
+    "selector": ".MuiDialog-container"
+  },
+  "assertions": [
+    {
+      "kind": "behavior",
+      "id": "restore",
+      "scenario": "focus-returns-to-invoker",
+      "params": {
+        "invoker": "button[aria-label=\"Open Dialog\"]",
+        "target": ".MuiDialog-container"
+      }
+    }
+  ],
+  "scope": {
+    "allowedWritePaths": [
+      "**/src/**",
+      "src/**"
+    ],
+    "deniedWritePaths": [
+      "**/node_modules/**",
+      "packages/*/src/**",
+      "packages/*/test/**",
+      "eval/**",
+      "**/.github/**",
+      "**/*.lock",
+      "**/pnpm-lock.yaml",
+      "**/package-lock.json"
+    ],
+    "maxFilesChanged": 20,
+    "maxLinesChanged": 400
+  },
+  "specId": "85f0e131417827ff0ea7ac446c4b97f6"
+}

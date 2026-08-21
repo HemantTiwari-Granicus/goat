@@ -128,6 +128,10 @@ the build if this is violated.
 
 - **Never create a markdown file at the repo root.** Root is exactly `README.md` and `CLAUDE.md`.
 - Session reports → `docs/history/sessions/YYYY-MM-DD-slug.md`
+- **Fix-verification evidence → `docs/history/evidence/YYYY-MM-DD-slug/<TICKET>/`** — never the
+  target repo. Committing the bot's `.refute/` working directory into sv-mosaic put a 34,166-line
+  vendored axe-core into a one-line fix's PR diff (2026-08-21). Evidence a reviewer reads goes in
+  the PR description; the full transcript lives here.
 - Handoffs → `docs/history/handoffs/` · plans and phase specs → `docs/plans/`
 - ADRs → `docs/decisions/` · living reference → `docs/`
 - **A new doc under `docs/` needs a line in [docs/INDEX.md](./docs/INDEX.md)** or the shape gate fails.

@@ -1,0 +1,60 @@
+358:        against: 'act:4e8ab6',
+359-        decidedBy:
+360-          'Name versus state. e086e5 is about the accessible NAME being empty; 4e8ab6 is ' +
+361-          'about a role\'s REQUIRED states and properties being absent (e.g. a slider with ' +
+362-          'no `aria-valuenow`). "It has no label" versus "it exposes no value".',
+363-      },
+364-      {
+365-        against: 'no-key:error-identification',
+366-        decidedBy:
+367-          'SC 3.3.1/3.3.2 ("the validation error is not announced", "no instructions") is ' +
+368-          'a different criterion with no key. e086e5 only decides the field\'s name.',
+369-      },
+370-    ],
+371-    cues: [
+372-      ...NAME_CUES,
+373-      'input',
+374-      'form field',
+375-      'text field',
+376-      'textbox',
+377-      'text box',
+378-      'checkbox',
+379-      'radio button',
+380-      'dropdown',
+381-      'select',
+382-      'combobox',
+383-      'textarea',
+384-      'search box',
+385-      'search field',
+386-      'slider',
+387-      'spinbutton',
+388-      'toggle switch',
+389-    ],
+390-    requires: [
+391-      [
+392-        'input',
+393-        'form field',
+394-        'text field',
+395-        'textbox',
+396-        'text box',
+397-        'checkbox',
+398-        'radio button',
+--
+601:        against: 'act:4e8ab6',
+602-        decidedBy:
+603-          'OPPOSITE directions. 5c01ea = an attribute is present that should not be; 4e8ab6 ' +
+604-          '= a required attribute is missing. Emitting one for the other produces a fix ' +
+605-          'that removes what should be added.',
+606-      },
+607-      {
+608-        against: 'pattern:generic-wrapper-has-no-aria-label',
+609-        decidedBy:
+610-          '`aria-label` on a roleless wrapper LOOKS like 5c01ea, but 5c01ea delegates to ' +
+611-          'axe\'s `aria-allowed-attr`, which does not decide it — that is precisely why the ' +
+612-          'pattern key exists, with a `dom` assertion instead.',
+613-      },
+614-    ],
+615-    cues: ['aria-', 'not allowed', 'not permitted', 'prohibited', 'not supported on', 'cannot be used on'],
+616-    requires: [
+617-      ['aria-'],
+618-      ['not allowed', 'not permitted', 'prohibited', 'not supported', 'cannot be used', 'invalid for'],

@@ -1,0 +1,66 @@
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-208-     * is true of any section and of a correct dialog too. `eval/phase2/run.mjs`
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-209-     * now opens the dialog in `substrate.setup`, so the baseline FAIL is the
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-210-     * real property — focus escapes the open dialog, and Escape does not close
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-211-     * it. See the note there.
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-212-     */
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts:213:    name: 'dialog-focus-management',
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-214-    description:
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-215-      'A modal dialog contains focus while open, is dismissible with Escape, and returns ' +
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-216-      'focus to its invoker on close. Compiles the triad; a dialog satisfying any proper ' +
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-217-      'subset is still broken. The return leg is APG modal dialog behaviour — without it a ' +
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-218-      'close path that strands focus on body (inert lifted before restore) passes trap+Escape ' +
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-219-      'while leaving the keyboard user lost.',
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-220-    wcagSc: '2.4.3',
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-221-    level: 'A',
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-222-    scope: 'component',
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-223-    params: [
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-224-      selector('within', 'The dialog focus must be contained within'),
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-225-      selector('dialog', 'The dialog Escape must dismiss'),
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-226-      // Required: G6's focus-returns-to-invoker reads `invoker` and refuses to
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-227-      // invent one. Omitting it used to leave the close-path assertion unreachable
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-228-      // from any compiled spec (gate implemented, no template emitted it).
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-229-      selector('invoker', 'The control that opens the dialog and must receive focus back on close'),
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-230-    ],
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-231-    targetParam: 'within',
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-232-    build: (p) => [
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-233-      // `within` scopes containment; `escape-closes` calls the same thing
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-234-      // `target`. Mapped, not renamed — the key's open-state slots stay as PHASE3
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-235-      // named them. `invoker` is new and maps 1:1 onto the return assertion.
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-236-      { kind: 'behavior', id: 'trap', scenario: 'focus-trapped-in-dialog', params: { within: sel(p, 'within') } },
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-237-      { kind: 'behavior', id: 'esc', scenario: 'escape-closes', params: { target: sel(p, 'dialog') } },
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-238-      {
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-239-        kind: 'behavior',
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-240-        id: 'restore',
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-241-        scenario: 'focus-returns-to-invoker',
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-242-        params: { invoker: sel(p, 'invoker'), target: sel(p, 'dialog') },
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-243-      },
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-244-    ],
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-245-  },
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-246-
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-247-  // ---- bypass blocks (DMSMVR-4196) -------------------------------------------
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-248-  {
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-249-    // Two assertions, and both are load-bearing.
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-250-    //
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-251-    // `mustExist` reproduces the baseline: every gate calls a missing element
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-252-    // `inapplicable`, so "there is no skip link" was INCONCLUSIVE and escalated
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-253-    // forever. And the behaviour assertion carries `bypasses` because the FIRST
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-254-    // human fix for this ticket shipped a false-PASS — `id + tabindex +
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-255-    // role="main"` on a wrapper that still contained the nav, so focus moved,
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-256-    // the structural check passed, and the next Tab went straight back into the
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-257-    // block the link exists to skip.
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-258-    name: 'bypass-block-skip-link',
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-259-    description:
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-260-      'A skip link exists, and activating it moves focus past the repeated block ' +
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-261-      'rather than to an element that still contains it.',
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-262-    wcagSc: '2.4.1',
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-263-    level: 'A',
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-264-    scope: 'component',
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-265-    params: [
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-266-      selector('link', 'The skip link itself'),
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-267-      selector('bypasses', 'The repeated block (usually the nav) the link must skip past'),
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-268-    ],
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-269-    targetParam: 'link',
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-270-    build: (p) => [
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-271-      {
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-272-        kind: 'ax-node',
+/Users/shrinivas.shah/Wcag bot/packages/gate0/src/patterns.ts-273-        id: 'exists',
