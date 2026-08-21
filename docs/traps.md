@@ -39,6 +39,25 @@ is a fast path, not the roadmap. Nothing here overrides the charter.
 - **13 of 40 ARIA-AT patterns have no `assertions.csv`** — pre-2021 schema, assertions inline in `tests.csv`
   with a `"2:"` priority prefix. A naive fetcher silently loses a third of the corpus *including both
   patterns carrying the unsatisfiable assertions*. Tests in `aria-at-data` fail loudly if this regresses.
+- **Line-ending churn re-renders untouched code as authored, and a human reviewer cannot tell.**
+  Measured 2026-08-21 on the STABLE-5 branches. MOS-1850 had stripped CRLF from ten files that
+  carry it on `develop` and MOS-1913 from three, so every line in those files showed as changed:
+  **859/718 where the real diff is 80/16**, and 792/467 where it is 334/9. The 08-21 review
+  reported commented-out code in `Section.tsx` — one of MOS-1913's stripped files — and the block
+  turned out to pre-exist on `develop`. The reviewer was reading a whole-file re-render, not a
+  rewrite. A second, quieter form: MOS-1912, MOS-1917 and MOS-1929 *appended LF lines* into
+  uniformly-CRLF files, leaving them mixed; a manual sweep the same day looked only for wholesale
+  stripping and missed all four files. `node scripts/check-diff-hygiene.mjs --repo <path> --base
+  <ref>` fails on both forms, and on a diff that whitespace inflates 2x or more.
+- **"Match the neighbouring code" is not enough when the neighbour is stale.** MOS-1850 forwarded a
+  checkbox's accessible name through MUI's `inputProps`, having correctly read a neighbour first —
+  `RadioButton.tsx` uses it to forward `required`. That neighbour is the package's one remaining
+  deprecated holdout; twelve other files already used `slotProps`. `@mui/material@7.3.8` resolves
+  the pair as `slotProps.input ?? inputProps`, so the fix worked, the oracle's PASS was correct
+  and the VoiceOver review was correct — **and any later caller passing `slotProps.input` for an
+  unrelated reason would silently drop the accessible name, with no test failing.** Not a false
+  pass; a latent one. The dependency's own type declarations knew, which is why the hygiene check
+  asks them rather than asking a sibling component.
 - **Playwright's ARIA snapshot is not the accessibility tree.** An `AriaNode` carries no accessible
   description, no range values (`valuenow`/`valuetext`/min/max), no posinset/setsize/editable, and no
   `aria-required`/`aria-current`/`aria-invalid` — verified in Playwright's own source. **78 of 395

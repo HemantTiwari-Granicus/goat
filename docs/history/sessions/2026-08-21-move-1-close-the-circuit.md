@@ -134,10 +134,48 @@ JSDoc carrying WCAG citations where host prop docs are descriptive.
   (108,087 / $0.0538), and the screen-reader plan no longer routes through the deleted 7-candidate
   slate dry-run.
 
+## The guard that would have caught both mechanical findings
+
+`scripts/check-diff-hygiene.mjs --repo <path> --base <ref>`, with 52 tests in
+`eval/diff-hygiene`. FAIL is reserved for findings with no judgment in them — line-ending churn,
+and whitespace inflating a diff 2x or more. Comment volume, disabled-looking code and deprecated
+identifiers are warnings that name the lines and stay out of the way, because "does the host
+comment this sort of thing" is a judgment about a codebase and this script makes none.
+
+Against the pre-rework MOS-1850 it reproduces both manual findings exactly: ten files `crlf -> lf`,
+859/718 against 152/11, a 9.67x inflation, and `inputProps` named with MUI's own replacement text.
+
+**Then it found a class the manual sweep had missed.** MOS-1912, MOS-1917 and MOS-1929 had
+*appended LF lines* into files that are uniformly CRLF, leaving four files mixed. The manual sweep
+looked only for files stripped of CRLF outright. Those four are fixed on their branches, target
+tests re-run green, and all five branches now pass.
+
+Two design choices, both from getting them wrong first:
+
+- **Index only the packages the changed files import**, resolved from each file's own directory.
+  Walking `<repo>/node_modules` instead indexed 454 names on a pnpm workspace, none of them MUI's,
+  and missed the single case the check was written for — while printing "454 names indexed", which
+  reads as thorough. An index that cannot reach the package under test is a check that cannot fail.
+- **Keep only deprecations that name a migration.** `lib.dom` marks dozens of legacy members
+  `@deprecated` with nothing but an MDN link. `name`, `value` and `description` drowned the real
+  hit 12 to 0.
+
+Three states are reported separately, because collapsing them would hide a broken install behind a
+quiet result: no package resolved, packages resolved but no rule to apply, and rules applied with
+no hit. The admitted gap is written at the top of `deprecations.mjs` — the index covers imports of
+the *changed* files, so a prop declared in an untouched types file is out of reach. After the
+rework, MOS-1850 is itself an example: `Checkbox.tsx` no longer imports `@mui/material` directly.
+
+The brief template gains rules 9–12 from the 08-21 directives, and a line telling the fixer to
+clear every hygiene FAIL. That change moved the C5 fixture, which the morning's byte-pin caught
+immediately, and two grounding numbers with it — min density 0.114 → 0.091, filler 0.031 → 0.025.
+Density is measured against a context built from the whole brief, so a longer standing-rules block
+enlarges the denominator without adding ticket vocabulary. The lint did not change; the corpus did.
+
 ## Instrument state
 
-`pnpm test` 43/43 exit 0 · `pnpm typecheck` 35/35 · phase2 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED ·
-phase4 38/38 decidable.
+`pnpm test` 44/44 exit 0 · `pnpm typecheck` 36/36 · phase2 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED ·
+phase4 38/38 decidable. The two new task counts are `eval-diff-hygiene`.
 
 ## What is next, and who owns it
 
@@ -147,5 +185,5 @@ phase4 38/38 decidable.
 | 2 | Authorize push + PRs for the five | **Shri** |
 | 3 | The two comment judgments above | **Shri** |
 | 4 | B3-minimal — wire `FixerPort → oracle → evidence → wcag drive` | bot |
-| 5 | D-culture rules into the brief template, plus a deprecation check and a CRLF guard | bot |
+| 5 | ~~D-culture rules into the brief template, plus a deprecation check and a CRLF guard~~ — done, this session | bot |
 | 6 | B4 classifier accounting, so a per-ticket dollar number is complete | bot |
