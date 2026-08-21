@@ -159,6 +159,44 @@ and the campaign's `tier` are the same thing, the scorecard cannot measure predi
 difficulty and should stop claiming to. If they are different, the fix is to delete the `??`, not
 to validate on top of it. Findings 3, 4 and 5 all hang off that one line.
 
+## 3c. B4 built — verified by my own runs, refutation still pending
+
+**Every number below I re-ran myself; none is taken from the report.**
+
+| Check | Result |
+|---|---|
+| `pnpm test` — turbo tasks | **44 successful, 44 total** |
+| `pnpm test` — overall | **FAILS**, on one gate, for one reason — see below |
+| `node eval/phase2/run.mjs` | **7 SOLVED / 2 REFUSED / 1 FIX-REFUSED** — expected |
+| `node eval/phase5/run.mjs` | **7 PR-READY / 3 escalated / 0 false PASSes** — expected |
+| Remit | **0 files** touched in `packages/driver`, `packages/a11y-verify`, `docs/` or `eval/` |
+| `accounting` required on both arms | Yes — `types.ts:371` and `:378`, no optional marker |
+| Summing across attempts | Exercised in all four directions: measured+measured is measured, **every combination involving an unavailable comes back unavailable** |
+
+**The one gate failure is my fault, not the job's.** My brief told it to write
+`SESSION-REPORT-B4.md` at the worktree root, and `check-repo-shape.mjs` fails the build on any root
+markdown file. I moved the file aside and re-ran: the shape gate passes and the link gate passes.
+**That file is the only failure.** The job also flagged the contradiction itself rather than hiding
+it or quietly editing the gate — which is the behaviour the standing rules ask for. The template is
+now fixed and the trap is recorded in [traps.md](../../traps.md).
+
+**The report is notably stronger than B5's.** It ran three mutations to prove its tests can fail —
+including planting the exact confident-`$0.00` defect the brief named — it explains why one existing
+test was rewritten rather than weakened (its premise became false by contract, and the replacements
+assert exact values where the old one used `toBeGreaterThan(0)`), and it names four things it could
+not verify. **I checked its most self-critical claim and it holds:** runtime imports of `runner`
+inside `fix-agent` went from **2 files to 3**, so "pre-existing, deepened slightly" is accurate.
+That is still a latent packaging defect — `@wcag-bot/runner` is a **devDependency** of `fix-agent`
+while supplying runtime values — and it predates this branch.
+
+**The honest limit, in the job's own words:** no run with a real model happened, so **the first
+end-to-end citable dollar is still unmeasured**, and `classifyLive`'s new `accounting` is produced
+and tested but consumed by nothing yet.
+
+**No verdict yet.** B5 looked good to me too, and the refutation found thirteen findings. The
+cross-family refutation of B4 (`gpt-5.3-codex-xhigh`) was still running when this was written.
+**Do not merge before reading it.**
+
 ## 4. What is ready to go, and what needs Shri
 
 **Ready — briefs written and linted, not launched:**
