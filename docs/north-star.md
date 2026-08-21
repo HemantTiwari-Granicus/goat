@@ -65,13 +65,39 @@ Four planes, which are literally Shri's list:
 
 - **ARIA** → rule checks (axe/ACT) on the rendered page.
 - **Keyboard** → driven interaction: tab order, focus visibility, activation, escape.
-- **VoiceOver** → accessibility tree + Virtual Screen Reader + ARIA-AT priority-1 announcement
-  assertions.
+- **Screen reader** → accessibility tree + Virtual Screen Reader + ARIA-AT priority-1 announcement
+  assertions + a **source-derived verbalization model** (`@wcag-bot/at-vocab`, added 2026-08-16):
+  NVDA, JAWS **and VoiceOver** rules read out of their shipped source, string tables and resource
+  bundles, which render the tree the gates already read into a predicted utterance. It runs no AT
+  and never will. It may annotate, abstain, or fail; it has no return shape that can produce a PASS.
 - **Functionality** → the target repo's own tests still pass; the component still behaves.
 
 Per-fix verification stays virtual — that is what makes the loop fast. Fidelity is **measured,
 not assumed**: an offline harness replays fix samples under real VoiceOver (guidepup) and
 back-tests the verifier against QE-decided tickets, automating exactly what Shri did by hand.
+
+**The VoiceOver question, stated so it stops being ambiguous.** The goal is that nobody hand-drives
+VoiceOver *inside the bot's loop* — that is what the plane above is for, and it is the right
+target. It is **not** the claim that QE stops verifying with VoiceOver. QE is the ground truth
+(§2), QE runs VoiceOver, and no internal plane going green is a QE verdict. The only mechanism that
+ever lightens a human gate is the ladder in §7: per class, from ledger rows, demoted automatically
+by one false pass.
+
+**What modelling VoiceOver actually bought — and it was not more confidence.** The first version of
+the model covered NVDA and JAWS only, and it was wrong in a way that would have shipped: those two
+agree word-for-word on `check box`, `edit`, `graphic` and `not checked`, so all four looked like
+safe cross-reader assertions. VoiceOver says `checkbox`, `text field`, `image` and `unchecked`.
+Assertions authored from the two Windows readers would have failed **on the reader that decides the
+QE verdict**, and the failures would have read as page defects. Adding the third reader *shrank* the
+set of phrases the verifier is allowed to assert. That is the correct direction, and it is the
+argument for the model: it makes the disagreement visible before a PR does.
+
+Two limits stay, stated rather than buried. VoiceOver's *words* are extracted from shipped
+resources; the *order* it assembles them in lives in a compiled binary and is unknown, so VoiceOver
+projections are a word set with no sequence until a calibration run pins it — about an hour on a
+Mac, since VoiceOver exposes the rendered utterance over AppleScript. And every citation in the
+package still awaits a re-read from inside this repo's own refutation loop, which is why the model
+can describe and abstain but not yet accuse.
 
 Two invariants, both load-bearing:
 

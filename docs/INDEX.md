@@ -41,6 +41,10 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 
 - [`docs/plans/2026-08-15-batch-two-headless.md`](./plans/2026-08-15-batch-two-headless.md) — batch two: ten mosaic tickets, headless Claude Code, smarter every commit.
 - [`docs/plans/2026-08-15-repo-reorg.md`](./plans/2026-08-15-repo-reorg.md) — this repo-reorganization plan.
+- [`docs/plans/2026-08-16-screen-reader-verification.md`](./plans/2026-08-16-screen-reader-verification.md) — screen-reader ground truth into the verifier: phases, constraints, no AT in the loop.
+- [`docs/plans/2026-08-20-at-vocab-recheck-worksheet.md`](./plans/2026-08-20-at-vocab-recheck-worksheet.md) — self-contained citation re-read worksheet for the research Mac; flipping `recheck` is what lets at-vocab accuse.
+- [`docs/plans/2026-08-20-reader-confidence-mining.md`](./plans/2026-08-20-reader-confidence-mining.md) — what full confidence on NVDA/JAWS is made of, and the three free observation channels nobody had mined; 12,432 recorded utterances, now harvested.
+- [`docs/plans/2026-08-20-close-the-circuit.md`](./plans/2026-08-20-close-the-circuit.md) — the rethink: confidence is minted only by QE verdicts, the denominator is zero, so close the ticket→QE circuit before improving any island; freezes at-vocab mining and driver build-out; four decisions for Shri.
 - [`docs/plans/capabilities-plan.md`](./plans/capabilities-plan.md) — capabilities plan: real ATs, geometry, cross-browser.
 - [`docs/plans/phase3.md`](./plans/phase3.md) — Phase 3: ticket prose → compile key + params.
 - [`docs/plans/phase5.md`](./plans/phase5.md) — Phases 4+5: the spine, ticket in, PR or escalation out.
@@ -57,6 +61,11 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 ## docs/research/ (external reference material)
 
 - [`docs/research/axe-rules.md`](./research/axe-rules.md) — local scrape cache of upstream axe rule descriptions.
+- [`docs/research/screen-reader-ground-truth.md`](./research/screen-reader-ground-truth.md) — source-verified NVDA/JAWS/VoiceOver verbalization model + simulator spec, landed 2026-08-16.
+- [`docs/research/screen-reader-data-gaps.md`](./research/screen-reader-data-gaps.md) — the mining list: every reader claim not yet checked, tiered by what it costs to close.
+- [`docs/research/nvda-source-recheck-2026-08-20.md`](./research/nvda-source-recheck-2026-08-20.md) — NVDA's own source re-read at the pinned commit; 8 defects found, and the extractor + test that keep them found.
+- [`docs/research/m1-model-vs-recordings-2026-08-20.md`](./research/m1-model-vs-recordings-2026-08-20.md) — the model against 12,432 recorded utterances: 3 JAWS role words wrong, and `slider` leaves the safe-assertion set.
+- [`docs/research/jaws-artifacts-recheck-2026-08-20.md`](./research/jaws-artifacts-recheck-2026-08-20.md) — JAWS's shipped files re-read from the hash-verified installer payload; 12 defects found, and the extractor + test that keep them found.
 
 ## docs/history/handoffs/
 
@@ -117,5 +126,8 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 - [`docs/history/sessions/2026-08-15-ledger-repair.md`](./history/sessions/2026-08-15-ledger-repair.md) — L0 ledger: eight integrity defects fixed, the degenerate-fingerprint blocker pinned and deferred.
 - [`docs/history/sessions/2026-08-15-parallel-plans-session.md`](./history/sessions/2026-08-15-parallel-plans-session.md) — cost ladder + repo reorg run in parallel; the rename to `goat`.
 - [`docs/history/sessions/2026-08-16-branch-verification.md`](./history/sessions/2026-08-16-branch-verification.md) — six idle branches verified: two merged, the G1 pointer reset extracted, L-stack stacking measured.
+- [`docs/history/sessions/2026-08-16-at-vocab.md`](./history/sessions/2026-08-16-at-vocab.md) — P0: the NVDA/JAWS/VoiceOver verbalization package; adding VoiceOver shrank the safe-assertion set. Number-neutral on all four instruments.
+- [`docs/history/sessions/2026-08-20-headless-claude-batch.md`](./history/sessions/2026-08-20-headless-claude-batch.md) — the `claude-code` provider (B1) plus the first headless cost measurement: ten mosaic tickets at a mean 290,250 tokens / $0.0834, and the two envelope traps behind them.
+- [`docs/history/sessions/2026-08-21-stable5-review-verdicts.md`](./history/sessions/2026-08-21-stable5-review-verdicts.md) — the first human verdicts: 5/5 STABLE-5 implementations approved, zero false passes; two standing directives ($5/ticket cap gliding to sub-$1, host coding culture); MOS-1850 rework is the GATE A drill.
 - [`docs/history/sessions/2026-08-15-s0-skills.md`](./history/sessions/2026-08-15-s0-skills.md) — S0: the skill file format, rule-key loader, and the first skill (dialog/modal focus).
 - [`docs/history/sessions/2026-08-15-skills-repair.md`](./history/sessions/2026-08-15-skills-repair.md) — S0 repair: schema fail-open, prompt-structure injection, and the silent skills-on eval baseline.

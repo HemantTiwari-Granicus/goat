@@ -18,13 +18,32 @@ until there is one.
 
 ## Now
 
-| # | Item | Why it is first |
-|---|---|---|
-| 1 | **The `wcag classify` dry-run of the 7-candidate slate** | The last unchecked prerequisite in [ticket-calibration.md](./ticket-calibration.md) §7 before T1 can start |
-| 2 | **Campaign scaffolding** — `campaign/` scorecard template with the §3.2 prediction block, ledger-ON wiring, T5 selection script | §7 prerequisite; small |
-| 3 | **Phase-A QE session convention agreed with Shri** | Human-only. "First-pass" has to mean the same thing every time or the 90% is unmeasurable |
-| 4 | **The comment + state watcher** | §7 prerequisite, and required by the two-gate contract itself: no interactive session can sit at a QE gate that fires days after merge |
-| 5 | **Review the five STABLE-5 branches** | Human-only (Safari + VoiceOver). Until these are reviewed the ledger denominator stays zero, and *everything* below is sequenced against nothing |
+**Rewritten 2026-08-16.** This queue is now the build list of
+[plans/2026-08-15-batch-two-headless.md](./plans/2026-08-15-batch-two-headless.md) §4 — the live plan
+for the ten fresh mosaic tickets — carried over with its own B-numbers so the two documents cannot
+drift apart. It replaces a queue that listed neither B1, B3 nor B4, one of which the plan itself calls
+its critical path. Measured the same day: **none of the eight build items exists.**
+
+| # | Item | Owner | Why it is first |
+|---|---|---|---|
+| 1 | **B1 — the `claude-code` provider** | cursor | Batch two's engine does not exist. `PROVIDERS` at `packages/fix-agent/src/provider-select.ts:96` holds `cursor-agent` (built) plus `bedrock` and `anthropic-api` (both `planned`); there is no `claude-code` entry. B3's `FixerPort` needs it, and B2 and B8 are blocked behind it |
+| 2 | **B2 — re-measure [ADR 0005](./decisions/0005-effective-tokens.md) on the Claude envelope** | cursor | Three runs, same prompt, checking `input` and `cacheRead` are disjoint for Claude as they measured for cursor. Gates *any* before/after cost claim, so it lands before the batch, not after |
+| 3 | **B3 — wire the driver** | cursor | **The plan's own critical path, and nothing calls it today**: `@wcag-bot/driver` (3,188 lines) and `@wcag-bot/dossier` have **zero consumers** across every package — verified 2026-08-16. Wiring means real `FixerPort` / `RefuterPort` / `JudgmentCaller`, telemetry sink, oracle and gate runners, and a `wcag drive` CLI entry. It is also the ~35% cost lever: ten tickets at STABLE-5's interactive shape is ≈94M tokens |
+| 4 | **B4 — `ClassifierResult` accounting field** | cursor | Classify's model spend drops at the seam, so any run including classify reports INCOMPLETE **by design**. Batch two cannot produce a citable cost number until this closes |
+| 5 | **B5 — campaign scaffolding** — `campaign/` scorecard with the §3.2 prediction block, ledger-ON wiring, tier/selection script | cursor | Small, and parallel to B3. The prediction block has to be frozen *before* T6 intake or the first scorecard grades nothing |
+| 6 | **B6 — the comment + state watcher, Phase-A form** | cursor | Required by the two-gate contract itself: no interactive session can sit at a QE gate that fires days after merge. The Phase-B form (GitHub PR + Jira workflow-state polling) must exist before the first real PR opens, not before T6 |
+| 7 | **B7 — ADR 0006 (the batch-two engine is `claude-code`) + the engine lines in north-star §5 and ticket-calibration §2** | cursor | The engine swap is an amendment to two standing docs, never a quiet change. `docs/decisions/` currently stops at 0005 |
+| 8 | **Phase-A QE session convention agreed** | **Shri** | Human-only. "First-pass" has to mean the same thing every time or the 90% is unmeasurable |
+| 9 | **Review the five STABLE-5 branches** | **Shri** | Human-only (Safari + VoiceOver). Until these are reviewed the ledger denominator stays zero and *everything* below is sequenced against nothing. Grades batch one, and carries the GATE A rework-loop drill |
+
+B8 (recalibrating `DEFAULT_CALL_ESTIMATES` from measured telemetry) runs *during* the batch, off the
+first two tickets, then freezes for the window — a cap that moves mid-window is a finding.
+
+**Dropped 2026-08-16: the `wcag classify` dry-run of the "7-candidate slate."** The slate was never
+written down — the phrase appears in this file and in `ticket-calibration.md` §7 and no list of seven
+tickets exists anywhere in the repo. Batch two §2 replaces it with a fresh read-only intake pull of
+open unblocked `MOS-*` tickets, tiered, then classified through the real seam at its own §5 triage
+gate. A prerequisite nobody can execute is not a prerequisite.
 
 ## Next
 
@@ -39,9 +58,13 @@ until there is one.
 | **Stale `56 of 395`** (was A9) | Still live at `packages/a11y-verify/src/gates/cdp-ax-tree.ts:39` and `substrate/playwright.ts:11`; the number is 78. A wrong number in an abstention message a triager reads |
 | **A7 — an ADR for what "Safari" means** | Playwright WebKit or real Safari sizes all of workstream A and half of B. One hour to decide, expensive to discover mid-build |
 
-**Then the ladder itself** — T1 onward, per [ticket-calibration.md](./ticket-calibration.md). Batch
-two runs headless on the driver merged 2026-08-15, at the §9 cost target of 3–4M tokens/ticket
-expected, 2–3M stretch.
+**Then batch two itself** — **T6 onward**, ten fresh mosaic tickets per
+[plans/2026-08-15-batch-two-headless.md](./plans/2026-08-15-batch-two-headless.md), governed by
+[ticket-calibration.md](./ticket-calibration.md) §§1, 3–6, 8–9. Corrected 2026-08-16: this line
+used to read "T1 onward", but T1–T5 is batch one — MOS-1850, MOS-1912, MOS-1913, MOS-1917 and
+MOS-1929 built, MOS-1908 abstained. All ten of batch two stay on mosaic and the apex profile-swap
+pair moves to T11–T12. Runs headless on the driver **once B1–B3 wire it**, at the §9 cost target of
+3–4M tokens/ticket expected, 2–3M stretch.
 
 ## Later — and only on evidence
 
@@ -89,6 +112,29 @@ in place; session report
 pointer reset extracted from `learn/FP-abstain` and verified number-neutral (calibration byte-identical,
 phase2/phase4 byte-identical, phase5 verdict-identical, all run-vs-run on one tree) · L1/L2/S1 confirmed
 frozen, with the L2-contains-L1 stacking measured and recorded.
+
+**P0 of the screen-reader plan** ([plan](./plans/2026-08-16-screen-reader-verification.md); session
+report [2026-08-16-at-vocab.md](./history/sessions/2026-08-16-at-vocab.md)): `@wcag-bot/at-vocab`
+ships — **NVDA, JAWS and VoiceOver** role, state, suppression and verbosity vocabulary with the
+utterance projector and the C1-safe consumer API. Consumed by nothing, per the plan's own exit
+condition. Verified number-neutral on all four instruments run-vs-run, twice: phase2 and phase4
+diffed byte-identical, phase5 7 PR-READY / 3 escalated / 0 false PASS, calibration 0/106 false-PASS,
+`pnpm test` 43/43 with both doc gates green.
+
+**The measured finding:** adding VoiceOver **shrank** the cross-reader safe-assertion set. NVDA and
+JAWS agree word-for-word on `check box`, `edit`, `graphic` and `not checked`; VoiceOver says
+`checkbox`, `text field`, `image`, `unchecked`. Assertions authored from the two Windows readers
+would have failed on the reader that decides the QE verdict and looked like page defects. A third
+confidence axis was also forced into the model: VoiceOver's words are extracted, its *assembly
+order* is inside a compiled binary, so projections are complete and unordered simultaneously.
+
+**Blocked, cheapest first.** The VoiceOver order calibration is ~1 hr on this Mac (AppleScript
+`content of last phrase`) and needs a human to enable AppleScript control in VoiceOver Utility — a
+system accessibility setting. Every citation is still `recheck: pending`, so the package describes
+and abstains but cannot report a defect; lifting that needs the NVDA checkout and the JAWS installer
+from the external research workspace. P1 (authoring/evidence consumers) and P2 (Gate 0 emission, the
+only verdict-affecting phase) are unstarted by design — P2 is sequenced behind the Next safety items
+unless Shri calls it forward.
 
 ## Done — 2026-08-15
 

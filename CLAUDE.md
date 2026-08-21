@@ -22,7 +22,8 @@ truth — not the oracle, not the gates, not any internal number.
 
 1. **The verifier is the product.** Four planes, which are Shri's own list: ARIA (rule checks on
    the rendered page), keyboard (driven interaction), VoiceOver (AX tree + Virtual Screen Reader +
-   ARIA-AT priority-1 assertions), functionality (the target repo's own tests still pass).
+   ARIA-AT priority-1 assertions + a source-derived NVDA/JAWS verbalization model), functionality
+   (the target repo's own tests still pass).
    Engineering goes into verification, not into making the fixer cleverer — a fix→re-scan loop over
    a weak oracle measured *zero* improvement over one-shot at +52% cost.
 2. **The fixer is agent-first, verifier-gated.** An LLM agent reads the ticket, edits, runs the
@@ -40,7 +41,25 @@ truth — not the oracle, not the gates, not any internal number.
 
 - **No NVDA, no JAWS, no VoiceOver in the loop** — browser AX tree + a simulator + ARIA-AT
   priority-1 assertions, which are AT-agnostic by construction. Measured: **393 of 395 (99.5%)**
-  are satisfiable without a real AT.
+  are satisfiable without a real AT. Since 2026-08-16 there is also a *modelled* reader plane —
+  [`@wcag-bot/at-vocab`](./packages/at-vocab/README.md), NVDA, JAWS and VoiceOver verbalization
+  derived from their shipped source, string tables and resource bundles — which still runs no AT:
+  it renders the tree the gates already read into a predicted utterance.
+- **Skipping manual VoiceOver in the bot's own loop is the goal; removing QE's VoiceOver gate is
+  not.** Those are different claims and only the first is bought. **QE is ground truth and QE runs
+  VoiceOver**; a reader plane going green is not a QE verdict, and the ladder (north-star §7) is
+  the only mechanism that ever lightens a human gate — per class, from ledger rows.
+- **A third reader shrinks the safe-assertion set; it does not grow it.** Measured the day
+  VoiceOver was added: NVDA and JAWS agree word-for-word on `check box`, `edit`, `graphic` and
+  `not checked`, so all four read as safe cross-reader phrases. VoiceOver says `checkbox`,
+  `text field`, `image`, `unchecked`. Assertions authored from the two Windows readers would have
+  failed on the reader that decides the QE verdict and looked like page defects. Assert only what
+  `stableSemanticUnits` returns; `DIVERGENCES` and `VOICEOVER_ROLE_DIVERGENCES` are the receipts.
+- **Words and word-order are separate claims.** VoiceOver's vocabulary is extracted from shipped
+  resources; the order it assembles an utterance in is inside a compiled binary and is *not known*.
+  So a VoiceOver projection is a word set with no sequence, and anything that renders or asserts a
+  sequence must gate on `ordering`. Closing it is ~an hour on a Mac — VoiceOver returns the rendered
+  utterance over AppleScript — and it is the cheapest item in `CALIBRATION_QUEUE`.
 - **No RAG, no vector store, no embeddings.** Gate 0 produces a *key*, so retrieval is dictionary
   lookup. Similarity search also makes the eval non-reproducible.
 - **No agent framework.** Fixed gates + a bounded loop = ordinary control flow and a queue.
@@ -117,6 +136,13 @@ the build if this is violated.
 
 ## Working here
 
+- **Explain in simple words.** Short sentences. Plain English first; if a technical term is
+  genuinely needed, define it in the same sentence you first use it. Prefer a concrete example over
+  an abstract description. When something is blocked, say what is blocked, who has to do what, and
+  how long it takes — in that order. This governs *prose*, never rigour: keep the exact numbers, the
+  measured findings and the honest caveats, and just say them plainly. A correct answer nobody can
+  act on has failed. (Added 2026-08-16 at Shri's request, after a handoff that said "assembly
+  order" and "confidence axis" without unpacking either.)
 - **Cursor builds, Claude adjudicates and merges.** Every change is gate-verified and
   adversarially refuted by a **different model family** before merge — green gates alone are not a
   merge bar. On 2026-08-15, six of six branches under refutation came back with real defects, every

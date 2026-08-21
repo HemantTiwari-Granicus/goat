@@ -24,6 +24,20 @@ fixture score — is the calibration.
 
 ## 2. The ladder
 
+> **Amended 2026-08-16 — the seat assignments in the table below are history.** Batch one
+> (STABLE-5) built **MOS-1850, MOS-1912, MOS-1913, MOS-1917 and MOS-1929**, and abstained on
+> **MOS-1908** as `too-vague`. So T1–T4 as written name work that is already done or already
+> refused, and T3 is listed as an easy `pattern:` key when the bot in fact refused it on ticket
+> quality. On Shri's directive the live plan is
+> [plans/2026-08-15-batch-two-headless.md](./plans/2026-08-15-batch-two-headless.md): **ten fresh
+> runs, T6 onward, all ten staying on mosaic**, with the apex profile-swap pair deferred to
+> T11–T12 — the fallback this section's own rules already allow. Its §2 **selection rule**
+> replaces the named tickets below; the ten are chosen from a fresh intake pull, not from this
+> table.
+>
+> **Everything else in this document still governs** — §1, §3, §3a, §3b, §4, §5, §6, §8 and §9 are
+> unchanged, and so are the rules under the table. Only the seat assignments moved.
+
 | Ticket | Target | Selection | Verdict by |
 |--------|--------|-----------|------------|
 | **T1** | mosaic clone | MOS-1850 (`act:e086e5`, easy) | Shri as QE |
@@ -237,18 +251,28 @@ the loop (§8).
 - [x] Generation-4 tagged; clean-install 1878 green (docs/history/generations/GENERATION-4.md)
 - [x] Clone environment verified end-to-end; acceptance harness live and proven on the real
       tooltip defect
-- [ ] `wcag classify` dry-run of the 7-candidate slate on the gen-4 binary (the current step)
-- [ ] Campaign scaffolding (small cursor task): `campaign/` scorecard template with the
-      §3.2 prediction block, ledger-ON wiring in the campaign runner/checklist, T5 selection
-      script (backlog → first NOT_COVERED classification)
+- **~~`wcag classify` dry-run of the 7-candidate slate on the gen-4 binary~~ — dropped
+      2026-08-16.** The slate was never written down: the phrase appears here and in the roadmap,
+      and no list of seven tickets exists anywhere in the repo. Batch two §2 replaces it with a
+      fresh read-only intake pull of open unblocked `MOS-*` tickets, tiered, then classified
+      through the real seam at that plan's §5 triage gate. A prerequisite nobody can execute is
+      not a prerequisite
+- [ ] Campaign scaffolding (small cursor task; batch two B5): `campaign/` scorecard template
+      with the §3.2 prediction block, ledger-ON wiring in the campaign runner/checklist, and the
+      tier/selection script (backlog → tiers → the NOT_COVERED seat pick). Not started —
+      `campaign/` does not exist as of 2026-08-16. The seat used to be called "T5"; with batch
+      one occupying T1–T5 it is now simply *at least one NOT_COVERED ticket inside the ten*
 - [ ] Phase-A QE session convention agreed with Shri (what he checks, in what order, so
       first-pass means the same thing every time)
 - [ ] Comment + state watcher (small cursor task): Phase A = comment-shaped notes channel;
       Phase B/C = GitHub PR review-comment polling **and** Jira ticket-comment +
       workflow-state polling (testing → rework transitions re-open the run); rework-round
       caps as config
-- [ ] Headless batch driver (small cursor task, before batch two/T6): a thin per-ticket
-      driver replaces the interactive orchestrator session; judgment stays in fresh
+- [ ] Headless batch driver — **re-sized 2026-08-16: L, and the critical path, not "a small
+      cursor task"** (batch two B3). The skeleton merged 2026-08-15 but is **unwired**:
+      `@wcag-bot/driver` (3,188 lines) and `@wcag-bot/dossier` have zero consumers across every
+      package. Wiring it means real `FixerPort` / `RefuterPort` / `JudgmentCaller`, telemetry
+      sink, oracle and gate runners, and a `wcag drive` CLI entry. Judgment stays in fresh
       short-context Claude calls; stop-the-line is a hard abort (§9 lever 1)
 - [ ] (parallel, non-blocking) Org ask started by Shri: `wcag-bot` service account
       (GitHub + Jira) — the production identity; ladder PRs run under Shri's account
