@@ -1,0 +1,32 @@
+{
+  "name": "@wcag-bot/watcher",
+  "version": "0.0.1",
+  "description": "The comment + state watcher: reads the PR thread and the Jira ticket, decides which documented driver trigger fired, and fails closed on anything it cannot read. Read-only, holds no credential.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "wcag-watch": "./dist/bin/watch.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@wcag-bot/driver": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}

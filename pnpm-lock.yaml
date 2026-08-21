@@ -420,6 +420,16 @@ importers:
         specifier: workspace:*
         version: link:../gate0
 
+  packages/watcher:
+    dependencies:
+      '@wcag-bot/driver':
+        specifier: workspace:*
+        version: link:../driver
+    devDependencies:
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
 packages:
 
   '@axe-core/playwright@4.12.1':

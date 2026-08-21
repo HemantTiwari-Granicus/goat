@@ -18,20 +18,20 @@ until there is one.
 
 ## Now
 
-**Rewritten 2026-08-16.** This queue is now the build list of
+**Rewritten 2026-08-16**; B1 and B6 struck through as they landed. This queue is now the build list of
 [plans/2026-08-15-batch-two-headless.md](./plans/2026-08-15-batch-two-headless.md) §4 — the live plan
 for the ten fresh mosaic tickets — carried over with its own B-numbers so the two documents cannot
 drift apart. It replaces a queue that listed neither B1, B3 nor B4, one of which the plan itself calls
-its critical path. Measured the same day: **none of the eight build items exists.**
+its critical path. Measured 2026-08-16: none of the eight build items existed. **Two now do — B1 (08-21) and B6 (08-21).**
 
 | # | Item | Owner | Why it is first |
 |---|---|---|---|
 | 1 | ~~**B1 — the `claude-code` provider**~~ **Done 2026-08-21** — built 08-20, committed 08-21 (`2604998`) with the shared spawn seam | — | Batch two's engine does not exist. `PROVIDERS` at `packages/fix-agent/src/provider-select.ts:96` holds `cursor-agent` (built) plus `bedrock` and `anthropic-api` (both `planned`); there is no `claude-code` entry. B3's `FixerPort` needs it, and B2 and B8 are blocked behind it |
 | 2 | **B2 — re-measure [ADR 0005](./decisions/0005-effective-tokens.md) on the Claude envelope** | cursor | Three runs, same prompt, checking `input` and `cacheRead` are disjoint for Claude as they measured for cursor. Gates *any* before/after cost claim, so it lands before the batch, not after |
-| 3 | **B3 — wire the driver** | cursor | **The plan's own critical path, and nothing calls it today**: `@wcag-bot/driver` (3,188 lines) and `@wcag-bot/dossier` have **zero consumers** across every package — verified 2026-08-16. Wiring means real `FixerPort` / `RefuterPort` / `JudgmentCaller`, telemetry sink, oracle and gate runners, and a `wcag drive` CLI entry. It is also the ~35% cost lever: ten tickets at STABLE-5's interactive shape is ≈94M tokens |
+| 3 | **B3 — wire the driver** | cursor | **The plan's own critical path.** `@wcag-bot/dossier` still has **zero consumers**; `@wcag-bot/driver` has exactly one as of 2026-08-21 — `@wcag-bot/watcher` (B6), which calls its six human-driven transitions and nothing else. Every stage port is still unimplemented. Wiring means real `FixerPort` / `RefuterPort` / `JudgmentCaller`, telemetry sink, oracle and gate runners, and a `wcag drive` CLI entry. It is also the ~35% cost lever: ten tickets at STABLE-5's interactive shape is ≈94M tokens |
 | 4 | **B4 — `ClassifierResult` accounting field** | cursor | Classify's model spend drops at the seam, so any run including classify reports INCOMPLETE **by design**. Batch two cannot produce a citable cost number until this closes |
 | 5 | **B5 — campaign scaffolding** — `campaign/` scorecard with the §3.2 prediction block, ledger-ON wiring, tier/selection script | cursor | Small, and parallel to B3. The prediction block has to be frozen *before* T6 intake or the first scorecard grades nothing |
-| 6 | **B6 — the comment + state watcher, Phase-A form** | cursor | Required by the two-gate contract itself: no interactive session can sit at a QE gate that fires days after merge. The Phase-B form (GitHub PR + Jira workflow-state polling) must exist before the first real PR opens, not before T6 |
+| 6 | ~~**B6 — the comment + state watcher**~~ **Done 2026-08-21**, straight to the Phase-B form — [`@wcag-bot/watcher`](../packages/watcher/README.md), 80 tests, driven against a real `TicketDriver` ([session report](./history/sessions/2026-08-21-b6-watcher.md)). Needs only B3's wiring to go live | — | Required by the two-gate contract itself: no interactive session can sit at a QE gate that fires days after merge. The Phase-B form (GitHub PR + Jira workflow-state polling) had to exist before the first real PR opens, not before T6 |
 | 7 | **B7 — ADR 0006 (the batch-two engine is `claude-code`) + the engine lines in north-star §5 and ticket-calibration §2** | cursor | The engine swap is an amendment to two standing docs, never a quiet change. `docs/decisions/` currently stops at 0005 |
 | 8 | **Phase-A QE session convention agreed** | **Shri** | Human-only. "First-pass" has to mean the same thing every time or the 90% is unmeasurable |
 | 9 | ~~**Review the five STABLE-5 branches**~~ **Done 2026-08-21** — 5/5 approved, zero false passes, rework drill run on MOS-1850 ([verdicts](./history/sessions/2026-08-21-stable5-review-verdicts.md), [rework](./history/sessions/2026-08-21-move-1-close-the-circuit.md)) | ~~**Shri**~~ | Human-only (Safari + VoiceOver). Until these are reviewed the ledger denominator stays zero and *everything* below is sequenced against nothing. Grades batch one, and carries the GATE A rework-loop drill |

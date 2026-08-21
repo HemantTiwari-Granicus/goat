@@ -264,10 +264,13 @@ the loop (§8).
       one occupying T1–T5 it is now simply *at least one NOT_COVERED ticket inside the ten*
 - [ ] Phase-A QE session convention agreed with Shri (what he checks, in what order, so
       first-pass means the same thing every time)
-- [ ] Comment + state watcher (small cursor task): Phase A = comment-shaped notes channel;
-      Phase B/C = GitHub PR review-comment polling **and** Jira ticket-comment +
-      workflow-state polling (testing → rework transitions re-open the run); rework-round
-      caps as config
+- [x] **Comment + state watcher — done 2026-08-21**, all three surfaces at once:
+      `@wcag-bot/watcher` ships the Phase-A notes channel, GitHub PR review/comment polling and
+      Jira comment + workflow-state polling, and the rework-round caps stay where they already
+      were — in the driver. It reads structural signals and one explicit `wcag-bot:` directive
+      and refuses to read prose; anything it cannot read parks the ticket rather than guessing.
+      Needs B3's wiring before it can move a real ticket
+      ([session report](./history/sessions/2026-08-21-b6-watcher.md))
 - [ ] Headless batch driver — **re-sized 2026-08-16: L, and the critical path, not "a small
       cursor task"** (batch two B3). The skeleton merged 2026-08-15 but is **unwired**:
       `@wcag-bot/driver` (3,188 lines) and `@wcag-bot/dossier` have zero consumers across every
