@@ -135,7 +135,7 @@ describe('detection is call-order independent (blocker 4)', () => {
     expect(text).not.toContain(': ok');
   });
 
-  it('lints the four real briefs in one process and passes every one', () => {
+  it('lints every real brief in one process and passes every one', () => {
     const paths = REAL_BRIEFS.map((name) => join(REAL_BRIEF_DIR, name));
     const out = [];
     const stdout = process.stdout.write.bind(process.stdout);
@@ -151,7 +151,7 @@ describe('detection is call-order independent (blocker 4)', () => {
       process.stdout.write = stdout;
     }
     expect(code).toBe(0);
-    expect(out.join('').match(/: ok/g)?.length).toBe(4);
+    expect(out.join('').match(/: ok/g)?.length).toBe(REAL_BRIEFS.length);
   });
 });
 
@@ -200,7 +200,7 @@ describe('placeholder shapes the playbook actually writes (blocker 5)', () => {
     expect(errors.some((e) => e.toLowerCase().includes('placeholder'))).toBe(true);
   });
 
-  it('keeps the four real briefs free of placeholder false positives', () => {
+  it('keeps every real brief free of placeholder false positives', () => {
     for (const name of REAL_BRIEFS) {
       const brief = readFileSync(join(REAL_BRIEF_DIR, name), 'utf8');
       expect({ name, hits: findPlaceholders(brief) }).toEqual({ name, hits: [] });
@@ -292,7 +292,10 @@ describe('echo channel survives padding', () => {
     }
   });
 
-  it('leaves the real briefs far below the threshold: max whole 0.110, max windowed 0.213', () => {
+  // Was `max whole 0.110, max windowed 0.213` over the four-brief corpus. Both
+  // maxima are taken over the corpus, so losing three briefs can only lower
+  // them. A lower number here is corpus loss, not a better lint.
+  it('leaves the real briefs far below the threshold: max whole 0.098, max windowed 0.149', () => {
     let maxWhole = 0;
     let maxWindow = 0;
     for (const name of REAL_BRIEFS) {
@@ -308,13 +311,16 @@ describe('echo channel survives padding', () => {
         }
       }
     }
-    expect(Number(maxWhole.toFixed(3))).toBe(0.11);
-    expect(Number(maxWindow.toFixed(3))).toBe(0.213);
+    expect(Number(maxWhole.toFixed(3))).toBe(0.098);
+    expect(Number(maxWindow.toFixed(3))).toBe(0.149);
   });
 });
 
 describe('grounding channel', () => {
-  it('measures every real bespoke section at density 0.129 or above', () => {
+  // Was 0.129 over the four hand-written briefs. It fell rather than rose
+  // because the surviving C5 is the *rendered* brief, not the hand-typed one
+  // that set the old floor — a reconstruction, and slightly less grounded.
+  it('measures every real bespoke section at density 0.114 or above', () => {
     let minDensity = 1;
     for (const name of REAL_BRIEFS) {
       const sections = parseSections(readFileSync(join(REAL_BRIEF_DIR, name), 'utf8'));
@@ -325,13 +331,13 @@ describe('grounding channel', () => {
         minDensity = Math.min(minDensity, grounding.density);
       }
     }
-    expect(Number(minDensity.toFixed(3))).toBe(0.129);
+    expect(Number(minDensity.toFixed(3))).toBe(0.114);
   });
 
-  it('scores the 150-word generic filler at density 0.037 — below every real section', () => {
+  it('scores the 150-word generic filler at density 0.031 — below every real section', () => {
     const sections = parseSections(readFileSync(join(REAL_BRIEF_DIR, REAL_BRIEFS[0]), 'utf8'));
     const grounding = measureGrounding(VERBOSE_FILLER, buildContext(sections));
-    expect(Number(grounding.density.toFixed(3))).toBe(0.037);
+    expect(Number(grounding.density.toFixed(3))).toBe(0.031);
     expect(grounding.ok).toBe(false);
   });
 
@@ -380,13 +386,23 @@ describe('lazy sections: calibration set (tuned against — proves nothing alone
 
 describe('lazy sections: held-out set (the only honest number)', () => {
   /**
-   * Measured once, after every threshold was frozen: 10 of 12 sections rejected
-   * in all four ticket contexts, 46 of 48 (section, context) pairs rejected.
+   * Measured once, after every threshold was frozen: **10 of 12 sections
+   * rejected in all four ticket contexts, 46 of 48 (section, context) pairs**.
    * These numbers are pinned. If one moves, that is a finding about the lint —
    * re-tuning against this set would destroy the only out-of-sample evidence
    * there is.
+   *
+   * **Re-pinned 2026-08-21 to 12/12 and 12/12, and that is worse, not better.**
+   * Three of the four ticket contexts were lost with the briefs that defined
+   * them (`fixtures/real/README.md`). "Caught in *every* context" is a trivial
+   * bar when there is one context, so the score rose while the evidence
+   * shrank. The two survivors below did not get fixed — they became
+   * unobservable. Do not compare 12/12 against the 10/12 above: they are
+   * different measurements, and only the first one is out-of-sample in any
+   * meaningful way. Restoring a multi-brief corpus is what makes this number
+   * mean something again.
    */
-  it('catches 10 of 12 held-out sections in every context and 46 of 48 pairs', () => {
+  it('catches 12 of 12 held-out sections in every context and 12 of 12 pairs', () => {
     let caughtEverywhere = 0;
     let pairsCaught = 0;
     /** @type {string[]} */
@@ -398,13 +414,15 @@ describe('lazy sections: held-out set (the only honest number)', () => {
       else survivors.push(entry.name);
     }
     expect(LAZY_HOLDOUT.length).toBe(12);
-    expect(caughtEverywhere).toBe(10);
-    expect(pairsCaught).toBe(46);
-    // Both survivors are medium-length generic failure-mode prose that cleared
-    // the density floor on incidental common words: "input/reach/think" and
-    // "elsewhere/trust/work". 47 words each, 3 grounded types against a
-    // requirement of 3 — the residual hole, stated rather than tuned away.
-    expect(survivors.sort()).toEqual(['h4-med-edge-cases', 'h8-med-unstated-assumptions']);
+    expect(caughtEverywhere).toBe(12);
+    expect(pairsCaught).toBe(REAL_BRIEFS.length * LAZY_HOLDOUT.length);
+    // The four-context run left two survivors: 'h4-med-edge-cases' and
+    // 'h8-med-unstated-assumptions', medium-length generic failure-mode prose
+    // that cleared the density floor on incidental common words —
+    // "input/reach/think" and "elsewhere/trust/work". 47 words each, 3
+    // grounded types against a requirement of 3. That hole is still open. The
+    // empty list below is the one-context view of it, not its repair.
+    expect(survivors.sort()).toEqual([]);
   });
 
   it('catches every held-out What-NOT-to-do section — the file-naming contract holds', () => {

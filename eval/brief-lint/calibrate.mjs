@@ -4,9 +4,14 @@
  * live in grounding.mjs and boilerplate.mjs and are asserted by the tests.
  *
  * It measures both directions on real input:
- *  - the four hand-written session briefs must pass (false-rejection side);
+ *  - every brief in the real corpus must pass (false-rejection side);
  *  - every lazy section, the padding attack and the verbose filler must fail,
- *    in each of the four real ticket contexts (false-acceptance side).
+ *    in each real ticket context (false-acceptance side).
+ *
+ * The corpus was four hand-written briefs until 2026-08-21, when three were
+ * lost to a cleaned scratchpad (fixtures/real/README.md). Every number below
+ * is printed with its corpus size, because a false-acceptance score over one
+ * context is a much weaker claim than the same score over four.
  *
  * Substituting an attack into a *real* brief is deliberate: it hands the
  * attacker the richest possible ticket vocabulary to accidentally overlap with.
@@ -14,22 +19,27 @@
  * Usage: node eval/brief-lint/calibrate.mjs [--holdout]
  */
 import { readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { BOILERPLATE_EXEMPLARS, similarityToBoilerplate } from '../../scripts/brief/boilerplate.mjs';
 import { GROUNDING_DENSITY, GROUNDING_MIN_TYPES, measureGrounding } from '../../scripts/brief/grounding.mjs';
 import { buildContext, lintBrief, parseSections } from '../../scripts/brief/lint.mjs';
 import { LAZY_CALIBRATION, VERBOSE_FILLER, paddingAttacks } from './fixtures/lazy-calibration.mjs';
 import { LAZY_HOLDOUT } from './fixtures/lazy-holdout.mjs';
 
-export const REAL_BRIEF_DIR =
-  '/private/tmp/claude-502/-Users-Shared-sv-kubernetes/00145909-4c7d-4278-bc8b-6c9205e86a9a/scratchpad/briefs';
+// Committed, not a scratchpad. The four hand-written briefs this corpus started
+// with lived under /private/tmp; macOS cleaned three of them away and no copy
+// survives anywhere (fixtures/real/README.md records the search). C5 is here
+// only because its template input happened to be committed. The corpus is now
+// 1 brief, and every calibration number computed from it carries that
+// denominator.
+export const REAL_BRIEF_DIR = join(
+  dirname(fileURLToPath(import.meta.url)),
+  'fixtures',
+  'real',
+);
 
-export const REAL_BRIEFS = [
-  'C1-telemetry.md',
-  'C5-brief-template.md',
-  'C6-structured-outputs.md',
-  'R1-root-sweep.md',
-];
+export const REAL_BRIEFS = ['C5-brief-template.md'];
 
 const HEADINGS = {
   failureMode: 'The failure mode I am most worried about',

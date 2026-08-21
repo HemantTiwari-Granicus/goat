@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -6,6 +6,8 @@ import { BOILERPLATE_EXEMPLARS } from '../../scripts/brief/boilerplate.mjs';
 import { lintBrief } from '../../scripts/brief/lint.mjs';
 import { renderBrief } from '../../scripts/brief/render.mjs';
 import { main as checkBriefMain } from '../../scripts/check-brief.mjs';
+import { c5Input } from '../../scripts/brief/examples/c5-input.mjs';
+import { REAL_BRIEFS, REAL_BRIEF_DIR } from '../calibrate.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = join(__dirname, '..', 'fixtures');
@@ -128,12 +130,36 @@ describe('renderBrief', () => {
 });
 
 describe('real session briefs', () => {
-  const realDir =
-    '/private/tmp/claude-502/-Users-Shared-sv-kubernetes/00145909-4c7d-4278-bc8b-6c9205e86a9a/scratchpad/briefs';
+  // The corpus is the lint's false-rejection side: briefs a human wrote and
+  // cursor executed must pass. It used to read from a session scratchpad, and
+  // macOS deleted three of the four files (fixtures/real/README.md). The three
+  // guards below exist so the corpus can never shrink quietly again — an empty
+  // or half-listed corpus is a loud failure, not a green run over nothing.
 
-  for (const name of ['C1-telemetry.md', 'C5-brief-template.md', 'C6-structured-outputs.md', 'R1-root-sweep.md']) {
+  it('is not empty', () => {
+    // Zero real briefs would make every assertion below vacuous, and the suite
+    // would still be green. That is the failure this guard denies.
+    expect(REAL_BRIEFS.length).toBeGreaterThan(0);
+  });
+
+  it('agrees with the directory in both directions', () => {
+    const onDisk = readdirSync(REAL_BRIEF_DIR)
+      .filter((name) => name.endsWith('.md') && name !== 'README.md')
+      .sort();
+    expect(onDisk).toEqual([...REAL_BRIEFS].sort());
+  });
+
+  it('keeps C5 byte-identical to its committed template input', () => {
+    // C5 is a rendered artifact, not a hand-typed copy. Pinning it to the
+    // renderer is what makes it real input rather than a fixture someone
+    // could quietly edit until the lint passed.
+    const onDisk = readFileSync(join(REAL_BRIEF_DIR, 'C5-brief-template.md'), 'utf8');
+    expect(onDisk).toBe(renderBrief(c5Input));
+  });
+
+  for (const name of REAL_BRIEFS) {
     it(`passes hand-written brief ${name}`, () => {
-      const content = readFileSync(join(realDir, name), 'utf8');
+      const content = readFileSync(join(REAL_BRIEF_DIR, name), 'utf8');
       expect(lintBrief(content)).toEqual({ ok: true });
     });
   }
