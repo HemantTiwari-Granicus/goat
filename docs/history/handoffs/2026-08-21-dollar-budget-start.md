@@ -193,9 +193,65 @@ while supplying runtime values — and it predates this branch.
 end-to-end citable dollar is still unmeasured**, and `classifyLive`'s new `accounting` is produced
 and tested but consumed by nothing yet.
 
-**No verdict yet.** B5 looked good to me too, and the refutation found thirteen findings. The
-cross-family refutation of B4 (`gpt-5.3-codex-xhigh`) was still running when this was written.
-**Do not merge before reading it.**
+### The refutation — three findings, one critical, and it is real
+
+`gpt-5.3-codex-xhigh`, read-only, against a `claude-opus-5-thinking-high` build. Transcript:
+[`docs/history/evidence/2026-08-21-b4-refutation/`](../evidence/2026-08-21-b4-refutation/). Far
+shorter than B5's thirteen, which matches how much more careful this build was — but the critical
+one holds, and **I confirmed its mechanism step by step.**
+
+**Critical — the safety net was removed one line too early, and the code's own comment is now
+false.** `packages/runner/src/run.ts:487-488`:
+
+```
+unmeasuredSegments.splice(...)                              // placeholder removed
+classifyTelemetry = telemetryInputFromClassifier(...)       // ...and THIS can throw
+```
+
+The original code deliberately pushed that placeholder **before** the call so a classifier that
+throws still leaves an unmeasured marker behind. This branch narrows it — correctly, since the new
+`accounting` field covers the returning case — but it removes the marker **before** a new throw
+site. What I verified:
+
+- `telemetryInputFromClassifier(undefined)`, `(null)` and `({})` **all throw `TypeError`.**
+- After the throw, `classifyTelemetry` stays `null`, and `run.ts:386` substitutes
+  `{iterations: [], unmeasured: [], zeroCallDeclarations: 0}` — a declaration of *no classify
+  spend*, with nothing behind it.
+- The comment at `run.ts:360-365` enumerates exactly two cases for `null` and says the second
+  "leaves its unmeasured segment behind". **There is now a third case it does not cover**, and in
+  that case nothing is left behind. An absent value making a claim — the defect shape CLAUDE.md
+  names.
+
+**How reachable is it?** It needs a caller that omits `accounting`, which TypeScript forbids — but
+**this repo's own eval harnesses are JavaScript**: `eval/phase5/run.mjs`, `eval/variance/run.mjs`
+and `eval/phase5/live-ticket.mjs` all call `runTicket`, and TypeScript cannot protect them. I
+checked: **none injects `deps.classify` today**, so the defect is **latent, not firing**. `Classifier`
+is a public exported contract, so latent is not the same as safe. The fix is one line — remove the
+placeholder *after* the telemetry call, or wrap it.
+
+**High — malformed unavailable telemetry launders into `measured(0)`.** `aggregateMetrics` keys on
+the `unmeasuredSegments` counter rather than the `status` field, so an `unavailable` value carrying
+`unmeasuredSegments: 0` from an untyped boundary is read as measured zero. I did not reproduce this
+one end to end; it appears to be a pre-existing property of `aggregateMetrics` that the new
+classifier path now exposes to a second caller.
+
+**Medium — the report claims a green shape gate while the tree is red.** Already covered above, and
+caused by my brief.
+
+### Verdict on B4: mergeable after the one-line ordering fix
+
+Unlike B5, nothing here is unprotected or mislabelled. The contract is required on both arms, the
+summing poisons correctly in all four directions, both eval instruments reproduce exactly, and the
+tests were mutation-checked by the builder and hold. **Three things to land before merge:**
+
+1. Move the placeholder-removal *after* `telemetryInputFromClassifier`, and correct the
+   `run.ts:360-365` comment to name the third case. Add the test the refuter asks for: a classifier
+   that omits `accounting` must produce **unavailable** telemetry with a reason, never measured
+   zero.
+2. Move `SESSION-REPORT-B4.md` to `docs/history/sessions/` with an `INDEX.md` line — my brief's
+   error, and the template is already fixed.
+3. Decide whether the `aggregateMetrics` status-versus-counter question is its own ticket. I
+   believe it is pre-existing, and it should not be smuggled into this branch.
 
 ## 4. What is ready to go, and what needs Shri
 

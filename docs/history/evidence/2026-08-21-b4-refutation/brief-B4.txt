@@ -1,0 +1,126 @@
+# B4 — give `ClassifierResult` an accounting field so classify's spend stops vanishing
+
+## Situation
+
+`packages/runner/src/types.ts:313` declares `ClassifierResult` as
+`{ok: true, classification} | {ok: false, reason, code?}`. It carries no accounting field, so the
+model call that produced the key is measured at the seam and then dropped.
+
+The drop is already documented at the exact line it happens:
+`packages/fix-agent/src/scratch.ts:104-117` returns `{ok: true, reply, cwd}` and discards
+`result.telemetry` with a comment naming this ticket's fix — *"Closing the gap for real means
+widening `ClassifierResult`, which is a contract change"*. Downstream,
+`packages/runner/src/run.ts:468` pushes an `UnmeasuredSegment` reading *"step 1 ran an injected
+classifier; the Classifier contract publishes no telemetry"*, and
+`packages/runner/src/telemetry.ts` turns any unmeasured segment into an unavailable total. So every
+run that classifies with a model reports INCOMPLETE **by design**. Batch two cannot publish a
+citable dollar until that closes.
+
+The telemetry that must survive already exists and is already typed:
+`packages/fix-agent/src/types.ts:85` `ModelInvocationTelemetry`, built by
+`measuredInvocationTelemetry` (line 118) and `unavailableInvocationTelemetry` (line 128), carrying
+`rawTokens` (`RawTokenUsage`: `inputTokens`, `outputTokens`, `cacheReadTokens`, `cacheWriteTokens`)
+and `costUsd`. `packages/fix-agent/src/claude.ts:257` `observeClaudeStdout` already populates both
+from the CLI envelope. Nothing new needs to be measured. It needs a place to go.
+
+`packages/fix-agent/src/classify.ts:64-88` declares the three result arms `LiveClassifyAccepted`,
+`LiveClassifyEscalated` and `LiveClassifyModelFailed`, all of which reach a caller today with no
+accounting.
+
+## What to build
+
+1. Add a **required, non-optional** accounting field to **every arm** of `ClassifierResult` in
+   `packages/runner/src/types.ts`. Both the `ok: true` and the `ok: false` arm. A refused
+   classification still spent tokens.
+2. Give it a type that can express "measured" and "not measured" as two distinct states, matching
+   the `TelemetryValue` / `measuredInvocationTelemetry` / `unavailableInvocationTelemetry` shapes
+   already in `packages/fix-agent/src/types.ts`. Do not invent a second vocabulary for the same
+   idea. If the runner cannot import from `fix-agent` without a dependency cycle, check the
+   direction first with `pnpm why` / the workspace manifest and state in the report which way the
+   dependency runs; move the shared type to the package both already depend on rather than
+   duplicating the shape.
+3. Thread the real value through `packages/fix-agent/src/scratch.ts`: `ScratchInvokeResult`'s
+   `ok: true` arm gains the telemetry that line 104's comment currently discards, and each failure
+   arm carries it too — a spawn that failed after the model answered still spent tokens.
+   `invokeInEmptyScratch` has `result.telemetry` in hand at line 103; stop throwing it away.
+   Replace the comment with one that describes what now happens.
+4. Thread it through all three `LiveClassify*` arms in `packages/fix-agent/src/classify.ts`, summed
+   across retries — `attemptsUsed` can exceed 1, and attempt 1's tokens are spent whether or not
+   attempt 2 succeeded. Summing two values where either may be unmeasured must produce unmeasured,
+   never a partial sum presented as a total.
+5. At `packages/runner/src/run.ts:468`, stop pushing the unconditional `UnmeasuredSegment`. Push it
+   only when the classifier actually returned unmeasured accounting, and keep the pre-call ordering
+   the existing comment defends: a classifier that **throws** must still leave an unmeasured segment
+   behind. Feed measured accounting into the same totals the other steps use.
+6. Update every existing caller and test fixture that constructs a `ClassifierResult`. The
+   compiler will find them; do not silence it with a default.
+
+## What NOT to do
+
+- **Do not make the field optional, and do not give it a default.** This repository has now paid
+  for that exact shape ten times (CLAUDE.md, "Optional, with a safe-looking default"), including
+  `couldNotVerify` defaulting to `[]` so *"I verified everything"* and *"I did not look"* shared one
+  representation. An absent accounting value must be unconstructible, not conveniently zero.
+- Do not change what `runTicket` decides. This ticket moves accounting only. No verdict, no
+  abstention reason and no gate outcome may change.
+- Do not touch `packages/driver/**` — the per-ticket dollar ledger is a separate item.
+- Do not touch `packages/a11y-verify/**` or any gate.
+- Do not edit `docs/**`. The session report is your only markdown.
+- Do not change `packages/fix-agent/src/claude.ts`'s parsing. Its fail-closed rules are measured
+  and correct; you are consuming what it already produces.
+
+## The failure mode I am most worried about
+
+**That the field lands, every row reads `measured`, and it is measuring nothing.** Concretely: a
+zero-valued `RawTokenUsage` threaded through as if it were an observation, so a run that never
+reached the model reports a confident `$0.00` and the INCOMPLETE flag disappears — which is
+strictly worse than today, because today the run at least says it does not know.
+`packages/fix-agent/src/claude.ts:245` already refuses an all-zero `usage` for exactly this reason,
+measured 2026-08-20: a not-logged-in envelope declares `total_cost_usd: 0` beside
+`subtype: "success"`.
+
+So the test I want is not "the field is populated". It is: **a classifier whose invoker returns
+unavailable telemetry produces a run that still reports INCOMPLETE**, and a classifier that
+returned real numbers produces one that does not. Write both directions. If only the happy
+direction is tested, the check cannot fail.
+
+Second worry: a summing helper that treats `unavailable` as `0` when adding attempt 1 to attempt 2.
+Test two attempts where the first is unmeasured and the second is measured, and assert the total is
+unmeasured.
+
+## Gates — all must pass
+
+`pnpm build` · `pnpm typecheck` · `pnpm test` (the whole suite — this is a shared contract change,
+and `check-repo-shape.mjs` plus `check-doc-links.mjs` run inside it) · `node eval/phase2/run.mjs`
+(expect **7 SOLVED / 2 REFUSED / 1 FIX-REFUSED**) · `node eval/phase5/run.mjs` (expect **7 PR-READY
+/ 3 escalated / 0 false PASS**).
+
+`eval/phase2/run.mjs` contains no `process.exit` call and always exits 0. Judge it by its printed
+headline, never by its exit code. phase5 specIds are path-dependent; you are not changing paths, so
+they must not move — compare run-vs-run on your own tree, never against a number in a document.
+
+If a test that already existed fails, that is a finding: report it, do not edit it to go green.
+
+## Standing rules
+
+1. Tests assert measured numbers exactly. A moved number is a finding, never a test to relax.
+2. An admitted gap beats a fake pass. A check that cannot fail is worse than no check.
+3. Fail closed on anything unverifiable, with a typed refusal carrying evidence.
+4. Do not weaken an existing test to make a new one pass.
+5. Cross-platform: no `.pathname`-as-path, no Unix-only shell tools, handle CRLF.
+6. `git diff --check` must be clean before you commit — no trailing whitespace. Verify it.
+7. No `git stash`, no rebasing, no touching other branches. Commit on the current branch. Do not push.
+8. State what you could not verify. An unverified claim presented as fact is the worst outcome.
+9. Match the host repo, not your own style. Read the neighbouring types and their tests first.
+10. Minimal diff. Touch only files the contract change requires.
+11. Comments follow the host's own practice. This package comments heavily on *why* a fail-closed
+    decision is fail-closed; match that where you make one, and nowhere else.
+12. Tests only on functional change.
+
+## Deliverable
+
+The code changes above, plus `SESSION-REPORT-B4.md` at the repository root of your worktree with:
+the real pasted output of every gate above, the two anti-vacuity tests named in the failure-mode
+section and what each asserts, the dependency direction you found between `runner` and `fix-agent`
+and how you resolved it, and an explicit **"what I could not verify"** section. Commit on the
+current branch. Do not push.

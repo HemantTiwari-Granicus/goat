@@ -1,0 +1,16 @@
+- **Critical** `packages/runner/src/run.ts:487` and `packages/runner/src/run.ts:380`  
+  **Scenario:** `runTicket` is called without `classification`, and `deps.classify` (JS caller, legacy shape) returns `{ ok: false, reason: "no key" }` after making a model call.  
+  **Wrong output:** step 1 removes the pre-call unmeasured marker at `run.ts:487`, then `telemetryInputFromClassifier(answer.accounting)` throws at `run.ts:488`; outer catch returns `RUNNER-FAULT`, but telemetry is summarized from defaults (`zeroCallDeclarations: 1` for fix, no classify telemetry), so totals can be `costUsd: measured 0`, `tokens: measured 0`, `unmeasuredSegments: 0`.  
+  **Why silent:** spend happened (or may have happened) but accounting is reported as complete zero, with no unmeasured segment left to signal loss.
+
+- **High** `packages/runner/src/telemetry.ts:480` and `packages/runner/src/telemetry.ts:224`  
+  **Scenario:** classifier returns `accounting.kind: "model-calls"` with `telemetry.*.status: "unavailable"` but malformed `unmeasuredSegments: 0` (and empty reasons) from an untyped/JS boundary.  
+  **Wrong output:** `telemetryInputFromClassifier` passes it through; `aggregateMetrics` treats `unmeasuredSegments === 0` as measured and returns `measured(0)`, so a run can look COMPLETE even though usage was explicitly unavailable.  
+  **Why silent:** unknown usage is laundered into measured zero by numeric counters, not flagged as incomplete.
+
+- **Medium** `SESSION-REPORT-B4.md:159`  
+  **Scenario:** report presents pasted `pnpm test` output claiming repo-shape is green with only `README.md` and `CLAUDE.md` at root.  
+  **Wrong output:** this branch also adds `SESSION-REPORT-B4.md` at root, and `node scripts/check-repo-shape.mjs` currently fails with `1 stray root markdown file(s)`.  
+  **Why silent:** reviewer can read a green gate claim while current tree is actually red.
+
+Most important second check: reproduce the malformed-classifier path from finding 1 with a stub `deps.classify` that omits `accounting`, and assert telemetry becomes unavailable (with an unmeasured reason), never measured zero.

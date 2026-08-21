@@ -1,0 +1,50 @@
+# Refute B4 — the `ClassifierResult` accounting field
+
+You are trying to **REFUTE** this work, not assess it. Do not summarise it and do not praise it.
+Find the case where it silently does the wrong thing. **Default to "refuted" when uncertain.**
+
+Read the diff on this branch (`git diff main...HEAD`) and `SESSION-REPORT-B4.md`.
+
+## What the change was supposed to do
+
+`ClassifierResult` (`packages/runner/src/types.ts`) had no accounting field, so the model call that
+produced a classification key was measured at the provider seam and then discarded at
+`packages/fix-agent/src/scratch.ts`. Every run that classified with a model therefore reported
+INCOMPLETE accounting. This change threads the already-measured `ModelInvocationTelemetry` through
+`ScratchInvokeResult`, the three `LiveClassify*` arms, and into `runTicket`'s totals.
+
+## The specific attacks I want run
+
+1. **Can a run now report COMPLETE accounting while having measured nothing?** This is the one that
+   matters. Find any path where a zero-valued or synthesised token count reaches the totals as if it
+   were an observation. `packages/fix-agent/src/claude.ts:245` refuses an all-zero `usage` because a
+   not-logged-in envelope declares `total_cost_usd: 0` beside `subtype: "success"` — check nothing
+   downstream re-introduces that zero.
+2. **Is the accounting field optional anywhere, or does it have a default?** Check the type
+   declaration, every construction site, and every test helper or factory. A field that is required
+   in the type but defaulted in a builder is the same defect wearing a hat. This repository has paid
+   for "optional, with a safe-looking default" ten times.
+3. **Does the unmeasured segment still get recorded when the classifier throws?**
+   `packages/runner/src/run.ts` recorded the segment *before* the call for exactly this reason, with
+   a comment saying so. If the change moved that push after the `await`, a classifier that throws now
+   loses its spend silently. Read the ordering and say which side of the `await` it is on.
+4. **Does summing across attempts treat `unavailable` as zero?** `attemptsUsed` can exceed 1. Find
+   the summing helper and construct the case: attempt 1 unmeasured, attempt 2 measured. If the total
+   comes out measured, that is a partial sum presented as a total.
+5. **Can any new test fail?** For each test added, name the single line you would change in the
+   source to make it fail. If you cannot find one for a test, that test is vacuous — say so.
+6. **Did it weaken an existing test**, delete an assertion, or loosen a matcher to make the new
+   contract fit?
+7. **Did the diff touch files outside its remit?** It was told to stay out of `packages/driver/**`,
+   `packages/a11y-verify/**`, every gate, and `docs/**`.
+8. **Did any verdict change?** This ticket was accounting-only. If a gate outcome, an abstention
+   reason or an escalation kind moved, that is a finding regardless of whether it looks like an
+   improvement.
+
+## How to report
+
+Findings only, most severe first. For each: **file:line**, the concrete failing scenario (inputs →
+wrong output), and why it is silent. If the session report claims a gate passed, say whether the
+pasted output actually shows that — a claim without output behind it is itself a finding.
+
+End with the one thing you would most want a second reviewer to check.

@@ -1,0 +1,130 @@
+# B3 (dollar-ledger delta) — make the driver count dollars, and stop losing the capped ones
+
+## Situation
+
+`packages/driver/src/budget.ts` has a working per-ticket ledger, but it counts **tokens only**:
+`BudgetLedger` takes `capTokens`, `reserve(kind, estimateTokens)` throws `BudgetExceededError`
+before a call, and `settle(reservation, reading)` charges a `CostReading` that is
+`{available: true, tokens}` or `{available: false, reason}`. Its header already argues the hard
+case: an unavailable reading charges the **reservation's estimate**, never zero, because *"an engine
+that reports no usage is the exact condition under which unbounded spend is possible."*
+
+The dollar plan ([`docs/plans/2026-08-21-ten-ticket-dollar-budget.md`](docs/plans/2026-08-21-ten-ticket-dollar-budget.md)
+§3, §6) requires a second dimension beside tokens: the driver sums stage `costUsd` per ticket and
+enforces a **$5 Claude-side ceiling across a ticket's calls**. Tokens stay the primitive record —
+[ADR 0005](docs/decisions/0005-effective-tokens.md) forbids inferring cost from token counts, so
+this is a second instrument, never a replacement.
+
+**Two measured facts from B2 change what this must do. Read
+[ADR 0005 Appendix A](docs/decisions/0005-effective-tokens.md) §A.3 and §A.7 first.**
+
+1. **§A.3 — `modelUsage` is the dollar authority.** `total_cost_usd` equals
+   `sum(modelUsage[*].costUSD)` exactly, in 7 of 7 runs. `packages/fix-agent/src/claude.ts:227`
+   `readTokens` reads `usage` instead, which omits an auxiliary model call — so recorded token
+   counts are **17%–76% low** and every telemetry row pairs a complete cost with an incomplete
+   token count.
+2. **§A.7 — a budget abort reports `usage` with every counter zero** beside a real
+   `total_cost_usd` and a real `modelUsage`. `claude.ts:280` therefore reports the cost
+   `unavailable`. **The most expensive failure mode the driver has is the one that records no
+   spend** — exactly the hazard `budget.ts`'s header names.
+
+## What to build
+
+1. **Repoint `readTokens` at `modelUsage`** in `packages/fix-agent/src/claude.ts`, summing across
+   every model in the object — a `--model claude-sonnet-5` call bills two. Keep `usage` recorded
+   beside it as the main-turn view; do not delete it. Keep every fail-closed rule that is still
+   true, and **correct the ones B2 measured false**: the comment at lines 212–226 says an all-zero
+   `usage` means the call never reached the model, and a budget abort disproves that. An all-zero
+   `modelUsage` (or an absent one) is still an absent measurement and must still refuse.
+2. **A capped abort must report its real spend.** After (1), a `subtype: "error_max_budget_usd"`
+   envelope has credible tokens in `modelUsage`, so `costUsd` must be `measured`, not
+   `unavailable`. The turn is still a failure — `is_error: true` still means the `result` is an
+   error message, not an answer — but the *accounting* is now available and must be published.
+   These two facts are independent and must not be collapsed into one flag.
+3. **Give `BudgetLedger` a dollar dimension** beside tokens, not instead of it: a `capUsd`,
+   committed dollars, and a `DollarReading` that mirrors `CostReading`'s two-state shape. Both caps
+   are live at once; a breach of **either** is a typed refusal. Keep the existing
+   unavailable-charges-the-estimate policy and its reasoning, and say in the header what a dollar
+   estimate is when no dollar estimate exists.
+4. **Wire the $5 ceiling** through `packages/driver/src/config.ts` as configuration, defaulted from
+   the plan's D-budget directive, with the same validation the token cap gets.
+5. **Sum `costUsd` per stage** (triage / brief / fix / refute / adjudicate / sweep) so a scorecard
+   row can be produced, and mark the ticket's accounting `COMPLETE` or `INCOMPLETE` by the same
+   fail-closed rule the runner already uses.
+
+## What NOT to do
+
+- **Do not wire the rest of the driver.** `FixerPort`, `RefuterPort`, `JudgmentCaller`, the gate
+  runners and a `wcag drive` CLI entry are the *other* half of B3 and are explicitly out of scope
+  here. This ticket adds a dollar dimension to an existing ledger and fixes what feeds it.
+- **Do not touch `packages/runner/src/types.ts`, `packages/fix-agent/src/classify.ts` or
+  `packages/fix-agent/src/scratch.ts`** without checking whether `work/B4-classifier-accounting`
+  has merged. If it has not, those files belong to that job.
+- **Do not touch `campaign/`, the price-schedule module or the predicted-cost function** — those
+  belong to `work/B5-campaign-scaffolding`.
+- **Do not change `DEFAULT_CALL_ESTIMATES`.** That is B8, during the batch, then frozen.
+- Do not touch any gate or `packages/a11y-verify/**`.
+- **Do not claim `--max-budget-usd` bounds spend.** B2 measured 1.86×–9.4× overshoot. If you write
+  a comment or a doc line about the cap, it says the cap stops the work, not the spend.
+
+## The failure mode I am most worried about
+
+**That the dollar ledger reports a small number because it could not see the big one.** Concretely:
+a ticket makes five calls, three of them abort on the per-call budget, and each aborted call
+contributes `unavailable` → charged at a *token* estimate that has no dollar equivalent → the
+dollar total comes out under $5 while the real spend was over it. The ledger would then be
+strongest on healthy runs and absent on the runs that actually overspend, which is the precise
+inversion `budget.ts`'s header was written to prevent.
+
+So the test I want is: **a ticket whose calls all abort on budget still accumulates real dollars**,
+and the run is not marked COMPLETE unless every stage's dollars were genuinely measured. Build the
+capped-abort envelope from the recorded evidence — the real ones are in
+`docs/history/evidence/2026-08-21-b2-dollar-authority/B2/cap-*.json`, so use them as fixtures rather
+than inventing a shape. A test written against an invented envelope proves the parser handles a
+shape the CLI does not emit.
+
+Second: **do not let "the turn failed" and "the accounting is unavailable" collapse into one
+boolean.** A capped abort is a failed turn with available accounting. If one flag carries both, one
+of the two facts is being asserted without evidence. Test the four-way combination, or at minimum
+the two that occur: (failed, measured) and (failed, unmeasured).
+
+Third: after repointing at `modelUsage`, recorded token counts will **rise** by 17%–76% on the
+Claude seat. That is the correction landing, not a regression — but it means any test asserting an
+exact token number from a recorded Claude envelope must be re-derived from the evidence files, not
+adjusted until it passes. Say in the report which numbers moved and why.
+
+## Gates — all must pass
+
+`pnpm build` · `pnpm typecheck` · `pnpm test` · `node eval/phase2/run.mjs` (expect **7 SOLVED /
+2 REFUSED / 1 FIX-REFUSED**) · `node eval/phase5/run.mjs` (expect **7 PR-READY / 3 escalated /
+0 false PASS**).
+
+`eval/phase2/run.mjs` has no `process.exit` and always exits 0 — judge it by its printed headline.
+phase5 specIds are path-dependent; you are not moving paths, so they must not move. Compare
+run-vs-run on your own tree, never against a number in a document.
+
+If a test that already existed fails, that is a finding: report it, do not edit it to go green.
+
+## Standing rules
+
+1. Tests assert measured numbers exactly. A moved number is a finding, never a test to relax.
+2. An admitted gap beats a fake pass. A check that cannot fail is worse than no check.
+3. Fail closed on anything unverifiable, with a typed refusal carrying evidence.
+4. Do not weaken an existing test to make a new one pass.
+5. Cross-platform: no `.pathname`-as-path, no Unix-only shell tools, handle CRLF.
+6. `git diff --check` must be clean before you commit — no trailing whitespace. Verify it.
+7. No `git stash`, no rebasing, no touching other branches. Commit on the current branch. Do not push.
+8. State what you could not verify. An unverified claim presented as fact is the worst outcome.
+9. Match the host repo, not your own style. `budget.ts` is the model for voice and for typing
+   "we do not know" as a value rather than a zero.
+10. Minimal diff.
+11. Comments follow the host's own practice: this repo comments the *why* of a fail-closed decision.
+12. Tests only on functional change.
+
+## Deliverable
+
+The code changes above, plus `SESSION-REPORT-B3-dollar.md` at the root of your worktree with:
+pasted real output of every gate, the three tests named in the failure-mode section and what each
+asserts, which recorded token numbers moved when `readTokens` was repointed and the arithmetic
+showing why, and an explicit **"what I could not verify"** section. Commit on the current branch.
+Do not push.
