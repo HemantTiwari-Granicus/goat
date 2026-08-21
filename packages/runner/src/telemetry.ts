@@ -19,8 +19,10 @@
  */
 import type {
   AttemptTelemetry,
+  ClassifierAccounting,
   FixOutcome,
   ModelCallTelemetry,
+  ModelInvocationTelemetry,
   RawTokenUsage,
   RawTokenUsageValue,
   RunIterationTelemetry,
@@ -120,6 +122,66 @@ export function unavailableRawTokens(
       reasons.length > 0
         ? reasons
         : ['provider did not publish raw token counters for one or more segments'],
+  };
+}
+
+/** A call that was made and fully accounted. */
+export function measuredInvocationTelemetry(
+  rawTokens: RawTokenUsage,
+  costUsd: number,
+): ModelInvocationTelemetry {
+  return {
+    rawTokens: { status: 'measured', value: rawTokens },
+    costUsd: measured(costUsd),
+  };
+}
+
+/** A call that was made and whose numbers nobody published. Never a zero. */
+export function unavailableInvocationTelemetry(reason: string): ModelInvocationTelemetry {
+  return {
+    rawTokens: unavailableRawTokens({ ...ZERO_RAW_TOKENS }, 1, [reason]),
+    costUsd: unavailable(0, 1, [reason]),
+  };
+}
+
+function sumRawTokens(a: RawTokenUsageValue, b: RawTokenUsageValue): RawTokenUsageValue {
+  const left = a.status === 'measured' ? a.value : a.measuredValue;
+  const right = b.status === 'measured' ? b.value : b.measuredValue;
+  const measuredValue: RawTokenUsage = {
+    inputTokens: left.inputTokens + right.inputTokens,
+    outputTokens: left.outputTokens + right.outputTokens,
+    cacheReadTokens: left.cacheReadTokens + right.cacheReadTokens,
+    cacheWriteTokens: left.cacheWriteTokens + right.cacheWriteTokens,
+  };
+  const unavailableParts = [a, b].filter(
+    (part): part is Extract<RawTokenUsageValue, { status: 'unavailable' }> =>
+      part.status === 'unavailable',
+  );
+  if (unavailableParts.length === 0) return { status: 'measured', value: measuredValue };
+  return unavailableRawTokens(
+    measuredValue,
+    unavailableParts.reduce((sum, part) => sum + part.unmeasuredSegments, 0),
+    mergeReasons(unavailableParts.map((part) => part.reasons)),
+  );
+}
+
+/**
+ * Fold two invocations' accounting into one — **unmeasured is contagious.**
+ *
+ * Attempt 1's tokens are spent whether or not attempt 2 succeeded, so the two
+ * have to add up. But if either side is `unavailable`, adding them as if the
+ * missing one were `0` would publish a partial sum wearing the word "total":
+ * the same defect as `aggregateMetrics([])` returning `measured(0)`, one call
+ * lower down. The measured half survives as `measuredValue`, which is a
+ * subtotal and is labelled as one.
+ */
+export function sumInvocationTelemetry(
+  a: ModelInvocationTelemetry,
+  b: ModelInvocationTelemetry,
+): ModelInvocationTelemetry {
+  return {
+    rawTokens: sumRawTokens(a.rawTokens, b.rawTokens),
+    costUsd: aggregateMetrics([a.costUsd, b.costUsd], [], 0),
   };
 }
 
@@ -389,6 +451,60 @@ export function telemetryInputFromFixOutcome(outcome: FixOutcome): RunTelemetryI
   return {
     iterations: [],
     unmeasured: [{ reason: FIXER_PUBLISHED_NO_TELEMETRY }],
+    zeroCallDeclarations: 0,
+  };
+}
+
+/**
+ * Reason recorded when the classifier never returned — it threw, so it never
+ * got to say what it spent.
+ */
+export const CLASSIFIER_DID_NOT_RETURN =
+  'step 1 called an injected classifier that did not return, so any model call it made before ' +
+  'throwing is unaccounted';
+
+/**
+ * Read step 1's accounting out of what the classifier published.
+ *
+ * The `'model-calls'` arm becomes one `attempt-total`-shaped row rather than
+ * one row per call: a classifier publishes totals across its retries, and
+ * inventing per-call numbers by division is exactly what `rowFromCall`'s
+ * neighbours refuse. `invocations` is printed in the phase so the row says how
+ * many calls it covers.
+ *
+ * `invocations < 1` under `'model-calls'` is a producer contradicting itself —
+ * it says a model answered while claiming no call happened — and it is counted
+ * as unmeasured rather than resolved in either direction, the same way
+ * `isCredibleZeroDeclaration` handles the contradiction arriving from step 7.
+ */
+export function telemetryInputFromClassifier(accounting: ClassifierAccounting): RunTelemetryInput {
+  if (accounting.kind === 'no-model-call') {
+    return { iterations: [], unmeasured: [], zeroCallDeclarations: 1 };
+  }
+  const { model, invocations, telemetry } = accounting;
+  return {
+    iterations: [
+      rowFromCall(
+        {
+          model,
+          phase: `classify (${invocations} call(s), no per-call breakdown published)`,
+          rawTokens: telemetry.rawTokens,
+          costUsd: telemetry.costUsd,
+        },
+        1,
+      ),
+    ],
+    unmeasured:
+      invocations < 1
+        ? [
+            {
+              reason:
+                `the classifier reported model calls from "${model}" while claiming ` +
+                `invocations: ${invocations}; the contradiction is counted as unmeasured rather ` +
+                `than resolved in either direction`,
+            },
+          ]
+        : [],
     zeroCallDeclarations: 0,
   };
 }

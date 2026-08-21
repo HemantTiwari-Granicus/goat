@@ -17,9 +17,13 @@ import {
   NOTHING_RECORDED_REASON,
   effectiveTokens,
   iterationsFromAttemptTelemetry,
+  measuredInvocationTelemetry,
   noModelCallsTelemetry,
+  sumInvocationTelemetry,
   summarizeRunTelemetry,
+  telemetryInputFromClassifier,
   telemetryInputFromFixOutcome,
+  unavailableInvocationTelemetry,
   unrecordedRunTelemetry,
 } from '../src/index.js';
 
@@ -360,6 +364,102 @@ describe('aggregation across measured and unmeasured segments', () => {
       const summary = summarizeRunTelemetry(input);
       expect(summary.unmeasuredReasons.length === 0).toBe(summary.unmeasuredSegments === 0);
     }
+  });
+});
+
+describe('summing two invocations — unmeasured is contagious, never a partial total', () => {
+  it('adds two measured calls', () => {
+    const total = sumInvocationTelemetry(
+      measuredInvocationTelemetry(
+        { inputTokens: 10, outputTokens: 2, cacheReadTokens: 1, cacheWriteTokens: 0 },
+        0.01,
+      ),
+      measuredInvocationTelemetry(
+        { inputTokens: 5, outputTokens: 3, cacheReadTokens: 0, cacheWriteTokens: 4 },
+        0.02,
+      ),
+    );
+
+    expect(total.rawTokens).toEqual({
+      status: 'measured',
+      value: { inputTokens: 15, outputTokens: 5, cacheReadTokens: 1, cacheWriteTokens: 4 },
+    });
+    expect(total.costUsd).toEqual({ status: 'measured', value: 0.03 });
+  });
+
+  it('refuses to present attempt 1 + attempt 2 as a total when attempt 1 went unaccounted', () => {
+    // The retry is where this bites: the first reply was unreadable so the
+    // second turn was bought, and treating the first attempt's missing usage as
+    // `0` would report the second attempt's numbers wearing the word "total".
+    const total = sumInvocationTelemetry(
+      unavailableInvocationTelemetry('attempt 1: the envelope omitted usage'),
+      measuredInvocationTelemetry(
+        { inputTokens: 900, outputTokens: 30, cacheReadTokens: 0, cacheWriteTokens: 0 },
+        0.4,
+      ),
+    );
+
+    expect(total.costUsd.status).toBe('unavailable');
+    if (total.costUsd.status !== 'unavailable') throw new Error('expected unavailable');
+    expect(total.costUsd.value).toBe('unmeasured');
+    expect(total.costUsd.measuredValue).toBe(0.4);
+    expect(total.costUsd.unmeasuredSegments).toBe(1);
+    expect(total.costUsd.reasons).toEqual(['attempt 1: the envelope omitted usage']);
+
+    expect(total.rawTokens.status).toBe('unavailable');
+    if (total.rawTokens.status !== 'unavailable') throw new Error('expected unavailable');
+    expect(total.rawTokens.value).toEqual({
+      inputTokens: 'unmeasured',
+      outputTokens: 'unmeasured',
+      cacheReadTokens: 'unmeasured',
+      cacheWriteTokens: 'unmeasured',
+    });
+    expect(total.rawTokens.measuredValue).toEqual({
+      inputTokens: 900,
+      outputTokens: 30,
+      cacheReadTokens: 0,
+      cacheWriteTokens: 0,
+    });
+    expect(total.rawTokens.unmeasuredSegments).toBe(1);
+  });
+
+  it('counts both absences when neither attempt was accounted', () => {
+    const total = sumInvocationTelemetry(
+      unavailableInvocationTelemetry('attempt 1: no usage'),
+      unavailableInvocationTelemetry('attempt 2: no usage'),
+    );
+
+    if (total.costUsd.status !== 'unavailable') throw new Error('expected unavailable');
+    expect(total.costUsd.unmeasuredSegments).toBe(2);
+    expect(total.costUsd.reasons).toEqual(['attempt 1: no usage', 'attempt 2: no usage']);
+  });
+});
+
+describe('step 1 accounting — `ClassifierAccounting` into run totals', () => {
+  it('takes a zero-call CLAIM as a real zero, the way a deterministic fixer’s is taken', () => {
+    const summary = summarizeRunTelemetry(telemetryInputFromClassifier({ kind: 'no-model-call' }));
+
+    expect(summary.costUsd).toEqual({ status: 'measured', value: 0 });
+    expect(summary.unmeasuredSegments).toBe(0);
+    expect(summary.iterations).toEqual([]);
+  });
+
+  it('refuses a contradictory classifier: model calls reported while claiming none happened', () => {
+    const summary = summarizeRunTelemetry(
+      telemetryInputFromClassifier({
+        kind: 'model-calls',
+        model: 'model:cursor-agent',
+        invocations: 0,
+        telemetry: measuredInvocationTelemetry(
+          { inputTokens: 700, outputTokens: 4, cacheReadTokens: 0, cacheWriteTokens: 0 },
+          0.3,
+        ),
+      }),
+    );
+
+    expect(summary.costUsd.status).toBe('unavailable');
+    expect(summary.unmeasuredSegments).toBe(1);
+    expect(summary.unmeasuredReasons.join(' ')).toContain('invocations: 0');
   });
 });
 

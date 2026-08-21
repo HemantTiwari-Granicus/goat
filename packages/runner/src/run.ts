@@ -47,8 +47,10 @@ import {
 import { resolveParams, resolutionNeedsPage } from './resolve.js';
 import { createPlaywrightOpener } from './substrate.js';
 import {
+  CLASSIFIER_DID_NOT_RETURN,
   mergeTelemetryInputs,
   summarizeRunTelemetry,
+  telemetryInputFromClassifier,
   telemetryInputFromFixOutcome,
 } from './telemetry.js';
 import {
@@ -354,13 +356,22 @@ async function runTicketBody(
   let fixTelemetry: RunTelemetryInput | null = null;
 
   /**
+   * Step 1's own accounting, once an injected classifier has returned.
+   *
+   * `null` means either that no classifier ran (the caller supplied the key, so
+   * step 1 spent nothing and the fixer's own declaration carries the run) or
+   * that one ran and never returned — the second case leaves its unmeasured
+   * segment behind in `unmeasuredSegments` instead.
+   */
+  let classifyTelemetry: RunTelemetryInput | null = null;
+
+  /**
    * Stretches of this run that made model calls nobody accounted for.
    *
-   * Step 1 is the standing one: `Classifier` returns `{ok, classification}` and
-   * publishes no usage, so a classifier that drives a model spends tokens this
-   * record cannot see. Saying so is the whole discipline — an instrument that
-   * omitted the classifier would report a complete total for a run it had only
-   * half measured.
+   * Step 1 used to be the standing one: `Classifier` published no usage at all,
+   * so every run that classified with a model was INCOMPLETE by construction.
+   * It now publishes `accounting`, and what is left here is the case that field
+   * cannot cover — a classifier that threw before it could answer.
    */
   const unmeasuredSegments: UnmeasuredSegment[] = [];
 
@@ -372,6 +383,7 @@ async function runTicketBody(
         // The runner declaring its own zero: the fixer was never called.
         zeroCallDeclarations: 1,
       },
+      classifyTelemetry ?? { iterations: [], unmeasured: [], zeroCallDeclarations: 0 },
       { iterations: [], unmeasured: unmeasuredSegments, zeroCallDeclarations: 0 },
     );
 
@@ -464,13 +476,16 @@ async function runTicketBody(
       }
       // Recorded BEFORE the call, so a classifier that throws still leaves the
       // segment behind: the tokens it spent before throwing are exactly as
-      // unaccounted as the ones it spent before returning.
-      unmeasuredSegments.push({
-        reason:
-          'step 1 ran an injected classifier; the Classifier contract publishes no telemetry, so ' +
-          'any model call it made is unaccounted',
-      });
+      // unaccounted as the ones it spent before returning, and a throw is the
+      // one outcome that carries no `accounting` field to read.
+      const didNotReturn: UnmeasuredSegment = { reason: CLASSIFIER_DID_NOT_RETURN };
+      unmeasuredSegments.push(didNotReturn);
       const answer = await deps.classify(input);
+      // It returned, so it speaks for itself: the placeholder comes back out
+      // and whatever it published — including "a call was made and nobody
+      // accounted for it" — goes into the same totals every other step uses.
+      unmeasuredSegments.splice(unmeasuredSegments.indexOf(didNotReturn), 1);
+      classifyTelemetry = telemetryInputFromClassifier(answer.accounting);
       if (!answer.ok) {
         return escalate(
           {

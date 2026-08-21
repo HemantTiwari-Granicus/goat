@@ -18,6 +18,7 @@ import {
   type Prediction,
   type SessionOutcome,
 } from '@wcag-bot/inference';
+import { sumInvocationTelemetry, type ClassifierAccounting } from '@wcag-bot/runner';
 import { resolveCursorBinary } from './cursor.js';
 import {
   captureProviderIdentity,
@@ -33,8 +34,16 @@ import {
 import { CLASSIFY_SCRATCH_PREFIX, invokeInEmptyScratch, type ScratchInvokeFailure } from './scratch.js';
 import {
   DEFAULT_MODEL_TIMEOUT_MS,
+  type ModelInvocationTelemetry,
   type ModelInvoker,
 } from './types.js';
+
+/**
+ * Step 1 spent nothing because no model was reached: the ticket key was blank,
+ * the ticket text was blank, or the provider would not resolve. All three
+ * refuse above the first `invoke`, so this is a claim and not a guess.
+ */
+const NO_MODEL_CALL: ClassifierAccounting = { kind: 'no-model-call' };
 
 export interface LiveClassifyInput {
   readonly ticketKey: string;
@@ -61,10 +70,21 @@ export interface LiveClassifyConfig {
   readonly identity?: ProviderIdentity;
 }
 
+/**
+ * Every arm carries `accounting`, required, in the runner's own vocabulary.
+ *
+ * Required on the two failure arms as well as the accepted one: a classification
+ * that was refused still spent whatever the model charged to refuse it, and the
+ * probe's own call — measured at roughly 15 000 effective tokens — is spent
+ * before any of the three arms can be reached. It is the runner's
+ * `ClassifierAccounting` rather than a local shape so that wiring `classifyLive`
+ * behind `deps.classify` is a field copy and not a translation.
+ */
 export type LiveClassifyAccepted = {
   readonly status: 'accepted';
   readonly prediction: Prediction;
   readonly attemptsUsed: number;
+  readonly accounting: ClassifierAccounting;
   readonly providerIdentity?: ProviderIdentity;
 };
 
@@ -73,6 +93,7 @@ export type LiveClassifyEscalated = {
   readonly prediction?: Prediction;
   readonly reason: string;
   readonly attemptsUsed: number;
+  readonly accounting: ClassifierAccounting;
   readonly refusal?: SessionOutcome['refusal'];
   readonly providerIdentity?: ProviderIdentity;
 };
@@ -80,6 +101,7 @@ export type LiveClassifyEscalated = {
 export type LiveClassifyModelFailed = ScratchInvokeFailure & {
   readonly status: 'model-failed';
   readonly attemptsUsed: number;
+  readonly accounting: ClassifierAccounting;
   readonly providerIdentity?: ProviderIdentity;
   /** Set when the failure is a blocked provider-probe preflight. */
   readonly probe?: ProviderProbeResult;
@@ -105,6 +127,7 @@ export async function classifyLive(
         'ticketKey is required and must not be empty — the retry budget is per ticket, ' +
         'so an unnamed ticket has no budget to keep',
       attemptsUsed: 0,
+      accounting: NO_MODEL_CALL,
     };
   }
   if (input.ticketText.trim() === '') {
@@ -114,6 +137,7 @@ export async function classifyLive(
         'ticket text is required for --live classification. Without it there is nothing to ' +
         'fence as data, and the model would be classifying an empty string.',
       attemptsUsed: 0,
+      accounting: NO_MODEL_CALL,
     };
   }
 
@@ -133,6 +157,8 @@ export async function classifyLive(
     return {
       status: 'model-failed',
       attemptsUsed: 0,
+      accounting: NO_MODEL_CALL,
+      telemetry: null,
       ok: false,
       kind: 'invoke-failed',
       result: {
@@ -161,6 +187,28 @@ export async function classifyLive(
         }
       : await captureProviderIdentity({ binary }));
 
+  /**
+   * Everything this call has spent, folded as it goes.
+   *
+   * `null` means no model has been reached *yet* — distinct from "reached and
+   * unaccounted", which is an `unavailable` telemetry value inside the fold.
+   * `sumInvocationTelemetry` is what makes the fold safe across the retry:
+   * attempt 1's tokens are spent whether or not attempt 2 answered, and if
+   * either attempt went unaccounted the total says so instead of quietly
+   * reporting the half it does know as if it were the whole.
+   */
+  let spent: ModelInvocationTelemetry | null = null;
+  let modelCalls = 0;
+  const spend = (telemetry: ModelInvocationTelemetry | null): void => {
+    if (telemetry === null) return;
+    modelCalls += 1;
+    spent = spent === null ? telemetry : sumInvocationTelemetry(spent, telemetry);
+  };
+  const accounting = (): ClassifierAccounting =>
+    spent === null
+      ? NO_MODEL_CALL
+      : { kind: 'model-calls', model: binary, invocations: modelCalls, telemetry: spent };
+
   const probe = await preflightProviderProbe({
     invoke,
     binary,
@@ -171,10 +219,15 @@ export async function classifyLive(
     ...(config.probe === undefined ? {} : { probe: config.probe }),
   });
   if (probe !== null) {
+    // The probe is a real model call and its cost belongs to this
+    // classification, whichever way its verdict goes.
+    spend(probe.invocation);
     if (probe.verdict === 'fail') {
       return {
         status: 'model-failed',
         attemptsUsed: 0,
+        accounting: accounting(),
+        telemetry: probe.invocation,
         ok: false,
         kind: 'invoke-failed',
         result: {
@@ -192,6 +245,8 @@ export async function classifyLive(
       return {
         status: 'model-failed',
         attemptsUsed: 0,
+        accounting: accounting(),
+        telemetry: probe.invocation,
         ok: false,
         kind: 'invoke-failed',
         result: {
@@ -221,10 +276,12 @@ export async function classifyLive(
       scratchRoot,
       CLASSIFY_SCRATCH_PREFIX,
     );
+    spend(invoked.telemetry);
     if (!invoked.ok) {
       return {
         status: 'model-failed',
         attemptsUsed: session.attempts,
+        accounting: accounting(),
         providerIdentity,
         ...invoked,
       };
@@ -236,6 +293,7 @@ export async function classifyLive(
         status: 'accepted',
         prediction: outcome.prediction!,
         attemptsUsed: session.attempts,
+        accounting: accounting(),
         providerIdentity,
       };
     }
@@ -247,6 +305,7 @@ export async function classifyLive(
     return {
       status: 'escalate',
       attemptsUsed: session.attempts,
+      accounting: accounting(),
       reason: outcome.reason ?? 'refused',
       providerIdentity,
       ...(outcome.prediction ? { prediction: outcome.prediction } : {}),
@@ -257,6 +316,7 @@ export async function classifyLive(
   return {
     status: 'escalate',
     attemptsUsed: session.attempts,
+    accounting: accounting(),
     reason: `classification of ${ticketKey} exhausted the attempt budget without a terminal outcome`,
     providerIdentity,
   };

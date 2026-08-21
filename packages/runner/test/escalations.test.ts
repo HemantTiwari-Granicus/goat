@@ -7,7 +7,10 @@ import { PlaywrightSubstrate, type PageSession } from '@wcag-bot/a11y-verify';
 import type { AssertionSpec } from '@wcag-bot/assertion-spec';
 import {
   runTicket,
+  measuredInvocationTelemetry,
+  unavailableInvocationTelemetry,
   PIPELINE_STEPS,
+  type ClassifierAccounting,
   type FixOutcome,
   type Fixer,
   type RunResult,
@@ -56,6 +59,9 @@ afterAll(async () => {
 const sharedOpener = () => async () => ({ session, dispose: async () => {} });
 
 const KEY = 'pattern:generic-wrapper-has-no-aria-label';
+
+/** A canned classifier reached no model, and is entitled to say so. */
+const NO_MODEL_CALL: ClassifierAccounting = { kind: 'no-model-call' };
 
 const baseInput = (over: Partial<RunTicketInput> = {}): RunTicketInput => ({
   ticket: {
@@ -193,7 +199,12 @@ describe('NO-KEY — step 1', () => {
     const input = { ...baseInput() };
     delete (input as { classification?: unknown }).classification;
     const result = await run(input as RunTicketInput, {
-      classify: () => ({ ok: false, reason: 'no key covers a visible-label consistency defect', code: 'no-key' }),
+      classify: () => ({
+        ok: false,
+        reason: 'no key covers a visible-label consistency defect',
+        code: 'no-key',
+        accounting: NO_MODEL_CALL,
+      }),
     });
     if (result.outcome.kind !== 'NO-KEY') throw new Error('expected NO-KEY');
     expect(result.outcome.code).toBe('no-key');
@@ -205,7 +216,11 @@ describe('NO-KEY — step 1', () => {
     const input = { ...baseInput() };
     delete (input as { classification?: unknown }).classification;
     const result = await run(input as RunTicketInput, {
-      classify: () => ({ ok: true, classification: { key: KEY, params: {} } }),
+      classify: () => ({
+        ok: true,
+        classification: { key: KEY, params: {} },
+        accounting: NO_MODEL_CALL,
+      }),
     });
     expect(result.outcome.kind).toBe('PR-READY');
     expect(result.compileKey).toBe(KEY);
@@ -794,16 +809,82 @@ describe('run telemetry — every result carries it, and none of it is guessed',
     expect(result.telemetry.unmeasuredReasons.join(' ')).toContain('the fixer published no telemetry');
   }, 120_000);
 
-  it('counts an injected classifier as an unmeasured segment — it publishes no usage', async () => {
+  /*
+   * The two directions of the classifier's new `accounting` field, and they are
+   * one test each because either alone is vacuous.
+   *
+   * Before this field existed, step 1 pushed an unconditional unmeasured
+   * segment, so EVERY run that classified with a model was INCOMPLETE and the
+   * only reachable answer was the pessimistic one. The obvious way to get the
+   * dollar the field exists for is a zero-valued `RawTokenUsage` threaded
+   * through as if it were an observation — which would make every row read
+   * `measured`, drop the INCOMPLETE flag on runs that never reached a model,
+   * and be strictly worse than the standing gap, because today the run at least
+   * says it does not know. So: the unmeasured direction proves the flag can
+   * still be raised, and the measured direction proves it can still be lowered.
+   */
+  const classifyingRun = (accounting: ClassifierAccounting): Promise<RunResult> => {
+    const input = { ...baseInput() };
+    delete (input as { classification?: unknown }).classification;
+    return run(input as RunTicketInput, {
+      classify: () => ({ ok: false, reason: 'no key covers this', code: 'no-key', accounting }),
+    });
+  };
+
+  it('still reports INCOMPLETE when the classifier says its model call went unaccounted', async () => {
+    const result = await classifyingRun({
+      kind: 'model-calls',
+      model: 'model:cursor-agent',
+      invocations: 1,
+      telemetry: unavailableInvocationTelemetry('the invoker published no telemetry for this call'),
+    });
+
+    expect(result.outcome.kind).toBe('NO-KEY');
+    expect(result.telemetry.costUsd.status).toBe('unavailable');
+    expect(result.telemetry.tokens.status).toBe('unavailable');
+    expect(result.telemetry.unmeasuredSegments).toBe(1);
+    expect(result.telemetry.unmeasuredReasons.join(' ')).toContain(
+      'the invoker published no telemetry for this call',
+    );
+  }, 60_000);
+
+  it('totals a classifier that DID publish, and the run stops being INCOMPLETE', async () => {
+    const result = await classifyingRun({
+      kind: 'model-calls',
+      model: 'model:cursor-agent',
+      invocations: 1,
+      telemetry: measuredInvocationTelemetry(
+        { inputTokens: 1_200, outputTokens: 40, cacheReadTokens: 300, cacheWriteTokens: 8 },
+        0.0125,
+      ),
+    });
+
+    expect(result.outcome.kind).toBe('NO-KEY');
+    expect(result.telemetry.costUsd).toEqual({ status: 'measured', value: 0.0125 });
+    expect(result.telemetry.tokensIn).toEqual({ status: 'measured', value: 1_200 });
+    expect(result.telemetry.tokensOut).toEqual({ status: 'measured', value: 40 });
+    expect(result.telemetry.tokens).toEqual({ status: 'measured', value: 1_548 });
+    expect(result.telemetry.unmeasuredSegments).toBe(0);
+    expect(result.telemetry.unmeasuredReasons).toEqual([]);
+    expect(result.telemetry.iterations).toHaveLength(1);
+    expect(result.telemetry.iterations[0]?.phase).toContain('classify (1 call(s)');
+  }, 60_000);
+
+  it('keeps the segment when the classifier THROWS before it can account for anything', async () => {
+    // The pre-call ordering, still load-bearing: a throw carries no
+    // `accounting` field to read, and the tokens it spent before throwing are
+    // exactly as unaccounted as the ones it spent before returning.
     const input = { ...baseInput() };
     delete (input as { classification?: unknown }).classification;
     const result = await run(input as RunTicketInput, {
-      classify: () => ({ ok: false, reason: 'no key covers this', code: 'no-key' }),
+      classify: () => {
+        throw new TypeError('classifier blew up mid-answer');
+      },
     });
-    expect(result.outcome.kind).toBe('NO-KEY');
-    expect(result.telemetry.unmeasuredSegments).toBeGreaterThan(0);
-    expect(result.telemetry.unmeasuredReasons.join(' ')).toContain('step 1 ran an injected classifier');
+
+    expect(result.outcome.kind).toBe('RUNNER-FAULT');
     expect(result.telemetry.costUsd.status).toBe('unavailable');
+    expect(result.telemetry.unmeasuredReasons.join(' ')).toContain('did not return');
   }, 60_000);
 
   it('claims a real zero when the runner never called a fixer and classified nothing', async () => {

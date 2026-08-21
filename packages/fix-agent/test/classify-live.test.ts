@@ -10,7 +10,12 @@ import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CURSOR_ARGS } from '../src/cursor.js';
 import { classifyLive, CLASSIFY_SCRATCH_PREFIX } from '../src/classify.js';
-import type { ModelInvocation, ModelInvoker } from '../src/types.js';
+import { INVOKER_PUBLISHED_NO_TELEMETRY } from '../src/scratch.js';
+import {
+  measuredInvocationTelemetry,
+  type ModelInvocation,
+  type ModelInvoker,
+} from '../src/types.js';
 
 const REPO_ROOT = resolve(import.meta.dirname, '..', '..', '..');
 
@@ -145,6 +150,127 @@ describe('classifyLive — retry budget is real in one process', () => {
       expect(result.attemptsUsed).toBe(2);
       expect(result.refusal?.kind).toBe('retry-budget-exhausted');
     }
+  });
+});
+
+/**
+ * `accounting` — the field the runner's `ClassifierResult` now requires.
+ *
+ * The classify path used to measure a model call at the seam and throw it away
+ * (`scratch.ts` said so in a comment), so every run that classified with a
+ * model was INCOMPLETE by construction. These pin the three answers it can now
+ * give, and the third is the one that matters: a call whose usage the invoker
+ * never published must not be added in as a zero.
+ */
+describe('classifyLive — what it spent', () => {
+  it('claims no model call when it refused before reaching one', async () => {
+    const invoke: ModelInvoker = async () => {
+      throw new Error('must not be invoked');
+    };
+
+    const result = await classifyLive(
+      { ticketKey: 'T-EMPTY', ticketText: '   ' },
+      { invoke, scratchRoot, timeoutMs: 5_000 },
+    );
+
+    expect(result.status).toBe('escalate');
+    expect(result.accounting).toEqual({ kind: 'no-model-call' });
+  });
+
+  it('carries the invoker’s own numbers through to the caller', async () => {
+    const invoke: ModelInvoker = async () => ({
+      ok: true,
+      stdout: acceptAnswer(),
+      stderr: '',
+      telemetry: measuredInvocationTelemetry(
+        { inputTokens: 2_000, outputTokens: 50, cacheReadTokens: 10, cacheWriteTokens: 0 },
+        0.031,
+      ),
+    });
+
+    const result = await classifyLive(
+      { ticketKey: 'T-SPEND', ticketText: 'a button has no accessible name' },
+      { invoke, scratchRoot, timeoutMs: 5_000 },
+    );
+
+    expect(result.status).toBe('accepted');
+    if (result.accounting.kind !== 'model-calls') throw new Error('expected model-calls');
+    expect(result.accounting.invocations).toBe(1);
+    expect(result.accounting.telemetry.costUsd).toEqual({ status: 'measured', value: 0.031 });
+    expect(result.accounting.telemetry.rawTokens).toEqual({
+      status: 'measured',
+      value: { inputTokens: 2_000, outputTokens: 50, cacheReadTokens: 10, cacheWriteTokens: 0 },
+    });
+  });
+
+  it('sums the retry, and an unaccounted first attempt makes the TOTAL unaccounted', async () => {
+    // Attempt 1's reply is unreadable, which is the one thing that buys a
+    // second turn — and the invoker published nothing about it. Attempt 1's
+    // tokens were still spent. A sum that read the missing half as `0` would
+    // publish attempt 2's numbers as the total for both.
+    let calls = 0;
+    const invoke: ModelInvoker = async () => {
+      calls += 1;
+      if (calls === 1) return { ok: true, stdout: 'not a JSON classification envelope', stderr: '' };
+      return {
+        ok: true,
+        stdout: acceptAnswer(),
+        stderr: '',
+        telemetry: measuredInvocationTelemetry(
+          { inputTokens: 900, outputTokens: 30, cacheReadTokens: 0, cacheWriteTokens: 0 },
+          0.4,
+        ),
+      };
+    };
+
+    const result = await classifyLive(
+      { ticketKey: 'T-SUM', ticketText: 'the skip link is missing' },
+      { invoke, scratchRoot, timeoutMs: 5_000 },
+    );
+
+    expect(calls).toBe(2);
+    expect(result.status).toBe('accepted');
+    if (result.accounting.kind !== 'model-calls') throw new Error('expected model-calls');
+    expect(result.accounting.invocations).toBe(2);
+
+    const { costUsd, rawTokens } = result.accounting.telemetry;
+    if (costUsd.status !== 'unavailable') throw new Error('expected unavailable costUsd');
+    expect(costUsd.value).toBe('unmeasured');
+    expect(costUsd.measuredValue).toBe(0.4);
+    expect(costUsd.unmeasuredSegments).toBe(1);
+    expect(costUsd.reasons).toEqual([INVOKER_PUBLISHED_NO_TELEMETRY]);
+
+    if (rawTokens.status !== 'unavailable') throw new Error('expected unavailable rawTokens');
+    expect(rawTokens.measuredValue).toEqual({
+      inputTokens: 900,
+      outputTokens: 30,
+      cacheReadTokens: 0,
+      cacheWriteTokens: 0,
+    });
+  });
+
+  it('accounts for a call the model failed on — the tokens were spent either way', async () => {
+    const invoke: ModelInvoker = async () => ({
+      ok: false,
+      kind: 'nonzero-exit',
+      code: 1,
+      signal: null,
+      stdout: '',
+      stderr: 'boom',
+      telemetry: measuredInvocationTelemetry(
+        { inputTokens: 120, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 },
+        0.002,
+      ),
+    });
+
+    const result = await classifyLive(
+      { ticketKey: 'T-FAILED', ticketText: 'icon button lacks name' },
+      { invoke, scratchRoot, timeoutMs: 5_000 },
+    );
+
+    expect(result.status).toBe('model-failed');
+    if (result.accounting.kind !== 'model-calls') throw new Error('expected model-calls');
+    expect(result.accounting.telemetry.costUsd).toEqual({ status: 'measured', value: 0.002 });
   });
 });
 
