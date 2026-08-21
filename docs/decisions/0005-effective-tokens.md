@@ -51,10 +51,12 @@ definition has to be:
 
 **Status of this appendix:** it does not change the decision above. It records what the four
 counters mean on the *second* provider, and it names the authority for a dollar. Roadmap item B2
-required both before any before/after cost claim. The measurement is seven `claude -p` runs on
+required both before any before/after cost claim. The measurement is **eleven** `claude -p` runs on
 CLI **v2.1.237**, through the exact flag set `CLAUDE_BASE_ARGS`
-(`packages/fix-agent/src/claude.ts:116`), each in a fresh empty cwd. All seven returned
-`is_error: false` and left the cwd empty. Raw envelopes:
+(`packages/fix-agent/src/claude.ts:116`), each in a fresh empty cwd: **seven** uncapped runs at two
+prompt sizes and two models (§A.1–A.6), plus **four** varying `--max-budget-usd` (§A.7). The seven
+returned `is_error: false`. **All eleven left the cwd empty**, which re-confirms the write-isolation
+claim `--tools ""` rests on. Raw envelopes:
 [`docs/history/evidence/2026-08-21-b2-dollar-authority/B2/`](../history/evidence/2026-08-21-b2-dollar-authority/B2/).
 
 ### A.1 Disjointness holds on Claude, so raw-sum stays correct
