@@ -145,7 +145,12 @@ measurable now; each is a yes/no for Shri, and a "no" changes the definition, no
 
 1. **The metric is the batch mean of Claude-side dollars per ticket** — every seat that reports
    `total_cost_usd` (classify, brief if it ever calls a model, fix, adjudicate, sweep residue),
-   from COMPLETE-accounting runs only.
+   from COMPLETE-accounting runs only. **Measured 2026-08-21: that dollar is a *list-price
+   equivalent*.** `total_cost_usd` reproduces the published list schedule exactly over
+   `modelUsage`, and nothing in the envelope names the subscription this host is logged in under.
+   So the headline number answers "what would these tokens cost at list", not "what was Shri
+   invoiced". Those differ under any subscription plan. Label it, or the first person to compare it
+   to a bill will find a gap nobody predicted.
 2. **Refutation stays outside the dollar figure.** cursor-agent reports no cost field, so refute
    spend is reported in tokens *beside* the mean, never silently inside or outside it. If the
    confirmed budget must include refutation, the only honest denominators today are tokens, or a
@@ -154,7 +159,10 @@ measurable now; each is a yes/no for Shri, and a "no" changes the definition, no
    triage gate is cents — and excluding them would cherry-pick the denominator.
 4. **The per-ticket bound stays $5 for this window; sub-$1 binds the mean, not each ticket.**
    The cap ratchets down only between windows, from the published mean — a cap that moves
-   mid-window is a finding (B8 freeze rule).
+   mid-window is a finding (B8 freeze rule). **Measured 2026-08-21: "$5" means "no ticket continues
+   past $5", not "no ticket exceeds $5".** The overshoot was 1.86× on a $0.02 cap (§3). At $5 the
+   overshoot is one call's spend rather than a multiple, so the practical bound is tighter — but
+   the sentence still has to be written the true way.
 
 ## 6. Work items — deltas riding existing roadmap numbers
 

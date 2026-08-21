@@ -27,7 +27,7 @@ its critical path. Measured the same day: **none of the eight build items exists
 | # | Item | Owner | Why it is first |
 |---|---|---|---|
 | 1 | ~~**B1 — the `claude-code` provider**~~ **Done 2026-08-21** — built 08-20, committed 08-21 (`2604998`) with the shared spawn seam | — | Batch two's engine does not exist. `PROVIDERS` at `packages/fix-agent/src/provider-select.ts:96` holds `cursor-agent` (built) plus `bedrock` and `anthropic-api` (both `planned`); there is no `claude-code` entry. B3's `FixerPort` needs it, and B2 and B8 are blocked behind it |
-| 2 | **B2 — re-measure [ADR 0005](./decisions/0005-effective-tokens.md) on the Claude envelope** | cursor | Three runs, same prompt, checking `input` and `cacheRead` are disjoint for Claude as they measured for cursor. Gates *any* before/after cost claim, so it lands before the batch, not after |
+| 2 | ~~**B2 — re-measure [ADR 0005](./decisions/0005-effective-tokens.md) on the Claude envelope**~~ **Done 2026-08-21** — eleven runs; disjointness reproduces, `modelUsage` named the dollar authority, two prices corrected, and a live defect found ([ADR 0005 App. A](./decisions/0005-effective-tokens.md), [session](./history/sessions/2026-08-21-b2-dollar-authority.md)) | — | Three runs, same prompt, checking `input` and `cacheRead` are disjoint for Claude as they measured for cursor. Gates *any* before/after cost claim, so it lands before the batch, not after. **The measurement is complete; the code change it implies — `readTokens` reading `modelUsage`, so a capped abort stops recording zero spend — rides B3** |
 | 3 | **B3 — wire the driver** | cursor | **The plan's own critical path, and nothing calls it today**: `@wcag-bot/driver` (3,188 lines) and `@wcag-bot/dossier` have **zero consumers** across every package — verified 2026-08-16. Wiring means real `FixerPort` / `RefuterPort` / `JudgmentCaller`, telemetry sink, oracle and gate runners, and a `wcag drive` CLI entry. It is also the ~35% cost lever: ten tickets at STABLE-5's interactive shape is ≈94M tokens |
 | 4 | **B4 — `ClassifierResult` accounting field** | cursor | Classify's model spend drops at the seam, so any run including classify reports INCOMPLETE **by design**. Batch two cannot produce a citable cost number until this closes |
 | 5 | **B5 — campaign scaffolding** — `campaign/` scorecard with the §3.2 prediction block, ledger-ON wiring, tier/selection script | cursor | Small, and parallel to B3. The prediction block has to be frozen *before* T6 intake or the first scorecard grades nothing |
@@ -196,5 +196,12 @@ each item re-checked on 2026-08-15 — the ones that had become false were dropp
   integrated into the runner or CLI. That integration is a deliberate follow-up ticket.
 - **`ClassifierResult` has no accounting field**, so classify's model call is measured at the
   seam and dropped; runs report INCOMPLETE rather than zero. Closing it needs a contract change.
+  **In flight 2026-08-21 as B4** on `work/B4-classifier-accounting`; unreviewed, unmerged.
 - **cursor-agent reports no cost field**, so §9's ladder is denominated in tokens; a dollar
-  figure is not derivable from anything the bot can observe today.
+  figure is not derivable from anything the bot can observe today. The *Claude* seat does report
+  one — and as of 2026-08-21 it is understood: a list-price equivalent computed over `modelUsage`,
+  not an invoice ([ADR 0005 §A.4](./decisions/0005-effective-tokens.md)).
+- **The Claude seat's recorded token counts are 17%–76% low**, because `readTokens` reads `usage`
+  while cost comes from `total_cost_usd`. Measured 2026-08-21. Every telemetry row therefore pairs
+  a complete cost with an incomplete token count, and a capped abort records its real spend as
+  `unavailable`. The fix rides B3.
