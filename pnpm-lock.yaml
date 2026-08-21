@@ -29,6 +29,8 @@ importers:
 
   eval/brief-lint: {}
 
+  eval/diff-hygiene: {}
+
   eval/e2e:
     devDependencies:
       '@types/node':

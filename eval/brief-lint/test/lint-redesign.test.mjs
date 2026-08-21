@@ -320,7 +320,12 @@ describe('grounding channel', () => {
   // Was 0.129 over the four hand-written briefs. It fell rather than rose
   // because the surviving C5 is the *rendered* brief, not the hand-typed one
   // that set the old floor — a reconstruction, and slightly less grounded.
-  it('measures every real bespoke section at density 0.114 or above', () => {
+  //
+  // 0.114 -> 0.091 later the same day, when the brief template gained the
+  // D-culture standing rules. Density is measured against a context built from
+  // the whole brief, so a longer standing-rules block enlarges the denominator
+  // without adding ticket vocabulary. The lint did not change; the corpus did.
+  it('measures every real bespoke section at density 0.091 or above', () => {
     let minDensity = 1;
     for (const name of REAL_BRIEFS) {
       const sections = parseSections(readFileSync(join(REAL_BRIEF_DIR, name), 'utf8'));
@@ -331,13 +336,13 @@ describe('grounding channel', () => {
         minDensity = Math.min(minDensity, grounding.density);
       }
     }
-    expect(Number(minDensity.toFixed(3))).toBe(0.114);
+    expect(Number(minDensity.toFixed(3))).toBe(0.091);
   });
 
-  it('scores the 150-word generic filler at density 0.031 — below every real section', () => {
+  it('scores the 150-word generic filler at density 0.025 — below every real section', () => {
     const sections = parseSections(readFileSync(join(REAL_BRIEF_DIR, REAL_BRIEFS[0]), 'utf8'));
     const grounding = measureGrounding(VERBOSE_FILLER, buildContext(sections));
-    expect(Number(grounding.density.toFixed(3))).toBe(0.031);
+    expect(Number(grounding.density.toFixed(3))).toBe(0.025);
     expect(grounding.ok).toBe(false);
   });
 

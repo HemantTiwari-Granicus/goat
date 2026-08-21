@@ -1,0 +1,12 @@
+{
+  "name": "@wcag-bot/eval-diff-hygiene",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Tests for scripts/check-diff-hygiene.mjs and its line-ending, comment and deprecation checks.",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "node --check ../../scripts/check-diff-hygiene.mjs && node --check ../../scripts/diff-hygiene/line-endings.mjs && node --check ../../scripts/diff-hygiene/comments.mjs && node --check ../../scripts/diff-hygiene/deprecations.mjs"
+  },
+  "license": "UNLICENSED"
+}
