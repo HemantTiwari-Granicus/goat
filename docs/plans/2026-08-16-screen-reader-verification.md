@@ -128,8 +128,10 @@ The two lowest-risk consumers, both on the authoring side of the firewall:
    translation is added to the classifier prompt's evidence. The three `abstain:*` keys gain an
    evidence line when the quoted behavior matches a known default-profile divergence — e.g.
    *"JAWS at default verbosity does not announce contentinfo; the tree exposes it — reader
-   configuration, not a page defect [JAWS-FILE enu_Default_JCF]"*. Coordinate with the
-   7-candidate slate dry-run (roadmap Now #1) rather than duplicating its measurement.
+   configuration, not a page defect [JAWS-FILE enu_Default_JCF]"*. Measure it on whatever
+   classify run comes next. It used to say "coordinate with the 7-candidate slate dry-run",
+   and that dry-run was dropped on 2026-08-16 — the slate of seven tickets was never written
+   down anywhere ([ticket-calibration.md](../ticket-calibration.md) §"dropped").
 2. **Job-report / PR evidence** (`job-report`): advisory announcement-projection lines per
    reader, provenance-tagged, under a heading that already exists for non-gate evidence
    (`## Warnings` semantics: never a substitute for a refusal, never an input to the verdict).
