@@ -59,15 +59,13 @@
  *   its way out has a reason to, and killing it would be a new behaviour with
  *   its own failure mode; the leak this file exists to fix was the timeout one.
  */
-import { spawn } from 'node:child_process';
+import { type ObservedOutput, createSpawnInvoker } from './spawn-invoker.js';
 import {
   CURSOR_BIN_ENV,
   DEFAULT_CURSOR_BIN,
   DRAIN_GRACE_MS,
   KILL_GRACE_MS,
   type ModelInvocation,
-  type ModelInvocationTelemetry,
-  type ModelInvokeResult,
   type ModelInvoker,
   unavailableCostUsd,
   unavailableInvocationTelemetry,
@@ -199,16 +197,6 @@ function scanEnvelope(stdout: string): EnvelopeScan {
   };
 }
 
-interface ObservedOutput {
-  readonly reply: string;
-  readonly telemetry: ModelInvocationTelemetry;
-  /**
-   * Set when the harness could not unwrap the output. Non-empty means the
-   * invocation must fail closed — `reply` is not the model's answer.
-   */
-  readonly fault?: string;
-}
-
 function telemetryFromStdout(stdout: string): ObservedOutput {
   const scan = scanEnvelope(stdout);
   if (scan.kind === 'plain-text') {
@@ -308,219 +296,22 @@ export function resolveCursorBinary(
 export function createCursorInvoker(options: SpawnOptions = {}): ModelInvoker {
   const env = options.env ?? process.env;
   const binary = resolveCursorBinary(options.binary, env);
-  const graceMs = options.killGraceMs ?? KILL_GRACE_MS;
-  const drainMs = options.drainGraceMs ?? DRAIN_GRACE_MS;
 
-  return (invocation: ModelInvocation): Promise<ModelInvokeResult> =>
-    new Promise<ModelInvokeResult>((resolve) => {
-      let settled = false;
-      const finish = (result: ModelInvokeResult): void => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        if (killTimer !== undefined) clearTimeout(killTimer);
-        if (drainTimer !== undefined) clearTimeout(drainTimer);
-        release();
-        resolve(result);
-      };
-
-      const child = spawn(binary, ['-p', invocation.prompt, ...CURSOR_ARGS], {
-        cwd: invocation.cwd,
-        shell: false,
-        windowsHide: true,
-        // stdin is closed: nothing here answers a prompt, and a CLI that decides
-        // to ask an interactive question must hit EOF rather than hang until the
-        // timeout and report as "the model is slow".
-        stdio: ['ignore', 'pipe', 'pipe'],
-        env,
-        // POSIX only. The child leads its own process group, which is the whole
-        // reason `killGroup` can reach a helper the launcher backgrounded. Not
-        // set on win32, where it means "new console window" rather than "new
-        // process group" and would change behaviour for no benefit — see
-        // `killGroup` for the WSL2-first decision.
-        detached: process.platform !== 'win32',
-      });
-
-      let stdout = '';
-      let stderr = '';
-      child.stdout?.setEncoding('utf8');
-      child.stderr?.setEncoding('utf8');
-      child.stdout?.on('data', (chunk: string) => {
-        stdout += chunk;
-      });
-      child.stderr?.on('data', (chunk: string) => {
-        stderr += chunk;
-      });
-
-      /**
-       * Let go of the child, once, after the promise has its answer.
-       *
-       * Settling on `exit` means a descendant may still be holding our end of
-       * the pipe. Left attached, that handle keeps the Node event loop alive
-       * after the answer was already resolved — the hang, one layer up. The
-       * `error` handler is *replaced* rather than removed: an EventEmitter that
-       * emits `error` with no listener throws, and destroying a pipe under a
-       * live writer is exactly when a late EPIPE arrives.
-       */
-      const release = (): void => {
-        for (const event of ['exit', 'close', 'error'] as const) child.removeAllListeners(event);
-        child.on('error', () => {});
-        for (const stream of [child.stdout, child.stderr]) {
-          stream?.removeAllListeners('data');
-          stream?.on('error', () => {});
-          stream?.destroy();
-        }
-        child.unref?.();
-      };
-
-      /**
-       * The signal goes to the process **group**, not to one pid.
-       *
-       * `child.kill` reaches the launcher and nothing it started, so the helper
-       * outlived both SIGTERM and SIGKILL and kept the pipe open — measured as a
-       * zombie pair reparented to init after every timed-out ticket. A negative
-       * pid is the group, and `detached` above is what makes the child lead one.
-       *
-       * **Windows falls back to `child.kill`.** It has no POSIX process groups,
-       * `process.kill(-pid)` is not meaningful there, and this project's
-       * supported Windows path is WSL2 — where the POSIX branch is what runs. So
-       * the group kill is written POSIX-first and native win32 keeps exactly the
-       * behaviour it had, including the descendant leak, rather than acquiring an
-       * untested `taskkill /T` path nothing here can exercise.
-       */
-      const killGroup = (signal: 'SIGTERM' | 'SIGKILL'): void => {
-        const pid = child.pid;
-        if (pid !== undefined && process.platform !== 'win32') {
-          try {
-            process.kill(-pid, signal);
-            return;
-          } catch {
-            // ESRCH: the group is already gone. Fall through — killing the child
-            // directly is then a no-op, and costs nothing.
-          }
-        }
-        child.kill(signal);
-      };
-
-      let killedWith: 'SIGTERM' | 'SIGKILL' = 'SIGTERM';
-      let timedOut = false;
-      let exited = false;
-      let exitCode: number | null = null;
-      let exitSignal: NodeJS.Signals | null = null;
-      let killTimer: NodeJS.Timeout | undefined;
-      let drainTimer: NodeJS.Timeout | undefined;
-
-      const settleFromExit = (): void => {
-        const observed = telemetryFromStdout(stdout);
-        if (timedOut) {
-          finish({
-            ok: false,
-            kind: 'timeout',
-            timeoutMs: invocation.timeoutMs,
-            stdout,
-            stderr,
-            reply: observed.reply,
-            telemetry: observed.telemetry,
-            killedWith,
-          });
-          return;
-        }
-        if (exitCode === 0) {
-          // Exit 0 with output this harness cannot open is not a success. It
-          // used to be: `reply` fell back to raw stdout and the failure surfaced
-          // two layers up as the model returning an unreadable patch.
-          if (observed.fault !== undefined) {
-            finish({
-              ok: false,
-              kind: 'output-unwrappable',
-              detail: observed.fault,
-              stdout,
-              stderr,
-              reply: observed.reply,
-              telemetry: observed.telemetry,
-            });
-            return;
-          }
-          finish({
-            ok: true,
-            stdout,
-            stderr,
-            reply: observed.reply,
-            telemetry: observed.telemetry,
-          });
-          return;
-        }
-        finish({
-          ok: false,
-          kind: 'nonzero-exit',
-          code: exitCode,
-          signal: exitSignal,
-          stdout,
-          stderr,
-          reply: observed.reply,
-          telemetry: observed.telemetry,
-        });
-      };
-
-      /** Bounded, and armed once: whatever stdio is still in flight has this long. */
-      const drainThenSettle = (): void => {
-        if (drainTimer !== undefined) return;
-        drainTimer = setTimeout(settleFromExit, drainMs);
-        drainTimer.unref?.();
-      };
-
-      const timer = setTimeout(() => {
-        timedOut = true;
-        killGroup('SIGTERM');
-        killTimer = setTimeout(() => {
-          if (exited) return;
-          killedWith = 'SIGKILL';
-          killGroup('SIGKILL');
-          // A SIGKILLed process exits, so `exit` normally settles this. The
-          // backstop is for the one case where it cannot — nothing kills a
-          // process in uninterruptible sleep — because a budget that can fail to
-          // be *reported* is not a budget. Worst case is now stated:
-          // timeoutMs + graceMs + drainMs.
-          drainThenSettle();
-        }, graceMs);
-        killTimer.unref?.();
-      }, invocation.timeoutMs);
-      timer.unref?.();
-
-      child.on('error', (error: NodeJS.ErrnoException) => {
-        finish({
-          ok: false,
-          kind: 'spawn-failed',
-          detail:
-            error.code === 'ENOENT'
-              ? `${binary} is not on PATH. Install Cursor's CLI, or set ${CURSOR_BIN_ENV} to the ` +
-                `name this host uses. (${error.message})`
-              : `${binary} could not be started: ${error.message}`,
-          reply: '',
-          telemetry: unavailableInvocationTelemetry(
-            `cursor-agent process failed before usage could be observed (${error.code ?? 'spawn-error'})`,
-          ),
-        });
-      });
-
-      // The process is gone. That is the fact the result is about — whether its
-      // stdio has also reached EOF is a fact about everything it started.
-      child.on('exit', (code, signal) => {
-        exited = true;
-        exitCode = code;
-        exitSignal = signal;
-        drainThenSettle();
-      });
-
-      // EOF on both pipes: everything that will ever be said has been said, so
-      // there is nothing left to drain for. This is the well-behaved binary's
-      // path and it is unchanged — including its timing.
-      child.on('close', (code, signal) => {
-        if (!exited) {
-          exitCode = code;
-          exitSignal = signal;
-        }
-        settleFromExit();
-      });
-    });
+  return createSpawnInvoker({
+    binary,
+    buildArgs: (invocation: ModelInvocation) => ['-p', invocation.prompt, ...CURSOR_ARGS],
+    observe: telemetryFromStdout,
+    describeSpawnFailure: (error) =>
+      error.code === 'ENOENT'
+        ? `${binary} is not on PATH. Install Cursor's CLI, or set ${CURSOR_BIN_ENV} to the ` +
+          `name this host uses. (${error.message})`
+        : `${binary} could not be started: ${error.message}`,
+    describeSpawnTelemetryGap: (error) =>
+      unavailableInvocationTelemetry(
+        `cursor-agent process failed before usage could be observed (${error.code ?? 'spawn-error'})`,
+      ),
+    env,
+    killGraceMs: options.killGraceMs ?? KILL_GRACE_MS,
+    drainGraceMs: options.drainGraceMs ?? DRAIN_GRACE_MS,
+  });
 }

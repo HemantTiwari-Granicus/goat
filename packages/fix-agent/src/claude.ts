@@ -1,0 +1,394 @@
+/**
+ * **Spawning Claude Code's CLI — the second binary-backed provider.**
+ *
+ * Same product decision as `cursor.ts`, and for the same reason: the bot holds
+ * no API key and never will. The `claude` CLI owns its credential (an OAuth
+ * login established on the host); this file starts a process. Nothing here
+ * reads, writes, prompts for or stores one. That is why `anthropic-api` — the
+ * raw-key provider — stays deliberately unbuilt in `provider-select.ts` while
+ * this one ships.
+ *
+ * The process lifecycle is not re-implemented here. It lives in
+ * `spawn-invoker.ts` and its reasoning lives in `cursor.ts`'s header. This file
+ * is the vendor adapter and nothing else: which flags, how to unwrap stdout,
+ * and what to say when the binary is missing.
+ *
+ * ## The flags, each verified against `claude --help` at v2.1.237
+ *
+ * - `--print` — non-interactive. Without it the CLI opens a session.
+ * - `--output-format json` — one envelope carrying `result`, `usage` and
+ *   `total_cost_usd`. Cursor's envelope has no USD field at all, so this is the
+ *   first provider from which a dollar figure is derivable at the seam.
+ * - `--tools ""` — **no tools whatsoever.** This provider produces DATA: a
+ *   patch as text, which the caller applies and checks. `--tools ""` is a
+ *   stronger grant than cursor's `--mode ask` (read-only): there is no tool to
+ *   read *with*. Combined with the freshly-created empty `cwd` the caller
+ *   asserts empty afterwards, a write is both unavailable and visible.
+ * - `--safe-mode` — **the determinism flag, and it is load-bearing for every
+ *   number this repository prints.** It disables CLAUDE.md discovery, skills,
+ *   plugins, hooks, MCP servers, custom agents and output styles. Without it
+ *   the host developer's personal configuration is prepended to the bot's
+ *   prompt, so two hosts measure two different prompts and call the difference
+ *   a model result. Auth, model selection and permissions are unaffected.
+ * - `--strict-mcp-config`, with no `--mcp-config` — no MCP server is reachable
+ *   even if `--safe-mode` ever stops covering them. Two locks, one door, same
+ *   reasoning as `--tools ""` beside an empty cwd.
+ * - `--no-session-persistence` — a measurement seat leaves no resumable session
+ *   on disk. A ticket is re-run from its prompt, never from a stored context.
+ * - `--model` — always stated explicitly, never inherited. See
+ *   `resolveClaudeModel`.
+ *
+ * ## The prompt is the LAST argv element, and that is a constraint, not a style
+ *
+ * `--tools` is variadic in the CLI's own parser: it keeps consuming arguments
+ * until it meets one starting with `-`. A bare prompt placed after `--tools ""`
+ * would be swallowed as a tool name, and the model would then be asked to
+ * answer an empty prompt while a tool called "write me a patch" was politely
+ * ignored. So every flag comes first and the prompt goes last, after a flag
+ * that is not variadic.
+ */
+import { type ObservedOutput, createSpawnInvoker } from './spawn-invoker.js';
+import {
+  DRAIN_GRACE_MS,
+  KILL_GRACE_MS,
+  type ModelInvocation,
+  type ModelInvoker,
+  unavailableCostUsd,
+  unavailableInvocationTelemetry,
+  unavailableRawTokens,
+} from './types.js';
+
+/** Env: override the binary name. Mirrors `WCAG_BOT_CURSOR_BIN`. */
+export const CLAUDE_BIN_ENV = 'WCAG_BOT_CLAUDE_BIN';
+export const DEFAULT_CLAUDE_BIN = 'claude';
+
+/** Env: which model this seat runs. Mirrors the ladder in `CLAUDE_MODEL_LADDER`. */
+export const CLAUDE_MODEL_ENV = 'WCAG_BOT_CLAUDE_MODEL';
+
+/**
+ * **There is no default model, and that is on purpose.**
+ *
+ * An unstated `--model` means "whatever this host's config happens to select",
+ * which is a different model on a different machine and a different model next
+ * month. Every token count, every dollar figure and every pass rate would then
+ * be a statement about an unnamed model. So the model is always stated, and the
+ * constant that states it is a full model id rather than an alias: `sonnet`
+ * silently re-points when a new Sonnet ships, and a provenance stamp that moves
+ * under a frozen measurement window is not provenance.
+ */
+export const DEFAULT_CLAUDE_MODEL = 'claude-haiku-4-5-20251001';
+
+/**
+ * The cost ladder — cheapest first, and the *only* sanctioned escalation order.
+ *
+ * The campaign's cost lever is to spend the smallest model that can produce an
+ * accepted fix, and to pay for a larger one only where the verifier proved the
+ * smaller one insufficient. Escalation is therefore driven by a **gate verdict**
+ * and never by the model's own confidence: a model asked whether it needs a
+ * bigger model is being asked to grade itself, which is the failure mode
+ * `learning.md` already refuses for the verifier.
+ *
+ * Full ids, never aliases, for the reason in `DEFAULT_CLAUDE_MODEL`.
+ */
+export const CLAUDE_MODEL_LADDER = [
+  'claude-haiku-4-5-20251001',
+  'claude-sonnet-5',
+  'claude-opus-5',
+] as const;
+
+export type ClaudeModel = (typeof CLAUDE_MODEL_LADDER)[number];
+
+/**
+ * The next rung, or `null` at the top.
+ *
+ * `null` is the honest answer at the top of the ladder and callers must treat
+ * it as "this ticket is out of escalations", never as "try again". A model id
+ * outside the ladder also returns `null`: an operator who pinned a model this
+ * ladder does not know about has not asked for an escalation policy, and
+ * guessing one would move their spend without their say.
+ */
+export function nextModelUp(current: string): ClaudeModel | null {
+  const idx = CLAUDE_MODEL_LADDER.indexOf(current as ClaudeModel);
+  if (idx < 0) return null;
+  return CLAUDE_MODEL_LADDER[idx + 1] ?? null;
+}
+
+export const CLAUDE_BASE_ARGS = [
+  '--print',
+  '--output-format',
+  'json',
+  '--tools',
+  '',
+  '--safe-mode',
+  '--strict-mcp-config',
+  '--no-session-persistence',
+] as const;
+
+const RESULT_ENVELOPE_TYPE = 'result';
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function toNumber(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+interface ClaudeEnvelope {
+  readonly result: unknown;
+  readonly usage: unknown;
+  readonly totalCostUsd: unknown;
+  readonly isError: unknown;
+}
+
+function asEnvelope(parsed: unknown): ClaudeEnvelope | null {
+  if (!isRecord(parsed)) return null;
+  if (parsed['type'] !== RESULT_ENVELOPE_TYPE) return null;
+  return {
+    result: parsed['result'],
+    usage: parsed['usage'],
+    totalCostUsd: parsed['total_cost_usd'],
+    isError: parsed['is_error'],
+  };
+}
+
+type EnvelopeScan =
+  | { readonly kind: 'envelope'; readonly envelope: ClaudeEnvelope }
+  | { readonly kind: 'plain-text' }
+  | { readonly kind: 'unrecognised'; readonly detail: string };
+
+/**
+ * Same two-pass scan as `cursor.ts`: whole-buffer first for a pretty-printed
+ * value, then line-by-line from the end for `--output-format stream-json`,
+ * where the result envelope is the last of many lines.
+ */
+function scanEnvelope(stdout: string): EnvelopeScan {
+  let sawJson = 0;
+  let sawRecord = 0;
+
+  const whole = stdout.trim();
+  if (whole !== '') {
+    try {
+      const parsed: unknown = JSON.parse(whole);
+      sawJson += 1;
+      if (isRecord(parsed)) sawRecord += 1;
+      const envelope = asEnvelope(parsed);
+      if (envelope) return { kind: 'envelope', envelope };
+    } catch {
+      // Not one JSON value. Fall through to the line scan.
+    }
+  }
+
+  const lines = stdout
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== '');
+  for (let idx = lines.length - 1; idx >= 0; idx -= 1) {
+    const line = lines[idx];
+    if (line === undefined) continue;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    sawJson += 1;
+    if (isRecord(parsed)) sawRecord += 1;
+    const envelope = asEnvelope(parsed);
+    if (envelope) return { kind: 'envelope', envelope };
+  }
+
+  if (sawJson === 0) return { kind: 'plain-text' };
+  return {
+    kind: 'unrecognised',
+    detail:
+      `--output-format json was requested and stdout carried ${sawJson} JSON value(s) ` +
+      `(${sawRecord} object(s)), none of them a \`"type":"${RESULT_ENVELOPE_TYPE}"\` envelope. ` +
+      `This harness could not unwrap the reply; nothing here is a statement about what the ` +
+      `model said.`,
+  };
+}
+
+/**
+ * Token counters, with a credibility check the cursor adapter does not need.
+ *
+ * **Measured 2026-08-20:** a `claude -p` call that never reached the model at
+ * all — `"Not logged in · Please run /login"` — returns a fully-formed `usage`
+ * object with every counter at `0` and `total_cost_usd: 0`. Read literally that
+ * is "this call was free", which is the reassuring answer and the wrong one; a
+ * batch average computed over such rows reports a cost reduction that is really
+ * a run of failures.
+ *
+ * A call that reached the model always spends input tokens — the fixed envelope
+ * overhead alone measured 3,752 on the smallest possible prompt. So an all-zero
+ * usage object is not a measurement of zero, it is the absence of a
+ * measurement, and it is reported as `unavailable`.
+ */
+function readTokens(usage: unknown): ReturnType<typeof unavailableRawTokens> | { status: 'measured'; value: { inputTokens: number; outputTokens: number; cacheReadTokens: number; cacheWriteTokens: number } } {
+  const record = isRecord(usage) ? usage : null;
+  if (record === null) {
+    return unavailableRawTokens('claude JSON envelope omitted `usage`');
+  }
+  const inputTokens = toNumber(record['input_tokens']);
+  const outputTokens = toNumber(record['output_tokens']);
+  const cacheReadTokens = toNumber(record['cache_read_input_tokens']);
+  const cacheWriteTokens = toNumber(record['cache_creation_input_tokens']);
+
+  if (
+    inputTokens === null ||
+    outputTokens === null ||
+    cacheReadTokens === null ||
+    cacheWriteTokens === null
+  ) {
+    return unavailableRawTokens('claude JSON `usage` was missing one or more token fields');
+  }
+  if (inputTokens + outputTokens + cacheReadTokens + cacheWriteTokens === 0) {
+    return unavailableRawTokens(
+      'claude JSON `usage` declared every counter zero. A call that reached the model always ' +
+        'spends input tokens, so this is an absent measurement, not a measurement of zero.',
+    );
+  }
+  return {
+    status: 'measured',
+    value: { inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens },
+  };
+}
+
+export function observeClaudeStdout(stdout: string): ObservedOutput {
+  const scan = scanEnvelope(stdout);
+  if (scan.kind === 'plain-text') {
+    return {
+      reply: stdout,
+      telemetry: unavailableInvocationTelemetry(
+        'claude stdout was not JSON; usage telemetry unavailable',
+      ),
+    };
+  }
+  if (scan.kind === 'unrecognised') {
+    return {
+      reply: stdout,
+      fault: scan.detail,
+      telemetry: unavailableInvocationTelemetry(
+        `claude stdout carried no \`"type":"${RESULT_ENVELOPE_TYPE}"\` envelope; usage telemetry unavailable`,
+      ),
+    };
+  }
+
+  const envelope = scan.envelope;
+  const rawTokens = readTokens(envelope.usage);
+
+  const costNumber = toNumber(envelope.totalCostUsd);
+  const costUsd =
+    costNumber === null
+      ? unavailableCostUsd('claude JSON envelope omitted `total_cost_usd`')
+      : rawTokens.status === 'unavailable'
+        ? unavailableCostUsd(
+            'claude reported `total_cost_usd` beside an uncredible `usage`; a cost with no ' +
+              'token count behind it is not accounted spend',
+          )
+        : { status: 'measured' as const, value: costNumber };
+
+  const telemetry = { rawTokens, costUsd };
+
+  /**
+   * **`is_error` decides, and `subtype` never does.** Measured 2026-08-20: the
+   * not-logged-in envelope carries `is_error: true` alongside
+   * `subtype: "success"`. A parser keying on `subtype` reads a call that never
+   * reached the model as a successful answer, and hands `"Not logged in ·
+   * Please run /login"` on as the model's reply — which then reaches the patch
+   * parser as an unparseable fix and gets blamed on the model.
+   */
+  if (envelope.isError === true) {
+    return {
+      reply: typeof envelope.result === 'string' ? envelope.result : stdout,
+      fault:
+        `claude reported \`is_error: true\`. The envelope's \`result\` is an error message, ` +
+        `not an answer` +
+        (typeof envelope.result === 'string' ? `: ${envelope.result}` : '') +
+        `. Telemetry is reported separately: an errored turn may still have spent tokens.`,
+      telemetry,
+    };
+  }
+
+  if (typeof envelope.result !== 'string') {
+    return {
+      reply: stdout,
+      fault:
+        `the \`"type":"${RESULT_ENVELOPE_TYPE}"\` envelope carried no string \`result\` field ` +
+        `(got ${envelope.result === undefined ? 'nothing' : typeof envelope.result}). This ` +
+        `harness could not unwrap the reply.`,
+      telemetry,
+    };
+  }
+
+  return { reply: envelope.result, telemetry };
+}
+
+export function resolveClaudeBinary(
+  configured: string | undefined,
+  env: NodeJS.ProcessEnv = process.env,
+): string {
+  const fromEnv = env[CLAUDE_BIN_ENV]?.trim();
+  return configured?.trim() || (fromEnv && fromEnv !== '' ? fromEnv : DEFAULT_CLAUDE_BIN);
+}
+
+export function resolveClaudeModel(
+  configured: string | undefined,
+  env: NodeJS.ProcessEnv = process.env,
+): string {
+  const fromEnv = env[CLAUDE_MODEL_ENV]?.trim();
+  return configured?.trim() || (fromEnv && fromEnv !== '' ? fromEnv : DEFAULT_CLAUDE_MODEL);
+}
+
+export interface ClaudeSpawnOptions {
+  /** Defaults to `$WCAG_BOT_CLAUDE_BIN`, then `claude`. */
+  readonly binary?: string;
+  /** Defaults to `$WCAG_BOT_CLAUDE_MODEL`, then `DEFAULT_CLAUDE_MODEL`. */
+  readonly model?: string;
+  /**
+   * A hard ceiling the CLI enforces itself (`--max-budget-usd`), in addition to
+   * the driver's own token budget. Omitted means no CLI-side ceiling — stated
+   * as an explicit absence, because a default ceiling nobody chose would abort
+   * real tickets and look like a model failure.
+   */
+  readonly maxBudgetUsd?: number;
+  readonly env?: NodeJS.ProcessEnv;
+  readonly killGraceMs?: number;
+  readonly drainGraceMs?: number;
+}
+
+export function createClaudeInvoker(options: ClaudeSpawnOptions = {}): ModelInvoker {
+  const env = options.env ?? process.env;
+  const binary = resolveClaudeBinary(options.binary, env);
+  const model = resolveClaudeModel(options.model, env);
+  const budgetArgs =
+    options.maxBudgetUsd === undefined
+      ? []
+      : ['--max-budget-usd', String(options.maxBudgetUsd)];
+
+  return createSpawnInvoker({
+    binary,
+    // The prompt is last. See the header: `--tools` is variadic and would eat it.
+    buildArgs: (invocation: ModelInvocation) => [
+      ...CLAUDE_BASE_ARGS,
+      '--model',
+      model,
+      ...budgetArgs,
+      invocation.prompt,
+    ],
+    observe: observeClaudeStdout,
+    describeSpawnFailure: (error) =>
+      error.code === 'ENOENT'
+        ? `${binary} is not on PATH. Install Claude Code's CLI ` +
+          `(\`npm i -g @anthropic-ai/claude-code\`), or set ${CLAUDE_BIN_ENV} to the name this ` +
+          `host uses. (${error.message})`
+        : `${binary} could not be started: ${error.message}`,
+    describeSpawnTelemetryGap: (error) =>
+      unavailableInvocationTelemetry(
+        `claude process failed before usage could be observed (${error.code ?? 'spawn-error'})`,
+      ),
+    env,
+    killGraceMs: options.killGraceMs ?? KILL_GRACE_MS,
+    drainGraceMs: options.drainGraceMs ?? DRAIN_GRACE_MS,
+  });
+}

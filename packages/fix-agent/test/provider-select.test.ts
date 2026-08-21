@@ -23,6 +23,8 @@ import {
   resolveInvoker,
   selectProvider,
 } from '../src/provider-select.js';
+import { DEFAULT_CLAUDE_BIN } from '../src/claude.js';
+import { DEFAULT_CURSOR_BIN } from '../src/types.js';
 import type { ProviderIdentity } from '../src/provider-identity.js';
 import { probeProviderCapabilities } from '../src/provider-probe.js';
 import { createCursorFixProvider } from '../src/provider.js';
@@ -84,9 +86,38 @@ describe('selectProvider — pure, and it never guesses', () => {
     expect(s.descriptor).toBeNull();
   });
 
-  it('exactly one provider is built, and it is the default', () => {
-    const built = PROVIDERS.filter((p) => p.status === 'built').map((p) => p.id);
-    expect(built).toEqual([DEFAULT_PROVIDER_ID]);
+  it('the default provider is built', () => {
+    expect(describeProvider(DEFAULT_PROVIDER_ID)?.status).toBe('built');
+  });
+
+  // Replaced 2026-08-20, when `claude-code` shipped and made "exactly one
+  // provider is built" false. The old assertion was a census; what it was
+  // really defending is that a `built` id is backed by an actual invoker. So
+  // this asserts that property directly, and it now scales: every future
+  // `built` provider is covered without editing this file.
+  it('every BUILT provider resolves to a real invoker — no built id is a promise', () => {
+    const built = PROVIDERS.filter((p) => p.status === 'built');
+    expect(built.length).toBeGreaterThan(0);
+    for (const p of built) {
+      const r = resolveInvoker({ env: { [PROVIDER_ENV]: p.id } });
+      expect(r.ok, `${p.id} is marked built but did not resolve`).toBe(true);
+      if (!r.ok) continue;
+      expect(r.id).toBe(p.id);
+      expect(typeof r.invoke).toBe('function');
+      expect(r.binary).not.toBe('');
+    }
+  });
+
+  // The substitution hazard this file exists to prevent, stated as a test:
+  // asking for provider X must never hand back provider Y's binary.
+  it('a built provider never resolves to another built provider binary', () => {
+    const claude = resolveInvoker({ env: { [PROVIDER_ENV]: 'claude-code' } });
+    const cursor = resolveInvoker({ env: {} });
+    expect(claude.ok && cursor.ok).toBe(true);
+    if (!claude.ok || !cursor.ok) return;
+    expect(claude.binary).toBe(DEFAULT_CLAUDE_BIN);
+    expect(cursor.binary).toBe(DEFAULT_CURSOR_BIN);
+    expect(claude.binary).not.toBe(cursor.binary);
   });
 
   it('every descriptor names what an implementation must supply', () => {

@@ -42,6 +42,22 @@ export {
 } from './parse.js';
 export { createCursorInvoker, resolveCursorBinary, CURSOR_ARGS, type SpawnOptions } from './cursor.js';
 export {
+  CLAUDE_BASE_ARGS,
+  CLAUDE_BIN_ENV,
+  CLAUDE_MODEL_ENV,
+  CLAUDE_MODEL_LADDER,
+  DEFAULT_CLAUDE_BIN,
+  DEFAULT_CLAUDE_MODEL,
+  createClaudeInvoker,
+  nextModelUp,
+  observeClaudeStdout,
+  resolveClaudeBinary,
+  resolveClaudeModel,
+  type ClaudeModel,
+  type ClaudeSpawnOptions,
+} from './claude.js';
+export { createSpawnInvoker, type ObservedOutput, type SpawnInvokerSpec } from './spawn-invoker.js';
+export {
   createCursorFixProvider,
   buildPromptWithSkills,
   renderRefusal,

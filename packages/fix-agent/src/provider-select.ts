@@ -49,6 +49,13 @@
  * (`bedrock`), because the fix is different: one is a typo, the other is a
  * feature that does not exist yet. Both fail; neither guesses.
  */
+import {
+  CLAUDE_BIN_ENV,
+  CLAUDE_MODEL_ENV,
+  createClaudeInvoker,
+  resolveClaudeBinary,
+  resolveClaudeModel,
+} from './claude.js';
 import { createCursorInvoker, resolveCursorBinary } from './cursor.js';
 import {
   captureProviderIdentity,
@@ -68,7 +75,7 @@ export const PROVIDER_ENV = 'WCAG_BOT_PROVIDER';
  * list gets "unknown provider, here are the ones that exist". Those are
  * different mistakes with different fixes, so they are different answers.
  */
-export type ProviderId = 'cursor-agent' | 'bedrock' | 'anthropic-api';
+export type ProviderId = 'cursor-agent' | 'claude-code' | 'bedrock' | 'anthropic-api';
 
 export const DEFAULT_PROVIDER_ID: ProviderId = 'cursor-agent';
 
@@ -103,6 +110,20 @@ export const PROVIDERS: readonly ProviderDescriptor[] = [
     requires: [
       `the \`cursor-agent\` binary on PATH (or ${CURSOR_BIN_ENV} naming it)`,
       'a Cursor login already established on this host',
+    ],
+  },
+  {
+    id: 'claude-code',
+    status: 'built',
+    summary:
+      "Anthropic's Claude Code CLI, spawned headless with `--print --tools \"\"` — no tools at " +
+      'all, so the seat produces data and cannot write. Holds the credential itself (an OAuth ' +
+      'login on the host); this repository stores none. The only provider whose envelope ' +
+      'reports USD as well as tokens.',
+    requires: [
+      `the \`claude\` binary on PATH (or ${CLAUDE_BIN_ENV} naming it)`,
+      'a Claude Code login already established on this host (`claude /login`)',
+      `a model id, stated explicitly — ${CLAUDE_MODEL_ENV} or the caller. There is no host default.`,
     ],
   },
   {
@@ -247,16 +268,53 @@ export function resolveInvoker(options: ResolveInvokerOptions = {}): InvokerReso
     };
   }
 
-  // The one built provider. When a second lands, this becomes a switch — and it
-  // is the only place in the package that needs to learn about it.
-  const binary = resolveCursorBinary(options.binary, env);
-  return {
-    ok: true,
-    id: descriptor.id,
-    source,
-    invoke: createCursorInvoker({ binary, env }),
-    binary,
-  };
+  // The switch the comment above used to promise. It is still the only place in
+  // the package that learns about a provider: everything else takes a
+  // `ModelInvoker` and cannot tell which vendor produced it.
+  //
+  // The switch is exhaustive over the built ids rather than falling through to
+  // a default arm. A default would hand the next 'built' provider
+  // cursor-agent's invoker under its own name — the exact substitution this
+  // file exists to prevent, arriving quietly as a one-line PROVIDERS edit.
+  switch (descriptor.id) {
+    case 'claude-code': {
+      const binary = resolveClaudeBinary(options.binary, env);
+      return {
+        ok: true,
+        id: descriptor.id,
+        source,
+        invoke: createClaudeInvoker({ binary, model: resolveClaudeModel(undefined, env), env }),
+        binary,
+      };
+    }
+    case 'cursor-agent': {
+      const binary = resolveCursorBinary(options.binary, env);
+      return {
+        ok: true,
+        id: descriptor.id,
+        source,
+        invoke: createCursorInvoker({ binary, env }),
+        binary,
+      };
+    }
+    default: {
+      // Unreachable while every 'built' id has an arm above. Written as a typed
+      // refusal rather than a throw so that adding a 'built' provider and
+      // forgetting its arm fails as a named, actionable answer instead of an
+      // exception in the middle of a ticket run.
+      return {
+        ok: false,
+        kind: 'not-implemented',
+        id,
+        source,
+        reason:
+          `provider ${JSON.stringify(id)} is marked \`built\` in PROVIDERS but resolveInvoker ` +
+          `has no arm for it. That is a defect in this file, not a missing install, and it did ` +
+          `not fall back to ${DEFAULT_PROVIDER_ID}.`,
+        missing: [`a \`case '${id}'\` arm in resolveInvoker`],
+      };
+    }
+  }
 }
 
 function knownIds(): string {
@@ -333,7 +391,8 @@ export async function checkProviderReadiness(
   const notVerifiedAlways = [
     'credentials — no model call was made, so nothing here proves the provider is logged in',
     'network reachability to the model service',
-    'the read-only guarantee (`--mode ask` held in practice) — run `wcag provider-probe`',
+    'the read-only guarantee held in practice (cursor-agent `--mode ask`, claude-code ' +
+      '`--tools ""`) — run `wcag provider-probe`',
   ];
 
   if (!resolution.ok) {
