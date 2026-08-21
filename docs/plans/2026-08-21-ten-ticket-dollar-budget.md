@@ -19,7 +19,7 @@ every mechanism named here already exists or is already a roadmap item.
 | Selection rule for the ten | [batch-two plan](./2026-08-15-batch-two-headless.md) §2 | standing; the intake pull has to run |
 | $5 → sub-$1 directive | D-budget, 2026-08-21 | standing |
 | Dollar observability — `total_cost_usd`, parsed fail-closed | `packages/fix-agent/src/claude.ts` (B1) | built; used by the first measurement |
-| Per-call hard dollar cap | `claude -p --max-budget-usd` | proven — fired on MOS-1907, honest abort, zero files written |
+| Per-call hard dollar cap | `claude -p --max-budget-usd` | fires, aborts hard, writes no files — **but see §3: it bounds the work, not the spend, and its abort is currently unaccounted** |
 | Per-ticket token cap + call estimates | `packages/driver/src/config.ts` (`budgetCapTokens`, `DEFAULT_CALL_ESTIMATES`) | built, unwired until B3 |
 | Effective-token definition | [ADR 0005](../decisions/0005-effective-tokens.md) | frozen; two open items in §7 below |
 | First measured cost row | [headless batch session](../history/sessions/2026-08-20-headless-claude-batch.md) | fix seat, Haiku: **$0.0538/ticket mean (v2)** on ten prescriptive tickets |
@@ -52,10 +52,22 @@ The selection rule is unchanged. This plan adds a **predicted-cost column** and 
 
 - **Before.** Predicted dollars on the frozen scorecard block (§2 step 3).
 - **During.** Two caps, both hard aborts, never logged warnings: the per-call
-  `--max-budget-usd` (proven on MOS-1907) and the per-ticket ceiling — **$5 Claude-side spend**
-  per D-budget — enforced by the driver across a ticket's calls once B3 wires it. The driver's
-  token cap (`budgetCapTokens`) stays on as the variance alarm; a breach of either is a typed
-  refusal that can be re-run at a higher cap or escalated to a human.
+  `--max-budget-usd` and the per-ticket ceiling — **$5 Claude-side spend** per D-budget — enforced
+  by the driver across a ticket's calls once B3 wires it. The driver's token cap
+  (`budgetCapTokens`) stays on as the variance alarm; a breach of either is a typed refusal that
+  can be re-run at a higher cap or escalated to a human.
+
+  > **Measured 2026-08-21, and it changes what the $5 means**
+  > ([ADR 0005 §A.7](../decisions/0005-effective-tokens.md#a7-the-budget-abort-zeroes-usage-while-spending-real-money--and-the-parser-then-discards-the-cost)).
+  > **(a) `--max-budget-usd` bounds the work, not the spend.** A call given a $0.02 cap cost
+  > $0.037164 — 1.86× its cap; $0.001 caps landed at 5.0× and 9.4×. The cap fires after spend
+  > crosses it, so a $5 per-ticket ceiling enforced this way is **$5 plus one call's overshoot**,
+  > not a $5 guarantee. Say that, or the published mean rests on a bound that does not hold.
+  > **(b) A capped abort is currently recorded as unaccounted.** It returns `usage` with every
+  > counter zero beside a real `total_cost_usd` and a real `modelUsage`, and
+  > `packages/fix-agent/src/claude.ts:280` therefore reports the cost `unavailable`. The most
+  > expensive failure mode the driver has is the one that records no spend. Fixing it means reading
+  > `modelUsage` (ADR §A.3) and rides **B3**.
 - **After.** Measured `costUsd` summed per stage (triage / brief / fix / refute / adjudicate /
   sweep), one scorecard row per ticket: effective tokens by stage, dollars, cap events, verdict
   against the prediction. A dollar figure is citable **only** from a run whose accounting is
@@ -182,6 +194,14 @@ Nothing here gets a new letter. All cursor-built, gated, cross-family refuted, a
    ticket. A per-ticket dollar delta needs repeats before it is attributed to anything.
 6. **A cap that moves mid-window is a finding.** The glide to $1 happens between windows, from
    published means, never during one.
+7. **An all-zero `usage` no longer means "the call never reached the model".** Measured 2026-08-21:
+   a budget abort produces that exact shape after billing 9,310 input tokens. The fail-closed
+   parser's refusal is still correct for tokens; its stated *reason* is not, and its decision to
+   discard the cost as well is a defect. Do not reason from an all-zero `usage` to "nothing
+   happened" anywhere else.
+8. **A dollar cap that aborts is not a dollar cap that bounds.** Overshoot measured at 1.86×–9.4×.
+   Any statement of the form "no ticket can exceed $X" is false as written; the true statement is
+   "no ticket continues past $X".
 
 ## 8. What this plan does not change
 

@@ -173,3 +173,54 @@ run's tokens were mostly **cache reads** at 0.1× inside long agentic sessions. 
 single-shot calls dominated by **cache writes** at 2.0×, which is the expensive end of the same
 schedule. The lesson is that a blended $/M is a property of the call shape, not of the model, and
 quoting one without its shape is not a measurement.
+
+### A.7 The budget abort zeroes `usage` while spending real money — and the parser then discards the cost
+
+**This is a live defect in `packages/fix-agent/src/claude.ts`, found while measuring A.4.** Four
+further runs, same seat, varying `--max-budget-usd`
+(`cap-*.json` in the evidence directory):
+
+| run | cap | outcome | `usage` sum | `modelUsage` sum | `total_cost_usd` |
+|---|---:|---|---:|---:|---:|
+| cap-tiny-small | $0.001 | abort, exit 1 | **0** | 4,782 | $0.005010 |
+| cap-tiny-large | $0.001 | abort, exit 1 | **0** | 9,321 | $0.009365 |
+| cap-mid-large | $0.02 | abort, exit 1 | **0** | 22,225 | **$0.037164** |
+| cap-ample-large | $1.00 | success, exit 0 | 12,295 | 21,618 | $0.034147 |
+
+Three findings, in descending order of cost.
+
+**1. An aborted call reports `usage` with every counter zero, and it did reach the model.**
+`subtype: "error_max_budget_usd"`, `is_error: true`, `terminal_reason: "budget_exhausted"`, and
+`usage` is `{input: 0, output: 0, cache_read: 0, cache_creation: 0}` — beside a `modelUsage` that
+bills 9,310 input tokens. The comment at `claude.ts:212-226` reasons that an all-zero `usage`
+"is not a measurement of zero, it is the absence of a measurement" because "a call that reached the
+model always spends input tokens". The refusal it returns is still the right answer for *tokens*.
+But the stated cause is now measurably wrong in one direction: **an all-zero `usage` does not imply
+the call never reached the model.** A budget abort produces the same shape after real spend.
+
+**2. The parser then throws the cost away too, and the cost was the one credible number in the
+envelope.** `claude.ts:280-289` returns `unavailableCostUsd` whenever `rawTokens` is unavailable,
+reasoning that "a cost with no token count behind it is not accounted spend". On this envelope
+there *is* a token count behind it — in `modelUsage`, which A.3 established is the object the charge
+is computed from. So the most expensive failure mode the driver has produces a row reading "spend
+unknown". `packages/driver/src/budget.ts` names this exact hazard: *"an engine that reports no usage
+is the exact condition under which unbounded spend is possible, so treating it as free disables the
+alarm precisely when it is needed."* A ticket that aborts on budget repeatedly would spend real
+dollars and record none of them.
+
+This is the second, sharper reason for A.3's decision. Reading `modelUsage` is not only more
+accurate on a healthy call — it is the difference between accounting and not accounting on a capped
+one. **The code change rides B3 and is not made here**, but it is now a defect with a measurement
+behind it, not a refinement.
+
+**3. `--max-budget-usd` bounds the work, not the spend.** A call given a $0.02 cap cost
+**$0.037164** — 1.86× its cap. The $0.001 runs landed at 5.0× and 9.4×. The cap fires *after* spend
+crosses it, so the real bound is the cap plus roughly one call's worth of overshoot, and the
+overshoot is larger in relative terms the smaller the cap. It is still a hard abort — exit 1,
+`is_error: true`, and the scratch cwd was empty in 4 of 4 — so nothing about the write-isolation
+claim changes. What changes is the arithmetic: a **$5 per-ticket ceiling enforced this way is not a
+$5 guarantee.**
+
+*(A `Warning: no stdin data received in 3s` on stderr in these runs is an artifact of the
+measurement shell, not of the product: `packages/fix-agent/src/spawn-invoker.ts:92` already spawns
+with `stdio: ['ignore', 'pipe', 'pipe']`.)*
