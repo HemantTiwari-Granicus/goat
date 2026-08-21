@@ -45,6 +45,7 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 - [`docs/plans/2026-08-20-at-vocab-recheck-worksheet.md`](./plans/2026-08-20-at-vocab-recheck-worksheet.md) — self-contained citation re-read worksheet for the research Mac; flipping `recheck` is what lets at-vocab accuse.
 - [`docs/plans/2026-08-20-reader-confidence-mining.md`](./plans/2026-08-20-reader-confidence-mining.md) — what full confidence on NVDA/JAWS is made of, and the three free observation channels nobody had mined; 12,432 recorded utterances, now harvested.
 - [`docs/plans/2026-08-20-close-the-circuit.md`](./plans/2026-08-20-close-the-circuit.md) — the rethink: confidence is minted only by QE verdicts, the denominator is zero, so close the ticket→QE circuit before improving any island; freezes at-vocab mining and driver build-out; four decisions for Shri.
+- [`docs/plans/2026-08-21-ten-ticket-dollar-budget.md`](./plans/2026-08-21-ten-ticket-dollar-budget.md) — D-budget made operational for batch two: sort the ten tickets with a predicted-cost column, cap each at $5 Claude-side, measure toward a sub-$1 mean; four definition defaults for Shri to confirm.
 - [`docs/plans/capabilities-plan.md`](./plans/capabilities-plan.md) — capabilities plan: real ATs, geometry, cross-browser.
 - [`docs/plans/phase3.md`](./plans/phase3.md) — Phase 3: ticket prose → compile key + params.
 - [`docs/plans/phase5.md`](./plans/phase5.md) — Phases 4+5: the spine, ticket in, PR or escalation out.

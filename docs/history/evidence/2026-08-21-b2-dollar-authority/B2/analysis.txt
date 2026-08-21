@@ -1,0 +1,81 @@
+## 1. usage vs modelUsage — the gap, per run
+
+tag                | usage sum | modelUsage sum | gap    | gap %  | models in modelUsage
+-------------------|-----------|----------------|--------|--------|---------------------
+haiku-large-1      |     12277 |          21599 |   9322 |  75.9% | 1 (claude-haiku-4-5-20251001)
+haiku-large-2      |     12280 |          21602 |   9322 |  75.9% | 1 (claude-haiku-4-5-20251001)
+haiku-small-1      |      3798 |           4712 |    914 |  24.1% | 1 (claude-haiku-4-5-20251001)
+haiku-small-2      |      3840 |           4750 |    910 |  23.7% | 1 (claude-haiku-4-5-20251001)
+haiku-small-3      |      3844 |           4756 |    912 |  23.7% | 1 (claude-haiku-4-5-20251001)
+sonnet-large-1     |     19672 |          28994 |   9322 |  47.4% | 2 (claude-haiku-4-5-20251001, claude-sonnet-5)
+sonnet-small-1     |      5260 |           6169 |    909 |  17.3% | 2 (claude-haiku-4-5-20251001, claude-sonnet-5)
+
+## 2. Does total_cost_usd equal the sum of modelUsage costUSD?
+
+haiku-large-1      total_cost_usd=0.034112000  sum(costUSD)=0.034112000  EXACT
+haiku-large-2      total_cost_usd=0.034136000  sum(costUSD)=0.034136000  EXACT
+haiku-small-1      total_cost_usd=0.004936000  sum(costUSD)=0.004936000  EXACT
+haiku-small-2      total_cost_usd=0.004962000  sum(costUSD)=0.004962000  EXACT
+haiku-small-3      total_cost_usd=0.005008000  sum(costUSD)=0.005008000  EXACT
+sonnet-large-1     total_cost_usd=0.108684700  sum(costUSD)=0.108684700  EXACT
+sonnet-small-1     total_cost_usd=0.013787700  sum(costUSD)=0.013787700  EXACT
+
+## 3. Which price schedule reproduces each modelUsage costUSD?
+
+Candidates: LIST vs INTRO(sonnet), and cache-write multiplier 1.25x (5m) vs 2.0x (1h).
+
+-- haiku-large-1
+   claude-haiku-4-5-20251001    actual=0.034112000  list,1.25x=0.024961250  list,2.0x=0.034112000  intro,1.25x=0.024961250  intro,2.0x=0.034112000
+                                -> reproduced by: list,2.0x, intro,2.0x
+-- haiku-large-2
+   claude-haiku-4-5-20251001    actual=0.034136000  list,1.25x=0.024987500  list,2.0x=0.034136000  intro,1.25x=0.024987500  intro,2.0x=0.034136000
+                                -> reproduced by: list,2.0x, intro,2.0x
+-- haiku-small-1
+   claude-haiku-4-5-20251001    actual=0.004936000  list,1.25x=0.004936000  list,2.0x=0.004936000  intro,1.25x=0.004936000  intro,2.0x=0.004936000
+                                -> reproduced by: list,1.25x, list,2.0x, intro,1.25x, intro,2.0x
+-- haiku-small-2
+   claude-haiku-4-5-20251001    actual=0.004962000  list,1.25x=0.004962000  list,2.0x=0.004962000  intro,1.25x=0.004962000  intro,2.0x=0.004962000
+                                -> reproduced by: list,1.25x, list,2.0x, intro,1.25x, intro,2.0x
+-- haiku-small-3
+   claude-haiku-4-5-20251001    actual=0.005008000  list,1.25x=0.005008000  list,2.0x=0.005008000  intro,1.25x=0.005008000  intro,2.0x=0.005008000
+                                -> reproduced by: list,1.25x, list,2.0x, intro,1.25x, intro,2.0x
+-- sonnet-large-1
+   claude-haiku-4-5-20251001    actual=0.009370000  list,1.25x=0.009370000  list,2.0x=0.009370000  intro,1.25x=0.009370000  intro,2.0x=0.009370000
+                                -> reproduced by: list,1.25x, list,2.0x, intro,1.25x, intro,2.0x
+   claude-sonnet-5              actual=0.099314700  list,1.25x=0.062466450  list,2.0x=0.099314700  intro,1.25x=0.041644300  intro,2.0x=0.066209800
+                                -> reproduced by: list,2.0x
+-- sonnet-small-1
+   claude-haiku-4-5-20251001    actual=0.000945000  list,1.25x=0.000945000  list,2.0x=0.000945000  intro,1.25x=0.000945000  intro,2.0x=0.000945000
+                                -> reproduced by: list,1.25x, list,2.0x, intro,1.25x, intro,2.0x
+   claude-sonnet-5              actual=0.012842700  list,1.25x=0.008421450  list,2.0x=0.012842700  intro,1.25x=0.005614300  intro,2.0x=0.008561800
+                                -> reproduced by: list,2.0x
+
+## 4. Cache-entry lifetime actually written (usage.cache_creation)
+
+haiku-large-1      5m=     0  1h= 12201  cache_read=     0
+haiku-large-2      5m=     0  1h= 12198  cache_read=     0
+haiku-small-1      5m=     0  1h=     0  cache_read=     0
+haiku-small-2      5m=     0  1h=     0  cache_read=     0
+haiku-small-3      5m=     0  1h=     0  cache_read=     0
+sonnet-large-1     5m=     0  1h= 16377  cache_read=  3289
+sonnet-small-1     5m=     0  1h=  1965  cache_read=  3289
+
+## 5. Disjointness (ADR 0005 §Why.4) — is any token in two counters?
+
+haiku-large-1      in=    10 read=     0 write= 12201 out=  66 | iterations sum=12277 top-level sum=12277 AGREE
+haiku-large-2      in=    10 read=     0 write= 12198 out=  72 | iterations sum=12280 top-level sum=12280 AGREE
+haiku-small-1      in=  3756 read=     0 write=     0 out=  42 | iterations sum=3798 top-level sum=3798 AGREE
+haiku-small-2      in=  3797 read=     0 write=     0 out=  43 | iterations sum=3840 top-level sum=3840 AGREE
+haiku-small-3      in=  3793 read=     0 write=     0 out=  51 | iterations sum=3844 top-level sum=3844 AGREE
+sonnet-large-1     in=     2 read=  3289 write= 16377 out=   4 | iterations sum=19672 top-level sum=19672 AGREE
+sonnet-small-1     in=     2 read=  3289 write=  1965 out=   4 | iterations sum=5260 top-level sum=5260 AGREE
+
+## 6. Blended rate — dollars per million, on each token basis
+
+haiku-large-1      $/M on usage=2.779   $/M on modelUsage=1.579
+haiku-large-2      $/M on usage=2.780   $/M on modelUsage=1.580
+haiku-small-1      $/M on usage=1.300   $/M on modelUsage=1.048
+haiku-small-2      $/M on usage=1.292   $/M on modelUsage=1.045
+haiku-small-3      $/M on usage=1.303   $/M on modelUsage=1.053
+sonnet-large-1     $/M on usage=5.525   $/M on modelUsage=3.749
+sonnet-small-1     $/M on usage=2.621   $/M on modelUsage=2.235

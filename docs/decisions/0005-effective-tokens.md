@@ -44,3 +44,132 @@ definition has to be:
 - **No inferred costs from token counts alone.** `costUsd` remains unavailable
   unless a provider (or an explicitly configured pricing table) supplies a
   measurable USD basis.
+
+---
+
+## Appendix A — the Claude envelope, measured (B2, 2026-08-21)
+
+**Status of this appendix:** it does not change the decision above. It records what the four
+counters mean on the *second* provider, and it names the authority for a dollar. Roadmap item B2
+required both before any before/after cost claim. The measurement is seven `claude -p` runs on
+CLI **v2.1.237**, through the exact flag set `CLAUDE_BASE_ARGS`
+(`packages/fix-agent/src/claude.ts:116`), each in a fresh empty cwd. All seven returned
+`is_error: false` and left the cwd empty. Raw envelopes:
+[`docs/history/evidence/2026-08-21-b2-dollar-authority/B2/`](../history/evidence/2026-08-21-b2-dollar-authority/B2/).
+
+### A.1 Disjointness holds on Claude, so raw-sum stays correct
+
+The reason clause §Why.4 gives for raw summation was measured on `cursor-agent`. It reproduces
+here. In 7 of 7 runs the `usage.iterations` counters sum to exactly the top-level counters, and a
+cached prefix **moves out of** `input_tokens` rather than being counted in both places: the 40 KB
+prompt reports `input_tokens: 10` beside `cache_creation_input_tokens: 12201`. No token is counted
+twice. `effectiveTokens` as a raw sum is correct on this provider.
+
+### A.2 A raw-sum token is not a unit of cost, and on Claude the spread is 20×
+
+Measured rates below: a cache-**write** token costs **2.0× the input rate** and a cache-**read**
+token **0.1×**. Both are summed into `effectiveTokens` with equal weight, so two runs with
+identical `effectiveTokens` can differ in price by up to twentyfold. This is not a defect in the
+metric — §What This Forecloses already bans inferring cost from token counts. This paragraph is the
+Claude-side receipt for why that ban has to hold.
+
+### A.3 The dollar authority is `modelUsage`, not `usage`
+
+`total_cost_usd` equals `sum(modelUsage[*].costUSD)` **exactly in 7 of 7 runs**, to within floating
+point (< 1e-12). It has no arithmetic relationship to `usage`.
+
+The gap between the two objects was first seen on 2026-08-20 (`usage.input_tokens 3752` vs
+`modelUsage.inputTokens 4649`, 897 tokens) and recorded as "a 24% gap". **It is not a constant, and
+24% is one point on a curve.** Measured across prompt sizes:
+
+| run | prompt | `usage` sum | `modelUsage` sum | gap | gap as % of `usage` |
+|---|---:|---:|---:|---:|---:|
+| haiku-small ×3 | 41 chars | 3,798 / 3,840 / 3,844 | 4,712 / 4,750 / 4,756 | +914 / +910 / +912 | 24.1% / 23.7% / 23.7% |
+| haiku-large ×2 | 40,285 chars | 12,277 / 12,280 | 21,599 / 21,602 | +9,322 | **75.9%** |
+| sonnet-small | 41 chars | 5,260 | 6,169 | +909 | 17.3% |
+| sonnet-large | 40,285 chars | 19,672 | 28,994 | +9,322 | 47.4% |
+
+**The cause: a second, auxiliary model call that `usage` does not report.** `usage` describes the
+requested model's assistant turn. `modelUsage` describes every model call the CLI made. The
+difference is a `claude-haiku-4-5` call that is present in all seven runs, is **not** removed by
+`--safe-mode`, and is billed:
+
+- 900 input tokens on the 41-character prompt — **identical in all three repeats**.
+- 9,310 input tokens on the 40,285-character prompt — identical in both repeats.
+- 9 to 14 output tokens throughout.
+
+It receives the prompt text **uncached**, so its cost scales with prompt size while the main call's
+copy of the same text goes into the cache-write counter. That is why the gap grows from 24% to 76%.
+A run asking for `--model claude-sonnet-5` bills **two** models, not one. What this auxiliary call
+is *for* was not determined and is not asserted here.
+
+**The consequence for this repository.** `packages/fix-agent/src/claude.ts:227` `readTokens` reads
+`usage`, while `costUsd` comes from `total_cost_usd`. So a telemetry row pairs a **complete** cost
+with an **incomplete** token count. Any "dollars per million effective tokens" computed from those
+two fields is inflated by the gap — by 1.24× on a small prompt and 1.76× on a 40 KB one. The
+recorded `effectiveTokens` is the right *definition* applied to the wrong *object*.
+
+**Decision:** for the Claude provider, `effectiveTokens` must be summed from `modelUsage`, which is
+the object the charge is computed from. `usage` stays recorded beside it as the main-turn view.
+Neither is deleted; a row that carries only `usage` is INCOMPLETE, not merely imprecise. Changing
+what `readTokens` reads is a code change and is **not** made by this ADR — it rides B3.
+
+### A.4 What `total_cost_usd` charges under this host's login
+
+It is a **list-price computation over `modelUsage`**, and two of the rates differ from what
+[the ten-ticket budget plan](../plans/2026-08-21-ten-ticket-dollar-budget.md) §4 assumed.
+
+Fitting the cache rates from the observations, taking the published input/output rates as given:
+
+| model | assumed input/output | fitted cache read | fitted cache write |
+|---|---|---:|---:|
+| `claude-haiku-4-5` | $1.00 / $5.00 | not exercised (no reads) | $2.0000/M = **2.0000× input** |
+| `claude-sonnet-5` | list $3.00 / $15.00 | $0.3000/M = **0.1000× input** | $6.0000/M = **2.0000× input** |
+| `claude-sonnet-5` | intro $2.00 / $10.00 | $0.3067/M = 0.1533× input | $6.0000/M = 3.0000× input |
+
+Both Sonnet rows fit their observations exactly, and they must — two equations, two unknowns always
+do. **The residual is therefore not the discriminator; the multipliers are.** Only the list
+assumption lands on published round numbers: cache read at exactly 0.1× is the published multiplier
+on every Anthropic model, and 0.1533× is not a rate anyone publishes. Haiku confirms the write
+multiplier independently at exactly 2.0000×, from a different model on a different run.
+
+Two corrections follow:
+
+1. **The CLI writes 1-hour cache entries, not 5-minute ones.** In 7 of 7 runs
+   `usage.cache_creation.ephemeral_5m_input_tokens` is **0** and every cached token sits in
+   `ephemeral_1h_input_tokens`. So the applicable cache-write multiplier is **2.0×** input, not the
+   1.25× that applies to 5-minute entries. Plan §4 quoted the 5-minute rate. Every cache-write
+   token therefore costs **1.6× more** than that table predicts.
+2. **The Sonnet introductory rate is not being applied.** `total_cost_usd` reproduces Sonnet at
+   list ($3.00/$15.00). Plan §4 assumed the intro rate ($2.00/$10.00) held through 2026-08-31. It
+   does not hold for what this meter reports.
+
+**What this number is, stated exactly.** It is the list-price equivalent of the tokens
+`modelUsage` reports. Whether Shri's account is *invoiced* that amount depends on the subscription
+this host is logged in under, and **nothing in the envelope reveals that**. This measurement cannot
+close the question and does not claim to. Every dollar this repository publishes is therefore a
+*list-price-equivalent* dollar, and must be labelled as one.
+
+### A.5 Cross-invocation cache reads are not always zero
+
+Plan §4 records "`cache_read` was 0 in all five measured conditions". That is not general: both
+Sonnet runs report `cache_read_input_tokens: 3289`, including the first Sonnet invocation in the
+batch. The three Haiku runs did report 0. **What wrote the prefix those runs read was not
+established**, so this is a counter-example to the universal claim and nothing more. The planning
+consequence — that more calls cost more than longer calls — still holds on the Haiku seat where the
+batch's spend actually lands.
+
+### A.6 Blended rate, measured, on both token bases
+
+| run | $/M on `usage` | $/M on `modelUsage` |
+|---|---:|---:|
+| haiku-small ×3 | 1.300 / 1.292 / 1.303 | 1.048 / 1.045 / 1.053 |
+| haiku-large ×2 | 2.779 / 2.780 | 1.579 / 1.580 |
+| sonnet-small | 2.621 | 2.235 |
+| sonnet-large | 5.525 | 3.749 |
+
+These do not contradict the 2026-08-20 anchor of ≈$0.50/M on Haiku; they are a different mix. That
+run's tokens were mostly **cache reads** at 0.1× inside long agentic sessions. These are
+single-shot calls dominated by **cache writes** at 2.0×, which is the expensive end of the same
+schedule. The lesson is that a blended $/M is a property of the call shape, not of the model, and
+quoting one without its shape is not a measurement.

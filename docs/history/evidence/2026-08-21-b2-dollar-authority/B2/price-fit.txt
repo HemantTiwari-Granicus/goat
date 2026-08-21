@@ -1,0 +1,41 @@
+## Solve for the cache rates, taking input/output rates as given
+
+For each model, pick two observations that differ in (read, write) and solve the 2x2.
+If the fitted rates land on round multiples of the input rate, the schedule is identified.
+
+-- claude-haiku-4-5-20251001  (assuming list: input $1/M, output $5/M)
+   haiku-large-1: write rate = $2.0000/M = 2.0000x input
+   haiku-large-2: write rate = $2.0000/M = 2.0000x input
+   haiku-small-1: no cache; residual = $0.000e+0 (must be ~0) OK
+   haiku-small-2: no cache; residual = $8.674e-19 (must be ~0) OK
+   haiku-small-3: no cache; residual = $0.000e+0 (must be ~0) OK
+   sonnet-large-1: no cache; residual = $0.000e+0 (must be ~0) OK
+   sonnet-small-1: no cache; residual = $0.000e+0 (must be ~0) OK
+
+-- claude-sonnet-5  (assuming list: input $3/M, output $15/M)
+   from sonnet-large-1 + sonnet-small-1:
+     cache READ  = $0.3000/M = 0.1000x input
+     cache WRITE = $6.0000/M = 2.0000x input
+     max residual across all 2 observation(s): $1.735e-18 -> FITS
+
+-- claude-sonnet-5  (assuming intro: input $2/M, output $10/M)
+   from sonnet-large-1 + sonnet-small-1:
+     cache READ  = $0.3067/M = 0.1533x input
+     cache WRITE = $6.0000/M = 3.0000x input
+     max residual across all 2 observation(s): $1.388e-17 -> FITS
+
+## The auxiliary model call — what `usage` cannot see
+
+tag                | --model asked for            | models actually billed | auxiliary haiku in/out
+-------------------|------------------------------|------------------------|-----------------------
+haiku-large-1      | claude-haiku-4-5-20251001    | 1                      | 9310 in / 12 out
+haiku-large-2      | claude-haiku-4-5-20251001    | 1                      | 9310 in / 12 out
+haiku-small-1      | claude-haiku-4-5-20251001    | 1                      | 900 in / 14 out
+haiku-small-2      | claude-haiku-4-5-20251001    | 1                      | 900 in / 10 out
+haiku-small-3      | claude-haiku-4-5-20251001    | 1                      | 900 in / 12 out
+sonnet-large-1     | claude-sonnet-5              | 2                      | 9310 in / 12 out
+sonnet-small-1     | claude-sonnet-5              | 2                      | 900 in / 9 out
+
+## Prompt size vs auxiliary spend
+
+small prompt = 41 chars, large prompt = 40,285 chars.
