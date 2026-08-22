@@ -208,4 +208,21 @@ describe('the scorecard does not claim to grade a difficulty prediction', () => 
     expect(rendered).toContain('difficulty-default');
     expect(rendered).toContain('claude-list-2026-08-21');
   });
+
+  it('shows the prediction\u2019s schedule beside the measurement\u2019s, so a prior\u2019s own id is visible', () => {
+    // A measured prior keeps the schedule it was measured under (finding 9). One
+    // schedule column would have to pick one of the two and mislabel the other.
+    const row = complete({
+      predictedCost: predictCost({
+        difficulty: 'easy',
+        measuredPrior: { usd: 0.0538, priceScheduleId: 'claude-intro-2026-08-01', source: 'session 2026-08-20' },
+      }),
+      priceScheduleId: 'claude-list-2026-08-21',
+    });
+    const rendered = renderScorecard([row]);
+    expect(rendered).toContain('| Predicted under |');
+    expect(rendered).toContain('| Measured under |');
+    expect(rendered).toContain('claude-intro-2026-08-01');
+    expect(rendered).toContain('claude-list-2026-08-21');
+  });
 });

@@ -240,27 +240,29 @@ export function renderScorecard(rows: readonly ScorecardRow[]): string {
       ? `**Mean measured cost:** ${USD(mean.meanUsd)} over ${mean.completeRows} COMPLETE of ${mean.totalRows} rows.`
       : `**Mean measured cost:** not available — ${mean.reason}`,
     '',
-    '| Ticket | Accounting | Verdict (frozen) | Difficulty | Planes | Fix location | Predicted $ | Provenance | Measured $ | Schedule | Cap events |',
-    '|---|---|---|---|---|---|---:|---|---:|---|---:|',
+    // Two schedule columns, not one. A measured prior is a historical dollar
+    // priced under whatever schedule was in force when it was measured, so the
+    // prediction and the measurement can honestly be denominated differently —
+    // and a single column would have to pick one and silently mislabel the other.
+    '| Ticket | Accounting | Verdict (frozen) | Difficulty | Planes | Fix location | Predicted $ | Provenance | Predicted under | Measured $ | Measured under | Cap events |',
+    '|---|---|---|---|---|---|---:|---|---|---:|---|---:|',
   ];
   for (const row of rows) {
-    lines.push(
-      [
-        '',
-        row.ticketKey,
-        row.accounting,
-        row.prediction.classifyVerdict,
-        row.prediction.difficulty,
-        row.prediction.planes.join(' + '),
-        `\`${row.prediction.fixLocation}\``,
-        USD(row.predictedCost.usd),
-        row.predictedCost.provenance,
-        row.measuredCostUsd === null ? 'NOT RECORDED' : USD(row.measuredCostUsd),
-        row.priceScheduleId,
-        String(row.capEvents.length),
-        '',
-      ].join(' | '),
-    );
+    const cells = [
+      row.ticketKey,
+      row.accounting,
+      row.prediction.classifyVerdict,
+      row.prediction.difficulty,
+      row.prediction.planes.join(' + '),
+      `\`${row.prediction.fixLocation}\``,
+      USD(row.predictedCost.usd),
+      row.predictedCost.provenance,
+      row.predictedCost.priceScheduleId,
+      row.measuredCostUsd === null ? 'NOT RECORDED' : USD(row.measuredCostUsd),
+      row.priceScheduleId,
+      String(row.capEvents.length),
+    ];
+    lines.push(`| ${cells.join(' | ')} |`);
   }
   lines.push('', '## Effective tokens by stage', '', `| Ticket | ${STAGE_NAMES.join(' | ')} |`);
   lines.push(`|---|${STAGE_NAMES.map(() => '---:').join('|')}|`);
