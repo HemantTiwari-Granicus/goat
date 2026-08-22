@@ -39,21 +39,24 @@ truth — not the oracle, not the gates, not any internal number.
 
 ## Rules that will otherwise get re-litigated
 
-- **Two engines, two lanes, and they never swap.** Shri's directive, verbatim: *"use headless
-  Claude to solve these tickets, and let's solve it in as less budget as possible."* Both halves
-  are load-bearing.
-  **(1) Solving a mosaic ticket runs on headless Claude (`claude -p`)** — that is the `FixerPort`,
-  and judgment seats are fresh short-context `claude -p` calls fed only the packet.
-  **(2) Building this repo's own machinery runs on cursor-agent**, because cursor's budget is the
-  abundant subscription one and Claude Code's is metered. That is the "least budget" half, and
-  [batch-two-headless](./docs/plans/2026-08-15-batch-two-headless.md) §3 states it: *"repo
-  governance is untouched"*.
-  **(3) Refutation is always cursor and always a non-Claude family** — with Claude in the fixer
-  seat, a Claude refuter shares the builder's blind spots. This one is a safety property, not a
-  budget choice.
-  Misread on 2026-08-22: "the engine is Claude" was read as "Claude builds everything", which
-  would have broken the budget half to satisfy a misreading of the engine half. Before you route
-  a job, name which of the three lanes it is in.
+- **Cursor is suspended. Every lane runs on headless Claude Code (`claude -p`).** Shri's decision,
+  2026-08-22, and it overrides the plans and the playbook: *"I do not want you to use cursor at
+  all ... unless and until we fix all the issues that we have, we cannot go back to using cursor."*
+  That covers all three lanes — solving a mosaic ticket (the `FixerPort`), building this repo's own
+  machinery, and refutation. Judgment seats stay fresh short-context calls fed only the packet.
+  **His re-entry condition:** cursor returns only when per-ticket spend is *guaranteed* under $5.
+  That is not satisfiable today. `--max-budget-usd` is a **stop, not a bound** — measured overshoot
+  1.86x-9.4x on small caps — so the guarantee waits on B3-minimal's capped-abort accounting.
+  **What the suspension costs, written down so nobody forgets it:** cursor was the only non-Claude
+  path, because this repo holds no API credential. So **cross-family refutation is gone for the
+  duration.** Refutation still runs, on a **different Claude model** from the builder, fresh
+  packet-only context, prompted to refute rather than assess. **Label every such verdict
+  `intra-family`** — in the session report, the evidence directory and the ledger row. A
+  same-family refuter shares some of the builder's blind spots, so this bar is weaker than the one
+  that found real defects in six of six green-gated branches. Never write "refuted and converged"
+  without the qualifier.
+  *Superseded history, kept because it was misread once on the same day:* until 2026-08-22 the
+  lanes were split — Claude solved tickets, cursor built this repo and refuted cross-family.
 
 - **No NVDA, no JAWS, no VoiceOver in the loop** — browser AX tree + a simulator + ARIA-AT
   priority-1 assertions, which are AT-agnostic by construction. Measured: **393 of 395 (99.5%)**
@@ -163,10 +166,11 @@ the build if this is violated.
   measured findings and the honest caveats, and just say them plainly. A correct answer nobody can
   act on has failed. (Added 2026-08-16 at Shri's request, after a handoff that said "assembly
   order" and "confidence axis" without unpacking either.)
-- **Cursor builds, Claude adjudicates and merges.** Every change is gate-verified and
-  adversarially refuted by a **different model family** before merge — green gates alone are not a
-  merge bar. On 2026-08-15, six of six branches under refutation came back with real defects, every
-  one having reported green gates.
+- **Claude Code builds, adjudicates and merges** — cursor is suspended, see above. Every change is
+  gate-verified and adversarially refuted before merge — green gates alone are not a merge bar. On
+  2026-08-15, six of six branches under refutation came back with real defects, every one having
+  reported green gates. For the duration of the suspension the refuter is a **different Claude
+  model**, not a different family, and every verdict says so.
 - **Nothing is pushed and no PR is opened without Shri's authorization.**
 - **Never `git stash`** — worktrees share one stack and parallel agents collide on it.
 - **"Both sides only added things" does not make a merge concatenation safe** — only non-shared
