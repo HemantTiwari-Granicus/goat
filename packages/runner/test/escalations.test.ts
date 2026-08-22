@@ -1162,6 +1162,40 @@ describe('run telemetry — every result carries it, and none of it is guessed',
     expect(reads).toBe(1);
   }, 60_000);
 
+  it('compiles the SNAPSHOT key, so a key that changes after the check cannot be compiled', async () => {
+    /*
+     * Round 18d. The accounting was snapshotted; `classification.key` was still
+     * being re-read from the caller's object one branch later. A getter that
+     * passes validation with a real key and then serves another means the run
+     * compiles a key nobody checked — and a wrong key is a confident fix to the
+     * wrong problem, which is the worst output this system produces.
+     *
+     * Point the branch back at `answer.classification` and `result.compileKey`
+     * becomes the second key.
+     */
+    let reads = 0;
+    const shiftyClassification = {
+      get key(): string {
+        reads += 1;
+        return reads === 1 ? KEY : 'pattern:dialog-focus-management';
+      },
+      params: {},
+    };
+
+    const input = { ...baseInput() };
+    delete (input as { classification?: unknown }).classification;
+    const result = await run(input as RunTicketInput, {
+      classify: (() => ({
+        ok: true,
+        classification: shiftyClassification,
+        accounting: { kind: 'no-model-call' },
+      })) as unknown as NonNullable<RunTicketDeps['classify']>,
+    });
+
+    expect(result.compileKey).toBe(KEY);
+    expect(reads).toBe(1);
+  }, 60_000);
+
   it('still claims a real zero when no classifier was injected at all', async () => {
     // Path 2 of the four `classifyTelemetry === null` paths, and the one the
     // round-18 comment finding said was missing: nothing ran, so zero is a claim

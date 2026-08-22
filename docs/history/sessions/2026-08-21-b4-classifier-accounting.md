@@ -495,3 +495,58 @@ packages/a11y-verify calibrate-full.mjs       0/106 = 0.00% false-PASS
   turned out **not** to be a defect (`invocations: 0`, already reported unavailable with the
   contradiction named).
 - **Both rounds are `intra-family`.** Weaker than the cross-family bar. Never report otherwise.
+
+---
+
+## Round 5, 2026-08-22 — the snapshot was half a snapshot
+
+**Refuter `claude-sonnet-5`, builder `claude-opus-5`, packet-only. Verdict class: `intra-family`.**
+Transcript: `docs/history/evidence/2026-08-22-batch-two-build/refutation-B4-r4-intra-family.txt`.
+
+It reported **no findings** — every fixture breaks on the line the commit names, none vacuous — and
+then listed three things it could not verify from a diff. **Two were checkable, and one of them was
+real.**
+
+**Real: `classification` was still being re-read from the caller's object.** Round 4 snapshotted the
+accounting and then, one branch later, did `classification = answer.classification`. So the exact
+hole round 4 closed for money was still open for **the key** — a getter passing validation with a
+real key and handing the rest of the run a different one to compile from. That is worse than a
+wrong dollar: **a wrong key produces a confident fix to the wrong problem**, which is the worst
+output this system makes.
+
+Fixed by finishing the job rather than patching the line. `checkClassifierAnswer` now returns
+everything the run needs — `answered`, `accounting`, `classification`, `reason`, `code` — and **the
+run never touches `answer` again after the check.** `key` is a primitive and is genuinely captured;
+`params` is spread, which reads each own property once. A deep clone is deliberately not attempted
+and the comment says so: `params` is an open record consumed by resolution, and cloning it would
+change what it means. One level is what is claimed.
+
+Mutation: re-read `answer.classification` → **1 failed | 74 passed**. The test is a `key` getter
+returning the real key first and `pattern:dialog-focus-management` after; `compileKey` must be the
+first, after exactly one read.
+
+**Not changed, and recorded instead: `UNMEASURED_RAW_TOKENS` is a shared object literal**
+(`packages/runner/src/types.ts:127`), `readonly` in the type but not frozen at runtime, referenced
+across the package. Nothing reachable from a classifier can mutate it, and it is **pre-existing and
+repo-wide** — freezing it belongs in its own change, like the `aggregateMetrics` question. It is on
+the roadmap.
+
+**Its third item — whether the reported counts were real — is exactly what a packet-only refuter
+cannot check, and it said so.** Every number in this document was produced by a run on this tree.
+
+**Final state, cold cache, quiet machine:**
+
+```
+pnpm turbo run build --force      19 successful, 19 total, 0 cached
+pnpm turbo run typecheck --force  36 successful, 36 total, 0 cached
+pnpm turbo run test --force       44 successful, 44 total, 0 cached
+node eval/phase2/run.mjs          SOLVED 7/10 · REFUSED 2/10 · 1 FIX-REFUSED
+node eval/phase5/run.mjs          7 PR-READY / 3 escalated / 0 false PASSes
+```
+
+**Five rounds, and the last one found something in the round before it.** That is the argument for
+the loop, and also the honest reason to stop: rounds 3, 4 and 5 each found a real defect in the
+previous round's fix, each smaller than the last, and round 5's refuter reported no finding of its
+own. The remaining named gaps — numeric plausibility, a believed `no-model-call`, a `params` clone
+one level deep, and the ordering that now has no known reachable failure — are **admitted, written
+down, and none of them is a silent path.**

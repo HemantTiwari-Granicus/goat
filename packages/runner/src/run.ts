@@ -59,6 +59,7 @@ import {
   UNMEASURED,
   UNMEASURED_RAW_TOKENS,
   type ClassifierAccounting,
+  type Classification,
   type RawTokenUsage,
   type ApplyOutcome,
   type AssertionEvidence,
@@ -349,8 +350,11 @@ function substrateForCompile(substrate: Substrate): Substrate {
  * claim only the producer can make and only the producer can break.
  */
 type ClassifierCheck =
-  | { readonly ok: true; readonly accounting: ClassifierAccounting }
-  | { readonly ok: false; readonly violation: string };
+  | { readonly ok: false; readonly violation: string }
+  /** The answer said `ok`. Everything the run needs from it, already read. */
+  | { readonly ok: true; readonly answered: true; readonly accounting: ClassifierAccounting; readonly classification: Classification }
+  /** The answer was an abstention. Same deal. */
+  | { readonly ok: true; readonly answered: false; readonly accounting: ClassifierAccounting; readonly reason: string; readonly code: string | undefined };
 
 function checkClassifierAnswer(answer: unknown): ClassifierCheck {
   const no = (violation: string): ClassifierCheck => ({ ok: false, violation });
@@ -381,14 +385,35 @@ function checkClassifierAnswer(answer: unknown): ClassifierCheck {
     if (typeof params !== 'object' || params === null) {
       return no('`classification.params` is missing or is not an object');
     }
-    return { ok: true, accounting };
+    // Snapshotted for the same reason `accounting` is: `classification.key` was
+    // re-read from the caller's object after validation until round 18d, so a
+    // getter could pass the check with one key and hand the rest of the run a
+    // different one to compile from — a wrong key is a confident fix to the
+    // wrong problem, which is the worst output this system produces. `key` is a
+    // primitive and is genuinely captured; `params` is spread, which reads each
+    // own property once. A deep clone is deliberately not attempted: `params` is
+    // an open record consumed by resolution, and cloning it would change what it
+    // means. One level is what is claimed here.
+    return {
+      ok: true,
+      answered: true,
+      accounting,
+      classification: { key, params: { ...(params as Record<string, unknown>) } as Classification['params'] },
+    };
   }
 
   const reason = a['reason'];
   if (typeof reason !== 'string' || reason.trim() === '') {
     return no('`ok: false` with no `reason` — an abstention that does not say why is not an abstention');
   }
-  return { ok: true, accounting };
+  const code = a['code'];
+  return {
+    ok: true,
+    answered: false,
+    accounting,
+    reason,
+    code: typeof code === 'string' && code !== '' ? code : undefined,
+  };
 }
 
 /** A count of tokens or a number of dollars: real, finite, and not negative. */
@@ -795,23 +820,28 @@ async function runTicketBody(
       const publishedByClassifier = telemetryInputFromClassifier(checked.accounting);
       unmeasuredSegments.splice(unmeasuredSegments.indexOf(didNotReturn), 1);
       classifyTelemetry = publishedByClassifier;
-      if (!answer.ok) {
+      // From here on the run reads `checked`, never `answer`. Round 18d: the
+      // key was still being re-read off the caller's object after validation,
+      // so a getter could pass the check with one key and hand the rest of the
+      // run a different one to compile from. A wrong key produces a confident
+      // fix to the wrong problem, which is the worst output this system makes.
+      if (!checked.answered) {
         return escalate(
           {
             ...base(
               'classify',
-              `the classifier produced no key: ${answer.reason}`,
+              `the classifier produced no key: ${checked.reason}`,
               'A human names the rule, or the key space gains one. An abstention is a correct ' +
                 'answer here, not a failure — a wrong key produces a confident fix to the wrong problem.',
             ),
             kind: 'NO-KEY',
-            reason: answer.reason,
-            ...(answer.code ? { code: answer.code } : {}),
+            reason: checked.reason,
+            ...(checked.code === undefined ? {} : { code: checked.code }),
           },
           t,
         );
       }
-      classification = answer.classification;
+      classification = checked.classification;
     }
     compileKey = classification.key;
     record(
