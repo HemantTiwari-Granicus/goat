@@ -1,0 +1,21 @@
+{
+  "name": "@wcag-bot/campaign",
+  "version": "0.0.1",
+  "description": "Campaign scaffolding for batch two — the price schedule, the predicted-dollar function, the per-ticket scorecard row, and the difficulty/selection pick. Prices and records; never calls a model and never calls Jira.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@wcag-bot/cli": "workspace:*",
+    "@wcag-bot/driver": "workspace:*",
+    "@wcag-bot/fix-agent": "workspace:*"
+  },
+  "license": "UNLICENSED"
+}

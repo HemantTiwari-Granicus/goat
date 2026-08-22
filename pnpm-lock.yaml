@@ -11,6 +11,9 @@ importers:
       '@types/node':
         specifier: ^22.10.5
         version: 22.20.1
+      '@wcag-bot/campaign':
+        specifier: workspace:*
+        version: link:packages/campaign
       '@wcag-bot/cli':
         specifier: workspace:*
         version: link:packages/cli
@@ -239,6 +242,18 @@ importers:
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
+
+  packages/campaign:
+    dependencies:
+      '@wcag-bot/cli':
+        specifier: workspace:*
+        version: link:../cli
+      '@wcag-bot/driver':
+        specifier: workspace:*
+        version: link:../driver
+      '@wcag-bot/fix-agent':
+        specifier: workspace:*
+        version: link:../fix-agent
 
   packages/cli:
     dependencies:
