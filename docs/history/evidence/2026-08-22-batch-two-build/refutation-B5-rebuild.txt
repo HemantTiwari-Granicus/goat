@@ -1,0 +1,2 @@
+ActionRequiredError: You've reached your monthly usage limit Request higher limits to continue using Cursor
+EXIT=1

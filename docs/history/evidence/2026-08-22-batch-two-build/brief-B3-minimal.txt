@@ -1,5 +1,20 @@
 # B3-minimal — close the circuit: fix → verify → evidence, plus the dollar ledger
 
+## Where you are branched from — read this before you diff anything
+
+Your branch `work/B3-minimal` is cut from **`work/B4-classifier-accounting`**, not from `main`.
+That branch adds a required `accounting` field to `ClassifierResult` and a runtime contract check
+at the classifier seam in `packages/runner/src/run.ts`. **Those changes are already merged into
+your starting point and are not yours.** Diff your own work with
+`git diff work/B4-classifier-accounting...HEAD`, never against `main`, or you will read someone
+else's commit as your own.
+
+Do not modify anything B4 touched: `packages/runner/src/run.ts`,
+`packages/runner/src/telemetry.ts`, `packages/runner/src/types.ts`,
+`packages/runner/test/escalations.test.ts`, `packages/fix-agent/src/classify.ts`,
+`packages/fix-agent/src/scratch.ts`, `packages/fix-agent/src/types.ts`. You own
+`packages/fix-agent/src/claude.ts`; B4 did not touch it.
+
 ## Situation
 
 **This is the batch's critical path.** Until it lands, no ticket can run: the driver has zero

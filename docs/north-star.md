@@ -125,9 +125,13 @@ per-call budget stop, and the whole window exists to publish a per-ticket dollar
 stays hardened and stays the engine for this repo's **own** build lane, and the provider seam stays
 pluggable. It is not a claim that Claude fixes tickets better — no head-to-head has ever been run.
 
-**Refutation never shares the fixer's family.** With Claude in the fix seat the refuter is a
-non-Claude cursor model, for the same reason the rule existed the other way round: a reviewer from
-the builder's family shares the builder's blind spots.
+**Three lanes, and they never swap** ([ADR 0006](./decisions/0006-batch-two-engine.md)):
+**Claude solves tickets** (lane 1, above, and the judgment seats with it); **cursor-agent builds
+this repo's own machinery** (lane 2, unchanged — cursor's budget is the abundant subscription one
+and Claude Code's is metered, which is the second half of Shri's directive: *"as less budget as
+possible"*); **a non-Claude cursor model refutes** (lane 3), because a reviewer from the builder's
+family shares the builder's blind spots. When a lane's engine is unavailable that lane **stops**;
+its work does not move into another lane.
 
 **Scope staging:** code-only semantics — ARIA wiring, focus management, keyboard handlers,
 names from existing text — are in scope now. The judgment-heavy classes are **all in the

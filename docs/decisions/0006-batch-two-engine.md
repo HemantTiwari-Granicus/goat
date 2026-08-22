@@ -1,25 +1,53 @@
-# ADR 0006 — Batch two's fix seat is headless Claude; refutation stays cursor-side and non-Claude
+# ADR 0006 — Three lanes: Claude solves tickets, cursor builds the bot, a non-Claude model refutes
 
 **Status:** accepted · **Date:** 2026-08-22
 
 ## Decision
 
-**The engine that solves batch-two tickets is headless Claude — `claude -p`**, through the
-`claude-code` provider built as B1 (`packages/fix-agent/src/claude.ts`, merged in `2604998`). It
-replaces `cursor-agent` in the **fix seat** for this window.
+Shri's directive, given 2026-08-20 and re-confirmed 2026-08-22, in his own words:
 
-**Adversarial refutation does not move.** It stays in cursor, on a model from a **different family
-than the builder** — and when the builder is Claude, that means the refuter is **not** a Claude
-model. `cursor-agent` also stays the engine for this repo's own build lane: cursor builds the bot,
-headless Claude fixes the tickets.
+> *"use headless Claude to solve these tickets, and let's solve it in as less budget as possible."*
 
-This amends `docs/north-star.md` §5, which said *"The engine is **cursor-agent**"*, and
+That sentence contains **two** instructions, and reading only the first has already caused one
+misread. There are **three lanes**, and they never swap.
+
+### Lane 1 — solving mosaic tickets: **headless Claude, `claude -p`**
+
+The `claude-code` provider built as B1 (`packages/fix-agent/src/claude.ts`, merged in `2604998`).
+It replaces `cursor-agent` in the **fix seat** for this window, and it is what "the batch-two
+engine" means. It is B3-minimal's `FixerPort`. **Judgment seats run here too** — as fresh
+short-context `claude -p` calls fed only the packet
+([batch-two plan](../plans/2026-08-15-batch-two-headless.md), §"Judgment seats").
+
+### Lane 2 — building this repo's own machinery: **cursor-agent, unchanged**
+
+B3, B4, B5, B7 and every future change to *this* repository are **cursor-built**, gate-verified,
+cross-family refuted, Claude-adjudicated. That is the second half of Shri's sentence — *"as less
+budget as possible"* — made operational: **cursor's budget is the abundant subscription one and
+Claude Code's is metered**, so every hour of building that can be written as a brief is spent in
+cursor ([cursor-playbook](../cursor-playbook.md) §1). The batch-two plan already said so in as many
+words at [`2026-08-15-batch-two-headless.md:85`](../plans/2026-08-15-batch-two-headless.md):
+*"repo governance is untouched: changes to **this** repo remain cursor-built, gate-verified,
+cross-family refuted, Claude-adjudicated."*
+
+**A future reader must not be able to conclude "the engine is Claude, so Claude builds
+everything."** Lane 1 changed engines. Lane 2 did not.
+
+### Lane 3 — refutation: **cursor, non-Claude family, read-only, always**
+
+A refuter from the builder's own family shares the builder's blind spots. With Claude in the fixer
+seat, a Claude refuter is disqualified for that seat's work; when a **cursor Claude model** builds a
+branch in lane 2, the refuter is non-Claude for exactly the same reason. The rule is about the
+**pair**, never about which model is better. It is not a preference: seventeen rounds have found
+real defects **every time**, always on branches whose gates were green.
+
+### What this amends
+
+`docs/north-star.md` §5, which said *"The engine is **cursor-agent**"*, and
 `docs/ticket-calibration.md` §2, which said *"One engine for the whole window: cursor-agent"*. The
 sentence those two were protecting is unchanged and still binding: **one engine for the whole
-window, so the learning curve measures learning and not engine variance.** Only which engine
+window, so the learning curve measures learning and not engine variance.** Only lane 1's engine
 changed.
-
-Shri's directive, given 2026-08-20 and re-confirmed 2026-08-22.
 
 ## Why
 
@@ -91,6 +119,19 @@ cursor model.
 - **It does not make the ten 2026-08-20 diffs into fixes.** They are measurement artifacts (D4):
   no oracle ran on any of them, and their tickets re-enter through the real seam like any other.
 
+## When a lane's engine is unavailable, the lane stops — it does not move
+
+Recorded 2026-08-22, the day it happened: cursor reported
+`ActionRequiredError: You've reached your monthly usage limit` and **every** cursor model began
+refusing, including the cheapest. That halted lane 2 (B3-minimal was cut off mid-job) and lane 3
+(the B5 rebuild could not be refuted at all).
+
+**The correct response is to stop and report, not to move the work into another lane.** Building
+lane 2 with Claude because cursor is out would spend the metered budget Shri's directive exists to
+protect, and refuting with a Claude model because no other family is reachable would produce a
+review that shares the builder's blind spots — a green light with nothing behind it. An unrefuted
+branch waits. This is the same rule as everywhere else here: an admitted gap beats a fake pass.
+
 ## What would reverse this
 
 - **A cost field appearing on `cursor-agent`**, or a subscription amortization Shri names that makes
@@ -100,4 +141,5 @@ cursor model.
   needs a non-zero denominator first, which is Track A's job.
 - **The window ending.** This ADR governs batch two. A later window picks its engine again, on
   whatever the ledger says by then; "one engine per window" is the durable rule, and the engine name
-  is not.
+  is not. **Lanes 2 and 3 are not window-scoped** — they are standing governance, and nothing in
+  this ADR expires them.
