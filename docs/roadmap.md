@@ -24,6 +24,11 @@ for the ten fresh mosaic tickets — carried over with its own B-numbers so the 
 drift apart. It replaces a queue that listed neither B1, B3 nor B4, one of which the plan itself calls
 its critical path. Measured the same day: **none of the eight build items exists.**
 
+**Launch order for executing this queue (added 2026-08-22):**
+[plans/2026-08-22-batch-two-launch.md](./plans/2026-08-22-batch-two-launch.md) binds B3–B8, the
+B4/B5 refutation verdicts and the ticket window to the measured state, and carries Shri's open
+decision list. It is a runbook, not a second queue.
+
 | # | Item | Owner | Why it is first |
 |---|---|---|---|
 | 1 | ~~**B1 — the `claude-code` provider**~~ **Done 2026-08-21** — built 08-20, committed 08-21 (`2604998`) with the shared spawn seam | — | Batch two's engine does not exist. `PROVIDERS` at `packages/fix-agent/src/provider-select.ts:96` holds `cursor-agent` (built) plus `bedrock` and `anthropic-api` (both `planned`); there is no `claude-code` entry. B3's `FixerPort` needs it, and B2 and B8 are blocked behind it |
