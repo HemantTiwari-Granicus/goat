@@ -219,6 +219,44 @@ describe('wcag run', () => {
   });
 });
 
+describe('wcag drive', () => {
+  it('requires --ticket', async () => {
+    const { io: sink, err } = io();
+    expect(await run(['drive', '--ledger', '/tmp/ledger'], sink)).toBe(2);
+    expect(err.join('')).toContain('--ticket');
+  });
+
+  it('requires --ledger and never defaults it', async () => {
+    const { io: sink, err } = io();
+    expect(await run(['drive', '--ticket', 'MOS-1917'], sink)).toBe(2);
+    expect(err.join('')).toContain('--ledger');
+  });
+
+  it('fails closed when required drive context is missing', async () => {
+    const keys = [
+      'WCAG_DRIVE_SPEC_PATH',
+      'WCAG_DRIVE_TARGET_REPO',
+      'WCAG_DRIVE_STORY',
+    ] as const;
+    const saved = new Map<string, string | undefined>();
+    for (const key of keys) {
+      saved.set(key, process.env[key]);
+      delete process.env[key];
+    }
+    try {
+      const { io: sink, err } = io();
+      expect(await run(['drive', '--ticket', 'MOS-1917', '--ledger', '/tmp/ledger'], sink)).toBe(2);
+      expect(err.join('')).toContain('WCAG_DRIVE_SPEC_PATH');
+    } finally {
+      for (const key of keys) {
+        const prior = saved.get(key);
+        if (prior === undefined) delete process.env[key];
+        else process.env[key] = prior;
+      }
+    }
+  });
+});
+
 /**
  * `wcag jira-pull` / `wcag prepare-pr` are thin delegates: `run()` hands each
  * one's argv straight to `@wcag-bot/jira-adapter`'s `runPullCli` /

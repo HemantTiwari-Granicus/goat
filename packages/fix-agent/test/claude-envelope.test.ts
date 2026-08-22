@@ -7,7 +7,19 @@
  * it, including the ones that contradict each other.
  */
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve as resolvePath } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { observeClaudeStdout, nextModelUp, CLAUDE_MODEL_LADDER } from '../src/claude.js';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const EVIDENCE_DIR = resolvePath(
+  HERE,
+  '../../../docs/history/evidence/2026-08-21-b2-dollar-authority/B2',
+);
+
+const CAP_MID_LARGE = readFileSync(resolvePath(EVIDENCE_DIR, 'cap-mid-large.json'), 'utf8');
+const CAP_AMPLE_LARGE = readFileSync(resolvePath(EVIDENCE_DIR, 'cap-ample-large.json'), 'utf8');
 
 /** Captured verbatim: a call that never reached the model. */
 const NOT_LOGGED_IN = JSON.stringify({
@@ -29,22 +41,6 @@ const NOT_LOGGED_IN = JSON.stringify({
   type: 'result',
 });
 
-/** Captured verbatim: haiku, `--tools "" --safe-mode`, prompt "Reply with exactly: OK". */
-const REAL_SUCCESS = JSON.stringify({
-  is_error: false,
-  duration_api_ms: 2560,
-  total_cost_usd: 0.004914,
-  usage: {
-    input_tokens: 3752,
-    cache_creation_input_tokens: 0,
-    cache_read_input_tokens: 0,
-    output_tokens: 43,
-  },
-  subtype: 'success',
-  result: 'OK',
-  type: 'result',
-});
-
 describe('the not-logged-in envelope — the trap that reads as success', () => {
   it('fails closed on is_error, even though subtype says "success"', () => {
     const observed = observeClaudeStdout(NOT_LOGGED_IN);
@@ -60,9 +56,9 @@ describe('the not-logged-in envelope — the trap that reads as success', () => 
     expect(observed.telemetry.rawTokens.status).toBe('unavailable');
   });
 
-  it('names WHY the all-zero usage was rejected, not just that it was', () => {
+  it('names WHY modelUsage was rejected, not just that it was', () => {
     const observed = observeClaudeStdout(NOT_LOGGED_IN);
-    expect(observed.telemetry.rawTokens.reasons.join(' ')).toContain('not a measurement of zero');
+    expect(observed.telemetry.rawTokens.reasons.join(' ')).toContain('modelUsage');
   });
 
   it('carries the error text as evidence rather than as the model reply', () => {
@@ -73,26 +69,69 @@ describe('the not-logged-in envelope — the trap that reads as success', () => 
 
 describe('a real success envelope', () => {
   it('unwraps the reply', () => {
-    const observed = observeClaudeStdout(REAL_SUCCESS);
+    const observed = observeClaudeStdout(CAP_AMPLE_LARGE);
     expect(observed.fault).toBeUndefined();
     expect(observed.reply).toBe('OK');
   });
 
-  it('maps the four token counters onto the ADR 0005 names', () => {
-    const observed = observeClaudeStdout(REAL_SUCCESS);
+  it('reads token counters from modelUsage (the measured authority)', () => {
+    const observed = observeClaudeStdout(CAP_AMPLE_LARGE);
     expect(observed.telemetry.rawTokens.status).toBe('measured');
     expect(observed.telemetry.rawTokens.value).toEqual({
-      inputTokens: 3752,
-      outputTokens: 43,
+      inputTokens: 9320,
+      outputTokens: 77,
       cacheReadTokens: 0,
-      cacheWriteTokens: 0,
+      cacheWriteTokens: 12221,
     });
   });
 
   it('reports USD — the field cursor-agent has no equivalent for', () => {
-    const observed = observeClaudeStdout(REAL_SUCCESS);
+    const observed = observeClaudeStdout(CAP_AMPLE_LARGE);
     expect(observed.telemetry.costUsd.status).toBe('measured');
-    expect(observed.telemetry.costUsd.value).toBe(0.004914);
+    expect(observed.telemetry.costUsd.value).toBe(0.034147);
+  });
+
+  it('sums token counters across every modelUsage row', () => {
+    const envelope = JSON.stringify({
+      type: 'result',
+      is_error: false,
+      result: 'ok',
+      total_cost_usd: 1,
+      usage: {
+        input_tokens: 1,
+        output_tokens: 1,
+        cache_read_input_tokens: 1,
+        cache_creation_input_tokens: 1,
+      },
+      modelUsage: {
+        one: { inputTokens: 5, outputTokens: 7, cacheReadInputTokens: 11, cacheCreationInputTokens: 13, costUSD: 0.4 },
+        two: { inputTokens: 17, outputTokens: 19, cacheReadInputTokens: 23, cacheCreationInputTokens: 29, costUSD: 0.6 },
+      },
+    });
+    const observed = observeClaudeStdout(envelope);
+    expect(observed.telemetry.rawTokens.status).toBe('measured');
+    expect(observed.telemetry.rawTokens.value).toEqual({
+      inputTokens: 22,
+      outputTokens: 26,
+      cacheReadTokens: 34,
+      cacheWriteTokens: 42,
+    });
+  });
+});
+
+describe('budget-abort envelopes from recorded evidence', () => {
+  it('keep a failed turn separate from measured accounting', () => {
+    const observed = observeClaudeStdout(CAP_MID_LARGE);
+    expect(observed.fault).toContain('is_error: true');
+    expect(observed.telemetry.rawTokens.status).toBe('measured');
+    expect(observed.telemetry.rawTokens.value).toEqual({
+      inputTokens: 9320,
+      outputTokens: 678,
+      cacheReadTokens: 0,
+      cacheWriteTokens: 12227,
+    });
+    expect(observed.telemetry.costUsd.status).toBe('measured');
+    expect(observed.telemetry.costUsd.value).toBe(0.037164);
   });
 });
 
@@ -116,24 +155,20 @@ describe('unwrappable output fails closed rather than passing stdout on as a rep
   });
 
   it('finds the result envelope on the last line of stream-json output', () => {
-    const stream = ['{"type":"system"}', '{"type":"assistant"}', REAL_SUCCESS].join('\n');
+    const stream = ['{"type":"system"}', '{"type":"assistant"}', CAP_AMPLE_LARGE].join('\n');
     const observed = observeClaudeStdout(stream);
     expect(observed.fault).toBeUndefined();
     expect(observed.reply).toBe('OK');
   });
 
-  it('rejects a cost that arrives beside an uncredible usage', () => {
+  it('rejects a cost that arrives beside an uncredible modelUsage', () => {
     const envelope = JSON.stringify({
       type: 'result',
       is_error: false,
       result: 'hi',
       total_cost_usd: 1.23,
-      usage: {
-        input_tokens: 0,
-        output_tokens: 0,
-        cache_read_input_tokens: 0,
-        cache_creation_input_tokens: 0,
-      },
+      usage: { input_tokens: 10, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
+      modelUsage: {},
     });
     const observed = observeClaudeStdout(envelope);
     expect(observed.telemetry.costUsd.status).toBe('unavailable');

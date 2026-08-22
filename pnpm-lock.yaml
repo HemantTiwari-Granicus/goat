@@ -245,6 +245,9 @@ importers:
       '@wcag-bot/assertion-spec':
         specifier: workspace:*
         version: link:../assertion-spec
+      '@wcag-bot/driver':
+        specifier: workspace:*
+        version: link:../driver
       '@wcag-bot/fix-agent':
         specifier: workspace:*
         version: link:../fix-agent

@@ -168,6 +168,24 @@ describe('the happy path', () => {
     expect(attempts).toEqual(['spec', 'ticket', 'failingAssertions']);
     expect(JSON.stringify(await checkpoints.read('MOS-1917'))).not.toContain('TAMPERED');
   });
+
+  it('writes evidence once the verify stage is green', async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    await driver.run();
+    expect(ports.evidence.calls).toBe(1);
+    expect(ports.evidence.inputs[0]?.ticketKey).toBe('MOS-1917');
+  });
+
+  it('can stop at verify+evidence, before G8/refute/judgment', async () => {
+    const { driver, ports } = await makeRig({ config: { stopAfterEvidence: true } });
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    const outcome = await driver.run();
+    expect(outcome.state).toBe('REVIEWING');
+    expect(ports.gates.ran).toEqual([]);
+    expect(ports.refuter.calls).toBe(0);
+    expect(ports.judgment.calls).toBe(0);
+  });
 });
 
 describe('BASELINING fails open', () => {
@@ -272,6 +290,23 @@ describe('the brief’s mandatory-bespoke fields', () => {
     const { driver, ports } = await makeRig();
     ports.brief.rendered = { markdown: '# b', failureModeIFear: '  ', whatNotToTouch: 'x' };
     await expect(driver.run()).rejects.toThrow(/mandatory-bespoke/);
+  });
+});
+
+describe('the write-enabled fixer guard', () => {
+  it('refuses a fixer result that reports no written files', async () => {
+    const { driver, ports } = await makeRig();
+    ports.fixer.result = { ...ports.fixer.result, written: [] };
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    await expect(driver.run()).rejects.toThrow(/no written files/);
+  });
+
+  it('refuses when reported files do not match git status', async () => {
+    const { driver, ports } = await makeRig();
+    ports.fixer.result = { ...ports.fixer.result, written: ['src/one.tsx'] };
+    ports.diff.paths = ['src/two.tsx'];
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    await expect(driver.run()).rejects.toThrow(/do not match git status/);
   });
 });
 
@@ -513,7 +548,10 @@ describe('the budget is checked before the call, not after', () => {
 
   it('charges the estimate for an unavailable reading, never zero', async () => {
     const { driver, ports } = await makeRig();
-    ports.telemetry.defaultReading = { available: false, reason: 'engine reported no usage' };
+    ports.telemetry.defaultReading = {
+      tokens: { available: false, reason: 'engine reported no usage' },
+      dollars: { available: false, reason: 'engine reported no usage' },
+    };
     ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
 
     const outcome = await driver.run();
@@ -521,8 +559,10 @@ describe('the budget is checked before the call, not after', () => {
     // triage 30_000 + brief 5_000 + fix 500_000 + refute 300_000
     expect(outcome.budget.committedTokens).toBe(835_000);
     expect(outcome.budget.callCount).toBe(4);
-    expect(outcome.budget.unavailableCount).toBe(4);
+    expect(outcome.budget.unavailableTokenCount).toBe(4);
+    expect(outcome.budget.unavailableDollarCount).toBe(4);
     expect(outcome.accounting).toBe('degraded');
+    expect(outcome.accountingStatus).toBe('INCOMPLETE');
   });
 
   it('treats a telemetry outage as unavailable, not as free', async () => {
@@ -541,6 +581,7 @@ describe('the budget is checked before the call, not after', () => {
     const outcome = await driver.run();
     expect(outcome.budget.committedTokens).toBe(4_000);
     expect(outcome.accounting).toBe('exact');
+    expect(outcome.accountingStatus).toBe('COMPLETE');
   });
 });
 
@@ -583,7 +624,10 @@ describe('checkpointing and resume', () => {
     const ports = makeFakePorts();
     ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
     ports.fixer.throwOnCall = 1;
-    ports.telemetry.defaultReading = { available: true, tokens: 10_000 };
+    ports.telemetry.defaultReading = {
+      tokens: { available: true, tokens: 10_000 },
+      dollars: { available: true, usd: 0.1 },
+    };
     const checkpoints = new InMemoryCheckpointStore();
     const haltStore = new InMemoryHaltStore();
 

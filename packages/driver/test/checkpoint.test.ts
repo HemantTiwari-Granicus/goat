@@ -32,7 +32,16 @@ const valid: Checkpoint = {
   lastFailingCount: 2,
   prReworkRounds: 0,
   qeCycles: 0,
-  budget: { capTokens: 2_000_000, committedTokens: 35_000, callCount: 2, unavailableCount: 0 },
+  budget: {
+    capTokens: 2_000_000,
+    capUsd: 5,
+    committedTokens: 35_000,
+    committedDollars: 0.42,
+    callCount: 2,
+    unavailableTokenCount: 0,
+    unavailableDollarCount: 0,
+    stageDollars: { triage: { committedUsd: 0.1, unavailableCount: 0 }, fix: { committedUsd: 0.32, unavailableCount: 0 } },
+  },
   slots: { ticket: { key: 'MOS-1917' }, spec: { specId: 'abc' } },
   history: [{ from: 'INTAKE', trigger: 'intake-complete', to: 'CLUSTERED', at: 't0', note: null }],
   updatedAt: 't1',
@@ -58,7 +67,7 @@ describe('checkpoint schema version', () => {
     expect(() => parseCheckpoint(v1)).toThrow(UnknownCheckpointVersionError);
   });
 
-  it('rejects a v2 checkpoint whose rework counters are missing or not counts', () => {
+  it('rejects a v3 checkpoint whose rework counters are missing or not counts', () => {
     const { prReworkRounds: _drop, ...noPr } = valid;
     expect(() => parseCheckpoint(noPr)).toThrow(MalformedCheckpointError);
     const { qeCycles: _drop2, ...noQe } = valid;
@@ -102,6 +111,9 @@ describe('checkpoint validation', () => {
   it('rejects a negative iteration and a negative budget field', () => {
     expect(() => parseCheckpoint({ ...valid, iteration: -1 })).toThrow(MalformedCheckpointError);
     expect(() => parseCheckpoint({ ...valid, budget: { ...valid.budget, committedTokens: -5 } })).toThrow(
+      MalformedCheckpointError,
+    );
+    expect(() => parseCheckpoint({ ...valid, budget: { ...valid.budget, capUsd: -1 } })).toThrow(
       MalformedCheckpointError,
     );
   });

@@ -49,12 +49,15 @@ export {
   DEFAULT_CLAUDE_BIN,
   DEFAULT_CLAUDE_MODEL,
   createClaudeInvoker,
+  createClaudeWriteInvoker,
   nextModelUp,
   observeClaudeStdout,
   resolveClaudeBinary,
   resolveClaudeModel,
   type ClaudeModel,
   type ClaudeSpawnOptions,
+  type WriteEnabledModelInvocation,
+  type WriteEnabledModelInvoker,
 } from './claude.js';
 export { createSpawnInvoker, type ObservedOutput, type SpawnInvokerSpec } from './spawn-invoker.js';
 export {

@@ -156,6 +156,11 @@ export const USAGE = `wcag — WCAG fix bot, from a terminal
       Without --json it also prints the run's token/cost accounting, including
       how many segments of the run nobody measured and why.
 
+  wcag drive --ticket <KEY> --ledger <dir>
+      B3-minimal circuit: fix -> verify -> evidence only (no refute/judgment).
+      Requires WCAG_DRIVE_TARGET_REPO, WCAG_DRIVE_STORY, and
+      WCAG_DRIVE_SPEC_PATH. --ledger is mandatory and must be ON.
+
   wcag ledger stats [--ledger <dir>] [--target-repo <slug>] [--json]
       Read-only counts by ruleKey / outcome / provenance. Same activation as run.
 
@@ -647,6 +652,21 @@ export async function cmdRun(args: Args, io: Io): Promise<number> {
   return tally.failed > 0 ? 4 : 0;
 }
 
+export async function cmdDrive(args: Args, io: Io): Promise<number> {
+  const ticketKey = args.flags['ticket'];
+  if (!ticketKey || ticketKey.trim().length === 0) {
+    io.err('drive requires --ticket <KEY>');
+    return 2;
+  }
+  const ledger = args.flags['ledger'];
+  if (!ledger || ledger === 'true') {
+    io.err('drive requires --ledger <dir>; ledger is mandatory and never defaulted');
+    return 2;
+  }
+  const { runDrive } = await import('./drive.js');
+  return runDrive({ ticketKey, ledgerDir: resolvePath(ledger) }, io);
+}
+
 export async function cmdLedgerStats(args: Args, io: Io): Promise<number> {
   // Read-only. Still never defaulted: a missing store path is usage, not `./ledger`.
   const flag = args.flags['ledger'];
@@ -804,6 +824,8 @@ export async function run(argv: readonly string[], io: Io = consoleIo): Promise<
       return cmdVerify(args, io);
     case 'run':
       return cmdRun(args, io);
+    case 'drive':
+      return cmdDrive(args, io);
     case 'telemetry':
       return cmdTelemetry(args, io);
     case 'provider':

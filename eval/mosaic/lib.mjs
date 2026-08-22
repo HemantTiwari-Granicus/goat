@@ -761,7 +761,13 @@ export async function runArm({ armName, ref, opts, spec, deps }) {
 
       log('running the oracle gate');
       const result = await deps.runGate(spec);
-      return { ok: true, verdict: result.verdict, evidence: result.evidence, teardownFailures };
+      return {
+        ok: true,
+        verdict: result.verdict,
+        evidence: result.evidence,
+        ...(('raw' in result && result.raw !== undefined) ? { raw: result.raw } : {}),
+        teardownFailures,
+      };
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : String(err), teardownFailures };
     } finally {
