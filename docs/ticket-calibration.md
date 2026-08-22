@@ -76,9 +76,9 @@ Rules of the ladder:
 - **One engine for the whole window.** Fixed, so the curves measure learning and not engine
   variance. **Amended 2026-08-22: for batch two that engine is headless Claude (`claude -p`)**, not
   cursor-agent — [ADR 0006](./decisions/0006-batch-two-engine.md). The rule is unchanged; only the
-  engine name is, and only for the **ticket-solving** lane. **Building this repo stays
-  cursor-agent** (the budget reason), and **refutation stays cursor-side and non-Claude** (the
-  blind-spot reason). Three lanes, and they never swap.
+  engine name is. **Amended again the same day: cursor is suspended entirely**, so building this
+  repo and refuting it also run on headless `claude -p`, the latter on a *different Claude model*
+  and labelled **`intra-family`** — a weaker bar, stated as one.
 
 ## 3. The per-ticket protocol
 

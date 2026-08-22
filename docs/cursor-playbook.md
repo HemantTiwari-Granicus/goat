@@ -71,14 +71,27 @@ cursor-agent -p --output-format text --trust --mode plan --model gpt-5.3-codex-x
 A different family fails differently, which is the whole point — a same-model reviewer shares the
 builder's blind spots.
 
-**The refuter-lane rule, stated so it survives the engine change (added 2026-08-22,
-[ADR 0006](./decisions/0006-batch-two-engine.md)).** The rule is about the **pair**, never about
-which model is better: *the refuter is never from the builder's family.* Batch two puts **headless
-Claude (`claude -p`) in the ticket-fixing seat**, so for that work the refuter is a **non-Claude**
-cursor model — `gpt-5.3-codex-xhigh` or `cursor-grok-4.6-xhigh`. Nothing about this repo's own build
-lane changes: cursor still builds the bot, and when a **cursor Claude model** builds a branch here,
-the refuter is non-Claude for exactly the same reason. Read the routing table above as "different
-family from whoever built it", not as a fixed list.
+> **CURSOR IS SUSPENDED (2026-08-22).** Everything in this file describes cursor, and **no new
+> cursor job may be started** — not build, not refutation, not read-only research
+> ([ADR 0006 §5](./decisions/0006-batch-two-engine.md), [CLAUDE.md](../CLAUDE.md)). Read the file as
+> the **brief-writing and refutation method**, which is unchanged and still binding, running on a
+> different engine: **headless `claude -p`, write-enabled, in the item's worktree.** Cursor returns
+> only when per-ticket spend is *guaranteed* under $5, which today's cap cannot give.
+
+**The refuter-lane rule, and what the suspension did to it (2026-08-22,
+[ADR 0006](./decisions/0006-batch-two-engine.md)).** The rule was always about the **pair**, never
+about which model is better: *the refuter is never from the builder's family.* **That rule cannot be
+satisfied right now.** Cursor was the only non-Claude path — this repo holds no API credential — so
+with cursor suspended there is no second family to reach.
+
+**The replacement bar, and it is weaker.** Refute on a **different Claude model from the builder**,
+via a fresh short-context `claude -p` call fed **only the packet**, prompted to refute using §3's
+wording verbatim. Use a real model gap, not the same id at a different effort — builder on Opus,
+refuter on Sonnet or Fable — and **record both ids**. **Label every such verdict `intra-family`**,
+in the session report, the evidence directory and the ledger row. Never write "refuted and
+converged" without the qualifier: seventeen cross-family rounds found real defects every time, six
+of six on one day, and a same-family refuter shares some of the builder's blind spots by
+construction.
 
 The two most recent rounds are why both directions are enforced. A `gpt-5.3-codex-xhigh` build of B5
 was refuted by `claude-opus-5-thinking-high` into **thirteen findings, four sufficient alone** —
