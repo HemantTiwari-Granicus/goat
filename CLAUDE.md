@@ -39,6 +39,22 @@ truth — not the oracle, not the gates, not any internal number.
 
 ## Rules that will otherwise get re-litigated
 
+- **Two engines, two lanes, and they never swap.** Shri's directive, verbatim: *"use headless
+  Claude to solve these tickets, and let's solve it in as less budget as possible."* Both halves
+  are load-bearing.
+  **(1) Solving a mosaic ticket runs on headless Claude (`claude -p`)** — that is the `FixerPort`,
+  and judgment seats are fresh short-context `claude -p` calls fed only the packet.
+  **(2) Building this repo's own machinery runs on cursor-agent**, because cursor's budget is the
+  abundant subscription one and Claude Code's is metered. That is the "least budget" half, and
+  [batch-two-headless](./docs/plans/2026-08-15-batch-two-headless.md) §3 states it: *"repo
+  governance is untouched"*.
+  **(3) Refutation is always cursor and always a non-Claude family** — with Claude in the fixer
+  seat, a Claude refuter shares the builder's blind spots. This one is a safety property, not a
+  budget choice.
+  Misread on 2026-08-22: "the engine is Claude" was read as "Claude builds everything", which
+  would have broken the budget half to satisfy a misreading of the engine half. Before you route
+  a job, name which of the three lanes it is in.
+
 - **No NVDA, no JAWS, no VoiceOver in the loop** — browser AX tree + a simulator + ARIA-AT
   priority-1 assertions, which are AT-agnostic by construction. Measured: **393 of 395 (99.5%)**
   are satisfiable without a real AT. Since 2026-08-16 there is also a *modelled* reader plane —
