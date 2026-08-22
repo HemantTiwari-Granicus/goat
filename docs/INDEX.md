@@ -36,7 +36,7 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 - [`docs/decisions/0003-fix-path-and-at-decisions.md`](./decisions/0003-fix-path-and-at-decisions.md) — ADR 0003: the fix path, auto-merge, fallback order, and the AT simulator.
 - [`docs/decisions/0004-platform-support.md`](./decisions/0004-platform-support.md) — ADR 0004: platform support (macOS + Linux native, Windows via WSL2).
 - [`docs/decisions/0005-effective-tokens.md`](./decisions/0005-effective-tokens.md) — the frozen definition of an effective token (raw sum; cursor's input and cacheRead are disjoint).
-- [`docs/decisions/0006-batch-two-engine.md`](./decisions/0006-batch-two-engine.md) — the three lanes: headless Claude solves tickets, cursor-agent builds this repo (the budget reason), a non-Claude model refutes (the blind-spot reason).
+- [`docs/decisions/0006-batch-two-engine.md`](./decisions/0006-batch-two-engine.md) — the engine lanes, and cursor's suspension: headless Claude now solves tickets, builds this repo AND refutes it, the last on a weaker `intra-family` bar until per-ticket spend is guaranteed under $5.
 
 ## docs/plans/ (phase specs and proposals)
 
