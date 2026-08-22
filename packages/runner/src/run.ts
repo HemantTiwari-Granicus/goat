@@ -47,12 +47,20 @@ import {
 import { resolveParams, resolutionNeedsPage } from './resolve.js';
 import { createPlaywrightOpener } from './substrate.js';
 import {
+  CLASSIFIER_ANSWER_UNREADABLE,
+  CLASSIFIER_DID_NOT_RETURN,
   mergeTelemetryInputs,
   summarizeRunTelemetry,
+  telemetryInputFromClassifier,
   telemetryInputFromFixOutcome,
 } from './telemetry.js';
 import {
   PIPELINE_STEPS,
+  UNMEASURED,
+  UNMEASURED_RAW_TOKENS,
+  type ClassifierAccounting,
+  type Classification,
+  type RawTokenUsage,
   type ApplyOutcome,
   type AssertionEvidence,
   type PatchApplier,
@@ -314,6 +322,263 @@ function substrateForCompile(substrate: Substrate): Substrate {
   return substrate;
 }
 
+/**
+ * Validate a classifier's answer **and hand back a snapshot of it**.
+ *
+ * Two jobs, deliberately in one function, because splitting them is the defect.
+ * Round 18c: a validator that inspects `answer.accounting` and then lets someone
+ * else re-read `answer.accounting` is checking a *different read* from the one
+ * that counts. A plain-JavaScript caller — and this repo's eval harnesses are
+ * plain JavaScript — can hang a getter off any of these fields, pass validation
+ * with a good number and serve a different one to the read a microsecond later.
+ * Neither the validator nor the read-before-remove ordering can catch that,
+ * because both are reads of a value the producer still controls.
+ *
+ * So every field is read **exactly once**, into a plain frozen object, and it is
+ * that object the run accounts from. `answer.accounting` is never touched again.
+ *
+ * Returns `{ok: true, accounting}` with the snapshot, or `{ok: false, violation}`
+ * with the sentence to escalate on. Every "no" is decided before step 1 removes
+ * its unmeasured marker, so a rejected answer reports `unavailable` rather than
+ * a confident zero.
+ *
+ * What it deliberately does not do: decide whether a number is *plausible*. It
+ * rejects the impossible — negatives, non-finite, absent — and believes the
+ * rest. A producer reporting 500 tokens when it spent 5,000 is not detectable
+ * from here, and a validator that pretended otherwise would be the fake check
+ * this repo refuses. Likewise `{kind: 'no-model-call'}` is believed: that is a
+ * claim only the producer can make and only the producer can break.
+ */
+type ClassifierCheck =
+  | { readonly ok: false; readonly violation: string }
+  /** The answer said `ok`. Everything the run needs from it, already read. */
+  | { readonly ok: true; readonly answered: true; readonly accounting: ClassifierAccounting; readonly classification: Classification }
+  /** The answer was an abstention. Same deal. */
+  | { readonly ok: true; readonly answered: false; readonly accounting: ClassifierAccounting; readonly reason: string; readonly code: string | undefined };
+
+function checkClassifierAnswer(answer: unknown): ClassifierCheck {
+  const no = (violation: string): ClassifierCheck => ({ ok: false, violation });
+
+  if (typeof answer !== 'object' || answer === null) {
+    return no(`the answer is ${answer === null ? 'null' : typeof answer}, not a ClassifierResult object`);
+  }
+  const a = answer as Record<string, unknown>;
+
+  const ok = a['ok'];
+  if (typeof ok !== 'boolean') {
+    return no('`ok` is missing or is not a boolean, so neither arm of the union applies');
+  }
+
+  const accounting = readAccounting(a['accounting']);
+  if (typeof accounting === 'string') return no(accounting);
+
+  if (ok) {
+    const classification = a['classification'];
+    if (typeof classification !== 'object' || classification === null) {
+      return no('`ok: true` with no `classification` object — the key the rest of the run compiles from');
+    }
+    const key = (classification as Record<string, unknown>)['key'];
+    if (typeof key !== 'string' || key.trim() === '') {
+      return no('`classification.key` is missing, blank, or not a string');
+    }
+    const params = (classification as Record<string, unknown>)['params'];
+    if (typeof params !== 'object' || params === null) {
+      return no('`classification.params` is missing or is not an object');
+    }
+    // Snapshotted for the same reason `accounting` is: `classification.key` was
+    // re-read from the caller's object after validation until round 18d, so a
+    // getter could pass the check with one key and hand the rest of the run a
+    // different one to compile from — a wrong key is a confident fix to the
+    // wrong problem, which is the worst output this system produces. `key` is a
+    // primitive and is genuinely captured; `params` is spread, which reads each
+    // own property once. A deep clone is deliberately not attempted: `params` is
+    // an open record consumed by resolution, and cloning it would change what it
+    // means. One level is what is claimed here.
+    return {
+      ok: true,
+      answered: true,
+      accounting,
+      classification: { key, params: { ...(params as Record<string, unknown>) } as Classification['params'] },
+    };
+  }
+
+  const reason = a['reason'];
+  if (typeof reason !== 'string' || reason.trim() === '') {
+    return no('`ok: false` with no `reason` — an abstention that does not say why is not an abstention');
+  }
+  const code = a['code'];
+  return {
+    ok: true,
+    answered: false,
+    accounting,
+    reason,
+    code: typeof code === 'string' && code !== '' ? code : undefined,
+  };
+}
+
+/** A count of tokens or a number of dollars: real, finite, and not negative. */
+const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+
+const RAW_TOKEN_FIELDS = [
+  'inputTokens',
+  'outputTokens',
+  'cacheReadTokens',
+  'cacheWriteTokens',
+] as const;
+
+/**
+ * Read the four token counters once each, or say what is wrong with them.
+ *
+ * Negative is rejected rather than tolerated: a negative counter does not merely
+ * report a wrong total, it **subtracts from one**, so a single bad row can hide
+ * another row's real spend. That is the one implausible value cheap enough to
+ * rule out, and the only one this function claims to.
+ */
+function readRawTokens(v: unknown): RawTokenUsage | string {
+  if (typeof v !== 'object' || v === null) return 'is not an object';
+  const src = v as Record<string, unknown>;
+  const out: Record<string, number> = {};
+  for (const field of RAW_TOKEN_FIELDS) {
+    const n = src[field];
+    if (!isCount(n)) {
+      return `has no usable \`${field}\` (it must be a finite number and not negative)`;
+    }
+    out[field] = n;
+  }
+  return out as unknown as RawTokenUsage;
+}
+
+/**
+ * Read one measured-or-unavailable value once, whole.
+ *
+ * A status word has to carry the payload it promises. Round 18b:
+ * `{status: 'measured'}` with no `value` used to pass, throw nothing, and come
+ * out as `{status: 'measured', value: null}` beside `unmeasuredSegments: 0` — a
+ * measurement label on nothing at all, and `null` sums as `0`. Round 18c adds
+ * the other half of the `'unavailable'` arm: an absence that does not say how
+ * many segments were missed, or why, is not an absence anyone can act on.
+ */
+function readTelemetryValue<T>(
+  path: string,
+  v: unknown,
+  readPayload: (raw: unknown) => T | string,
+): { readonly value: T | null; readonly status: 'measured' | 'unavailable'; readonly measuredValue: T; readonly unmeasuredSegments: number; readonly reasons: readonly string[] } | string {
+  if (typeof v !== 'object' || v === null) {
+    return `\`${path}\` is missing, so it states neither a measurement nor an absence`;
+  }
+  const src = v as Record<string, unknown>;
+  const status = src['status'];
+
+  if (status === 'measured') {
+    const payload = readPayload(src['value']);
+    if (typeof payload === 'string') {
+      return `\`${path}\` says \`measured\` and its \`value\` ${payload}; a measurement label on an absent or impossible number is the confident zero this module exists to refuse`;
+    }
+    return { status: 'measured', value: payload, measuredValue: payload, unmeasuredSegments: 0, reasons: [] };
+  }
+
+  if (status === 'unavailable') {
+    const partial = readPayload(src['measuredValue']);
+    if (typeof partial === 'string') {
+      return `\`${path}\` says \`unavailable\` and its \`measuredValue\` ${partial}, so the partial total it reports has nothing in it`;
+    }
+    const segments = src['unmeasuredSegments'];
+    if (!isCount(segments) || segments < 1) {
+      return `\`${path}\` says \`unavailable\` and counts ${JSON.stringify(segments)} unmeasured segments; an absence with no segment behind it is a measurement wearing the wrong label`;
+    }
+    const rawReasons = src['reasons'];
+    if (!Array.isArray(rawReasons)) {
+      return `\`${path}\` says \`unavailable\` and carries no \`reasons\` array, so nothing here says what went unrecorded`;
+    }
+    const reasons: string[] = [];
+    for (const r of rawReasons) {
+      if (typeof r !== 'string' || r.trim() === '') {
+        return `\`${path}.reasons\` contains an entry that is not a non-empty string`;
+      }
+      reasons.push(r);
+    }
+    if (reasons.length === 0) {
+      return `\`${path}.reasons\` is empty; an absence has to say what it could not see`;
+    }
+    return {
+      status: 'unavailable',
+      value: null,
+      measuredValue: partial,
+      unmeasuredSegments: segments,
+      reasons,
+    };
+  }
+
+  return `\`${path}.status\` is ${JSON.stringify(status)}; it must be 'measured' or 'unavailable'`;
+}
+
+/** Read the whole accounting object once, or say what is wrong with it. */
+function readAccounting(accounting: unknown): ClassifierAccounting | string {
+  if (typeof accounting !== 'object' || accounting === null) {
+    return (
+      '`accounting` is missing — it is required on both arms of ClassifierResult, and without it ' +
+      'the model call that produced this answer has nowhere to be recorded'
+    );
+  }
+  const acc = accounting as Record<string, unknown>;
+  const kind = acc['kind'];
+  if (kind === 'no-model-call') return { kind: 'no-model-call' };
+  if (kind !== 'model-calls') {
+    return `\`accounting.kind\` is ${JSON.stringify(kind)}; it must be 'no-model-call' or 'model-calls'`;
+  }
+
+  const model = acc['model'];
+  if (typeof model !== 'string' || model.trim() === '') {
+    return '`accounting.model` is missing or blank on a `model-calls` arm';
+  }
+  const invocations = acc['invocations'];
+  if (!isCount(invocations)) {
+    return '`accounting.invocations` is missing, negative, or not a finite number';
+  }
+  const telemetry = acc['telemetry'];
+  if (typeof telemetry !== 'object' || telemetry === null) {
+    return '`accounting.telemetry` is missing on a `model-calls` arm';
+  }
+  const t = telemetry as Record<string, unknown>;
+
+  const rawTokens = readTelemetryValue('accounting.telemetry.rawTokens', t['rawTokens'], readRawTokens);
+  if (typeof rawTokens === 'string') return rawTokens;
+  const costUsd = readTelemetryValue('accounting.telemetry.costUsd', t['costUsd'], (raw) =>
+    isCount(raw) ? raw : 'is not a finite number, or is negative',
+  );
+  if (typeof costUsd === 'string') return costUsd;
+
+  // Rebuilt from the values already read. Nothing below points at the caller's
+  // object any more, so a getter cannot serve one answer here and another later.
+  return {
+    kind: 'model-calls',
+    model,
+    invocations,
+    telemetry: {
+      rawTokens:
+        rawTokens.status === 'measured'
+          ? { status: 'measured', value: rawTokens.measuredValue }
+          : {
+              status: 'unavailable',
+              value: UNMEASURED_RAW_TOKENS,
+              measuredValue: rawTokens.measuredValue,
+              unmeasuredSegments: rawTokens.unmeasuredSegments,
+              reasons: rawTokens.reasons,
+            },
+      costUsd:
+        costUsd.status === 'measured'
+          ? { status: 'measured', value: costUsd.measuredValue }
+          : {
+              status: 'unavailable',
+              value: UNMEASURED,
+              measuredValue: costUsd.measuredValue,
+              unmeasuredSegments: costUsd.unmeasuredSegments,
+              reasons: costUsd.reasons,
+            },
+    },
+  };
+}
+
 export async function runTicket(
   input: RunTicketInput,
   deps: RunTicketDeps,
@@ -354,13 +619,46 @@ async function runTicketBody(
   let fixTelemetry: RunTelemetryInput | null = null;
 
   /**
+   * Step 1's own accounting, once an injected classifier has returned.
+   *
+   * `null` covers **four** paths. Two of them are a claim that step 1 spent
+   * nothing, and the runner is entitled to make it because it knows nothing ran:
+   *
+   *   1. **The caller supplied the key.** Step 1 was skipped; no classifier was
+   *      asked and none could have spent anything.
+   *   2. **No classifier was injected either.** Step 1 escalates `NO-KEY`
+   *      immediately, still without asking anybody anything.
+   *
+   * The other two are absences, and both leave a segment behind in
+   * `unmeasuredSegments` so the run reports `unavailable` rather than zero:
+   *
+   *   3. **One ran and never returned** — it threw before answering
+   *      (`CLASSIFIER_DID_NOT_RETURN`).
+   *   4. **One returned an answer that broke the contract**
+   *      (`CLASSIFIER_ANSWER_UNREADABLE`). A JavaScript caller can omit or
+   *      mangle any field where TypeScript cannot see it, and `Classifier` is an
+   *      exported contract.
+   *
+   * Path 4 used to fall through to a measured zero, because the placeholder came
+   * out before the code that reads the answer.
+   *
+   * **The admitted gap, stated rather than buried:** a classifier that returns a
+   * well-formed `{kind: 'no-model-call'}` *while having called a model* is
+   * believed. That declaration is a claim only the producer can make and only
+   * the producer can break — this runner has no independent view of what a
+   * classifier spent, so there is nothing here to check it against. Validation
+   * covers the shape of an answer, never its truth.
+   */
+  let classifyTelemetry: RunTelemetryInput | null = null;
+
+  /**
    * Stretches of this run that made model calls nobody accounted for.
    *
-   * Step 1 is the standing one: `Classifier` returns `{ok, classification}` and
-   * publishes no usage, so a classifier that drives a model spends tokens this
-   * record cannot see. Saying so is the whole discipline — an instrument that
-   * omitted the classifier would report a complete total for a run it had only
-   * half measured.
+   * Step 1 used to be the standing one: `Classifier` published no usage at all,
+   * so every run that classified with a model was INCOMPLETE by construction.
+   * It now publishes `accounting`, and what is left here are the two cases that
+   * field cannot cover — a classifier that threw before it could answer, and
+   * one whose answer carried no readable `accounting` for the runner to take.
    */
   const unmeasuredSegments: UnmeasuredSegment[] = [];
 
@@ -372,6 +670,7 @@ async function runTicketBody(
         // The runner declaring its own zero: the fixer was never called.
         zeroCallDeclarations: 1,
       },
+      classifyTelemetry ?? { iterations: [], unmeasured: [], zeroCallDeclarations: 0 },
       { iterations: [], unmeasured: unmeasuredSegments, zeroCallDeclarations: 0 },
     );
 
@@ -464,30 +763,85 @@ async function runTicketBody(
       }
       // Recorded BEFORE the call, so a classifier that throws still leaves the
       // segment behind: the tokens it spent before throwing are exactly as
-      // unaccounted as the ones it spent before returning.
-      unmeasuredSegments.push({
-        reason:
-          'step 1 ran an injected classifier; the Classifier contract publishes no telemetry, so ' +
-          'any model call it made is unaccounted',
-      });
+      // unaccounted as the ones it spent before returning, and a throw is the
+      // one outcome that carries no `accounting` field to read.
+      const didNotReturn: UnmeasuredSegment = { reason: CLASSIFIER_DID_NOT_RETURN };
+      unmeasuredSegments.push(didNotReturn);
       const answer = await deps.classify(input);
-      if (!answer.ok) {
+
+      // Check the whole answer BEFORE the marker comes out, not just the part
+      // this line happens to touch. TypeScript forbids a malformed
+      // `ClassifierResult`, and TypeScript is not the whole caller set:
+      // `Classifier` is an exported contract and this repo's own eval harnesses
+      // are JavaScript (`eval/phase5/run.mjs`, `eval/variance/run.mjs` and
+      // `eval/phase5/live-ticket.mjs` all call `runTicket`). Round 18 found two
+      // ways past a narrower check — an answer with a readable `accounting` and
+      // no `classification`, which throws four lines later at `classification.key`,
+      // and a legacy answer with no `accounting` at all, which threw a bare
+      // TypeError into the top-level handler. Both landed after the marker was
+      // gone, so both reported a *measured zero* for classify with nothing behind
+      // it. One validation, one place, before anything is removed.
+      const checked = checkClassifierAnswer(answer);
+      if (!checked.ok) {
+        const violation = checked.violation;
+        // The marker's default reason says the classifier never returned. It
+        // did; it returned something unreadable, and that is a different fact.
+        // Swap the reason rather than adding a second segment: one unaccounted
+        // stretch happened, not two.
+        unmeasuredSegments.splice(unmeasuredSegments.indexOf(didNotReturn), 1, {
+          reason: `${CLASSIFIER_ANSWER_UNREADABLE}${violation}`,
+        });
         return escalate(
           {
             ...base(
               'classify',
-              `the classifier produced no key: ${answer.reason}`,
-              'A human names the rule, or the key space gains one. An abstention is a correct ' +
-                'answer here, not a failure — a wrong key produces a confident fix to the wrong problem.',
+              `the injected classifier broke the ClassifierResult contract: ${violation}`,
+              'Fix the classifier. `ClassifierResult` requires `accounting` on both arms, a ' +
+                '`classification` with a string `key` on the ok arm, and a non-empty `reason` on ' +
+                'the other. Nothing about the ticket has been established by this run.',
             ),
-            kind: 'NO-KEY',
-            reason: answer.reason,
-            ...(answer.code ? { code: answer.code } : {}),
+            kind: 'RUNNER-FAULT',
+            error: violation,
+            errorName: 'ClassifierContractViolation',
+            substrateLeft: 'clean',
           },
           t,
         );
       }
-      classification = answer.classification;
+
+      // It returned something readable, so it speaks for itself — but the read
+      // still happens before the removal, so a throw from anywhere inside
+      // `telemetryInputFromClassifier` leaves the marker behind too. Whatever it
+      // published — including "a call was made and nobody accounted for it" —
+      // goes into the same totals every other step uses.
+      // `checked.accounting`, never `answer.accounting`: the snapshot is what was
+      // validated, so it is what the run accounts from. Re-reading the caller's
+      // object here would reintroduce the gap between the check and the use.
+      const publishedByClassifier = telemetryInputFromClassifier(checked.accounting);
+      unmeasuredSegments.splice(unmeasuredSegments.indexOf(didNotReturn), 1);
+      classifyTelemetry = publishedByClassifier;
+      // From here on the run reads `checked`, never `answer`. Round 18d: the
+      // key was still being re-read off the caller's object after validation,
+      // so a getter could pass the check with one key and hand the rest of the
+      // run a different one to compile from. A wrong key produces a confident
+      // fix to the wrong problem, which is the worst output this system makes.
+      if (!checked.answered) {
+        return escalate(
+          {
+            ...base(
+              'classify',
+              `the classifier produced no key: ${checked.reason}`,
+              'A human names the rule, or the key space gains one. An abstention is a correct ' +
+                'answer here, not a failure — a wrong key produces a confident fix to the wrong problem.',
+            ),
+            kind: 'NO-KEY',
+            reason: checked.reason,
+            ...(checked.code === undefined ? {} : { code: checked.code }),
+          },
+          t,
+        );
+      }
+      classification = checked.classification;
     }
     compileKey = classification.key;
     record(

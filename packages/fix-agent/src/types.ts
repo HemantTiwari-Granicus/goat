@@ -30,6 +30,7 @@
 import type { ModelRefusalCause as SharedModelRefusalCause } from '@wcag-bot/assertion-spec';
 import type {
   FixRequest,
+  ModelInvocationTelemetry,
   RawTokenUsage,
   RawTokenUsageValue,
   TelemetryValue,
@@ -82,10 +83,19 @@ export interface ModelInvocation {
   readonly timeoutMs: number;
 }
 
-export interface ModelInvocationTelemetry {
-  readonly rawTokens: RawTokenUsageValue;
-  readonly costUsd: TelemetryValue;
-}
+/**
+ * `ModelInvocationTelemetry` and its two constructors now live in
+ * `@wcag-bot/runner`, not here.
+ *
+ * `ClassifierResult` has to carry one, and the dependency runs **fix-agent →
+ * runner** — runner cannot import this package, and duplicating the shape would
+ * be two declarations of one idea drifting apart. Same move, and the same
+ * reasoning, as `ModelRefusalCause` below. Re-exported so every use site in
+ * this package still reads as fix-agent vocabulary and the package's public
+ * surface is unchanged.
+ */
+export type { ModelInvocationTelemetry } from '@wcag-bot/runner';
+export { measuredInvocationTelemetry, unavailableInvocationTelemetry } from '@wcag-bot/runner';
 
 export const ZERO_RAW_TOKENS: RawTokenUsage = {
   inputTokens: 0,
@@ -111,24 +121,6 @@ export function unavailableCostUsd(reason: string): TelemetryValue {
     measuredValue: 0,
     unmeasuredSegments: 1,
     reasons: [reason],
-  };
-}
-
-/** A call that was made and fully accounted. */
-export function measuredInvocationTelemetry(
-  rawTokens: RawTokenUsage,
-  costUsd: number,
-): ModelInvocationTelemetry {
-  return {
-    rawTokens: { status: 'measured', value: rawTokens },
-    costUsd: { status: 'measured', value: costUsd },
-  };
-}
-
-export function unavailableInvocationTelemetry(reason: string): ModelInvocationTelemetry {
-  return {
-    rawTokens: unavailableRawTokens(reason),
-    costUsd: unavailableCostUsd(reason),
   };
 }
 

@@ -226,6 +226,21 @@ export interface AttemptTelemetry {
 }
 
 /**
+ * What one model invocation cost — measured, or admittedly not.
+ *
+ * Declared here rather than in `@wcag-bot/fix-agent`, where it was written and
+ * where every producer of one still lives, because `ClassifierResult` below has
+ * to carry it and the dependency runs **fix-agent → runner**: runner may not
+ * import the package that produces it. Same shape and same remedy as
+ * `ModelRefusalCause` — one declaration in the package both sides already
+ * depend on, re-exported from fix-agent so that package's surface is unchanged.
+ */
+export interface ModelInvocationTelemetry {
+  readonly rawTokens: RawTokenUsageValue;
+  readonly costUsd: TelemetryValue;
+}
+
+/**
  * One stretch of the run nobody accounted for, and why.
  *
  * A segment is never merged into a number. It is counted, and its reason is
@@ -310,10 +325,58 @@ export interface Classification {
   readonly params: Readonly<Record<string, string>>;
 }
 
+/**
+ * What step 1 spent on models, as two states that cannot stand in for one
+ * another.
+ *
+ * `'no-model-call'` is a **claim**, and only a producer that knows can make it:
+ * a canned classification in a test, a dictionary lookup, a key the caller
+ * already had. It is the one route by which step 1 totals as a measured zero.
+ *
+ * `'model-calls'` says a model answered. Whether the numbers are known is then
+ * `telemetry`'s job — `unavailable` there is the third fact, *"a call was made
+ * and nobody accounted for it"*, and it keeps the run's totals INCOMPLETE.
+ *
+ * There is deliberately no state meaning "absent". The field on
+ * `ClassifierResult` is required, so an unaccounted classifier has to say which
+ * of these two it is. A zero-valued `RawTokenUsage` handed over as if it were
+ * an observation is the confident `$0.00` this whole vocabulary exists to
+ * refuse — `@wcag-bot/fix-agent`'s claude envelope reader rejects an all-zero
+ * `usage` for the same reason, measured 2026-08-20 on a not-logged-in CLI.
+ */
+export type ClassifierAccounting =
+  | { readonly kind: 'no-model-call' }
+  | {
+      readonly kind: 'model-calls';
+      /** The provider, for the accounting row. `cursor-agent`, `claude`, … */
+      readonly model: string;
+      /** How many calls the totals in `telemetry` cover. */
+      readonly invocations: number;
+      /** Totals across those calls. Unmeasured if any one of them was. */
+      readonly telemetry: ModelInvocationTelemetry;
+    };
+
+/**
+ * `accounting` is on **both** arms and is required on both.
+ *
+ * A refused classification still spent tokens: the model answered, the answer
+ * named a key outside the catalogue, and the run escalated. Putting the field
+ * only on the `ok: true` arm would lose exactly the spend a triager is most
+ * likely to ask about, because escalations are the expensive half.
+ */
 export type ClassifierResult =
-  | { readonly ok: true; readonly classification: Classification }
+  | {
+      readonly ok: true;
+      readonly classification: Classification;
+      readonly accounting: ClassifierAccounting;
+    }
   /** An abstention or a refused answer. Both escalate; `code` says which. */
-  | { readonly ok: false; readonly reason: string; readonly code?: string };
+  | {
+      readonly ok: false;
+      readonly reason: string;
+      readonly code?: string;
+      readonly accounting: ClassifierAccounting;
+    };
 
 export type Classifier = (
   input: RunTicketInput,

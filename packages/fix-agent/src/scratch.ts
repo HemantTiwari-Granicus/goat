@@ -9,38 +9,60 @@
  */
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { ModelInvoker, ModelInvokeResult } from './types.js';
+import {
+  unavailableInvocationTelemetry,
+  type ModelInvocationTelemetry,
+  type ModelInvoker,
+  type ModelInvokeResult,
+} from './types.js';
 
 /** Prefix of every classify scratch cwd, identifiable on sight next to the fix ones. */
 export const CLASSIFY_SCRATCH_PREFIX = 'wcag-classify-';
 
+/**
+ * What every arm of `ScratchInvokeResult` carries.
+ *
+ * **`null` is a real value and it means "the model was never invoked"** — the
+ * scratch was dirty before the call, so nothing was spent. It is not "we did
+ * not look": an invoker that ran and published nothing gets
+ * `unavailableInvocationTelemetry`, which totals as INCOMPLETE. Required on
+ * every arm, and required on the failure arms too, because a spawn that died
+ * after the model answered still spent the tokens it answered with. Same
+ * three-way split, spelled the same way, as `ProviderProbeResult.invocation`.
+ */
+type ScratchTelemetry = { readonly telemetry: ModelInvocationTelemetry | null };
+
+/** Attached when the invoker itself published nothing about a call it made. */
+export const INVOKER_PUBLISHED_NO_TELEMETRY =
+  'the invoker published no telemetry for this model call, so its usage is unaccounted';
+
 export type ScratchInvokeFailure =
-  | {
+  | ({
       readonly ok: false;
       readonly kind: 'scratch-not-empty-before';
       readonly reason: string;
       readonly evidence: readonly string[];
-    }
-  | {
+    } & ScratchTelemetry)
+  | ({
       readonly ok: false;
       readonly kind: 'model-wrote-to-scratch';
       readonly reason: string;
       readonly evidence: readonly string[];
-    }
-  | {
+    } & ScratchTelemetry)
+  | ({
       readonly ok: false;
       readonly kind: 'model-removed-scratch';
       readonly reason: string;
       readonly evidence: readonly string[];
-    }
-  | {
+    } & ScratchTelemetry)
+  | ({
       readonly ok: false;
       readonly kind: 'invoke-failed';
       readonly result: Extract<ModelInvokeResult, { ok: false }>;
-    };
+    } & ScratchTelemetry);
 
 export type ScratchInvokeResult =
-  | { readonly ok: true; readonly reply: string; readonly cwd: string }
+  | ({ readonly ok: true; readonly reply: string; readonly cwd: string } & ScratchTelemetry)
   | ScratchInvokeFailure;
 
 /**
@@ -68,10 +90,18 @@ export async function invokeInEmptyScratch(
           `entr${before.length === 1 ? 'y' : 'ies'}). Refusing rather than attributing a ` +
           `pre-existing file to the model, or worse, treating a polluted cwd as clean.`,
         evidence: before.map((name) => `pre-existing: ${name}`),
+        // The refusal happens above `invoke`, so no model ran and there is
+        // nothing to account for. The only place in this function where `null`
+        // is the honest answer.
+        telemetry: null,
       };
     }
 
     const result = await invoke({ prompt, cwd, timeoutMs });
+    // From here on a call was made. Whether it was accounted is the invoker's
+    // answer, and silence is `unavailable` rather than zero.
+    const telemetry =
+      result.telemetry ?? unavailableInvocationTelemetry(INVOKER_PUBLISHED_NO_TELEMETRY);
 
     let left: readonly string[];
     try {
@@ -86,6 +116,7 @@ export async function invokeInEmptyScratch(
           `as DATA and must not touch the filesystem; a model that deleted a directory may have ` +
           `deleted more than this one, so the reply is discarded unread.`,
         evidence: [`scratch directory gone: ${cwd}`],
+        telemetry,
       };
     }
     if (left.length > 0) {
@@ -97,25 +128,19 @@ export async function invokeInEmptyScratch(
           `working directory. Classification produces a key as DATA; a model that touched the ` +
           `filesystem may have touched more than this directory, so the reply is discarded unread.`,
         evidence: left.map((name) => `scratch entry: ${name}`),
+        telemetry,
       };
     }
 
-    if (!result.ok) return { ok: false, kind: 'invoke-failed', result };
-    // **`result.telemetry` is dropped here, knowingly.** This is the third of
-    // the three `invoke(` sites in this package — the classify path — and the
-    // only one outside a telemetry accumulator. The seam measures it
-    // (`createCursorInvoker` publishes usage off the JSON envelope); nothing
-    // downstream can carry it, because the runner's `Classifier` contract
-    // returns `{ok, classification}` with no accounting field and that contract
-    // is frozen for this round.
-    //
-    // What must NOT happen is the loss going unstated: `runTicket` records step
-    // 1 as an explicit unmeasured segment whenever a classifier is injected, so
-    // a run that classified with a model reports its totals as INCOMPLETE with
-    // this call named — never as a confident zero. Closing the gap for real
-    // means widening `ClassifierResult`, which is a contract change and belongs
-    // with the packages that implement it.
-    return { ok: true, reply: result.reply ?? result.stdout, cwd };
+    if (!result.ok) return { ok: false, kind: 'invoke-failed', result, telemetry };
+    // `result.telemetry` is carried out, not dropped. It used to be discarded
+    // here — the seam measured it (`createCursorInvoker` publishes usage off
+    // the JSON envelope) and nothing downstream could hold it, because
+    // `ClassifierResult` had no accounting field. It has one now, so what the
+    // invoker published reaches `runTicket`'s totals through
+    // `classifyLive`'s `accounting`, and a run that classified with a model can
+    // report a citable dollar instead of a standing INCOMPLETE.
+    return { ok: true, reply: result.reply ?? result.stdout, cwd, telemetry };
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }
