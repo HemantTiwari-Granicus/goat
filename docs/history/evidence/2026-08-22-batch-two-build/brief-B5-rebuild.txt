@@ -1,0 +1,281 @@
+# B5-rebuild — campaign scaffolding, rebuilt from thirteen refutation findings
+
+## Situation
+
+`packages/campaign` does not exist on this branch. A previous attempt at it
+(`work/B5-campaign-scaffolding`) was built, refuted by a different model family, and **rejected**:
+thirteen findings, four of them sufficient alone. That branch is not being fixed. You are building
+the package again, from this brief, with all thirteen findings as **named requirements**. The full
+transcript is at
+`docs/history/evidence/2026-08-21-b5-refutation/refutation.txt` — read it before you write code.
+Every finding below is quoted from it and every one was *executed* by the refuter, not read off.
+
+What the package is for: batch two runs ten mosaic tickets one at a time, and each ticket leaves a
+**scorecard row** — a frozen prediction, a predicted dollar, a measured dollar, cap events, tokens
+by stage, and an accounting status. The plan is
+`docs/plans/2026-08-21-ten-ticket-dollar-budget.md` §2 step 3 and §6, and
+`docs/plans/2026-08-15-batch-two-headless.md` §5 and §3.2.
+
+The inputs already exist and are imported, never re-typed:
+
+- `packages/driver/src/config.ts:47` exports `DEFAULT_CALL_ESTIMATES`
+  (`triage: 30_000`, `brief: 5_000`, `fix: 500_000`, `refute: 300_000`, `adjudicate: 60_000`) and
+  `DriverConfig.budgetCapTokens`.
+- `packages/driver/src/config.ts:5` exports `CallKind` = `triage|brief|fix|refute|adjudicate`.
+  **Note it has no `sweep`.** See requirement 6.
+- `packages/fix-agent/src/claude.ts:93` exports `CLAUDE_MODEL_LADDER`.
+- `packages/driver/src/budget.ts` is the closest neighbour in voice: read it first. It is how this
+  repo types "we do not know" as a **value**, never as a zero.
+
+**The price schedule was measured on 2026-08-21 and is recorded in
+`docs/decisions/0005-effective-tokens.md` Appendix A. Read §A.3, §A.4 and §A.6 before writing a
+single rate.** Three of the numbers are not the obvious ones:
+
+- Cache **write** is **2.0× the input rate**, not 1.25× — the CLI writes **1-hour** cache entries.
+  Measured 7 of 7.
+- Sonnet is charged at **list** ($3.00 in / $15.00 out), **not** the introductory rate. Measured.
+- Cache read is 0.1× input. Per-million list rates: Haiku $1.00 / $5.00, Sonnet $3.00 / $15.00.
+- **Opus $5.00 / $25.00 is NOT in ADR 0005 §A.4.** It comes from
+  `docs/plans/2026-08-21-ten-ticket-dollar-budget.md:81` where it is labelled *"by price ratio —
+  unmeasured"*. See requirement 7.
+
+## What to build
+
+**A note on how to read this list.** Requirements 1–13 are the thirteen refutation findings turned
+into obligations, in the refuter's own severity order. Build 1 **first** and run it before anything
+else exists — it is the test that makes every later rate unfakeable.
+
+1. **The envelope-fixture pin test, written first.** Finding 1: in the rejected branch,
+   `priceTokenMix` had exactly one caller, which hardcoded `outputTokens: 0, cacheReadTokens: 0,
+   cacheWriteTokens: 0`. The output rate, the cache-read multiplier and the cache-write multiplier
+   **never executed anywhere in the package**, and the refuter planted all three wrong answers the
+   brief warned about — cache write 1.25×, cache read 0.5×, Sonnet at the intro rate — and all nine
+   tests still passed.
+
+   So, before the predictor exists: a test that prices the **real recorded envelopes** in
+   `docs/history/evidence/2026-08-21-b2-dollar-authority/` and asserts the module reproduces each
+   envelope's own `costUSD` per model row. Those files are the ground truth; use them as fixtures
+   rather than inventing a shape. Plus direct rate assertions of the form
+   `expect(priceTokenMix('claude-sonnet-5', {input:0, output:0, cacheRead:0, cacheWrite:1_000_000}))
+   .toBeCloseTo(6.00)` for **every rate and every multiplier in the table**, so that each one has at
+   least one test that dies when it moves.
+
+   **Prove it yourself before you go further:** plant those exact three wrong rates, run the suite,
+   paste the failure output in your report, then revert. A rate with no failing test behind it is
+   the finding this whole rebuild exists to prevent.
+
+2. **A drift guard that actually guards.** Finding 2: `PRICE_LITERALS = ['0.1','1.0','2.0','3.0',
+   '5.0','15.0','25.0']` matched seven exact decimal *spellings*, so the refuter planted a complete
+   second price table (`{haikuIn: 1, haikuOut: 5, sonnetIn: 3, sonnetOut: 15, cacheWrite: 1.25}`)
+   in another file and the guard passed — integers and `1.25` were not in the list. Build a guard
+   that catches a numerically-equivalent table in a different spelling, or **do not build one and
+   say in the report that you could not**. An admitted gap beats a fake pass; a guard that a
+   reviewer trusts and that does not hold is worse than no guard.
+
+3. **No dollars for an unresolvable difficulty.** Finding 3: the guard was
+   `if (input.tier === undefined)` while `tierDefaultUsd` never read the tier at all, so
+   `'catastrophic'`, `''`, `null`, `0` and `{}` each returned `$0.895` labelled
+   `provenance: 'tier-default'` — a claim the number came from the difficulty when it did not.
+   Validate against the closed set, and refuse anything outside it. `provenance` stays a **required**
+   field with exactly two admissible values.
+
+4. **The refusal must be reachable through the real seam.** Finding 4: `parseTicket` required
+   `prediction.difficulty` and `resolveTier` fell back to it, so the refusal branch could never fire
+   from a backlog file, and the anti-vacuity test called `predictCost({})` at the module boundary —
+   not the seam a ticket enters through. **This repo's rule: every eval enters through the real
+   seam.** Write the refusal test as a backlog file fed to the CLI, and make it fail if the refusal
+   is unreachable.
+
+5. **A prediction is never backfilled from the operator's own input.** Finding 5:
+   `const predictionRecord = isRecord(predictionRaw) ? predictionRaw : raw;` and
+   `predictionRecord['difficulty'] ?? raw['tier']` silently filled the *frozen prediction* from the
+   operator's own tier choice — so prediction-versus-outcome grades the operator against themselves
+   and looks accurate. Same defect at `ticketKey ?? key` and `classifyVerdict ?? outcome`. **No
+   `??` fall-through anywhere in the prediction block.** A missing prediction field is a typed
+   refusal naming the field, never a value borrowed from a neighbour.
+
+6. **Difficulty and tier are ONE concept — this is Shri's decision, 2026-08-22.** This is the
+   answer to the open question the refuter ended on. There is **no separate campaign tier**.
+   `prediction.difficulty` is the single source of truth for easy/medium/hard.
+
+   - The `tier` field **disappears from the schema entirely.** Do not accept it, do not read it, do
+     not carry it on the row.
+   - `resolveTier` and its `??` fallback disappear with it, because there is nothing to fall back
+     to. Findings 3, 4 and 5 largely dissolve at that point — but requirements 3, 4 and 5 still
+     stand for `difficulty` itself.
+   - **The scorecard stops claiming to measure difficulty-prediction accuracy.** That is the stated
+     consequence of unification: you cannot grade a prediction against an outcome when the operator
+     supplied both. Remove any field, column or prose that claims it. If a scorecard section
+     compares predicted difficulty to actual, delete the comparison and say in the header why.
+   - A backlog file carrying a `tier` key is a **typed refusal** naming the field and telling the
+     operator to move it to `prediction.difficulty`. Silently ignoring it re-creates finding 5.
+
+7. **The predicted number must price the right token object and the right mix, and it must not
+   underpredict.** Finding 6, the refuter's own arithmetic: summing `DEFAULT_CALL_ESTIMATES` to
+   895,000 and pricing them as **100% input at Haiku's $1.00/M** gives $0.895 — below every measured
+   value in ADR 0005 §A.6 (1.048–2.780 $/M) — while the same tokens priced in the mix §A.4 actually
+   measured cost **$1.85**, i.e. **2.07×** the prediction. Four errors, all in the underpredict
+   direction:
+
+   - the mix is the cheapest possible one, and `priceTokenMix` takes a mix that the predictor threw
+     away;
+   - `DEFAULT_CALL_ESTIMATES` is a **`usage`-style** decomposition, and §A.3 measures `usage`
+     undercounting `modelUsage` by **17%–76%**, growing with prompt size;
+   - the **auxiliary Haiku call** (§A.3: 900–9,310 input tokens per call, not removed by
+     `--safe-mode`) is unpriced, once per stage;
+   - `sweep` is in the scorecard's stage list but not in `CallKind`, so the scorecard has a column
+     the prediction never pays for.
+
+   Fix all four, or **fix what you can and state each residual in the report and in the row itself**
+   as a named ceiling. This is a budget instrument: an under-predicting default makes every ticket
+   look like it will come in under budget, which is the direction that costs money.
+
+8. **A derived rate is labelled derived.** Finding 7: the Opus row was filed beside two measured
+   ones under a JSDoc reading *"Source: ADR 0005 Appendix A.4. Measured multipliers on this host"*,
+   and the schedule record had no field distinguishing measured from derived. Give the schedule a
+   per-rate **provenance** field, required, and make Opus `derived-by-ratio` with its real source
+   (`docs/plans/2026-08-21-ten-ticket-dollar-budget.md:81`).
+
+9. **No optional-with-a-default on the row.** Finding 8: `priceScheduleId?: string` with
+   `?? ACTIVE_PRICE_SCHEDULE.id`, and `capEvents: input.capEvents ?? []`. Confirmed by the refuter:
+   a row built without the field came back stamped with today's schedule, so old rows re-stamp as
+   current after a price change and a run-vs-run comparison reports a price change as a cost
+   regression — the exact trap the field exists to prevent. And `capEvents ?? []` makes "no caps
+   were hit" and "nobody recorded caps" share one representation. **Both are required inputs with no
+   default.** This repo has paid for this shape eleven times; the tell is that the default is the
+   reassuring answer.
+
+10. **A measured prior carries the schedule it was measured under.** Finding 9: `predictCost({
+    measuredPriorUsd: 1.23 })` came back stamped `claude-list-2026-08-21` unconditionally. A prior
+    is a historical dollar. It carries its own schedule id as a **required** part of the prior, or
+    it is not admissible as a prior.
+
+11. **Do not emit a command that does not exist.** Finding 10: every rendered checklist told the
+    operator to run `pnpm exec wcag drive --ticket MOS-1909 --ledger "ledger/mosaic"`, and
+    `packages/cli/src/commands.ts` registers no `drive` and no `--ticket`. The test asserted the
+    exact string the template emits, so it was a copy of the source and could never catch it.
+    **Check the command table at build time** (import the registered command names and assert the
+    rendered command is one of them) or render no command at all. A mirror test is not a test.
+
+    *Concurrency note:* a `drive` subcommand is being added on another branch this window. Do not
+    add it, do not depend on it existing — read the command table at runtime and refuse honestly if
+    the command is absent. That refusal disappearing on its own when `drive` lands is the correct
+    behaviour.
+
+12. **`measuredPriorUsd: 0` is not a measured prior.** Finding 11: `assertFiniteNonNegative` permits
+    zero, so a never-populated prior became a free ticket carrying the strongest provenance label
+    available. A run that happened cannot have cost zero. Refuse it.
+
+13. **The `.trim()` trap, and a discarded return value.** Finding 12: `assertNonBlank` existed in
+    **three copies**, `.trim()` let eleven invisible codepoints through (a row keyed on a zero-width
+    space was accepted), and at `scorecard.ts:126` the return value was **discarded** while the
+    untrimmed input was stored — so `"MOS-1850 "` and `"MOS-1850"` became two rows written to two
+    files. One implementation, imported; reject the invisible codepoints; use the returned value.
+
+14. **The NOT_COVERED refusal must say what actually went wrong.** Finding 13: the seat check ran
+    *after* `slice(0, maxTickets)`, so a marked NOT_COVERED ticket that fell outside the window
+    produced "mark a candidate with `notCovered: true`" — telling the operator to do the thing they
+    had already done. Distinguish "no candidate is marked" from "the marked candidate did not make
+    the window", and say which.
+
+Beyond the thirteen, the package still has to do its job:
+
+15. **The scorecard**, one row per ticket, carrying at minimum: the frozen §3.2 prediction block
+    (classify verdict, **difficulty**, planes, fix location), predicted $ with its provenance,
+    measured $, cap events, the price-schedule id, effective tokens by stage, and the accounting
+    status `COMPLETE` / `INCOMPLETE`. An `INCOMPLETE` row is **structurally** excluded from any
+    mean — the rejected branch got this one right (`measuredCostUsd` typed `null` on the INCOMPLETE
+    arm, so summing it is a type error rather than a convention, and it survived the refuter's
+    mutation). Keep that design.
+
+16. **The tier/selection script** in `scripts/`: backlog file → difficulty grouping → the
+    NOT_COVERED seat pick, per batch-two §2, emitting the predicted-$ column. **It reads a file. It
+    does not call Jira** — the intake pull is a separate, human-authorised step.
+
+17. Wire `--ledger` explicitly ON in the per-ticket checklist (batch-two §5 step 7).
+
+## What NOT to do
+
+- **Do not call Jira, and do not add a network call anywhere.** The only acceptable input is a local
+  backlog file.
+- **Do not touch `packages/driver/**`, `packages/runner/**`, `packages/fix-agent/**` or
+  `packages/cli/**` beyond importing from them.** Another job on branch `work/B3-minimal` owns
+  `packages/fix-agent/src/claude.ts`, `packages/driver/src/budget.ts`,
+  `packages/driver/src/config.ts`, `packages/driver/src/ports.ts`, `packages/driver/src/driver.ts`
+  and `packages/cli/src/commands.ts` **right now**. Importing from them is fine; editing them is a
+  collision that gets thrown away.
+- **Do not change `DEFAULT_CALL_ESTIMATES`.** That is B8, during the batch, then frozen. A cap that
+  moves mid-window is a finding.
+- Do not touch any gate or anything under `packages/a11y-verify/**`.
+- **Do not write a dollar figure into any doc.** This builds the instrument; it does not publish a
+  number.
+- Do not copy code from `work/B5-campaign-scaffolding`. It is rejected. Reading it to understand
+  what was wrong is fine; carrying its shapes forward is how the findings come back.
+
+## The failure mode I am most worried about
+
+**A budget instrument whose numbers no test holds.** That is not a hypothetical: it is exactly what
+happened last time, and it is why that branch was rejected. Nine tests passed with the cache-write
+multiplier, the cache-read multiplier and the Sonnet rate **all three wrong**, because the only
+caller of the pricing function hardcoded every field except input tokens to zero. The code was
+right; nothing held it there; and the session report told a reviewer the rates came from a measured
+appendix.
+
+So the test I want, before anything else exists, is requirement 1 — and I want the **planted-wrong-
+rate run pasted in your report**, showing the suite going red. If you cannot make a rate fail a
+test by changing it, that rate is unprotected and you must say so on its own line.
+
+Second, and it is the same shape one level up: **a prediction that is really the operator's own
+input handed back.** Requirement 5. If the frozen prediction can be filled from the tier column the
+operator typed, the scorecard's grading is a mirror and every batch will look well-predicted.
+
+Third: **an under-predicting default.** Requirement 7. Every one of the four pricing errors last
+time pointed the same direction — cheaper than reality — and a budget instrument that errs cheap
+tells you you are inside the cap on the exact runs where you are not.
+
+## Gates — all must pass
+
+`pnpm build` · `pnpm typecheck` · `pnpm test` — the **whole** suite, because
+`scripts/check-repo-shape.mjs` and `scripts/check-doc-links.mjs` run inside it and any new file
+under `docs/` needs a line in `docs/INDEX.md`.
+
+**Paste real output, not a turbo replay.** The rejected branch's report pasted `>>> FULL TURBO` at
+15–17 ms for a brand-new package — a cache replay cannot be a first build, and the refuter caught
+it. Run with the cache cold for the paste (`pnpm turbo run test --force`, or delete `.turbo`), and
+show the campaign suite actually executing.
+
+The eval harnesses are **not** in your blast radius: this ticket touches no gate, no verifier and no
+runner. If you find yourself needing `phase2` or `phase5`, stop — the diff has grown past its remit,
+and that is a finding to report, not a gate to run.
+
+If a test that already existed fails, that is a finding: report it, do not edit it to go green.
+
+## Standing rules
+
+1. Tests assert measured numbers exactly. A moved number is a finding, never a test to relax.
+2. An admitted gap beats a fake pass. A check that cannot fail is worse than no check.
+3. Fail closed on anything unverifiable, with a typed refusal carrying evidence.
+4. Do not weaken an existing test to make a new one pass.
+5. Cross-platform: no `.pathname`-as-path, no Unix-only shell tools, handle CRLF.
+6. `git diff --check` must be clean before you commit — no trailing whitespace. Verify it.
+7. No `git stash`, no rebasing, no touching other branches. Commit on the current branch. Do not push.
+8. State what you could not verify. An unverified claim presented as fact is the worst outcome.
+9. Match the host repo, not your own style. `packages/driver/src/budget.ts` is the model.
+10. Minimal diff. Touch only what the scaffolding requires.
+11. Comments follow the host's own practice: this repo comments the *why* of a fail-closed decision.
+12. Tests only on functional change.
+
+## Deliverable
+
+The price-schedule module, the predicted-cost function, the `campaign/` scorecard, the
+difficulty/selection script, plus a session report at
+`docs/history/sessions/2026-08-22-b5-rebuild.md` **with its line added to `docs/INDEX.md`**.
+
+**Do not put a markdown file at the repo root.** `scripts/check-repo-shape.mjs` allows exactly
+`README.md` and `CLAUDE.md` there and runs inside `pnpm test`, so a root report turns your own gate
+red for a reason unrelated to your work.
+
+The report must contain: pasted real (non-cached) output of every gate; the planted-wrong-rate run
+from requirement 1 showing the suite red, and the revert; a line per requirement 1–17 saying
+**done** or **not done and why**; and an explicit **"what I could not verify"** section. Commit on
+the current branch. Do not push.

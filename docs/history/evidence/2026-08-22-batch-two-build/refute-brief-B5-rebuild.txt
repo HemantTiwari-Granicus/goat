@@ -1,0 +1,94 @@
+# Refute the B5 rebuild — the campaign scaffolding, second attempt
+
+You are trying to **REFUTE** this work, not assess it. Do not summarise it and do not praise it.
+Find the case where it silently does the wrong thing. **Default to "refuted" when uncertain.**
+This is read-only: do not edit, do not commit.
+
+You are in the worktree `/Users/shrinivas.shah/goat/.worktrees/B5-rebuild`, branch
+`work/B5-rebuild`. Read `git diff main...HEAD` (or `git status` plus the untracked
+`packages/campaign/`), the session report at `docs/history/sessions/2026-08-22-b5-rebuild.md`, and
+the brief the job was given:
+`docs/history/evidence/2026-08-22-batch-two-build/brief-B5-rebuild.txt`.
+
+## Why this matters more than usual
+
+**A previous attempt at this exact package was rejected.** A different model family found thirteen
+findings, four sufficient alone, and the transcript is at
+`docs/history/evidence/2026-08-21-b5-refutation/refutation.txt`. Read it. The brief this job was
+given turns all thirteen into numbered requirements. **Your first job is to check whether each one
+actually landed** — not whether the report says it did.
+
+The single worst finding last time: `priceTokenMix` had one caller which hardcoded output,
+cache-read and cache-write to zero, so the cache multipliers and every output rate **never executed
+in the package**. The refuter planted cache write 1.25×, cache read 0.5× and Sonnet at the intro
+rate, and **all nine tests still passed**. The code was right; nothing held it there.
+
+## The specific attacks I want run
+
+1. **Plant the wrong rates again and run the suite.** This is the one measurement I care most
+   about. Set `cacheWriteMultiplier` 2.0 → 1.25, `cacheReadMultiplier` 0.1 → 0.5, and Sonnet
+   3.0/15.0 → 2.0/10.0. Run the campaign tests. **Paste the output.** If the suite stays green on
+   any of the three, that rate is unprotected and this branch is refuted on the same finding as
+   last time. Restore the file afterwards and confirm `git status` is clean.
+2. **Is every rate and every multiplier reachable at runtime from inside the package?** For each
+   field of the price schedule, name the call path that executes it. A rate that only a test calls
+   is a rate the product never uses; a rate nothing calls is dead code wearing a measurement's
+   clothes. Report the dead ones.
+3. **Is the envelope-fixture pin real?** The brief asked for a test that prices the recorded
+   envelopes in `docs/history/evidence/2026-08-21-b2-dollar-authority/` and reproduces each row's
+   own `costUSD`. Check it reads the real files rather than an inlined copy, that it asserts
+   per-model rows, and that it would fail if a rate moved. A fixture test that recomputes the
+   expected value by calling the implementation is a mirror, not a check — last time
+   `predicted-cost.test.ts:30-32` did exactly that.
+4. **Can a dollar still come out of an unresolvable difficulty?** Try `'catastrophic'`, `''`,
+   `null`, `0`, `{}`, `undefined`, `'EASY'`, `' easy '`, and a `difficulty` that is a number.
+   Report what each returns. `provenance` claiming `tier-default` for a number that ignored the
+   difficulty is a lie about where the number came from.
+5. **Does the refusal fire through the REAL seam?** Not at the module boundary — through a backlog
+   file fed to the CLI, which is how a ticket enters. Construct the file. If the refusal is
+   unreachable from there, it has zero coverage where it matters. Last time `resolveTier` made it
+   structurally unreachable.
+6. **Is the frozen prediction ever filled from the operator's own input?** Grep every `??` and every
+   `isRecord(x) ? x : fallback` on the parse path. Feed a backlog row with (a) no `prediction`
+   object at all, (b) a `prediction` missing `difficulty`, (c) a stray top-level `tier` key. Report
+   what lands in the frozen block for each. Shri's decision is that **`tier` does not exist** and a
+   backlog carrying it must be a typed refusal — check that, and check the refusal cannot be
+   satisfied by silently ignoring the key.
+7. **Does the scorecard still claim difficulty-prediction accuracy anywhere?** Grep the code, the
+   rendered output and the report. Unification means that claim has to be gone, because the
+   operator now supplies both sides.
+8. **Optional-with-a-default.** Every constructor input on every row type: is any field optional in
+   the input and required on the output, with a default filling the gap? `priceScheduleId` and
+   `capEvents` were the two last time, and the default was the reassuring answer — a rebuilt row
+   re-stamped itself as today's schedule, and "no caps were hit" shared a representation with
+   "nobody recorded caps". Check the whole surface, not just those two.
+9. **Zero as a value.** Is `measuredPriorUsd: 0` still admissible as a measured prior? Is any dollar
+   field able to be `0` when it means "not populated"? Is any mean able to return a number over a
+   set containing an INCOMPLETE row? Mutate the guard and the reducer and say whether a test dies.
+10. **The blank-string trap.** Feed a ticket key of `'​'`, `'MOS-1850 '`, `'MOS-1850'` and
+    `' '`. Do two of them become two rows? Is any `assertNonBlank`-style return value
+    discarded while the untrimmed input is stored? Is the helper duplicated in more than one file?
+11. **The emitted checklist.** Does it still print a command that does not exist? `wcag drive` is
+    being added on another branch this window and **is not on `main`**. The brief said: read the
+    command table at runtime and refuse honestly if the command is absent. Check what it actually
+    does, and whether the test for it is a copy of the source string.
+12. **The NOT_COVERED seat.** Is the seat check still after the window slice? Construct the case
+    where a correctly-marked ticket falls outside the window and report what the operator is told.
+13. **Remit and hygiene.** `git diff --name-only main..HEAD` plus untracked files: did it touch
+    `packages/driver`, `packages/runner`, `packages/fix-agent`, `packages/cli`, any gate, or
+    `packages/a11y-verify`? Is `DEFAULT_CALL_ESTIMATES` unchanged? Any network call, any Jira
+    client, any `fetch`? Is `git diff --check` clean?
+14. **Gate evidence.** Does the report paste real output or a turbo cache replay? A block ending in
+    `>>> FULL TURBO` at 15–17 ms is a reprint, and a brand-new package cannot be a cache hit on its
+    first build. Say whether the campaign suite is shown actually executing. **Run the gates
+    yourself** and say what you got.
+15. **Can any new test fail?** For each test file, name the single source line you would change to
+    make it red. Any test you cannot break is vacuous — list it.
+
+## How to report
+
+Findings only, most severe first. For each: **file:line**, the concrete failing scenario
+(inputs → wrong output), and why it is silent. Say explicitly which findings you **executed** and
+which you only read. Do not report style.
+
+End with the one thing you would most want a second reviewer to check.

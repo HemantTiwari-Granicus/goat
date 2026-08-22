@@ -1,0 +1,263 @@
+# B3-minimal — close the circuit: fix → verify → evidence, plus the dollar ledger
+
+## Situation
+
+**This is the batch's critical path.** Until it lands, no ticket can run: the driver has zero
+consumers, the oracle cannot be reached from a headless run, and a capped abort — the most expensive
+failure mode there is — records **no spend at all**.
+
+Scope is exactly Move 2 of `docs/plans/2026-08-20-close-the-circuit.md` plus the preserved
+dollar-ledger delta. Read `docs/plans/2026-08-22-batch-two-launch.md` §4 row 2 for the boundary.
+
+**What exists today, verified in the tree — file, symbol and line.** None of this is guesswork; do
+not go hunting for entry points.
+
+- `packages/driver/src/ports.ts` — every collaborator is an injected interface, and every one is
+  **required**. `FixerPort` at :170 (`apply(view: StageView<'fixer'>): Promise<FixJobResult>`),
+  `OracleRunner` at :127 (`baseline(spec)`, `check(spec)` → `OracleResult`), `GateRunner` at :109,
+  `TelemetrySink` at :36, `RefuterPort` at :175. `OracleResult` at :116 is
+  `{verdict: 'PASS'|'FAIL'|'INCONCLUSIVE'; failing: readonly JsonValue[]}` and its comment demands
+  **the failing assertions themselves, never a violation count**. `DriverPorts` at :227 has
+  **14 members, none optional**.
+- **There is no evidence-writer port.** `grep -rn "EvidenceWriter|evidenceWriter|writeEvidence"`
+  over `packages/` and `eval/` returns zero hits. You are authoring this interface; there is no
+  naming precedent in `ports.ts` to copy.
+- `packages/driver/src/driver.ts:129` — `class TicketDriver`, constructed with
+  `{config, ports, campaign, clock, checkpoints, seed}`, all six required; entry method
+  `async run(): Promise<DriverOutcome>` at :360. It constructs almost nothing itself —
+  `AdjudicationLog` (:142) and `BudgetLedger` (:179, :317) only. No spawn, no fs, no network.
+- `packages/driver/src/testing.ts:266` — `makeFakePorts()` returns a full `FakePortSet`, exported
+  from the package index. It is test scaffolding shipped in the production entry point.
+- `packages/driver/src/budget.ts:58` — `class BudgetLedger`, ctor `(capTokens: number, restore?:
+  BudgetSnapshot)`, `reserve(kind, estimateTokens)` throwing `BudgetExceededError`
+  (`errors.ts:97`), `settle(reservation, reading)` where `CostReading` (:10) is
+  `{available:true, tokens} | {available:false, reason}`. Its header already argues the hard case:
+  an unavailable reading charges the **reservation's estimate**, never zero, because *"an engine
+  that reports no usage is the exact condition under which unbounded spend is possible."*
+- `packages/driver/src/config.ts` — `CallKind` (:5) is `triage|brief|fix|refute|adjudicate` (**no
+  `sweep`**), `DEFAULT_CALL_ESTIMATES` (:47), `resolveDriverConfig` (:116). `KNOWN_KEYS` (:95) is a
+  **closed set**: any unrecognised config key throws `UnknownConfigKeyError`. A new config field
+  must be added there or it is rejected.
+- `packages/fix-agent/src/claude.ts` — `createClaudeInvoker(options: ClaudeSpawnOptions = {}):
+  ModelInvoker` at :360; `CLAUDE_BASE_ARGS` at :116 is
+  `['--print','--output-format','json','--tools','','--safe-mode','--strict-mcp-config',
+  '--no-session-persistence']`; `--max-budget-usd` is appended only when `options.maxBudgetUsd` is
+  set (:364–367); `readTokens` at :227 reads **top-level `usage` only** (:232–235);
+  `total_cost_usd` is lifted at :150 and read at :280.
+- `packages/fix-agent/src/types.ts:72` — `ModelInvocation = {prompt, cwd, timeoutMs}`, and its
+  docstring (:75–80) says `cwd` is *"a freshly created **empty** directory … The model has no
+  business writing anything"*.
+- `eval/mosaic/lib.mjs:802` — `async runAcceptance(opts, deps)` returns
+  `{spec, baseline, fix, code, message}`. **A programmatic API exists**; `acceptance.mjs` is only
+  its CLI, writes everything to **stderr**, has **no JSON output**, and signals through
+  `EXIT_CODES` (`lib.mjs:23`): `SUCCESS 0, USAGE 2, BASELINE_VACUOUS 3, FIX_STILL_FAILS 4,
+  INCONCLUSIVE 5, CLEANUP_FAILED 6`. `createDefaultDeps({log})` at :674 supplies the real
+  git/pnpm/Storybook/gate implementations and every one is overridable.
+- `packages/cli/src/commands.ts:777` — `run(argv, io)` dispatches on a literal `switch` (arms at
+  :795–821); `USAGE` is a template literal at :116 with the `wcag run` stanza at :150–157 and the
+  **exit-code contract at :209–211** (`0 positive · 1 refusal or FAIL · 3 INCONCLUSIVE · 2 usage ·
+  4 ledger write failed`). `@wcag-bot/driver` is **not** in `packages/cli/package.json` today.
+- `wcag drive` appears in **documentation only** — zero code references in the main tree.
+
+**Two measured facts from B2 change what the ledger must do. Read
+`docs/decisions/0005-effective-tokens.md` Appendix A §A.3 and §A.7 first.**
+
+1. **§A.3 — `modelUsage` is the dollar authority.** `total_cost_usd` equals
+   `sum(modelUsage[*].costUSD)` exactly, 7 of 7. `readTokens` reads `usage`, which omits an
+   auxiliary `claude-haiku-4-5` call that `--safe-mode` does not remove — so recorded token counts
+   are **17%–76% low**, growing with prompt size, and every telemetry row today pairs a **complete**
+   cost with an **incomplete** token count.
+2. **§A.7 — a budget abort reports `usage` with every counter zero** beside a real
+   `total_cost_usd` and a real `modelUsage`, so `claude.ts:280` reports the cost `unavailable`.
+   **The most expensive failure mode the driver has is the one that records no spend** — exactly the
+   hazard `budget.ts`'s header was written to prevent.
+
+## What to build
+
+### A. The circuit — fix → verify → evidence → `wcag drive`
+
+1. **A real `FixerPort` on headless `claude -p`, write-enabled, cwd = the ticket's worktree.**
+   **This is a genuine contract change and not a flag flip, so do it deliberately.** Today the
+   provider grants `--tools ''` — no tools at all, so it *cannot* write — and
+   `ModelInvocation.cwd`'s docstring says the cwd is a fresh empty directory precisely so that *"it
+   did not write"* is a check rather than a promise. A write-enabled fixer inverts both.
+
+   So: **do not weaken `ModelInvocation`.** Add the write-enabled path as its own explicitly-named
+   shape, so that a caller cannot get write access by accident and a reader can see which one is in
+   force. Whatever you add, the old contract's guarantee must remain available and remain the
+   default. State in the header **what replaces the emptiness check** as the guard — e.g. the fixer
+   reports the files it wrote and the driver verifies against `git status` in that worktree — and
+   make it a check, not a comment. A writer that reports success must say what it wrote; this repo
+   has already paid for `ApplyOutcome.written` being optional and read by nothing.
+
+2. **An `OracleRunner` over `eval/mosaic/acceptance.mjs`.** Call `runAcceptance(opts, deps)`
+   **in process** (`lib.mjs:802`) rather than parsing stderr from the CLI — the CLI's only
+   machine-readable channel is an exit code.
+
+   **The known gap, and you must not paper over it:** `OracleResult.failing` wants the failing
+   assertions themselves, and `runArm` (`lib.mjs:724`) **drops the structured result** — it returns
+   `{ok, verdict, evidence, teardownFailures}` at :764 while `runGateReal` produced
+   `{verdict, evidence, raw}` at :664. Either thread `raw` through (preferred — it is the real
+   data) or return an **explicit typed "structured failures unavailable"** value. Do **not** parse
+   `formatEvidence`'s prose string into fake assertion objects and do **not** return `failing: []`.
+   An empty array means "nothing failed", and that is a claim.
+
+   Map the exit codes rather than passing them through: `EXIT_CODES` and the CLI's contract at
+   `commands.ts:209–211` use the same integers for different meanings (3 is `BASELINE_VACUOUS`
+   there and `INCONCLUSIVE` here). A silent pass-through inverts a verdict.
+
+3. **An evidence writer.** New port + a filesystem implementation. It writes to
+   **`docs/history/evidence/<start-date>-batch-two/<TICKET>/` in THIS repo — never the target
+   repo.** Committing the bot's `.refute/` working directory into sv-mosaic put a 34,166-line
+   vendored axe-core into a one-line fix's PR diff (2026-08-21). And **never only to a scratch
+   directory**: the STABLE-5 evidence bundles were written under `/private/tmp`, macOS cleaned
+   them, and the only surviving copies were incidental. Evidence is a deliverable.
+
+4. **A `wcag drive` CLI entry.** `cmdDrive(args, io)` beside `cmdRun`, a `case 'drive'` arm, a
+   `USAGE` stanza, and `@wcag-bot/driver` added to `packages/cli/package.json`. The flag surface is
+   already pinned by a doc and by a sibling branch: **`--ticket <KEY>` and `--ledger <dir>`**. Wire
+   `--ledger` **explicitly ON** for a driven ticket (batch-two §5 step 7). Follow `cmdMcp`'s
+   lazy-import pattern (:763–766).
+
+   `wcag drive` covers **fix → verify → evidence only**. Refutation and judgment stay with the
+   orchestrating agent this window.
+
+5. **Deal with `DriverPorts` having 14 required members**, and say which way you went in the
+   report. Either widen the interface so a fix→verify→evidence run is expressible without stubs
+   (which changes `driver.ts`'s constructor at :181–199), **or** supply stubs — in which case every
+   stub must **refuse loudly when called**, in the shape of `governanceDeniedPublication()`
+   (`ports.ts:209`), which throws rather than returning a benign value. **Do not reuse
+   `makeFakePorts()` from `testing.ts` in a production path**: a fake that answers is how a driven
+   run reports a verdict nobody produced.
+
+### B. The dollar ledger
+
+6. **Repoint `readTokens` at `modelUsage`**, summing across every model in the object — a
+   `--model claude-sonnet-5` call bills two. Keep `usage` recorded beside it as the main-turn view;
+   do not delete it. Keep every fail-closed rule that is still true and **correct the ones B2
+   measured false**: the comment at :212–226 says an all-zero `usage` means the call never reached
+   the model, and a budget abort disproves that. An all-zero or absent `modelUsage` is still an
+   absent measurement and must still refuse.
+
+7. **A capped abort must report its real spend.** After (6), a `subtype: "error_max_budget_usd"`
+   envelope has credible tokens in `modelUsage`, so `costUsd` must be **measured**, not
+   `unavailable`. The turn is still a failure — `is_error: true` still means `result` is an error
+   message, not an answer — but the *accounting* is now available and must be published. **These
+   two facts are independent and must not collapse into one boolean.** Note `observeClaudeStdout`
+   currently suppresses a measured cost to unavailable whenever `rawTokens.status === 'unavailable'`
+   (:286–288); that rule was right when tokens came from `usage` and needs re-deciding now.
+
+8. **Give `BudgetLedger` a dollar dimension beside tokens, not instead of them.** A `capUsd`,
+   committed dollars, and a `DollarReading` mirroring `CostReading`'s two-state shape. Both caps
+   live at once; a breach of **either** is a typed refusal. Keep the unavailable-charges-the-estimate
+   policy and its reasoning, and say in the header what a dollar estimate *is* when no dollar
+   estimate exists — that sentence is the whole design.
+
+9. **Wire the $5 ceiling** through `config.ts` as configuration, defaulted from D-budget, with the
+   same validation `budgetCapTokens` gets — and add the key to `KNOWN_KEYS` (:95) or it is rejected.
+
+10. **Sum `costUsd` per stage** (triage / brief / fix / refute / adjudicate / sweep) so a scorecard
+    row can be produced, and mark the ticket's accounting `COMPLETE` or `INCOMPLETE` by the same
+    fail-closed rule the runner already uses. Note `sweep` is **not** in `CallKind` today; if you
+    add it, say so, because a sibling branch reads that type.
+
+## What NOT to do
+
+- **No `RefuterPort` implementation, no `JudgmentCaller` implementation, no dossier wiring, no
+  brief renderer.** Refutation and judgment stay with the orchestrating agent this window. Leaving
+  those ports as refusing stubs is the deliverable, not building them.
+- **Do not touch `packages/campaign/**`, a price-schedule module, or a predicted-cost function.**
+  A job on branch `work/B5-rebuild` owns all of it **right now**. It imports from
+  `packages/driver/src/config.ts`; do not change `CallKind`'s existing members or
+  `DEFAULT_CALL_ESTIMATES`.
+- **Do not change `DEFAULT_CALL_ESTIMATES`.** That is B8, during the batch, then frozen. A cap that
+  moves mid-window is a finding.
+- Do not touch any gate, `packages/a11y-verify/**`, or `packages/runner/src/telemetry.ts`.
+- **Do not open a PR, do not push, do not call Jira, do not call GitHub.** `PublicationPort` stays
+  `governanceDeniedPublication()`. The bot holds no credential.
+- **Do not claim `--max-budget-usd` bounds spend.** B2 measured 1.86×–9.4× overshoot. Any comment or
+  doc line about the cap says it stops the work, not the spend.
+- Do not run a real `claude -p` call against a real model as part of your gates. Injected invokers
+  and recorded envelopes only.
+
+## The failure mode I am most worried about
+
+**That the dollar ledger reports a small number because it could not see the big one.** Concretely:
+a ticket makes five calls, three abort on the per-call budget, each aborted call contributes
+`unavailable` → charged at a *token* estimate with no dollar equivalent → the dollar total comes out
+under $5 while the real spend was over it. The ledger would then be strongest on healthy runs and
+absent on the runs that actually overspend — the precise inversion `budget.ts`'s header exists to
+prevent.
+
+So the test I want is: **a ticket whose calls all abort on budget still accumulates real dollars**,
+and the run is not `COMPLETE` unless every stage's dollars were genuinely measured. Build the
+capped-abort envelope from the **recorded** evidence —
+`docs/history/evidence/2026-08-21-b2-dollar-authority/B2/cap-*.json` — rather than inventing a
+shape. A test written against an invented envelope proves the parser handles a shape the CLI does
+not emit.
+
+Second: **do not let "the turn failed" and "the accounting is unavailable" collapse into one
+boolean.** A capped abort is a failed turn with available accounting. If one flag carries both, one
+of the two facts is being asserted without evidence. Test at least (failed, measured) and
+(failed, unmeasured).
+
+Third, and it is the one that would do the most damage: **a driven run that reports a verdict the
+oracle never gave.** A stub port that returns a benign value, an `OracleResult` with
+`failing: []` because the structured data was dropped, an exit code passed through under a
+different meaning — each of those is a PASS nobody measured. In this repo a false pass is a
+stop-the-line incident. **Fail closed, loudly, on every one of them.**
+
+Fourth: after repointing at `modelUsage`, recorded token counts will **rise** by 17%–76% on the
+Claude seat. That is the correction landing, not a regression — but any test asserting an exact
+token number from a recorded Claude envelope must be **re-derived from the evidence files**, never
+adjusted until it passes. Say in the report which numbers moved and show the arithmetic.
+
+## Gates — all must pass
+
+`pnpm build` · `pnpm typecheck` · `pnpm test` (the whole suite; the doc-link and repo-shape gates
+run inside it) · `node eval/phase2/run.mjs` (expect **7 SOLVED / 2 REFUSED / 1 FIX-REFUSED**) ·
+`node eval/phase5/run.mjs` (expect **7 PR-READY / 3 escalated / 0 false PASS**).
+
+`eval/phase2/run.mjs` has no `process.exit` and always exits 0 — judge it by its printed headline,
+never its exit code. phase5 specIds are **path-dependent**; you are not moving paths, so they must
+not move. Compare run-vs-run on your own tree, never against a number in a document.
+
+Paste **real** output, not a turbo cache replay: a block ending in `>>> FULL TURBO` at 15 ms is a
+log reprint, and it has already fooled one report in this repo.
+
+If a test that already existed fails, that is a finding: report it, do not edit it to go green.
+
+## Standing rules
+
+1. Tests assert measured numbers exactly. A moved number is a finding, never a test to relax.
+2. An admitted gap beats a fake pass. A check that cannot fail is worse than no check.
+3. Fail closed on anything unverifiable, with a typed refusal carrying evidence.
+4. Do not weaken an existing test to make a new one pass.
+5. Cross-platform: no `.pathname`-as-path, no Unix-only shell tools, handle CRLF.
+6. `git diff --check` must be clean before you commit — no trailing whitespace. Verify it.
+7. No `git stash`, no rebasing, no touching other branches. Commit on the current branch. Do not push.
+8. State what you could not verify. An unverified claim presented as fact is the worst outcome.
+9. Match the host repo, not your own style. `packages/driver/src/budget.ts` is the model for voice
+   and for typing "we do not know" as a value rather than a zero.
+10. Minimal diff.
+11. Comments follow the host's own practice: this repo comments the *why* of a fail-closed decision.
+12. Tests only on functional change.
+13. **Watch for optional-with-a-safe-default in every new line of wiring.** Eleven fields have paid
+    for it. The tell is that the default is the reassuring answer. A default meaning "nothing was
+    wrong" is a claim, and an absent value cannot make a claim.
+
+## Deliverable
+
+The code above, plus a session report at `docs/history/sessions/2026-08-22-b3-minimal.md` **with its
+line added to `docs/INDEX.md`**.
+
+**Do not put a markdown file at the repo root.** `scripts/check-repo-shape.mjs` allows exactly
+`README.md` and `CLAUDE.md` there and runs inside `pnpm test`, so a root report turns your own gate
+red for a reason unrelated to your work.
+
+The report must contain: pasted real (non-cached) output of every gate and both eval instruments;
+the tests named in the failure-mode section and what each asserts; **which recorded token numbers
+moved when `readTokens` was repointed, with the arithmetic**; which way you resolved the
+`DriverPorts` 14-required-members problem and why; what guards a write-enabled fixer now that the
+empty-cwd check is gone; and an explicit **"what I could not verify"** section. Commit on the
+current branch. Do not push.

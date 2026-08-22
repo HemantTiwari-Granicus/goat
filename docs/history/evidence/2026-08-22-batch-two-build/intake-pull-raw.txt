@@ -1,0 +1,29 @@
+I checked the MCP tool catalog before running anything. Result:
+
+**Tool called:** `GetMcpTools` (server discovery), targeting `plugin-atlassian-atlassian` — the only Atlassian/Jira MCP connection configured in this environment.
+
+**What it returned:**
+```
+{
+  "mode": "server",
+  "server": "plugin-atlassian-atlassian",
+  "serverStatus": "needsAuth",
+  "serverError": "This MCP server requires authentication before its tools can be used.",
+  "tools": []
+}
+```
+
+The server is in `needsAuth` state and exposes **zero tools** — not even a search/read tool is available to call. There is no working `mcp-atlassian` connection to `https://jira.granicus.com` right now.
+
+Per your explicit instructions, I am stopping here rather than substituting anything else:
+
+- I did **not** run a JQL query — there is no callable tool to run it with.
+- I did **not** fall back to `atl-axi`, a web search, or a browser scrape, even though those exist elsewhere in this environment, because you told me not to substitute.
+- I did **not** reconstruct or guess at ticket contents from this repo or from memory.
+
+**So: no JQL, no raw count, no filtered count, no table, no descriptions.** Any of those right now would be fiction dressed as data.
+
+**To unblock:** the Atlassian MCP plugin needs to be authenticated (this is normally done from inside Cursor's MCP settings/IDE, not something I can do from here). Once it reports `serverStatus: "ready"` with actual tools listed, re-run this same request and I'll execute the query for real.
+
+**Final line:** Zero numbers in this response came from a live Jira response — the connection was unauthenticated, so nothing below the error above was produced.
+EXIT=0

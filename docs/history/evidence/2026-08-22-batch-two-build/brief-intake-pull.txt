@@ -1,0 +1,47 @@
+# Read-only intake pull — open, unblocked MOS accessibility tickets
+
+**This is a READ-ONLY task.** Authorized by Shri on 2026-08-22 for exactly this: a read-only Jira
+query. Do not create, comment on, transition, assign, label or edit any issue. Do not write any
+file. Print your answer to stdout.
+
+## What to do
+
+Use your configured `mcp-atlassian` MCP connection to `https://jira.granicus.com`.
+
+1. Query the **MOS** project for issues that are:
+   - **open** — `statusCategory != Done`;
+   - **accessibility** — by label (`WCAG`, `Accessibility`, `Apex-Accessibility`, `AI_Assisted_QE`,
+     or whatever accessibility labels that project actually uses — report which labels exist rather
+     than assuming mine are right), or by summary/description keywords (`aria`, `accessibility`,
+     `a11y`, `screen reader`, `keyboard`, `focus`, `contrast`, `WCAG`, `alt text`, `label`);
+   - **unblocked** — not in a blocked status, and with no unresolved `is blocked by` link.
+2. For **every** ticket that matches, print one row: **key · status · labels · a one-line summary ·
+   whether it is blocked and by what · the length of the description in characters · whether the
+   description contains literal code or a diff.**
+3. Then print the **full description text** of each ticket, under a `### <KEY>` heading, so a later
+   pass can tier them without going back to Jira.
+4. Print the **exact JQL** you ran and the **total count**, separately from the filtered count.
+
+## What NOT to do
+
+- **No writes of any kind to Jira.** No create, comment, transition, edit, assign, label, link.
+- **No file writes.** stdout only.
+- Do not guess at ticket contents. If the MCP connection is unavailable or unauthorized, **say so
+  plainly and stop** — print the exact error. Do not substitute a web search, do not scrape a
+  browser, and do not reconstruct tickets from memory or from anything in this repository.
+- Do not filter the list down to what looks easy. I want the true count first.
+
+## The failure mode I am most worried about
+
+**A plausible ticket list that is not the queue.** If the connection fails and you produce a list
+from repo documents, from training data, or from a guess, every downstream decision — the slate, the
+tiering, the cost predictions — is built on fiction, and it will look exactly like real data.
+
+So: an explicit "I could not reach Jira, here is the error" is the **correct** answer when the
+connection is unavailable. It is worth more than a list. Say which tool you called and what it
+returned.
+
+## Report
+
+The JQL, the raw count, the filtered count, the table, then the per-ticket descriptions. End with a
+line stating whether every number came from a live Jira response.

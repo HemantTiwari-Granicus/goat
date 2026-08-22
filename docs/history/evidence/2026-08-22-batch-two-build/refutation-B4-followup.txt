@@ -1,0 +1,31 @@
+Refuted.
+
+- **P0 `packages/runner/src/run.ts:510` and `packages/runner/src/run.ts:530`**  
+  **Inputs -> wrong output:** inject `deps.classify` from JS as `() => ({ ok: true, accounting: { kind: 'no-model-call' } })` (missing `classification`).  
+  Flow: marker is removed at `:510`, then `classification = answer.classification` sets `undefined`, then `compileKey = classification.key` throws at `:530`. Catch returns `RUNNER-FAULT` with `result.telemetry.costUsd = { status: 'measured', value: 0 }` and `result.telemetry.unmeasuredSegments = 0`.  
+  **Why silent:** the run faults after marker removal, but telemetry still claims a complete zero with no unmeasured reason.
+
+- **P0 `packages/runner/src/telemetry.ts:481`**  
+  **Inputs -> wrong output:** classifier returns `{ ok: true, classification: { key: 'pattern:not-a-key', params: {} }, accounting: { kind: 'no-model-call' } }` even though it actually called a model.  
+  Output is `GATE0-REFUSED` before step 7, with `result.telemetry.costUsd = measured 0` and `result.telemetry.unmeasuredSegments = 0`.  
+  **Why silent:** `'no-model-call'` is trusted as a zero claim with no runtime contradiction check at the JS boundary.
+
+- **P1 `packages/runner/src/types.ts:367` + `packages/runner/src/run.ts:509` (branch-level verdict drift)**  
+  **Inputs -> wrong output:** legacy JS classifier shape from `main`, `() => ({ ok: false, reason: 'no key', code: 'no-key' })`.  
+  On `main` this path reaches `NO-KEY`; on this branch it throws at `answer.accounting` and returns `RUNNER-FAULT`.  
+  **Why silent:** TS callers get type errors, but JS callers get a runtime escalation-kind change with no compile signal.
+
+- **P2 `packages/runner/src/run.ts:361` (new comment is factually wrong)**  
+  **Inputs -> wrong output:** `input.classification` missing and `deps.classify` missing.  
+  Path returns `NO-KEY` at step 1 with `classifyTelemetry` still `null`, but the comment claims `null` covers exactly three cases and ties the zero-claim case only to caller-supplied classification.  
+  **Why silent:** it undercounts real `null` paths and hides one zero-claim route from reviewers.
+
+- **P2 `packages/runner/test/escalations.test.ts:904` (coverage gap after the follow-up tests)**  
+  **Inputs -> wrong output:** all four new cases are non-vacuous for the intended bug (they fail if you restore splice-before-read at `packages/runner/src/run.ts:509/510`), but they do not cover the post-splice malformed-success path in the first finding.  
+  **Why silent:** tests can stay green while measured-zero-on-fault is still reachable.  
+  Cast note: `as unknown as NonNullable<RunTicketDeps['classify']>` is not theatre here; these malformed shapes are reachable from JS callers.
+
+No tests or evals were run in this pass. Findings are from static read of `git show ec7781a`, `git diff main...HEAD`, and source inspection.
+
+One thing for a second reviewer to check: reproduce `classify: () => ({ ok: true, accounting: { kind: 'no-model-call' } })` and verify the run still returns `RUNNER-FAULT` with `costUsd` measured zero.
+EXIT=0

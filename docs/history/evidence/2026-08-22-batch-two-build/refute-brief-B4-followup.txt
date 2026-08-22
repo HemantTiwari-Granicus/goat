@@ -1,0 +1,65 @@
+# Refute the B4 follow-up commit — the classifier-accounting ordering fix
+
+You are trying to **REFUTE** this work, not assess it. Do not summarise it and do not praise it.
+Find the case where it silently does the wrong thing. **Default to "refuted" when uncertain.**
+This is read-only: do not edit, do not commit, do not run destructive commands.
+
+You are in the worktree `/Users/shrinivas.shah/goat/.worktrees/B4`, branch
+`work/B4-classifier-accounting`. Read `git show ec7781a` (the follow-up commit) and, for context,
+`git diff main...HEAD` (the whole branch) plus
+`docs/history/sessions/2026-08-21-b4-classifier-accounting.md`.
+
+## What the follow-up commit was supposed to do
+
+A previous refutation found that `packages/runner/src/run.ts` removed the
+`CLASSIFIER_DID_NOT_RETURN` placeholder from `unmeasuredSegments` and *then* called
+`telemetryInputFromClassifier(answer.accounting)` — a call that throws when `accounting` is missing
+or malformed. TypeScript forbids that shape, but `Classifier` is an exported contract and this
+repo's eval harnesses are plain JavaScript (`eval/phase5/run.mjs`, `eval/variance/run.mjs`,
+`eval/phase5/live-ticket.mjs` all call `runTicket`), so it is reachable from outside the types. A
+throw in that window made the run report a **measured zero** for classify spend with nothing behind
+it. The commit reorders the read before the removal, corrects two doc comments, adds four tests, and
+moves the session report off the repo root.
+
+## The specific attacks I want run
+
+1. **Is the reordering actually sufficient?** Walk every statement between
+   `const answer = await deps.classify(input)` and `classification = answer.classification` in
+   `packages/runner/src/run.ts` and name every expression that can throw. For each, say whether the
+   placeholder is still in `unmeasuredSegments` at that moment. If any throw site now sits *after*
+   the `splice` and before the run's totals are read, the fix is incomplete — report it with the
+   exact inputs that reach it.
+2. **Can the run still report a confident zero on any classifier path?** Construct it. Consider:
+   `deps.classify` returning a promise that rejects; returning `undefined`; returning
+   `{ok:true, classification, accounting:{kind:'no-model-call'}}` when it did call a model;
+   `accounting.telemetry` present but with a `rawTokens` of `{status:'measured', value:undefined}`.
+   For each, say what `result.telemetry.costUsd` and `result.telemetry.unmeasuredSegments` come out
+   as, and whether that is honest.
+3. **Are the four new tests non-vacuous, and do they test the right thing?** For each of the four
+   cases added at the end of the `run telemetry` describe block in
+   `packages/runner/test/escalations.test.ts`, name the single source line you would change to make
+   it fail. If a test would still pass with the ordering reverted, say so — that is the whole point
+   of the test. Also check the cast `as unknown as NonNullable<RunTicketDeps['classify']>`: does it
+   hide a shape that could never occur, making the test theatre rather than coverage?
+4. **Do the corrected comments now say something false?** The `classifyTelemetry` doc comment claims
+   `null` covers exactly three cases and that only the first is a claim of zero spend. Enumerate the
+   real assignment and non-assignment paths and check the count. A comment that is confidently wrong
+   in a new way is worse than the two-case comment it replaced.
+5. **Did the commit weaken or delete anything?** Diff the test file carefully. Any assertion
+   removed, any matcher loosened, any test renamed such that its old contract disappeared.
+6. **Remit.** The commit was allowed to touch `packages/runner/src/run.ts`,
+   `packages/runner/test/escalations.test.ts`, `docs/INDEX.md`, and to move `SESSION-REPORT-B4.md`
+   into `docs/history/sessions/`. It was explicitly told to leave the `aggregateMetrics`
+   status-versus-counter question alone. Check it did — and check whether leaving it alone makes any
+   of the four new tests pass for the *wrong* reason.
+7. **Does anything about this branch change a verdict?** This whole branch is accounting-only. If
+   any gate outcome, abstention reason or escalation kind moved, that is a finding regardless of
+   whether it looks like an improvement.
+
+## How to report
+
+Findings only, most severe first. For each: **file:line**, the concrete failing scenario
+(inputs → wrong output), and why it is silent. Do not report style. If you claim a gate or a test
+result, say whether you actually ran it.
+
+End with the one thing you would most want a second reviewer to check.
