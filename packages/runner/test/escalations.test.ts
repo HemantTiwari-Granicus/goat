@@ -901,6 +901,24 @@ describe('run telemetry — every result carries it, and none of it is guessed',
    * have spent real money, and nobody read a number. Each case below asserts
    * the same two things — the run is `unavailable`, and it says why.
    */
+  /** A well-formed answer with one telemetry value swapped for the case under test. */
+  const withCostUsd = (costUsd: unknown): unknown => ({
+    ok: true,
+    classification: { key: KEY, params: {} },
+    accounting: {
+      kind: 'model-calls',
+      model: 'm',
+      invocations: 1,
+      telemetry: {
+        rawTokens: {
+          status: 'measured',
+          value: { inputTokens: 1, outputTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0 },
+        },
+        costUsd,
+      },
+    },
+  });
+
   const brokenAnswers: readonly (readonly [string, unknown])[] = [
     // The four that made the ordering defect visible: `accounting` unreadable.
     ['omits `accounting` entirely', { ok: true, classification: { key: KEY, params: {} } }],
@@ -1000,6 +1018,49 @@ describe('run telemetry — every result carries it, and none of it is guessed',
         },
       },
     ],
+    // Round 18c: every guard added that round, one case each. Measured first —
+    // all four of these survived mutation before they were written, which is the
+    // whole reason they exist. A guard with no failing test behind it is a guard
+    // nobody is holding.
+    [
+      'reports a NEGATIVE cost, which would subtract from the batch total',
+      withCostUsd({ status: 'measured', value: -1 }),
+    ],
+    [
+      'reports a negative token counter',
+      {
+        ok: true,
+        classification: { key: KEY, params: {} },
+        accounting: {
+          kind: 'model-calls',
+          model: 'm',
+          invocations: 1,
+          telemetry: {
+            rawTokens: {
+              status: 'measured',
+              value: { inputTokens: -5, outputTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0 },
+            },
+            costUsd: { status: 'measured', value: 1 },
+          },
+        },
+      },
+    ],
+    [
+      'says unavailable while counting zero unmeasured segments',
+      withCostUsd({ status: 'unavailable', measuredValue: 1, unmeasuredSegments: 0, reasons: ['x'] }),
+    ],
+    [
+      'says unavailable and carries no `reasons` array',
+      withCostUsd({ status: 'unavailable', measuredValue: 1, unmeasuredSegments: 1 }),
+    ],
+    [
+      'says unavailable with an empty `reasons` array',
+      withCostUsd({ status: 'unavailable', measuredValue: 1, unmeasuredSegments: 1, reasons: [] }),
+    ],
+    [
+      'says unavailable with a blank reason in the array',
+      withCostUsd({ status: 'unavailable', measuredValue: 1, unmeasuredSegments: 1, reasons: ['  '] }),
+    ],
     // Round 18, finding 3: the legacy pre-B4 shape a JavaScript caller still
     // has. It used to throw a bare TypeError into the top-level handler.
     ['returns the legacy pre-accounting shape', { ok: false, reason: 'no key covers this', code: 'no-key' }],
@@ -1038,58 +1099,67 @@ describe('run telemetry — every result carries it, and none of it is guessed',
     }, 60_000);
   }
 
-  it('keeps the marker when reading a SHAPE-VALID answer still throws', async () => {
+  it('accounts from the SNAPSHOT, so a value that changes after the check cannot move the total', async () => {
     /*
-     * The second layer, and it needs its own test because the first one hides it.
+     * Round 18c, and it replaces a test that tightening layer 1 made unreachable.
      *
-     * `classifierContractViolation` checks the fields the contract names — a
-     * status word, and the payload that word promises. It cannot check every
-     * field of every field, and the point of this test is that the residual is
-     * real rather than theoretical: here `rawTokens` is a well-formed
-     * `'unavailable'` carrying its `measuredValue`, so the validator is
-     * satisfied, and it omits `reasons` — so `telemetryInputFromClassifier`
-     * throws reading `.length` off `undefined`. A JavaScript producer building
-     * an unavailable value by hand and forgetting the reasons array is an
-     * ordinary mistake, not a contrived one.
+     * The refutation named the class: a validator that inspects the caller's
+     * object and then lets someone else re-read that same object is checking a
+     * *different read* from the one that counts. `Classifier` is exported and
+     * this repo's eval harnesses are plain JavaScript, so a caller really can
+     * hang a getter on any of these fields, pass validation with a good number,
+     * and serve a different one a microsecond later. Neither the validator nor
+     * the read-before-remove ordering can catch that on its own, because both
+     * are reads of a value the producer still controls.
      *
-     * **This fixture has already been replaced once**, which is the argument for
-     * keeping the layer. The original one — `{status:'unavailable'}` with no
-     * `measuredValue` — stopped reaching the read when round 18b tightened the
-     * validator, so the ordering silently lost its only test. Tightening layer
-     * one moves the hole; it does not close it. If a future tightening catches
-     * this shape too, find the next residual rather than deleting the test.
+     * The fix is structural: read each field once, into a plain object, and
+     * account from that. This test is what holds it. Point the runner back at
+     * `answer.accounting` instead of the snapshot and the total becomes 999_999.
      *
-     * Restore splice-before-read and this test alone goes red with a measured
-     * zero — every other case in the block is caught by the validator first.
+     * Stated plainly, because it matters more than a green tick: after the
+     * snapshot landed, the read-before-remove ordering has **no known reachable
+     * failure** — `telemetryInputFromClassifier` now only ever sees a shape the
+     * validator built. The ordering stays as insurance and is documented as
+     * insurance. It is not covered by a test, because writing one would mean
+     * inventing a hole rather than finding one, and a check that cannot fail is
+     * worse than no check.
      */
+    let reads = 0;
+    const shifty = {
+      status: 'measured',
+      get value(): number {
+        reads += 1;
+        return reads === 1 ? 5 : 999_999;
+      },
+    };
+
     const input = { ...baseInput() };
     delete (input as { classification?: unknown }).classification;
     const result = await run(input as RunTicketInput, {
+      // `ok: false` so the run stops at step 1 and the total is classify's own,
+      // with no fixer telemetry merged into it.
       classify: (() => ({
-        ok: true,
-        classification: { key: KEY, params: {} },
+        ok: false,
+        reason: 'no key covers this',
+        code: 'no-key',
         accounting: {
           kind: 'model-calls',
           model: 'model:cursor-agent',
           invocations: 1,
-          // Shape-valid to the contract check; unreadable one level down.
           telemetry: {
             rawTokens: {
-              status: 'unavailable',
-              measuredValue: { inputTokens: 1, outputTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0 },
-              unmeasuredSegments: 1,
-              // `reasons` omitted — this is the hole.
+              status: 'measured',
+              value: { inputTokens: 1, outputTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0 },
             },
-            costUsd: { status: 'measured', value: 1 },
+            costUsd: shifty,
           },
         },
       })) as unknown as NonNullable<RunTicketDeps['classify']>,
     });
 
-    expect(result.outcome.kind).toBe('RUNNER-FAULT');
-    expect(result.telemetry.costUsd.status).toBe('unavailable');
-    expect(result.telemetry.unmeasuredSegments).toBe(1);
-    expect(result.telemetry.unmeasuredReasons.join(' ')).toContain('did not return');
+    expect(result.outcome.kind).toBe('NO-KEY');
+    expect(result.telemetry.costUsd).toEqual({ status: 'measured', value: 5 });
+    expect(reads).toBe(1);
   }, 60_000);
 
   it('still claims a real zero when no classifier was injected at all', async () => {

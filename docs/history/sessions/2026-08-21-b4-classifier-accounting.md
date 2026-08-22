@@ -419,3 +419,79 @@ packages/a11y-verify calibrate-full.mjs       0/106 = 0.00% false-PASS
 Everything it flagged was checked by hand here, but a refuter that can run the suite would have had
 a better chance at what neither of us looked for. And this is an `intra-family` verdict — it must
 never be reported as a cross-family one.
+
+---
+
+## Round 4, 2026-08-22 — validate a snapshot, and use the snapshot
+
+**Refuter `claude-sonnet-5`, builder `claude-opus-5`, packet-only. Verdict class: `intra-family`.**
+Transcript: `docs/history/evidence/2026-08-22-batch-two-build/refutation-B4-r3-intra-family.txt`.
+
+Three findings, and the third is the one that changed the design.
+
+1. **Negative numbers passed.** `Number.isFinite(-999999)` is `true`, so a negative cost or token
+   counter cleared the check. A negative counter does not merely report a wrong total — it
+   **subtracts from one**, so a single bad row can hide another row's real spend. Rejected now.
+2. **The `'unavailable'` arm was half-checked.** `measuredValue` was validated; `unmeasuredSegments`
+   and `reasons` were not. An absence that does not say how many segments it missed, or why, is not
+   an absence anyone can act on. Both are checked now, including an empty or blank-entry `reasons`.
+3. **Time-of-check versus time-of-use, and it defeated both layers.** The refuter's own words: a
+   validator that inspects the caller's object and then lets someone else re-read *that same object*
+   is checking a different read from the one that counts. `Classifier` is exported and this repo's
+   eval harnesses are plain JavaScript, so a caller can hang a getter on any field, pass validation
+   with a good number, and serve a different one a microsecond later. **Neither the validator nor
+   the read-before-remove ordering can catch that**, because both are reads of a value the producer
+   still controls.
+
+   The fix is structural rather than another guard: `checkClassifierAnswer` now **reads every field
+   exactly once into a plain object and returns it**, and the run accounts from that snapshot.
+   `answer.accounting` is never touched again.
+
+**What that did to layer 2, said plainly.** Tightening layer 1 caught the layer-2 fixture *again* —
+the second time in two rounds. Rather than invent a third hole, the honest statement: **after the
+snapshot, the read-before-remove ordering has no known reachable failure.**
+`telemetryInputFromClassifier` now only ever sees a shape the validator built. The ordering stays as
+insurance and is documented as insurance, with no test, because writing one would mean inventing a
+hole rather than finding one — and a check that cannot fail is worse than no check.
+
+Its place is taken by a test of the property that now matters: a `costUsd.value` getter that returns
+`5` on its first read and `999_999` afterwards must produce a total of **5**, with exactly **one**
+read. Point the runner back at `answer.accounting` and it becomes 999,999.
+
+**Every guard was mutation-tested, and three of them were written *because* the mutation showed
+nothing held them.** Measured before the tests existed: `v >= 0`, the `reasons` check and the
+`unmeasuredSegments` check each survived their mutation with **68 passed**. After:
+
+| Mutation | Result |
+|---|---|
+| account from `answer.accounting` instead of the snapshot | **1 failed | 73 passed** |
+| drop `v >= 0` (allow negatives) | **2 failed | 72 passed** |
+| drop the `reasons`-is-an-array check | **1 failed | 73 passed** |
+| drop the `unmeasuredSegments >= 1` check | **1 failed | 73 passed** |
+| drop the empty-`reasons` check | **1 failed | 73 passed** |
+
+**Gates and all four instruments, quiet machine, turbo cache forced cold:**
+
+```
+pnpm turbo run build --force      19 successful, 19 total, 0 cached
+pnpm turbo run typecheck --force  36 successful, 36 total, 0 cached
+pnpm turbo run test --force       44 successful, 44 total, 0 cached
+node eval/phase2/run.mjs                      SOLVED 7/10 · REFUSED 2/10 · 1 FIX-REFUSED
+node eval/phase5/run.mjs                      7 PR-READY / 3 escalated / 0 false PASSes
+node eval/phase4/verify-transforms.mjs        38/38 decidable ACT failures handled correctly
+packages/a11y-verify calibrate-full.mjs       0/106 = 0.00% false-PASS
+```
+
+**The admitted gaps, which are the stopping point rather than an oversight.**
+
+- **Plausibility is not checked and cannot be.** The validator rejects the *impossible* — absent,
+  non-finite, negative — and believes the rest. A producer reporting 500 tokens when it spent 5,000
+  is not detectable from here, and a validator pretending otherwise would be the fake check this
+  repo refuses.
+- **`{kind: 'no-model-call'}` is believed.** It is a claim only the producer can make and only the
+  producer can break; this runner has no independent view of what a classifier spent.
+- **The refuter executed nothing.** Both rounds were packet-only, by design of the intra-family
+  protocol. Every finding was reproduced by hand here before being acted on — including the one that
+  turned out **not** to be a defect (`invocations: 0`, already reported unavailable with the
+  contradiction named).
+- **Both rounds are `intra-family`.** Weaker than the cross-family bar. Never report otherwise.
