@@ -36,6 +36,7 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 - [`docs/decisions/0003-fix-path-and-at-decisions.md`](./decisions/0003-fix-path-and-at-decisions.md) — ADR 0003: the fix path, auto-merge, fallback order, and the AT simulator.
 - [`docs/decisions/0004-platform-support.md`](./decisions/0004-platform-support.md) — ADR 0004: platform support (macOS + Linux native, Windows via WSL2).
 - [`docs/decisions/0005-effective-tokens.md`](./decisions/0005-effective-tokens.md) — the frozen definition of an effective token (raw sum; cursor's input and cacheRead are disjoint).
+- [`docs/decisions/0006-batch-two-engine.md`](./decisions/0006-batch-two-engine.md) — batch two's fix seat is headless Claude (`claude -p`); refutation stays cursor-side and non-Claude.
 
 ## docs/plans/ (phase specs and proposals)
 

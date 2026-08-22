@@ -73,8 +73,10 @@ Rules of the ladder:
 - **Judgment-heavy classes stay out of the window.** Contrast/colors, meaning-bearing copy,
   and structural rewrites get abstain-with-analysis during the ladder; they unlock after
   graduation (§6) through per-class mini-ladders.
-- **One engine for the whole window: cursor-agent** (the hardened provider). Pluggable later;
-  fixed now, so the curves measure learning, not engine variance.
+- **One engine for the whole window.** Fixed, so the curves measure learning and not engine
+  variance. **Amended 2026-08-22: for batch two that engine is headless Claude (`claude -p`)**, not
+  cursor-agent — [ADR 0006](./decisions/0006-batch-two-engine.md). The rule is unchanged; only the
+  engine name is. Refutation stays cursor-side and, because the fixer is now Claude, non-Claude.
 
 ## 3. The per-ticket protocol
 

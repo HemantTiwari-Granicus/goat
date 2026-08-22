@@ -71,6 +71,21 @@ cursor-agent -p --output-format text --trust --mode plan --model gpt-5.3-codex-x
 A different family fails differently, which is the whole point — a same-model reviewer shares the
 builder's blind spots.
 
+**The refuter-lane rule, stated so it survives the engine change (added 2026-08-22,
+[ADR 0006](./decisions/0006-batch-two-engine.md)).** The rule is about the **pair**, never about
+which model is better: *the refuter is never from the builder's family.* Batch two puts **headless
+Claude (`claude -p`) in the ticket-fixing seat**, so for that work the refuter is a **non-Claude**
+cursor model — `gpt-5.3-codex-xhigh` or `cursor-grok-4.6-xhigh`. Nothing about this repo's own build
+lane changes: cursor still builds the bot, and when a **cursor Claude model** builds a branch here,
+the refuter is non-Claude for exactly the same reason. Read the routing table above as "different
+family from whoever built it", not as a fixed list.
+
+The two most recent rounds are why both directions are enforced. A `gpt-5.3-codex-xhigh` build of B5
+was refuted by `claude-opus-5-thinking-high` into **thirteen findings, four sufficient alone** —
+overturning an adjudication that had already been made. A `claude-opus-5-thinking-high` build of B4
+was refuted by `gpt-5.3-codex-xhigh` into three, one a real ordering regression that removed a
+safety marker before a call that can throw. Neither round happens inside one family.
+
 **The refute brief must ask for refutation, not assessment.** "Review this" gets praise. Use:
 
 > You are trying to REFUTE this work, not assess it. Find the case where it silently does the wrong

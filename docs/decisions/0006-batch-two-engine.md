@@ -1,0 +1,103 @@
+# ADR 0006 — Batch two's fix seat is headless Claude; refutation stays cursor-side and non-Claude
+
+**Status:** accepted · **Date:** 2026-08-22
+
+## Decision
+
+**The engine that solves batch-two tickets is headless Claude — `claude -p`**, through the
+`claude-code` provider built as B1 (`packages/fix-agent/src/claude.ts`, merged in `2604998`). It
+replaces `cursor-agent` in the **fix seat** for this window.
+
+**Adversarial refutation does not move.** It stays in cursor, on a model from a **different family
+than the builder** — and when the builder is Claude, that means the refuter is **not** a Claude
+model. `cursor-agent` also stays the engine for this repo's own build lane: cursor builds the bot,
+headless Claude fixes the tickets.
+
+This amends `docs/north-star.md` §5, which said *"The engine is **cursor-agent**"*, and
+`docs/ticket-calibration.md` §2, which said *"One engine for the whole window: cursor-agent"*. The
+sentence those two were protecting is unchanged and still binding: **one engine for the whole
+window, so the learning curve measures learning and not engine variance.** Only which engine
+changed.
+
+Shri's directive, given 2026-08-20 and re-confirmed 2026-08-22.
+
+## Why
+
+**1. Only the Claude seat can produce the number batch two exists to produce.** The window's whole
+purpose is a per-ticket dollar
+(`docs/plans/2026-08-21-ten-ticket-dollar-budget.md`). `claude -p` returns an envelope carrying
+`total_cost_usd` and a per-model `modelUsage` breakdown, and B2 measured that
+`total_cost_usd` equals `sum(modelUsage[*].costUSD)` exactly, in 7 of 7 runs
+([ADR 0005 §A.3](./0005-effective-tokens.md)). **`cursor-agent` reports no cost field at all** —
+which is why the dollar plan has to report refutation spend in tokens beside the mean rather than
+inside it (§5.2). An engine that cannot state a dollar cannot be the seat in a window whose
+headline is a dollar.
+
+**2. A per-call hard budget exists on one engine and not the other.** `claude -p --max-budget-usd`
+fires, aborts, and writes no files. It is not a *bound* — B2 measured 1.86×–9.4× overshoot on small
+caps, so "$5" means "no ticket continues past $5", never "no ticket exceeds $5" — but a stop that
+fires is the difference between a runaway that ends and one that does not. The 2026-08-20 batch
+produced a 1.78M-token runaway at $0.3857 that the cap later caught. cursor-agent has no equivalent.
+
+**3. The seat is already built and already measured through the real seam.** B1 shipped the
+provider; the 2026-08-20 headless batch ran ten mosaic tickets through it and recorded a fix-seat
+mean of **108,087 effective tokens / $0.0538 per ticket** (v2)
+([session](../history/sessions/2026-08-20-headless-claude-batch.md)). Two caveats travel with that
+number wherever it is cited, and they are in the plan as well: it is **fix-seat only** — no
+classify, no verifier loop, no judgment, no sweep — and it was earned on tickets that **carried
+their fix in the description**, so it measures cost, not capability.
+
+**4. Refutation must not share the builder's blind spots — and that is measured, not assumed.**
+Seventeen adversarial rounds in this repo have found real defects **every time**, always on branches
+whose gates were green; on 2026-08-15, six of six branches under refutation came back with real
+defects. The two most recent rounds are the argument for keeping the families apart in both
+directions: a `gpt-5.3-codex-xhigh` build of B5 was refuted by `claude-opus-5-thinking-high` into
+thirteen findings, four sufficient alone, **overturning an adjudication this project had already
+made**; and a `claude-opus-5-thinking-high` build of B4 was refuted by `gpt-5.3-codex-xhigh` into
+three, one of them a real ordering regression. Neither round would have happened inside one family.
+
+So the rule is symmetric and it is about the *pair*, not about which model is better: **the refuter
+is never from the builder's family.** With Claude in the fix seat, the refuter is a non-Claude
+cursor model.
+
+## What this costs
+
+- **Two engines stay alive, and the seam has to stay real.** `packages/fix-agent` keeps both
+  providers. That cost is deliberate: north-star §5 keeps the provider seam pluggable, and the day
+  the seat changes again this ADR is the only thing that should need rewriting.
+- **The dollar is a list-price equivalent, not an invoice.** B2 measured that `total_cost_usd`
+  reproduces the published list schedule over `modelUsage`, and nothing in the envelope names the
+  subscription this host is logged in under. Every cost figure this window publishes carries that
+  label, or the first person to compare it to a bill finds a gap nobody predicted.
+- **The two engines' costs are not comparable.** Cursor spend is subscription tokens with no dollar;
+  Claude spend is list-price dollars. A batch mean computed on the Claude seat says nothing about
+  what the same work would cost on cursor, and the report must not imply otherwise.
+- **Cross-invocation prompt caching is broken on the Haiku seat** — `cache_read` was 0 in all five
+  measured conditions, so every fresh `claude -p` call pays the cache-write premium (2.0× input, the
+  1-hour rate, measured 7 of 7). Within one agentic session caching works. Until the cross-call
+  prefix is stabilized, **more calls is strictly more expensive than longer calls**, and that shapes
+  how the driver is allowed to decompose a ticket.
+
+## What this does not claim
+
+- **It does not claim Claude fixes tickets better than cursor-agent does.** Nobody has run that
+  comparison. No head-to-head exists, on this repo or anywhere in this project's record, and
+  n=1 variance here exceeds lever effects — MOS-1901 moved **3.4×** on an unchanged ticket. The
+  decision rests on cost observability, on the budget stop, and on Shri's directive. Saying it rests
+  on measured fix quality would be inventing a measurement.
+- **It does not reopen "no AT in the loop", the verifier's four planes, or anything about
+  verification.** This is a fixer-seat decision. Verification never learns, and it does not care
+  which model wrote the patch.
+- **It does not make the ten 2026-08-20 diffs into fixes.** They are measurement artifacts (D4):
+  no oracle ran on any of them, and their tickets re-enter through the real seam like any other.
+
+## What would reverse this
+
+- **A cost field appearing on `cursor-agent`**, or a subscription amortization Shri names that makes
+  cursor spend expressible in the same unit. Reason 1 is the load-bearing one, and it is the one
+  most likely to expire.
+- **A measured fix-quality gap**, in either direction, from ledger rows — not from impressions. That
+  needs a non-zero denominator first, which is Track A's job.
+- **The window ending.** This ADR governs batch two. A later window picks its engine again, on
+  whatever the ledger says by then; "one engine per window" is the durable rule, and the engine name
+  is not.

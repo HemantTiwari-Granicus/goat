@@ -117,10 +117,17 @@ needing a schema program: the agent does not require the ticket to compile.
 
 The reliability guarantee lives in the verifier and the gates, never in trusting the fixer.
 
-The engine is **cursor-agent** — the provider already hardened in this repo (`--mode ask`,
-timeouts, cwd isolation, per-task model routing). The provider seam stays pluggable, but the
-ten-ticket window runs on this one engine so the learning curve measures learning, not engine
-variance.
+**One engine for the whole window** — so the learning curve measures learning, not engine
+variance. **For batch two that engine is headless Claude, `claude -p`**
+([ADR 0006](./decisions/0006-batch-two-engine.md), Shri's directive, re-confirmed 2026-08-22): it is
+the only seat that reports a dollar (`total_cost_usd` over `modelUsage`) and the only one with a
+per-call budget stop, and the whole window exists to publish a per-ticket dollar. `cursor-agent`
+stays hardened and stays the engine for this repo's **own** build lane, and the provider seam stays
+pluggable. It is not a claim that Claude fixes tickets better — no head-to-head has ever been run.
+
+**Refutation never shares the fixer's family.** With Claude in the fix seat the refuter is a
+non-Claude cursor model, for the same reason the rule existed the other way round: a reviewer from
+the builder's family shares the builder's blind spots.
 
 **Scope staging:** code-only semantics — ARIA wiring, focus management, keyboard handlers,
 names from existing text — are in scope now. The judgment-heavy classes are **all in the
