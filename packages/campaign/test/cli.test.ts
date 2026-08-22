@@ -140,8 +140,19 @@ describe('through the CLI, with a backlog file', () => {
       expect(out.join('\n')).toContain('MOS-1909');
     }
 
-    // And a key that is only invisible characters is still refused, not trimmed
-    // into nothing and then matched against something.
+    /*
+     * And an all-invisible key is refused **by the blank check**, not by failing
+     * to match.
+     *
+     * The second intra-family round caught this assertion being vacuous in its
+     * first form: `\u200b` produces exit 1 and the word REFUSED either way — with
+     * the fix because `requireVisibleText` throws, without it because nothing in
+     * the window has that key. Same observable, so it pinned nothing.
+     *
+     * The discriminating fact is WHICH refusal fires. With the fix the message
+     * names the field; without it, the message is the not-in-window list. So
+     * assert the message, not the exit code.
+     */
     out.length = 0;
     err.length = 0;
     expect(
@@ -150,7 +161,8 @@ describe('through the CLI, with a backlog file', () => {
         io,
       ),
     ).toBe(1);
-    expect(err.join('\n')).toContain('REFUSED');
+    expect(err.join('\n')).toContain('--ticket');
+    expect(err.join('\n')).not.toContain('is not in the selected window');
   });
 
   it('answers usage with 2, not with a guess', async () => {
