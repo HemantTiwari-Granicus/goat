@@ -6,6 +6,7 @@ import { InadmissiblePriorError, InvalidFieldError, MissingFieldError } from '..
 import {
   AUXILIARY_HAIKU_CALL_MIX,
   CAMPAIGN_SWEEP_ESTIMATE_TOKENS,
+  CEILINGS,
   MEASURED_MAIN_TURN_MIX,
   predictCost,
 } from '../src/predicted-cost.js';
@@ -192,5 +193,27 @@ describe('a measured prior', () => {
 
   it('refuses an omitted prior, because omitting one is not the same claim as having none', () => {
     expect(() => predictCost({ difficulty: 'easy' } as never)).toThrow(InadmissiblePriorError);
+  });
+});
+
+describe('the cache-read ceiling, made executable instead of only written down', () => {
+  /*
+   * Intra-family refutation, 2026-08-22, finding 1. `cacheReadMultiplier` is
+   * correct and pinned by its own test in `price-schedule.test.ts`, and it moves
+   * **no predicted dollar**, because both priced mixes carry `cacheRead: 0`.
+   *
+   * That zero is the measured reality, not an oversight: cross-invocation
+   * caching is broken on the Haiku seat, and `cache_read` was 0 in all five
+   * measured conditions. So the right response is to disclose it rather than
+   * "fix" it — and to make the disclosure fail when it stops being true.
+   *
+   * If someone later gives a mix a non-zero `cacheRead`, this test goes red and
+   * forces the ceiling text to be revisited, instead of the row quietly
+   * disclosing something that is no longer the case.
+   */
+  it('prices no cache reads at all, and says so in CEILINGS', () => {
+    expect(MEASURED_MAIN_TURN_MIX.cacheRead).toBe(0);
+    expect(AUXILIARY_HAIKU_CALL_MIX.cacheRead).toBe(0);
+    expect(CEILINGS.join(' ')).toContain('Cache-READ tokens are priced at zero');
   });
 });

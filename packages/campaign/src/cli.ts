@@ -5,6 +5,7 @@ import { CampaignError } from './errors.js';
 import { renderSelection, parseBacklog, selectWindow, DEFAULT_WINDOW_TICKETS, type SelectedTicket } from './select.js';
 import { STAGE_NAMES, createIncompleteScorecardRow, renderScorecard, type ScorecardRow, type StageTokens } from './scorecard.js';
 import { ACTIVE_PRICE_SCHEDULE } from './price-schedule.js';
+import { requireVisibleText } from './text.js';
 
 export interface CampaignIo {
   out(line: string): void;
@@ -139,10 +140,19 @@ function cmdChecklist(flags: Record<string, string>, io: CampaignIo): number {
   if (backlog === null || ticket === null || ledger === null || targetRepo === null) return 2;
 
   const selection = selectWindow(parseBacklog(readFileSync(backlog, 'utf8')), DEFAULT_WINDOW_TICKETS);
-  const found = selection.chosen.find((c) => c.ticket.ticketKey === ticket);
+  // Through the package's own blank check, not compared raw. Every `ticketKey`
+  // on the other side of this comparison was normalised at parse time, so
+  // comparing an un-normalised flag against them means `MOS-1909 ` — or a key
+  // carrying one of the invisible codepoints `requireVisibleText` exists to
+  // catch — reports "not in the window" for a ticket that is in it. It fails
+  // closed, which is why it is a small defect rather than a large one, and it
+  // was the one call site in the package that did not consult the single blank
+  // check the rest of it goes to unusual lengths to keep single.
+  const wanted = requireVisibleText('--ticket', ticket);
+  const found = selection.chosen.find((c) => c.ticket.ticketKey === wanted);
   if (found === undefined) {
     io.err(
-      `REFUSED: ${ticket} is not in the selected window. In it: ` +
+      `REFUSED: ${wanted} is not in the selected window. In it: ` +
         `${selection.chosen.map((c) => c.ticket.ticketKey).join(', ')}.`,
     );
     return 1;

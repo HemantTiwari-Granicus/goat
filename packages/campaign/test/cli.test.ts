@@ -118,6 +118,41 @@ describe('through the CLI, with a backlog file', () => {
     expect(out.join('\n')).toContain('--ledger ledger/mosaic');
   });
 
+  it('matches --ticket through the SAME blank check the backlog key went through', async () => {
+    /*
+     * Intra-family refutation, 2026-08-22, finding 2. The backlog side of this
+     * comparison is normalised at parse time; the flag side was not, so
+     * `--ticket "MOS-1909 "` reported "not in the selected window" for a ticket
+     * that is in it. It fails closed — a false refusal, not a wrong match — but
+     * this was the one call site in a package that goes to unusual lengths to
+     * keep exactly one blank check.
+     */
+    const file = tempBacklog({ tickets: [ticket('MOS-1909', 'easy', 'NOT_COVERED')] });
+    for (const typed of ['MOS-1909 ', ' MOS-1909', '\tMOS-1909\n']) {
+      out.length = 0;
+      err.length = 0;
+      expect(
+        await runCampaignCli(
+          ['checklist', '--backlog', file, '--ticket', typed, '--ledger', 'ledger/mosaic', '--target-repo', 'sv-mosaic'],
+          io,
+        ),
+      ).toBe(0);
+      expect(out.join('\n')).toContain('MOS-1909');
+    }
+
+    // And a key that is only invisible characters is still refused, not trimmed
+    // into nothing and then matched against something.
+    out.length = 0;
+    err.length = 0;
+    expect(
+      await runCampaignCli(
+        ['checklist', '--backlog', file, '--ticket', '\u200b', '--ledger', 'ledger/mosaic', '--target-repo', 'sv-mosaic'],
+        io,
+      ),
+    ).toBe(1);
+    expect(err.join('\n')).toContain('REFUSED');
+  });
+
   it('answers usage with 2, not with a guess', async () => {
     expect(await runCampaignCli([], io)).toBe(2);
     expect(await runCampaignCli(['select'], io)).toBe(2);

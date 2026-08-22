@@ -189,6 +189,10 @@ export const CEILINGS: readonly string[] = [
     'packet. CallKind has no sweep and DEFAULT_CALL_ESTIMATES is frozen for this window (B8).',
   'Fix iterations by difficulty (easy 1, medium 2, hard 3) are derived from ITERATION_CAP, ' +
     'not measured. B8 recalibrates them from tickets 1\u20132.',
+  'Cache-READ tokens are priced at zero, because both mixes carry cacheRead: 0 \u2014 the measured '
+    + 'reality on this seat, where cross-invocation caching is broken (cache_read was 0 in all five '
+    + 'measured conditions). So cacheReadMultiplier, though correct and pinned by a test, moves no '
+    + 'predicted dollar. If cross-call caching starts working, this prediction is HIGH, not low.',
   'The main-turn shape is haiku-large-1\u2019s, the most cache-write-heavy measured shape. A ' +
     'cache-read-heavy agentic session is cheaper; this is the expensive end of the measured range.',
   'A list-price-equivalent dollar (ADR 0005 \u00a7A.4), not an invoiced one. Nothing in the ' +
