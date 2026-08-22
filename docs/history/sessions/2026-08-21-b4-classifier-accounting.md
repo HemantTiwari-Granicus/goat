@@ -313,3 +313,41 @@ are untouched.
    `HEAD~` to diff eval output against, because that meant creating another worktree. The eval
    numbers were reproduced three times on this tree and match what the brief expects; the drift
    check inside `pnpm test` covers the phase5 baseline.
+
+---
+
+## Follow-up, 2026-08-22 — the refutation's critical finding, closed
+
+Appended by the adjudicating session after `gpt-5.3-codex-xhigh` refuted this branch. The transcript
+lives at `docs/history/evidence/2026-08-21-b4-refutation/refutation.txt` — written on a later
+commit than this branch's base, so it is named here as a path rather than linked.
+
+**What was wrong.** `packages/runner/src/run.ts` removed the `CLASSIFIER_DID_NOT_RETURN`
+placeholder from `unmeasuredSegments` and *then* called `telemetryInputFromClassifier(...)`. That
+call throws on an answer whose `accounting` is missing or malformed. TypeScript forbids that shape;
+TypeScript is not the whole caller set, because `Classifier` is an exported contract and this repo's
+own eval harnesses are plain JavaScript (`eval/phase5/run.mjs`, `eval/variance/run.mjs`,
+`eval/phase5/live-ticket.mjs` all call `runTicket`). A throw between the removal and the read left
+the run declaring **measured zero** classify spend with nothing behind it.
+
+**What changed.**
+
+1. The read now precedes the removal: `telemetryInputFromClassifier(answer.accounting)` runs into a
+   local, the placeholder comes out only after it returns, and `classifyTelemetry` is assigned last.
+2. The `classifyTelemetry` doc comment enumerated **two** cases for `null` and there were three. It
+   now names all three and says which of them is a claim of zero spend (only the first). The
+   `unmeasuredSegments` comment likewise says "the two cases that field cannot cover".
+3. Four new cases in `packages/runner/test/escalations.test.ts` — a classifier that omits
+   `accounting`, one that returns `null`, one that returns `{}`, and one whose `model-calls` arm
+   carries no `telemetry`. Each asserts `costUsd.status === 'unavailable'`, `tokens.status ===
+   'unavailable'`, `unmeasuredSegments > 0` and a reason containing "did not return".
+
+**Anti-vacuity, measured not asserted.** Restoring the old ordering (splice before the read) fails
+exactly those four and nothing else: `4 failed | 53 passed (57)`, every failure reading
+`expected 'measured' to be 'unavailable'` — the confident zero, reproduced on demand.
+
+**Deliberately left out of this branch.** The refutation's second finding — `aggregateMetrics`
+keying on the `unmeasuredSegments` counter rather than the `status` field, so an `unavailable` value
+carrying `unmeasuredSegments: 0` from an untyped boundary reads as measured zero — is **pre-existing**
+and is now its own roadmap item. Smuggling it in here would have made a one-line ordering fix
+unreviewable.

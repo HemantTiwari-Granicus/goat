@@ -887,6 +887,53 @@ describe('run telemetry — every result carries it, and none of it is guessed',
     expect(result.telemetry.unmeasuredReasons.join(' ')).toContain('did not return');
   }, 60_000);
 
+  /*
+   * Round-18 finding, and the reason the read now precedes the removal.
+   *
+   * `accounting` is required on both arms of `ClassifierResult`, so TypeScript
+   * cannot express this call — but TypeScript is not the whole caller set.
+   * `Classifier` is an exported contract and this repo's own eval harnesses are
+   * plain JavaScript (`eval/phase5/run.mjs`, `eval/variance/run.mjs`,
+   * `eval/phase5/live-ticket.mjs` all call `runTicket`), so a producer that
+   * simply does not have the field is reachable from outside the type system.
+   *
+   * The wrong answer is a confident zero: the classifier was called, it may
+   * have spent real money, and nobody read a number. Each case below asserts
+   * the same two things — the run is `unavailable`, and it says why.
+   */
+  const omittedAccountingCases: readonly (readonly [string, unknown])[] = [
+    ['omits `accounting` entirely', undefined],
+    ['returns `accounting: null`', null],
+    ['returns an `accounting` with no arms filled in', {}],
+    ['returns a `model-calls` arm with no telemetry', { kind: 'model-calls', model: 'm', invocations: 1 }],
+  ];
+
+  for (const [label, accounting] of omittedAccountingCases) {
+    it(`reports unavailable — never a measured zero — when the classifier ${label}`, async () => {
+      const input = { ...baseInput() };
+      delete (input as { classification?: unknown }).classification;
+      const result = await run(input as RunTicketInput, {
+        // The whole point: a caller TypeScript never saw.
+        classify: (() => ({
+          ok: true,
+          classification: { key: KEY, params: {} },
+          ...(accounting === undefined ? {} : { accounting }),
+        })) as unknown as NonNullable<RunTicketDeps['classify']>,
+      });
+
+      // Cost: unknown, and said so. This is the assertion that fails if the
+      // placeholder is removed before `telemetryInputFromClassifier` runs —
+      // measured `0` is what the pre-fix ordering produced here.
+      expect(result.telemetry.costUsd.status).toBe('unavailable');
+      expect(result.telemetry.tokens.status).toBe('unavailable');
+      expect(result.telemetry.unmeasuredSegments).toBeGreaterThan(0);
+      expect(result.telemetry.unmeasuredReasons.join(' ')).toContain('did not return');
+
+      // And the run does not pretend it produced a verdict either.
+      expect(result.outcome.kind).toBe('RUNNER-FAULT');
+    }, 60_000);
+  }
+
   it('claims a real zero when the runner never called a fixer and classified nothing', async () => {
     // Classification supplied, escalation before step 7: the runner knows it
     // asked no model, and that is a claim it is entitled to make.

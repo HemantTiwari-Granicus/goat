@@ -358,10 +358,21 @@ async function runTicketBody(
   /**
    * Step 1's own accounting, once an injected classifier has returned.
    *
-   * `null` means either that no classifier ran (the caller supplied the key, so
-   * step 1 spent nothing and the fixer's own declaration carries the run) or
-   * that one ran and never returned — the second case leaves its unmeasured
-   * segment behind in `unmeasuredSegments` instead.
+   * `null` covers three cases, and only the first is a claim that step 1 spent
+   * nothing:
+   *
+   *   1. **No classifier ran.** The caller supplied the key, so step 1 really
+   *      did spend nothing and the fixer's own declaration carries the run.
+   *   2. **One ran and never returned** — it threw before answering.
+   *   3. **One returned, and its answer's `accounting` could not be read** —
+   *      `telemetryInputFromClassifier` threw on it. A JavaScript caller can
+   *      omit or mangle that field where TypeScript cannot see it, and
+   *      `Classifier` is an exported contract.
+   *
+   * Cases 2 and 3 both leave the `CLASSIFIER_DID_NOT_RETURN` segment behind in
+   * `unmeasuredSegments`, which is what makes the run report `unavailable`
+   * instead of a measured zero. Case 3 used to fall through to a measured zero,
+   * because the placeholder was removed one line before the call that throws.
    */
   let classifyTelemetry: RunTelemetryInput | null = null;
 
@@ -370,8 +381,9 @@ async function runTicketBody(
    *
    * Step 1 used to be the standing one: `Classifier` published no usage at all,
    * so every run that classified with a model was INCOMPLETE by construction.
-   * It now publishes `accounting`, and what is left here is the case that field
-   * cannot cover — a classifier that threw before it could answer.
+   * It now publishes `accounting`, and what is left here are the two cases that
+   * field cannot cover — a classifier that threw before it could answer, and
+   * one whose answer carried no readable `accounting` for the runner to take.
    */
   const unmeasuredSegments: UnmeasuredSegment[] = [];
 
@@ -481,11 +493,22 @@ async function runTicketBody(
       const didNotReturn: UnmeasuredSegment = { reason: CLASSIFIER_DID_NOT_RETURN };
       unmeasuredSegments.push(didNotReturn);
       const answer = await deps.classify(input);
-      // It returned, so it speaks for itself: the placeholder comes back out
-      // and whatever it published — including "a call was made and nobody
-      // accounted for it" — goes into the same totals every other step uses.
+      // It returned, so it speaks for itself — but only once what it published
+      // has actually been read. `telemetryInputFromClassifier` throws on an
+      // answer whose `accounting` is missing or malformed. TypeScript forbids
+      // that shape, and TypeScript is not the whole caller set: `Classifier` is
+      // an exported contract and this repo's own eval harnesses are JavaScript
+      // (`eval/phase5/run.mjs`, `eval/variance/run.mjs` and
+      // `eval/phase5/live-ticket.mjs` all call `runTicket`). Taking the marker
+      // out before the read would leave a run that threw right here declaring
+      // *zero* classify spend with nothing behind it — an absent value making a
+      // claim, which is the one thing this module exists to refuse. So: read,
+      // then remove. Whatever it published — including "a call was made and
+      // nobody accounted for it" — goes into the same totals every other step
+      // uses.
+      const publishedByClassifier = telemetryInputFromClassifier(answer.accounting);
       unmeasuredSegments.splice(unmeasuredSegments.indexOf(didNotReturn), 1);
-      classifyTelemetry = telemetryInputFromClassifier(answer.accounting);
+      classifyTelemetry = publishedByClassifier;
       if (!answer.ok) {
         return escalate(
           {
