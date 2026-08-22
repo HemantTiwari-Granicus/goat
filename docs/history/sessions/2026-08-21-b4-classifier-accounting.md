@@ -351,3 +351,71 @@ keying on the `unmeasuredSegments` counter rather than the `status` field, so an
 carrying `unmeasuredSegments: 0` from an untyped boundary reads as measured zero — is **pre-existing**
 and is now its own roadmap item. Smuggling it in here would have made a one-line ordering fix
 unreviewable.
+
+---
+
+## Round 3, 2026-08-22 — the intra-family refutation, and the hole one level deeper
+
+**Refuter: `claude-sonnet-5` (headless `claude -p`), builder: `claude-opus-5`.
+Verdict class: `intra-family` — a weaker bar than cross-family, and the record says so.** Cursor was
+suspended the same day (ADR 0006 §5, written on `main` after this branch's base), and cursor was the
+only non-Claude path this project has, so a cross-family round on this commit is not available.
+Transcript: `docs/history/evidence/2026-08-22-batch-two-build/refutation-B4-r2-intra-family.txt`.
+It was fed **only the packet** — the commit under review plus the accounting rule — never the repo.
+
+**It found a real defect it could not itself execute, and the defect reproduces.** The round-2
+validator asked whether `telemetry.rawTokens` and `telemetry.costUsd` each carried a `status` that
+was *a string*. It never asked whether a `'measured'` status carried a number. Measured directly:
+
+```
+costUsd: {status:'measured'}   (no value, rawTokens well-formed)
+  => NO THROW; costUsd = {"status":"measured","value":null}; unmeasuredSegments = 0
+```
+
+**A measurement label on nothing at all, and `null` sums as `0` downstream** — the same
+confident-zero shape as rounds 1 and 2, one level deeper. The `rawTokens` twin happened to throw
+inside the read and so was caught by the ordering; the `costUsd` twin did not. That asymmetry is
+precisely why a second layer is not a substitute for a first.
+
+**What changed.** `telemetryValueViolation` now requires the payload a status word promises:
+`'measured'` must carry a well-formed `value`, `'unavailable'` must carry the `measuredValue` it is
+claiming to be partial about, and any third status word is a producer speaking a vocabulary this
+runner does not have. Four new cases cover it.
+
+**A finding about the tests, and it was the refuter's second one.** Tightening layer one **broke the
+only test layer two had**: the old ordering fixture (`{status:'unavailable'}` with no
+`measuredValue`) is now caught by the validator and never reaches the read. Rather than delete the
+test, the fixture was replaced with a genuine *residual* hole — a well-formed `'unavailable'` that
+omits `reasons`, which throws on `reasons.length`. The lesson is written into the test: **tightening
+layer one moves the hole, it does not close it**, and if a future tightening catches this shape too,
+find the next residual instead of deleting the test.
+
+**Its third finding is not a defect, and executing it is what settled that.** A `model-calls` arm
+with `invocations: 0` was already handled: `telemetryInputFromClassifier` reports it as *unavailable*
+with the reason *"the classifier reported model calls … while claiming invocations: 0; the
+contradiction is counted as unmeasured rather than resolved in either direction"*. No change made.
+
+**Both layers have a failing test, measured:**
+
+| Mutation | Result |
+|---|---|
+| splice before read (remove layer 2) | **1 failed | 67 passed** |
+| accept `measured` with no value (weaken layer 1) | **2 failed | 66 passed** |
+| disable the validator entirely (round 2's measurement) | **9 failed | 54 passed** |
+
+**Gates and instruments, run on a quiet machine with the turbo cache forced cold:**
+
+```
+pnpm turbo run build --force      19 successful, 19 total, 0 cached
+pnpm turbo run typecheck --force  36 successful, 36 total, 0 cached
+pnpm turbo run test --force       44 successful, 44 total, 0 cached
+node eval/phase2/run.mjs          SOLVED 7/10 · REFUSED 2/10 · 1 FIX-REFUSED
+node eval/phase5/run.mjs          7 PR-READY / 3 escalated / 0 false PASSes
+node eval/phase4/verify-transforms.mjs        38/38 decidable ACT failures handled correctly
+packages/a11y-verify calibrate-full.mjs       0/106 = 0.00% false-PASS
+```
+
+**What is still not verified.** The refuter had the packet only: it executed nothing, and said so.
+Everything it flagged was checked by hand here, but a refuter that can run the suite would have had
+a better chance at what neither of us looked for. And this is an `intra-family` verdict — it must
+never be reported as a cross-family one.

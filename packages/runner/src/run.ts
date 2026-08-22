@@ -397,12 +397,64 @@ function accountingContractViolation(accounting: unknown): string | null {
     return '`accounting.telemetry` is missing on a `model-calls` arm';
   }
   for (const field of ['rawTokens', 'costUsd'] as const) {
-    const value = (telemetry as Record<string, unknown>)[field];
-    if (typeof value !== 'object' || value === null || typeof (value as Record<string, unknown>)['status'] !== 'string') {
-      return `\`accounting.telemetry.${field}\` is missing or carries no \`status\`, so it states neither a measurement nor an absence`;
-    }
+    const problem = telemetryValueViolation(
+      `accounting.telemetry.${field}`,
+      (telemetry as Record<string, unknown>)[field],
+      field === 'costUsd' ? isFiniteNumber : isRawTokenTuple,
+    );
+    if (problem !== null) return problem;
   }
   return null;
+}
+
+const isFiniteNumber = (v: unknown): boolean => typeof v === 'number' && Number.isFinite(v);
+
+const isRawTokenTuple = (v: unknown): boolean =>
+  typeof v === 'object' &&
+  v !== null &&
+  (['inputTokens', 'outputTokens', 'cacheReadTokens', 'cacheWriteTokens'] as const).every((k) =>
+    isFiniteNumber((v as Record<string, unknown>)[k]),
+  );
+
+/**
+ * A measured-or-unavailable value has to carry what its own `status` promises.
+ *
+ * Round-18 finding, found by refutation and then executed: checking only that
+ * `status` was *a string* let `{status: 'measured'}` with no `value` through the
+ * validator, past the read (nothing threw), and out as
+ * `{status: 'measured', value: null}` beside `unmeasuredSegments: 0` — a
+ * measurement label on nothing at all, which is the same confident-zero shape
+ * one level deeper than the last two rounds found it. `null` then behaves as
+ * `0` in every downstream sum.
+ *
+ * So a `'measured'` must carry a well-formed `value`, an `'unavailable'` must
+ * carry the partial `measuredValue` it is claiming to be partial about, and any
+ * third status word is a producer speaking a vocabulary this runner does not
+ * have.
+ */
+function telemetryValueViolation(
+  path: string,
+  value: unknown,
+  wellFormed: (v: unknown) => boolean,
+): string | null {
+  if (typeof value !== 'object' || value === null) {
+    return `\`${path}\` is missing, so it states neither a measurement nor an absence`;
+  }
+  const v = value as Record<string, unknown>;
+  const status = v['status'];
+  if (status === 'measured') {
+    return wellFormed(v['value'])
+      ? null
+      : `\`${path}\` says \`measured\` and carries no well-formed \`value\`; a measurement label ` +
+          `on an absent number is the confident zero this module exists to refuse`;
+  }
+  if (status === 'unavailable') {
+    return wellFormed(v['measuredValue'])
+      ? null
+      : `\`${path}\` says \`unavailable\` and carries no well-formed \`measuredValue\`, so the ` +
+          `partial total it is reporting has nothing in it`;
+  }
+  return `\`${path}.status\` is ${JSON.stringify(status)}; it must be 'measured' or 'unavailable'`;
 }
 
 export async function runTicket(

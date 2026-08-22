@@ -926,6 +926,80 @@ describe('run telemetry — every result carries it, and none of it is guessed',
       'claims ok with a blank key',
       { ok: true, classification: { key: '   ', params: {} }, accounting: { kind: 'no-model-call' } },
     ],
+    // Round 18b, found by refutation and then executed: a telemetry value whose
+    // `status` is a word but whose payload is absent. `{status:'measured'}` with
+    // no `value` used to pass the shape check, throw nothing, and come out as
+    // `{status:'measured', value:null}` beside `unmeasuredSegments: 0` — a
+    // measurement label on nothing, and `null` sums as `0`. The `rawTokens` twin
+    // happened to throw one level down; the `costUsd` twin did not, which is
+    // exactly why a second layer is not a substitute for the first.
+    [
+      'says costUsd is `measured` and carries no value',
+      {
+        ok: true,
+        classification: { key: KEY, params: {} },
+        accounting: {
+          kind: 'model-calls',
+          model: 'm',
+          invocations: 1,
+          telemetry: {
+            rawTokens: {
+              status: 'measured',
+              value: { inputTokens: 1, outputTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0 },
+            },
+            costUsd: { status: 'measured' },
+          },
+        },
+      },
+    ],
+    [
+      'says rawTokens is `measured` and carries no value',
+      {
+        ok: true,
+        classification: { key: KEY, params: {} },
+        accounting: {
+          kind: 'model-calls',
+          model: 'm',
+          invocations: 1,
+          telemetry: { rawTokens: { status: 'measured' }, costUsd: { status: 'measured', value: 1 } },
+        },
+      },
+    ],
+    [
+      'says costUsd is `unavailable` with no partial total behind it',
+      {
+        ok: true,
+        classification: { key: KEY, params: {} },
+        accounting: {
+          kind: 'model-calls',
+          model: 'm',
+          invocations: 1,
+          telemetry: {
+            rawTokens: {
+              status: 'measured',
+              value: { inputTokens: 1, outputTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0 },
+            },
+            costUsd: { status: 'unavailable', unmeasuredSegments: 1, reasons: ['x'] },
+          },
+        },
+      },
+    ],
+    [
+      'speaks a status word this runner does not have',
+      {
+        ok: true,
+        classification: { key: KEY, params: {} },
+        accounting: {
+          kind: 'model-calls',
+          model: 'm',
+          invocations: 1,
+          telemetry: {
+            rawTokens: { status: 'probably-fine', value: 3 },
+            costUsd: { status: 'measured', value: 1 },
+          },
+        },
+      },
+    ],
     // Round 18, finding 3: the legacy pre-B4 shape a JavaScript caller still
     // has. It used to throw a bare TypeError into the top-level handler.
     ['returns the legacy pre-accounting shape', { ok: false, reason: 'no key covers this', code: 'no-key' }],
@@ -968,16 +1042,25 @@ describe('run telemetry — every result carries it, and none of it is guessed',
     /*
      * The second layer, and it needs its own test because the first one hides it.
      *
-     * `classifierContractViolation` checks the fields the contract names. It
-     * cannot check every field of every field — here `telemetry.rawTokens` has a
-     * `status` of `'unavailable'` (so the shape check passes) and no
-     * `measuredValue` (so `telemetryInputFromClassifier` throws reading
-     * `.inputTokens` off `undefined`). That is a real shape for a JavaScript
-     * producer to build by hand and get slightly wrong.
+     * `classifierContractViolation` checks the fields the contract names — a
+     * status word, and the payload that word promises. It cannot check every
+     * field of every field, and the point of this test is that the residual is
+     * real rather than theoretical: here `rawTokens` is a well-formed
+     * `'unavailable'` carrying its `measuredValue`, so the validator is
+     * satisfied, and it omits `reasons` — so `telemetryInputFromClassifier`
+     * throws reading `.length` off `undefined`. A JavaScript producer building
+     * an unavailable value by hand and forgetting the reasons array is an
+     * ordinary mistake, not a contrived one.
      *
-     * This is why the read happens before the marker comes out. Restore
-     * splice-before-read and this test alone goes red with a measured zero —
-     * every other test in the block is caught by the validator first.
+     * **This fixture has already been replaced once**, which is the argument for
+     * keeping the layer. The original one — `{status:'unavailable'}` with no
+     * `measuredValue` — stopped reaching the read when round 18b tightened the
+     * validator, so the ordering silently lost its only test. Tightening layer
+     * one moves the hole; it does not close it. If a future tightening catches
+     * this shape too, find the next residual rather than deleting the test.
+     *
+     * Restore splice-before-read and this test alone goes red with a measured
+     * zero — every other case in the block is caught by the validator first.
      */
     const input = { ...baseInput() };
     delete (input as { classification?: unknown }).classification;
@@ -990,7 +1073,15 @@ describe('run telemetry — every result carries it, and none of it is guessed',
           model: 'model:cursor-agent',
           invocations: 1,
           // Shape-valid to the contract check; unreadable one level down.
-          telemetry: { rawTokens: { status: 'unavailable' }, costUsd: { status: 'unavailable' } },
+          telemetry: {
+            rawTokens: {
+              status: 'unavailable',
+              measuredValue: { inputTokens: 1, outputTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0 },
+              unmeasuredSegments: 1,
+              // `reasons` omitted — this is the hole.
+            },
+            costUsd: { status: 'measured', value: 1 },
+          },
         },
       })) as unknown as NonNullable<RunTicketDeps['classify']>,
     });
