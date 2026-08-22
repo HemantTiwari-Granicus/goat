@@ -43,17 +43,17 @@ the local sv-mosaic copy at `/Users/Shared/sv-kubernetes/containers/sv-mosaic`
 | Gate | What it blocks | What it needs |
 |---|---|---|
 | **Ticket 1 on the clone** | the batch starting | B4 merged · B3-minimal built, refuted, merged · B5 rebuilt, refuted, merged · intake pull run · slate confirmed (§5) |
-| **First real PR** | PRs only — never the batch | GATE A closed (QE convention + Shri's authorization) · B6 refuted + merged · per-PR authorization from Shri |
-| **The report's contract claims** | the report's headline only | Track A: the five reviewed fixes pushed → QE verdicts (§8) |
+| **First real PR** | PRs only — never the batch | **Closed for this window by Shri (2026-08-22, §3.4):** fix branches stay local for manual review. Reopening later needs the QE convention, B6 refuted + merged, and per-PR authorization |
+| **The report's contract claims** | the report's headline only | Track A is deferred with the PR gate (§3.4, §8); the report states the unchanged QE denominator instead |
 
-If the PR gate stays closed through the whole window, the batch still completes as a Phase-A
+The PR gate **is** closed for this window (§3.4), so the batch completes as a Phase-A
 extension — same machinery, same measurements, PRs wait. That is the batch-two plan's own §8
 fallback, not a new rule.
 
-## 3. Decisions — Shri's, nobody else's
+## 3. Decisions — asked and answered by Shri, 2026-08-22 (D2 and the slate stay open)
 
-Numbered so the executing agent can ask for them by number. 1–3 block work; 4–6 block only
-later steps.
+Numbered so the executing agent can cite them by number. The answers are recorded inline,
+verbatim in meaning; only §3.6 and the §5.5 slate confirmation still need Shri mid-run.
 
 1. **The four dollar defaults** ([dollar plan §5](./2026-08-21-ten-ticket-dollar-budget.md)):
    the metric is Claude-side list-price dollars from COMPLETE rows · refutation reported in
@@ -61,18 +61,33 @@ later steps.
    $5 stays the per-ticket stop for this window. **Default-accept is available:** the batch can
    launch with all four labeled *provisional* and the report says so. A later "no" changes the
    definition, not the machinery.
+   **Answered: yes — all four confirmed.** The definitions are no longer provisional.
 2. **`resolveTier`** (from the B5 refutation): is `ticket.tier ?? ticket.prediction.difficulty`
    deliberate? If tier and difficulty are the same thing, the scorecard stops claiming to
    measure difficulty-prediction accuracy. If different, the `??` is deleted. **Blocks the B5
    rebuild brief**, and findings 3, 4 and 5 of the refutation hang on it.
+   **Answered: difficulty — one concept.** There is no separate campaign tier.
+   `prediction.difficulty` is the single source, the `??` fallback disappears because the `tier`
+   field does, and the scorecard stops claiming difficulty-prediction accuracy (the refutation's
+   stated consequence of unification). The slate's easy/medium/hard labels *are* difficulty. The
+   B5 rebuild brief carries this answer.
 3. **Authorize the intake pull** — a read-only Jira query for open, unblocked `MOS-*`
    accessibility tickets. It touches jira.granicus.com, so it is human-authorized by the plans'
    own terms. Blocks §5.
+   **Answered: yes.** The read-only pull is authorized.
 4. **The Phase-A QE convention** (~30 min): what Shri checks on a finished fix, in what order,
    so "first-pass" means the same thing every time. Blocks GATE A and the report's first-pass
    line — not ticket 1.
-5. **Merge approvals** for B4 (after the one-line fix) and the rebuilt B5 and B3-minimal and B6,
-   each after its refutation converges.
+   **Answered: deferred by choice.** Shri's words: keep the branch on local, he will review
+   them manually. No formal convention this window. Every finished fix stays on a local branch
+   in its sv-mosaic worktree, and Shri reviews by hand as he did for STABLE-5. Consequence: the
+   PR gate (§2) is closed for the whole window, the batch runs entirely as the Phase-A
+   extension, and the report's contract line states the QE denominator is unchanged — by
+   decision, not by accident. His verdicts are recorded as *manual review*, never as QE.
+5. **Merge approvals — split by the answers above.** This repo's build branches (B4,
+   B3-minimal, the B5 rebuild) merge under the standing rule: gates green, cross-family
+   refutation converged, Claude adjudicates and merges, nothing pushed. sv-mosaic fix branches
+   merge nowhere: they stay local, one per ticket, for Shri's manual review (§3.4).
 6. **D2 — one real-VoiceOver pass at the submission gate** (close-the-circuit §5): minutes per
    ticket, on the reader that decides the QE verdict, and it produces the ordering recordings
    at-vocab is blocked on, free. Still open; a "no" leaves the submission gate as it is.
@@ -85,7 +100,7 @@ later steps.
 | 2 | **B3-minimal** | Exactly close-the-circuit Move 2 plus the preserved dollar-ledger brief: real `FixerPort` (headless `claude -p`, write-enabled, cwd = the ticket's worktree), OracleRunner (`eval/mosaic/acceptance.mjs`), evidence writer, `wcag drive` CLI entry — **plus** `readTokens` reading `modelUsage` (fixes the 17%–76% low token counts), capped-abort cost capture (§A.7), and the $5-per-ticket dollar ledger. **No RefuterPort, no JudgmentCaller, no dossier wiring** — refutation and judgment stay with the orchestrating agent this window | M–L, **critical path** |
 | 3 | **Rebuild B5** | Fresh brief carrying all 13 refutation findings as named requirements — the envelope-fixture pin test first (the rates must be unfakeable), the real-seam refusal, the prediction block that is not backfilled, tier handling per Shri's §3.2 answer | S–M |
 | 4 | **B7 docs** | ADR 0006 (batch-two engine is `claude-code`), the engine lines in north-star §5 and ticket-calibration §2, the playbook refuter-lane note. Doc-only; the executing agent writes it and runs the doc gates | S |
-| 5 | **B6 refutation** | Cross-family refute + adjudication of `build/B6-watcher`, in parallel. Merge is required **only before the first real PR** | M |
+| 5 | **B6 refutation** | **Parked (2026-08-22):** the PR gate is closed this window (§3.4), and B6 exists only to watch PRs and Jira states. Refute + adjudicate before any future PR window opens; spend nothing on it now | M, parked |
 
 B8 (recalibrating `DEFAULT_CALL_ESTIMATES`) runs *during* the batch, off tickets 1–2, then
 freezes — a cap that moves mid-window is a finding.
@@ -152,13 +167,15 @@ escalatable. An INCOMPLETE-accounting row is never averaged into the headline me
 Both exist **before the next ticket starts** — they are the ladder's checkpoint, not paperwork
 at the end.
 
-## 8. Track A in parallel — the five reviewed fixes are the report's headline
+## 8. Track A — deferred with the PR gate, and the report says so
 
 Nothing in this batch moves the contract number. The 90% is decided at QE, and its denominator
-moves only when the five reviewed STABLE-5 fixes reach QE: QE convention (§3.4) → B6 refuted
-and merged → push + PRs, each on Shri's authorization → QE verdicts → the first real ledger
-rows. Days of mostly human time, per close-the-circuit Move 1. The batch never blocks on Track
-A, and the report never conflates the two tracks.
+moves only when fixes reach QE through real PRs. **Shri closed that path for this window
+(§3.4):** the five reviewed STABLE-5 fixes and every new batch fix stay on local branches for
+his manual review. The deferred sequence, unchanged for whenever he reopens it: QE convention →
+B6 refuted and merged → push + PRs on per-PR authorization → QE verdicts → the first real
+ledger rows. The report never dresses manual review as QE, and it lists the local branches
+waiting for review.
 
 ## 9. The report — "how far are we", from instruments, not memory
 
@@ -212,18 +229,19 @@ and is not charged to any ticket, per dollar plan §5.1.
 
 1. Read, in order: [north-star](../north-star.md) · this file · [dollar plan](./2026-08-21-ten-ticket-dollar-budget.md)
    §§3–5 · [cursor-playbook](../cursor-playbook.md) §§2–6 · [traps.md](../traps.md).
-2. Collect Shri's §3 answers — minimum to start building: §3.2 (`resolveTier`) and §3.3
-   (intake authorization). §3.1 may be default-accepted as provisional.
-3. Finish B4 on its branch (§4.1), re-run the gates and both instruments, present for merge.
+2. The §3 answers are already recorded inline (2026-08-22). Only D2 (§3.6) and the slate
+   confirmation (§5.5) still need Shri mid-run.
+3. Finish B4 on its branch (§4.1), re-run the gates and both instruments, merge per §3.5.
 4. Launch B3-minimal (§4.2) from the preserved brief plus the Move-2 wiring scope; refute
-   cross-family; adjudicate; present for merge.
-5. Launch the B5 rebuild (§4.3); refute; adjudicate; present for merge.
-6. Write B7 (§4.4); run the doc gates. Start the B6 refutation (§4.5) in parallel.
+   cross-family; adjudicate; merge per §3.5.
+5. Launch the B5 rebuild (§4.3); refute; adjudicate; merge per §3.5.
+6. Write B7 (§4.4); run the doc gates. B6 stays parked (§4.5) — spend nothing on it.
 7. Run the intake pull; tier, price and order the slate (§5); get Shri's confirmation.
 8. **Ticket 1, easiest first.** After it: check accounting is COMPLETE, recalibrate
    `DEFAULT_CALL_ESTIMATES` off tickets 1–2 (B8), then freeze.
 9. Tickets 2–10, sequential, lessons between each. Run the mid-batch curve check at 5–6.
-10. Write the §9 report; hand it to Shri with the Track A status stated beside it.
+10. Write the §9 report; hand it to Shri with the list of local fix branches waiting for his
+    manual review, and the unchanged QE denominator stated beside it.
 
 Standing rules the checklist never overrides: nothing is pushed and no PR opens without Shri's
 authorization; a false pass halts everything until root cause is known; abstention is honest
@@ -238,3 +256,5 @@ and cheap; the verifier never learns.
   shallow queue by reporting the true count.
 - The build phase precedes the first ticket, so "how fast to ticket 1" depends on refutation
   rounds nobody can promise away — the seventeen-round record says plan for findings.
+- The QE denominator stays zero through this window by Shri's explicit §3.4 choice. The
+  confidence this batch buys is manual-review-grade plus oracle-grade, never QE-grade.
