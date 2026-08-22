@@ -464,6 +464,21 @@ export const CLASSIFIER_DID_NOT_RETURN =
   'throwing is unaccounted';
 
 /**
+ * Reason recorded when the classifier returned, but its answer did not honour
+ * `ClassifierResult` — so there was nothing readable to take its spend from.
+ *
+ * Distinct from the throw above on purpose. "It never answered" and "it
+ * answered something this runner cannot read" are different facts about the
+ * producer, and a triager routes them differently: the first is a crash to go
+ * look at, the second is a caller out of contract.
+ *
+ * The violation sentence is appended by the caller.
+ */
+export const CLASSIFIER_ANSWER_UNREADABLE =
+  'step 1 called an injected classifier whose answer did not honour the ClassifierResult ' +
+  'contract, so any model call it made is unaccounted: ';
+
+/**
  * Read step 1's accounting out of what the classifier published.
  *
  * The `'model-calls'` arm becomes one `attempt-total`-shaped row rather than

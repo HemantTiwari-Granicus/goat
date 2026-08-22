@@ -47,6 +47,7 @@ import {
 import { resolveParams, resolutionNeedsPage } from './resolve.js';
 import { createPlaywrightOpener } from './substrate.js';
 import {
+  CLASSIFIER_ANSWER_UNREADABLE,
   CLASSIFIER_DID_NOT_RETURN,
   mergeTelemetryInputs,
   summarizeRunTelemetry,
@@ -316,6 +317,94 @@ function substrateForCompile(substrate: Substrate): Substrate {
   return substrate;
 }
 
+/**
+ * Does this answer honour `ClassifierResult`? — asked at **runtime**, because
+ * TypeScript is not the whole caller set.
+ *
+ * Returns the sentence to escalate with, or `null` when the answer is
+ * well-formed. Every "no" is checked before step 1 removes its unmeasured
+ * marker, so a rejected answer reports `unavailable` instead of a confident
+ * zero.
+ *
+ * Deliberately a shape check and nothing more. It cannot tell whether
+ * `{kind: 'no-model-call'}` is **true** — that is a claim only the producer can
+ * make and only the producer can break, and this runner has no independent view
+ * of what a classifier spent. Believing a well-formed lie is an admitted gap,
+ * not a covered case.
+ */
+function classifierContractViolation(answer: unknown): string | null {
+  if (typeof answer !== 'object' || answer === null) {
+    return `the answer is ${answer === null ? 'null' : typeof answer}, not a ClassifierResult object`;
+  }
+  const a = answer as Record<string, unknown>;
+
+  if (typeof a['ok'] !== 'boolean') {
+    return '`ok` is missing or is not a boolean, so neither arm of the union applies';
+  }
+
+  const accountingProblem = accountingContractViolation(a['accounting']);
+  if (accountingProblem !== null) return accountingProblem;
+
+  if (a['ok'] === true) {
+    const classification = a['classification'];
+    if (typeof classification !== 'object' || classification === null) {
+      return '`ok: true` with no `classification` object — the key the rest of the run compiles from';
+    }
+    const key = (classification as Record<string, unknown>)['key'];
+    if (typeof key !== 'string' || key.trim() === '') {
+      return '`classification.key` is missing, blank, or not a string';
+    }
+    const params = (classification as Record<string, unknown>)['params'];
+    if (typeof params !== 'object' || params === null) {
+      return '`classification.params` is missing or is not an object';
+    }
+    return null;
+  }
+
+  const reason = a['reason'];
+  if (typeof reason !== 'string' || reason.trim() === '') {
+    return '`ok: false` with no `reason` — an abstention that does not say why is not an abstention';
+  }
+  return null;
+}
+
+/**
+ * The `accounting` half of the check above, split out because it is the half
+ * this branch exists for: the field is required on **both** arms, and an
+ * absence here is exactly the spend that used to disappear.
+ */
+function accountingContractViolation(accounting: unknown): string | null {
+  if (typeof accounting !== 'object' || accounting === null) {
+    return (
+      '`accounting` is missing — it is required on both arms of ClassifierResult, and without it ' +
+      'the model call that produced this answer has nowhere to be recorded'
+    );
+  }
+  const acc = accounting as Record<string, unknown>;
+  const kind = acc['kind'];
+  if (kind === 'no-model-call') return null;
+  if (kind !== 'model-calls') {
+    return `\`accounting.kind\` is ${JSON.stringify(kind)}; it must be 'no-model-call' or 'model-calls'`;
+  }
+  if (typeof acc['model'] !== 'string' || (acc['model'] as string).trim() === '') {
+    return '`accounting.model` is missing or blank on a `model-calls` arm';
+  }
+  if (typeof acc['invocations'] !== 'number' || !Number.isFinite(acc['invocations'])) {
+    return '`accounting.invocations` is missing or is not a finite number';
+  }
+  const telemetry = acc['telemetry'];
+  if (typeof telemetry !== 'object' || telemetry === null) {
+    return '`accounting.telemetry` is missing on a `model-calls` arm';
+  }
+  for (const field of ['rawTokens', 'costUsd'] as const) {
+    const value = (telemetry as Record<string, unknown>)[field];
+    if (typeof value !== 'object' || value === null || typeof (value as Record<string, unknown>)['status'] !== 'string') {
+      return `\`accounting.telemetry.${field}\` is missing or carries no \`status\`, so it states neither a measurement nor an absence`;
+    }
+  }
+  return null;
+}
+
 export async function runTicket(
   input: RunTicketInput,
   deps: RunTicketDeps,
@@ -358,21 +447,33 @@ async function runTicketBody(
   /**
    * Step 1's own accounting, once an injected classifier has returned.
    *
-   * `null` covers three cases, and only the first is a claim that step 1 spent
-   * nothing:
+   * `null` covers **four** paths. Two of them are a claim that step 1 spent
+   * nothing, and the runner is entitled to make it because it knows nothing ran:
    *
-   *   1. **No classifier ran.** The caller supplied the key, so step 1 really
-   *      did spend nothing and the fixer's own declaration carries the run.
-   *   2. **One ran and never returned** — it threw before answering.
-   *   3. **One returned, and its answer's `accounting` could not be read** —
-   *      `telemetryInputFromClassifier` threw on it. A JavaScript caller can
-   *      omit or mangle that field where TypeScript cannot see it, and
-   *      `Classifier` is an exported contract.
+   *   1. **The caller supplied the key.** Step 1 was skipped; no classifier was
+   *      asked and none could have spent anything.
+   *   2. **No classifier was injected either.** Step 1 escalates `NO-KEY`
+   *      immediately, still without asking anybody anything.
    *
-   * Cases 2 and 3 both leave the `CLASSIFIER_DID_NOT_RETURN` segment behind in
-   * `unmeasuredSegments`, which is what makes the run report `unavailable`
-   * instead of a measured zero. Case 3 used to fall through to a measured zero,
-   * because the placeholder was removed one line before the call that throws.
+   * The other two are absences, and both leave a segment behind in
+   * `unmeasuredSegments` so the run reports `unavailable` rather than zero:
+   *
+   *   3. **One ran and never returned** — it threw before answering
+   *      (`CLASSIFIER_DID_NOT_RETURN`).
+   *   4. **One returned an answer that broke the contract**
+   *      (`CLASSIFIER_ANSWER_UNREADABLE`). A JavaScript caller can omit or
+   *      mangle any field where TypeScript cannot see it, and `Classifier` is an
+   *      exported contract.
+   *
+   * Path 4 used to fall through to a measured zero, because the placeholder came
+   * out before the code that reads the answer.
+   *
+   * **The admitted gap, stated rather than buried:** a classifier that returns a
+   * well-formed `{kind: 'no-model-call'}` *while having called a model* is
+   * believed. That declaration is a claim only the producer can make and only
+   * the producer can break — this runner has no independent view of what a
+   * classifier spent, so there is nothing here to check it against. Validation
+   * covers the shape of an answer, never its truth.
    */
   let classifyTelemetry: RunTelemetryInput | null = null;
 
@@ -493,19 +594,51 @@ async function runTicketBody(
       const didNotReturn: UnmeasuredSegment = { reason: CLASSIFIER_DID_NOT_RETURN };
       unmeasuredSegments.push(didNotReturn);
       const answer = await deps.classify(input);
-      // It returned, so it speaks for itself — but only once what it published
-      // has actually been read. `telemetryInputFromClassifier` throws on an
-      // answer whose `accounting` is missing or malformed. TypeScript forbids
-      // that shape, and TypeScript is not the whole caller set: `Classifier` is
-      // an exported contract and this repo's own eval harnesses are JavaScript
-      // (`eval/phase5/run.mjs`, `eval/variance/run.mjs` and
-      // `eval/phase5/live-ticket.mjs` all call `runTicket`). Taking the marker
-      // out before the read would leave a run that threw right here declaring
-      // *zero* classify spend with nothing behind it — an absent value making a
-      // claim, which is the one thing this module exists to refuse. So: read,
-      // then remove. Whatever it published — including "a call was made and
-      // nobody accounted for it" — goes into the same totals every other step
-      // uses.
+
+      // Check the whole answer BEFORE the marker comes out, not just the part
+      // this line happens to touch. TypeScript forbids a malformed
+      // `ClassifierResult`, and TypeScript is not the whole caller set:
+      // `Classifier` is an exported contract and this repo's own eval harnesses
+      // are JavaScript (`eval/phase5/run.mjs`, `eval/variance/run.mjs` and
+      // `eval/phase5/live-ticket.mjs` all call `runTicket`). Round 18 found two
+      // ways past a narrower check — an answer with a readable `accounting` and
+      // no `classification`, which throws four lines later at `classification.key`,
+      // and a legacy answer with no `accounting` at all, which threw a bare
+      // TypeError into the top-level handler. Both landed after the marker was
+      // gone, so both reported a *measured zero* for classify with nothing behind
+      // it. One validation, one place, before anything is removed.
+      const violation = classifierContractViolation(answer);
+      if (violation !== null) {
+        // The marker's default reason says the classifier never returned. It
+        // did; it returned something unreadable, and that is a different fact.
+        // Swap the reason rather than adding a second segment: one unaccounted
+        // stretch happened, not two.
+        unmeasuredSegments.splice(unmeasuredSegments.indexOf(didNotReturn), 1, {
+          reason: `${CLASSIFIER_ANSWER_UNREADABLE}${violation}`,
+        });
+        return escalate(
+          {
+            ...base(
+              'classify',
+              `the injected classifier broke the ClassifierResult contract: ${violation}`,
+              'Fix the classifier. `ClassifierResult` requires `accounting` on both arms, a ' +
+                '`classification` with a string `key` on the ok arm, and a non-empty `reason` on ' +
+                'the other. Nothing about the ticket has been established by this run.',
+            ),
+            kind: 'RUNNER-FAULT',
+            error: violation,
+            errorName: 'ClassifierContractViolation',
+            substrateLeft: 'clean',
+          },
+          t,
+        );
+      }
+
+      // It returned something readable, so it speaks for itself — but the read
+      // still happens before the removal, so a throw from anywhere inside
+      // `telemetryInputFromClassifier` leaves the marker behind too. Whatever it
+      // published — including "a call was made and nobody accounted for it" —
+      // goes into the same totals every other step uses.
       const publishedByClassifier = telemetryInputFromClassifier(answer.accounting);
       unmeasuredSegments.splice(unmeasuredSegments.indexOf(didNotReturn), 1);
       classifyTelemetry = publishedByClassifier;

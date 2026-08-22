@@ -901,38 +901,118 @@ describe('run telemetry — every result carries it, and none of it is guessed',
    * have spent real money, and nobody read a number. Each case below asserts
    * the same two things — the run is `unavailable`, and it says why.
    */
-  const omittedAccountingCases: readonly (readonly [string, unknown])[] = [
-    ['omits `accounting` entirely', undefined],
-    ['returns `accounting: null`', null],
-    ['returns an `accounting` with no arms filled in', {}],
-    ['returns a `model-calls` arm with no telemetry', { kind: 'model-calls', model: 'm', invocations: 1 }],
+  const brokenAnswers: readonly (readonly [string, unknown])[] = [
+    // The four that made the ordering defect visible: `accounting` unreadable.
+    ['omits `accounting` entirely', { ok: true, classification: { key: KEY, params: {} } }],
+    ['returns `accounting: null`', { ok: true, classification: { key: KEY, params: {} }, accounting: null }],
+    [
+      'returns an `accounting` with no arms filled in',
+      { ok: true, classification: { key: KEY, params: {} }, accounting: {} },
+    ],
+    [
+      'returns a `model-calls` arm with no telemetry',
+      {
+        ok: true,
+        classification: { key: KEY, params: {} },
+        accounting: { kind: 'model-calls', model: 'm', invocations: 1 },
+      },
+    ],
+    // Round 18, finding 1: `accounting` READS FINE and the rest of the answer
+    // does not. The old check looked only at the field it was about to use, so
+    // the marker came out, `classification.key` threw four lines later, and the
+    // fault reported a measured zero.
+    ['claims ok with no `classification` at all', { ok: true, accounting: { kind: 'no-model-call' } }],
+    [
+      'claims ok with a blank key',
+      { ok: true, classification: { key: '   ', params: {} }, accounting: { kind: 'no-model-call' } },
+    ],
+    // Round 18, finding 3: the legacy pre-B4 shape a JavaScript caller still
+    // has. It used to throw a bare TypeError into the top-level handler.
+    ['returns the legacy pre-accounting shape', { ok: false, reason: 'no key covers this', code: 'no-key' }],
+    ['abstains with no reason', { ok: false, code: 'no-key', accounting: { kind: 'no-model-call' } }],
+    ['is not an object at all', 'a string, somehow'],
   ];
 
-  for (const [label, accounting] of omittedAccountingCases) {
+  for (const [label, answer] of brokenAnswers) {
     it(`reports unavailable — never a measured zero — when the classifier ${label}`, async () => {
       const input = { ...baseInput() };
       delete (input as { classification?: unknown }).classification;
       const result = await run(input as RunTicketInput, {
         // The whole point: a caller TypeScript never saw.
-        classify: (() => ({
-          ok: true,
-          classification: { key: KEY, params: {} },
-          ...(accounting === undefined ? {} : { accounting }),
-        })) as unknown as NonNullable<RunTicketDeps['classify']>,
+        classify: (() => answer) as unknown as NonNullable<RunTicketDeps['classify']>,
       });
 
-      // Cost: unknown, and said so. This is the assertion that fails if the
-      // placeholder is removed before `telemetryInputFromClassifier` runs —
-      // measured `0` is what the pre-fix ordering produced here.
+      // Cost: unknown, and said so. These are the assertions that fail if the
+      // marker is removed before the answer is checked — measured `0` is what
+      // every one of these produced before round 18.
       expect(result.telemetry.costUsd.status).toBe('unavailable');
       expect(result.telemetry.tokens.status).toBe('unavailable');
-      expect(result.telemetry.unmeasuredSegments).toBeGreaterThan(0);
-      expect(result.telemetry.unmeasuredReasons.join(' ')).toContain('did not return');
+      expect(result.telemetry.unmeasuredSegments).toBe(1);
 
-      // And the run does not pretend it produced a verdict either.
+      // And it says which absence this is: the classifier answered, and the
+      // answer was unreadable. Not the same fact as "it never answered".
+      const reasons = result.telemetry.unmeasuredReasons.join(' ');
+      expect(reasons).toContain('did not honour the ClassifierResult');
+      expect(reasons).not.toContain('did not return, so');
+
+      // The run does not pretend it produced a verdict, and it names the caller
+      // rather than handing back a stack trace.
       expect(result.outcome.kind).toBe('RUNNER-FAULT');
+      if (result.outcome.kind !== 'RUNNER-FAULT') throw new Error('unreachable');
+      expect(result.outcome.errorName).toBe('ClassifierContractViolation');
+      expect(result.outcome.summary).toContain('broke the ClassifierResult contract');
     }, 60_000);
   }
+
+  it('keeps the marker when reading a SHAPE-VALID answer still throws', async () => {
+    /*
+     * The second layer, and it needs its own test because the first one hides it.
+     *
+     * `classifierContractViolation` checks the fields the contract names. It
+     * cannot check every field of every field — here `telemetry.rawTokens` has a
+     * `status` of `'unavailable'` (so the shape check passes) and no
+     * `measuredValue` (so `telemetryInputFromClassifier` throws reading
+     * `.inputTokens` off `undefined`). That is a real shape for a JavaScript
+     * producer to build by hand and get slightly wrong.
+     *
+     * This is why the read happens before the marker comes out. Restore
+     * splice-before-read and this test alone goes red with a measured zero —
+     * every other test in the block is caught by the validator first.
+     */
+    const input = { ...baseInput() };
+    delete (input as { classification?: unknown }).classification;
+    const result = await run(input as RunTicketInput, {
+      classify: (() => ({
+        ok: true,
+        classification: { key: KEY, params: {} },
+        accounting: {
+          kind: 'model-calls',
+          model: 'model:cursor-agent',
+          invocations: 1,
+          // Shape-valid to the contract check; unreadable one level down.
+          telemetry: { rawTokens: { status: 'unavailable' }, costUsd: { status: 'unavailable' } },
+        },
+      })) as unknown as NonNullable<RunTicketDeps['classify']>,
+    });
+
+    expect(result.outcome.kind).toBe('RUNNER-FAULT');
+    expect(result.telemetry.costUsd.status).toBe('unavailable');
+    expect(result.telemetry.unmeasuredSegments).toBe(1);
+    expect(result.telemetry.unmeasuredReasons.join(' ')).toContain('did not return');
+  }, 60_000);
+
+  it('still claims a real zero when no classifier was injected at all', async () => {
+    // Path 2 of the four `classifyTelemetry === null` paths, and the one the
+    // round-18 comment finding said was missing: nothing ran, so zero is a claim
+    // the runner is entitled to make.
+    const input = { ...baseInput() };
+    delete (input as { classification?: unknown }).classification;
+    const result = await run(input as RunTicketInput, {});
+
+    expect(result.outcome.kind).toBe('NO-KEY');
+    expect(result.telemetry.costUsd).toEqual({ status: 'measured', value: 0 });
+    expect(result.telemetry.unmeasuredSegments).toBe(0);
+  }, 60_000);
 
   it('claims a real zero when the runner never called a fixer and classified nothing', async () => {
     // Classification supplied, escalation before step 7: the runner knows it
