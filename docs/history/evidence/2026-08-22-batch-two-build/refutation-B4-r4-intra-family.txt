@@ -1,0 +1,2 @@
+I read the diff and did not execute any tests. The six new fixtures and the rewritten snapshot test each break on the single source line the commit names — none are vacuous. What I could not verify: whether `UNMEASURED_RAW_TOKENS`/`UNMEASURED` are shared mutable objects (telemetry.ts is not in the diff), whether code after `if (!answer.ok)` re-reads `answer.classification` a second time, and the author's reported pass/fail counts, since no tests ran in this review.
+EXIT=0

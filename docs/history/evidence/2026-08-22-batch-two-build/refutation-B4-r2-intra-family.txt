@@ -1,0 +1,55 @@
+## Findings, most severe first
+
+**1. `run.ts` (validator, inside `accountingContractViolation`) — the shape check accepts a `model-calls` telemetry value with a `status` field but no matching data field.**
+
+Failing scenario: a classifier returns `accounting: {kind:'model-calls', model:'m', invocations:1, telemetry:{rawTokens:{status:'measured'}, costUsd:{status:'measured'}}}` — no `value` field on either. `accountingContractViolation` only asks whether `status` exists and is a string. It never asks whether a `'measured'` status carries a number. The validator returns `null` — no violation — and the code proceeds to `telemetryInputFromClassifier(answer.accounting)`.
+
+Why this is silent: the packet does not include `telemetry.ts`'s `telemetryInputFromClassifier`. If that function reads the value with a fallback (`value ?? 0`, `value || 0`) instead of throwing, the run reports **measured(0)** for a classifier that may have spent real money — the exact defect this whole B4 chain exists to prevent, now let in through the one gap the new validator does not close. The commit's own "second layer" argument (read-before-splice) only helps if the read *throws*. Nothing in the packet proves it does for this shape — only for one specific fixture (see Finding 2).
+
+I cannot confirm or rule this out — `telemetryInputFromClassifier`'s body is not in the packet. Per the instruction to default to refuted under uncertainty: **treat this as an open hole**, not a covered case.
+
+**2. `escalations.test.ts` — the "second layer" claim is proven by one fixture, not by the general case it is invoked to support.**
+
+The test `keeps the marker when reading a SHAPE-VALID answer still throws` uses exactly one malformed shape (`rawTokens: {status:'unavailable'}`, no `measuredValue`). The surrounding comment generalizes from it: "This is why the read happens before the marker comes out." One passing fixture does not establish that *every* shape-valid-but-semantically-broken telemetry object throws inside `telemetryInputFromClassifier` — only that this one does. Finding 1 describes a plausible shape (`status:'measured'`, no value) that the same function may handle by defaulting rather than throwing, and no test in this diff exercises that shape.
+
+**3. `run.ts` (`accountingContractViolation`) — `invocations` is checked only for `Number.isFinite`, not for being non-negative, and `kind:'model-calls'` with `invocations:0` passes.**
+
+Reachable: a classifier can report `{kind:'model-calls', invocations:0, ...}` with valid telemetry stubs. This is internally inconsistent (a `model-calls` arm claiming zero calls) but the validator does not check it. Lower severity than Finding 1 — it does not obviously produce a wrong number, only an inconsistent one — and arguably correctly out of scope, since the type given in the problem statement does not state `invocations > 0`.
+
+## (a) Can any new assertion pass vacuously?
+
+No assertion iterates over zero inputs or swallows an exception into a pass. The nine `brokenAnswers` cases each map to one distinct, identifiable source line whose removal would flip that case from failing-to-validate to passing-to-validate (see the probe-5 answer below) — not vacuous individually. But the *generalization* the code comment and Finding 2's test stand for — "the read-before-splice ordering catches every shape-valid-but-broken telemetry object" — is supported by a single example, not a general proof. Treat that generalization as unverified, and per the refutation default, as not established.
+
+## (b) Does any check exist that cannot fail?
+
+No. I checked both `null` guards (`typeof x !== 'object' || x === null`) — both correctly precede the generic object check, so `null` cannot slip past as `typeof null === 'object'` would otherwise allow. I checked the `kind === 'no-model-call'` early return — it is not vacuous, since it correctly requires nothing further per the stated contract (that arm has no other required fields). No branch in `classifierContractViolation` or `accountingContractViolation` returns `null` unconditionally.
+
+## (c) Does it weaken an existing test?
+
+No. `expect(...).toBeGreaterThan(0)` became `expect(...).toBe(1)` — stricter. The substring check on `unmeasuredReasons` grew a companion `not.toContain(...)` assertion — also stricter. I found no matcher loosened and no assertion dropped in this diff.
+
+## (d) Is any asserted number one the author did not measure?
+
+The commit message states two test-run outcomes: `disable the validator -> 9 failed | 54 passed` and `restore splice-before-read -> 1 failed | 63 passed`. I did not execute the test suite and the packet gives no way to run it, so I cannot confirm these counts. State this as unverified, not as false.
+
+## Probe 5 — the breaking line for each new test
+
+| Test case | Line whose removal breaks it |
+|---|---|
+| omits `accounting` | the `accounting === null` / typeof guard in `accountingContractViolation` |
+| `accounting: null` | same guard |
+| `accounting: {}` | `if (kind !== 'model-calls') return violation` |
+| `model-calls` with no telemetry | the `telemetry` object-presence check |
+| ok with no `classification` | the `classification` object-presence check |
+| ok with blank key | the `key.trim() === ''` check |
+| legacy shape, no `accounting` | the `accounting` object-presence guard (hit before the `reason` check, since accounting is validated first) |
+| abstain with no reason | the `reason.trim() === ''` check |
+| answer is a string | the initial `typeof answer !== 'object'` guard |
+| shape-valid, throws one level down | restoring splice-before-read ordering (per the commit message; I could not run this to confirm) |
+| no classifier injected at all | not locatable — that code path is outside this diff |
+
+Every `brokenAnswers` case has a distinct real line to remove — none is vacuous. The last two rows depend on code not present in the packet.
+
+## Probe 6 — executed vs. read
+
+Everything above comes from reading the diff. Nothing was run: no repository, no `telemetry.ts` full source, no `run.ts` full file, and no test runner were available — only the packet. Findings 1 and 2 follow from what the validator does *not* check, cross-referenced against what the commit message and tests claim about code outside the diff; they are plausible, not confirmed, and I have marked them that way rather than asserting them as fact.

@@ -1,0 +1,77 @@
+Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.
+## (a) Can any new assertion pass VACUOUSLY?
+
+No. I traced all four new top-level test inputs against the OLD validator (`typeof value !== 'object' || value === null || typeof value['status'] !== 'string'`):
+
+- `{status:'measured'}` → old check passes (object, non-null, string status) → no violation → the bug this round fixes. Test correctly selects for the new code.
+- `{status:'measured'}` on `rawTokens` → same result.
+- `{status:'unavailable', unmeasuredSegments:1, reasons:['x']}` (no `measuredValue`) → old check also passes.
+- `{status:'probably-fine', value:3}` → old check passes too — the old code accepted ANY string as a status word.
+
+Every one of the four inputs would have slipped past the pre-diff validator. None of the four tests are vacuous.
+
+## (b) Does any check exist that CANNOT FAIL?
+
+Not among the four new tests — each has a real failing branch (see (d)). But `telemetryValueViolation` itself has a gap that functions as a check that never fires: it calls `wellFormed()` only on `value` (measured) or `measuredValue` (unavailable). It never validates `unmeasuredSegments` or `reasons` on the `'unavailable'` arm. A malformed `unmeasuredSegments` (string, negative, `NaN`) or a non-array `reasons` passes layer 1 unconditionally, regardless of what `wellFormed` returns for the field it does check.
+
+## (c) Does it weaken an existing test?
+
+Yes, by necessity, and the commit says so: the old layer-2 fixture (`{status:'unavailable'}` with no `measuredValue`) now gets caught by the tightened layer 1, so it no longer reaches layer 2 at all. The commit replaces it with a new fixture. I hand-traced the replacement against the new `telemetryValueViolation` (see below) and it does clear layer 1. Whether it still clears to a genuine layer-2 residual, I could not confirm — see next section.
+
+## (d) Is any asserted number one the author did not measure?
+
+The commit message states mutation results (`splice-before-read 1 failed|67 passed`, `accept measured-without-value 2 failed|66 passed`) and gate counts (`44/44`, `phase2 7/2/1`, `phase5 7/3/0`). I have no repository access in this session — no `.codegraph/` index, no checkout under `/private/tmp` — so I ran no test suite and no mutation run. I cannot confirm these numbers came from an actual run rather than from memory of a prior round. Flagged as unverified, not refuted.
+
+---
+
+## Attack items
+
+**1. Input that passes `telemetryValueViolation` and still reaches totals as a measured number nobody measured.**
+
+`costUsd: {status:'measured', value:-999999}` — `isFiniteNumber(-999999)` is `true` (`Number.isFinite` only excludes `NaN`/`±Infinity`, it does not reject sign or magnitude). This is a syntactically well-formed number that answers "was anything measured" with yes, but the validator has no way to tell "measured" from "a producer bug wrote an implausible number." It reaches the totals as a confident, wrong number — the same silent-wrong-number failure mode the round exists to close, one layer further out: shape-valid but value-implausible instead of shape-invalid.
+
+One level deeper still, and unverified: `isRawTokenTuple`/`isFiniteNumber` read `v[k]`/`v['value']` once, during validation. If that property is a getter (a JS caller — the eval harnesses are plain JavaScript — can attach one), and the later, separate read that builds the accounting object (the unseen `telemetryInputFromClassifier`) reads the same property again, JS gives no guarantee the getter returns the same value twice. A getter that reports a valid number at validation time and something else at read time defeats both layers by construction. I cannot confirm this is reachable — the read function is not in this diff.
+
+**2. `isRawTokenTuple` / `isFiniteNumber` — what do they admit that they should not?**
+
+- Negative numbers: admitted (see above).
+- `-0`: admitted (`Number.isFinite(-0)` is `true`); numerically indistinguishable from `0` in a sum, low practical impact.
+- Very large finite numbers (`Number.MAX_VALUE`): admitted; summed with another large value this overflows to `Infinity`, which is loud rather than silent, so lower priority than the negative-number case.
+- Extra properties on the tuple object: ignored, not rejected — no correctness impact I can identify, since downstream presumably reads only the four named keys.
+- Prototype tricks: property lookup through a prototype chain resolves the same way at both validation and read time (a plain inherited property, not a getter), so this alone is not exploitable — only the getter/TOCTOU form in item 1 is.
+- `NaN`: correctly rejected by `Number.isFinite`.
+
+**3. Is the layer-2 replacement genuinely still past layer 1, or dead?**
+
+I hand-traced it: `rawTokens: {status:'unavailable', measuredValue:{inputTokens:1,outputTokens:1,cacheReadTokens:0,cacheWriteTokens:0}, unmeasuredSegments:1}` (no `reasons`), `costUsd: {status:'measured', value:1}`. `telemetryValueViolation` on `rawTokens`: status is `'unavailable'`, `wellFormed(measuredValue)` is `isRawTokenTuple(...)` → `true` → no violation. On `costUsd`: status `'measured'`, `isFiniteNumber(1)` → `true` → no violation. So `accountingContractViolation` returns `null` — the fixture genuinely clears layer 1.
+
+Whether it still exercises a real residual at layer 2 depends on `telemetryInputFromClassifier` reading `.reasons.length` off `undefined` and throwing. That function is not part of this diff. I could not verify it exists as described, or that it has no defensive default (`reasons ?? []`) that would make the test pass while asserting nothing. This is the load-bearing claim of finding (c) and item 3, and it sits entirely outside what this diff shows.
+
+**4. Single line to break each new test.**
+
+- `'says costUsd is measured and carries no value'` / `'says rawTokens is measured and carries no value'`: change the `status === 'measured'` branch's `return wellFormed(v['value']) ? null : ...` to `return null;`.
+- `'says costUsd is unavailable with no partial total behind it'`: change the `status === 'unavailable'` branch's `return wellFormed(v['measuredValue']) ? null : ...` to `return null;`.
+- `'speaks a status word this runner does not have'`: change the final `return` (the unrecognized-status rejection) to `return null;`.
+- The layer-2 residual test: I cannot name a line, because the code it exercises (`telemetryInputFromClassifier`) is not in this diff. That is itself the finding — the test's only proof of life is a claim in a comment.
+
+**5. Does the validator reject anything a correct producer would legitimately send?**
+
+None found. A correct producer per the stated type contract always sends all four raw-token fields and a numeric `measuredValue`/`value`, so the strictness here matches the contract. No false-rejection case identified — but see the flip side in item 1: the same strictness on presence has no matching strictness on value quality.
+
+---
+
+## Findings, most severe first
+
+1. **`packages/runner/src/run.ts`, in `isFiniteNumber`/`isRawTokenTuple` (new hunk).** `costUsd: {status:'measured', value:-999999}`, or any `rawTokens` tuple field set negative, passes `telemetryValueViolation` and lands in totals as a confidently "measured" number. Silent because no error is ever raised — the shape is valid, only the sign/plausibility is wrong, and nothing in this module checks that. Traced by hand against the diff, not executed.
+
+2. **`packages/runner/src/run.ts`, `telemetryValueViolation`'s `'unavailable'` branch.** `unmeasuredSegments` and `reasons` are never passed through `wellFormed` or any check at all — only `measuredValue` is. A malformed `unmeasuredSegments` (e.g. a string, or negative) or non-array `reasons` clears layer 1 silently. Whether it also clears layer 2 depends on code not in this diff — could not verify.
+
+3. **`packages/runner/test/escalations.test.ts`, the layer-2 residual fixture.** Confirmed by hand-trace to clear layer 1. Its entire value as a test of layer 2 rests on `telemetryInputFromClassifier` throwing on `reasons.length` — a function this diff does not show. If that function has any defensive default, the test is dead and the commit's central claim ("tightening layer one moves the hole, it does not close it") is unsupported by what was actually submitted for review.
+
+4. **Unconfirmed, lower confidence: getter-based TOCTOU** between the validation read and the later accounting-build read of the same `value`/`measuredValue` object. Plausible given "plain JavaScript" callers are named as a real caller class, but unverified — the second read site is not in the diff.
+
+**Executed:** nothing — no repository checkout was available in this session.
+**Read and hand-traced:** `telemetryValueViolation`, `isFiniteNumber`, `isRawTokenTuple`, and all four new top-level test fixtures plus the layer-2 fixture, against both the old and new validator logic shown in the diff.
+**Could not verify:** `telemetryInputFromClassifier`'s behavior (not in the diff) — this undermines confidence in findings 2 and 3 and in the commit's layer-2 narrative; the cited mutation/gate numbers; downstream summation code's handling of negative, oversized, or type-mismatched values; reachability of the getter/TOCTOU scenario in finding 4.
+
+**Verdict: REFUTED.** The diff closes the specific `{status:'measured'}`-with-no-`value` hole it targets, but it introduces no bound on numeric plausibility (finding 1), leaves `unmeasuredSegments`/`reasons` unchecked (finding 2), and its layer-2 justification cannot be confirmed from the material submitted (finding 3).

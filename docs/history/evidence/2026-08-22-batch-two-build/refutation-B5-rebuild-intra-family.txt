@@ -1,0 +1,60 @@
+## (a) Can any new assertion pass vacuously?
+
+No new assertion I traced passes on every input. The rate-table guard tests (`price-schedule.test.ts` shadow-table detector) run the detector against both a planted string and real files, so they can fail. The blank-check guard (`there is one blank check in this package`) can fail if a second file calls `.trim()`.
+
+One narrow exception: that same blank-check guard scans only for the literal method call `.trim()`. A second divergent blank-check written with `.replace(/^\s+|\s+$/, '')` instead of `.trim()` would never trip it. Not vacuous today, but the check's coverage is narrower than its name claims.
+
+## (b) Does any check exist that cannot fail?
+
+`rateFor`'s `if (rate === undefined) throw ...` is dead by its own comment ("Unreachable while `resolvePricedModel` only returns keys it found"). That is disclosed as defensive code, not presented as a real check, so it does not count as a false pass.
+
+More important: **`cacheReadMultiplier` has no check that can fail through the real production path**, because no production caller ever feeds it a non-zero token count. See finding 1 below — this is not a test problem, it is a reachability problem.
+
+## (c) Does it weaken an existing test?
+
+No prior version of these three test files was supplied, so I cannot diff against it directly. Judged against the failure modes named in the setup (all nine now pinned per-rate rather than aggregated, INCOMPLETE rows type-refuse from the mean, prior schedule id keeps its own value), nothing in the current suite reads as a weakening. I could not verify this against the actual pre-refutation commit.
+
+## (d) Is any asserted number one the author did not measure?
+
+The three pinned dollar values in `predicted-cost.test.ts` (`1.9809040938`, `2.9979406875`, `4.0149772811`) are self-referential regression pins — computed by running the code once, not derived from an external spec. This is honestly labelled: `predictCost` calls this provenance `'difficulty-default'`, never `'measured'`, so the label is not false. Low severity.
+
+The `blendedUsdPerMillionModelUsage` bound (`> 1.58`) cites "§A.6 modelUsage column, Haiku: 1.045 to 1.580" — that appendix was not in the supplied source, so I could not verify the cited range is itself measured rather than asserted.
+
+---
+
+## Findings, most severe first
+
+**1. `cacheReadMultiplier` is reachable in code but has zero effect on every dollar the CLI ever prints — read, confirmed by trace, not executed.**
+`packages/campaign/src/predicted-cost.ts`, `MEASURED_MAIN_TURN_MIX` and `AUXILIARY_HAIKU_CALL_MIX`.
+
+- `MEASURED_MAIN_TURN_MIX.cacheRead = 0` and `AUXILIARY_HAIKU_CALL_MIX.cacheRead = 0`.
+- `predictCost` prices only two mixes: `scaleMixTo(MEASURED_MAIN_TURN_MIX, mainTurnTokens)` and `AUXILIARY_HAIKU_CALL_MIX` directly.
+- `scaleMixTo` multiplies every field by a scalar `f`: `cacheRead: shape.cacheRead * f`. Since `shape.cacheRead` is `0`, the scaled `cacheRead` is `0` for every value of `mainTurnTokens`, for every difficulty, for every ticket.
+- `priceTokenMix` computes `cacheReadUsd = (mix.cacheRead * rate.inputUsdPerMillion * rate.cacheReadMultiplier) / 1_000_000`. With `mix.cacheRead` fixed at `0`, this term is `0` regardless of `rate.cacheReadMultiplier`'s value.
+
+Concrete input → wrong output: set `cacheReadMultiplier: 999` on the Haiku row in `CLAUDE_LIST_2026_08_21`. Run `campaign select --backlog <any file>` or `campaign checklist ...`. Every predicted dollar figure printed to the operator is byte-identical to before the mutation. `price-schedule.test.ts`'s `prices a Haiku cache read at 0.1× input` test would catch this mutation because it calls `priceTokenMix` directly with `cacheRead: ONE_MILLION`, but that test exercises the function in isolation — it is not proof the production seam (`predictCost` → `cli.ts` → an operator's terminal) ever depends on the rate.
+
+Why it is silent: nothing in `CEILINGS` (the seven residuals the row is required to disclose) mentions that cache-read tokens are never priced. The model-rung ceiling ("Priced at the first rung of `CLAUDE_MODEL_LADDER`") is the honest analogue for Sonnet/Opus and it *is* disclosed — this one is not. An operator has no way to learn, from the row or the docs shipped with it, that half of one measured rate is decorative.
+
+This is the same shape as the previously-rejected defect (a rate reachable only from a test, not from the one caller that matters), narrowed to one field instead of three.
+
+**2. `cmdChecklist` compares the raw `--ticket` flag against a trimmed backlog key, bypassing the package's own blank-check discipline.**
+`packages/campaign/src/cli.ts`, `cmdChecklist`.
+
+```
+const found = selection.chosen.find((c) => c.ticket.ticketKey === ticket);
+```
+
+`ticket` here is `requireFlag(flags, 'ticket', io)` — the CLI argument, never passed through `requireVisibleText`. Every `ticketKey` on the `selection.chosen` side *has* been trimmed, at parse time, in `select.ts`'s `parseTicket`. If an operator's shell passes a trailing-space or invisible-codepoint ticket value (a real risk given `text.ts` exists specifically because such codepoints survive `.trim()` silently), the comparison fails even though the two keys are "the same ticket" by this package's own normalisation rule.
+
+This fails closed — a false "not in window" refusal rather than a silent wrong match — so it is lower severity than finding 1, and it does not reproduce the finding-12 failure mode (two rows for one key). Flagging because the module went to unusual lengths (three-file dedup, code-point-level regex) to make one blank check the single source of truth, and this call site is the one place that truth is not consulted.
+
+**3. Sonnet and Opus rates are exercised in production nowhere, and this is disclosed — noted, not a defect.**
+`packages/campaign/src/predicted-cost.ts`: `const model = CLAUDE_MODEL_LADDER[0];` is the only model `predictCost` ever prices. Confirmed by trace. This matches the ceiling text ("Priced at the first rung of `CLAUDE_MODEL_LADDER`. Escalation is gate-driven..."), so it is an honestly-labelled gap, not a silent one. Recording it only to contrast with finding 1, which is the same shape of gap left undisclosed.
+
+---
+
+**Executed vs. read:** everything above is from reading the supplied source and tracing call paths by hand (`scaleMixTo`, `priceTokenMix`, `predictCost`, `cli.ts`). I did not run `npm test` or execute any code — I have no shell access to this repository in this session, only the pasted source. Findings 1 and 3 are traced fully closed (every call site of `priceTokenMix` and `scaleMixTo` within the pasted files is accounted for); finding 2 is traced closed within `cli.ts` as given.
+
+**Could not verify:** the pre-refutation version of the three test files (so (c) is unconfirmed either way); `docs/decisions/0005-effective-tokens.md §A.6`'s cited Haiku range (`1.045`–`1.580`), which the test bounds against but which was not in the supplied source; `test/cli-commands.test.ts`, referenced but not included, so `registeredCommands`'s switch-statement cross-check is unverified; whether any file outside the pasted set (e.g. `scripts/campaign-select.mjs`) calls `priceTokenMix` or `scaleMixTo` with a non-zero `cacheRead` mix — the docstring on `cli.ts` implies `scripts/campaign-select.mjs` is a three-line delegate to `runCampaignCli`, which would make finding 1 hold at that seam too, but the script itself was not supplied.
+EXIT=0

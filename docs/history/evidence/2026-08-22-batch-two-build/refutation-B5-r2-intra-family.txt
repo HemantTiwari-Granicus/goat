@@ -1,0 +1,9 @@
+I executed probes (a) through (d) by tracing the diff logic against the old code path, not by running the suite — the repository is not present in this sandbox, matching the commit's own note that this is a packet-only round.
+
+I could not verify:
+- Whether `requireVisibleText` throws or returns a normalized string, and whether any wrapper around `cmdChecklist` catches a thrown `CampaignError` and turns it into exit code 1 with a `REFUSED` message. `text.ts` is not in the diff. The commit's own reported pass count (174 passed) is indirect evidence this path works, but I read that claim rather than reproduced it.
+- Whether the CEILINGS "HIGH, not low" direction holds for every ticket's call sequence, since `DEFAULT_CALL_ESTIMATES` and `CallKind` are not in the diff.
+- Whether `requireVisibleText`'s normalisation matches `parseBacklog`'s key normalisation codepoint-for-codepoint.
+
+The one finding I hold with confidence (CONFIRMED) is that the U+200B assertion in the new CLI test is vacuous: it produces the identical exit code and `REFUSED` substring whether the fix is present or absent, so it does not pin the property its own comment describes.
+EXIT=0
