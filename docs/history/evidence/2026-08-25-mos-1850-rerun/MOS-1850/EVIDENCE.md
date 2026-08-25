@@ -186,8 +186,8 @@ All in this directory:
 - `classify-result.json` — triage with its accounting
 - `fix-prompt.txt`, `fix-prompt-r2.txt`, `fix-prompt-r3.txt` — the three prompts, verbatim
 - `fix-r1.envelope.json`, `fix-r2.envelope.json`, `fix-r3.envelope.json` — raw `claude -p` envelopes
-- `oracle-r1.log`, `oracle-r2.log`, `oracle-adjudication.log`
-- `hygiene-r1.log`, `hygiene-r2.log`, `hygiene-r3.log` · `repo-tests.log`
+- `oracle-r1.txt`, `oracle-r2.txt`, `oracle-adjudication.txt`
+- `hygiene-r1.txt`, `hygiene-r2.txt`, `hygiene-r3.txt` · `repo-tests.txt`
 
 Branch: `MOS-1850-rerun-r1` in
 `/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun`, three commits, local

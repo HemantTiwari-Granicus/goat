@@ -1,0 +1,13 @@
+diff hygiene — 1 file(s) changed (1 source), 5a5bad07...HEAD
+
+FAIL  line endings — 1 file(s) disagree with 5a5bad07:
+        crlf -> lf   packages/mosaic/src/components/Checkbox/Checkbox.tsx
+      Every line in these files re-renders as changed, which inflates the diff and
+      makes pre-existing code read as authored. Restore them; it is not a content change.
+FAIL  diff size — 59/58 with whitespace, 1/0 without (117.00x)
+ok    comments — 0 added comment line(s), threshold 8
+ok    disabled code — no added line looks like commented-out code
+WARN  deprecations — 0 rules to apply. 1 package(s) resolved (react) and none declares a migration-shaped deprecation.
+      The check ran; it had nothing to say. That is not the same as a clean result.
+
+FAILED — 1 file(s) changed line endings; whitespace inflates the diff 117.00x

@@ -1,0 +1,453 @@
+
+> @simpleview/sv-mosaic@46.1.0 test /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic
+> vitest --config='./src/__tests__/vite.config.mts'
+
+▲ [WARNING] Cannot find base config file "@tsconfig/node20/tsconfig.json" [tsconfig.json]
+
+    ../../../../../jsconfig.json:2:12:
+      2 │   "extends": "@tsconfig/node20/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+[1m[46m RUN [49m[22m [36mv4.0.18 [39m[90m/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic[39m
+
+
+> @simpleview/sv-mosaic@46.1.0 lint /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic
+> eslint .
+
+
+> @simpleview/sv-mosaic@46.1.0 types /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic
+> tsc --noEmit
+
+ [32m✓[39m src/__tests__/components/DataViewFilterText/DataViewFilterTextDropdownContent.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 720[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Drawers/Drawers.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1165[2mms[22m[39m
+     [33m[2m✓[22m[39m should render the drawers [33m 337[2mms[22m[39m
+     [33m[2m✓[22m[39m should remove the draw from the render entirely once the exiting animation has finished [33m 532[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldRadio/FormFieldRadio.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 961[2mms[22m[39m
+     [33m[2m✓[22m[39m should render the radio items when options provided is an asynchronous function [33m 604[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldDropdown/FormFieldDropdown.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 972[2mms[22m[39m
+     [33m[2m✓[22m[39m should fetch options based on the asynchronous get options callback [33m 565[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldAddress/AddressAutocomplete/AddressAutocompleteField.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 949[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataViewFilterMultiselect/DataViewFilterMultiselect.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 1133[2mms[22m[39m
+     [33m[2m✓[22m[39m should display the filter popover when clicked and hide it again when escape is pressed [33m 354[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldAdvancedSelection/FormFieldAdvancedSelection.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1191[2mms[22m[39m
+     [33m[2m✓[22m[39m should not display the add button if select limit is provided and the limit has been reached [33m 572[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewFilters/DataViewFilters.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 1285[2mms[22m[39m
+     [33m[2m✓[22m[39m should open the filters popover list when the filters button is clicked and close it again [33m 346[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldCheckbox/FormFieldCheckbox.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1838[2mms[22m[39m
+     [33m[2m✓[22m[39m should fetch options based on the asynchronous get options callback [33m 567[2mms[22m[39m
+     [33m[2m✓[22m[39m should append the current value items as checkboxes if they don't already exist in the options fetched [33m 564[2mms[22m[39m
+     [33m[2m✓[22m[39m should fire the on change handler when checkbox items are checked or unchecked [33m 558[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataViewFilterMultiselect/DataViewFilterMultiselectDropdownContent.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 1920[2mms[22m[39m
+     [33m[2m✓[22m[39m should debounce the get options handler with the correct limit, state and keyword when the keyword is changed [33m 407[2mms[22m[39m
+     [33m[2m✓[22m[39m should fire get options handler with an undefined keyword when the keyword is an empty string [33m 342[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewColumDrawer/DataViewColumnDrawerContent.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 574[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataViewFilterSingleSelect/DataViewFilterSingleSelect.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 412[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldDate/DatePicker/DatePicker.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 491[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldAddress/AddressAutocomplete/AddressAutocomplete.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 733[2mms[22m[39m
+     [33m[2m✓[22m[39m should render the suggestions container when the text field receives focus and close it again on backdrop close [33m 303[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldAdvancedSelection/AdvancedSelectionDrawer.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 801[2mms[22m[39m
+     [33m[2m✓[22m[39m should filter synchronous options shortly after a keyword is entered [33m 407[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Button/Button.test.tsx [2m([22m[2m26 tests[22m[2m)[22m[33m 661[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataViewFilterDate/DataViewFilterDateDropdownContent.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 889[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldDate/FormFieldDate.validation.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 1155[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldNumberTable/FormFieldNumberTable.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 816[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/TopSummary/TopSummary.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 398[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldDate/FormFieldDate.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 582[2mms[22m[39m
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/__tests__/components/Field/FormFieldMatrix/FormFieldMatrix.test.tsx
+  121:3  warning  React Hook useMemo has a missing dependency: 'addRow'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/__tests__/components/Field/FormFieldNumberTable/FormFieldNumberTable.test.tsx
+  51:3  warning  React Hook useMemo has missing dependencies: 'displaySumColumn', 'displaySumRow', and 'useNumberFormatter'. Either include them or remove the dependency array. Outer scope values like 'mockNumberTableData' aren't valid dependencies because mutating them doesn't re-render the component  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/__tests__/components/Field/FormFieldTestType.tsx
+  7:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  7:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  7:50  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/__tests__/transforms/column_transforms.test.tsx
+  89:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/__tests__/utils/array/arrayDifference.test.ts
+  6:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  7:11  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  8:16  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  8:29  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  9:11  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/__tests__/utils/dataViewTools.test.ts
+   18:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   30:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   45:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   48:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   88:48  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   97:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  135:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/__tests__/utils/object/isPlainObject.test.ts
+  7:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Chip/ChipTypes.tsx
+  22:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  26:22  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Content/Content.tsx
+  61:5  warning  React Hook useMemo has a missing dependency: 'columns'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/DataView/DataViewDisplayGrid/DataViewDisplayGridTypes.ts
+  13:24  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/DataView/DataViewDisplayGridSortControl/DataViewDisplayGridSortControl.tsx
+  39:5  warning  React Hook useCallback has a missing dependency: 'props'. Either include it or remove the dependency array. However, 'props' will change when *any* prop changes, so the preferred fix is to destructure the 'props' object outside of the useCallback call and refer to those specific props inside useCallback  react-hooks/exhaustive-deps
+  48:5  warning  React Hook useCallback has a missing dependency: 'props'. Either include it or remove the dependency array. However, 'props' will change when *any* prop changes, so the preferred fix is to destructure the 'props' object outside of the useCallback call and refer to those specific props inside useCallback  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/DataView/DataViewLimit/DataViewControlLimit.tsx
+  16:5  warning  React Hook useCallback has a missing dependency: 'props'. Either include it or remove the dependency array. However, 'props' will change when *any* prop changes, so the preferred fix is to destructure the 'props' object outside of the useCallback call and refer to those specific props inside useCallback  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/DataView/DataViewTr/DataViewTrTypes.ts
+  15:23  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/DataView/example/MultiSelectHelper.ts
+  33:33  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/DataViewFilterDate/DataViewFilterDateDropdownContent.tsx
+   97:5  warning  React Hook useCallback has a missing dependency: 'props'. Either include it or remove the dependency array. However, 'props' will change when *any* prop changes, so the preferred fix is to destructure the 'props' object outside of the useCallback call and refer to those specific props inside useCallback  react-hooks/exhaustive-deps
+  123:5  warning  React Hook useCallback has a missing dependency: 'props'. Either include it or remove the dependency array. However, 'props' will change when *any* prop changes, so the preferred fix is to destructure the 'props' object outside of the useCallback call and refer to those specific props inside useCallback  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/DataViewFilterMultiselect/DataViewFilterMultiselect.tsx
+  46:5  warning  React Hook useEffect has missing dependencies: 'props.args' and 'value'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/DataViewFilterMultiselect/DataViewFilterMultiselectTypes.ts
+   8:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  29:20  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  29:34  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  29:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/DataViewFilterSingleSelect/DataViewFilterSingleSelect.tsx
+  37:5  warning  React Hook useEffect has missing dependencies: 'props.args', 'state', and 'value'. Either include them or remove the dependency array. You can also do a functional update 'setState(s => ...)' if you only need 'state' in the 'setState' call  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/DataViewFilterText/DataViewFilterText.tsx
+  48:5  warning  React Hook useMemo has a missing dependency: 'props'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/DataViewFilterText/DataViewFilterTextTypes.ts
+  12:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/DataViewPrimaryFilter/DataViewPrimaryFilterTypes.ts
+  10:17  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Downloader/Downloader.tsx
+  27:5  warning  React Hook useCallback has a missing dependency: 'url'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Drawer/Drawer.tsx
+  44:5  warning  React Hook useEffect has a missing dependency: 'state'. Either include it or remove the dependency array. You can also do a functional update 'setState(s => ...)' if you only need 'state' in the 'setState' call  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Field/FieldTypes.tsx
+   28:39   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   28:48   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   28:57   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   41:56   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   45:16   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   66:13   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  108:41   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  116:25   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  178:27   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  178:135  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  195:22   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  199:24   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  224:53   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  224:105  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  252:35   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  252:43   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  253:35   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  253:43   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  264:65   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  264:85   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Field/FormFieldAddress/AddressAutocomplete/AddressAutocompleteTypes.ts
+  9:20  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Field/FormFieldAddress/AddressDrawer/AddressDrawer.tsx
+  51:72  warning  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any
+  52:5   warning  React Hook useEffect has a missing dependency: 'handleUnsavedChanges'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Field/FormFieldAdvancedSelection/FormFieldAdvancedSelection.tsx
+  64:5  warning  React Hook useCallback has a missing dependency: 'onBlur'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Field/FormFieldCode/FormFieldCodeTypes.tsx
+  152:71  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Field/FormFieldColor/FormFieldColor.tsx
+  22:7  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Field/FormFieldGroup/FormFieldGroupTypes.ts
+  10:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Field/FormFieldMapCoordinates/FormFieldMapCoordinates.tsx
+  101:5  warning  React Hook useMemo has a missing dependency: 'removeLocation'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Field/FormFieldMapCoordinates/Map/MarkerFollower.tsx
+  55:5  warning  React Hook useEffect has missing dependencies: 'focusZoom', 'initialCenter', and 'shouldPanRef'. Either include them or remove the dependency array. Mutable values like 'shouldPanRef.current' aren't valid dependencies because mutating them doesn't re-render the component  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Field/FormFieldMapCoordinates/MapCoordinatesDrawer/MapCoordinatesDrawer.tsx
+  124:5  warning  React Hook useEffect has a missing dependency: 'setFieldValue'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Field/FormFieldNumberTable/FormFieldNumberTable.tsx
+   75:5   warning  React Hook useEffect has missing dependencies: 'displaySumColumn', 'inputSettings.columns', and 'inputSettings.rows'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  136:24  warning  Unexpected any. Specify a different type                                                                                                                                  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Field/FormFieldTextEditor/FormFieldTextEditorTypes.tsx
+  157:24  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Field/FormFieldTextEditor/NodeForm/NodeForm.tsx
+  17:11  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/FieldWrapper/FieldWrapper.tsx
+  33:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  49:31  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  74:47  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Form/Field/Field.tsx
+  44:39  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  44:53  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Form/FormTypes.tsx
+  28:37  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  51:47  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  51:75  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  53:47  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  53:75  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Form/useForm/types.ts
+   17:9    warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   18:18   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   49:21   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   50:29   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   84:64   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   86:48   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   87:46   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   92:23   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  183:77   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  183:88   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  183:126  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  183:137  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  208:29   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  209:21   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  231:28   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  250:9    warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  251:21   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  252:11   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  253:17   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  254:29   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  258:56   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Form/useForm/utils/getFieldValue.ts
+  12:9   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  36:60  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  36:80  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Title/TitleWrapperTypes.ts
+  7:31  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/components/Typography/Typography.tsx
+  50:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/transforms/column_transforms.tsx
+  110:56  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/utils/JSONDB.ts
+  13:23  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/utils/array/toggle.ts
+  4:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/utils/form/cleanValue.ts
+  3:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/utils/form/defaultHasValue.ts
+  1:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1:66  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/utils/form/defaultValueTransform.ts
+  3:48  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  7:48  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/utils/form/validators.ts
+   90:33   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   90:59   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   90:74   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   90:94   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   90:126  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  144:62   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  144:91   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  165:58   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  191:40   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  191:48   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  191:110  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  215:58   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  254:61   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  278:43   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  278:67   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  278:82   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  278:102  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  297:43   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  297:67   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  297:82   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  297:102  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/utils/hooks/useMosaicSettings.ts
+  20:54  warning  React Hook useMemo has a missing dependency: 'i18nNamespace'. Either include it or remove the dependency array                                   react-hooks/exhaustive-deps
+  31:5   warning  React Hook useMemo has missing dependencies: 'i18nInitialLocale', 'i18nNamespace', and 'ns'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/utils/hooks/useWhatChanged.ts
+  4:54  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  8:48  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  8:62  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+✖ 145 problems (0 errors, 145 warnings)
+
+[90mstderr[2m | src/__tests__/components/DataViewFilterText/DataViewFilterText.test.tsx[2m > [22m[2m/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/__tests__/components/DataViewFilterText[2m > [22m[2mshould throw if the comparison default provided is not in the list of valid comparisons
+[22m[39mPromise returned by `expect(actual).rejects.toThrow(expected)` was not awaited. Vitest currently auto-awaits hanging assertions at the end of the test, but this will cause the test to fail in Vitest 3. Please remember to await the assertion.
+    at /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/__tests__/components/DataViewFilterText/DataViewFilterText.test.tsx:39:61
+
+ [32m✓[39m src/__tests__/quality/linter.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 5432[2mms[22m[39m
+     [33m[2m✓[22m[39m Run linter to check code style [33m 5432[2mms[22m[39m
+[90mstderr[2m | src/__tests__/components/DataView/DataView.test.tsx[2m > [22m[2m/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/__tests__/components/DataView[2m > [22m[2mshould throw if an unknown view option is provided
+[22m[39mPromise returned by `expect(actual).rejects.toThrow(expected)` was not awaited. Vitest currently auto-awaits hanging assertions at the end of the test, but this will cause the test to fail in Vitest 3. Please remember to await the assertion.
+    at /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/__tests__/components/DataView/DataView.test.tsx:255:54
+
+[90mstderr[2m | src/__tests__/components/DataView/DataView.test.tsx[2m > [22m[2m/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/__tests__/components/DataView[2m > [22m[2mshould throw if the display provided is not in the list of available displays
+[22m[39mPromise returned by `expect(actual).rejects.toThrow(expected)` was not awaited. Vitest currently auto-awaits hanging assertions at the end of the test, but this will cause the test to fail in Vitest 3. Please remember to await the assertion.
+    at /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/__tests__/components/DataView/DataView.test.tsx:263:79
+
+[90mstderr[2m | src/__tests__/components/DataView/DataView.test.tsx[2m > [22m[2m/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/__tests__/components/DataView[2m > [22m[2mshould throw if any of the active columns provided is not in the columns list provided
+[22m[39mPromise returned by `expect(actual).rejects.toThrow(expected)` was not awaited. Vitest currently auto-awaits hanging assertions at the end of the test, but this will cause the test to fail in Vitest 3. Please remember to await the assertion.
+    at /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/__tests__/components/DataView/DataView.test.tsx:271:53
+
+ [32m✓[39m src/__tests__/components/DataViewFilterText/DataViewFilterText.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 493[2mms[22m[39m
+     [33m[2m✓[22m[39m should display the filter popover when clicked and hide it again when escape is pressed [33m 359[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewPagerPopover/DataViewPagerPopover.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 584[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldAddress/AddressDrawer/AddressDrawer.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 2465[2mms[22m[39m
+     [33m[2m✓[22m[39m should fire the on save handler when the form is submitted [33m 1639[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldAddress/AddressStateField/AddressStateField.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 373[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldTime/TimeField/TimeField.validation.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 400[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataView.test.tsx [2m([22m[2m30 tests[22m[2m)[22m[33m 873[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataViewFilterDate/DataViewFilterDate.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 565[2mms[22m[39m
+     [33m[2m✓[22m[39m should display the filter popover when clicked and hide it again when escape is pressed [33m 456[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldMapCoordinates/MapCoordinates.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 582[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Drawer/Drawer.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 388[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewControlLimit/DataViewControlLimit.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 326[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldTime/TimeField/TimeField.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 304[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataViewFilterNumber/DataViewFilterNumber.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 472[2mms[22m[39m
+     [33m[2m✓[22m[39m should display the filter popover when clicked and hide it again when escape is pressed [33m 359[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/ChipList/ChipList.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 233[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataViewFilterNumber/DataViewFilterNumberDropdownContent.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 426[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewDisplayGridSortControl/DataViewDisplayGridSortControl.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 274[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewActionsButtonRow/DataViewActionsButtonRow.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 241[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldColor/FormFieldColor.test.tsx [2m([22m[2m7 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[32m 229[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewControlDisplay/DataViewControlDisplay.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 249[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewColumnControl/DataViewColumnControl.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 322[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewTHead/DataViewTHead.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 307[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataViewPrimaryFilter/DataViewPrimaryFilter.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 172[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewTitleBar/DataViewTitleBar.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 306[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Dialog/Dialog.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 155[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldPhone/FormFieldPhone.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 220[2mms[22m[39m
+[90mstderr[2m | src/__tests__/components/DataView/DataViewDisplayGrid/DataViewDisplayGrid.test.tsx[2m > [22m[2m/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/__tests__/components/DataView/DataViewDisplayGrid[2m > [22m[2mshould throw if no grid column map is provided
+[22m[39mPromise returned by `expect(actual).rejects.toThrow(expected)` was not awaited. Vitest currently auto-awaits hanging assertions at the end of the test, but this will cause the test to fail in Vitest 3. Please remember to await the assertion.
+    at /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/__tests__/components/DataView/DataViewDisplayGrid/DataViewDisplayGrid.test.tsx:46:52
+
+ [32m✓[39m src/__tests__/components/CheckboxList/CheckboxList.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 133[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldText/FormFieldText.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 209[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldChips/FormFieldChips.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 179[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewDisplayGrid/DataViewDisplayGrid.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 255[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldTextEditor/FormFieldTextEditor.test.tsx [2m([22m[2m26 tests[22m[2m)[22m[33m 4870[2mms[22m[39m
+     [33m[2m✓[22m[39m should render the correct elements when bold is chosen [33m 391[2mms[22m[39m
+     [33m[2m✓[22m[39m should render the correct elements when strikethrough is chosen [33m 395[2mms[22m[39m
+     [33m[2m✓[22m[39m should render the correct elements when an image is added [33m 433[2mms[22m[39m
+     [33m[2m✓[22m[39m should render the correct elements when a link is added [33m 436[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewTr/DataViewTr.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 264[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewViewControls/DataViewViewControls.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 128[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/ButtonRow/ButtonRow.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[32m 158[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldTextEditor/FloatingToolbar.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 250[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewPager/DataViewPager.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 195[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Chip/Chip.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[32m 78[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Card/Card.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[32m 143[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Downloader/Downloader.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 143[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Toggle/Toggle.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 99[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Tooltip/Tooltip.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 136[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewActionsRow/DataViewActionsRow.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[32m 196[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/utils/createContainedBlurHandler.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewTBody/DataViewTBody.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 152[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Content/ContentFieldTooltip.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 113[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Content/Content.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[32m 90[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Checkbox/Checkbox.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 122[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewBulkActionsButtonsRow/DataViewBulkActionsButtonsRow.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 166[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/SideNav/SideNav.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[32m 134[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/PageHeader/PageHeader.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 86[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldToggle/FormFieldToggle.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Content/ContentField.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/FieldWrapper/FieldWrapper.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 72[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewTd/DataViewTd.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[32m 64[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/RadioButton/RadioButton.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 81[2mms[22m[39m
+[90mstderr[2m | src/__tests__/components/DataView/DataViewColumDrawer/DataViewColumnDrawerColumn.test.tsx[2m > [22m[2m/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/__tests__/components/DataView/DataViewColumDrawer[2m > [22m[2mshould throw an error if the name of the column is not found amongst the list of all columns
+[22m[39mPromise returned by `expect(actual).rejects.toThrow(expected)` was not awaited. Vitest currently auto-awaits hanging assertions at the end of the test, but this will cause the test to fail in Vitest 3. Please remember to await the assertion.
+    at /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1850-rerun/packages/mosaic/src/__tests__/components/DataView/DataViewColumDrawer/DataViewColumnDrawerColumn.test.tsx:36:42
+
+ [32m✓[39m src/__tests__/components/DataView/DataViewColumDrawer/DataViewColumnDrawerColumn.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldUpload/FormFieldUpload.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 96[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Snackbar/Snackbar.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 129[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Spinner/Spinner.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m src/__tests__/utils/dom/getHtmlCharacterCount.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/__tests__/utils/dom/isEmptyDOM.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewColumDrawer/DataViewColumnDrawerColumns.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 78[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewBulkAllBar/DataViewBulkAllBar.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m src/__tests__/utils/form/validators.dateTime.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldUpload/FileCard/FileCard.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 94[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldRaw/FormFieldRaw.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Blank/Blank.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewDisplayList/DataViewDisplayList.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m src/__tests__/utils/dom/escapeHtmlSpace.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/__tests__/types/isReactElement.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldTextEditor/Extensions/Script.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/DataViewColumDrawer/ColumnItem.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/DataView/dataViewTools.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m src/__tests__/utils/dom/createElem.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/__tests__/utils/array/arrayChunks.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/__tests__/utils/dataViewTools.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/__tests__/utils/object/isPlainObject.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldAddress/utils/addressesAreEqual.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m src/__tests__/utils/date/parseTime.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Drawers/CalculateAnimationState.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m src/__tests__/types/isReactNode.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/__tests__/utils/object/merge.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m src/__tests__/utils/array/toggle.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/__tests__/utils/date/isSameTime.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Form/useForm/getFieldPaths.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/utils/getIsPartiallyFilled.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m src/__tests__/utils/string/classnames.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m src/__tests__/utils/array/arrayDifference.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m src/__tests__/utils/date/dateToTimeString.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m src/__tests__/utils/string/escapeRegexp.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldColor/colorUtils.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldAddress/utils/getAddressFields.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Form/useForm/reducers.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Form/Form.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldMatrix/FormFieldMatrix.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m src/__tests__/transforms/column_transforms.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Form/useForm/utils/sanitizeFieldDefs.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [2m[90m↓[39m[22m src/__tests__/components/Field/FormFieldNumber/FormFieldNumber.test.tsx [2m([22m[2m17 tests[22m[2m | [22m[33m17 skipped[39m[2m)[22m
+ [32m✓[39m src/__tests__/components/Field/fieldUtils.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+ [32m✓[39m src/__tests__/quality/types.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 13962[2mms[22m[39m
+     [33m[2m✓[22m[39m Check types [33m 13962[2mms[22m[39m
+ [32m✓[39m src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx [2m([22m[2m19 tests[22m[2m)[22m[33m 18459[2mms[22m[39m
+     [33m[2m✓[22m[39m should default type allowances to 1 of each if no type limits are provided [33m 6462[2mms[22m[39m
+     [33m[2m✓[22m[39m should allow up to the number of amounts per type for each type if provided [33m 5447[2mms[22m[39m
+     [33m[2m✓[22m[39m should allow up to the number of amounts of a specific type if provided [33m 1147[2mms[22m[39m
+     [33m[2m✓[22m[39m should allow varied amounts of specified address types [33m 1820[2mms[22m[39m
+     [33m[2m✓[22m[39m should allow specific types to be limited and default the rest to amounts per type [33m 2507[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m120 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (121)[39m
+[2m      Tests [22m [1m[32m717 passed[39m[22m[2m | [22m[33m18 skipped[39m[90m (735)[39m
+[2m   Start at [22m 09:35:14
+[2m   Duration [22m 22.87s[2m (transform 11.62s, setup 12.11s, import 84.98s, tests 77.99s, environment 42.47s)[22m
+

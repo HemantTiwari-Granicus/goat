@@ -1,0 +1,10 @@
+diff hygiene — 3 file(s) changed (2 source), 5a5bad07...HEAD
+
+ok    line endings — all 3 file(s) match 5a5bad07
+ok    diff size — 102/0, 1.00x the whitespace-ignoring size
+ok    comments — 0 added comment line(s), threshold 8
+ok    disabled code — no added line looks like commented-out code
+WARN  deprecations — 0 rules to apply. 1 package(s) resolved (react) and none declares a migration-shaped deprecation.
+      The check ran; it had nothing to say. That is not the same as a clean result.
+
+PASSED — no blocking hygiene finding. Warnings above still want a human.
