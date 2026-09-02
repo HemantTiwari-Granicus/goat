@@ -17,6 +17,8 @@
   "devDependencies": {
     "@types/node": "^22.10.5",
     "@wcag-bot/cli": "workspace:*",
+    "@wcag-bot/fix-agent": "workspace:*",
+    "@wcag-bot/project-profile": "workspace:*",
     "tsx": "^4.19.2",
     "turbo": "^2.10.10",
     "typescript": "^5.7.2",

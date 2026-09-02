@@ -15,6 +15,39 @@
  * a runner that papered over that would ship the confident wrong fix instead.
  *
  * Only `PASS` + vacuity-guarded + G5-clean produces a patch.
+ *
+ * ## It requires a substrate that WATCHES SOURCE. Read this before pointing it
+ * ## at a component library.
+ *
+ * Steps 9 and 10 write a patch, revert it, and re-read the **served** app to
+ * check the defect comes back. Between the write and the read they wait, on the
+ * stated assumption that *"a dev server rebuilds on its own schedule"* (see the
+ * settle comment further down this file). That assumption is a **requirement**,
+ * and it is not universally true.
+ *
+ * Measured 2026-08-25 on sv-mosaic: `packages/storybook` depends on
+ * `@simpleview/sv-mosaic: workspace:*`, whose `exports` resolve to `dist/esm`,
+ * and neither `vite.config.ts` nor `.storybook/main.ts` aliases the package to
+ * `src`. Storybook serves **prebuilt** output, and `build:esm` is a manual step,
+ * not a watch. Pointed at that project, this runner waits for a rebuild that
+ * never happens and reports a fail-closed verdict against a fix that is real.
+ *
+ * **The direction is safe — a false FAIL, never a false pass — but the
+ * diagnosis is wrong, and a reader would blame the fix.**
+ *
+ * Two ways to satisfy the requirement:
+ *
+ * 1. **Serve a watching substrate.** For mosaic that is `pnpm host:dev`, which
+ *    runs `build:esm` and then the library's own `tspc --watch` alongside
+ *    storybook. Plain `storybook dev` is not enough.
+ * 2. **Use the acceptance harness instead.** `eval/mosaic/acceptance.mjs`
+ *    rebuilds each arm itself, which is precisely why B3-minimal names it as
+ *    the OracleRunner rather than reusing `wcag run`. That reasoning was not
+ *    written down anywhere before 2026-08-25.
+ *
+ * A project's answer is recorded, per project, in
+ * `@wcag-bot/project-profile`'s `ui.substrate.watchesSource` — a required field
+ * with no default, because a default of `true` here is a claim nobody checked.
  */
 import {
   checkScope,

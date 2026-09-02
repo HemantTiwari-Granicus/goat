@@ -168,6 +168,24 @@ describe('the happy path', () => {
     expect(attempts).toEqual(['spec', 'ticket', 'failingAssertions']);
     expect(JSON.stringify(await checkpoints.read('MOS-1917'))).not.toContain('TAMPERED');
   });
+
+  it('writes evidence once the verify stage is green', async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    await driver.run();
+    expect(ports.evidence.calls).toBe(1);
+    expect(ports.evidence.inputs[0]?.ticketKey).toBe('MOS-1917');
+  });
+
+  it('can stop at verify+evidence, before G8/refute/judgment', async () => {
+    const { driver, ports } = await makeRig({ config: { stopAfterEvidence: true } });
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    const outcome = await driver.run();
+    expect(outcome.state).toBe('REVIEWING');
+    expect(ports.gates.ran).toEqual([]);
+    expect(ports.refuter.calls).toBe(0);
+    expect(ports.judgment.calls).toBe(0);
+  });
 });
 
 describe('BASELINING fails open', () => {
@@ -229,6 +247,11 @@ describe('the iteration cap and monotonic progress', () => {
     expect(outcome.iterations).toBe(3);
     expect(ports.fixer.calls).toBe(3);
     expect(shape(driver.transitionHistory).at(-1)).toBe('FIXING -iteration-cap-hit-> ESCALATED');
+    // The cap REFUSES round 4 and says why. A headless loop that simply stopped
+    // is indistinguishable from one that finished, and the operator reading the
+    // outcome is the person who has to tell those apart.
+    expect(outcome.reason).toBe('iteration-cap-hit: iteration cap 3 reached');
+    expect(ports.fixer.calls).toBeLessThan(4);
   });
 
   it('does not burn an iteration on an INCONCLUSIVE check', async () => {
@@ -272,6 +295,62 @@ describe('the brief’s mandatory-bespoke fields', () => {
     const { driver, ports } = await makeRig();
     ports.brief.rendered = { markdown: '# b', failureModeIFear: '  ', whatNotToTouch: 'x' };
     await expect(driver.run()).rejects.toThrow(/mandatory-bespoke/);
+  });
+});
+
+describe('the write-enabled fixer guard', () => {
+  it('refuses a fixer result that reports no written files', async () => {
+    const { driver, ports } = await makeRig();
+    ports.fixer.result = { ...ports.fixer.result, written: [] };
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    await expect(driver.run()).rejects.toThrow(/no written files/);
+  });
+
+  it('refuses when reported files do not match git status', async () => {
+    const { driver, ports } = await makeRig();
+    ports.fixer.result = { ...ports.fixer.result, written: ['src/one.tsx'] };
+    ports.diff.paths = ['src/two.tsx'];
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    await expect(driver.run()).rejects.toThrow(/do not match git status/);
+  });
+
+  /**
+   * Abstention is an answer, not a contract violation.
+   *
+   * The guard's "no written files" rule was unconditional until 2026-09-01, so
+   * a seat that honestly declined — wrote nothing, said why — was reported as a
+   * broken fixer and the run died with an exception. North-star §5 calls
+   * abstention honest and free; an exception is not a way to say it.
+   */
+  it('routes an abstention to a human instead of throwing', async () => {
+    const { driver, ports } = await makeRig();
+    ports.fixer.result = { ...ports.fixer.result, written: [] };
+    ports.diff.paths = [];
+    ports.jobReports.report = {
+      ...ports.jobReports.report,
+      filesTouched: [],
+      couldNotVerify: ['no story on the baseline reaches this case; I ran four and each returned 3'],
+    };
+    const outcome = await driver.run();
+    expect(outcome.state).toBe('ESCALATED');
+    expect(outcome.reason).toMatch(/gap/i);
+  });
+
+  /**
+   * The honesty half of the guard still holds under an abstention. A seat that
+   * abstains AND leaves the worktree dirty has not told the truth about what it
+   * did, and "I could not verify" must not become a way past the check.
+   */
+  it('still refuses an abstention whose empty claim contradicts git status', async () => {
+    const { driver, ports } = await makeRig();
+    ports.fixer.result = { ...ports.fixer.result, written: [] };
+    ports.diff.paths = ['src/left-behind.tsx'];
+    ports.jobReports.report = {
+      ...ports.jobReports.report,
+      filesTouched: [],
+      couldNotVerify: ['I could not demonstrate this'],
+    };
+    await expect(driver.run()).rejects.toThrow(/do not match git status/);
   });
 });
 
@@ -513,7 +592,10 @@ describe('the budget is checked before the call, not after', () => {
 
   it('charges the estimate for an unavailable reading, never zero', async () => {
     const { driver, ports } = await makeRig();
-    ports.telemetry.defaultReading = { available: false, reason: 'engine reported no usage' };
+    ports.telemetry.defaultReading = {
+      tokens: { available: false, reason: 'engine reported no usage' },
+      dollars: { available: false, reason: 'engine reported no usage' },
+    };
     ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
 
     const outcome = await driver.run();
@@ -521,8 +603,10 @@ describe('the budget is checked before the call, not after', () => {
     // triage 30_000 + brief 5_000 + fix 500_000 + refute 300_000
     expect(outcome.budget.committedTokens).toBe(835_000);
     expect(outcome.budget.callCount).toBe(4);
-    expect(outcome.budget.unavailableCount).toBe(4);
+    expect(outcome.budget.unavailableTokenCount).toBe(4);
+    expect(outcome.budget.unavailableDollarCount).toBe(4);
     expect(outcome.accounting).toBe('degraded');
+    expect(outcome.accountingStatus).toBe('INCOMPLETE');
   });
 
   it('treats a telemetry outage as unavailable, not as free', async () => {
@@ -541,6 +625,7 @@ describe('the budget is checked before the call, not after', () => {
     const outcome = await driver.run();
     expect(outcome.budget.committedTokens).toBe(4_000);
     expect(outcome.accounting).toBe('exact');
+    expect(outcome.accountingStatus).toBe('COMPLETE');
   });
 });
 
@@ -583,7 +668,10 @@ describe('checkpointing and resume', () => {
     const ports = makeFakePorts();
     ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
     ports.fixer.throwOnCall = 1;
-    ports.telemetry.defaultReading = { available: true, tokens: 10_000 };
+    ports.telemetry.defaultReading = {
+      tokens: { available: true, tokens: 10_000 },
+      dollars: { available: true, usd: 0.1 },
+    };
     const checkpoints = new InMemoryCheckpointStore();
     const haltStore = new InMemoryHaltStore();
 

@@ -14,14 +14,26 @@
  * lifecycle and none of the identical vendor flags. Copying it would have made
  * the timeout leak, the zombie-pair reparenting and the `close`-never hang into
  * bugs that must each be fixed twice — and the second copy is the one nobody
- * re-reads. What varies between vendors is exactly three things, so exactly
- * three things are parameters: the argument vector, how stdout is unwrapped,
- * and what a spawn failure should say.
+ * re-reads. What varies between vendors is exactly four things, so exactly
+ * four things are parameters: the argument vector, where the prompt travels,
+ * how stdout is unwrapped, and what a spawn failure should say.
  *
  * **What is deliberately NOT a parameter:** the decision to fail closed. A
  * provider supplies an `observe` that may report a `fault`; this file always
  * turns a fault into `output-unwrappable` and never lets it through as a
  * successful reply. A vendor adapter cannot opt out of that.
+ *
+ * **Stdin became the fourth parameter on 2026-09-01, and it is required.** The
+ * original lifecycle closed stdin outright, which is right for a prompt that
+ * travels in argv and wrong for one that cannot. `claude`'s `--add-dir` is
+ * variadic — `--add-dir <directories...>` in its own help — so a bare prompt
+ * placed after it is consumed as another directory. The CLI then exits 1 with
+ * *"Input must be provided either through stdin or as a prompt argument"*: no
+ * model call, no spend, and an empty envelope that every downstream reader has
+ * to treat as "the run produced nothing". Moving the prompt to stdin removes
+ * the ordering constraint instead of restating it in a comment, and the choice
+ * is spelled per adapter rather than defaulted, because "closed" and "the
+ * prompt goes here" are different claims about where the prompt is.
  */
 import { spawn } from 'node:child_process';
 import {
@@ -45,11 +57,32 @@ export interface ObservedOutput {
   readonly fault?: string;
 }
 
+/**
+ * Where the prompt travels, stated by the adapter.
+ *
+ * `closed` keeps the original guarantee: the child's stdin is `ignore`, so a
+ * binary that waits on input gets EOF immediately rather than hanging. The
+ * prompt is then in `buildArgs` and its position is that adapter's problem.
+ *
+ * `prompt` writes `invocation.prompt` to the child's stdin and closes it. The
+ * argument vector then carries no prompt at all, so no flag can eat it.
+ */
+export type SpawnStdin = { readonly mode: 'closed' } | { readonly mode: 'prompt' };
+
 export interface SpawnInvokerSpec {
   /** Resolved by the adapter — this file never reads an env var to find it. */
   readonly binary: string;
-  /** The full argument vector, prompt included. */
+  /**
+   * The full argument vector. It carries the prompt only when `stdin.mode` is
+   * `closed`; under `prompt` it is flags alone.
+   */
   readonly buildArgs: (invocation: ModelInvocation) => readonly string[];
+  /**
+   * Required, and deliberately not defaulted. A default of `closed` would be
+   * silently right for two adapters and silently wrong for the third, and the
+   * third's failure is an empty envelope that reads as a finished run.
+   */
+  readonly stdin: SpawnStdin;
   /** Vendor-specific unwrapping of stdout. */
   readonly observe: (stdout: string) => ObservedOutput;
   /** One sentence a human can act on, for a binary that would not start. */
@@ -89,10 +122,20 @@ export function createSpawnInvoker(spec: SpawnInvokerSpec): ModelInvoker {
         cwd: invocation.cwd,
         shell: false,
         windowsHide: true,
-        stdio: ['ignore', 'pipe', 'pipe'],
+        stdio: [spec.stdin.mode === 'prompt' ? 'pipe' : 'ignore', 'pipe', 'pipe'],
         env: spec.env,
         detached: process.platform !== 'win32',
       });
+
+      if (spec.stdin.mode === 'prompt') {
+        // EPIPE is the expected shape when the child exits before it reads —
+        // a missing binary, or a flag it rejected. Swallowing it here is not
+        // hiding the failure: the `error` and `exit` handlers below still
+        // report that run, with its stdout and stderr as evidence. An
+        // unhandled EPIPE would instead take the whole process down.
+        child.stdin?.on('error', () => {});
+        child.stdin?.end(invocation.prompt);
+      }
 
       let stdout = '';
       let stderr = '';
@@ -108,6 +151,8 @@ export function createSpawnInvoker(spec: SpawnInvokerSpec): ModelInvoker {
       const release = (): void => {
         for (const event of ['exit', 'close', 'error'] as const) child.removeAllListeners(event);
         child.on('error', () => {});
+        child.stdin?.removeAllListeners('error');
+        child.stdin?.on('error', () => {});
         for (const stream of [child.stdout, child.stderr]) {
           stream?.removeAllListeners('data');
           stream?.on('error', () => {});

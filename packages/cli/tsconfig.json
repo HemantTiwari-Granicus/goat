@@ -4,11 +4,13 @@
   "include": ["src/**/*"],
   "references": [
     { "path": "../assertion-spec" },
+    { "path": "../driver" },
     { "path": "../fix-agent" },
     { "path": "../inference" },
     { "path": "../jira-adapter" },
     { "path": "../ledger" },
     { "path": "../mcp-server" },
+    { "path": "../project-profile" },
     { "path": "../scm-adapter" }
   ]
 }

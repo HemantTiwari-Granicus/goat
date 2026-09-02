@@ -18,14 +18,20 @@ needs Shri's confirmation (§5.5), and that is a human gate.
 | **B5-rebuild** — campaign scaffolding | *(§5)* |
 | **B7** — ADR 0006 and the doc amendments | **merged into `main`** (`02f33a8`) |
 | **B6** — watcher | **parked**, per plan §4.5. Nothing spent on it |
-| **The intake pull** | **BLOCKED — could not run.** See §6. This is the one thing Shri has to act on before ticket 1 |
+| **The intake pull** | ~~**BLOCKED — could not run.**~~ **WRONG — corrected 2026-08-25.** It was never blocked; this session read a dead token from `~/.cursor/.env` instead of the live one in `~/.config/atl-axi/.env`. See §6.1. Shri has nothing to act on here |
 | **The slate** | **cannot be proposed in full.** §6 gives the partial candidate pool, the tiers and the predicted dollars for the five tickets that are nameable without a pull, and states exactly what the pull must supply |
 
-**The single most important line in this report:** the intake pull is blocked on an
-**interactive Atlassian authentication that only Shri can do**, in Cursor's MCP settings. Without
-it the queue cannot be read, so the anti-cherry-pick NOT_COVERED seat cannot be filled and five of
-the ten seats cannot be named. Everything else in the launch plan's §12 steps 3–6 is done or
-reported below.
+**The single most important line in this report was itself wrong. Corrected 2026-08-25.** It read:
+
+> the intake pull is blocked on an **interactive Atlassian authentication that only Shri can do**,
+> in Cursor's MCP settings. Without it the queue cannot be read, so the anti-cherry-pick
+> NOT_COVERED seat cannot be filled and five of the ten seats cannot be named.
+
+The pull was never blocked. `wcag jira-pull --live` works with the token in
+`~/.config/atl-axi/.env`; this session tried the dead one in `~/.cursor/.env`, got a 401, and
+generalised a single failed credential into a blocker on a human. §6.1 has the three-arm
+re-measurement. **The queue is readable, and the NOT_COVERED seat is fillable.** Everything else in
+the launch plan's §12 steps 3–6 is done or reported below.
 
 ## 2. What was done, in order
 
@@ -37,18 +43,42 @@ reported below.
    path did not wait on the B4 merge. Its diff is read against B4's tip, never against `main`.
 5. B7 written by hand and merged.
 6. The intake pull attempted through cursor's own Atlassian connection — cursor owns the
-   credential, this repo holds none — and it came back `needsAuth`.
+   credential, this repo holds none — and it came back `needsAuth`. *(The direct-REST route was
+   also tried, with a dead token, and its failure was misread as a second closed door. See §6.1.)*
 
 ## 6. The intake pull, and why there is no slate yet
 
-### 6.1 The pull is blocked, and only Shri can unblock it
+### 6.1 The pull was recorded as blocked. It was not. — CORRECTED 2026-08-25
+
+> **This section was wrong, and the correction is the finding.** The Jira pull has been runnable
+> the whole time. `wcag jira-pull --live` returns exit 0 and the correct ticket when `JIRA_TOKEN`
+> carries the `JIRA_PERSONAL_TOKEN` from **`~/.config/atl-axi/.env`**. What this session tried was
+> the token in `~/.cursor/.env`, which is dead — 401 `Login Required` on Bearer, on Basic and
+> anonymously alike. Both files spell the key `JIRA_PERSONAL_TOKEN`, and nothing in the repo said
+> which store was authoritative, so a stale credential produced a clean-looking failure and this
+> report turned it into a blocker on Shri.
+>
+> Re-measured 2026-08-25, all three arms: atl-axi store → exit 0 with the ticket; cursor store →
+> exit 1 with the 401; no credential → exit 1, typed refusal. The 2026-08-25 MOS-1850 re-run pulled
+> its ticket live through this path. Written down for good in
+> [demo.md](../../demo.md) §"The live pull, and which credential store it reads".
+>
+> **Nothing below is deleted** — an incorrect finding is evidence about how this project fails, and
+> the failure here is a real one: a clean-looking negative result, from an untested assumption, read
+> as a measurement. **Do not act on the "What unblocks it (Shri, minutes)" paragraph.** Route 2
+> below (cursor's Atlassian MCP) genuinely did report `needsAuth`; that observation stands. The
+> error was concluding from it that *no* route was open, having tested only one credential on the
+> other route.
+
+The original text follows, unedited.
 
 Shri authorized a read-only Jira query on 2026-08-22 (plan §3.3). It could not run. Two independent
 routes were tried and both are shut:
 
 1. **Direct REST from this repo.** `packages/jira-adapter/src/http-transport.ts:30-31` reads
    `JIRA_TOKEN` and `JIRA_EMAIL`. **Both are unset** in this session's environment and in the login
-   shell. That is by design, not by accident — CLAUDE.md: *"The bot holds no credential and never
+   shell. *(2026-08-25: true as stated, and the wrong conclusion was drawn from it. Unset is the
+   normal state; the operator exports it for the pull. See the correction above.)* That is by design, not by accident — CLAUDE.md: *"The bot holds no credential and never
    will — cursor owns it; this repo starts a process."*
 2. **Through cursor, which does own the credential.** `~/.cursor/mcp.json` has an `mcp-atlassian`
    server pointed at Jira with its secrets in an `envFile`. A read-only cursor job
@@ -80,6 +110,10 @@ exporting `JIRA_TOKEN` (a Bearer PAT) into the shell that runs the batch makes
 to.**
 
 ### 6.2 What a blocked pull actually costs — the constraint that fails first
+
+> **Reasoning preserved, premise withdrawn (2026-08-25).** The pull is not blocked, so this section
+> describes a cost that was never paid. What it says about *which* constraint fails first when a
+> pull is genuinely unavailable is still correct and still worth keeping.
 
 The plan's §5 constraints are ranked, and the top-ranked one is the one that breaks:
 

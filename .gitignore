@@ -8,6 +8,15 @@ venv/
 __pycache__/
 *.log
 
+# ...but never an evidence transcript. This run's seven gate transcripts — three
+# oracle, three hygiene, one test suite — were all cited by name in EVIDENCE.md
+# and `git add` took none of them, because `*.log` above matches them. Renaming
+# them to `.txt` was the workaround on 2026-08-25; this is the fix.
+#
+# Evidence that exists on disk and not in the repository is evidence the next
+# session does not have. Same family as the two recorded scratchpad losses.
+!docs/history/evidence/**
+
 # ACT video fixtures — 85M of the corpus's 91M of assets, and no rule Gate 0
 # templates references one. They belong to the caption / audio-description
 # rules, which are judgment-tier and correctly out of scope.

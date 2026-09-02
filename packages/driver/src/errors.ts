@@ -94,18 +94,48 @@ export class CampaignHaltedError extends DriverError {
 }
 
 /** The per-ticket budget cap would be crossed by the call that is about to be made. */
+export interface BudgetExceededContext {
+  readonly dimension: 'tokens' | 'usd';
+  readonly capTokens: number;
+  readonly committedTokens: number;
+  readonly reservedTokens: number;
+  readonly requestedTokens: number;
+  readonly capUsd: number;
+  readonly committedUsd: number;
+  readonly reservedUsd: number;
+  readonly requestedUsd: number;
+}
+
 export class BudgetExceededError extends DriverError {
-  constructor(
-    readonly capTokens: number,
-    readonly committedTokens: number,
-    readonly reservedTokens: number,
-    readonly requestedTokens: number,
-  ) {
+  readonly dimension: 'tokens' | 'usd';
+  readonly capTokens: number;
+  readonly committedTokens: number;
+  readonly reservedTokens: number;
+  readonly requestedTokens: number;
+  readonly capUsd: number;
+  readonly committedUsd: number;
+  readonly reservedUsd: number;
+  readonly requestedUsd: number;
+
+  constructor(context: BudgetExceededContext) {
+    const dimensionLabel = context.dimension === 'tokens' ? 'token' : 'dollar';
     super(
-      `per-ticket budget exceeded: cap ${capTokens}, committed ${committedTokens}, ` +
-        `outstanding reservations ${reservedTokens}, this call needs ${requestedTokens}. ` +
+      `per-ticket ${dimensionLabel} budget exceeded: ` +
+        `tokens cap ${context.capTokens}, committed ${context.committedTokens}, reserved ${context.reservedTokens}, ` +
+        `request ${context.requestedTokens}; ` +
+        `dollars cap ${context.capUsd}, committed ${context.committedUsd}, reserved ${context.reservedUsd}, ` +
+        `request ${context.requestedUsd}. ` +
         `The ticket escalates; work is never silently truncated and verification is never degraded.`,
     );
+    this.dimension = context.dimension;
+    this.capTokens = context.capTokens;
+    this.committedTokens = context.committedTokens;
+    this.reservedTokens = context.reservedTokens;
+    this.requestedTokens = context.requestedTokens;
+    this.capUsd = context.capUsd;
+    this.committedUsd = context.committedUsd;
+    this.reservedUsd = context.reservedUsd;
+    this.requestedUsd = context.requestedUsd;
   }
 }
 

@@ -24,7 +24,9 @@ import {
   telemetryInputFromClassifier,
   telemetryInputFromFixOutcome,
   unavailableInvocationTelemetry,
+  unavailableRawTokens,
   unrecordedRunTelemetry,
+  UNMEASURED,
 } from '../src/index.js';
 
 function call(
@@ -518,5 +520,99 @@ describe('telemetry source precedence', () => {
     expect(summary.costUsd).toEqual({ status: 'measured', value: 0.5 });
     expect(summary.unmeasuredSegments).toBe(0);
     expect(summary.iterations).toHaveLength(1);
+  });
+});
+
+/**
+ * **`unavailable` with `unmeasuredSegments: 0` was read as a measured total.**
+ *
+ * Found by the B4 refutation on 2026-08-21 and carried unreproduced on the
+ * roadmap until B3 gave the aggregator a second caller. This is the
+ * reproduction the fix was owed.
+ *
+ * `aggregateMetrics` decided its own status from a **counter** rather than from
+ * the statuses it had just read:
+ *
+ *     if (unmeasuredSegments === 0) return measured(measuredValue);
+ *
+ * So an `unavailable` row whose counter happened to be 0 had its
+ * `measuredValue` — a subtotal — added in and then relabelled `measured`. The
+ * word "unavailable" was right there in the input and the reader did not look
+ * at it.
+ *
+ * A 0 is reachable through the package's own exported surface:
+ * `unavailableRawTokens(subtotal, 0, [...])` is a legal call, its signature
+ * takes the count from the caller, and `metricFromRaw` passes that count
+ * straight through. It is the same family as every "optional, with a
+ * safe-looking default" entry in CLAUDE.md — the reassuring answer inferred
+ * from a field that was never a claim about status.
+ */
+describe('an unavailable value is unavailable whatever its segment count says', () => {
+  /** One row whose tokens are explicitly unavailable, with a zero count. */
+  const rowWithZeroCount = () => ({
+    calls: [],
+    invocations: 1,
+    model: 'claude-haiku-4-5-20251001',
+    rawTokens: unavailableRawTokens(
+      { inputTokens: 400, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 },
+      0,
+      ['the provider published a subtotal and did not say how many calls it covers'],
+    ),
+    costUsd: { status: 'measured' as const, value: 0.02 },
+  });
+
+  it('does not relabel a subtotal as a total', () => {
+    const summary = summarizeRunTelemetry({
+      iterations: iterationsFromAttemptTelemetry([rowWithZeroCount()]),
+      unmeasured: [],
+      zeroCallDeclarations: 0,
+    });
+    expect(summary.tokens.status).toBe('unavailable');
+    expect(summary.tokensIn.status).toBe('unavailable');
+  });
+
+  it('reports at least one unmeasured segment, so the reasons are not orphaned', () => {
+    const summary = summarizeRunTelemetry({
+      iterations: iterationsFromAttemptTelemetry([rowWithZeroCount()]),
+      unmeasured: [],
+      zeroCallDeclarations: 0,
+    });
+    // types.ts: reasons are empty **iff** unmeasuredSegments is 0. A total with
+    // reasons and a zero count is a report nobody can act on.
+    expect(summary.unmeasuredSegments).toBeGreaterThanOrEqual(1);
+    expect(summary.unmeasuredReasons.length).toBeGreaterThanOrEqual(1);
+    expect(summary.unmeasuredReasons.join(' ')).toContain('how many calls it covers');
+  });
+
+  it('is contagious across a fold, same as any other unavailable', () => {
+    const spent = sumInvocationTelemetry(
+      {
+        rawTokens: { status: 'measured', value: { inputTokens: 10, outputTokens: 2, cacheReadTokens: 0, cacheWriteTokens: 0 } },
+        costUsd: { status: 'measured', value: 0.01 },
+      },
+      {
+        rawTokens: { status: 'measured', value: { inputTokens: 5, outputTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0 } },
+        costUsd: {
+          status: 'unavailable',
+          value: UNMEASURED,
+          measuredValue: 0.03,
+          unmeasuredSegments: 0,
+          reasons: ['a cost with no call count behind it'],
+        },
+      },
+    );
+    expect(spent.costUsd.status).toBe('unavailable');
+  });
+
+  /**
+   * The other half, and the repair must not break it: a *declared* zero stays
+   * measured. "Nobody made a call" and "nobody recorded the calls" are
+   * different claims and only the first is a number.
+   */
+  it('still lets a declared zero be a measured zero', () => {
+    const summary = summarizeRunTelemetry({ iterations: [], unmeasured: [], zeroCallDeclarations: 1 });
+    expect(summary.tokens).toEqual({ status: 'measured', value: 0 });
+    expect(summary.unmeasuredSegments).toBe(0);
+    expect(summary.unmeasuredReasons).toEqual([]);
   });
 });

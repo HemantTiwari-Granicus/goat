@@ -1,0 +1,5 @@
+{
+  "key": "pattern:keyboard-focus-exposes-tooltip",
+  "target": "the Add button on an advancedSelection field",
+  "asserts": "Keyboard focus on each action in the named group exposes a non-empty accessible description (a tooltip that resolves in the accessibility tree)."
+}

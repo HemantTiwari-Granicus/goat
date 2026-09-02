@@ -1,0 +1,12 @@
+{
+  "name": "@wcag-bot/eval-fix-round",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Tests for scripts/fix-oracle.mjs (the seat's bounded oracle wrapper) and scripts/fix-round.mjs (the per-round gate runner).",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "node --check ../../scripts/fix-oracle.mjs && node --check ../../scripts/fix-round.mjs"
+  },
+  "license": "UNLICENSED"
+}

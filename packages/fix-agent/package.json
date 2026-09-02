@@ -1,15 +1,23 @@
 {
   "name": "@wcag-bot/fix-agent",
   "version": "0.0.1",
-  "description": "The model-authored fix path — a second fix provider behind the runner's step-7 seam. Spawns Cursor's CLI, parses a patch as data, never writes a file.",
+  "description": "The model-authored fix path \u2014 a second fix provider behind the runner's step-7 seam. Spawns Cursor's CLI, parses a patch as data, never writes a file.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./fallback": { "types": "./dist/loadable.d.ts", "default": "./dist/loadable.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./fallback": {
+      "types": "./dist/loadable.d.ts",
+      "default": "./dist/loadable.js"
+    }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -20,9 +28,9 @@
     "@wcag-bot/assertion-spec": "workspace:*",
     "@wcag-bot/codemod": "workspace:*",
     "@wcag-bot/inference": "workspace:*",
+    "@wcag-bot/project-profile": "workspace:*",
     "@wcag-bot/skills": "workspace:*"
   },
-
   "license": "UNLICENSED",
   "devDependencies": {
     "@wcag-bot/mcp-server": "workspace:*",

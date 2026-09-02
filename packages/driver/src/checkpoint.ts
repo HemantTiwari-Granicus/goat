@@ -14,6 +14,10 @@ import type { HaltRecord, HaltStore } from './stopline.js';
  *
  * **v2** added the two TICKET-CALIBRATION §3a/§3b rework counters.
  *
+ * **v3** adds dollar-budget fields beside tokens. They are required for the
+ * same reason the counters were: defaulting them would let an old checkpoint
+ * claim an exact dollar total it never measured.
+ *
  * They are **required**, and the version was bumped rather than accepting them as
  * optional-defaulting-to-0, because those are not the same thing on a cap. A v1
  * checkpoint was written by a build that let `prCommentRework()` run unbounded, so
@@ -24,7 +28,7 @@ import type { HaltRecord, HaltStore } from './stopline.js';
  * operator the two honest ways out ("migrate the checkpoint or start the ticket from
  * INTAKE"); a wrong number does not announce itself at all.
  */
-export const CHECKPOINT_SCHEMA_VERSION = 2;
+export const CHECKPOINT_SCHEMA_VERSION = 3;
 
 /** The stages a driver can complete. Completion is recorded, so it is skipped on resume. */
 export const STAGE_NAMES = ['triage', 'cluster', 'compile', 'baseline', 'fix', 'verify', 'review'] as const;
@@ -145,11 +149,25 @@ export function parseCheckpoint(raw: unknown): Checkpoint {
 
   const budgetRaw = raw['budget'];
   if (!isRecord(budgetRaw)) throw new MalformedCheckpointError('budget must be an object');
+  const stageDollarsRaw = budgetRaw['stageDollars'];
+  if (!isRecord(stageDollarsRaw)) throw new MalformedCheckpointError('budget.stageDollars must be an object');
+  const stageDollars: Record<string, { committedUsd: number; unavailableCount: number }> = {};
+  for (const [kind, row] of Object.entries(stageDollarsRaw)) {
+    if (!isRecord(row)) throw new MalformedCheckpointError(`budget.stageDollars.${kind} must be an object`);
+    stageDollars[kind] = {
+      committedUsd: numberField(row, 'committedUsd'),
+      unavailableCount: counterField(row, 'unavailableCount'),
+    };
+  }
   const budget: BudgetSnapshot = {
     capTokens: numberField(budgetRaw, 'capTokens'),
+    capUsd: numberField(budgetRaw, 'capUsd'),
     committedTokens: numberField(budgetRaw, 'committedTokens'),
+    committedDollars: numberField(budgetRaw, 'committedDollars'),
     callCount: numberField(budgetRaw, 'callCount'),
-    unavailableCount: numberField(budgetRaw, 'unavailableCount'),
+    unavailableTokenCount: counterField(budgetRaw, 'unavailableTokenCount'),
+    unavailableDollarCount: counterField(budgetRaw, 'unavailableDollarCount'),
+    stageDollars,
   };
 
   const slotsRaw = raw['slots'];

@@ -300,6 +300,9 @@ export function createCursorInvoker(options: SpawnOptions = {}): ModelInvoker {
   return createSpawnInvoker({
     binary,
     buildArgs: (invocation: ModelInvocation) => ['-p', invocation.prompt, ...CURSOR_ARGS],
+    // `-p` is not variadic, so the prompt sits safely in argv and stdin stays
+    // closed — the lifecycle this file's header describes, unchanged.
+    stdin: { mode: 'closed' },
     observe: telemetryFromStdout,
     describeSpawnFailure: (error) =>
       error.code === 'ENOENT'

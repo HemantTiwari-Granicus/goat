@@ -5,6 +5,7 @@ import {
   namesAMigration,
   namesUsed,
   parseDeprecated,
+  relativeImports,
 } from '../../../scripts/diff-hygiene/deprecations.mjs';
 
 // The real declaration this check was built against, trimmed to the shape
@@ -137,5 +138,40 @@ describe('findDeprecatedUsage', () => {
     const empty = findDeprecatedUsage([{ path: 'a.tsx', line: 'inputProps={{' }], []);
     expect(empty).toEqual({ hits: [], indexSize: 0 });
     expect(findDeprecatedUsage([], index).indexSize).toBe(1);
+  });
+});
+
+describe('relativeImports', () => {
+  it('reads a sibling import', () => {
+    expect(relativeImports('import { StyledCheckbox } from "./Checkbox.styled";')).toEqual([
+      './Checkbox.styled',
+    ]);
+  });
+
+  it('reads a parent-directory import', () => {
+    expect(relativeImports('import { X } from "../common/X";')).toEqual(['../common/X']);
+  });
+
+  it('reads a re-export, which is the shape the hop exists for', () => {
+    expect(relativeImports('export { default } from "./CheckboxIcon";')).toEqual([
+      './CheckboxIcon',
+    ]);
+  });
+
+  it('reads a relative require', () => {
+    expect(relativeImports('const x = require("./x");')).toEqual(['./x']);
+  });
+
+  it('ignores bare package specifiers — those are importedPackages’ job', () => {
+    expect(relativeImports('import MUI from "@mui/material/Checkbox";')).toEqual([]);
+  });
+
+  it('ignores an aliased root import, which is not a filesystem-relative path', () => {
+    expect(relativeImports('import theme from "@root/theme";')).toEqual([]);
+  });
+
+  it('deduplicates a specifier imported twice', () => {
+    const text = 'import { A } from "./x";\nimport { B } from "./x";';
+    expect(relativeImports(text)).toEqual(['./x']);
   });
 });

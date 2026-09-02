@@ -1,0 +1,107 @@
+[baseline] git -C /Users/Shared/sv-kubernetes/containers/sv-mosaic worktree add --detach /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-baseline-oZHZsy develop
+Preparing worktree (detached HEAD 5a5bad07)
+HEAD is now at 5a5bad07 Merge pull request #986 from simpleviewinc/MOS-1954-ci-migration
+[baseline] pnpm install --frozen-lockfile
+Scope: all 5 workspace projects
+(node:5592) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1114
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1114, reused 1106, downloaded 0, added 355
+Progress: resolved 1114, reused 1106, downloaded 0, added 574
+Progress: resolved 1114, reused 1106, downloaded 0, added 1001
+Progress: resolved 1114, reused 1106, downloaded 0, added 1109
+Progress: resolved 1114, reused 1106, downloaded 0, added 1112
+Progress: resolved 1114, reused 1106, downloaded 0, added 1113
+Progress: resolved 1114, reused 1106, downloaded 0, added 1114
+Progress: resolved 1114, reused 1106, downloaded 0, added 1114, done
+
+devDependencies:
++ @stylistic/eslint-plugin 1.6.0
++ @types/node 20.14.6
++ @typescript-eslint/eslint-plugin 5.30.0
++ @typescript-eslint/parser 5.30.0
++ eslint 8.56.0
++ eslint-plugin-react 7.30.1
++ eslint-plugin-react-hooks 4.6.0
++ ts-node 10.9.2
++ typescript 5.5.4
+Done in 9.5s using pnpm v9.15.9
+[baseline] pnpm --filter @simpleview/sv-mosaic build:esm
+
+> @simpleview/sv-mosaic@46.1.0 build:esm /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-baseline-oZHZsy/packages/mosaic
+> rm -rf ./dist/esm ./dist/types && tspc --project ./tsconfig.esm.json && pnpm copy-assets:esm
+
+> @simpleview/sv-mosaic@46.1.0 copy-assets:esm /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-baseline-oZHZsy/packages/mosaic
+> copyfiles -u 1 './src/**/*.css' ./dist/esm
+[baseline] starting storybook on port 10035
+[baseline] waiting for HTTP 200 at http://localhost:10035/iframe.html?id=components-content--playground&viewMode=story
+@storybook/core v8.6.15
+(node:6542) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+info Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+info
+ Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+WARN unable to find package.json for @mui/icons-material
+[baseline] running the oracle gate
+[baseline] stopping storybook
+[baseline] removing temp worktree /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-baseline-oZHZsy
+[fix] git -C /Users/Shared/sv-kubernetes/containers/sv-mosaic worktree add --detach /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-fix-FWYGk7 MOS-1917-tooltip-dangling-describedby
+Preparing worktree (detached HEAD cab6152b)
+HEAD is now at cab6152b docs(MOS-1917): commit the verification evidence onto the fix branch
+[fix] pnpm install --frozen-lockfile
+Scope: all 5 workspace projects
+(node:7600) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1114
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1114, reused 1106, downloaded 0, added 312
+Progress: resolved 1114, reused 1106, downloaded 0, added 618
+Progress: resolved 1114, reused 1106, downloaded 0, added 970
+Progress: resolved 1114, reused 1106, downloaded 0, added 1109
+Progress: resolved 1114, reused 1106, downloaded 0, added 1113
+Progress: resolved 1114, reused 1106, downloaded 0, added 1114
+Progress: resolved 1114, reused 1106, downloaded 0, added 1114, done
+
+devDependencies:
++ @stylistic/eslint-plugin 1.6.0
++ @types/node 20.14.6
++ @typescript-eslint/eslint-plugin 5.30.0
++ @typescript-eslint/parser 5.30.0
++ eslint 8.56.0
++ eslint-plugin-react 7.30.1
++ eslint-plugin-react-hooks 4.6.0
++ ts-node 10.9.2
++ typescript 5.5.4
+Done in 9.7s using pnpm v9.15.9
+[fix] pnpm --filter @simpleview/sv-mosaic build:esm
+
+> @simpleview/sv-mosaic@46.1.0 build:esm /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-fix-FWYGk7/packages/mosaic
+> rm -rf ./dist/esm ./dist/types && tspc --project ./tsconfig.esm.json && pnpm copy-assets:esm
+
+> @simpleview/sv-mosaic@46.1.0 copy-assets:esm /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-fix-FWYGk7/packages/mosaic
+> copyfiles -u 1 './src/**/*.css' ./dist/esm
+[fix] starting storybook on port 10035
+[fix] waiting for HTTP 200 at http://localhost:10035/iframe.html?id=components-content--playground&viewMode=story
+@storybook/core v8.6.15
+(node:8598) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+info Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+info
+ Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+WARN unable to find package.json for @mui/icons-material
+[fix] running the oracle gate
+[fix] stopping storybook
+[fix] removing temp worktree /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-fix-FWYGk7
+
+====================================================================================================
+spec 1756b1ca97a2f0042d1aa36d1f8886d7  target [data-testid="mos:Content:tooltipIcon"]
+baseline: INCONCLUSIVE — no-dangling-describedby[inapplicable]: axe did not evaluate aria-valid-attr-value on this subtree
+fix     : INCONCLUSIVE — no-dangling-describedby[inapplicable]: axe did not evaluate aria-valid-attr-value on this subtree
+----------------------------------------------------------------------------------------------------
+INCONCLUSIVE — the oracle abstained on the baseline arm: no-dangling-describedby[inapplicable]: axe did not evaluate aria-valid-attr-value on this subtree
+====================================================================================================

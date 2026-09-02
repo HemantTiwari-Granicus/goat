@@ -66,14 +66,35 @@ consequence.
 **Settled rule: the fix ⇄ verify loop runs on a component harness. Nothing else.** Page-level substrates run
 at most once per run, after the loop converges, as pre-PR confirmation — never inside it.
 
-A substrate qualifies as a loop substrate only if it is all three of:
+A substrate qualifies as a loop substrate only if it is all four of:
 
 1. **Fast** — re-renders in seconds, no rebuild, no deploy
 2. **Hermetic** — no auth, no seeded data, no shared environment; identical result on every run
 3. **Addressable** — a stable URL per (component, fixture, state)
+4. **Watching** — a write to source reaches the served page **with no further command**
 
 A component harness is the canonical implementation; a dev server with HMR at a stable route also qualifies.
-A deployed application does not, on any of the three counts.
+A deployed application does not, on any of the four counts.
+
+**Criterion 4 was implicit until 2026-08-25, and a real project fails it.** `packages/runner` writes a
+patch, reverts it, and re-reads the served app to check the defect comes back; between write and read it
+waits, on the assumption that "a dev server rebuilds on its own schedule". sv-mosaic's storybook does not:
+`packages/storybook` depends on `@simpleview/sv-mosaic: workspace:*`, whose `exports` resolve to `dist/esm`,
+and neither `vite.config.ts` nor `.storybook/main.ts` aliases the package to `src`. It serves **prebuilt**
+output, and `build:esm` is a manual step. Pointed at it, `wcag run` waits for a rebuild that never happens
+and reports a fail-closed verdict against a fix that is real — a false FAIL, so the direction is safe, but
+the diagnosis is wrong and a reader would blame the fix.
+
+Two ways to satisfy it, and a project must pick one before `wcag run` means anything there:
+
+- **Serve a watching substrate.** For mosaic that is `pnpm host:dev`, which runs `build:esm` and then the
+  library's own `tspc --watch` alongside storybook. Plain `storybook dev` is not enough.
+- **Use the acceptance harness instead.** [`eval/mosaic/acceptance.mjs`](../eval/mosaic/README.md) rebuilds
+  each arm itself. **This is why B3-minimal names it as the OracleRunner rather than reusing `wcag run`** —
+  reasoning that was not written down anywhere before 2026-08-25.
+
+Each project's answer is recorded in [`@wcag-bot/project-profile`](../packages/project-profile/README.md)'s
+`ui.substrate.watchesSource`: required, no default, and a `false` must name the rebuild command.
 
 The reasoning generalises from a concrete case worth keeping as a cautionary example. In a Kubernetes-hosted
 app where the image tag is derived from the commit SHA, every iteration triggers a full pod rollout — a
@@ -152,16 +173,19 @@ Everything below is built, tested and calibrated. Nothing here talks to a model.
    └─────────┬──────────┘
              │
    READ-ONLY GATES — verify() forces these first, whatever order the caller passed
-   ┌──────────┬──────────────┬──────────────┬──────────────┐
-   │  G1 axe  │ G2a snapshot │   G2b CDP    │ G7 contrast  │
-   │  rules   │ role · name  │ value · desc │ ratio/abstain│
-   └──────────┴──────────────┴──────────────┴──────────────┘
+   ┌──────────────────┬──────────────────┬──────────────────┐
+   │  G1 axe          │  G2a snapshot    │  G2b CDP tree    │
+   │  rule checks     │  role · name     │  value · desc    │
+   ├──────────────────┼──────────────────┼──────────────────┤
+   │  G8 DOM          │  G7 contrast     │  G4 aria-at      │
+   │  markup, not AX  │  ratio/abstain   │  395 MUST claims │
+   └──────────────────┴──────────────────┴──────────────────┘
              │
    MUTATING GATES — never before a read-only one
-   ┌──────────────────┬──────────────────┬──────────────────┐
-   │  G6 behaviour    │  G3 simulator    │   G4 aria-at     │
-   │  keyboard/focus  │  announcements   │  395 MUST claims │
-   └──────────────────┴──────────────────┴──────────────────┘
+   ┌──────────────────────────┬──────────────────────────┐
+   │  G6 behaviour            │  G3 simulator            │
+   │  keyboard/focus/escape   │  announcements           │
+   └──────────────────────────┴──────────────────────────┘
              │
              ▼
    ┌──────────────────────────────────────────────────────┐
@@ -170,7 +194,9 @@ Everything below is built, tested and calibrated. Nothing here talks to a model.
    │ PASS only if every spec assertion was actually decided │
    └──────────────────────────────────────────────────────┘
 
-   G5 non-regression: BLOCKED — see decisions/0002.
+   G5 non-regression is pipeline-owned, not absent: it measures a before/after
+   delta, and a one-state verify() call has no delta to measure. The runner
+   holds the before-scan and runs G5 as its own step 11.
 ```
 
 Two properties of this picture are load-bearing, both learned from measured false-PASSes:
@@ -181,6 +207,28 @@ Two properties of this picture are load-bearing, both learned from measured fals
 - **G2a → G2b is routing, not fallback.** The ARIA snapshot structurally omits accessible descriptions
   and all range values, so 56 of 395 priority-1 assertions can *only* be decided by CDP. G2a abstains on
   those; the merge lets G2b's answer win over the abstention.
+
+**The picture above is redrawn from the code, 2026-08-25.** It had drifted in three ways, and each one
+would have sent a reader looking for the wrong thing:
+
+| was | is | the source of truth |
+|---|---|---|
+| G8 absent from the stack | read-only, between G2b and G7 | `STANDARD_VERIFY_GATE_IDS` |
+| G4 drawn as a mutating gate | read-only — it declares `mutatesPage: false` | `gates/aria-at.ts` |
+| *"G5 non-regression: BLOCKED — see decisions/0002"* | built; pipeline-owned as step 11 | [ADR 0002](./decisions/0002-fingerprint-identity-blocks-g5.md), RESOLVED 2026-08-12 |
+
+**Read the code, not this diagram, when the two disagree.** The order is not written down twice by
+choice: `STANDARD_VERIFY_GATE_IDS` in `packages/a11y-verify/src/standard-gates.ts` lists the gates, and
+`verify()` then partitions them on `mutatesPage` — `=== false` first, `=== true` second, stable within
+each group. A gate that declares neither is a **refusal**, not a guess about which group it belongs to.
+The composition is hashed into `VERIFIER_VERSION`, so changing it moves a number that every measurement
+is stamped with.
+
+**`G8` names two different things in this document, and only one of them is a gate.** The stack above
+is `G8 DOM` — a read-only gate deciding `dom` assertions, in `gates/dom.ts`. The `G8 reviewer` in the
+component table below, `REVIEWING (G8)` in the state machine, and "G8 adversarial review" in the loop
+steps are a *review stage*, from an earlier design. Same label, unrelated concepts. Renaming one of them
+is a decision nobody has taken; until then, read which is meant from its neighbours.
 
 ### What does not exist yet
 

@@ -45,6 +45,34 @@ Exit codes: 0 positive outcome · 1 refusal or FAIL · 3 INCONCLUSIVE / unavaila
 Exit code **2** — documented as the usage-exit in the help text's own last line; `--help` reporting
 itself as a usage invocation is expected, not a bug.
 
+### The live pull, and which credential store it reads
+
+`wcag jira-pull --live` works today. It is not blocked, and it has not been blocked at any point.
+A 2026-08-22 session recorded it as blocked; that record is corrected in
+[its own report](./history/sessions/2026-08-22-batch-two-build-phase.md) and the cause was reading
+the wrong credential file.
+
+```bash
+JIRA_TOKEN="$(sed -n 's/^JIRA_PERSONAL_TOKEN=//p' ~/.config/atl-axi/.env)" node packages/cli/dist/cli.js jira-pull --live --key MOS-1850 --base-url https://jira.granicus.com
+```
+
+Two things that trip people up, both measured on 2026-08-25:
+
+1. **Two stores hold a token under the same key name, and only one of them works.**
+   `~/.config/atl-axi/.env` is the authoritative one — `JIRA_PERSONAL_TOKEN` there returns exit 0
+   and the correct ticket. `~/.cursor/.env` holds a `JIRA_PERSONAL_TOKEN` too and it is **dead**:
+   401 `Login Required` on Bearer, on Basic, and anonymously alike. Nothing in the repo said which
+   store was authoritative, so a session tried the stale one, got a clean-looking failure, and
+   wrote down a blocker that did not exist.
+2. **The names differ, so the value has to be bridged.** The stores spell it
+   `JIRA_PERSONAL_TOKEN`; `HttpJiraTransport` reads `JIRA_TOKEN`
+   (`packages/jira-adapter/src/http-transport.ts`). Nothing does that rename for you. Export
+   `JIRA_TOKEN` in the shell that runs the pull, as the command above does.
+
+**The repository still stores no credential**, and this does not change that: the token lives in a
+file outside the repo, is read at call time, and is never cached or logged. With no `JIRA_TOKEN`
+set, the pull is a typed refusal at **exit 1** — a refusal, never a silent empty result.
+
 ---
 
 ## 2. The full loop, from the real CLI
@@ -363,3 +391,11 @@ there. On Windows, run the same script with `--wsl` instead — see
 - **Reusing a stale run-input.** Pointing `wcag run` at an already-patched staged tree routes to the
   model fallback after the codemod correctly refuses (it finds nothing left to name). `full-loop.mjs`
   regenerates the fixture on every invocation for exactly this reason — regenerate, don't reuse.
+- **Pointing `wcag run` at a substrate that does not watch source.** Steps 9 and 10 write a patch,
+  revert it, and re-read the *served* page to check the defect comes back — waiting, in between, on the
+  assumption that the server rebuilds itself. Measured 2026-08-25: sv-mosaic's storybook serves prebuilt
+  `dist/esm`, and `build:esm` is a manual step, so the wait expires and the run reports a fail-closed
+  verdict **against a fix that is real**. The direction is safe (a false FAIL, never a false pass) but
+  the diagnosis is wrong. Either serve a watching substrate — for mosaic, `pnpm host:dev`, not plain
+  `storybook dev` — or use [`eval/mosaic/acceptance.mjs`](../eval/mosaic/README.md), which rebuilds each
+  arm itself. See [architecture.md](./architecture.md) §"loop substrate", criterion 4.

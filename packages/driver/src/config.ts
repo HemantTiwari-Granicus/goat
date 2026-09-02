@@ -34,6 +34,7 @@ export const QE_CYCLE_CAP = 2;
  * which never sees this number.
  */
 export const DEFAULT_PR_REWORK_ROUND_CAP = 2;
+export const DEFAULT_MAX_BUDGET_USD = 5;
 
 /**
  * Placeholder pre-authorisation sizes, in tokens, derived from the
@@ -62,6 +63,8 @@ export interface DriverConfig {
   readonly ticketKey: string;
   /** Per-ticket cap. The variance alarm of cost-critique §2.10. */
   readonly budgetCapTokens: number;
+  /** Per-ticket dollar cap (D-budget): aborts work, does not bound spend. */
+  readonly maxBudgetUsd?: number;
   readonly callEstimates?: Partial<Record<CallKind, number>>;
   /**
    * TICKET-CALIBRATION §3a: at most 2 PR-comment rework rounds, "a config, not a
@@ -79,28 +82,34 @@ export interface DriverConfig {
   readonly briefBoilerplate?: { readonly failureModeIFear: string; readonly whatNotToTouch: string };
   readonly branch?: string;
   readonly prTitle?: string;
+  /** B3-minimal: stop after verify + evidence, before review/refute/judgment. */
+  readonly stopAfterEvidence?: boolean;
 }
 
 export interface ResolvedDriverConfig {
   readonly ticketKey: string;
   readonly budgetCapTokens: number;
+  readonly maxBudgetUsd: number;
   readonly callEstimates: Readonly<Record<CallKind, number>>;
   readonly prReworkRoundCap: number;
   readonly gates: readonly GateName[];
   readonly briefBoilerplate: { readonly failureModeIFear: string; readonly whatNotToTouch: string } | null;
   readonly branch: string;
   readonly prTitle: string;
+  readonly stopAfterEvidence: boolean;
 }
 
 const KNOWN_KEYS: ReadonlySet<string> = new Set([
   'ticketKey',
   'budgetCapTokens',
+  'maxBudgetUsd',
   'callEstimates',
   'prReworkRoundCap',
   'gates',
   'briefBoilerplate',
   'branch',
   'prTitle',
+  'stopAfterEvidence',
 ]);
 
 /**
@@ -122,6 +131,10 @@ export function resolveDriverConfig(config: DriverConfig): ResolvedDriverConfig 
   }
   if (!Number.isFinite(config.budgetCapTokens) || config.budgetCapTokens <= 0) {
     throw new InvalidConfigError(`budgetCapTokens must be a positive finite number, got ${String(config.budgetCapTokens)}`);
+  }
+  const maxBudgetUsd = config.maxBudgetUsd ?? DEFAULT_MAX_BUDGET_USD;
+  if (!Number.isFinite(maxBudgetUsd) || maxBudgetUsd <= 0) {
+    throw new InvalidConfigError(`maxBudgetUsd must be a positive finite number, got ${String(config.maxBudgetUsd)}`);
   }
 
   // A cap of 0 is legal and means "no rework round at all — the first comment
@@ -147,14 +160,20 @@ export function resolveDriverConfig(config: DriverConfig): ResolvedDriverConfig 
     }
   }
 
+  if (config.stopAfterEvidence !== undefined && typeof config.stopAfterEvidence !== 'boolean') {
+    throw new InvalidConfigError(`stopAfterEvidence must be a boolean, got ${String(config.stopAfterEvidence)}`);
+  }
+
   return {
     ticketKey: config.ticketKey,
     budgetCapTokens: config.budgetCapTokens,
+    maxBudgetUsd,
     callEstimates: estimates,
     prReworkRoundCap: prCap,
     gates: config.gates ?? ['build', 'typecheck', 'test'],
     briefBoilerplate: config.briefBoilerplate ?? null,
     branch: config.branch ?? `wcag-bot/${config.ticketKey}`,
     prTitle: config.prTitle ?? `${config.ticketKey} — accessibility fix`,
+    stopAfterEvidence: config.stopAfterEvidence ?? false,
   };
 }

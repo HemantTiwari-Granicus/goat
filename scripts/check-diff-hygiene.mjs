@@ -19,14 +19,16 @@
  *   2  usage error, or a repo/ref this script could not read
  *
  * FAIL is reserved for findings with no judgment in them: line-ending churn,
- * and a whitespace-inflated diff. Everything a human has to weigh — comment
- * volume, disabled-looking code, deprecated identifiers — is a WARNING that
- * names the lines and stays out of the way.
+ * a whitespace-inflated diff, and a stray editor/patch artifact. Everything a
+ * human has to weigh — comment volume, disabled-looking code, deprecated
+ * identifiers, an unrecognised file type — is a WARNING that names the lines
+ * and stays out of the way.
  */
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
+import { scanArtifacts } from './diff-hygiene/artifacts.mjs';
 import { classifyEndings, findLineEndingChurn } from './diff-hygiene/line-endings.mjs';
 import { scanComments } from './diff-hygiene/comments.mjs';
 import {
@@ -34,6 +36,7 @@ import {
   importedPackages,
   namesAMigration,
   parseDeprecated,
+  relativeImports,
 } from './diff-hygiene/deprecations.mjs';
 
 const USAGE = `Usage:
@@ -86,6 +89,15 @@ function changedFiles(repo, base, head) {
   return git(repo, ['diff', '--name-only', `${base}...${head}`]).split('\n').filter((l) => l.length > 0);
 }
 
+// Files the branch ADDED, not files it changed. A stray `sed` artifact is
+// always an addition, and asking the narrower question keeps a legitimately
+// renamed or edited file out of the artifact check entirely.
+function addedFiles(repo, base, head) {
+  return git(repo, ['diff', '--diff-filter=A', '--name-only', `${base}...${head}`])
+    .split('\n')
+    .filter((l) => l.length > 0);
+}
+
 function blobBytes(repo, ref, path) {
   const r = spawnSync('git', ['-C', repo, 'show', `${ref}:${path}`], { encoding: 'buffer', maxBuffer: 256 * 1024 * 1024 });
   return r.status === 0 ? r.stdout : null;
@@ -133,29 +145,86 @@ function diffSize(repo, base, head, ignoreWhitespace) {
   return { added, removed, total: added + removed };
 }
 
+// Candidate paths a relative specifier can name, in resolution order. No
+// filesystem access: each candidate is offered to the same head-blob reader
+// the rest of this script uses, so a file that exists on disk but not in the
+// commit under test is correctly invisible.
+const HOP_EXTENSIONS = ['ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs', 'mts', 'cts'];
+
+export function hopCandidates(fromFile, spec) {
+  const base = toPosixJoin(dirname(fromFile), spec);
+  const out = [base];
+  for (const ext of HOP_EXTENSIONS) out.push(`${base}.${ext}`);
+  for (const ext of HOP_EXTENSIONS) out.push(`${base}/index.${ext}`);
+  return out;
+}
+
+// `path.join` on Windows returns backslashes, and every path here is a
+// git path, which is always POSIX. Normalising `.` and `..` by hand keeps the
+// two from ever meeting.
+function toPosixJoin(dir, spec) {
+  const parts = `${dir}/${spec}`.split('/');
+  const out = [];
+  for (const part of parts) {
+    if (part === '' || part === '.') continue;
+    if (part === '..') { out.pop(); continue; }
+    out.push(part);
+  }
+  return out.join('/');
+}
+
 /**
  * Build the deprecated-member index from the packages the changed files
  * actually import, resolved from each changed file's own directory so that
  * workspace and pnpm layouts are followed rather than guessed at.
  *
+ * **Plus one hop through a local re-export.** Measured 2026-08-25 on MOS-1850:
+ * the gate reported `1 package(s) resolved (react)` on a change to
+ * `Checkbox.tsx`, because that file imports `StyledCheckbox` from a sibling
+ * and the sibling imports `@mui/material`. The table for the library the
+ * component actually renders was never loaded. One hop, local specifiers only,
+ * never transitive — see `relativeImports` for why the wider option was
+ * refused.
+ *
  * Returns the index plus the package list, because "which packages did this
- * reach" is the number that says whether a clean result means anything.
+ * reach" is the number that says whether a clean result means anything. The
+ * hop-only packages are returned separately: a reader who sees `@mui/material`
+ * in the list is entitled to know the changed file does not name it.
  */
 function buildDeprecationIndex(repo, files, headTextFor) {
   const packages = new Map(); // pkg name -> resolved package root
-  for (const file of files) {
-    const text = headTextFor(file);
-    if (text === null) continue;
+  const viaHop = new Set();
+
+  const collect = (file, text, hopped) => {
     const fromDir = join(repo, dirname(file));
     const require_ = createRequire(join(fromDir, 'noop.js'));
-    if (!isSourceFile(file)) continue;
     for (const pkg of importedPackages(text)) {
       if (packages.has(pkg)) continue;
       try {
         packages.set(pkg, dirname(require_.resolve(`${pkg}/package.json`)));
+        if (hopped) viaHop.add(pkg);
       } catch {
         // Not installed, or it exports no package.json. Recorded as
         // unresolved by its absence from `packages`, never as "clean".
+      }
+    }
+  };
+
+  const hopped = new Set();
+  for (const file of files) {
+    const text = headTextFor(file);
+    if (text === null) continue;
+    if (!isSourceFile(file)) continue;
+    collect(file, text, false);
+
+    for (const spec of relativeImports(text)) {
+      for (const candidate of hopCandidates(file, spec)) {
+        if (hopped.has(candidate)) break;
+        const neighbour = headTextFor(candidate);
+        if (neighbour === null) continue;
+        hopped.add(candidate);
+        collect(candidate, neighbour, true);
+        break; // one candidate resolves a specifier, and one hop is the budget
       }
     }
   }
@@ -182,7 +251,13 @@ function buildDeprecationIndex(repo, files, headTextFor) {
   for (const [pkg, root] of packages) walk(root, pkg, 0);
 
   const migrations = index.filter((d) => namesAMigration(d.note));
-  return { index: migrations, legacyOnly: index.length - migrations.length, packages: [...packages.keys()] };
+  return {
+    index: migrations,
+    legacyOnly: index.length - migrations.length,
+    packages: [...packages.keys()],
+    viaHop: [...viaHop],
+    hops: hopped.size,
+  };
 }
 
 export function main(argv) {
@@ -211,19 +286,22 @@ export function main(argv) {
       const b = blobBytes(args.repo, args.head, file);
       return b === null ? null : b.toString('utf8');
     };
+    const artifacts = scanArtifacts(addedFiles(args.repo, args.base, args.head));
     const built = buildDeprecationIndex(args.repo, files, headText);
     const deprecations = {
       ...findDeprecatedUsage(added, built.index),
       packages: built.packages,
       legacyOnly: built.legacyOnly,
+      viaHop: built.viaHop,
+      hops: built.hops,
     };
-    report = { files, churn, withWs, withoutWs, comments, deprecations };
+    report = { files, churn, withWs, withoutWs, comments, deprecations, artifacts };
   } catch (e) {
     process.stderr.write(`${e.message}\n`);
     return 2;
   }
 
-  const { churn, withWs, withoutWs, comments, deprecations } = report;
+  const { churn, withWs, withoutWs, comments, deprecations, artifacts } = report;
   const failures = [];
   const log = (m) => process.stdout.write(`${m}\n`);
 
@@ -253,6 +331,31 @@ export function main(argv) {
     log(`ok    diff size — ${withWs.added}/${withWs.removed}, ${shown}x the whitespace-ignoring size`);
   }
 
+  if (artifacts.strays.length > 0) {
+    failures.push(`${artifacts.strays.length} stray artifact file(s) added`);
+    log(`FAIL  stray artifacts — ${artifacts.strays.length} added file(s) are shapes nobody writes on purpose:`);
+    for (const a of artifacts.strays) log(`        ${a.path}   (\`${a.shape}\` — ${a.wrote})`);
+    log('      Remove them. On 2026-08-25 a committed `Checkbox.tsx-e` — a full duplicate of the');
+    log('      source file — passed this gate because it counted as non-source and nothing looked.');
+  } else if (artifacts.examined === 0) {
+    // Not the same claim as a clean scan, and the difference is the whole
+    // point: a branch that adds no file gives this check nothing to be right
+    // about. Saying "ok" here would spend the gate's credibility on nothing.
+    log('ok    stray artifacts — 0 added file(s) examined');
+    log('      This branch ADDED no file, so the check had nothing to be right about. That is a');
+    log('      quiet result, not a clean one.');
+  } else {
+    log(`ok    stray artifacts — none of the ${artifacts.examined} added file(s) is a backup, patch or OS artifact`);
+  }
+
+  if (artifacts.unknown.length > 0) {
+    log(`WARN  file types — ${artifacts.unknown.length} added file(s) have an extension this check does not recognise:`);
+    for (const p of artifacts.unknown.slice(0, 12)) log(`        ${p}`);
+    if (artifacts.unknown.length > 12) log(`        ... and ${artifacts.unknown.length - 12} more`);
+    log('      This is a statement about the list, not about the files. A repository may legitimately');
+    log('      add one. Read the names and decide.');
+  }
+
   if (comments.overThreshold) {
     log(`WARN  comments — ${comments.commentLines.length} added comment line(s), over the ${comments.warnAt} threshold:`);
     for (const c of comments.commentLines.slice(0, 12)) log(`        ${c.path}: ${c.line}`);
@@ -271,6 +374,13 @@ export function main(argv) {
   }
 
   const pkgList = deprecations.packages.length > 0 ? deprecations.packages.join(', ') : 'none';
+  // Named, not hidden: a package that only reached the index through a local
+  // re-export is one the changed file does not mention, and a reader looking
+  // for `@mui/material` in the diff would not find it.
+  const hopNote =
+    deprecations.viaHop.length > 0
+      ? ` — ${deprecations.viaHop.join(', ')} reached only through a local re-export (${deprecations.hops} hop file(s) read)`
+      : '';
   if (deprecations.packages.length === 0) {
     log('WARN  deprecations — no package resolved from the changed files, so this check proved nothing.');
     log('      Either the changed files import nothing third-party, or dependencies are not installed.');
@@ -278,16 +388,16 @@ export function main(argv) {
     // Different from "nothing resolved", and saying so matters: this run did
     // look, and found no rule to apply. Reporting both as one EMPTY state
     // would hide a broken install behind a legitimately quiet result.
-    log(`WARN  deprecations — 0 rules to apply. ${deprecations.packages.length} package(s) resolved (${pkgList}) and none declares a migration-shaped deprecation.`);
+    log(`WARN  deprecations — 0 rules to apply. ${deprecations.packages.length} package(s) resolved (${pkgList})${hopNote} and none declares a migration-shaped deprecation.`);
     log('      The check ran; it had nothing to say. That is not the same as a clean result.');
   } else if (deprecations.hits.length > 0) {
-    log(`WARN  deprecations — ${deprecations.hits.length} added line(s) use a deprecated name (${deprecations.indexSize} migration-shaped names from ${deprecations.packages.length} package(s); ${deprecations.legacyOnly} legacy-only markers ignored):`);
+    log(`WARN  deprecations — ${deprecations.hits.length} added line(s) use a deprecated name (${deprecations.indexSize} migration-shaped names from ${deprecations.packages.length} package(s)${hopNote}; ${deprecations.legacyOnly} legacy-only markers ignored):`);
     for (const h of deprecations.hits.slice(0, 12)) log(`        ${h.path}: \`${h.name}\` — ${h.source}: ${h.note}`);
     if (deprecations.hits.length > 12) log(`        ... and ${deprecations.hits.length - 12} more`);
     log('      Name-keyed, not type-resolved, so a name current in another package can appear.');
     log('      Matching a neighbouring component is not enough when the neighbour is stale.');
   } else {
-    log(`ok    deprecations — no added line uses a deprecated name (${deprecations.indexSize} names from ${deprecations.packages.length} package(s): ${pkgList})`);
+    log(`ok    deprecations — no added line uses a deprecated name (${deprecations.indexSize} names from ${deprecations.packages.length} package(s): ${pkgList})${hopNote}`);
   }
 
   log('');

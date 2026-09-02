@@ -46,17 +46,30 @@ export {
   CLAUDE_BIN_ENV,
   CLAUDE_MODEL_ENV,
   CLAUDE_MODEL_LADDER,
+  CLAUDE_PERMISSION_MODES,
+  CLAUDE_WRITE_BASE_ARGS,
   DEFAULT_CLAUDE_BIN,
   DEFAULT_CLAUDE_MODEL,
   createClaudeInvoker,
+  createClaudeWriteInvoker,
   nextModelUp,
   observeClaudeStdout,
   resolveClaudeBinary,
   resolveClaudeModel,
+  resolveWritePermissionMode,
   type ClaudeModel,
+  type ClaudePermissionMode,
   type ClaudeSpawnOptions,
+  type ClaudeWriteSpawnOptions,
+  type WriteEnabledModelInvocation,
+  type WriteEnabledModelInvoker,
 } from './claude.js';
-export { createSpawnInvoker, type ObservedOutput, type SpawnInvokerSpec } from './spawn-invoker.js';
+export {
+  createSpawnInvoker,
+  type ObservedOutput,
+  type SpawnInvokerSpec,
+  type SpawnStdin,
+} from './spawn-invoker.js';
 export {
   createCursorFixProvider,
   buildPromptWithSkills,
@@ -65,6 +78,36 @@ export {
   type ModelFixOutcome,
 } from './provider.js';
 export { createFallbackFixer, stampCodemodProvenance, type FallbackNames } from './fallback.js';
+export {
+  classifyAbstentionReason,
+  gradeAbstention,
+  parseReport,
+  planProbes,
+  probeOutcome,
+  type AbstentionClaim,
+  type AbstentionStatus,
+  type AbstentionVerdict,
+  type ClaimKind,
+  type ParsedReport,
+  type PlanProbesInput,
+  type Probe,
+  type ProbeOutcome,
+  type ProbePlan,
+  type ProbeResult,
+} from './abstention.js';
+export {
+  nextInstructions,
+  renderFixBrief,
+  REPORT_CLOSE,
+  REPORT_OPEN,
+  type AcceptedKey,
+  type FixBriefInput,
+  type GateVerdict,
+  type HygieneAccess,
+  type OracleAccess,
+  type RoundHistory,
+  type TicketProse,
+} from './fix-brief.js';
 export {
   classifyLive,
   CLASSIFY_SCRATCH_PREFIX,

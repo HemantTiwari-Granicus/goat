@@ -156,6 +156,21 @@ export const USAGE = `wcag — WCAG fix bot, from a terminal
       Without --json it also prints the run's token/cost accounting, including
       how many segments of the run nobody measured and why.
 
+  wcag drive --ticket <KEY> --ledger <dir> --profile <id>
+      Runs intake -> triage -> locate -> fix -> verify -> evidence and stops at
+      the human gate. No refutation, no judgment, and no path to a push or a PR.
+      --ledger is mandatory and must be ON. --profile names a file in
+      @wcag-bot/project-profile; the storybook port, the rebuild command and
+      whether the substrate watches source all come from it.
+
+      Required in the environment, none of them inferred:
+        WCAG_DRIVE_TARGET_REPO     absolute path to the ticket worktree
+        WCAG_DRIVE_SPEC_PATH       compiled AssertionSpec JSON
+        WCAG_DRIVE_ACCEPTED_PATH   JSON {key,target,asserts} the classifier accepted
+        WCAG_DRIVE_BASELINE_REF    the ref the defect must reproduce on
+        WCAG_DRIVE_STORY           the storybook id the baseline arm loads
+        WCAG_DRIVE_PERMISSION_MODE the write seat's --permission-mode
+
   wcag ledger stats [--ledger <dir>] [--target-repo <slug>] [--json]
       Read-only counts by ruleKey / outcome / provenance. Same activation as run.
 
@@ -647,6 +662,26 @@ export async function cmdRun(args: Args, io: Io): Promise<number> {
   return tally.failed > 0 ? 4 : 0;
 }
 
+export async function cmdDrive(args: Args, io: Io): Promise<number> {
+  const ticketKey = args.flags['ticket'];
+  if (!ticketKey || ticketKey.trim().length === 0) {
+    io.err('drive requires --ticket <KEY>');
+    return 2;
+  }
+  const ledger = args.flags['ledger'];
+  if (!ledger || ledger === 'true') {
+    io.err('drive requires --ledger <dir>; ledger is mandatory and never defaulted');
+    return 2;
+  }
+  const profileId = args.flags['profile'];
+  if (!profileId || profileId === 'true') {
+    io.err('drive requires --profile <id>; the project profile is never guessed');
+    return 2;
+  }
+  const { runDrive } = await import('./drive.js');
+  return runDrive({ ticketKey, ledgerDir: resolvePath(ledger), profileId }, io);
+}
+
 export async function cmdLedgerStats(args: Args, io: Io): Promise<number> {
   // Read-only. Still never defaulted: a missing store path is usage, not `./ledger`.
   const flag = args.flags['ledger'];
@@ -804,6 +839,8 @@ export async function run(argv: readonly string[], io: Io = consoleIo): Promise<
       return cmdVerify(args, io);
     case 'run':
       return cmdRun(args, io);
+    case 'drive':
+      return cmdDrive(args, io);
     case 'telemetry':
       return cmdTelemetry(args, io);
     case 'provider':

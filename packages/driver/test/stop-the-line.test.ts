@@ -110,18 +110,22 @@ describe('stop-the-line cannot be configured off', () => {
     }
   });
 
-  it('accepts only the seven documented keys', () => {
+  it('accepts only the documented keys', () => {
     const resolved = resolveDriverConfig({
       ticketKey: 'MOS-1917',
       budgetCapTokens: 1_000_000,
+      maxBudgetUsd: 7,
       callEstimates: { fix: 111 },
       gates: ['build'],
       briefBoilerplate: { failureModeIFear: 'x', whatNotToTouch: 'y' },
       branch: 'b',
       prTitle: 't',
+      stopAfterEvidence: true,
     });
     expect(resolved.callEstimates.fix).toBe(111);
     expect(resolved.gates).toEqual(['build']);
     expect(resolved.branch).toBe('b');
+    expect(resolved.maxBudgetUsd).toBe(7);
+    expect(resolved.stopAfterEvidence).toBe(true);
   });
 });

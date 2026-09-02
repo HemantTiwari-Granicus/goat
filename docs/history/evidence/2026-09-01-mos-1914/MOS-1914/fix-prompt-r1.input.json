@@ -1,0 +1,1757 @@
+{
+  "ticket": {
+    "key": "MOS-1914",
+    "url": "https://jira.granicus.com/browse/MOS-1914",
+    "title": "Wire instructionText to field controls via aria-describedby to fix WCAG SC 1.3.1",
+    "body": "The InstructionText component rendered by FieldWrapper has no id, and field controls (e.g. the Add button in advancedSelection) have no aria-describedby pointing at it. This means screen reader users navigating by field never hear the instruction text — it exists in the DOM but is not associated with the control in the accessibility tree.\n\nWhen a screen reader user focuses the \"Add\" button on an advancedSelection field (e.g. Account or Contact on the Leisure Events form), the instruction text (e.g. \"The parent account which owns this leisure event.\") is not announced. The user must navigate past the control to discover it, if they find it at all. This breaks WCAG 1.3.1 Info and Relationships (Level A).\n\nFix in FieldWrapper.tsx: derive a stable id from the field name (e.g. `${fieldDef.name}-instruction`), apply it to InstructionText's outer wrapper div, and inject the id into children so field components can consume it. Fix in InstructionText.tsx: accept and render an id prop. Fix in FormFieldAdvancedSelection.tsx (and other button-based field types): accept the instructionTextId and apply it as aria-describedby to all interactive controls (both the initial Add button and the post-selection Add button). Confirm Mosaic's Button component forwards aria-describedby to the underlying <button> element.\n\nThis is a systemic gap affecting all field types that render instructionText in wide (non-tooltip) layout — not just advancedSelection. The same fix should be applied to FormFieldChip, FormFieldUpload, FormFieldDate, and any other field component that renders button or input controls without aria-describedby.\n\nReference: DMSMVR-4213",
+    "wcagSc": "1.3.1"
+  },
+  "accepted": {
+    "key": "pattern:keyboard-focus-exposes-tooltip",
+    "target": "the Add button on an advancedSelection field",
+    "asserts": "Keyboard focus on each action in the named group exposes a non-empty accessible description (a tooltip that resolves in the accessibility tree)."
+  },
+  "profile": {
+    "id": "sv-mosaic",
+    "description": "@simpleview/sv-mosaic — a React component library. Storybook serves the BUILT package (dist/esm), never src, so a source edit is invisible until build:esm re-runs.",
+    "sourceRoots": [
+      "packages/mosaic/src"
+    ],
+    "commands": {
+      "install": "pnpm install --frozen-lockfile",
+      "test": "CI=true pnpm --filter @simpleview/sv-mosaic test",
+      "build": "pnpm --filter @simpleview/sv-mosaic build"
+    },
+    "ui": {
+      "kind": "storybook",
+      "root": "packages/storybook",
+      "storiesRoot": "packages/storybook/stories",
+      "serve": "pnpm --filter @simpleview/sv-mosaic-storybook exec storybook dev -p ${port} --ci --no-open",
+      "port": 10021,
+      "substrate": {
+        "watchesSource": false,
+        "rebuild": "pnpm --filter @simpleview/sv-mosaic build:esm"
+      },
+      "libraryPrefixes": [
+        "#mosaic",
+        "@simpleview/sv-mosaic"
+      ]
+    }
+  },
+  "baselineRef": "5a5bad07",
+  "candidates": [
+    {
+      "component": "AdvancedSelection",
+      "reasons": [
+        "filename"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldadvancedselection--kitchensink",
+          "title": "FormFields/FormFieldAdvancedSelection",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldAdvancedSelection/AdvancedSelection.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldadvancedselection--playground",
+          "title": "FormFields/FormFieldAdvancedSelection",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldAdvancedSelection/AdvancedSelection.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldAdvancedSelection",
+      "reasons": [
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldadvancedselection--kitchensink",
+          "title": "FormFields/FormFieldAdvancedSelection",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldAdvancedSelection/AdvancedSelection.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldadvancedselection--playground",
+          "title": "FormFields/FormFieldAdvancedSelection",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldAdvancedSelection/AdvancedSelection.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "ControlWithProps",
+      "reasons": [
+        "import"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldtexteditor--kitchensink",
+          "title": "FormFields/FormFieldTextEditor",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldTextEditor/FormFieldTextEditor.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtexteditor--playground",
+          "title": "FormFields/FormFieldTextEditor",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldTextEditor/FormFieldTextEditor.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "Button",
+      "reasons": [
+        "filename",
+        "import",
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "components-button--kitchensink",
+          "title": "Components/Button",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Button/Button.stories.tsx"
+        },
+        {
+          "id": "components-button--playground",
+          "title": "Components/Button",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Button/Button.stories.tsx"
+        },
+        {
+          "id": "components-buttonrow--playground",
+          "title": "Components/ButtonRow",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/ButtonRow/ButtonRow.stories.tsx"
+        },
+        {
+          "id": "components-card--playground",
+          "title": "Components/Card",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Card/Card.stories.tsx"
+        },
+        {
+          "id": "components-content--kitchensink",
+          "title": "Components/Content",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Content/Content.stories.tsx"
+        },
+        {
+          "id": "components-content--playground",
+          "title": "Components/Content",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Content/Content.stories.tsx"
+        },
+        {
+          "id": "components-dataview--playground",
+          "title": "Components/DataView",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/DataView/DataView.stories.tsx"
+        },
+        {
+          "id": "components-dialog--playground",
+          "title": "Components/Dialog",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Dialog/Dialog.stories.tsx"
+        },
+        {
+          "id": "components-form--drawerform",
+          "title": "Components/Form",
+          "name": "DrawerForm",
+          "file": "packages/storybook/stories/components/Form/DrawerForm.stories.tsx"
+        },
+        {
+          "id": "components-form--playground",
+          "title": "Components/Form",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Form/Playground.stories.tsx"
+        },
+        {
+          "id": "components-form--quicksubmit",
+          "title": "Components/Form",
+          "name": "QuickSubmit",
+          "file": "packages/storybook/stories/components/Form/QuickSubmitForm.stories.tsx"
+        },
+        {
+          "id": "components-menu--playground",
+          "title": "Components/Menu",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Menu/Menu.stories.tsx"
+        },
+        {
+          "id": "components-menu--selectable",
+          "title": "Components/Menu",
+          "name": "Selectable",
+          "file": "packages/storybook/stories/components/Menu/Menu.stories.tsx"
+        },
+        {
+          "id": "components-menu--withicons",
+          "title": "Components/Menu",
+          "name": "WithIcons",
+          "file": "packages/storybook/stories/components/Menu/Menu.stories.tsx"
+        },
+        {
+          "id": "components-snackbar--playground",
+          "title": "Components/Snackbar",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Snackbar/Snackbar.stories.tsx"
+        },
+        {
+          "id": "components-topsummary--playground",
+          "title": "Components/TopSummary",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/TopSummary/TopSummary.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldmatrix--playground",
+          "title": "FormFields/FormFieldMatrix",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldMatrix/FormFieldMatrix.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "ButtonRow",
+      "reasons": [
+        "filename",
+        "import",
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "components-buttonrow--playground",
+          "title": "Components/ButtonRow",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/ButtonRow/ButtonRow.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "ButtonProps",
+      "reasons": [
+        "import"
+      ],
+      "stories": [
+        {
+          "id": "components-button--kitchensink",
+          "title": "Components/Button",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Button/Button.stories.tsx"
+        },
+        {
+          "id": "components-button--playground",
+          "title": "Components/Button",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Button/Button.stories.tsx"
+        },
+        {
+          "id": "components-buttonrow--playground",
+          "title": "Components/ButtonRow",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/ButtonRow/ButtonRow.stories.tsx"
+        },
+        {
+          "id": "components-card--playground",
+          "title": "Components/Card",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Card/Card.stories.tsx"
+        },
+        {
+          "id": "components-content--kitchensink",
+          "title": "Components/Content",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Content/Content.stories.tsx"
+        },
+        {
+          "id": "components-content--playground",
+          "title": "Components/Content",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Content/Content.stories.tsx"
+        },
+        {
+          "id": "components-dataview--playground",
+          "title": "Components/DataView",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/DataView/DataView.stories.tsx"
+        },
+        {
+          "id": "components-dialog--playground",
+          "title": "Components/Dialog",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Dialog/Dialog.stories.tsx"
+        },
+        {
+          "id": "components-form--drawerform",
+          "title": "Components/Form",
+          "name": "DrawerForm",
+          "file": "packages/storybook/stories/components/Form/DrawerForm.stories.tsx"
+        },
+        {
+          "id": "components-form--playground",
+          "title": "Components/Form",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Form/Playground.stories.tsx"
+        },
+        {
+          "id": "components-form--quicksubmit",
+          "title": "Components/Form",
+          "name": "QuickSubmit",
+          "file": "packages/storybook/stories/components/Form/QuickSubmitForm.stories.tsx"
+        },
+        {
+          "id": "components-menu--playground",
+          "title": "Components/Menu",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Menu/Menu.stories.tsx"
+        },
+        {
+          "id": "components-menu--selectable",
+          "title": "Components/Menu",
+          "name": "Selectable",
+          "file": "packages/storybook/stories/components/Menu/Menu.stories.tsx"
+        },
+        {
+          "id": "components-menu--withicons",
+          "title": "Components/Menu",
+          "name": "WithIcons",
+          "file": "packages/storybook/stories/components/Menu/Menu.stories.tsx"
+        },
+        {
+          "id": "components-topsummary--playground",
+          "title": "Components/TopSummary",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/TopSummary/TopSummary.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "RadioButton",
+      "reasons": [
+        "filename",
+        "import",
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "components-radiobutton--group",
+          "title": "Components/RadioButton",
+          "name": "Group",
+          "file": "packages/storybook/stories/components/RadioButton/RadioButton.stories.tsx"
+        },
+        {
+          "id": "components-radiobutton--playground",
+          "title": "Components/RadioButton",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/RadioButton/RadioButton.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "ButtonIntent",
+      "reasons": [
+        "import"
+      ],
+      "stories": [
+        {
+          "id": "components-button--kitchensink",
+          "title": "Components/Button",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Button/Button.stories.tsx"
+        },
+        {
+          "id": "components-button--playground",
+          "title": "Components/Button",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Button/Button.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "Field",
+      "reasons": [
+        "import"
+      ],
+      "stories": [
+        {
+          "id": "components-dataview--playground",
+          "title": "Components/DataView",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/DataView/DataView.stories.tsx"
+        },
+        {
+          "id": "components-form--conditionalfields",
+          "title": "Components/Form",
+          "name": "ConditionalFields",
+          "file": "packages/storybook/stories/components/Form/ConditionalFields.stories.tsx"
+        },
+        {
+          "id": "components-form--conditionalsections",
+          "title": "Components/Form",
+          "name": "ConditionalSections",
+          "file": "packages/storybook/stories/components/Form/ConditionalSections.stories.tsx"
+        },
+        {
+          "id": "components-form--copyfield",
+          "title": "Components/Form",
+          "name": "CopyField",
+          "file": "packages/storybook/stories/components/Form/CopyField.stories.tsx"
+        },
+        {
+          "id": "components-form--customfields",
+          "title": "Components/Form",
+          "name": "CustomFields",
+          "file": "packages/storybook/stories/components/Form/CustomFields.stories.tsx"
+        },
+        {
+          "id": "components-form--drawerform",
+          "title": "Components/Form",
+          "name": "DrawerForm",
+          "file": "packages/storybook/stories/components/Form/DrawerForm.stories.tsx"
+        },
+        {
+          "id": "components-form--performancewithsubmit",
+          "title": "Components/Form",
+          "name": "PerformanceWithSubmit",
+          "file": "packages/storybook/stories/components/Form/PerformanceWithSubmit.stories.tsx"
+        },
+        {
+          "id": "components-form--playground",
+          "title": "Components/Form",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Form/Playground.stories.tsx"
+        },
+        {
+          "id": "components-form--profile",
+          "title": "Components/Form",
+          "name": "Profile",
+          "file": "packages/storybook/stories/components/Form/Profile.stories.tsx"
+        },
+        {
+          "id": "components-form--quicksubmit",
+          "title": "Components/Form",
+          "name": "QuickSubmit",
+          "file": "packages/storybook/stories/components/Form/QuickSubmitForm.stories.tsx"
+        },
+        {
+          "id": "components-form--runtimebehaviours",
+          "title": "Components/Form",
+          "name": "RuntimeBehaviours",
+          "file": "packages/storybook/stories/components/Form/RuntimeBehaviours.stories.tsx"
+        },
+        {
+          "id": "components-form--setformvalues",
+          "title": "Components/Form",
+          "name": "SetFormValues",
+          "file": "packages/storybook/stories/components/Form/SetFormValues.stories.tsx"
+        },
+        {
+          "id": "components-form--validators",
+          "title": "Components/Form",
+          "name": "Validators",
+          "file": "packages/storybook/stories/components/Form/Validators.stories.tsx"
+        },
+        {
+          "id": "components-form--varyingsections",
+          "title": "Components/Form",
+          "name": "VaryingSections",
+          "file": "packages/storybook/stories/components/Form/VaryingSections.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldaddress--kitchensink",
+          "title": "FormFields/FormFieldAddress",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldAddress/Address.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldaddress--playground",
+          "title": "FormFields/FormFieldAddress",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldAddress/Address.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldaddress--single",
+          "title": "FormFields/FormFieldAddress",
+          "name": "Single",
+          "file": "packages/storybook/stories/components/Field/FormFieldAddress/Address.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldadvancedselection--kitchensink",
+          "title": "FormFields/FormFieldAdvancedSelection",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldAdvancedSelection/AdvancedSelection.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldadvancedselection--playground",
+          "title": "FormFields/FormFieldAdvancedSelection",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldAdvancedSelection/AdvancedSelection.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldcheckbox--kitchensink",
+          "title": "FormFields/FormFieldCheckbox",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldCheckbox/FormFieldCheckbox.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldcheckbox--playground",
+          "title": "FormFields/FormFieldCheckbox",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldCheckbox/FormFieldCheckbox.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldchips--kitchensink",
+          "title": "FormFields/FormFieldChips",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldChips/FormFieldChips.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldchips--playground",
+          "title": "FormFields/FormFieldChips",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldChips/FormFieldChips.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldcode--playground",
+          "title": "FormFields/FormFieldCode",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldCode/FormFieldCode.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldcolor--kitchensink",
+          "title": "FormFields/FormFieldColor",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldColor/FormFieldColor.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldcolor--playground",
+          "title": "FormFields/FormFieldColor",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldColor/FormFieldColor.stories.tsx"
+        },
+        {
+          "id": "formfields-formfielddatefield--kitchensink",
+          "title": "FormFields/FormFieldDateField",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldDate/DateField.stories.tsx"
+        },
+        {
+          "id": "formfields-formfielddatefield--playground",
+          "title": "FormFields/FormFieldDateField",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldDate/DateField.stories.tsx"
+        },
+        {
+          "id": "formfields-formfielddropdown--kitchensink",
+          "title": "FormFields/FormFieldDropdown",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldDropdown/FormFieldDropdown.stories.tsx"
+        },
+        {
+          "id": "formfields-formfielddropdown--playground",
+          "title": "FormFields/FormFieldDropdown",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldDropdown/FormFieldDropdown.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldmapcoordinates--kitchensink",
+          "title": "FormFields/FormFieldMapCoordinates",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldMapCoordinates/MapCoordinates.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldmapcoordinates--playground",
+          "title": "FormFields/FormFieldMapCoordinates",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldMapCoordinates/MapCoordinates.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldmatrix--playground",
+          "title": "FormFields/FormFieldMatrix",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldMatrix/FormFieldMatrix.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldnumber--playground",
+          "title": "FormFields/FormFieldNumber",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldNumber/FormFieldNumber.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldnumbertable--playground",
+          "title": "FormFields/FormFieldNumberTable",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldNumberTable/FormFieldNumberTable.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldphone--kitchensink",
+          "title": "FormFields/FormFieldPhone",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldPhone/FormFieldPhone.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldphone--playground",
+          "title": "FormFields/FormFieldPhone",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldPhone/FormFieldPhone.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldradio--kitchensink",
+          "title": "FormFields/FormFieldRadio",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldRadio/FormFieldRadio.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldradio--playground",
+          "title": "FormFields/FormFieldRadio",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldRadio/FormFieldRadio.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldraw--playground",
+          "title": "FormFields/FormFieldRaw",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldRaw/FormFieldRaw.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtext--kitchensink",
+          "title": "FormFields/FormFieldText",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldText/FormFieldText.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtext--playground",
+          "title": "FormFields/FormFieldText",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldText/FormFieldText.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtext--validationstrategies",
+          "title": "FormFields/FormFieldText",
+          "name": "ValidationStrategies",
+          "file": "packages/storybook/stories/components/Field/FormFieldText/FormFieldText.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtexteditor--kitchensink",
+          "title": "FormFields/FormFieldTextEditor",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldTextEditor/FormFieldTextEditor.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtexteditor--playground",
+          "title": "FormFields/FormFieldTextEditor",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldTextEditor/FormFieldTextEditor.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtimefield--playground",
+          "title": "FormFields/FormFieldTimeField",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldTime/TimeField.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtoggle--kitchensink",
+          "title": "FormFields/FormFieldToggle",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldToggle/FormFieldToggle.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtoggle--playground",
+          "title": "FormFields/FormFieldToggle",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldToggle/FormFieldToggle.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldupload--playground",
+          "title": "FormFields/FormFieldUpload",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldUpload/FormFieldUpload.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FieldDef",
+      "reasons": [
+        "import"
+      ],
+      "stories": [
+        {
+          "id": "components-dataview--playground",
+          "title": "Components/DataView",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/DataView/DataView.stories.tsx"
+        },
+        {
+          "id": "components-form--conditionalfields",
+          "title": "Components/Form",
+          "name": "ConditionalFields",
+          "file": "packages/storybook/stories/components/Form/ConditionalFields.stories.tsx"
+        },
+        {
+          "id": "components-form--conditionalsections",
+          "title": "Components/Form",
+          "name": "ConditionalSections",
+          "file": "packages/storybook/stories/components/Form/ConditionalSections.stories.tsx"
+        },
+        {
+          "id": "components-form--copyfield",
+          "title": "Components/Form",
+          "name": "CopyField",
+          "file": "packages/storybook/stories/components/Form/CopyField.stories.tsx"
+        },
+        {
+          "id": "components-form--customfields",
+          "title": "Components/Form",
+          "name": "CustomFields",
+          "file": "packages/storybook/stories/components/Form/CustomFields.stories.tsx"
+        },
+        {
+          "id": "components-form--drawerform",
+          "title": "Components/Form",
+          "name": "DrawerForm",
+          "file": "packages/storybook/stories/components/Form/DrawerForm.stories.tsx"
+        },
+        {
+          "id": "components-form--performancewithsubmit",
+          "title": "Components/Form",
+          "name": "PerformanceWithSubmit",
+          "file": "packages/storybook/stories/components/Form/PerformanceWithSubmit.stories.tsx"
+        },
+        {
+          "id": "components-form--playground",
+          "title": "Components/Form",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Form/Playground.stories.tsx"
+        },
+        {
+          "id": "components-form--profile",
+          "title": "Components/Form",
+          "name": "Profile",
+          "file": "packages/storybook/stories/components/Form/Profile.stories.tsx"
+        },
+        {
+          "id": "components-form--quicksubmit",
+          "title": "Components/Form",
+          "name": "QuickSubmit",
+          "file": "packages/storybook/stories/components/Form/QuickSubmitForm.stories.tsx"
+        },
+        {
+          "id": "components-form--runtimebehaviours",
+          "title": "Components/Form",
+          "name": "RuntimeBehaviours",
+          "file": "packages/storybook/stories/components/Form/RuntimeBehaviours.stories.tsx"
+        },
+        {
+          "id": "components-form--setformvalues",
+          "title": "Components/Form",
+          "name": "SetFormValues",
+          "file": "packages/storybook/stories/components/Form/SetFormValues.stories.tsx"
+        },
+        {
+          "id": "components-form--validators",
+          "title": "Components/Form",
+          "name": "Validators",
+          "file": "packages/storybook/stories/components/Form/Validators.stories.tsx"
+        },
+        {
+          "id": "components-form--varyingsections",
+          "title": "Components/Form",
+          "name": "VaryingSections",
+          "file": "packages/storybook/stories/components/Form/VaryingSections.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldaddress--kitchensink",
+          "title": "FormFields/FormFieldAddress",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldAddress/Address.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldaddress--playground",
+          "title": "FormFields/FormFieldAddress",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldAddress/Address.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldaddress--single",
+          "title": "FormFields/FormFieldAddress",
+          "name": "Single",
+          "file": "packages/storybook/stories/components/Field/FormFieldAddress/Address.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldadvancedselection--kitchensink",
+          "title": "FormFields/FormFieldAdvancedSelection",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldAdvancedSelection/AdvancedSelection.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldadvancedselection--playground",
+          "title": "FormFields/FormFieldAdvancedSelection",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldAdvancedSelection/AdvancedSelection.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldcheckbox--kitchensink",
+          "title": "FormFields/FormFieldCheckbox",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldCheckbox/FormFieldCheckbox.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldcheckbox--playground",
+          "title": "FormFields/FormFieldCheckbox",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldCheckbox/FormFieldCheckbox.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldchips--kitchensink",
+          "title": "FormFields/FormFieldChips",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldChips/FormFieldChips.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldchips--playground",
+          "title": "FormFields/FormFieldChips",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldChips/FormFieldChips.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldcode--playground",
+          "title": "FormFields/FormFieldCode",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldCode/FormFieldCode.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldcolor--kitchensink",
+          "title": "FormFields/FormFieldColor",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldColor/FormFieldColor.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldcolor--playground",
+          "title": "FormFields/FormFieldColor",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldColor/FormFieldColor.stories.tsx"
+        },
+        {
+          "id": "formfields-formfielddatefield--kitchensink",
+          "title": "FormFields/FormFieldDateField",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldDate/DateField.stories.tsx"
+        },
+        {
+          "id": "formfields-formfielddatefield--playground",
+          "title": "FormFields/FormFieldDateField",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldDate/DateField.stories.tsx"
+        },
+        {
+          "id": "formfields-formfielddropdown--kitchensink",
+          "title": "FormFields/FormFieldDropdown",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldDropdown/FormFieldDropdown.stories.tsx"
+        },
+        {
+          "id": "formfields-formfielddropdown--playground",
+          "title": "FormFields/FormFieldDropdown",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldDropdown/FormFieldDropdown.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldmapcoordinates--kitchensink",
+          "title": "FormFields/FormFieldMapCoordinates",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldMapCoordinates/MapCoordinates.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldmapcoordinates--playground",
+          "title": "FormFields/FormFieldMapCoordinates",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldMapCoordinates/MapCoordinates.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldmatrix--playground",
+          "title": "FormFields/FormFieldMatrix",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldMatrix/FormFieldMatrix.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldnumber--playground",
+          "title": "FormFields/FormFieldNumber",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldNumber/FormFieldNumber.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldnumbertable--playground",
+          "title": "FormFields/FormFieldNumberTable",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldNumberTable/FormFieldNumberTable.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldphone--kitchensink",
+          "title": "FormFields/FormFieldPhone",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldPhone/FormFieldPhone.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldphone--playground",
+          "title": "FormFields/FormFieldPhone",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldPhone/FormFieldPhone.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldradio--kitchensink",
+          "title": "FormFields/FormFieldRadio",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldRadio/FormFieldRadio.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldradio--playground",
+          "title": "FormFields/FormFieldRadio",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldRadio/FormFieldRadio.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldraw--playground",
+          "title": "FormFields/FormFieldRaw",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldRaw/FormFieldRaw.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtext--kitchensink",
+          "title": "FormFields/FormFieldText",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldText/FormFieldText.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtext--playground",
+          "title": "FormFields/FormFieldText",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldText/FormFieldText.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtext--validationstrategies",
+          "title": "FormFields/FormFieldText",
+          "name": "ValidationStrategies",
+          "file": "packages/storybook/stories/components/Field/FormFieldText/FormFieldText.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtexteditor--kitchensink",
+          "title": "FormFields/FormFieldTextEditor",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldTextEditor/FormFieldTextEditor.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtexteditor--playground",
+          "title": "FormFields/FormFieldTextEditor",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldTextEditor/FormFieldTextEditor.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtimefield--playground",
+          "title": "FormFields/FormFieldTimeField",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldTime/TimeField.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtoggle--kitchensink",
+          "title": "FormFields/FormFieldToggle",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldToggle/FormFieldToggle.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtoggle--playground",
+          "title": "FormFields/FormFieldToggle",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldToggle/FormFieldToggle.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldupload--playground",
+          "title": "FormFields/FormFieldUpload",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldUpload/FormFieldUpload.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "CopyField",
+      "reasons": [
+        "filename"
+      ],
+      "stories": [
+        {
+          "id": "components-form--copyfield",
+          "title": "Components/Form",
+          "name": "CopyField",
+          "file": "packages/storybook/stories/components/Form/CopyField.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "DateField",
+      "reasons": [
+        "filename"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfielddatefield--kitchensink",
+          "title": "FormFields/FormFieldDateField",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldDate/DateField.stories.tsx"
+        },
+        {
+          "id": "formfields-formfielddatefield--playground",
+          "title": "FormFields/FormFieldDateField",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldDate/DateField.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "TimeField",
+      "reasons": [
+        "filename"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldtimefield--playground",
+          "title": "FormFields/FormFieldTimeField",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldTime/TimeField.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "CustomFields",
+      "reasons": [
+        "filename"
+      ],
+      "stories": [
+        {
+          "id": "components-form--customfields",
+          "title": "Components/Form",
+          "name": "CustomFields",
+          "file": "packages/storybook/stories/components/Form/CustomFields.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldRaw",
+      "reasons": [
+        "filename",
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldraw--playground",
+          "title": "FormFields/FormFieldRaw",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldRaw/FormFieldRaw.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldCode",
+      "reasons": [
+        "filename",
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldcode--playground",
+          "title": "FormFields/FormFieldCode",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldCode/FormFieldCode.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldText",
+      "reasons": [
+        "filename",
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldtext--kitchensink",
+          "title": "FormFields/FormFieldText",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldText/FormFieldText.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtext--playground",
+          "title": "FormFields/FormFieldText",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldText/FormFieldText.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtext--validationstrategies",
+          "title": "FormFields/FormFieldText",
+          "name": "ValidationStrategies",
+          "file": "packages/storybook/stories/components/Field/FormFieldText/FormFieldText.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldChips",
+      "reasons": [
+        "filename",
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldchips--kitchensink",
+          "title": "FormFields/FormFieldChips",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldChips/FormFieldChips.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldchips--playground",
+          "title": "FormFields/FormFieldChips",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldChips/FormFieldChips.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldColor",
+      "reasons": [
+        "filename",
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldcolor--kitchensink",
+          "title": "FormFields/FormFieldColor",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldColor/FormFieldColor.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldcolor--playground",
+          "title": "FormFields/FormFieldColor",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldColor/FormFieldColor.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldPhone",
+      "reasons": [
+        "filename",
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldphone--kitchensink",
+          "title": "FormFields/FormFieldPhone",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldPhone/FormFieldPhone.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldphone--playground",
+          "title": "FormFields/FormFieldPhone",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldPhone/FormFieldPhone.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldRadio",
+      "reasons": [
+        "filename",
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldradio--kitchensink",
+          "title": "FormFields/FormFieldRadio",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldRadio/FormFieldRadio.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldradio--playground",
+          "title": "FormFields/FormFieldRadio",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldRadio/FormFieldRadio.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "ContentFieldDef",
+      "reasons": [
+        "import"
+      ],
+      "stories": [
+        {
+          "id": "components-content--kitchensink",
+          "title": "Components/Content",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Content/Content.stories.tsx"
+        },
+        {
+          "id": "components-content--playground",
+          "title": "Components/Content",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Content/Content.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FieldDefAddress",
+      "reasons": [
+        "import"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldaddress--kitchensink",
+          "title": "FormFields/FormFieldAddress",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldAddress/Address.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldaddress--playground",
+          "title": "FormFields/FormFieldAddress",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldAddress/Address.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldaddress--single",
+          "title": "FormFields/FormFieldAddress",
+          "name": "Single",
+          "file": "packages/storybook/stories/components/Field/FormFieldAddress/Address.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldMatrix",
+      "reasons": [
+        "filename",
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldmatrix--playground",
+          "title": "FormFields/FormFieldMatrix",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldMatrix/FormFieldMatrix.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldNumber",
+      "reasons": [
+        "filename",
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldnumber--playground",
+          "title": "FormFields/FormFieldNumber",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldNumber/FormFieldNumber.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldToggle",
+      "reasons": [
+        "filename",
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldtoggle--kitchensink",
+          "title": "FormFields/FormFieldToggle",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldToggle/FormFieldToggle.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtoggle--playground",
+          "title": "FormFields/FormFieldToggle",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldToggle/FormFieldToggle.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldUpload",
+      "reasons": [
+        "filename",
+        "import",
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldupload--playground",
+          "title": "FormFields/FormFieldUpload",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldUpload/FormFieldUpload.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldAddress",
+      "reasons": [
+        "import",
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldaddress--kitchensink",
+          "title": "FormFields/FormFieldAddress",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldAddress/Address.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldaddress--playground",
+          "title": "FormFields/FormFieldAddress",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldAddress/Address.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldaddress--single",
+          "title": "FormFields/FormFieldAddress",
+          "name": "Single",
+          "file": "packages/storybook/stories/components/Field/FormFieldAddress/Address.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "MosaicFieldProps",
+      "reasons": [
+        "import"
+      ],
+      "stories": [
+        {
+          "id": "components-form--customfields",
+          "title": "Components/Form",
+          "name": "CustomFields",
+          "file": "packages/storybook/stories/components/Form/CustomFields.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "ConditionalFields",
+      "reasons": [
+        "filename"
+      ],
+      "stories": [
+        {
+          "id": "components-form--conditionalfields",
+          "title": "Components/Form",
+          "name": "ConditionalFields",
+          "file": "packages/storybook/stories/components/Form/ConditionalFields.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldCheckbox",
+      "reasons": [
+        "filename",
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldcheckbox--kitchensink",
+          "title": "FormFields/FormFieldCheckbox",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldCheckbox/FormFieldCheckbox.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldcheckbox--playground",
+          "title": "FormFields/FormFieldCheckbox",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldCheckbox/FormFieldCheckbox.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldDropdown",
+      "reasons": [
+        "filename",
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfielddropdown--kitchensink",
+          "title": "FormFields/FormFieldDropdown",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldDropdown/FormFieldDropdown.stories.tsx"
+        },
+        {
+          "id": "formfields-formfielddropdown--playground",
+          "title": "FormFields/FormFieldDropdown",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldDropdown/FormFieldDropdown.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldDateField",
+      "reasons": [
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfielddatefield--kitchensink",
+          "title": "FormFields/FormFieldDateField",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldDate/DateField.stories.tsx"
+        },
+        {
+          "id": "formfields-formfielddatefield--playground",
+          "title": "FormFields/FormFieldDateField",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldDate/DateField.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldTimeField",
+      "reasons": [
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldtimefield--playground",
+          "title": "FormFields/FormFieldTimeField",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldTime/TimeField.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldTextEditor",
+      "reasons": [
+        "filename",
+        "import",
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldtexteditor--kitchensink",
+          "title": "FormFields/FormFieldTextEditor",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldTextEditor/FormFieldTextEditor.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtexteditor--playground",
+          "title": "FormFields/FormFieldTextEditor",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldTextEditor/FormFieldTextEditor.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldNumberTable",
+      "reasons": [
+        "filename",
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldnumbertable--playground",
+          "title": "FormFields/FormFieldNumberTable",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldNumberTable/FormFieldNumberTable.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldMapCoordinates",
+      "reasons": [
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldmapcoordinates--kitchensink",
+          "title": "FormFields/FormFieldMapCoordinates",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldMapCoordinates/MapCoordinates.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldmapcoordinates--playground",
+          "title": "FormFields/FormFieldMapCoordinates",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldMapCoordinates/MapCoordinates.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "UploadFieldInputSettings",
+      "reasons": [
+        "import"
+      ],
+      "stories": [
+        {
+          "id": "components-form--profile",
+          "title": "Components/Form",
+          "name": "Profile",
+          "file": "packages/storybook/stories/components/Form/Profile.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldupload--playground",
+          "title": "FormFields/FormFieldUpload",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldUpload/FormFieldUpload.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "FormFieldCheckboxInputSettings",
+      "reasons": [
+        "import"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldcheckbox--kitchensink",
+          "title": "FormFields/FormFieldCheckbox",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldCheckbox/FormFieldCheckbox.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldcheckbox--playground",
+          "title": "FormFields/FormFieldCheckbox",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldCheckbox/FormFieldCheckbox.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "Text",
+      "reasons": [
+        "import"
+      ],
+      "stories": [
+        {
+          "id": "components-card--playground",
+          "title": "Components/Card",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Card/Card.stories.tsx"
+        },
+        {
+          "id": "components-spinner--kitchensink",
+          "title": "Components/Spinner",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Spinner/Spinner.stories.tsx"
+        },
+        {
+          "id": "components-spinner--playground",
+          "title": "Components/Spinner",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Spinner/Spinner.stories.tsx"
+        },
+        {
+          "id": "components-typography--kitchensink",
+          "title": "Components/Typography",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Typography/Typography.stories.tsx"
+        },
+        {
+          "id": "components-typography--playground",
+          "title": "Components/Typography",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Typography/Typography.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "BodyText",
+      "reasons": [
+        "import"
+      ],
+      "stories": [
+        {
+          "id": "components-button--kitchensink",
+          "title": "Components/Button",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Button/Button.stories.tsx"
+        },
+        {
+          "id": "components-button--playground",
+          "title": "Components/Button",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Button/Button.stories.tsx"
+        },
+        {
+          "id": "components-typography--kitchensink",
+          "title": "Components/Typography",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Typography/Typography.stories.tsx"
+        },
+        {
+          "id": "components-typography--playground",
+          "title": "Components/Typography",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Typography/Typography.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "DisplayText",
+      "reasons": [
+        "import"
+      ],
+      "stories": [
+        {
+          "id": "components-menu--playground",
+          "title": "Components/Menu",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Menu/Menu.stories.tsx"
+        },
+        {
+          "id": "components-menu--selectable",
+          "title": "Components/Menu",
+          "name": "Selectable",
+          "file": "packages/storybook/stories/components/Menu/Menu.stories.tsx"
+        },
+        {
+          "id": "components-menu--withicons",
+          "title": "Components/Menu",
+          "name": "WithIcons",
+          "file": "packages/storybook/stories/components/Menu/Menu.stories.tsx"
+        },
+        {
+          "id": "components-typography--kitchensink",
+          "title": "Components/Typography",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Typography/Typography.stories.tsx"
+        },
+        {
+          "id": "components-typography--playground",
+          "title": "Components/Typography",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Typography/Typography.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "MosaicContext",
+      "reasons": [
+        "import"
+      ],
+      "stories": [
+        {
+          "id": "components-dataview--playground",
+          "title": "Components/DataView",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/DataView/DataView.stories.tsx"
+        },
+        {
+          "id": "components-mainmenu--playground",
+          "title": "Components/MainMenu",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/MainMenu/MainMenu.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldmatrix--playground",
+          "title": "FormFields/FormFieldMatrix",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldMatrix/FormFieldMatrix.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "TypographyVariant",
+      "reasons": [
+        "import"
+      ],
+      "stories": [
+        {
+          "id": "components-typography--kitchensink",
+          "title": "Components/Typography",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Typography/Typography.stories.tsx"
+        },
+        {
+          "id": "components-typography--playground",
+          "title": "Components/Typography",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Typography/Typography.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "DataViewFilterText",
+      "reasons": [
+        "filename",
+        "import",
+        "title"
+      ],
+      "stories": [
+        {
+          "id": "components-dataview--playground",
+          "title": "Components/DataView",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/DataView/DataView.stories.tsx"
+        },
+        {
+          "id": "components-dataviewfiltertext--kitchensink",
+          "title": "Components/DataViewFilterText",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/DataViewFilterText/DataViewFilterText.stories.tsx"
+        },
+        {
+          "id": "components-dataviewfiltertext--playground",
+          "title": "Components/DataViewFilterText",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/DataViewFilterText/DataViewFilterText.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "TextEditorOnLinkParams",
+      "reasons": [
+        "import"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldtexteditor--kitchensink",
+          "title": "FormFields/FormFieldTextEditor",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldTextEditor/FormFieldTextEditor.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtexteditor--playground",
+          "title": "FormFields/FormFieldTextEditor",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldTextEditor/FormFieldTextEditor.stories.tsx"
+        }
+      ]
+    },
+    {
+      "component": "TextEditorOnImageParams",
+      "reasons": [
+        "import"
+      ],
+      "stories": [
+        {
+          "id": "formfields-formfieldtexteditor--kitchensink",
+          "title": "FormFields/FormFieldTextEditor",
+          "name": "KitchenSink",
+          "file": "packages/storybook/stories/components/Field/FormFieldTextEditor/FormFieldTextEditor.stories.tsx"
+        },
+        {
+          "id": "formfields-formfieldtexteditor--playground",
+          "title": "FormFields/FormFieldTextEditor",
+          "name": "Playground",
+          "file": "packages/storybook/stories/components/Field/FormFieldTextEditor/FormFieldTextEditor.stories.tsx"
+        }
+      ]
+    }
+  ],
+  "oracle": {
+    "command": "node /Users/shrinivas.shah/goat/scripts/fix-oracle.mjs",
+    "maxRuns": 4
+  },
+  "hygiene": {
+    "command": "node /Users/shrinivas.shah/goat/scripts/check-diff-hygiene.mjs --repo /Users/shrinivas.shah/src/sv-mosaic-wt/MOS-1914 --base 5a5bad07"
+  },
+  "round": 1,
+  "history": [],
+  "storyIndexSummary": {
+    "filesRead": 61,
+    "stories": 88,
+    "components": 108,
+    "skipped": []
+  }
+}

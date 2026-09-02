@@ -1,0 +1,373 @@
+/**
+ * **The bounded round loop: does round 2 actually see round 1's verdict?**
+ *
+ * This is the claim the whole inner loop is built to make, and until
+ * 2026-09-01 nothing in this repository asserted it. `drive.ts` called the
+ * fixer **once**. It ran no oracle, ran no hygiene gate, and had no round
+ * counter.
+ *
+ * The measured cost of not having it, from the MOS-1850 re-run on 2026-08-25:
+ *
+ *  - Hygiene: the seat rewrote a CRLF file as LF in round 1, restored it in
+ *    round 2, and broke it again in round 3. `git diff --check` — the check the
+ *    prompt did ask for — passed every time, because it reads trailing
+ *    whitespace and not line endings.
+ *  - The oracle: handed a verdict saying its run had proved nothing, round 2
+ *    left the component change byte-identical and invented a new story instead.
+ *
+ * So the assertion is on the **bytes of round 2's prompt**, against a hygiene
+ * transcript this file produces by running the real gate on a real repo. An
+ * invented transcript would test the assertion's own string literal.
+ *
+ * ## Why not drive `runDrive` end to end
+ *
+ * The oracle builds and serves both arms — 60–95 s per run. What is under test
+ * is what the loop remembers and what it renders, so the loop's own seams are
+ * exercised directly and the oracle is not started.
+ */
+import { execFileSync } from 'node:child_process';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { GateVerdict } from '@wcag-bot/fix-agent';
+import { buildStoryIndex, candidatesFromText, loadProfile } from '@wcag-bot/project-profile';
+import {
+  ClaudeWorktreeFixer,
+  DriveBriefRenderer,
+  DriveTelemetry,
+  GitDiffPort,
+  InMemoryJobReports,
+  RoundLog,
+  type DriveContext,
+} from '../src/drive.js';
+
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+const HYGIENE = join(REPO_ROOT, 'scripts', 'check-diff-hygiene.mjs');
+
+let scratch: string;
+let target: string;
+let baseRef: string;
+
+/** A story file, so the index the prompt shows is derived rather than empty. */
+const STORY = `import { Checkbox } from '#mosaic';
+
+export default { title: 'Components/Checkbox', component: Checkbox };
+export const Playground = { args: { label: 'Accept terms' } };
+`;
+
+function git(...args: string[]): string {
+  return execFileSync('git', ['-C', target, ...args], { encoding: 'utf8' }).trim();
+}
+
+beforeEach(() => {
+  scratch = mkdtempSync(join(tmpdir(), 'wcag-drive-rounds-'));
+  target = join(scratch, 'target');
+  mkdirSync(join(target, 'packages/storybook/stories'), { recursive: true });
+  mkdirSync(join(target, 'packages/mosaic/src'), { recursive: true });
+  execFileSync('git', ['init', '--quiet', target]);
+  git('config', 'user.email', 'test@example.invalid');
+  git('config', 'user.name', 'Test');
+  writeFileSync(join(target, 'packages/storybook/stories/Checkbox.stories.tsx'), STORY);
+  // CRLF on disk and in the index, which is the state the real branch is in.
+  writeFileSync(
+    join(target, 'packages/mosaic/src/Checkbox.tsx'),
+    'export const Checkbox = () => null;\r\nexport default Checkbox;\r\n',
+  );
+  git('add', '-A');
+  git('commit', '--quiet', '-m', 'baseline');
+  baseRef = git('rev-parse', 'HEAD');
+});
+
+afterEach(() => {
+  rmSync(scratch, { recursive: true, force: true });
+});
+
+function context(): DriveContext {
+  const profile = loadProfile('sv-mosaic');
+  const index = buildStoryIndex({
+    repoRoot: target,
+    storiesRoot: profile.ui.storiesRoot,
+    libraryPrefixes: profile.ui.libraryPrefixes,
+  });
+  return {
+    ticketKey: 'MOS-1850',
+    ledgerDir: join(scratch, 'ledger'),
+    runDir: join(scratch, 'run'),
+    targetRepo: target,
+    goatRepo: REPO_ROOT,
+    baselineRef: baseRef,
+    profile,
+    accepted: {
+      key: 'act:e086e5',
+      target: 'the checkboxes',
+      asserts: 'Every form field exposes a non-empty accessible name.',
+    },
+    candidates: candidatesFromText(index, 'FormFieldCheckbox the checkboxes'),
+    story: 'components-checkbox--playground',
+    storyArgs: null,
+    spec: {},
+    specPath: join(scratch, 'spec.json'),
+    ticket: {
+      key: 'MOS-1850',
+      title: 'FormFieldCheckbox component has accessibility issues',
+      body: 'The checkboxes have no accessible name.',
+      url: 'https://jira.example.invalid/browse/MOS-1850',
+    },
+    budgetCapTokens: 2_000_000,
+    maxBudgetUsd: 5,
+    maxOracleRuns: 4,
+    fixTimeoutMs: 300_000,
+    claudeModel: 'claude-haiku-4-5-20251001',
+    permissionMode: 'bypassPermissions',
+    checkpointStore: { async read() { return null; }, async write() {} } as unknown as DriveContext['checkpointStore'],
+  };
+}
+
+/**
+ * A real round-1 hygiene failure: rewrite the CRLF file as LF, commit it the way
+ * the round loop does, then run the gate this repository ships. The transcript
+ * is whatever it printed.
+ *
+ * The commit is the part that makes this test mean anything.
+ * `check-diff-hygiene.mjs` diffs `base...head`, so against an uncommitted
+ * worktree it reports `all 0 file(s)` and exits 0 — a gate that cannot fail.
+ * That is why `ClaudeWorktreeFixer` commits each round before gating it.
+ */
+function realHygieneFailure(): GateVerdict {
+  writeFileSync(
+    join(target, 'packages/mosaic/src/Checkbox.tsx'),
+    'export const Checkbox = () => null;\nexport default Checkbox;\n',
+  );
+  git('add', '-A');
+  git('commit', '--quiet', '-m', 'round work');
+  let stdout = '';
+  let status = 0;
+  try {
+    stdout = execFileSync('node', [HYGIENE, '--repo', target, '--base', baseRef], {
+      encoding: 'utf8',
+      cwd: REPO_ROOT,
+    });
+  } catch (error) {
+    const e = error as { stdout?: string; stderr?: string; status?: number };
+    stdout = `${e.stdout ?? ''}${e.stderr ?? ''}`;
+    status = e.status ?? 2;
+  }
+  return {
+    gate: 'diff hygiene',
+    subject: `${target}, base ${baseRef}`,
+    exitCode: status,
+    transcript: stdout.replace(/\s+$/, ''),
+  };
+}
+
+describe('round 1’s hygiene verdict reaches round 2’s prompt', () => {
+  it('the gate really fails on line-ending churn — otherwise this file proves nothing', () => {
+    const verdict = realHygieneFailure();
+    expect(verdict.exitCode).toBe(1);
+    expect(verdict.transcript).toMatch(/FAIL\s+line endings/);
+  });
+
+  it('carries the transcript into round 2 verbatim, not summarised', async () => {
+    const c = context();
+    const log = new RoundLog();
+    const renderer = new DriveBriefRenderer(c, log);
+
+    const round1 = await renderer.render();
+    expect(log.round).toBe(1);
+    // Round 1 has nothing to report yet, and must not pretend otherwise.
+    expect(round1.markdown).not.toContain('ROUND 2');
+
+    const verdict = realHygieneFailure();
+    log.record(verdict);
+
+    const round2 = await renderer.render();
+    expect(log.round).toBe(2);
+    expect(round2.markdown).toContain('# ROUND 2');
+    // Verbatim. Every line of the gate's own output, in the prompt.
+    for (const line of verdict.transcript.split('\n')) {
+      if (line.trim() === '') continue;
+      expect(round2.markdown).toContain(line);
+    }
+    expect(round2.markdown).toContain(`## Round 1, diff hygiene — exit ${verdict.exitCode}`);
+  });
+
+  it('derives the instruction the failure implies, rather than leaving the seat to infer it', async () => {
+    const c = context();
+    const log = new RoundLog();
+    const renderer = new DriveBriefRenderer(c, log);
+    await renderer.render();
+    log.record(realHygieneFailure());
+    const round2 = await renderer.render();
+    expect(round2.markdown).toMatch(/Restore the line endings you changed/);
+    expect(round2.markdown).toContain('## What round 2 must do');
+  });
+
+  it('writes each round’s prompt beside that round’s transcripts', async () => {
+    const c = context();
+    const log = new RoundLog();
+    const renderer = new DriveBriefRenderer(c, log);
+    await renderer.render();
+    log.record(realHygieneFailure());
+    const round2 = await renderer.render();
+
+    const onDisk = readFileSync(join(c.runDir, 'round-02', 'fix-prompt.txt'), 'utf8');
+    expect(onDisk).toBe(round2.markdown);
+    // Round 1's prompt is still there. A run that overwrites its own history
+    // cannot be read back afterwards.
+    expect(readFileSync(join(c.runDir, 'round-01', 'fix-prompt.txt'), 'utf8')).toContain(
+      'MOS-1850',
+    );
+  });
+});
+
+describe('the oracle verdict reaches the next round too', () => {
+  it('turns a vacuous baseline into the instruction that verdict implies', async () => {
+    const c = context();
+    const log = new RoundLog();
+    const renderer = new DriveBriefRenderer(c, log);
+    await renderer.render();
+
+    // Exit 3 is the acceptance harness's "the baseline arm PASSED" — the run
+    // proved nothing about the fix. This is the exact verdict round 2 of the
+    // MOS-1850 re-run was handed, and could not see while it worked.
+    log.record({
+      gate: 'the acceptance oracle',
+      subject: 'story: components-checkbox--playground\nargs:  NONE',
+      exitCode: 3,
+      transcript: 'baseline arm:\n  verdict:  PASS\nfix arm:\n  verdict:  PASS',
+    });
+
+    const round2 = await renderer.render();
+    expect(round2.markdown).toContain('## Round 1, the acceptance oracle — exit 3');
+    expect(round2.markdown).toMatch(/does not exhibit the defect on the BASELINE/);
+    expect(round2.markdown).toMatch(/try an existing story with different args/);
+  });
+
+  it('says so when the seat never ran the oracle at all', async () => {
+    const c = context();
+    const log = new RoundLog();
+    const renderer = new DriveBriefRenderer(c, log);
+    await renderer.render();
+    log.record(realHygieneFailure());
+    const round2 = await renderer.render();
+    // A round with no oracle verdict is recorded as "not run", never as passed.
+    expect(round2.markdown).toMatch(/You did not run the oracle/);
+  });
+});
+
+describe('the round log keeps rounds apart', () => {
+  it('does not open a round nobody produced a verdict for', async () => {
+    const log = new RoundLog();
+    log.openNextRound();
+    log.openNextRound();
+    expect(log.round).toBe(1);
+    expect(log.history).toEqual([]);
+  });
+
+  it('accumulates rather than replacing, so round 3 still shows round 1', async () => {
+    const c = context();
+    const log = new RoundLog();
+    const renderer = new DriveBriefRenderer(c, log);
+    await renderer.render();
+    log.record({ gate: 'diff hygiene', subject: 's', exitCode: 1, transcript: 'ROUND-ONE-MARKER' });
+    await renderer.render();
+    log.record({ gate: 'diff hygiene', subject: 's', exitCode: 1, transcript: 'ROUND-TWO-MARKER' });
+    const round3 = await renderer.render();
+
+    expect(log.round).toBe(3);
+    expect(round3.markdown).toContain('ROUND-ONE-MARKER');
+    expect(round3.markdown).toContain('ROUND-TWO-MARKER');
+    expect(round3.markdown).toContain('# ROUND 3 — rounds 1 to 2 were gated and none passed');
+  });
+});
+
+/**
+ * **The whole round, end to end, with the real hygiene gate deciding.**
+ *
+ * The tests above feed the loop a verdict. This one makes the loop produce one:
+ * a stub seat edits a CRLF file as LF — the exact defect MOS-1850 committed
+ * three times — and nothing tells the loop that happened except the gate.
+ *
+ * The oracle is not started; it builds and serves two storybooks and takes
+ * 60–95 s. Hygiene is ~2 s and is the gate this phase exists to make live.
+ */
+describe('a round whose seat breaks line endings fails its own gate', () => {
+  const posixOnly = process.platform === 'win32' ? it.skip : it;
+
+  /** A fake `claude`: rewrites the CRLF file as LF and reports it. */
+  function stubSeat(): string {
+    const js = join(scratch, 'seat.js');
+    writeFileSync(
+      js,
+      `const { readFileSync, writeFileSync } = require('node:fs');
+const { join } = require('node:path');
+process.stdin.resume();
+process.stdin.on('end', () => {
+  const file = join(process.cwd(), 'packages/mosaic/src/Checkbox.tsx');
+  writeFileSync(file, readFileSync(file, 'utf8').replace(/\\r\\n/g, '\\n'));
+  process.stdout.write(JSON.stringify({
+    type: 'result', subtype: 'success', is_error: false,
+    result: [
+      'REPORT',
+      'story: components-checkbox--playground',
+      'args: NONE',
+      'oracle-exit: NOTRUN',
+      'files: packages/mosaic/src/Checkbox.tsx',
+      'summary: Gave the checkbox an accessible name.',
+      'END REPORT',
+    ].join('\\n'),
+    total_cost_usd: 0.42,
+    usage: {},
+    modelUsage: { 'claude-haiku-4-5-20251001': {
+      inputTokens: 5000, outputTokens: 120, cacheReadInputTokens: 0,
+      cacheCreationInputTokens: 0, costUSD: 0.42 } },
+  }));
+});
+`,
+    );
+    const bin = join(scratch, 'stub-claude');
+    writeFileSync(bin, `#!/bin/sh\nexec "${process.execPath}" "${js}" "$@"\n`);
+    chmodSync(bin, 0o755);
+    return bin;
+  }
+
+  posixOnly('records the gate’s real verdict and replays it into round 2', async () => {
+    const saved = process.env['WCAG_BOT_CLAUDE_BIN'];
+    process.env['WCAG_BOT_CLAUDE_BIN'] = stubSeat();
+    try {
+      const c = context();
+      const log = new RoundLog();
+      const diff = new GitDiffPort(c.targetRepo, c.baselineRef);
+      const reports = new InMemoryJobReports();
+      const renderer = new DriveBriefRenderer(c, log);
+      const fixer = new ClaudeWorktreeFixer({
+        context: c,
+        log,
+        telemetry: new DriveTelemetry(),
+        reports,
+        diff,
+      });
+
+      const brief = await renderer.render();
+      const result = await fixer.apply({ brief: { markdown: brief.markdown } });
+
+      // The seat's claim, and the worktree, agree — which is what the driver's
+      // write guard checks. It has to hold ACROSS the round commit.
+      expect(result.written).toEqual(['packages/mosaic/src/Checkbox.tsx']);
+      expect(await diff.changedPaths()).toEqual(['packages/mosaic/src/Checkbox.tsx']);
+      // The round really was committed; the gate is blind to a dirty worktree.
+      expect(git('status', '--porcelain')).toBe('');
+      expect(git('log', '--oneline', '-1')).toContain('MOS-1850 round 1');
+
+      const round2 = await renderer.render();
+      expect(round2.markdown).toContain('# ROUND 2');
+      expect(round2.markdown).toMatch(/FAIL\s+line endings/);
+      expect(round2.markdown).toMatch(/Restore the line endings you changed/);
+    } finally {
+      if (saved === undefined) delete process.env['WCAG_BOT_CLAUDE_BIN'];
+      else process.env['WCAG_BOT_CLAUDE_BIN'] = saved;
+    }
+  });
+});

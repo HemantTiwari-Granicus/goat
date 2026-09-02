@@ -1,0 +1,92 @@
+[baseline] git -C /Users/Shared/sv-kubernetes/containers/sv-mosaic worktree add --detach /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-baseline-s1IwsZ 5a5bad07
+Preparing worktree (detached HEAD 5a5bad07)
+HEAD is now at 5a5bad07 Merge pull request #986 from simpleviewinc/MOS-1954-ci-migration
+[baseline] pnpm install --frozen-lockfile
+Scope: all 5 workspace projects
+(node:92249) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1114
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1114, reused 1105, downloaded 0, added 271
+Progress: resolved 1114, reused 1106, downloaded 0, added 673
+Progress: resolved 1114, reused 1106, downloaded 0, added 1032
+Progress: resolved 1114, reused 1106, downloaded 0, added 1109
+Progress: resolved 1114, reused 1106, downloaded 0, added 1112
+Progress: resolved 1114, reused 1106, downloaded 0, added 1113
+Progress: resolved 1114, reused 1106, downloaded 0, added 1114
+Progress: resolved 1114, reused 1106, downloaded 0, added 1114, done
+
+devDependencies:
++ @stylistic/eslint-plugin 1.6.0
++ @types/node 20.14.6
++ @typescript-eslint/eslint-plugin 5.30.0
++ @typescript-eslint/parser 5.30.0
++ eslint 8.56.0
++ eslint-plugin-react 7.30.1
++ eslint-plugin-react-hooks 4.6.0
++ ts-node 10.9.2
++ typescript 5.5.4
+Done in 10.1s using pnpm v9.15.9
+[baseline] pnpm --filter @simpleview/sv-mosaic build:esm
+
+> @simpleview/sv-mosaic@46.1.0 build:esm /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-baseline-s1IwsZ/packages/mosaic
+> rm -rf ./dist/esm ./dist/types && tspc --project ./tsconfig.esm.json && pnpm copy-assets:esm
+
+> @simpleview/sv-mosaic@46.1.0 copy-assets:esm /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-baseline-s1IwsZ/packages/mosaic
+> copyfiles -u 1 './src/**/*.css' ./dist/esm
+[baseline] starting storybook on port 10023
+[baseline] waiting for HTTP 200 at http://localhost:10023/iframe.html?id=components-checkbox--playground&viewMode=story&args=label:
+@storybook/core v8.6.15
+(node:93776) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+info
+ Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+info
+ Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+WARN unable to find package.json for @mui/icons-material
+[baseline] running the oracle gate
+[baseline] stopping storybook
+[baseline] removing temp worktree /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-baseline-s1IwsZ
+[fix] no --fix-ref — building and serving the working tree in place: /Users/Shared/sv-kubernetes/containers/sv-mosaic
+[fix] pnpm install --frozen-lockfile
+Scope: all 5 workspace projects
+(node:95202) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 606ms using pnpm v9.15.9
+[fix] pnpm --filter @simpleview/sv-mosaic build:esm
+
+> @simpleview/sv-mosaic@46.1.0 build:esm /Users/Shared/sv-kubernetes/containers/sv-mosaic/packages/mosaic
+> rm -rf ./dist/esm ./dist/types && tspc --project ./tsconfig.esm.json && pnpm copy-assets:esm
+
+> @simpleview/sv-mosaic@46.1.0 copy-assets:esm /Users/Shared/sv-kubernetes/containers/sv-mosaic/packages/mosaic
+> copyfiles -u 1 './src/**/*.css' ./dist/esm
+[fix] starting storybook on port 10023
+[fix] waiting for HTTP 200 at http://localhost:10023/iframe.html?id=components-checkbox--playground&viewMode=story&args=label:
+@storybook/core v8.6.15
+(node:95988) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+info Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+info
+ Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+WARN unable to find package.json for @mui/icons-material
+▲ [WARNING] Cannot find base config file "@tsconfig/node20/tsconfig.json" [tsconfig.json]
+
+    ../../../../jsconfig.json:2:12:
+      2 │   "extends": "@tsconfig/node20/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[fix] running the oracle gate
+[fix] stopping storybook
+
+====================================================================================================
+spec cf9766fad47ca5988d80d5bb941d68a5  target input:not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]), select, textarea
+baseline: FAIL — hasAccessibleName[fail]: [object Object]
+fix     : FAIL — hasAccessibleName[fail]: [object Object]
+----------------------------------------------------------------------------------------------------
+FIX-STILL-FAILS — baseline FAILed as expected, but the fix arm FAILs too
+====================================================================================================
+EXIT=4

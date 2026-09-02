@@ -15,11 +15,13 @@
   },
   "dependencies": {
     "@wcag-bot/assertion-spec": "workspace:*",
+    "@wcag-bot/driver": "workspace:*",
     "@wcag-bot/fix-agent": "workspace:*",
     "@wcag-bot/inference": "workspace:*",
     "@wcag-bot/jira-adapter": "workspace:*",
     "@wcag-bot/ledger": "workspace:*",
     "@wcag-bot/mcp-server": "workspace:*",
+    "@wcag-bot/project-profile": "workspace:*",
     "@wcag-bot/scm-adapter": "workspace:*"
   },
   "license": "UNLICENSED"

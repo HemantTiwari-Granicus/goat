@@ -37,8 +37,14 @@ export interface RunSlots {
   spec: JsonValue;
   /** ARCHITECTURE §5's feedback contract: the failing assertions, never a count. */
   failingAssertions: JsonValue;
+  /** Baseline oracle outcome, captured for evidence output. */
+  baselineOracle: JsonValue;
+  /** Verify oracle outcome, captured for evidence output. */
+  verifyOracle: JsonValue;
   /** The unified diff under review. */
   diff: JsonValue;
+  /** The fixer's job summary, including the files it reported writing. */
+  fixJob: JsonValue;
   /** The refutation charter (CURSOR-PLAYBOOK §3). */
   charter: JsonValue;
   /** The refuter's typed output. */
@@ -47,6 +53,8 @@ export interface RunSlots {
   diffStat: JsonValue;
   /** Gate names and exit codes. */
   gateExitCodes: JsonValue;
+  /** Evidence write receipt (directory + files), once written. */
+  evidenceReceipt: JsonValue;
   /**
    * Campaign-wide history across tickets. Present in the run so that "no stage
    * can reach it" is a claim with teeth, and excluded from `ContractableSlot`

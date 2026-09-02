@@ -50,3 +50,14 @@ in their own words.
 `/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/`, waiting on write access to
 `simpleviewinc/sv-mosaic` — the account that would open them has `pull` permission only. The ledger
 denominator is still zero.
+
+## The five `.log` transcripts, added 2026-08-25
+
+`acceptance-*-2026-08-21.log` under MOS-1912, MOS-1913, MOS-1917 and MOS-1929 were written on
+2026-08-21 and **were never committed**: `.gitignore`'s `*.log` line matched them, so `git add -A`
+took none of them. The rule now carries `!docs/history/evidence/**` and they are tracked.
+
+They are the primary evidence for CLAUDE.md's standing sentence — *three of the five carry an oracle
+FAIL→PASS; two do not and never could.* MOS-1913 and both MOS-1929 arms read `PASS`; MOS-1912 reads
+`BASELINE-VACUOUS-PASS`; MOS-1917 reads `INCONCLUSIVE — axe did not evaluate`. Nothing in them
+contradicts the claim. The finding is that the claim had been travelling without them.

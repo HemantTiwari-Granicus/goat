@@ -1,4 +1,4 @@
-import type { CostReading } from './budget.js';
+import type { CallCostReading } from './budget.js';
 import type { JsonValue } from './json.js';
 import type { AdjudicationPacket, JudgmentCaller, JudgmentVerdict, RefuteReport } from './judgment.js';
 import {
@@ -9,6 +9,9 @@ import {
   type CompileResult,
   type DiffPort,
   type DriverPorts,
+  type EvidenceWriteInput,
+  type EvidenceWriteResult,
+  type EvidenceWriter,
   type FixJobResult,
   type FixerPort,
   type GateExitCode,
@@ -58,8 +61,11 @@ export class FakeTelemetry implements TelemetrySink {
   readonly stageEnds: (StageEvent & { outcome: string })[] = [];
   readonly modelCalls: ModelCallEvent[] = [];
   /** Consumed in order; when empty, `defaultReading` is used. */
-  readonly scriptedReadings: CostReading[] = [];
-  defaultReading: CostReading = { available: true, tokens: 1_000 };
+  readonly scriptedReadings: CallCostReading[] = [];
+  defaultReading: CallCostReading = {
+    tokens: { available: true, tokens: 1_000 },
+    dollars: { available: true, usd: 0.01 },
+  };
   /** When set, `recordModelCall` throws — the telemetry-is-down case. */
   throwOnCall = false;
 
@@ -69,7 +75,7 @@ export class FakeTelemetry implements TelemetrySink {
   async recordStageEnd(event: StageEvent & { outcome: string }): Promise<void> {
     this.stageEnds.push(event);
   }
-  async recordModelCall(event: ModelCallEvent): Promise<CostReading> {
+  async recordModelCall(event: ModelCallEvent): Promise<CallCostReading> {
     this.modelCalls.push(event);
     if (this.throwOnCall) throw new Error('telemetry backend unreachable');
     return this.scriptedReadings.shift() ?? this.defaultReading;
@@ -152,7 +158,12 @@ export class FakeBrief implements BriefRenderer {
 export class FakeFixer implements FixerPort {
   calls = 0;
   readonly views: StageView<'fixer'>[] = [];
-  result: FixJobResult = { jobId: 'job-1', diff: '--- a\n+++ b\n', diffStat: ' 1 file changed, 2 insertions(+)' };
+  result: FixJobResult = {
+    jobId: 'job-1',
+    diff: '--- a\n+++ b\n',
+    diffStat: ' 1 file changed, 2 insertions(+)',
+    written: ['src/components/Tooltip.tsx'],
+  };
   /** Throw on the Nth call (1-based) — how a "killed driver" is simulated. */
   throwOnCall: number | null = null;
   onCall: (() => void) | null = null;
@@ -211,10 +222,31 @@ export class FakeGates implements GateRunner {
 
 export class FakeDiff implements DiffPort {
   calls = 0;
+  changedPathsCalls = 0;
   stat = ' packages/x/src/Tooltip.tsx | 4 +++-\n 1 file changed, 3 insertions(+), 1 deletion(-)';
+  paths: readonly string[] = ['src/components/Tooltip.tsx'];
   async diffStat(): Promise<string> {
     this.calls += 1;
     return this.stat;
+  }
+  async changedPaths(): Promise<readonly string[]> {
+    this.changedPathsCalls += 1;
+    return this.paths;
+  }
+}
+
+export class FakeEvidenceWriter implements EvidenceWriter {
+  calls = 0;
+  readonly inputs: EvidenceWriteInput[] = [];
+  result: EvidenceWriteResult = {
+    directory: '/tmp/evidence/MOS-1917',
+    files: ['evidence.json'],
+  };
+
+  async write(input: EvidenceWriteInput): Promise<EvidenceWriteResult> {
+    this.calls += 1;
+    this.inputs.push(input);
+    return this.result;
   }
 }
 
@@ -258,6 +290,7 @@ export interface FakePortSet extends DriverPorts {
   readonly refuteReports: FakeRefuteReports;
   readonly gates: FakeGates;
   readonly diff: FakeDiff;
+  readonly evidence: FakeEvidenceWriter;
   readonly judgment: ScriptedJudgmentCaller;
   readonly publication: PublicationPort;
 }
@@ -277,6 +310,7 @@ export function makeFakePorts(publication: PublicationPort = governanceDeniedPub
     refuteReports: new FakeRefuteReports(),
     gates: new FakeGates(),
     diff: new FakeDiff(),
+    evidence: new FakeEvidenceWriter(),
     judgment: new ScriptedJudgmentCaller(),
     publication,
   };

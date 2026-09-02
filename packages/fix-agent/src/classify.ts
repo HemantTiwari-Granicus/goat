@@ -1,10 +1,21 @@
 /**
- * Live classification: the same `createCursorInvoker` the fix path uses, with
- * every protection that path already had and the classify shell-pipe lacked.
+ * Live classification: the same provider the fix path uses, selected at the same
+ * seam, with every protection that path already had and the classify shell-pipe
+ * lacked.
  *
- * `--mode ask` (read-only), process-group SIGTERM→SIGKILL, settle-on-exit, an
- * explicit timeout, and an empty scratch cwd asserted empty before and after.
- * Ticket prose stays behind `<<<TICKET` / `TICKET` via `buildClassificationRequest`.
+ * **Which provider is `resolveInvoker`'s answer, not this file's.** It reads
+ * `WCAG_BOT_PROVIDER` through `selectProvider`, so `cursor-agent` is a default,
+ * never the only seat. Measured 2026-08-25: `WCAG_BOT_PROVIDER=claude-code wcag
+ * classify --live` reached the Claude seat with no code change, first attempt,
+ * $0.060242. The earlier wording here said `createCursorInvoker` was the only
+ * spawn seam; that was stale, and cursor is suspended, so a reader who believed
+ * it would go and build something that already exists.
+ *
+ * A read-only grant enforced by the selected provider — cursor's `--mode ask`,
+ * or Claude Code's stronger `--tools ""` — plus process-group SIGTERM→SIGKILL,
+ * settle-on-exit, an explicit timeout, and an empty scratch cwd asserted empty
+ * before and after. Ticket prose stays behind `<<<TICKET` / `TICKET` via
+ * `buildClassificationRequest`.
  *
  * The retry budget is the in-process `ClassificationSession` — one store for the
  * whole run, so exhausting it refuses rather than spawning a fresh CLI process
@@ -52,7 +63,12 @@ export interface LiveClassifyInput {
 }
 
 export interface LiveClassifyConfig {
-  /** Defaults to `createCursorInvoker` — the only spawn seam. Injected by tests. */
+  /**
+   * Defaults to whatever `resolveInvoker` selects — `WCAG_BOT_PROVIDER`, else
+   * `cursor-agent`. Injected by tests, and injecting it bypasses selection
+   * entirely: that is the test seam, and it is why `resolution` below is null
+   * when this field is set.
+   */
   readonly invoke?: ModelInvoker;
   /** Defaults to `$WCAG_BOT_CURSOR_BIN`, then `cursor-agent`. */
   readonly binary?: string;

@@ -128,6 +128,41 @@ export function importedPackages(text) {
 }
 
 /**
+ * Relative specifiers imported by a source file — `./sibling`, `../parent`.
+ *
+ * These are the input to the **one-hop** widening measured on 2026-08-25. The
+ * MOS-1850 gate reported `0 rules to apply. 1 package(s) resolved (react)`,
+ * because the reworked `Checkbox.tsx` no longer imports `@mui/material`
+ * directly: it imports `StyledCheckbox` from a sibling, and the sibling
+ * imports MUI. The deprecation table for the package the component actually
+ * renders was therefore never loaded.
+ *
+ * **One hop, and local only.** Not transitive, and never through a bare
+ * package specifier. The wider option — index every direct dependency in
+ * `package.json` — was rejected: matching here is name-keyed rather than
+ * type-resolved (design choice 1 at the top of this file), so every extra
+ * package loaded is extra chances for a name current in one library to be
+ * reported against an unrelated file. A local re-export is a real edge in the
+ * component's own graph; a sibling entry in `dependencies` is not.
+ *
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function relativeImports(text) {
+  const out = new Set();
+  const specifiers = [
+    ...text.matchAll(/(?:^|\n)\s*import\s[^;'"]*from\s*['"]([^'"]+)['"]/g),
+    ...text.matchAll(/(?:^|\n)\s*export\s[^;'"]*from\s*['"]([^'"]+)['"]/g),
+    ...text.matchAll(/(?:^|\n)\s*import\s*['"]([^'"]+)['"]/g),
+    ...text.matchAll(/\brequire\(\s*['"]([^'"]+)['"]\s*\)/g),
+  ];
+  for (const m of specifiers) {
+    if (m[1].startsWith('.')) out.add(m[1]);
+  }
+  return [...out];
+}
+
+/**
  * Names used by added lines, as JSX props (`foo={`, `foo="`) or object keys
  * (`foo:`). Deliberately not a parser: this runs over diff fragments, which
  * are not valid programs.

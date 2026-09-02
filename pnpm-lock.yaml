@@ -14,6 +14,12 @@ importers:
       '@wcag-bot/cli':
         specifier: workspace:*
         version: link:packages/cli
+      '@wcag-bot/fix-agent':
+        specifier: workspace:*
+        version: link:packages/fix-agent
+      '@wcag-bot/project-profile':
+        specifier: workspace:*
+        version: link:packages/project-profile
       tsx:
         specifier: ^4.19.2
         version: 4.23.12
@@ -82,6 +88,8 @@ importers:
       vitest:
         specifier: ^3.0.5
         version: 3.2.7(@types/node@22.20.1)(tsx@4.23.12)
+
+  eval/fix-round: {}
 
   eval/mosaic:
     dependencies:
@@ -245,6 +253,9 @@ importers:
       '@wcag-bot/assertion-spec':
         specifier: workspace:*
         version: link:../assertion-spec
+      '@wcag-bot/driver':
+        specifier: workspace:*
+        version: link:../driver
       '@wcag-bot/fix-agent':
         specifier: workspace:*
         version: link:../fix-agent
@@ -260,6 +271,9 @@ importers:
       '@wcag-bot/mcp-server':
         specifier: workspace:*
         version: link:../mcp-server
+      '@wcag-bot/project-profile':
+        specifier: workspace:*
+        version: link:../project-profile
       '@wcag-bot/scm-adapter':
         specifier: workspace:*
         version: link:../scm-adapter
@@ -301,7 +315,11 @@ importers:
         specifier: ^5.7.2
         version: 5.9.3
 
-  packages/driver: {}
+  packages/driver:
+    devDependencies:
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
 
   packages/fix-agent:
     dependencies:
@@ -314,6 +332,9 @@ importers:
       '@wcag-bot/inference':
         specifier: workspace:*
         version: link:../inference
+      '@wcag-bot/project-profile':
+        specifier: workspace:*
+        version: link:../project-profile
       '@wcag-bot/skills':
         specifier: workspace:*
         version: link:../skills
@@ -375,6 +396,12 @@ importers:
       '@wcag-bot/ledger':
         specifier: workspace:*
         version: link:../ledger
+
+  packages/project-profile:
+    dependencies:
+      zod:
+        specifier: ^4.0.5
+        version: 4.4.3
 
   packages/runner:
     dependencies:

@@ -1,4 +1,4 @@
-import type { CostReading } from './budget.js';
+import type { BudgetSnapshot, CallCostReading } from './budget.js';
 import { GovernanceRefusalError } from './errors.js';
 import type { JsonValue } from './json.js';
 import type { AdjudicationPacket, GateExitCode, JudgmentCaller, JudgmentVerdict, RefuteReport } from './judgment.js';
@@ -30,6 +30,7 @@ export interface ModelCallEvent {
   /** The reservation this call was pre-authorised against. */
   readonly reservationId: number;
   readonly estimateTokens: number;
+  readonly estimateUsd: number;
   readonly at: string;
 }
 
@@ -45,7 +46,7 @@ export interface TelemetrySink {
    * from a free call. The ledger charges the reservation's estimate for an
    * unavailable reading and marks the run's accounting `degraded`.
    */
-  recordModelCall(event: ModelCallEvent): Promise<CostReading>;
+  recordModelCall(event: ModelCallEvent): Promise<CallCostReading>;
 }
 
 // ---------------------------------------------------------------------------
@@ -165,6 +166,8 @@ export interface FixJobResult {
   readonly jobId: string;
   readonly diff: string;
   readonly diffStat: string;
+  /** The files the fixer claims it wrote in this worktree, never optional. */
+  readonly written: readonly string[];
 }
 
 export interface FixerPort {
@@ -180,6 +183,41 @@ export interface RefuterPort {
 export interface DiffPort {
   /** `git diff --stat`, verbatim. Read-only. */
   diffStat(): Promise<string>;
+  /**
+   * Every path the current fix round touched, committed or not.
+   *
+   * Deliberately not "what `git status` says": a harness that commits a round
+   * before gating it — which it must, since the diff-hygiene gate compares two
+   * refs and cannot see a dirty worktree — would report an empty set here and
+   * turn the driver's write guard into a check that always passes.
+   */
+  changedPaths(): Promise<readonly string[]>;
+}
+
+export interface EvidenceWriteInput {
+  readonly ticketKey: string;
+  readonly generatedAt: string;
+  readonly ticket: JsonValue;
+  readonly spec: JsonValue;
+  readonly baseline: JsonValue;
+  readonly verification: JsonValue;
+  readonly fix: {
+    readonly jobId: string;
+    readonly diff: string;
+    readonly diffStat: string;
+    readonly written: readonly string[];
+  };
+  readonly budget: BudgetSnapshot;
+  readonly accounting: 'exact' | 'degraded';
+}
+
+export interface EvidenceWriteResult {
+  readonly directory: string;
+  readonly files: readonly string[];
+}
+
+export interface EvidenceWriter {
+  write(input: EvidenceWriteInput): Promise<EvidenceWriteResult>;
 }
 
 // ---------------------------------------------------------------------------
@@ -237,6 +275,7 @@ export interface DriverPorts {
   readonly refuteReports: RefuteReportReader;
   readonly gates: GateRunner;
   readonly diff: DiffPort;
+  readonly evidence: EvidenceWriter;
   readonly judgment: JudgmentCaller;
   readonly publication: PublicationPort;
 }

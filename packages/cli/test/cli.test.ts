@@ -219,6 +219,107 @@ describe('wcag run', () => {
   });
 });
 
+describe('wcag drive', () => {
+  it('requires --ticket', async () => {
+    const { io: sink, err } = io();
+    expect(await run(['drive', '--ledger', '/tmp/ledger'], sink)).toBe(2);
+    expect(err.join('')).toContain('--ticket');
+  });
+
+  it('requires --ledger and never defaults it', async () => {
+    const { io: sink, err } = io();
+    expect(await run(['drive', '--ticket', 'MOS-1917'], sink)).toBe(2);
+    expect(err.join('')).toContain('--ledger');
+  });
+
+  it('requires --profile, because the project profile is never guessed', async () => {
+    const { io: sink, err } = io();
+    expect(await run(['drive', '--ticket', 'MOS-1917', '--ledger', '/tmp/ledger'], sink)).toBe(2);
+    expect(err.join('')).toContain('--profile');
+  });
+
+  it('refuses a profile id that names no shipped profile', async () => {
+    const { io: sink, err } = io();
+    expect(
+      await run(
+        ['drive', '--ticket', 'MOS-1917', '--ledger', '/tmp/ledger', '--profile', 'no-such-project'],
+        sink,
+      ),
+    ).toBe(2);
+    expect(err.join('')).toMatch(/no-such-project/);
+  });
+
+  /**
+   * Every one of these is refused rather than inferred. `WCAG_DRIVE_BASELINE_REF`
+   * is the one that changed on 2026-09-01: it used to default to `'develop'`,
+   * which grades the fix against the wrong tree on any project whose trunk is
+   * named anything else, and reports a confident verdict while doing it.
+   */
+  const REQUIRED_CONTEXT = [
+    'WCAG_DRIVE_SPEC_PATH',
+    'WCAG_DRIVE_TARGET_REPO',
+    'WCAG_DRIVE_STORY',
+    'WCAG_DRIVE_BASELINE_REF',
+    'WCAG_DRIVE_ACCEPTED_PATH',
+    'WCAG_DRIVE_PERMISSION_MODE',
+  ] as const;
+
+  it('fails closed when required drive context is missing', async () => {
+    const saved = new Map<string, string | undefined>();
+    for (const key of REQUIRED_CONTEXT) {
+      saved.set(key, process.env[key]);
+      delete process.env[key];
+    }
+    try {
+      const { io: sink, err } = io();
+      expect(
+        await run(
+          ['drive', '--ticket', 'MOS-1917', '--ledger', '/tmp/ledger', '--profile', 'sv-mosaic'],
+          sink,
+        ),
+      ).toBe(2);
+      expect(err.join('')).toContain('WCAG_DRIVE_SPEC_PATH');
+    } finally {
+      for (const key of REQUIRED_CONTEXT) {
+        const prior = saved.get(key);
+        if (prior === undefined) delete process.env[key];
+        else process.env[key] = prior;
+      }
+    }
+  });
+
+  it('names each missing required variable, one refusal at a time', async () => {
+    const saved = new Map<string, string | undefined>();
+    for (const key of REQUIRED_CONTEXT) {
+      saved.set(key, process.env[key]);
+    }
+    try {
+      // Fill every slot with something syntactically fine, then remove one at a
+      // time. A variable that never appears in a refusal is a variable whose
+      // absence is being silently tolerated.
+      for (const absent of REQUIRED_CONTEXT) {
+        for (const key of REQUIRED_CONTEXT) process.env[key] = 'placeholder';
+        process.env['WCAG_DRIVE_PERMISSION_MODE'] = 'bypassPermissions';
+        delete process.env[absent];
+        const { io: sink, err } = io();
+        expect(
+          await run(
+            ['drive', '--ticket', 'MOS-1917', '--ledger', '/tmp/ledger', '--profile', 'sv-mosaic'],
+            sink,
+          ),
+        ).toBe(2);
+        expect(err.join('')).toContain(absent);
+      }
+    } finally {
+      for (const key of REQUIRED_CONTEXT) {
+        const prior = saved.get(key);
+        if (prior === undefined) delete process.env[key];
+        else process.env[key] = prior;
+      }
+    }
+  });
+});
+
 /**
  * `wcag jira-pull` / `wcag prepare-pr` are thin delegates: `run()` hands each
  * one's argv straight to `@wcag-bot/jira-adapter`'s `runPullCli` /

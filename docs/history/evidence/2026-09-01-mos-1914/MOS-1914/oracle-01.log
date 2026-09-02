@@ -1,0 +1,9 @@
+# oracle run 1 of 4
+story: formfields-formfieldadvancedselection--playground
+args: NONE
+baseline-ref: 5a5bad07
+key: pattern:keyboard-focus-exposes-tooltip
+exit: 2
+
+usage error: --key pattern:keyboard-focus-exposes-tooltip did not compile to a standalone spec with no params (params: {} — this CLI has no --param flag): key pattern:keyboard-focus-exposes-tooltip requires param 'actions' (The group of controls (page actions, toolbar) that must expose a tooltip description on keyboard focus) — it was not supplied. Gate 0 will not default it: the gates fall back to the spec's target selector when a param is absent, so the spec would compile and verify the wrong scope
+Produce a spec with the repo's own tooling instead: node eval/mosaic/compile-spec.mjs --key pattern:keyboard-focus-exposes-tooltip --port 10021 --story formfields-formfieldadvancedselection--playground --param <name>=<value> ... --out <path>, then re-run with --spec <path> in place of --key.

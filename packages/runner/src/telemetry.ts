@@ -199,6 +199,25 @@ function metricFromRaw(
  * `zeroCallDeclarations` is what makes `measured(0)` reachable from an empty
  * row set: somebody stated the zero. Without a statement, an empty row set is
  * `unavailable`, whatever the caller hoped.
+ *
+ * ## The status decides, never the counter
+ *
+ * This used to end `if (unmeasuredSegments === 0) return measured(...)`, which
+ * reads a **count** to answer a question about **status**. An `unavailable`
+ * input carrying `unmeasuredSegments: 0` therefore had its `measuredValue` —
+ * a subtotal, labelled as one — added in and the result relabelled `measured`.
+ * The word "unavailable" was in the input and nothing looked at it.
+ *
+ * A zero count is reachable through this package's own exported surface:
+ * `unavailableRawTokens(subtotal, 0, [...])` is a legal call and `metricFromRaw`
+ * passes the count straight through. Found by the B4 refutation 2026-08-21;
+ * reproduced and closed 2026-09-01 when `wcag drive` became a second caller.
+ *
+ * The count is still reported, because a reader wants to know *how much* is
+ * missing — but it is floored at 1 whenever any input was unavailable. An
+ * `unavailable` result claiming zero missing segments would be this same defect
+ * one level up, and `TelemetryValue` documents reasons as empty **iff** the
+ * count is 0.
  */
 function aggregateMetrics(
   metrics: readonly TelemetryValue[],
@@ -211,18 +230,20 @@ function aggregateMetrics(
 
   let measuredValue = 0;
   let unmeasuredSegments = unmeasured.length;
+  let anyUnavailable = unmeasured.length > 0;
   const reasons: string[][] = [unmeasured.map((segment) => segment.reason)];
   for (const metric of metrics) {
     if (metric.status === 'measured') {
       measuredValue += metric.value;
       continue;
     }
+    anyUnavailable = true;
     measuredValue += metric.measuredValue;
     unmeasuredSegments += metric.unmeasuredSegments;
     reasons.push([...metric.reasons]);
   }
-  if (unmeasuredSegments === 0) return measured(measuredValue);
-  return unavailable(measuredValue, unmeasuredSegments, mergeReasons(reasons));
+  if (!anyUnavailable) return measured(measuredValue);
+  return unavailable(measuredValue, Math.max(unmeasuredSegments, 1), mergeReasons(reasons));
 }
 
 function unmeasuredSegmentsOfMetric(metric: TelemetryValue): number {
@@ -312,11 +333,18 @@ export function summarizeRunTelemetry(input: RunTelemetryInput): RunTelemetrySum
     zeroCallDeclarations,
   );
 
+  // Same rule as `aggregateMetrics`: a row that is unavailable in either
+  // dimension counts as at least one missing segment, whatever counter it
+  // carried. `max` across the two dimensions rather than a sum, because one
+  // unrecorded call is one gap however many of its numbers are absent.
   const perRow = iterations.reduce((sum, it) => {
-    return (
-      sum +
-      Math.max(unmeasuredSegmentsOfRaw(it.rawTokens), unmeasuredSegmentsOfMetric(it.costUsd))
+    const counted = Math.max(
+      unmeasuredSegmentsOfRaw(it.rawTokens),
+      unmeasuredSegmentsOfMetric(it.costUsd),
     );
+    const rowUnavailable =
+      it.rawTokens.status === 'unavailable' || it.costUsd.status === 'unavailable';
+    return sum + (rowUnavailable ? Math.max(counted, 1) : counted);
   }, 0);
 
   const nothingRecorded =

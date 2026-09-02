@@ -1,4 +1,4 @@
-import { BudgetLedger, type BudgetSnapshot, type CostReading } from './budget.js';
+import { BudgetLedger, type BudgetSnapshot, type CallCostReading } from './budget.js';
 import {
   CHECKPOINT_SCHEMA_VERSION,
   parseCheckpoint,
@@ -37,6 +37,7 @@ import type {
   ClusterIndex,
   DiffPort,
   DriverPorts,
+  EvidenceWriter,
   FixJobResult,
   GateRunner,
   HumanAuthorization,
@@ -67,6 +68,7 @@ export interface DriverOutcome {
   readonly budget: BudgetSnapshot;
   /** `degraded` if any model call's cost could not be read. Do not publish a degraded total. */
   readonly accounting: 'exact' | 'degraded';
+  readonly accountingStatus: 'COMPLETE' | 'INCOMPLETE';
 }
 
 export interface DriverSeed {
@@ -92,10 +94,14 @@ export interface ReworkProbe {
 /** Read-only window on the budget, for observability and for ordering tests. */
 export interface BudgetProbe {
   readonly capTokens: number;
+  readonly capUsd: number;
   readonly committedTokens: number;
+  readonly committedDollars: number;
   readonly callCount: number;
-  readonly unavailableCount: number;
+  readonly unavailableTokenCount: number;
+  readonly unavailableDollarCount: number;
   readonly openReservations: number;
+  readonly reservedDollars: number;
   readonly accounting: 'exact' | 'degraded';
 }
 
@@ -139,6 +145,7 @@ export class TicketDriver {
   readonly #refuteReports: RefuteReportReader;
   readonly #gates: GateRunner;
   readonly #diff: DiffPort;
+  readonly #evidence: EvidenceWriter;
   readonly #adjudicationLog = new AdjudicationLog();
 
   // --- gated model-call closures: the only references to the model ports ---
@@ -176,7 +183,7 @@ export class TicketDriver {
     this.#clock = args.clock;
     this.#checkpoints = args.checkpoints;
     this.#seed = args.seed;
-    this.#ledger = new BudgetLedger(this.#config.budgetCapTokens);
+    this.#ledger = new BudgetLedger(this.#config.budgetCapTokens, this.#config.maxBudgetUsd);
 
     const ports = args.ports;
     this.#telemetry = ports.telemetry;
@@ -187,6 +194,7 @@ export class TicketDriver {
     this.#refuteReports = ports.refuteReports;
     this.#gates = ports.gates;
     this.#diff = ports.diff;
+    this.#evidence = ports.evidence;
 
     // Capture the model-facing ports in closures. They are deliberately NOT
     // assigned to fields: a field is reachable from every method of this class,
@@ -218,10 +226,14 @@ export class TicketDriver {
   get budgetProbe(): BudgetProbe {
     return {
       capTokens: this.#ledger.capTokens,
+      capUsd: this.#ledger.capUsd,
       committedTokens: this.#ledger.committedTokens,
+      committedDollars: this.#ledger.committedDollars,
       callCount: this.#ledger.callCount,
-      unavailableCount: this.#ledger.unavailableCount,
+      unavailableTokenCount: this.#ledger.unavailableTokenCount,
+      unavailableDollarCount: this.#ledger.unavailableDollarCount,
       openReservations: this.#ledger.openReservations,
+      reservedDollars: this.#ledger.reservedDollars,
       accounting: this.#ledger.accounting,
     };
   }
@@ -261,19 +273,23 @@ export class TicketDriver {
       thrown = err;
     }
 
-    let reading: CostReading;
+    let reading: CallCostReading;
     try {
       reading = await this.#telemetry.recordModelCall({
         ticketKey: this.#config.ticketKey,
         kind,
         reservationId: reservation.id,
         estimateTokens: estimate,
+        estimateUsd: reservation.estimateUsd,
         at: this.#clock.now(),
       });
     } catch (err) {
       // Telemetry itself failed. That is an unavailable reading, not a free
       // call — the ledger charges the estimate.
-      reading = { available: false, reason: `telemetry threw: ${String(err)}` };
+      reading = {
+        tokens: { available: false, reason: `telemetry threw: ${String(err)}` },
+        dollars: { available: false, reason: `telemetry threw: ${String(err)}` },
+      };
     }
     this.#ledger.settle(reservation, reading);
 
@@ -314,9 +330,10 @@ export class TicketDriver {
     this.#slots = { ...cp.slots };
     // The cap comes from config (an operator may raise it between runs); the
     // spend to date comes from the checkpoint, so a resume can never reset it.
-    this.#ledger = new BudgetLedger(this.#config.budgetCapTokens, {
+    this.#ledger = new BudgetLedger(this.#config.budgetCapTokens, this.#config.maxBudgetUsd, {
       ...cp.budget,
       capTokens: this.#config.budgetCapTokens,
+      capUsd: this.#config.maxBudgetUsd,
     });
     this.#loaded = true;
   }
@@ -366,7 +383,9 @@ export class TicketDriver {
 
       if (isTerminal(this.#state)) return this.#outcome();
       if (isAwaitingHuman(this.#state)) return this.#outcome();
-      if (this.#state === 'REVIEWING' && this.#completed.has('review')) return this.#outcome();
+      if (this.#state === 'REVIEWING' && (this.#completed.has('review') || this.#config.stopAfterEvidence)) {
+        return this.#outcome();
+      }
 
       if (this.#ledger.overCap) {
         await this.#transition('budget-exhausted');
@@ -414,6 +433,7 @@ export class TicketDriver {
       iterations: this.#iteration,
       budget: this.#ledger.snapshot(),
       accounting: this.#ledger.accounting,
+      accountingStatus: this.#ledger.accounting === 'exact' ? 'COMPLETE' : 'INCOMPLETE',
     };
   }
 
@@ -524,6 +544,7 @@ export class TicketDriver {
   async #stepBaseline(): Promise<void> {
     const spec = this.#requireSlot('spec');
     const result = await this.#withStage('baseline', async () => this.#oracle.baseline(spec));
+    putSlot(this.#slots, 'baselineOracle', { verdict: result.verdict, failing: result.failing });
 
     if (result.verdict === 'PASS') {
       await this.#transition('baseline-passes');
@@ -568,15 +589,31 @@ export class TicketDriver {
       return this.#callFixer(projectStageView('fixer', this.#slots));
     });
 
+    // The report is read BEFORE the guard, because the guard's two rules have
+    // different scopes and only one of them is about honesty.
+    //
+    // Reading it after was wrong in a way that mattered: a fixer that abstains
+    // writes nothing, so "reported no written files" threw and the run died
+    // with a contract violation. Abstention is a first-class answer —
+    // north-star §5, "abstention is honest and free" — and an exception is not
+    // a way to say it.
+    const report = await this.#jobReports.read(this.#config.ticketKey, result.jobId);
+    const admittedGap = report.couldNotVerify.length > 0;
+    this.#assertFixerWriteGuard(result, await this.#diff.changedPaths(), admittedGap);
     putSlot(this.#slots, 'diff', result.diff);
     putSlot(this.#slots, 'diffStat', result.diffStat);
+    putSlot(this.#slots, 'fixJob', {
+      jobId: result.jobId,
+      diff: result.diff,
+      diffStat: result.diffStat,
+      written: result.written,
+    });
     this.#iteration += 1;
     this.#completed.add('fix');
 
-    const report = await this.#jobReports.read(this.#config.ticketKey, result.jobId);
-    if (report.couldNotVerify.length > 0) {
-      // An admitted gap. The driver does not decide whether it is acceptable —
-      // that is judgment, and judgment is never mechanized.
+    if (admittedGap) {
+      // The driver does not decide whether the gap is acceptable — that is
+      // judgment, and judgment is never mechanized.
       await this.#transition('admitted-gap');
       return;
     }
@@ -602,11 +639,48 @@ export class TicketDriver {
     }
   }
 
+  /**
+   * The fixer's `written[]` claim, checked against the worktree.
+   *
+   * Two rules, and they are separate on purpose.
+   *
+   * **The claim must match `git status`.** Always, including when both are
+   * empty. This is the anti-lying rule: `written[]` is prose the model wrote
+   * about itself, and a seat with no write grant returns a well-formed reply
+   * naming files it never touched.
+   *
+   * **The claim must be non-empty** — only when the job did *not* admit a gap.
+   * A fixer claiming success while naming nothing wrote nothing; a fixer that
+   * abstained is telling the truth about having written nothing, and that is
+   * an outcome, not a violation.
+   */
+  #assertFixerWriteGuard(
+    result: FixJobResult,
+    changedPaths: readonly string[],
+    admittedGap: boolean,
+  ): void {
+    const reported = normalizePathSet(result.written);
+    if (reported.length === 0 && !admittedGap) {
+      throw new StageContractViolationError(
+        'fix',
+        'fixer reported success with no written files; write-enabled runs must name what changed',
+      );
+    }
+    const observed = normalizePathSet(changedPaths);
+    if (!samePathSet(reported, observed)) {
+      throw new StageContractViolationError(
+        'fix',
+        `fixer-reported files [${reported.join(', ')}] do not match git status [${observed.join(', ')}]`,
+      );
+    }
+  }
+
   // --- VERIFYING ----------------------------------------------------------
 
   async #stepVerify(): Promise<void> {
     const spec = this.#requireSlot('spec');
     const result = await this.#withStage('verify', async () => this.#oracle.check(spec));
+    putSlot(this.#slots, 'verifyOracle', { verdict: result.verdict, failing: result.failing });
 
     if (result.verdict === 'INCONCLUSIVE') {
       // Never a retry. Infrastructure failure must not be laundered into a FAIL
@@ -618,6 +692,7 @@ export class TicketDriver {
     if (result.verdict === 'PASS') {
       this.#lastFailingCount = 0;
       this.#completed.add('verify');
+      await this.#writeEvidence();
       await this.#transition('verify-all-green');
       return;
     }
@@ -636,6 +711,26 @@ export class TicketDriver {
     putSlot(this.#slots, 'failingAssertions', result.failing);
     this.#clearLoopStages();
     await this.#transition('verify-failed');
+  }
+
+  async #writeEvidence(): Promise<void> {
+    if (this.#slots['evidenceReceipt'] !== undefined) return;
+    const fixJob = this.#readFixJob();
+    const receipt = await this.#evidence.write({
+      ticketKey: this.#config.ticketKey,
+      generatedAt: this.#clock.now(),
+      ticket: this.#requireSlot('ticket'),
+      spec: this.#requireSlot('spec'),
+      baseline: this.#requireSlot('baselineOracle'),
+      verification: this.#requireSlot('verifyOracle'),
+      fix: fixJob,
+      budget: this.#ledger.snapshot(),
+      accounting: this.#ledger.accounting,
+    });
+    putSlot(this.#slots, 'evidenceReceipt', {
+      directory: receipt.directory,
+      files: [...receipt.files],
+    });
   }
 
   // --- REVIEWING (G8) -----------------------------------------------------
@@ -894,6 +989,65 @@ export class TicketDriver {
       note: typeof o['note'] === 'string' ? o['note'] : '',
     };
   }
+
+  #readFixJob(): {
+    readonly jobId: string;
+    readonly diff: string;
+    readonly diffStat: string;
+    readonly written: readonly string[];
+  } {
+    const raw = this.#requireSlot('fixJob');
+    if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+      throw new StageContractViolationError('fix', 'fixJob is not an object');
+    }
+    const o = raw as Record<string, JsonValue>;
+    const jobId = o['jobId'];
+    if (typeof jobId !== 'string' || jobId.trim().length === 0) {
+      throw new StageContractViolationError('fix', 'fixJob.jobId must be a non-empty string');
+    }
+    const diff = o['diff'];
+    if (typeof diff !== 'string') {
+      throw new StageContractViolationError('fix', 'fixJob.diff must be a string');
+    }
+    const diffStat = o['diffStat'];
+    if (typeof diffStat !== 'string') {
+      throw new StageContractViolationError('fix', 'fixJob.diffStat must be a string');
+    }
+    const writtenRaw = o['written'];
+    if (!Array.isArray(writtenRaw)) {
+      throw new StageContractViolationError('fix', 'fixJob.written is not an array');
+    }
+    const written = writtenRaw.map((entry, i) => {
+      if (typeof entry !== 'string' || entry.trim().length === 0) {
+        throw new StageContractViolationError('fix', `fixJob.written[${i}] must be a non-empty string`);
+      }
+      return entry;
+    });
+    return {
+      jobId: jobId.trim(),
+      diff,
+      diffStat,
+      written,
+    };
+  }
+}
+
+function normalizePathSet(paths: readonly string[]): readonly string[] {
+  const seen = new Set<string>();
+  for (const path of paths) {
+    const trimmed = path.trim();
+    if (trimmed.length === 0) continue;
+    seen.add(trimmed.replace(/\\/g, '/'));
+  }
+  return [...seen].sort();
+}
+
+function samePathSet(left: readonly string[], right: readonly string[]): boolean {
+  if (left.length !== right.length) return false;
+  for (let i = 0; i < left.length; i += 1) {
+    if (left[i] !== right[i]) return false;
+  }
+  return true;
 }
 
 function describeFinding(f: RefuterFinding): string {

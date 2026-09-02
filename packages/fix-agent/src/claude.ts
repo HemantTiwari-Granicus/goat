@@ -46,12 +46,35 @@
  * answer an empty prompt while a tool called "write me a patch" was politely
  * ignored. So every flag comes first and the prompt goes last, after a flag
  * that is not variadic.
+ *
+ * **That applies to the read-only seat. The write seat does not use argv at
+ * all.** Measured 2026-09-01, and it cost a round: `--add-dir <directories...>`
+ * has the same variadic shape, and the write seat needs it to reach the bot's
+ * own `scripts/fix-oracle.mjs` from inside the target worktree. Two variadic
+ * flags and one trailing prompt is a rule nobody can hold, and the failure is
+ * silent in the worst way — `claude` exits 1 with *"Input must be provided
+ * either through stdin or as a prompt argument"*, no model call, no spend, and
+ * an empty envelope every downstream reader must treat as "produced nothing".
+ * So `createClaudeWriteInvoker` puts the prompt on **stdin** and its argument
+ * vector contains no prompt at all.
+ *
+ * ## The write seat's two extra flags
+ *
+ * - `--permission-mode` — **required, with no default.** See
+ *   `ClaudeWriteSpawnOptions`. Without it the seat cannot edit a file, and a
+ *   seat that cannot edit still returns a well-formed reply naming files.
+ * - `--add-dir` — the one directory outside the worktree the seat may reach:
+ *   this repository, so it can run the bounded oracle itself.
+ *
+ * `--safe-mode` does not conflict with `bypassPermissions`; the flag that
+ * refuses that mode is `--restricted`, which this seat does not pass.
  */
 import { type ObservedOutput, createSpawnInvoker } from './spawn-invoker.js';
 import {
   DRAIN_GRACE_MS,
   KILL_GRACE_MS,
   type ModelInvocation,
+  type ModelInvokeResult,
   type ModelInvoker,
   unavailableCostUsd,
   unavailableInvocationTelemetry,
@@ -137,6 +160,7 @@ function toNumber(value: unknown): number | null {
 interface ClaudeEnvelope {
   readonly result: unknown;
   readonly usage: unknown;
+  readonly modelUsage: unknown;
   readonly totalCostUsd: unknown;
   readonly isError: unknown;
 }
@@ -147,6 +171,7 @@ function asEnvelope(parsed: unknown): ClaudeEnvelope | null {
   return {
     result: parsed['result'],
     usage: parsed['usage'],
+    modelUsage: parsed['modelUsage'],
     totalCostUsd: parsed['total_cost_usd'],
     isError: parsed['is_error'],
   };
@@ -210,41 +235,67 @@ function scanEnvelope(stdout: string): EnvelopeScan {
 }
 
 /**
- * Token counters, with a credibility check the cursor adapter does not need.
+ * Token counters, from `modelUsage` — the measured authority for both tokens and
+ * dollars.
  *
- * **Measured 2026-08-20:** a `claude -p` call that never reached the model at
- * all — `"Not logged in · Please run /login"` — returns a fully-formed `usage`
- * object with every counter at `0` and `total_cost_usd: 0`. Read literally that
- * is "this call was free", which is the reassuring answer and the wrong one; a
- * batch average computed over such rows reports a cost reduction that is really
- * a run of failures.
+ * **Measured 2026-08-21 (ADR 0005 Appendix A):** top-level `usage` misses one
+ * auxiliary `claude-haiku-4-5` call in safe mode, so token totals from it are
+ * 17%-76% low. `modelUsage` is exact for both dimensions:
+ * `total_cost_usd === sum(modelUsage[*].costUSD)` in every captured envelope.
  *
- * A call that reached the model always spends input tokens — the fixed envelope
- * overhead alone measured 3,752 on the smallest possible prompt. So an all-zero
- * usage object is not a measurement of zero, it is the absence of a
- * measurement, and it is reported as `unavailable`.
+ * A missing or all-zero `modelUsage` is still unavailable. The not-logged-in
+ * envelope carries `usage` and `total_cost_usd` fields too; none of those can
+ * turn "the model was not reached" into measured spend.
  */
-function readTokens(usage: unknown): ReturnType<typeof unavailableRawTokens> | { status: 'measured'; value: { inputTokens: number; outputTokens: number; cacheReadTokens: number; cacheWriteTokens: number } } {
-  const record = isRecord(usage) ? usage : null;
+function readTokens(
+  modelUsage: unknown,
+): ReturnType<typeof unavailableRawTokens> | { status: 'measured'; value: { inputTokens: number; outputTokens: number; cacheReadTokens: number; cacheWriteTokens: number } } {
+  const record = isRecord(modelUsage) ? modelUsage : null;
   if (record === null) {
-    return unavailableRawTokens('claude JSON envelope omitted `usage`');
+    return unavailableRawTokens('claude JSON envelope omitted `modelUsage`');
   }
-  const inputTokens = toNumber(record['input_tokens']);
-  const outputTokens = toNumber(record['output_tokens']);
-  const cacheReadTokens = toNumber(record['cache_read_input_tokens']);
-  const cacheWriteTokens = toNumber(record['cache_creation_input_tokens']);
+  const entries = Object.entries(record);
+  if (entries.length === 0) {
+    return unavailableRawTokens('claude JSON `modelUsage` had no model rows');
+  }
+  let inputTokens = 0;
+  let outputTokens = 0;
+  let cacheReadTokens = 0;
+  let cacheWriteTokens = 0;
+  for (const [model, row] of entries) {
+    if (!isRecord(row)) {
+      return unavailableRawTokens(`claude JSON modelUsage.${model} was not an object`);
+    }
+    const input =
+      toNumber(row['inputTokens']) ??
+      toNumber(row['input_tokens']);
+    const output =
+      toNumber(row['outputTokens']) ??
+      toNumber(row['output_tokens']);
+    const cacheRead =
+      toNumber(row['cacheReadInputTokens']) ??
+      toNumber(row['cacheReadTokens']) ??
+      toNumber(row['cache_read_input_tokens']) ??
+      toNumber(row['cache_read_tokens']);
+    const cacheWrite =
+      toNumber(row['cacheCreationInputTokens']) ??
+      toNumber(row['cacheWriteTokens']) ??
+      toNumber(row['cache_creation_input_tokens']) ??
+      toNumber(row['cache_write_tokens']);
+    if (input === null || output === null || cacheRead === null || cacheWrite === null) {
+      return unavailableRawTokens(
+        `claude JSON modelUsage.${model} was missing one or more token fields`,
+      );
+    }
+    inputTokens += input;
+    outputTokens += output;
+    cacheReadTokens += cacheRead;
+    cacheWriteTokens += cacheWrite;
+  }
 
-  if (
-    inputTokens === null ||
-    outputTokens === null ||
-    cacheReadTokens === null ||
-    cacheWriteTokens === null
-  ) {
-    return unavailableRawTokens('claude JSON `usage` was missing one or more token fields');
-  }
   if (inputTokens + outputTokens + cacheReadTokens + cacheWriteTokens === 0) {
     return unavailableRawTokens(
-      'claude JSON `usage` declared every counter zero. A call that reached the model always ' +
+      'claude JSON `modelUsage` declared every counter zero. A call that reached the model always ' +
         'spends input tokens, so this is an absent measurement, not a measurement of zero.',
     );
   }
@@ -275,7 +326,7 @@ export function observeClaudeStdout(stdout: string): ObservedOutput {
   }
 
   const envelope = scan.envelope;
-  const rawTokens = readTokens(envelope.usage);
+  const rawTokens = readTokens(envelope.modelUsage);
 
   const costNumber = toNumber(envelope.totalCostUsd);
   const costUsd =
@@ -283,7 +334,7 @@ export function observeClaudeStdout(stdout: string): ObservedOutput {
       ? unavailableCostUsd('claude JSON envelope omitted `total_cost_usd`')
       : rawTokens.status === 'unavailable'
         ? unavailableCostUsd(
-            'claude reported `total_cost_usd` beside an uncredible `usage`; a cost with no ' +
+            'claude reported `total_cost_usd` beside an uncredible `modelUsage`; a cost with no ' +
               'token count behind it is not accounted spend',
           )
         : { status: 'measured' as const, value: costNumber };
@@ -357,6 +408,112 @@ export interface ClaudeSpawnOptions {
   readonly drainGraceMs?: number;
 }
 
+/**
+ * Write-enabled invocation for the driver's fixer seat.
+ *
+ * This shape is separate from `ModelInvocation` on purpose: read-only seats
+ * keep the empty-cwd guarantee, while fixer seats run inside the ticket
+ * worktree. The replacement guard is structural and checked by the driver:
+ * the fixer must report `written[]`, and that claim must match `git status`.
+ */
+export interface WriteEnabledModelInvocation {
+  readonly prompt: string;
+  readonly worktreeCwd: string;
+  readonly timeoutMs: number;
+}
+
+export type WriteEnabledModelInvoker = (invocation: WriteEnabledModelInvocation) => Promise<ModelInvokeResult>;
+
+/**
+ * The permission modes `claude --permission-mode` accepts, verified against
+ * `claude --help` at v2.1.252.
+ *
+ * Listed rather than typed as `string` so a typo is a compile error here
+ * instead of a non-zero exit and an empty envelope two minutes into a run.
+ */
+export const CLAUDE_PERMISSION_MODES = [
+  'acceptEdits',
+  'auto',
+  'bypassPermissions',
+  'manual',
+  'dontAsk',
+  'plan',
+] as const;
+
+export type ClaudePermissionMode = (typeof CLAUDE_PERMISSION_MODES)[number];
+
+/**
+ * **There is no default permission mode, and that is the point of this type.**
+ *
+ * Measured 2026-09-01: the write seat as it stood carried no `--permission-mode`
+ * at all. A hand-spawned seat needed `bypassPermissions` before it would edit a
+ * file, and nothing in `drive.ts` had ever asserted a file changed on disk. So
+ * the seat could return a well-formed reply naming files it had not written,
+ * `parseFixReply` would accept the claim, the diff would be empty, and the
+ * driver would record a fix that did not happen.
+ *
+ * That is CLAUDE.md's "optional, with a safe-looking default" shape in its worst
+ * position — the fixer reporting on itself. The answer is not a better default.
+ * It is a caller who states which grant this seat runs under, in the same place
+ * they state the model and the dollar cap.
+ */
+export interface ClaudeWriteSpawnOptions extends ClaudeSpawnOptions {
+  readonly permissionMode: ClaudePermissionMode;
+  /**
+   * Extra directories the seat may reach, beyond its cwd. The fix seat runs
+   * inside the target worktree and has to reach `scripts/fix-oracle.mjs` in the
+   * bot's own repository, which is the only reason this exists.
+   *
+   * Absolute paths. `--add-dir` is variadic, which is why the prompt is on
+   * stdin — see `createClaudeWriteInvoker`.
+   */
+  readonly addDirs?: readonly string[];
+}
+
+/**
+ * Refuse a permission mode this CLI does not have, at construction time.
+ *
+ * TypeScript alone is not the guard: `drive.ts` reads this from an environment
+ * variable, and an env var is a string on any machine.
+ */
+export function resolveWritePermissionMode(mode: unknown): ClaudePermissionMode {
+  if (typeof mode !== 'string' || !CLAUDE_PERMISSION_MODES.includes(mode as ClaudePermissionMode)) {
+    throw new Error(
+      `the write-enabled seat needs an explicit --permission-mode, one of ` +
+        `${CLAUDE_PERMISSION_MODES.join(', ')}; got ${JSON.stringify(mode)}. There is no default: ` +
+        'a seat that cannot write still returns a well-formed reply naming files it did not write.',
+    );
+  }
+  return mode as ClaudePermissionMode;
+}
+
+/** Absolute, de-duplicated, order-preserved. A relative `--add-dir` means a different directory per cwd. */
+function normalizeAddDirs(dirs: readonly string[]): readonly string[] {
+  const out: string[] = [];
+  for (const dir of dirs) {
+    const trimmed = dir.trim();
+    if (trimmed === '') continue;
+    if (!isAbsolutePath(trimmed)) {
+      throw new Error(`--add-dir needs an absolute path, got ${JSON.stringify(dir)}`);
+    }
+    if (!out.includes(trimmed)) out.push(trimmed);
+  }
+  return out;
+}
+
+function isAbsolutePath(path: string): boolean {
+  return path.startsWith('/') || /^[A-Za-z]:[\\/]/.test(path);
+}
+
+export const CLAUDE_WRITE_BASE_ARGS = [
+  '--print',
+  '--output-format',
+  'json',
+  '--safe-mode',
+  '--strict-mcp-config',
+  '--no-session-persistence',
+] as const;
+
 export function createClaudeInvoker(options: ClaudeSpawnOptions = {}): ModelInvoker {
   const env = options.env ?? process.env;
   const binary = resolveClaudeBinary(options.binary, env);
@@ -376,6 +533,9 @@ export function createClaudeInvoker(options: ClaudeSpawnOptions = {}): ModelInvo
       ...budgetArgs,
       invocation.prompt,
     ],
+    // This seat's prompt travels in argv, so stdin stays closed. Measured and
+    // unchanged since 2026-08-20; the write seat below is the one that moved.
+    stdin: { mode: 'closed' },
     observe: observeClaudeStdout,
     describeSpawnFailure: (error) =>
       error.code === 'ENOENT'
@@ -391,4 +551,55 @@ export function createClaudeInvoker(options: ClaudeSpawnOptions = {}): ModelInvo
     killGraceMs: options.killGraceMs ?? KILL_GRACE_MS,
     drainGraceMs: options.drainGraceMs ?? DRAIN_GRACE_MS,
   });
+}
+
+export function createClaudeWriteInvoker(options: ClaudeWriteSpawnOptions): WriteEnabledModelInvoker {
+  const env = options.env ?? process.env;
+  const binary = resolveClaudeBinary(options.binary, env);
+  const model = resolveClaudeModel(options.model, env);
+  const permissionMode = resolveWritePermissionMode(options.permissionMode);
+  const budgetArgs =
+    options.maxBudgetUsd === undefined
+      ? []
+      : ['--max-budget-usd', String(options.maxBudgetUsd)];
+  const addDirs = normalizeAddDirs(options.addDirs ?? []);
+  const addDirArgs = addDirs.length === 0 ? [] : ['--add-dir', ...addDirs];
+
+  const invokeReadOnly = createSpawnInvoker({
+    binary,
+    // No `invocation.prompt` anywhere in here, and that is the point. `--add-dir`
+    // is variadic, so a trailing prompt would be read as one more directory and
+    // the CLI would exit 1 having called no model. The prompt goes on stdin.
+    buildArgs: () => [
+      ...CLAUDE_WRITE_BASE_ARGS,
+      '--model',
+      model,
+      '--permission-mode',
+      permissionMode,
+      ...budgetArgs,
+      ...addDirArgs,
+    ],
+    stdin: { mode: 'prompt' },
+    observe: observeClaudeStdout,
+    describeSpawnFailure: (error) =>
+      error.code === 'ENOENT'
+        ? `${binary} is not on PATH. Install Claude Code's CLI ` +
+          `(\`npm i -g @anthropic-ai/claude-code\`), or set ${CLAUDE_BIN_ENV} to the name this ` +
+          `host uses. (${error.message})`
+        : `${binary} could not be started: ${error.message}`,
+    describeSpawnTelemetryGap: (error) =>
+      unavailableInvocationTelemetry(
+        `claude process failed before usage could be observed (${error.code ?? 'spawn-error'})`,
+      ),
+    env,
+    killGraceMs: options.killGraceMs ?? KILL_GRACE_MS,
+    drainGraceMs: options.drainGraceMs ?? DRAIN_GRACE_MS,
+  });
+
+  return (invocation: WriteEnabledModelInvocation) =>
+    invokeReadOnly({
+      prompt: invocation.prompt,
+      cwd: invocation.worktreeCwd,
+      timeoutMs: invocation.timeoutMs,
+    });
 }
