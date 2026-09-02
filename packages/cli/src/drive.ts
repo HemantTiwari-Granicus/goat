@@ -110,7 +110,35 @@ const ORACLE_SCRIPT = join(REPO_ROOT, 'scripts', 'fix-oracle.mjs');
 const HYGIENE_SCRIPT = join(REPO_ROOT, 'scripts', 'check-diff-hygiene.mjs');
 
 const DEFAULT_BUDGET_CAP_TOKENS = 2_000_000;
-const DEFAULT_FIX_TIMEOUT_MS = 300_000;
+
+/**
+ * The measured ceiling for one oracle run: it builds and serves both arms.
+ * 60–95 s, so 95 is the number a budget has to survive.
+ */
+const ORACLE_RUN_CEILING_MS = 95_000;
+
+/**
+ * What the seat needs on top of its oracle runs — reading the source, editing,
+ * running the host repo's own tests, writing the report.
+ */
+const SEAT_WORKING_ALLOWANCE_MS = 600_000;
+
+/**
+ * **Derived from the cap it must accommodate, not picked.**
+ *
+ * It was 300_000 — five minutes — and the first live run died on it
+ * (2026-09-02, MOS-1914). That number made the brief's own instructions
+ * impossible to follow: `renderFixBrief` tells the seat it may run the oracle
+ * `maxOracleRuns` times, and four runs at the measured ceiling is 6m20s of
+ * oracle before a single line is read.
+ *
+ * A timeout that cannot accommodate the loop the prompt prescribes is not a
+ * safety bound. It is a guaranteed kill, and it arrives looking like a model
+ * failure rather than a configuration one.
+ */
+function defaultFixTimeoutMs(maxOracleRuns: number): number {
+  return maxOracleRuns * ORACLE_RUN_CEILING_MS + SEAT_WORKING_ALLOWANCE_MS;
+}
 /**
  * Four, because batch one used four rounds. Not project-specific: it bounds
  * wall-clock — each oracle run rebuilds both arms and takes 60–95 s — and
@@ -701,6 +729,16 @@ export class ClaudeWorktreeFixer implements FixerPort {
 
     const reply = invocation.reply ?? invocation.stdout;
     await writeFile(join(dir, 'reply.txt'), `${reply}\n`, 'utf8');
+    // The raw envelope, kept because the reply cannot explain an accounting
+    // gap. Measured 2026-09-02: a live run reported `unavailableTokenCount: 1`
+    // and there was nothing on disk to say which call it was or why — the
+    // usage block lives in the envelope, and only `reply.txt` was saved. An
+    // instrument that reports INCOMPLETE without keeping what would diagnose it
+    // has told you half of something.
+    await writeFile(join(dir, 'envelope.json'), `${invocation.stdout}\n`, 'utf8');
+    if (invocation.stderr.trim() !== '') {
+      await writeFile(join(dir, 'seat-stderr.txt'), `${invocation.stderr}\n`, 'utf8');
+    }
     const report = parseReport(reply);
     if (report === null) {
       // A missing REPORT block is not an abstention. It is a seat that did not
@@ -949,6 +987,15 @@ function seatEnv(context: DriveContext, roundRunDir: string): NodeJS.ProcessEnv 
     WCAG_FIX_TARGET_REPO: context.targetRepo,
     WCAG_FIX_BASELINE_REF: context.baselineRef,
     WCAG_FIX_KEY: context.accepted.key,
+    // The same compiled spec the baseline arm was graded on. Measured on the
+    // first live run (2026-09-02, MOS-1914): without it the wrapper passes
+    // `--key`, and every `pattern:` key declares params, so the seat's oracle
+    // returns a usage error instead of a verdict and burns a run saying so.
+    WCAG_FIX_SPEC_PATH: context.specPath,
+    // The args that spec was compiled against. Without them the seat guesses,
+    // and a guess that disagrees with `substrate.harnessUrl` is refused — one
+    // wasted run of a cap of four, measured on the first successful live run.
+    ...(context.storyArgs === null ? {} : { WCAG_FIX_ARGS: context.storyArgs }),
     WCAG_FIX_RUN_DIR: roundRunDir,
     WCAG_FIX_MAX_ORACLE_RUNS: String(context.maxOracleRuns),
     WCAG_FIX_PORT: String(context.profile.ui.port),
@@ -1038,18 +1085,19 @@ async function resolveDriveContext(inputs: DriveInputs): Promise<ContextResult> 
   if (!budgetCapTokens.ok) return budgetCapTokens;
   const maxBudgetUsd = positive(process.env['WCAG_DRIVE_MAX_BUDGET_USD'], 5, 'WCAG_DRIVE_MAX_BUDGET_USD');
   if (!maxBudgetUsd.ok) return maxBudgetUsd;
-  const fixTimeoutMs = positive(
-    process.env['WCAG_DRIVE_FIX_TIMEOUT_MS'],
-    DEFAULT_FIX_TIMEOUT_MS,
-    'WCAG_DRIVE_FIX_TIMEOUT_MS',
-  );
-  if (!fixTimeoutMs.ok) return fixTimeoutMs;
   const maxOracleRuns = positive(
     process.env['WCAG_DRIVE_MAX_ORACLE_RUNS'],
     DEFAULT_MAX_ORACLE_RUNS,
     'WCAG_DRIVE_MAX_ORACLE_RUNS',
   );
   if (!maxOracleRuns.ok) return maxOracleRuns;
+  // Read after the oracle cap, because the default is derived from it.
+  const fixTimeoutMs = positive(
+    process.env['WCAG_DRIVE_FIX_TIMEOUT_MS'],
+    defaultFixTimeoutMs(maxOracleRuns.value),
+    'WCAG_DRIVE_FIX_TIMEOUT_MS',
+  );
+  if (!fixTimeoutMs.ok) return fixTimeoutMs;
 
   const targetRepo = resolvePath(targetRepoRaw.value);
   const ticket: TicketProse = {

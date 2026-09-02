@@ -1,0 +1,9 @@
+The fix is complete and verified: the oracle confirmed baseline FAIL → fix PASS, all 717 repo tests still pass, and the diff is hygienic (no stray files, no line-ending churn, whitespace-neutral).
+
+REPORT
+story: formfields-formfieldadvancedselection--playground
+args: instructionText:Pick at least one category
+oracle-exit: 0
+files: packages/mosaic/src/components/FieldWrapper/InstructionText.tsx, packages/mosaic/src/components/FieldWrapper/FieldWrapper.tsx, packages/mosaic/src/components/Field/FieldTypes.tsx, packages/mosaic/src/components/Field/FormFieldAdvancedSelection/FormFieldAdvancedSelection.tsx, packages/mosaic/src/components/Button/ButtonTypes.tsx, packages/mosaic/src/components/Button/Button.tsx
+summary: FieldWrapper rendered InstructionText with no id and never wired it to the field control, and even if it had, Mosaic's Button dropped any `aria-describedby` prop before it reached the underlying `<button>`, so the AdvancedSelection Add button's instruction text was invisible to screen readers on focus. Fixed by having FieldWrapper derive a stable `${fieldDef.name}-instruction` id, apply it to InstructionText's wrapper, inject it into the field's children as `instructionTextId`, wire that as `aria-describedby` on both Add buttons in FormFieldAdvancedSelection, and made Button forward `aria-describedby` to its underlying MUI button.
+END REPORT

@@ -1,0 +1,8 @@
+# oracle run 1 of 4
+story: formfields-formfieldadvancedselection--playground
+args: NONE
+baseline-ref: 5a5bad07
+spec: /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-02-mos-1914-live/MOS-1914/spec.json
+exit: 2
+
+usage error: --spec substrate.harnessUrl (http://localhost:10021/iframe.html?id=formfields-formfieldadvancedselection--playground&viewMode=story&args=instructionText:Pick at least one category) does not match the URL computed from --port/--story/--args (http://localhost:10021/iframe.html?id=formfields-formfieldadvancedselection--playground&viewMode=story) — recompile the spec against these exact flags (eval/mosaic/compile-spec.mjs takes the same --port/--story/--args), or change the flags to match.

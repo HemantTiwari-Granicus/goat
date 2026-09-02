@@ -1,0 +1,12 @@
+{
+  "round": 1,
+  "history": [],
+  "pending": [
+    {
+      "gate": "diff hygiene",
+      "subject": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1914-bot-run-1, base 5a5bad07",
+      "exitCode": 0,
+      "transcript": "diff hygiene — 6 file(s) changed (6 source), 5a5bad07...HEAD\n\nok    line endings — all 6 file(s) match 5a5bad07\nok    diff size — 21/5, 1.00x the whitespace-ignoring size\nok    stray artifacts — 0 added file(s) examined\n      This branch ADDED no file, so the check had nothing to be right about. That is a\n      quiet result, not a clean one.\nok    comments — 2 added comment line(s), threshold 8\nok    disabled code — no added line looks like commented-out code\nok    deprecations — no added line uses a deprecated name (184 names from 3 package(s): react, @mui/material, styled-components) — styled-components reached only through a local re-export (18 hop file(s) read)\n\nPASSED — no blocking hygiene finding. Warnings above still want a human."
+    }
+  ]
+}

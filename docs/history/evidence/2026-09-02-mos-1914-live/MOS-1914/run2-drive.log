@@ -1,0 +1,4 @@
+drive escalated — state ESCALATED, accounting INCOMPLETE
+reason: budget-exhausted: per-ticket budget cap reached
+accounting is INCOMPLETE: at least one model call’s cost could not be read. Do not publish this run’s spend as a measurement.
+DRIVE EXIT=1

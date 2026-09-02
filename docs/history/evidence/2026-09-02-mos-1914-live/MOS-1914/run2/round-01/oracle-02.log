@@ -1,0 +1,97 @@
+# oracle run 2 of 4
+story: formfields-formfieldadvancedselection--playground
+args: instructionText:Pick at least one category
+baseline-ref: 5a5bad07
+spec: /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-02-mos-1914-live/MOS-1914/spec.json
+exit: 0
+
+[baseline] git -C /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1914-bot-run-1 worktree add --detach /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-baseline-HZO9R6 5a5bad07
+Preparing worktree (detached HEAD 5a5bad07)
+HEAD is now at 5a5bad07 Merge pull request #986 from simpleviewinc/MOS-1954-ci-migration
+[baseline] pnpm install --frozen-lockfile
+Scope: all 5 workspace projects
+(node:39434) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1114
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1114, reused 1106, downloaded 0, added 326
+Progress: resolved 1114, reused 1106, downloaded 0, added 496
+Progress: resolved 1114, reused 1106, downloaded 0, added 861
+Progress: resolved 1114, reused 1106, downloaded 0, added 1101
+Progress: resolved 1114, reused 1106, downloaded 0, added 1111
+Progress: resolved 1114, reused 1106, downloaded 0, added 1113
+Progress: resolved 1114, reused 1106, downloaded 0, added 1114
+Progress: resolved 1114, reused 1106, downloaded 0, added 1114, done
+
+devDependencies:
++ @stylistic/eslint-plugin 1.6.0
++ @types/node 20.14.6
++ @typescript-eslint/eslint-plugin 5.30.0
++ @typescript-eslint/parser 5.30.0
++ eslint 8.56.0
++ eslint-plugin-react 7.30.1
++ eslint-plugin-react-hooks 4.6.0
++ ts-node 10.9.2
++ typescript 5.5.4
+Done in 11.6s using pnpm v9.15.9
+[baseline] pnpm --filter @simpleview/sv-mosaic build:esm
+
+> @simpleview/sv-mosaic@46.1.0 build:esm /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-baseline-HZO9R6/packages/mosaic
+> rm -rf ./dist/esm ./dist/types && tspc --project ./tsconfig.esm.json && pnpm copy-assets:esm
+
+> @simpleview/sv-mosaic@46.1.0 copy-assets:esm /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-baseline-HZO9R6/packages/mosaic
+> copyfiles -u 1 './src/**/*.css' ./dist/esm
+[baseline] starting storybook on port 10021
+[baseline] waiting for HTTP 200 at http://localhost:10021/iframe.html?id=formfields-formfieldadvancedselection--playground&viewMode=story&args=instructionText:Pick at least one category
+@storybook/core v8.6.15
+(node:40291) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+info Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+info
+ Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+WARN unable to find package.json for @mui/icons-material
+[baseline] running the oracle gate
+[baseline] stopping storybook
+[baseline] removing temp worktree /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-baseline-HZO9R6
+[fix] no --fix-ref — building and serving the working tree in place: /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1914-bot-run-1
+[fix] pnpm install --frozen-lockfile
+Scope: all 5 workspace projects
+(node:40912) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 583ms using pnpm v9.15.9
+[fix] pnpm --filter @simpleview/sv-mosaic build:esm
+
+> @simpleview/sv-mosaic@46.1.0 build:esm /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1914-bot-run-1/packages/mosaic
+> rm -rf ./dist/esm ./dist/types && tspc --project ./tsconfig.esm.json && pnpm copy-assets:esm
+
+> @simpleview/sv-mosaic@46.1.0 copy-assets:esm /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1914-bot-run-1/packages/mosaic
+> copyfiles -u 1 './src/**/*.css' ./dist/esm
+[fix] starting storybook on port 10021
+[fix] waiting for HTTP 200 at http://localhost:10021/iframe.html?id=formfields-formfieldadvancedselection--playground&viewMode=story&args=instructionText:Pick at least one category
+@storybook/core v8.6.15
+(node:41380) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+info Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+info
+ Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+WARN unable to find package.json for @mui/icons-material
+▲ [WARNING] Cannot find base config file "@tsconfig/node20/tsconfig.json" [tsconfig.json]
+
+    ../../../../../jsconfig.json:2:12:
+      2 │   "extends": "@tsconfig/node20/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[fix] running the oracle gate
+[fix] stopping storybook
+
+====================================================================================================
+spec a9f756f32cb367b3acad4d9746838055  target .Mos-FieldControl
+baseline: FAIL — tooltip[fail]: Add has an empty accessible description on focus
+fix     : PASS — tooltip[pass]: 1 action(s) in .Mos-FieldControl expose a non-empty accessible description on keyboard focus
+----------------------------------------------------------------------------------------------------
+PASS — baseline FAILed and the fix arm PASSed
+====================================================================================================

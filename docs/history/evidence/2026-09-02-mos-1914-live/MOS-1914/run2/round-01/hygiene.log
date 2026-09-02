@@ -1,0 +1,12 @@
+diff hygiene — 6 file(s) changed (6 source), 5a5bad07...HEAD
+
+ok    line endings — all 6 file(s) match 5a5bad07
+ok    diff size — 21/5, 1.00x the whitespace-ignoring size
+ok    stray artifacts — 0 added file(s) examined
+      This branch ADDED no file, so the check had nothing to be right about. That is a
+      quiet result, not a clean one.
+ok    comments — 2 added comment line(s), threshold 8
+ok    disabled code — no added line looks like commented-out code
+ok    deprecations — no added line uses a deprecated name (184 names from 3 package(s): react, @mui/material, styled-components) — styled-components reached only through a local re-export (18 hop file(s) read)
+
+PASSED — no blocking hygiene finding. Warnings above still want a human.

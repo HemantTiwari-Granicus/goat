@@ -1,0 +1,125 @@
+diff --git a/packages/mosaic/src/components/Button/Button.tsx b/packages/mosaic/src/components/Button/Button.tsx
+index 6ff43737..710afcb8 100644
+--- a/packages/mosaic/src/components/Button/Button.tsx
++++ b/packages/mosaic/src/components/Button/Button.tsx
+@@ -92,6 +92,7 @@ const ButtonBase = function ButtonBase({
+ 		ref,
+ 		disableRipple: true,
+ 		"aria-label": typeof props.label === "string" ? props.label : typeof props.tooltip === "string" ? props.tooltip : undefined,
++		"aria-describedby": props["aria-describedby"],
+ 		...props.muiAttrs,
+ 	};
+ 
+diff --git a/packages/mosaic/src/components/Button/ButtonTypes.tsx b/packages/mosaic/src/components/Button/ButtonTypes.tsx
+index b21d11a5..43a8ced4 100644
+--- a/packages/mosaic/src/components/Button/ButtonTypes.tsx
++++ b/packages/mosaic/src/components/Button/ButtonTypes.tsx
+@@ -38,6 +38,8 @@ export interface ButtonProps {
+ 	fullWidth?: boolean;
+ 	/** Display a tooltip on hover of the button */
+ 	tooltip?: string | JSX.Element;
++	/** Id of an element that describes the button, exposed to assistive technology */
++	"aria-describedby"?: string;
+ 	/** Trigger a popover on click */
+ 	popover?: JSX.Element;
+ 	popoverEvent?: "onClick" | "onHover";
+diff --git a/packages/mosaic/src/components/Field/FieldTypes.tsx b/packages/mosaic/src/components/Field/FieldTypes.tsx
+index 3c0cea50..42c035d1 100644
+--- a/packages/mosaic/src/components/Field/FieldTypes.tsx
++++ b/packages/mosaic/src/components/Field/FieldTypes.tsx
+@@ -102,6 +102,11 @@ export interface MosaicFieldProps<T = any, U = any, V = any> {
+ 	 * Invoked before submit validation to sync UI-only state into form data.
+ 	 */
+ 	flushRef?: MutableRefObject<(() => void) | null>;
++	/**
++	 * Id of the field's InstructionText element, provided by FieldWrapper so
++	 * field components can point their controls at it via aria-describedby.
++	 */
++	instructionTextId?: string;
+ }
+ 
+ // SHARED FIELD DEFINITION - DEVELOPER GENERIC CONTRACT
+diff --git a/packages/mosaic/src/components/Field/FormFieldAdvancedSelection/FormFieldAdvancedSelection.tsx b/packages/mosaic/src/components/Field/FormFieldAdvancedSelection/FormFieldAdvancedSelection.tsx
+index a985181b..55f0f6b0 100644
+--- a/packages/mosaic/src/components/Field/FormFieldAdvancedSelection/FormFieldAdvancedSelection.tsx
++++ b/packages/mosaic/src/components/Field/FormFieldAdvancedSelection/FormFieldAdvancedSelection.tsx
+@@ -31,6 +31,7 @@ const FormFieldAdvancedSelection = (props: MosaicFieldProps<"advancedSelection",
+ 		disabled,
+ 		fieldDef,
+ 		skeleton,
++		instructionTextId,
+ 	} = props;
+ 
+ 	// State variables
+@@ -79,6 +80,7 @@ const FormFieldAdvancedSelection = (props: MosaicFieldProps<"advancedSelection",
+ 							onClick={handleOpenModal}
+ 							mIcon={AddIcon}
+ 							disabled={disabled}
++							aria-describedby={instructionTextId}
+ 						/>
+ 					)}
+ 					{value && (
+@@ -96,6 +98,7 @@ const FormFieldAdvancedSelection = (props: MosaicFieldProps<"advancedSelection",
+ 					label="Add"
+ 					onClick={handleOpenModal}
+ 					disabled={disabled}
++					aria-describedby={instructionTextId}
+ 				/>
+ 			)}
+ 			<Drawer
+diff --git a/packages/mosaic/src/components/FieldWrapper/FieldWrapper.tsx b/packages/mosaic/src/components/FieldWrapper/FieldWrapper.tsx
+index 574f5cee..b1694f3b 100644
+--- a/packages/mosaic/src/components/FieldWrapper/FieldWrapper.tsx
++++ b/packages/mosaic/src/components/FieldWrapper/FieldWrapper.tsx
+@@ -104,6 +104,9 @@ const FieldWrapper = (props: MosaicFieldProps<any>): ReactElement => {
+ 
+ 	const hasRealLabel = useRealLabel || typesWithRealLabel.includes(fieldDef?.type);
+ 
++	const hasWideInstructionText = Boolean(fieldDef?.instructionText) && !fieldDef?.forceInstructionTooltip;
++	const instructionTextId = hasWideInstructionText ? `${fieldDef.name}-instruction` : undefined;
++
+ 	return (
+ 		<StyledFieldContainer
+ 			id={id}
+@@ -144,7 +147,9 @@ const FieldWrapper = (props: MosaicFieldProps<any>): ReactElement => {
+ 						className="Mos-FieldControl"
+ 						$size={fieldDef?.size}
+ 					>
+-						{children}
++						{instructionTextId && React.isValidElement(children)
++							? React.cloneElement(children as ReactElement<{ instructionTextId?: string }>, { instructionTextId })
++							: children}
+ 					</StyledControlWrapper>
+ 				</StyledLabelControlWrapper>
+ 				{shouldRenderError ? (
+@@ -155,8 +160,8 @@ const FieldWrapper = (props: MosaicFieldProps<any>): ReactElement => {
+ 					<HelperText>{fieldDef?.helperText}</HelperText>
+ 				)}
+ 			</StyledFieldWrapper>
+-			{fieldDef?.instructionText && !fieldDef?.forceInstructionTooltip && (
+-				<InstructionText colsInRow={colsInRow}>
++			{hasWideInstructionText && (
++				<InstructionText id={instructionTextId} colsInRow={colsInRow}>
+ 					{fieldDef.instructionText}
+ 				</InstructionText>
+ 			)}
+diff --git a/packages/mosaic/src/components/FieldWrapper/InstructionText.tsx b/packages/mosaic/src/components/FieldWrapper/InstructionText.tsx
+index 8bd483e7..dc6911f2 100644
+--- a/packages/mosaic/src/components/FieldWrapper/InstructionText.tsx
++++ b/packages/mosaic/src/components/FieldWrapper/InstructionText.tsx
+@@ -8,12 +8,13 @@ import {
+ interface InstructionTextProps {
+ 	children: ReactNode;
+ 	colsInRow?: number;
++	id?: string;
+ }
+ 
+ const InstructionText = (props: InstructionTextProps): ReactElement => {
+-	const { children, colsInRow } = props;
++	const { children, colsInRow, id } = props;
+ 	return (
+-		<InstructionTextWrapper className="Mos-FieldInstructionText" $colsInRow={colsInRow}>
++		<InstructionTextWrapper id={id} className="Mos-FieldInstructionText" $colsInRow={colsInRow}>
+ 			<StyledInstructionText>{children}</StyledInstructionText>
+ 		</InstructionTextWrapper>
+ 	);

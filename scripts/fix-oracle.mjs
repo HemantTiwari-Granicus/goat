@@ -44,9 +44,34 @@
  *   WCAG_FIX_TARGET_REPO    absolute path to the target worktree being fixed
  *   WCAG_FIX_BASELINE_REF   the git ref the defect must reproduce on
  *   WCAG_FIX_KEY            the catalogue key the classifier accepted
+ *   WCAG_FIX_SPEC_PATH      a compiled AssertionSpec. **Required for any key
+ *                           that declares params** — see below
  *   WCAG_FIX_RUN_DIR        where transcripts and the counter are written
  *   WCAG_FIX_MAX_ORACLE_RUNS  the cap (default 4)
  *   WCAG_FIX_PORT           storybook port (default 10021)
+ *
+ * ## Why `--key` alone was not enough, measured on the first live run
+ *
+ * 2026-09-02, MOS-1914. The seat ran this wrapper exactly as instructed and got
+ * back a **usage error**, not a verdict:
+ *
+ * > key `pattern:keyboard-focus-exposes-tooltip` requires param 'actions' ... it
+ * > was not supplied. Gate 0 will not default it
+ *
+ * This wrapper passed `--key` and nothing else. `acceptance.mjs` accepts
+ * `--key <key> | --spec <path>` and has no `--param` flag by design, so a key
+ * declaring params cannot compile standalone through `--key`. **Every
+ * `pattern:` key declares params** — this file's own header said so two
+ * paragraphs above, and passed `--key` anyway.
+ *
+ * So the tool built to close "the seat cannot run the verifier that judges it"
+ * could not reach a verdict for the class of keys it will mostly face. It cost
+ * one run from the cap to say so.
+ *
+ * `WCAG_FIX_SPEC_PATH` takes precedence when set, and the caller has one to
+ * give: the driver compiled a spec for its own baseline arm before the seat
+ * ever started. Grading the seat against a different spec from the one the
+ * baseline used would be two answers to one question.
  *
  * A missing one is a usage refusal at exit 2. None of them is inferred: a
  * guessed baseline ref grades a fix against the wrong tree and reports a
@@ -129,12 +154,16 @@ export function readConfig(env) {
     return { ok: false, missing: [], badPort: rawPort };
   }
 
+  const specPath = env['WCAG_FIX_SPEC_PATH'];
+  const defaultArgs = env['WCAG_FIX_ARGS'];
   return {
     ok: true,
     goatRepo: env['WCAG_FIX_GOAT_REPO'],
     targetRepo: env['WCAG_FIX_TARGET_REPO'],
     baselineRef: env['WCAG_FIX_BASELINE_REF'],
     key: env['WCAG_FIX_KEY'],
+    specPath: specPath === undefined || specPath.trim() === '' ? null : specPath.trim(),
+    defaultArgs: defaultArgs === undefined || defaultArgs.trim() === '' ? null : defaultArgs,
     runDir: env['WCAG_FIX_RUN_DIR'],
     maxRuns,
     port,
@@ -204,17 +233,34 @@ export function main(argv, env = process.env, deps = {}) {
   writeSpent(config.runDir, attempt);
 
   const harness = join(config.goatRepo, 'eval', 'mosaic', 'acceptance.mjs');
+  // `--spec` when the caller compiled one, `--key` otherwise. Never both:
+  // `acceptance.mjs` takes one or the other, and a spec that disagrees with the
+  // baseline's spec would grade the fix against a different question.
   const harnessArgs = [
     harness,
     '--target-repo', config.targetRepo,
     '--story', args.story,
-    '--key', config.key,
+    ...(config.specPath === null ? ['--key', config.key] : ['--spec', config.specPath]),
     '--baseline-ref', config.baselineRef,
     '--port', String(config.port),
   ];
-  if (args.args !== undefined && args.args !== '') harnessArgs.push('--args', args.args);
+  // The args the spec was compiled against, unless the seat named its own.
+  //
+  // Measured on the first successful live run (2026-09-02, MOS-1914): the seat
+  // spent its first oracle run being refused for a URL mismatch. The driver had
+  // compiled the spec WITH `--args`, so `substrate.harnessUrl` carried them; the
+  // seat called this wrapper without `--args`, the computed URL had none, and
+  // the harness correctly refused to grade a spec against a different page.
+  //
+  // The seat had no way to know. Nothing in its prompt said which args the spec
+  // was built from, so it was asked to guess a value the harness already knew.
+  const effectiveArgs =
+    args.args !== undefined && args.args !== '' ? args.args : config.defaultArgs;
+  if (effectiveArgs !== null && effectiveArgs !== undefined && effectiveArgs !== '') {
+    harnessArgs.push('--args', effectiveArgs);
+  }
 
-  log(`oracle run ${attempt} of ${config.maxRuns} — story ${args.story}${args.args ? ` --args ${JSON.stringify(args.args)}` : ''}`);
+  log(`oracle run ${attempt} of ${config.maxRuns} — story ${args.story}${effectiveArgs ? ` --args ${JSON.stringify(effectiveArgs)}` : ''}`);
 
   // A spawn that throws is reported as INCONCLUSIVE, never allowed to escape as
   // a stack trace. This tool is read by a model seat: a crash is the one output
@@ -240,9 +286,9 @@ export function main(argv, env = process.env, deps = {}) {
     [
       `# oracle run ${attempt} of ${config.maxRuns}`,
       `story: ${args.story}`,
-      `args: ${args.args ?? 'NONE'}`,
-      `baseline-ref: ${config.baselineRef}`,
-      `key: ${config.key}`,
+      `args: ${effectiveArgs ?? 'NONE'}`,
+        `baseline-ref: ${config.baselineRef}`,
+      config.specPath === null ? `key: ${config.key}` : `spec: ${config.specPath}`,
       `exit: ${exitCode}`,
       '',
       transcript,
@@ -250,7 +296,7 @@ export function main(argv, env = process.env, deps = {}) {
   );
   appendFileSync(
     join(config.runDir, 'oracle-runs.jsonl'),
-    `${JSON.stringify({ attempt, story: args.story, args: args.args ?? null, exit: exitCode, transcript: file })}\n`,
+    `${JSON.stringify({ attempt, story: args.story, args: effectiveArgs ?? null, exit: exitCode, transcript: file })}\n`,
   );
 
   process.stdout.write(transcript);

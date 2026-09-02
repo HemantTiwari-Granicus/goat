@@ -176,3 +176,101 @@ describe('main — the cap', () => {
     expect(code).toBe(5);
   });
 });
+
+/**
+ * **The seat's oracle must be able to reach a verdict at all.**
+ *
+ * Measured on the first live `wcag drive` run, 2026-09-02, MOS-1914. The seat
+ * ran this wrapper exactly as its brief instructed and got a usage error rather
+ * than a verdict: the wrapper passed `--key`, `acceptance.mjs` has no `--param`
+ * flag by design, and every `pattern:` key declares required params. So the
+ * tool built to close "the seat cannot run the verifier that judges it" could
+ * not reach a verdict for the class of keys it will mostly face — and it spent
+ * one run from the cap to say so.
+ */
+describe('a compiled spec reaches the harness instead of a bare key', () => {
+  it('passes --spec when WCAG_FIX_SPEC_PATH is set, and never --key beside it', () => {
+    const calls = [];
+    main(['--story', 'a--b'], env({ WCAG_FIX_SPEC_PATH: '/tmp/spec.json' }), {
+      log: () => {},
+      run: fakeRun(0, calls),
+    });
+    const args = calls[0].args;
+    expect(args).toContain('--spec');
+    expect(args[args.indexOf('--spec') + 1]).toBe('/tmp/spec.json');
+    expect(args).not.toContain('--key');
+  });
+
+  it('still passes --key when no spec was compiled', () => {
+    const calls = [];
+    main(['--story', 'a--b'], env(), { log: () => {}, run: fakeRun(0, calls) });
+    const args = calls[0].args;
+    expect(args).toContain('--key');
+    expect(args).not.toContain('--spec');
+  });
+
+  it('treats a blank spec path as absent rather than as an empty path', () => {
+    const calls = [];
+    main(['--story', 'a--b'], env({ WCAG_FIX_SPEC_PATH: '   ' }), {
+      log: () => {},
+      run: fakeRun(0, calls),
+    });
+    expect(calls[0].args).toContain('--key');
+  });
+
+  it('records which one it used in the transcript', () => {
+    main(['--story', 'a--b'], env({ WCAG_FIX_SPEC_PATH: '/tmp/spec.json' }), {
+      log: () => {},
+      run: fakeRun(0, []),
+    });
+    const written = readFileSync(join(runDir, 'oracle-01.log'), 'utf8');
+    expect(written).toContain('spec: /tmp/spec.json');
+    expect(written).not.toMatch(/^key:/m);
+  });
+});
+
+/**
+ * **The seat must not have to guess the args its spec was compiled against.**
+ *
+ * Measured on the first successful live run, 2026-09-02, MOS-1914. The driver
+ * compiled the spec with `--args`, so `substrate.harnessUrl` carried them. The
+ * seat called this wrapper without `--args`; the computed URL had none; the
+ * harness refused the mismatch — correctly, since grading a spec against a
+ * different page is a wrong verdict rather than a missing one. One run of four
+ * spent on a value the harness already knew.
+ */
+describe('the args the spec was compiled with reach the harness', () => {
+  it('uses WCAG_FIX_ARGS when the seat named none', () => {
+    const calls = [];
+    main(['--story', 'a--b'], env({ WCAG_FIX_ARGS: 'instructionText:Pick one' }), {
+      log: () => {},
+      run: fakeRun(0, calls),
+    });
+    const args = calls[0].args;
+    expect(args[args.indexOf('--args') + 1]).toBe('instructionText:Pick one');
+  });
+
+  it('lets the seat override them, because a probe is allowed a different case', () => {
+    const calls = [];
+    main(['--story', 'a--b', '--args', 'label:'], env({ WCAG_FIX_ARGS: 'instructionText:Pick one' }), {
+      log: () => {},
+      run: fakeRun(0, calls),
+    });
+    const args = calls[0].args;
+    expect(args[args.indexOf('--args') + 1]).toBe('label:');
+  });
+
+  it('passes no --args at all when neither side supplies any', () => {
+    const calls = [];
+    main(['--story', 'a--b'], env(), { log: () => {}, run: fakeRun(0, calls) });
+    expect(calls[0].args).not.toContain('--args');
+  });
+
+  it('records the args it actually used, not the ones the seat typed', () => {
+    main(['--story', 'a--b'], env({ WCAG_FIX_ARGS: 'instructionText:Pick one' }), {
+      log: () => {},
+      run: fakeRun(0, []),
+    });
+    expect(readFileSync(join(runDir, 'oracle-01.log'), 'utf8')).toContain('args: instructionText:Pick one');
+  });
+});

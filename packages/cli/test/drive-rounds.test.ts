@@ -118,7 +118,9 @@ function context(): DriveContext {
     budgetCapTokens: 2_000_000,
     maxBudgetUsd: 5,
     maxOracleRuns: 4,
-    fixTimeoutMs: 300_000,
+    // Derived the way `defaultFixTimeoutMs` derives it: oracle cap x the 95 s
+    // ceiling, plus the seat's working allowance.
+    fixTimeoutMs: 4 * 95_000 + 600_000,
     claudeModel: 'claude-haiku-4-5-20251001',
     permissionMode: 'bypassPermissions',
     checkpointStore: { async read() { return null; }, async write() {} } as unknown as DriveContext['checkpointStore'],
@@ -439,5 +441,26 @@ describe('the round log survives a restart', () => {
     const fresh = new RoundLog(join(scratch, 'never-used'));
     expect(fresh.round).toBe(1);
     expect(fresh.history).toEqual([]);
+  });
+});
+
+/**
+ * **The fix timeout must accommodate the loop the prompt prescribes.**
+ *
+ * It was a flat 300_000 — five minutes — and the first live run died on it
+ * (2026-09-02, MOS-1914). `renderFixBrief` tells the seat it may run the oracle
+ * `maxOracleRuns` times, and each run builds and serves both arms at a measured
+ * 60–95 s. Four runs is 6m20s of oracle before the seat reads a single line.
+ *
+ * A timeout that cannot accommodate its own brief is not a safety bound. It is
+ * a guaranteed kill that arrives looking like a model failure.
+ */
+describe('the fix timeout is derived from the oracle cap', () => {
+  it('leaves room for every oracle run the brief promises, plus working time', () => {
+    const c = context();
+    // 4 runs at the 95 s ceiling is 380 s. A five-minute budget cannot hold it.
+    expect(c.maxOracleRuns).toBe(4);
+    expect(c.fixTimeoutMs).toBeGreaterThan(c.maxOracleRuns * 95_000);
+    expect(c.fixTimeoutMs).toBeGreaterThan(300_000);
   });
 });
