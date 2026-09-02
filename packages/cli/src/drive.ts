@@ -37,7 +37,7 @@
  */
 import { execFile, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve as resolvePath } from 'node:path';
@@ -145,12 +145,36 @@ const EVIDENCE_SUFFIX = 'batch-two';
 export class RoundLog {
   /** 1 during the first attempt. */
   round = 1;
-  readonly #history: RoundHistory[] = [];
+  #history: RoundHistory[] = [];
   /** Verdicts of the round currently in flight. */
   #pending: GateVerdict[] = [];
+  readonly #path: string;
+
+  /**
+   * Restores itself from disk, because the driver survives a restart and this
+   * must too.
+   *
+   * Found by the intra-family refutation, 2026-09-02, and it defeated the whole
+   * of phase 3. `TicketDriver` checkpoints `state`, `iteration` and the rest, so
+   * a halted or crashed run resumes where it stopped. This log did not, so the
+   * resumed run started at round 1 with no history: `roundDir(c, 1)` overwrote
+   * the real round 1's transcripts, and the seat was told "nothing has failed
+   * yet" when a round had already run and failed. Silent — no error, no exit
+   * code, just a run behaving as though the ticket were new.
+   */
+  constructor(runDir: string) {
+    this.#path = join(runDir, 'round-log.json');
+    const restored = readRoundLogFile(this.#path);
+    if (restored !== null) {
+      this.round = restored.round;
+      this.#history = [...restored.history];
+      this.#pending = [...restored.pending];
+    }
+  }
 
   record(verdict: GateVerdict): void {
     this.#pending.push(verdict);
+    this.#persist();
   }
 
   /**
@@ -170,11 +194,64 @@ export class RoundLog {
     });
     this.#pending = [];
     this.round += 1;
+    this.#persist();
   }
 
   get history(): readonly RoundHistory[] {
     return this.#history;
   }
+
+  /**
+   * Written after every mutation, not at the end.
+   *
+   * A log flushed only on a clean exit is exactly the log a crash loses, and a
+   * crash is the case this file exists for.
+   */
+  #persist(): void {
+    mkdirSync(dirname(this.#path), { recursive: true });
+    writeFileSync(
+      this.#path,
+      `${JSON.stringify({ round: this.round, history: this.#history, pending: this.#pending }, null, 2)}\n`,
+      'utf8',
+    );
+  }
+}
+
+interface RoundLogFile {
+  readonly round: number;
+  readonly history: readonly RoundHistory[];
+  readonly pending: readonly GateVerdict[];
+}
+
+/**
+ * Read a persisted log, or `null` when there is none.
+ *
+ * A malformed file **throws** rather than being ignored. Silently starting from
+ * round 1 because the log would not parse is the same defect the log exists to
+ * fix, reached by a different road: the run would overwrite its own history and
+ * tell the seat nothing had happened.
+ */
+function readRoundLogFile(path: string): RoundLogFile | null {
+  let text: string;
+  try {
+    text = readFileSync(path, 'utf8');
+  } catch {
+    return null;
+  }
+  const raw = JSON.parse(text) as unknown;
+  const row = asObject(raw);
+  const round = row['round'];
+  if (typeof round !== 'number' || !Number.isInteger(round) || round < 1) {
+    throw new Error(`${path} is not a usable round log: \`round\` must be a positive integer`);
+  }
+  if (!Array.isArray(row['history']) || !Array.isArray(row['pending'])) {
+    throw new Error(`${path} is not a usable round log: \`history\` and \`pending\` must be arrays`);
+  }
+  return {
+    round,
+    history: row['history'] as readonly RoundHistory[],
+    pending: row['pending'] as readonly GateVerdict[],
+  };
 }
 
 export interface DriveIo {
@@ -436,6 +513,12 @@ export class GitDiffPort implements DiffPort {
     const committed = await gitText(this.#targetRepo, [
       'diff',
       '--name-only',
+      // `--no-renames` so this answer is THIS file's choice rather than
+      // whatever `diff.renames` is set to on the host. With detection on, a
+      // rename reports one path and the seat must guess which; with it off it
+      // reports both, and a reviewer reading the guard sees both too — a moved
+      // file is two changed paths, which is what it is.
+      '--no-renames',
       `${this.roundStart}..HEAD`,
     ]);
     const paths = committed
@@ -807,7 +890,7 @@ async function runDriver(
   const evidence = new FilesystemEvidenceWriter(todayIsoDate());
   // One log, shared by the three ports that write to it and the one that reads
   // it. This is the FIXING ⇄ VERIFYING edge's memory.
-  const log = new RoundLog();
+  const log = new RoundLog(context.runDir);
   const diff = new GitDiffPort(context.targetRepo, context.baselineRef);
   const fixer = new ClaudeWorktreeFixer({ context, log, telemetry, reports, diff });
   const ports: DriverPorts = {
@@ -997,6 +1080,34 @@ async function resolveDriveContext(inputs: DriveInputs): Promise<ContextResult> 
       reason:
         `could not index ${join(targetRepo, profile.ui.storiesRoot)}: ` +
         `${error instanceof Error ? error.message : String(error)}`,
+    };
+  }
+
+  // **The worktree must be clean before the first round, and this is checked.**
+  //
+  // Found by the intra-family refutation, 2026-09-02. `#commitRound` runs
+  // `git add -A`, so anything already dirty in the target is swept into the
+  // round commit and then reported by `changedPaths()` as "what this round
+  // changed". Two ways that goes wrong, and both are silent:
+  //
+  //  - An honest abstention (`written: []`) collides with somebody else's
+  //    leftover files and the guard throws a contract violation on a run that
+  //    did nothing wrong.
+  //  - A leftover path happens to match what the seat claimed, and the guard
+  //    validates a change the seat never made.
+  //
+  // Scoping the commit to `profile.sourceRoots` would not fix it: a real fix
+  // legitimately touches tests outside those roots. The honest precondition is
+  // that the bot starts from a tree it can account for.
+  const dirty = await worktreeDirtyPaths(targetRepo);
+  if (dirty.length > 0) {
+    return {
+      ok: false,
+      reason:
+        `${targetRepo} has ${dirty.length} uncommitted path(s), and drive commits each round with ` +
+        '`git add -A`. It would commit work it did not do, and then be graded on it. Commit, stash ' +
+        'or clean them first, or point --ticket at a dedicated worktree:\n' +
+        dirty.map((p) => `  ${p}`).join('\n'),
     };
   }
 
@@ -1270,6 +1381,15 @@ function renderInvocationFailure(result: Exclude<ModelInvokeResult, { readonly o
 async function gitText(repo: string, args: readonly string[]): Promise<string> {
   const { stdout } = await execFileAsync('git', ['-C', repo, ...args], { encoding: 'utf8' });
   return stdout.replace(/\r\n/g, '\n').trimEnd();
+}
+
+/** Every path `git status --porcelain` reports, ignored files excluded. */
+async function worktreeDirtyPaths(repo: string): Promise<readonly string[]> {
+  const porcelain = await gitText(repo, ['status', '--porcelain']);
+  return porcelain
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
 }
 
 function todayIsoDate(now = new Date()): string {

@@ -1,0 +1,101 @@
+# Refute B3 — wiring the driver
+
+You are trying to **REFUTE** this work, not assess it. Do not summarise it and do not praise it.
+Find the case where it silently does the wrong thing. **Default to "refuted" when uncertain.**
+This is read-only: do not edit, do not commit, do not run destructive commands.
+
+You are in `/Users/shrinivas.shah/goat`, branch `work/B3-wire-the-driver`. The work is one commit,
+`7ee2c33`. Read `git show 7ee2c33 --stat` first, then the files named below. The plan it was built
+from is `docs/plans/2026-09-01-b3-wire-the-driver.md`; the author's own account is
+`docs/history/sessions/2026-09-01-b3-wire-the-driver.md`. **Treat both as claims to attack, not as
+context to trust.**
+
+## What this repository punishes
+
+Read `CLAUDE.md` before you start. Two of its standing rules are the shape of nearly every defect
+found here:
+
+- **"Optional, with a safe-looking default."** Ten fields have now defaulted to the wrong side. The
+  tell is that the default is the reassuring answer. A default meaning "nothing was wrong" is a
+  claim, and an absent value cannot make a claim.
+- **"An admitted gap beats a fake pass. A check that cannot fail is worse than no check."**
+
+This branch found one gate that could not fail. **Assume there is another.**
+
+## What the work claims to do
+
+`wcag drive --ticket <KEY> --ledger <dir> --profile <id>` runs intake -> triage -> locate -> fix ->
+verify -> evidence on a real budget and stops at a human gate. Five phases:
+
+1. The write-enabled seat can edit files; `--permission-mode` is required with no default; the
+   prompt travels on stdin because `--add-dir` is variadic.
+2. `drive.ts` consumes `renderFixBrief`, `parseReport`, `loadProfile()` and `candidatesFromText`
+   instead of rebuilding them. No `DEFAULT_*` names a project-specific value.
+3. A bounded round loop: seat -> commit -> hygiene gate -> next prompt carries the verdict verbatim.
+4. `readTokens` reads `modelUsage`; `aggregateMetrics` keys on status rather than a counter.
+5. An AST call-graph guard asserts no path from `TicketDriver.run()` reaches `PublicationPort`.
+
+## The specific attacks I want run
+
+1. **The round commit.** `ClaudeWorktreeFixer.#commitRound` in `packages/cli/src/drive.ts` runs
+   `git add -A` inside the target worktree and commits everything. Name what that sweeps in that it
+   should not: untracked build output, a `.env`, a nested worktree, files the seat created outside
+   `profile.sourceRoots`, a pre-existing dirty state the run did not cause. Then say what the
+   *diff-hygiene gate* and the *write guard* conclude in each of those cases. Does committing
+   everything make the write guard pass on files the seat never wrote?
+
+2. **The write guard, across the commit.** `GitDiffPort.changedPaths` returns
+   `git diff --name-only <roundStart>..HEAD` union `git status --porcelain`, and
+   `TicketDriver.#assertFixerWriteGuard` demands set equality with the fixer's `written[]`. Break
+   it. Consider: a file the seat edited and then reverted; a rename; a file changed in round 1 and
+   again in round 2; a commit that fails; `roundStart` still holding its constructor default
+   (`baselineRef`) because `apply()` threw before setting it. For each, does the guard fire when it
+   should, and does it fire when it should NOT — turning an honest run into a contract violation?
+
+3. **Is any new check vacuous or unable to fail?** For each new test file —
+   `packages/cli/test/drive-rounds.test.ts`, `packages/fix-agent/test/claude-write-seat.test.ts`,
+   `packages/driver/test/publication-unreachable.test.ts` — name the single source line you would
+   change to make it fail. If a test would still pass with the behaviour it names reverted, say so.
+   Pay particular attention to `publication-unreachable.test.ts`: it parses TypeScript and BFSes a
+   call graph. What call shape does that graph MISS? Consider a call through a local variable, a
+   destructured method, `Promise.all`, a callback stored in a `Map`, a helper function outside the
+   class, or a member whose name is computed. If any of those can reach `#publish`, the guard proves
+   less than it claims.
+
+4. **`aggregateMetrics` and the reproduction.** The author claims three tests fail on the old build
+   and one passes on both. Verify that claim by reading, not by trusting it. Then attack the fix
+   itself: `Math.max(unmeasuredSegments, 1)` now invents a count of 1 where the input said 0. Is
+   that number ever read as a measurement downstream? Does any consumer sum it, average it, or
+   report it as "N segments missing" to a human? Inventing a 1 to satisfy an invariant is the same
+   family of defect as reading a 0 as measured.
+
+5. **The permission mode and the stdin move.** `resolveWritePermissionMode` refuses anything outside
+   six string literals taken from `claude --help` at v2.1.252. What happens when the installed CLI
+   is a different version and one of those six is gone, or a seventh is needed? Separately: the
+   prompt now goes to stdin, and `spawn-invoker.ts` writes it with `child.stdin?.end(...)` behind an
+   `on('error', () => {})`. Construct the case where the prompt is silently truncated or never
+   written and the run still reports `ok: true` with a parseable envelope.
+
+6. **The per-round run directory.** `roundDir()` gives each round its own directory so
+   `scripts/fix-oracle.mjs`'s run counter starts fresh. Nothing tests this end to end and the author
+   says so. Check it by reading: does `seatEnv` actually reach the seat with the per-round path, and
+   would a resumed run (a checkpoint restored mid-ticket) reuse a round number and overwrite
+   transcripts, or reopen a spent counter?
+
+7. **Did anything get weakened or deleted?** Diff the test files carefully. Any assertion removed,
+   matcher loosened, or test renamed such that its old contract disappeared.
+   `#assertFixerWriteGuard` gained an `admittedGap` parameter that switches off its non-empty rule —
+   construct the case where a fixer sets `couldNotVerify` and thereby escapes a check it should not
+   have escaped.
+
+8. **Any number the author did not measure.** The session report and the commit message both quote
+   test counts and instrument headlines. Name any figure stated as measured that the diff does not
+   support.
+
+## How to report
+
+Findings only, most severe first. For each: **file:line**, the concrete failing scenario
+(inputs -> wrong output), and why it is silent. Do not report style. If you claim a gate or a test
+result, say whether you actually ran it.
+
+End with the one thing you would most want a second reviewer to check.

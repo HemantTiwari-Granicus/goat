@@ -171,7 +171,7 @@ describe('round 1’s hygiene verdict reaches round 2’s prompt', () => {
 
   it('carries the transcript into round 2 verbatim, not summarised', async () => {
     const c = context();
-    const log = new RoundLog();
+    const log = new RoundLog(join(scratch, 'run'));
     const renderer = new DriveBriefRenderer(c, log);
 
     const round1 = await renderer.render();
@@ -195,7 +195,7 @@ describe('round 1’s hygiene verdict reaches round 2’s prompt', () => {
 
   it('derives the instruction the failure implies, rather than leaving the seat to infer it', async () => {
     const c = context();
-    const log = new RoundLog();
+    const log = new RoundLog(join(scratch, 'run'));
     const renderer = new DriveBriefRenderer(c, log);
     await renderer.render();
     log.record(realHygieneFailure());
@@ -206,7 +206,7 @@ describe('round 1’s hygiene verdict reaches round 2’s prompt', () => {
 
   it('writes each round’s prompt beside that round’s transcripts', async () => {
     const c = context();
-    const log = new RoundLog();
+    const log = new RoundLog(join(scratch, 'run'));
     const renderer = new DriveBriefRenderer(c, log);
     await renderer.render();
     log.record(realHygieneFailure());
@@ -225,7 +225,7 @@ describe('round 1’s hygiene verdict reaches round 2’s prompt', () => {
 describe('the oracle verdict reaches the next round too', () => {
   it('turns a vacuous baseline into the instruction that verdict implies', async () => {
     const c = context();
-    const log = new RoundLog();
+    const log = new RoundLog(join(scratch, 'run'));
     const renderer = new DriveBriefRenderer(c, log);
     await renderer.render();
 
@@ -247,7 +247,7 @@ describe('the oracle verdict reaches the next round too', () => {
 
   it('says so when the seat never ran the oracle at all', async () => {
     const c = context();
-    const log = new RoundLog();
+    const log = new RoundLog(join(scratch, 'run'));
     const renderer = new DriveBriefRenderer(c, log);
     await renderer.render();
     log.record(realHygieneFailure());
@@ -259,7 +259,7 @@ describe('the oracle verdict reaches the next round too', () => {
 
 describe('the round log keeps rounds apart', () => {
   it('does not open a round nobody produced a verdict for', async () => {
-    const log = new RoundLog();
+    const log = new RoundLog(join(scratch, 'run'));
     log.openNextRound();
     log.openNextRound();
     expect(log.round).toBe(1);
@@ -268,7 +268,7 @@ describe('the round log keeps rounds apart', () => {
 
   it('accumulates rather than replacing, so round 3 still shows round 1', async () => {
     const c = context();
-    const log = new RoundLog();
+    const log = new RoundLog(join(scratch, 'run'));
     const renderer = new DriveBriefRenderer(c, log);
     await renderer.render();
     log.record({ gate: 'diff hygiene', subject: 's', exitCode: 1, transcript: 'ROUND-ONE-MARKER' });
@@ -338,7 +338,7 @@ process.stdin.on('end', () => {
     process.env['WCAG_BOT_CLAUDE_BIN'] = stubSeat();
     try {
       const c = context();
-      const log = new RoundLog();
+      const log = new RoundLog(join(scratch, 'run'));
       const diff = new GitDiffPort(c.targetRepo, c.baselineRef);
       const reports = new InMemoryJobReports();
       const renderer = new DriveBriefRenderer(c, log);
@@ -369,5 +369,75 @@ process.stdin.on('end', () => {
       if (saved === undefined) delete process.env['WCAG_BOT_CLAUDE_BIN'];
       else process.env['WCAG_BOT_CLAUDE_BIN'] = saved;
     }
+  });
+});
+
+/**
+ * **A restart must not erase the round history — refutation finding 1.**
+ *
+ * `TicketDriver` checkpoints `state`, `iteration` and the rest, so a halted or
+ * crashed ticket resumes where it stopped. `RoundLog` did not. The second
+ * process therefore started at round 1 with no history: `roundDir(c, 1)`
+ * overwrote the real round 1's prompt and transcripts, and the seat was told
+ * "nothing has failed yet" when a round had already run and failed hygiene.
+ *
+ * Silent in every direction — no error, no exit code, no log line. And it
+ * switched off the exact capability phase 3 exists to deliver.
+ *
+ * `Campaign` checks `assertRunnable()` at the top of every loop tick, so a halt
+ * mid-fix-loop is a designed behaviour of this system, not an exotic accident.
+ */
+describe('the round log survives a restart', () => {
+  it('resumes at the right round instead of overwriting round 1', async () => {
+    const c = context();
+
+    // --- process 1: round 1 runs and its gate fails ---
+    const first = new RoundLog(c.runDir);
+    const rendererA = new DriveBriefRenderer(c, first);
+    await rendererA.render();
+    first.record(realHygieneFailure());
+    const round1Prompt = readFileSync(join(c.runDir, 'round-01', 'fix-prompt.txt'), 'utf8');
+
+    // --- process 2: a fresh RoundLog for the same ticket ---
+    const second = new RoundLog(c.runDir);
+    expect(second.round).toBe(first.round);
+
+    const rendererB = new DriveBriefRenderer(c, second);
+    const resumed = await rendererB.render();
+
+    expect(second.round).toBe(2);
+    expect(resumed.markdown).toContain('# ROUND 2');
+    expect(resumed.markdown).toMatch(/FAIL\s+line endings/);
+    // Round 1's own prompt is untouched.
+    expect(readFileSync(join(c.runDir, 'round-01', 'fix-prompt.txt'), 'utf8')).toBe(round1Prompt);
+  });
+
+  it('keeps a verdict recorded but not yet folded into a round', async () => {
+    // The crash window that matters: a gate ran, its verdict was recorded, and
+    // the process died before the next prompt was rendered. Losing that verdict
+    // would send round 2 out blind, which is the whole defect.
+    const c = context();
+    const first = new RoundLog(c.runDir);
+    await new DriveBriefRenderer(c, first).render();
+    first.record({ gate: 'diff hygiene', subject: 's', exitCode: 1, transcript: 'PENDING-MARKER' });
+
+    const second = new RoundLog(c.runDir);
+    const resumed = await new DriveBriefRenderer(c, second).render();
+    expect(resumed.markdown).toContain('PENDING-MARKER');
+  });
+
+  it('refuses a corrupt log rather than silently starting over', () => {
+    // Starting from round 1 because the file would not parse reaches the same
+    // damage by a different road.
+    const c = context();
+    mkdirSync(c.runDir, { recursive: true });
+    writeFileSync(join(c.runDir, 'round-log.json'), '{"round": 0, "history": [], "pending": []}');
+    expect(() => new RoundLog(c.runDir)).toThrow(/positive integer/);
+  });
+
+  it('starts at round 1 when there is genuinely no log', () => {
+    const fresh = new RoundLog(join(scratch, 'never-used'));
+    expect(fresh.round).toBe(1);
+    expect(fresh.history).toEqual([]);
   });
 });

@@ -15,6 +15,19 @@
  * The AST idiom is `packages/dossier/test/import-graph.ts`'s, and for its
  * reason: a regex over source text is fooled by a call inside a comment or a
  * string, and would stop proving anything the day somebody wrote one.
+ *
+ * ## What the call graph does NOT see, named by the refutation that found it
+ *
+ * The BFS matches `this.<name>` only. A call reached through a local variable,
+ * a destructured method, a callback stored in a `Map`, a free function outside
+ * the class, or computed access (`this[key]`) is invisible to it. None of those
+ * shapes exists in `driver.ts` today — so the guard is not currently defeated —
+ * but the graph alone would not catch one added tomorrow.
+ *
+ * So there is a second, cruder assertion below that no call shape can dodge:
+ * `#publish` is referenced exactly twice in the whole file, its declaration and
+ * its one call site. Any new reference, by any mechanism, fails that count. It
+ * is blunt and it is not fooled.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -124,5 +137,34 @@ describe('no path from run() reaches the publication port', () => {
     // assertion above would hold on a driver that cannot publish at all, and
     // would stop being a statement about `run()`.
     expect([...reachableFrom(graph, 'openPullRequest')]).toContain('#publish');
+  });
+});
+
+describe('the blunt check the call graph cannot replace', () => {
+  const text = readFileSync(DRIVER, 'utf8');
+
+  it('references #publish exactly three times, and they are the three sanctioned sites', () => {
+    // Deliberately a whole-file count rather than a graph walk. The graph
+    // matches `this.<name>` and nothing else; this catches a reference reached
+    // by any mechanism at all, including ones nobody has thought of.
+    //
+    // The three: the field declaration, the constructor closure that captures
+    // the port, and the single call inside `openPullRequest`. A fourth is a
+    // failure whatever it looks like.
+    const hits = [...text.matchAll(/#publish\b/g)];
+    expect(hits.length).toBe(3);
+  });
+
+  it('puts each hit where it belongs', () => {
+    const graph = buildClassGraph('TicketDriver');
+    // The constructor is excluded from the graph on purpose — it is where the
+    // port is captured and it is not reachable from `run()`. So exactly two
+    // indexed members mention `#publish`: its own declaration, and the one
+    // method allowed to call it.
+    const inMembers = [...graph.bodies.entries()]
+      .filter(([, body]) => body.includes('#publish'))
+      .map(([name]) => name)
+      .sort();
+    expect(inMembers).toEqual(['#publish', 'openPullRequest']);
   });
 });

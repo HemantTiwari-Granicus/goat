@@ -243,7 +243,19 @@ function aggregateMetrics(
     reasons.push([...metric.reasons]);
   }
   if (!anyUnavailable) return measured(measuredValue);
-  return unavailable(measuredValue, Math.max(unmeasuredSegments, 1), mergeReasons(reasons));
+  if (unmeasuredSegments === 0) {
+    // Every input said "unavailable" and every one claimed zero missing
+    // segments. At least one segment IS missing — that is what unavailable
+    // means — so the count is floored at 1. Reported as a floor rather than
+    // presented as a measurement, because a count a reader takes for exact is
+    // the same defect this function was just repaired for.
+    reasons.push([
+      'at least one segment was unmeasured, but no producer said how many; the count below is a ' +
+        'floor of 1, not a measurement',
+    ]);
+    return unavailable(measuredValue, 1, mergeReasons(reasons));
+  }
+  return unavailable(measuredValue, unmeasuredSegments, mergeReasons(reasons));
 }
 
 function unmeasuredSegmentsOfMetric(metric: TelemetryValue): number {

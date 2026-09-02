@@ -12,6 +12,7 @@
  * infrastructure problem gets attributed to the code.
  */
 import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -285,6 +286,65 @@ describe('wcag drive', () => {
         if (prior === undefined) delete process.env[key];
         else process.env[key] = prior;
       }
+    }
+  });
+
+  /**
+   * **A dirty target is refused before any spend — refutation finding 2.**
+   *
+   * `#commitRound` runs `git add -A`, so anything already uncommitted in the
+   * target is swept into the round commit and then reported as "what this round
+   * changed". An honest abstention then collides with somebody else's leftovers
+   * and throws a contract violation; or a leftover path matches the seat's
+   * claim and the write guard validates a change the seat never made.
+   */
+  it('refuses a target worktree that is already dirty, naming the paths', async () => {
+    const scratch = mkdtempSync(join(tmpdir(), 'wcag-drive-dirty-'));
+    try {
+      const repo = join(scratch, 'target');
+      mkdirSync(join(repo, 'packages/storybook/stories'), { recursive: true });
+      execFileSync('git', ['init', '--quiet', repo]);
+      execFileSync('git', ['-C', repo, 'config', 'user.email', 't@e.invalid']);
+      execFileSync('git', ['-C', repo, 'config', 'user.name', 'T']);
+      writeFileSync(join(repo, 'seed.txt'), 'seed\n');
+      execFileSync('git', ['-C', repo, 'add', '-A']);
+      execFileSync('git', ['-C', repo, 'commit', '--quiet', '-m', 'seed']);
+      // Somebody else's uncommitted work, sitting in the tree.
+      writeFileSync(join(repo, 'not-the-bots-work.txt'), 'left behind\n');
+
+      const spec = join(scratch, 'spec.json');
+      writeFileSync(spec, '{}');
+      const accepted = join(scratch, 'accepted.json');
+      writeFileSync(accepted, JSON.stringify({ key: 'act:e086e5', target: 'x', asserts: 'y' }));
+
+      const saved = { ...process.env };
+      Object.assign(process.env, {
+        WCAG_DRIVE_TARGET_REPO: repo,
+        WCAG_DRIVE_SPEC_PATH: spec,
+        WCAG_DRIVE_ACCEPTED_PATH: accepted,
+        WCAG_DRIVE_BASELINE_REF: 'HEAD',
+        WCAG_DRIVE_STORY: 'components-checkbox--playground',
+        WCAG_DRIVE_PERMISSION_MODE: 'bypassPermissions',
+      });
+      try {
+        const { io: sink, err } = io();
+        expect(
+          await run(
+            ['drive', '--ticket', 'MOS-1917', '--ledger', join(scratch, 'ledger'), '--profile', 'sv-mosaic'],
+            sink,
+          ),
+        ).toBe(2);
+        const said = err.join('');
+        expect(said).toContain('uncommitted');
+        expect(said).toContain('not-the-bots-work.txt');
+        // It refuses BEFORE the model, so the refusal is free.
+        expect(said).toContain('git add -A');
+      } finally {
+        for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k];
+        Object.assign(process.env, saved);
+      }
+    } finally {
+      rmSync(scratch, { recursive: true, force: true });
     }
   });
 

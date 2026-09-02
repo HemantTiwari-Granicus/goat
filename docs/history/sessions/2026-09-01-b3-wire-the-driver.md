@@ -146,6 +146,107 @@ under turbo produces 5-second timeouts in a different package on each run (dossi
 fix-agent loadable, eval-e2e generators); each passes alone. That is machine load, not a finding,
 but it does mean the aggregate `pnpm test` exit code is currently not readable on this host.
 
+## The intra-family refutation, and what it found (2026-09-02)
+
+**`intra-family`, and that qualifier is load-bearing.** Cursor is suspended and this repo holds no
+API credential, so there is no second family to reach. Builder **`claude-opus-5`**, refuter
+**`claude-sonnet-5`** — a real model gap, per the playbook, but a same-family reviewer shares some
+of the builder's blind spots by construction. This is a weaker bar than the one that found real
+defects in six of six green-gated branches on 2026-08-15. Do not read "refuted and converged"
+without the qualifier.
+
+Brief: [`refute-brief-B3.txt`](../evidence/2026-09-01-b3-wire-the-driver/refute-brief-B3.txt).
+Verdict: [`refutation-B3-intra-family.txt`](../evidence/2026-09-01-b3-wire-the-driver/refutation-B3-intra-family.txt).
+Six findings. I verified each against the source before acting; two were real defects.
+
+### Finding 1 — CONFIRMED and fixed. A restart erased the round history.
+
+`TicketDriver` checkpoints `state`, `iteration` and the rest, so a halted or crashed ticket resumes
+where it stopped — `driver.ts:325` restores `#iteration` verbatim. `RoundLog` did not: `runDriver()`
+built a fresh one on every call, in memory only.
+
+So a second process starting on the same ticket began at round 1 with empty history.
+`roundDir(c, 1)` overwrote the real round 1's prompt and transcripts, and the seat was told
+"nothing has failed yet" when a round had already run and failed hygiene. No error, no exit code.
+It silently switched off the one capability phase 3 exists to deliver.
+
+This is a designed scenario, not an exotic one: `Campaign.assertRunnable()` runs at the top of every
+loop tick, so halting mid-fix-loop is a supported behaviour of this system.
+
+**Fixed:** `RoundLog` persists to `<runDir>/round-log.json` after every mutation — not at exit,
+because a log flushed only on a clean exit is exactly the log a crash loses. A malformed file
+**throws** rather than being ignored; starting over because the file would not parse reaches the
+same damage by another road. Four tests, three of which go red when the restore is removed.
+
+### Finding 2 — CONFIRMED and fixed. `git add -A` swept in work the bot did not do.
+
+`#commitRound` staged everything in the target with no pathspec. Anything already uncommitted there
+became part of what `changedPaths()` reported as "this round's change", and the write guard's match
+rule runs unconditionally — it is not switched off by an admitted gap. Two silent failures:
+
+- An honest abstention (`written: []`) collides with somebody else's leftover files, and the guard
+  throws a contract violation on a run that did nothing wrong.
+- A leftover path happens to match the seat's claim, and the guard validates a change the seat
+  never made.
+
+Scoping the commit to `profile.sourceRoots` would not fix it — a real fix legitimately touches tests
+outside those roots. **Fixed** with the honest precondition instead: `drive` refuses to start when
+the target worktree is dirty, names every path, and does so before any model call, so the refusal
+is free.
+
+### Finding 3 — CONFIRMED, small. Rename handling was git's choice, not this code's.
+
+`git diff --name-only` reports a rename as one path or two depending on the host's `diff.renames`.
+Now passed `--no-renames`, so a moved file is two changed paths on every host — which is what a
+reviewer reads anyway.
+
+### Finding 4 — CONFIRMED as a limit of the guard, and answered with a blunter check.
+
+The call graph matches `this.<name>` and nothing else. A call through a local variable, a
+destructured method, a `Map`-stored callback, a free function, or computed access would be invisible
+to it. The refuter confirmed none of those shapes exists in `driver.ts` today, so the guard is not
+currently defeated — but nothing would catch one added tomorrow. Added a whole-file count: `#publish`
+is referenced exactly three times, at three named sites. Blunt, and no call shape dodges it.
+
+**I got the count wrong on the first attempt** — I asserted two and there are three, because the
+constructor closure that captures the port is a reference too. The test caught it.
+
+### Finding 5 — PARTLY UPHELD. The floor is now labelled as a floor.
+
+`Math.max(unmeasuredSegments, 1)` reports 1 where every input claimed 0, and that number is read by
+a human as a count. The refuter also confirmed, by tracing every producer, that no live call site
+supplies the 0 this guards against — both hardcode 1 — so the repair closes a path reachable through
+the exported API rather than one firing today. It says so now: when the floor applies, a reason line
+states that the count is a floor and not a measurement.
+
+The refuter noted it did **not** re-run the suite to check my "three fail before, one passes on
+both" claim. I did, before and after, and the mutation is recorded above.
+
+### Finding 6 — resolved by its own existence.
+
+It observed that `refutation-B3-intra-family.txt` was 0 bytes. It was: my first refuter call died
+because Claude Code auto-updated itself mid-session to 2.1.257 and left its platform-native binary
+uninstalled, so every `claude` invocation failed. Repaired by reinstalling (2.1.258) and the round
+re-run. Nothing in this repository caused it, and nothing here would have caught it.
+
+## Branch state, checked rather than assumed (2026-09-02)
+
+Surveyed before merging anything. Only B3 is a candidate; nothing else on disk is.
+
+| branch | ahead of `main` | state |
+|---|---|---|
+| `work/B4-classifier-accounting` | 0 | already merged. Worktree checked clean and **removed** |
+| `docs/stable5-evidence` | 0 | already merged |
+| `work/B3-wire-the-driver` | 4 | this work |
+| ~~`work/B3-minimal`~~ | 1 | superseded by this branch. Worktree checked clean, worktree and branch **removed**, commit preserved as tag `retired/B3-minimal` |
+| `work/B5-campaign-scaffolding` | 1 | superseded by `work/B5-rebuild` |
+| `work/B5-rebuild` | 4 | **no verdict exists.** Its intra-family refutation returned live findings, and two commits claim fixes — but §3, §4 and §5 of [the batch-two session report](./2026-08-22-batch-two-build-phase.md) were never written. Its bottom-line table points at sections that do not exist, because that session died when cursor hit its usage limit |
+| `build/B6-watcher` | 1 | recorded as **parked**, nothing spent on it. No refutation |
+| `learn/FP-abstain`, `L1-recall`, `L2-replay`, `S1-skills` | 5–10 | the roadmap freezes the learning stack. Four worktrees, three carrying an untracked `CURSOR-TASK.md` and one an edited `SESSION-REPORT.md` — left alone, not cleaned |
+
+None of B5, B6 or the learning stack blocks a live run. B5 is the campaign scorecard; B6 is the
+watcher that must exist before a real PR opens, not before a run.
+
 ## What is still not done
 
 - **No live run.** Zero model spend through `wcag drive`. Until a ticket goes through it, the cost
