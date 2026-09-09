@@ -125,7 +125,7 @@ export function createContrastGate(session: PageSession): Gate {
 }
 
 async function sampleContrast(page: Page, selector: string): Promise<ContrastSample[]> {
-  return page.evaluate((sel) => {
+  return page.locator(selector).evaluateAll((els) => {
     // Chromium serialises modern syntaxes verbatim: `color(srgb 1 1 1)`,
     // `oklch(1 0 0)`, `oklab(...)`, `color-mix(...)`. None matches `rgba?(`,
     // so `parse` returned undefined and the background walk read that as
@@ -157,24 +157,19 @@ async function sampleContrast(page: Page, selector: string): Promise<ContrastSam
         ? `.${el.className.trim().split(/\s+/).join('.')}`
         : '');
 
-    // Pierce shadow roots. `document.querySelectorAll` stops at every shadow
-    // boundary while Playwright's locator — which defines what "every matching
-    // node must satisfy" means — does not. Measured: 2 matches, 1 sampled,
-    // PASS, with the unchecked node at 1.14:1. This is the same defect round 6
-    // closed in G2b and G8; it was fixed gate-by-gate rather than swept, and
-    // G7 was the gate nobody came back to.
-    const deepAll = (root: Document | ShadowRoot, out: Set<Element>): Set<Element> => {
-      try {
-        for (const el of Array.from(root.querySelectorAll(sel))) out.add(el);
-      } catch {
-        return out;
-      }
-      for (const el of Array.from(root.querySelectorAll('*'))) {
-        if (el.shadowRoot) deepAll(el.shadowRoot, out);
-      }
-      return out;
-    };
-    return Array.from(deepAll(document, new Set<Element>())).map((el) => {
+    // Pierce shadow roots via Playwright's locator — `els` is exactly the set
+    // it matched — rather than a hand-rolled re-root-and-rerun walk.
+    // `document.querySelectorAll` stops at every shadow boundary, and
+    // re-running the whole selector at each shadow root does not fix that
+    // either: a selector with a light-DOM ancestor part (`#host .thing`, the
+    // shape every real spec uses) never matches once re-rooted inside the
+    // shadow tree, so that walk silently sampled a SUBSET of what the locator
+    // matches. Measured: 2 matches, 1 sampled, PASS, with the unchecked node
+    // at 1.14:1 — the exact defect this comment used to claim was closed. G2b
+    // and G8 already use the locator as the one source of truth for "what
+    // matches"; this gate now shares that same instrument instead of a second
+    // one that can silently disagree with it.
+    return els.map((el) => {
       const cs = getComputedStyle(el);
       const descriptor = describe(el);
 
@@ -187,6 +182,11 @@ async function sampleContrast(page: Page, selector: string): Promise<ContrastSam
       // Reported as `inapplicable`, not as a pass: nothing about this element
       // was verified, and `collapseNodes` treats undecided as undecided.
       const hiddenBy = (() => {
+        // `aria-hidden="true"` on an ancestor does not, by itself, hide this
+        // element from CONTRAST's point of view: aria-hidden governs the
+        // accessibility tree, not painted visibility, so it is deliberately
+        // absent from the checks below — unlike display/visibility/opacity/
+        // [hidden], which do stop paint.
         for (let n: Element | null = el; n; n = n.parentElement) {
           const hs = getComputedStyle(n);
           const where = n === el ? 'this element' : `ancestor <${n.tagName.toLowerCase()}>`;
@@ -196,10 +196,6 @@ async function sampleContrast(page: Page, selector: string): Promise<ContrastSam
           }
           if (parseFloat(hs.opacity) === 0) return `opacity:0 on ${where}`;
           if (n.hasAttribute('hidden')) return `[hidden] on ${where}`;
-          if (n.getAttribute('aria-hidden') === 'true' && !n.contains(document.activeElement)) {
-            // aria-hidden alone does not hide it visually, so only treat it as
-            // out of scope when it is also not the focused subtree.
-          }
         }
         const r = el.getBoundingClientRect();
         if (r.width === 0 || r.height === 0) return 'the element has no painted box';
@@ -453,5 +449,5 @@ async function sampleContrast(page: Page, selector: string): Promise<ContrastSam
       const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
       return { ...base, ratio, undeterminable: undefined };
     });
-  }, selector);
+  });
 }

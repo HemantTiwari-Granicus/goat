@@ -138,6 +138,38 @@ describe('G7 sees every node the locator matches, including behind a shadow root
   });
 });
 
+describe('G7 does not silently subset a compound selector across a shadow boundary', () => {
+  /**
+   * `deepAll` re-ran the WHOLE selector at each shadow root. A bare `.thing`
+   * matches regardless of where it is re-rooted, which is why the describe
+   * block above never caught this. A compound selector with a light-DOM
+   * ancestor part — `#scope .thing`, the shape every real spec uses — does
+   * NOT match once re-rooted inside the shadow tree: `document.querySelectorAll`
+   * scoped to the shadow root has no `#scope` ancestor to find, so the
+   * shadow-DOM node is silently dropped from the sample. Unlike G2b and
+   * `ax/read.ts`, G7 had no count check against the locator to catch the
+   * shortfall — measured: locator count 2, sampled 1, verdict PASS with the
+   * unchecked node at 1.14:1.
+   */
+  it('the locator matches both the light-DOM and shadow-DOM node', async () => {
+    const u = url('contrast-shadow-compound.html');
+    await session.page.goto(u, { waitUntil: 'load' });
+    await expect(session.page.locator('#scope .thing').count()).resolves.toBe(2);
+  });
+
+  it('fails on the low-contrast shadow node rather than PASSing on a 1-of-2 sample', async () => {
+    const o = await run(contrast('#scope .thing'), 'contrast-shadow-compound.html', 'contrast');
+    expect(o.status).toBe('fail');
+    expect(o.reason ?? '').toMatch(/1 of 2 nodes failed/);
+    expect(o.actual).toMatch(/1\.1\d:1/);
+  });
+
+  it('still passes when every matched node — light DOM and shadow DOM — is high contrast', async () => {
+    const o = await run(contrast('#scope .thing'), 'contrast-shadow-compound-both-ok.html', 'contrast');
+    expect(o.status).toBe('pass');
+  });
+});
+
 describe('G1 does not launder an unscannable frame into a PASS', () => {
   /**
    * axe reports a frame it could not enter under `frame-tested`, NOT under the
