@@ -83,6 +83,56 @@ export interface VerdictDecision {
 }
 
 /**
+ * Every reason kind a `Regression` can independently prove wrong.
+ *
+ * Shared between step 1 (a crashed gate, escalating INCONCLUSIVE) and step 2b
+ * (the normal FAIL path) below so the two cannot drift apart. They used to be
+ * two hand-written blocks: step 1 carried only `newViolations` and
+ * `axTreeDiff` forward, silently dropping `unitTests`, `visualDiff` and
+ * `unresolvedIncomplete` — the three kinds step 2b already knew how to
+ * report. A run with failing unit tests plus one crashed gate escalated as
+ * "infrastructure failure, not a code problem" with no mention of the
+ * failing tests (P0b-4).
+ *
+ * `prefix` frames the same five facts for whichever step is asking: step 2b
+ * passes `''` ("this failed on THIS run"), step 1 passes
+ * `'(observed before the gate failure) '` ("this was measured before an
+ * unrelated gate crashed, and is still true").
+ */
+function regressionReasons(r: Regression, prefix: string): string[] {
+  const out: string[] = [];
+  if (r.newViolations.length > 0) {
+    out.push(
+      `${prefix}${r.newViolations.length} new violation(s) introduced: ${r.newViolations
+        .map((v) => v.ruleId)
+        .slice(0, 5)
+        .join(', ')}`,
+    );
+  }
+  if (r.axTreeDiff.length > 0) {
+    out.push(
+      `${prefix}accessibility tree changed outside the target subtree (${r.axTreeDiff.length} node(s))`,
+    );
+  }
+  if (r.visualDiff.length > 0) {
+    out.push(`${prefix}visual regression in ${r.visualDiff.length} fixture(s)`);
+  }
+  if (r.unitTests === 'fail') {
+    out.push(`${prefix}unit tests failed on the touched packages`);
+  }
+  if (r.unresolvedIncomplete.length > 0) {
+    // Gradient/background-image contrast never *fails* in axe — it lands here.
+    out.push(
+      `${prefix}${r.unresolvedIncomplete.length} unresolved incomplete result(s): ${r.unresolvedIncomplete
+        .map((v) => v.ruleId)
+        .slice(0, 5)
+        .join(', ')} — resolve or waive explicitly`,
+    );
+  }
+  return out;
+}
+
+/**
  * Collapse per-gate outcomes into one outcome per assertion.
  *
  * Several gates legitimately report on the same assertion: G2a abstains on a
@@ -176,19 +226,7 @@ export function computeVerdict(input: VerdictInput): VerdictDecision {
           `expected ${fmt(a.expected)}, got ${fmt(a.actual)}`,
       );
     }
-    const r0 = input.regression;
-    if (r0.newViolations.length > 0) {
-      reasons.push(
-        `(observed before the gate failure) ${r0.newViolations.length} new violation(s): ` +
-          `${r0.newViolations.map((v) => v.ruleId).slice(0, 5).join(', ')}`,
-      );
-    }
-    if (r0.axTreeDiff.length > 0) {
-      reasons.push(
-        `(observed before the gate failure) accessibility tree changed outside the target ` +
-          `subtree (${r0.axTreeDiff.length} node(s))`,
-      );
-    }
+    reasons.push(...regressionReasons(input.regression, '(observed before the gate failure) '));
     return { verdict: 'INCONCLUSIVE', reasons };
   }
 
@@ -221,34 +259,7 @@ export function computeVerdict(input: VerdictInput): VerdictDecision {
 
   // 2b. Regression — independent of whether the target assertions passed.
   const r = input.regression;
-  if (r.newViolations.length > 0) {
-    reasons.push(
-      `${r.newViolations.length} new violation(s) introduced: ${r.newViolations
-        .map((v) => v.ruleId)
-        .slice(0, 5)
-        .join(', ')}`,
-    );
-  }
-  if (r.axTreeDiff.length > 0) {
-    reasons.push(
-      `accessibility tree changed outside the target subtree (${r.axTreeDiff.length} node(s))`,
-    );
-  }
-  if (r.visualDiff.length > 0) {
-    reasons.push(`visual regression in ${r.visualDiff.length} fixture(s)`);
-  }
-  if (r.unitTests === 'fail') {
-    reasons.push('unit tests failed on the touched packages');
-  }
-  if (r.unresolvedIncomplete.length > 0) {
-    // Gradient/background-image contrast never *fails* in axe — it lands here.
-    reasons.push(
-      `${r.unresolvedIncomplete.length} unresolved incomplete result(s): ${r.unresolvedIncomplete
-        .map((v) => v.ruleId)
-        .slice(0, 5)
-        .join(', ')} — resolve or waive explicitly`,
-    );
-  }
+  reasons.push(...regressionReasons(r, ''));
 
   if (reasons.length > 0) return { verdict: 'FAIL', reasons };
 

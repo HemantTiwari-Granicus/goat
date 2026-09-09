@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>compound selector across a shadow boundary, both nodes high contrast</title>
+<div id="scope">
+  <p class="thing" style="color:#222;background:#fff">light dom, ~16:1</p>
+  <div id="shadow-host"></div>
+</div>
+<script>
+  document.getElementById('shadow-host').attachShadow({mode:'open'}).innerHTML =
+    '<p class="thing" style="color:#222;background:#fff">shadow dom, ~16:1</p>';
+</script>

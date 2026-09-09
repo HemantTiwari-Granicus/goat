@@ -178,6 +178,37 @@ export async function applySetup(
         );
     }
   }
+
+  // Park the pointer in a neutral corner as the last thing setup does.
+  //
+  // Why here, and not in a gate. UNIQUE-CASES §1.1 / learning.md §4: a leftover
+  // `:hover` from a prior Playwright interaction (a `click`/`hover` step above,
+  // or a mutating gate's own pointer move before it re-runs this) makes axe grade
+  // the transient hover state — link-in-text-block reporting a colour-only link
+  // that is in fact underlined at rest. The reset must therefore happen before a
+  // scan reads the page.
+  //
+  // It lives in `applySetup` because this is the substrate's "the page is ready to
+  // be read" routine, and BOTH entry points to that state funnel through it:
+  // `PlaywrightSubstrate.open()` calls it as its final step (so every read-only
+  // gate reads a neutral pointer), and every `reset()` closure — runner,
+  // mcp-server, phase2, mosaic — does `goto()` then `applySetup()` (so a mutating
+  // gate that moved the pointer gets it reset before the next read). One place,
+  // reached by every navigation, so a new call site cannot forget it.
+  //
+  // It used to live inside `scanWithAxe`, which G1 runs. G1 declares
+  // `mutatesPage: false` and `verify()` runs read-only gates FIRST, so the reset
+  // was the first thing to touch the page and its `mouseover` was visible to every
+  // later gate — the exact read-only/mutating invariant `mutatesPage` exists to
+  // protect, violated from inside a gate that claims to be read-only. Moving it
+  // here makes G1 genuinely read-only.
+  //
+  // One case this neutralises that a caller might not want: a `hover` setup step
+  // whose hovered state must survive into the read. None exists in any spec today,
+  // and `scanWithAxe` already reset the pointer unconditionally before this moved,
+  // so no current behaviour regresses; a future spec that needs a hover to persist
+  // must express that explicitly rather than by omission.
+  await page.mouse.move(0, 0);
 }
 
 export class PlaywrightSubstrate {

@@ -17,6 +17,7 @@ import {
   beginActiveRun,
   canonicalIframeUrl,
   decideOutcome,
+  decideRegression,
   parseCliArgs,
   performEmergencyCleanup,
   resetActiveResources,
@@ -570,12 +571,25 @@ describe('runAcceptance (end-to-end over fakes)', () => {
     const verdicts = { baseline: 'FAIL', fix: 'PASS' };
     let n = 0;
     const armSeen = [];
+    // A clean regression scan on both arms, mirroring what the real `runGate`
+    // (`runGateReal`) now always returns. Without it a legitimate would-be PASS
+    // is correctly withheld as unmeasured — that is the whole point of the
+    // cross-arm check — so a fake that omits it no longer models a real SUCCESS.
+    const cleanScan = {
+      findings: [],
+      allIdentifiable: true,
+      intendedScope: '#storybook-root button',
+      coversDocument: false,
+      scopeMatched: 1,
+      outsideElements: 5,
+      totalElements: 6,
+    };
     const { deps } = fakeDeps({
       async runGate(spec) {
         armSeen.push(spec);
         const which = n === 0 ? 'baseline' : 'fix';
         n++;
-        return { verdict: verdicts[which], evidence: `${which} evidence` };
+        return { verdict: verdicts[which], evidence: `${which} evidence`, regressionScan: cleanScan };
       },
     });
     const result = await runAcceptance(opts, deps);
@@ -734,3 +748,147 @@ describe('performEmergencyCleanup (signal-path seam)', () => {
  * trap's cleanup routine directly, including the spawn-to-tracked window via a
  * fake `startStorybook` that mirrors the ready-await; see REPORT.md §6.
  */
+
+describe('cross-arm accessibility regression', () => {
+  const scan = (outside) => ({
+    findings: outside,
+    allIdentifiable: outside.every((f) => f.identity.nodeIdentifiable),
+    intendedScope: '#storybook-root button',
+    coversDocument: false,
+    scopeMatched: 1,
+    outsideElements: 5 + outside.length,
+    totalElements: 6 + outside.length,
+  });
+  const finding = (ruleId, key, descriptor) => ({
+    ruleId,
+    identity: { key, nodeIdentifiable: true, descriptor },
+    inTargetScope: false,
+  });
+
+  // The armSeq runs runGate baseline-first, fix-second, returning the given
+  // arm shapes (verdict + regressionScan).
+  const armSeqDeps = (arms) => {
+    let n = 0;
+    return fakeDeps({
+      async runGate() {
+        const arm = arms[n];
+        n++;
+        return arm;
+      },
+    });
+  };
+
+  it('a fix arm that introduces an outside-scope violation must NOT reach PASS', async () => {
+    const opts = parseCliArgs(BASE_ARGS());
+    const { deps } = armSeqDeps([
+      { verdict: 'FAIL', evidence: 'baseline evidence', regressionScan: scan([]) },
+      {
+        verdict: 'PASS',
+        evidence: 'fix evidence',
+        regressionScan: scan([finding('image-alt', 'k-new-img', 'img (image-alt)')]),
+      },
+    ]);
+    const result = await runAcceptance(opts, deps);
+    // Both arms' own oracle verdicts look perfect — this is exactly the case
+    // the two-arm harness declared SUCCESS on before the cross-arm check.
+    expect(result.baseline.verdict).toBe('FAIL');
+    expect(result.fix.verdict).toBe('PASS');
+    // The bug it closes: without a cross-arm regression check this returned
+    // SUCCESS (0). It must now be the dedicated regression escalation.
+    expect(result.code).not.toBe(EXIT_CODES.SUCCESS);
+    expect(result.code).toBe(EXIT_CODES.REGRESSED);
+    expect(result.regression.regressed).toBe(true);
+    expect(result.message).toMatch(/img \(image-alt\)/);
+    expect(result.message).toMatch(/not a PASS/);
+  });
+
+  it('a clean fix arm still PASSes', async () => {
+    const opts = parseCliArgs(BASE_ARGS());
+    const { deps } = armSeqDeps([
+      { verdict: 'FAIL', evidence: 'baseline evidence', regressionScan: scan([]) },
+      { verdict: 'PASS', evidence: 'fix evidence', regressionScan: scan([]) },
+    ]);
+    const result = await runAcceptance(opts, deps);
+    expect(result.code).toBe(EXIT_CODES.SUCCESS);
+    expect(result.regression.measured).toBe(true);
+    expect(result.regression.regressed).toBe(false);
+  });
+
+  it('a violation that already existed on the baseline arm is not a regression', async () => {
+    const opts = parseCliArgs(BASE_ARGS());
+    const preExisting = finding('link-name', 'k-link', 'a[href=/x] (link-name)');
+    const { deps } = armSeqDeps([
+      { verdict: 'FAIL', evidence: 'baseline evidence', regressionScan: scan([preExisting]) },
+      { verdict: 'PASS', evidence: 'fix evidence', regressionScan: scan([preExisting]) },
+    ]);
+    const result = await runAcceptance(opts, deps);
+    expect(result.code).toBe(EXIT_CODES.SUCCESS);
+    expect(result.regression.regressed).toBe(false);
+  });
+
+  it('a new violation INSIDE the target subtree is the fix\'s own subject, not a regression', async () => {
+    const opts = parseCliArgs(BASE_ARGS());
+    const insideTarget = {
+      ...finding('button-name', 'k-btn', 'button (button-name)'),
+      inTargetScope: true,
+    };
+    const { deps } = armSeqDeps([
+      { verdict: 'FAIL', evidence: 'baseline evidence', regressionScan: scan([]) },
+      { verdict: 'PASS', evidence: 'fix evidence', regressionScan: scan([insideTarget]) },
+    ]);
+    const result = await runAcceptance(opts, deps);
+    expect(result.code).toBe(EXIT_CODES.SUCCESS);
+    expect(result.regression.regressed).toBe(false);
+  });
+
+  it('falls back to rule-level counting when a finding is not node-identifiable', async () => {
+    const opts = parseCliArgs(BASE_ARGS());
+    const unnamed = (ruleId, key) => ({
+      ruleId,
+      identity: { key, nodeIdentifiable: false, descriptor: `${ruleId} (unnamed)` },
+      inTargetScope: false,
+    });
+    const { deps } = armSeqDeps([
+      { verdict: 'FAIL', evidence: 'baseline evidence', regressionScan: scan([]) },
+      { verdict: 'PASS', evidence: 'fix evidence', regressionScan: scan([unnamed('color-contrast', 'k1')]) },
+    ]);
+    const result = await runAcceptance(opts, deps);
+    expect(result.code).toBe(EXIT_CODES.REGRESSED);
+    expect(result.regression.granularity).toBe('rule');
+    expect(result.message).toMatch(/color-contrast/);
+  });
+
+  it('fails closed to INCONCLUSIVE when a scan errored — an unmeasured regression never PASSes', async () => {
+    const opts = parseCliArgs(BASE_ARGS());
+    const { deps } = armSeqDeps([
+      { verdict: 'FAIL', evidence: 'baseline evidence', regressionScan: scan([]) },
+      { verdict: 'PASS', evidence: 'fix evidence', regressionScan: { scanError: 'axe threw' } },
+    ]);
+    const result = await runAcceptance(opts, deps);
+    expect(result.code).toBe(EXIT_CODES.INCONCLUSIVE);
+    expect(result.regression.measured).toBe(false);
+    expect(result.message).toMatch(/axe threw/);
+  });
+
+  it('fails closed when the target subtree covers the whole document — no outside to compare', async () => {
+    const opts = parseCliArgs(BASE_ARGS());
+    const covers = { ...scan([]), coversDocument: true };
+    const { deps } = armSeqDeps([
+      { verdict: 'FAIL', evidence: 'baseline evidence', regressionScan: covers },
+      { verdict: 'PASS', evidence: 'fix evidence', regressionScan: covers },
+    ]);
+    const result = await runAcceptance(opts, deps);
+    expect(result.code).toBe(EXIT_CODES.INCONCLUSIVE);
+    expect(result.message).toMatch(/whole scanned document/);
+  });
+
+  it('decideRegression is a pure function of the two arms\' scans', async () => {
+    const clean = { baseline: { regressionScan: scan([]) }, fix: { regressionScan: scan([]) } };
+    expect(await decideRegression(clean)).toMatchObject({ measured: true, regressed: false });
+    const dirty = {
+      baseline: { regressionScan: scan([]) },
+      fix: { regressionScan: scan([finding('image-alt', 'k', 'img (image-alt)')]) },
+    };
+    expect(await decideRegression(dirty)).toMatchObject({ measured: true, regressed: true });
+  });
+});

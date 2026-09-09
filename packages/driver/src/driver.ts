@@ -56,6 +56,7 @@ import type { Campaign, Clock, FalsePassEvidence } from './stopline.js';
 export type DriverStatus =
   | 'escalated'
   | 'awaiting-pr-authorization'
+  | 'stopped-after-evidence'
   | 'awaiting-human-at-pr'
   | 'awaiting-qe-gate'
   | 'closed';
@@ -411,6 +412,15 @@ export class TicketDriver {
   }
 
   #outcome(): DriverOutcome {
+    // REVIEWING is reachable two ways: `#stepReview` actually ran G8 (gates,
+    // refutation, adjudication) and cleared every finding, or `run()` stopped
+    // BEFORE `#stepReview` ever executed because `stopAfterEvidence` is set.
+    // Only `#completed.has('review')` distinguishes them — the state alone
+    // does not — so status and reason both have to branch on it. Collapsing
+    // the two is exactly the bug this guards: every `stopAfterEvidence` run
+    // printed "G8 clean" though no gate, no refuter and no adjudicator call
+    // had happened (docs/history/sessions/2026-09-09-pipeline-audit.md).
+    const reviewRan = this.#completed.has('review');
     const status: DriverStatus =
       this.#state === 'ESCALATED'
         ? 'escalated'
@@ -420,11 +430,15 @@ export class TicketDriver {
             ? 'awaiting-human-at-pr'
             : this.#state === 'MERGED'
               ? 'awaiting-qe-gate'
-              : 'awaiting-pr-authorization';
+              : this.#state === 'REVIEWING' && !reviewRan
+                ? 'stopped-after-evidence'
+                : 'awaiting-pr-authorization';
     const last = this.#history[this.#history.length - 1];
     const reason =
       this.#state === 'REVIEWING'
-        ? 'G8 clean — waiting for a human to authorize the PR (NORTH-STAR §9)'
+        ? reviewRan
+          ? 'G8 clean — waiting for a human to authorize the PR (NORTH-STAR §9)'
+          : 'stopped after evidence — G8 was NOT run: no gates, no refutation, no adjudication (stopAfterEvidence)'
         : (last === undefined ? 'no transitions recorded' : `${last.trigger}: ${transition(last.from, last.trigger).meaning}`);
     return {
       state: this.#state,

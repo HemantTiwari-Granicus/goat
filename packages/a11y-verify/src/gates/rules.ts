@@ -46,12 +46,17 @@ function toViolations(results: readonly Result[]): Violation[] {
 
 /** Run axe over the spec's target subtree. Shared by G1 and the regression gate. */
 export async function scanWithAxe(session: PageSession, spec: AssertionSpec): Promise<AxeScan> {
-  // UNIQUE-CASES §1.1 / LEARNING.md §4: a leftover :hover from a prior Playwright
-  // interaction makes axe grade the hover state (e.g. link-in-text-block). Reset
-  // the pointer to a neutral corner before every scan so the resting styles are
-  // what get measured. Calibration must stay byte-identical across this change.
-  await session.page.mouse.move(0, 0);
-
+  // The pointer reset (UNIQUE-CASES §1.1 / learning.md §4: a leftover :hover from
+  // a prior Playwright interaction makes axe grade the hover state, e.g.
+  // link-in-text-block) used to live here as `session.page.mouse.move(0, 0)`. It
+  // has moved to `applySetup` in the substrate, and deliberately so: G1 declares
+  // `mutatesPage: false`, and `verify()` runs every read-only gate FIRST, so a
+  // `mouse.move` here was the first thing to touch the page — and its effect (a
+  // fired `mouseover` handler at the corner) was visible to G2a, G2b, G7 and G8,
+  // a "read-only" gate mutating the very page those gates then read. The reset is
+  // now a property of the substrate's ready-to-be-read state (run once before the
+  // read-only/mutating partition, and again inside every `reset()` closure), so
+  // the resting styles are still what get measured. `scanWithAxe` only reads.
   const builder = new AxeBuilder({ page: session.page })
     // Adds the full ancestor chain to each node, which is what makes findings
     // comparable across runs.

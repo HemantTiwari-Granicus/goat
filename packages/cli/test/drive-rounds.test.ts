@@ -40,6 +40,7 @@ import {
   GitDiffPort,
   InMemoryJobReports,
   RoundLog,
+  mapOracleArm,
   type DriveContext,
 } from '../src/drive.js';
 
@@ -463,6 +464,134 @@ process.stdin.on('end', () => {
 });
 
 /**
+ * **A seat killed by the wall clock must survive as a committed, escalated
+ * round — not be thrown away, leaving its fix uncommitted.**
+ *
+ * Measured 2026-09-08 (run 3). The seat finished a fix, its own oracle went
+ * FAIL to PASS, and then it ran past the wall clock and was killed. `drive.ts`
+ * threw on the timeout before writing anything and before committing, so:
+ *
+ *  - the round directory held only `fix-prompt.txt` — `reply.txt` (the seat's
+ *    REPORT, with its passing oracle line) and the raw envelope were lost, and
+ *  - the passing fix sat UNCOMMITTED in the worktree, so the next `wcag drive`
+ *    was refused by the dirty-tree guard and `git clean` would have deleted it.
+ *
+ * The fix: persist the bytes for every outcome, commit the surviving tree into
+ * a real round, run hygiene on it, and report an ADMITTED GAP so the driver
+ * escalates it — never a silent PASS, because the seat did not finish its own
+ * contract.
+ */
+describe('a seat killed by the wall clock survives as a committed, escalated round', () => {
+  const posixOnly = process.platform === 'win32' ? it.skip : it;
+
+  /**
+   * A fake `claude` that finishes a real, hygiene-clean fix and reports a
+   * passing oracle — then hangs, so the driver's own timeout kills it with the
+   * fix already on disk. CRLF endings are preserved so the hygiene gate passes:
+   * this is a "completed and passing fix", the exact case run 3 discarded.
+   */
+  function hangingSeat(): string {
+    const js = join(scratch, 'hanging-seat.js');
+    writeFileSync(
+      js,
+      `const { writeFileSync } = require('node:fs');
+const { join } = require('node:path');
+process.stdin.resume();
+process.stdin.on('end', () => {
+  const file = join(process.cwd(), 'packages/mosaic/src/Checkbox.tsx');
+  // KEEP CRLF, so this is a clean fix the hygiene gate passes.
+  writeFileSync(file, 'export const Checkbox = () => null;\\r\\nexport const NAMED = true;\\r\\nexport default Checkbox;\\r\\n');
+  process.stdout.write(JSON.stringify({
+    type: 'result', subtype: 'success', is_error: false,
+    result: [
+      'REPORT',
+      'story: components-checkbox--playground',
+      'args: NONE',
+      'oracle-exit: 0',
+      'files: packages/mosaic/src/Checkbox.tsx',
+      'summary: Gave the checkbox an accessible name; oracle went FAIL to PASS.',
+      'END REPORT',
+    ].join('\\n'),
+    total_cost_usd: 0.42,
+    usage: {},
+    modelUsage: { 'claude-haiku-4-5-20251001': {
+      inputTokens: 5000, outputTokens: 120, cacheReadInputTokens: 0,
+      cacheCreationInputTokens: 0, costUSD: 0.42 } },
+  }));
+  // Now overrun the budget: the fix is done, but the seat keeps going and the
+  // wall clock kills it. Hang so the driver's timeout fires.
+  setInterval(() => {}, 1000);
+});
+`,
+    );
+    const bin = join(scratch, 'hanging-claude');
+    writeFileSync(bin, `#!/bin/sh\nexec "${process.execPath}" "${js}" "$@"\n`);
+    chmodSync(bin, 0o755);
+    return bin;
+  }
+
+  posixOnly('persists the bytes, commits the tree, and escalates — never a silent PASS', async () => {
+    const saved = process.env['WCAG_BOT_CLAUDE_BIN'];
+    process.env['WCAG_BOT_CLAUDE_BIN'] = hangingSeat();
+    try {
+      // A short fix budget so the wall clock fires while the test is fast. It is
+      // still far longer than the seat needs to finish its work and flush.
+      const c = { ...context(), fixTimeoutMs: 2_000 };
+      const log = new RoundLog(join(scratch, 'run'));
+      const diff = new GitDiffPort(c.targetRepo, c.baselineRef);
+      const reports = new InMemoryJobReports();
+      const renderer = new DriveBriefRenderer(c, log);
+      const fixer = new ClaudeWorktreeFixer({
+        context: c,
+        log,
+        telemetry: new DriveTelemetry(),
+        reports,
+        diff,
+      });
+
+      const brief = await renderer.render();
+      // A timed-out round must NOT throw and discard: it returns a real result.
+      const result = await fixer.apply({ brief: { markdown: brief.markdown } });
+
+      // 1. The seat's bytes survived, in the round directory. This is the log
+      //    that, on 2026-09-08, was the only record the fix had passed.
+      const roundReply = readFileSync(join(c.runDir, 'round-01', 'reply.txt'), 'utf8');
+      expect(roundReply).toContain('oracle-exit: 0');
+      expect(roundReply).toContain('Gave the checkbox an accessible name');
+      expect(roundReply).toContain('END REPORT');
+      expect(readFileSync(join(c.runDir, 'round-01', 'envelope.json'), 'utf8')).toContain(
+        'total_cost_usd',
+      );
+
+      // 2. The surviving tree is a committed round, and the worktree is clean —
+      //    so the next run is not refused by the dirty-tree guard.
+      expect(git('status', '--porcelain')).toBe('');
+      expect(git('log', '--oneline', '-1')).toContain('MOS-1850 round 1');
+      expect(result.written).toEqual(['packages/mosaic/src/Checkbox.tsx']);
+      expect(await diff.changedPaths()).toEqual(['packages/mosaic/src/Checkbox.tsx']);
+
+      // 3. Hygiene ran on the committed tree and passed — a clean, completed
+      //    fix. Yet the outcome is STILL an admitted gap, not a pass.
+      const stored = await reports.read('MOS-1850', result.jobId);
+      expect(stored.gates).toEqual([{ gate: 'diff hygiene', exitCode: 0 }]);
+
+      // 4. Never a silent PASS. The seat's passing summary is offered as a
+      //    claim a human can check, but the run admits it did not verify it,
+      //    which is what makes the driver escalate rather than pass.
+      expect(stored.couldNotVerify).toHaveLength(1);
+      expect(stored.couldNotVerify[0]).toMatch(/wall clock/);
+      expect(stored.couldNotVerify[0]).toMatch(/a human must read the round/);
+      expect(stored.claims).toContain(
+        'Gave the checkbox an accessible name; oracle went FAIL to PASS.',
+      );
+    } finally {
+      if (saved === undefined) delete process.env['WCAG_BOT_CLAUDE_BIN'];
+      else process.env['WCAG_BOT_CLAUDE_BIN'] = saved;
+    }
+  }, 20_000);
+});
+
+/**
  * **A restart must not erase the round history — refutation finding 1.**
  *
  * `TicketDriver` checkpoints `state`, `iteration` and the rest, so a halted or
@@ -550,5 +679,57 @@ describe('the fix timeout is derived from the oracle cap', () => {
     expect(c.maxOracleRuns).toBe(4);
     expect(c.fixTimeoutMs).toBeGreaterThan(c.maxOracleRuns * 95_000);
     expect(c.fixTimeoutMs).toBeGreaterThan(300_000);
+  });
+});
+
+/**
+ * The consumer boundary. `eval/mosaic/lib.mjs` now returns a dedicated
+ * REGRESSED exit code when the fix arm PASSes its own target but introduces a
+ * new accessibility violation elsewhere on the page. The fix arm's OWN verdict
+ * is still 'PASS', so `mapOracleArm` — the function that turns the harness's
+ * exit code into a submit/abstain decision — MUST catch the code before it
+ * reads that verdict, or the regression the harness exists to detect is
+ * laundered straight into a PASS at `wcag drive`.
+ */
+describe('the oracle consumer never launders a cross-arm regression into a PASS', () => {
+  // Mirrors eval/mosaic/lib.mjs EXIT_CODES. The eval-mosaic suite is the
+  // authority on these values; here only REGRESSED vs SUCCESS is load-bearing.
+  const EXIT_CODES = {
+    SUCCESS: 0,
+    USAGE: 2,
+    BASELINE_VACUOUS: 3,
+    FIX_STILL_FAILS: 4,
+    INCONCLUSIVE: 5,
+    CLEANUP_FAILED: 6,
+    REGRESSED: 8,
+  };
+  const fixArmPass = { ok: true, verdict: 'PASS', evidence: 'target resolved', raw: { target: [] } };
+
+  it('maps a REGRESSED exit code to INCONCLUSIVE, not PASS, even though the fix arm PASSed', () => {
+    const result = mapOracleArm({
+      armName: 'fix',
+      arm: fixArmPass,
+      code: EXIT_CODES.REGRESSED,
+      exitCodes: EXIT_CODES,
+      forCheck: true,
+      message: 'REGRESSION — the fix introduced 1 new violation: img (image-alt). This is not a PASS.',
+    });
+    expect(result.verdict).not.toBe('PASS');
+    expect(result.verdict).toBe('INCONCLUSIVE');
+    const failing = result.failing[0] as { kind?: string; reason?: string };
+    expect(failing.kind).toBe('regression-introduced');
+    // The named findings travel with the refusal, not just an opaque code.
+    expect(failing.reason).toContain('img (image-alt)');
+  });
+
+  it('still maps a genuine SUCCESS fix arm to PASS — the check does not over-block', () => {
+    const result = mapOracleArm({
+      armName: 'fix',
+      arm: fixArmPass,
+      code: EXIT_CODES.SUCCESS,
+      exitCodes: EXIT_CODES,
+      forCheck: true,
+    });
+    expect(result.verdict).toBe('PASS');
   });
 });

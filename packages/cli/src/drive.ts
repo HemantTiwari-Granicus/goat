@@ -322,6 +322,10 @@ interface AcceptanceOutcome {
   readonly baseline: AcceptanceArm;
   readonly fix: AcceptanceArm;
   readonly code: number;
+  /** The harness's own headline for this run; on a regression it names the new findings. */
+  readonly message?: string;
+  /** Cross-arm regression evidence, present only when the harness ran the check. */
+  readonly regression?: unknown;
 }
 
 interface AcceptanceArm {
@@ -657,6 +661,7 @@ class MosaicOracleRunner implements OracleRunner {
       code: run.code,
       exitCodes: run.exitCodes,
       forCheck: false,
+      message: run.message,
     });
   }
 
@@ -677,6 +682,7 @@ class MosaicOracleRunner implements OracleRunner {
       code: run.code,
       exitCodes: run.exitCodes,
       forCheck: true,
+      message: run.message,
     });
   }
 
@@ -688,6 +694,7 @@ class MosaicOracleRunner implements OracleRunner {
     readonly fix: AcceptanceArm;
     readonly code: number;
     readonly exitCodes: Readonly<Record<string, number>>;
+    readonly message?: string;
   }> {
     // @ts-expect-error eval/mosaic is a JS harness with no .d.ts.
     const module = (await import('../../../eval/mosaic/lib.mjs')) as unknown as AcceptanceModule;
@@ -714,6 +721,10 @@ class MosaicOracleRunner implements OracleRunner {
         fix: result.fix,
         code: result.code,
         exitCodes: module.EXIT_CODES,
+        // The harness headline — on a REGRESSED run it names the new findings,
+        // which no arm's own evidence carries. Threaded into the escalation
+        // reason and the next round's prompt.
+        ...(typeof result.message === 'string' ? { message: result.message } : {}),
       };
     } finally {
       await rm(tmpDir, { recursive: true, force: true });
@@ -753,11 +764,22 @@ export class ClaudeWorktreeFixer implements FixerPort {
 
     const invocation = await this.#invoke(view, dir);
     this.#telemetry.queueFixReading(readingFromTelemetry(invocation.telemetry));
-    if (!invocation.ok) {
-      throw new Error(renderInvocationFailure(invocation));
-    }
 
-    const reply = invocation.reply ?? invocation.stdout;
+    // **Persist first, unconditionally — before any not-ok branch runs.**
+    //
+    // Whatever bytes the seat produced land on disk for EVERY outcome: ok,
+    // timeout, non-zero exit. Measured 2026-09-08 (run 3): the seat timed out,
+    // `if (!invocation.ok)` threw before a single write, and the round
+    // directory held only `fix-prompt.txt`. The seat's own oracle log — the
+    // one record that the fix it had just finished PASSED — was discarded with
+    // it. A round that ran is a round that leaves evidence, whether or not it
+    // finished.
+    //
+    // `spawn-failed` carries no streams (the process never started), so read
+    // both defensively; every other outcome has them.
+    const stdout = 'stdout' in invocation ? invocation.stdout : '';
+    const stderr = 'stderr' in invocation ? invocation.stderr : '';
+    const reply = invocation.reply ?? stdout;
     await writeFile(join(dir, 'reply.txt'), `${reply}\n`, 'utf8');
     // The raw envelope, kept because the reply cannot explain an accounting
     // gap. Measured 2026-09-02: a live run reported `unavailableTokenCount: 1`
@@ -765,10 +787,30 @@ export class ClaudeWorktreeFixer implements FixerPort {
     // usage block lives in the envelope, and only `reply.txt` was saved. An
     // instrument that reports INCOMPLETE without keeping what would diagnose it
     // has told you half of something.
-    await writeFile(join(dir, 'envelope.json'), `${invocation.stdout}\n`, 'utf8');
-    if (invocation.stderr.trim() !== '') {
-      await writeFile(join(dir, 'seat-stderr.txt'), `${invocation.stderr}\n`, 'utf8');
+    await writeFile(join(dir, 'envelope.json'), `${stdout}\n`, 'utf8');
+    if (stderr.trim() !== '') {
+      await writeFile(join(dir, 'seat-stderr.txt'), `${stderr}\n`, 'utf8');
     }
+
+    if (!invocation.ok) {
+      // A timeout is not a crash. The seat ran, edited the worktree, and was
+      // killed by the wall clock — the tree it left may be a real, passing fix
+      // (it was, on 2026-09-08). Throwing it away leaves that fix uncommitted,
+      // so the next `wcag drive` is refused by the dirty-tree guard and the
+      // only way past it (`git clean`) would delete the fix. So a timeout is
+      // committed into a real round and escalated carrying its evidence.
+      //
+      // The other not-ok kinds — spawn-failed, non-zero exit, unwrappable
+      // output — have nothing worth preserving: the process never started,
+      // exited on its own error, or produced output this harness could not
+      // read. They throw, now WITH their streams rendered (see
+      // `renderInvocationFailure`).
+      if (invocation.kind === 'timeout') {
+        return this.#surviveTimeout({ invocation, round, dir, reply });
+      }
+      throw new Error(renderInvocationFailure(invocation));
+    }
+
     const report = parseReport(reply);
     if (report === null) {
       // A missing REPORT block is not an abstention. It is a seat that did not
@@ -838,6 +880,103 @@ export class ClaudeWorktreeFixer implements FixerPort {
       prose: reply,
     });
     return { jobId, diff, diffStat, written: uniqSorted(report.files.map(toPosix)) };
+  }
+
+  /**
+   * **A seat killed by the wall clock still leaves a worktree — turn it into a
+   * real round instead of throwing it away.**
+   *
+   * Measured 2026-09-08 (run 3). The timeout arm threw before any write and
+   * before `#commitRound`, so a completed and passing fix sat uncommitted in
+   * the target worktree. The dirty-tree guard then refused the next run, and
+   * the only obvious way past it — `git clean` — would have deleted the fix.
+   *
+   * The seat's bytes are already on disk by the time this runs (see `apply`).
+   * Here the surviving tree is committed into a numbered round, gated for
+   * hygiene the same way the ok path is, and reported as an ADMITTED GAP so the
+   * driver escalates it to a human (`FIXING -admitted-gap-> ESCALATED`).
+   *
+   * **It is never reported as a PASS, even when the tree looks perfect.** A run
+   * stopped at the wall clock did not finish the seat's own contract and has
+   * verified nothing itself, so the honest outcome is "here is a committed,
+   * inspectable fix that a human must check", not "verified". The goal is a
+   * human accepting a passing-but-unclaimed fix in a minute; a run that reads
+   * as a clean pass over a fix nobody checked is the defect this guards.
+   */
+  async #surviveTimeout(args: {
+    readonly invocation: Extract<ModelInvokeResult, { readonly kind: 'timeout' }>;
+    readonly round: number;
+    readonly dir: string;
+    readonly reply: string;
+  }): Promise<FixJobResult> {
+    const c = this.#context;
+    const { invocation, round, dir, reply } = args;
+
+    // A REPORT block may have been flushed before the kill, or may not have.
+    // Its summary, when one survived, is a partial claim from an interrupted
+    // run: fine as a commit message, never trusted as a verdict.
+    const report = parseReport(reply);
+    const survivedSummary = report !== null && report.summary.trim() !== '';
+    const summary = survivedSummary
+      ? report!.summary
+      : '(the seat was stopped by the wall clock before it reported)';
+
+    // Commit whatever survived, so the round becomes an inspectable committed
+    // round and the worktree is no longer dirty — which is what stops the next
+    // run being refused. `#commitRound` no-ops on an empty index, so a timeout
+    // that wrote nothing is simply an empty round, not an error.
+    await this.#commitRound(round, summary);
+
+    // Hygiene always runs, on the committed tree, exactly as the ok path runs
+    // it: ~2 s, no story needed, and part of what a human reads.
+    const hygiene = this.#runHygiene(dir);
+    this.#log.record(hygiene);
+
+    // Ground truth, not the seat's claim. After the commit the guard measures
+    // `roundStart..HEAD`, so `written` is whatever actually landed on disk. The
+    // seat's own `files:` line was written by a process that was then killed
+    // and is not trusted to be complete; using git keeps the driver's write
+    // guard satisfied because it computes the same set the same way.
+    const written = await this.#diff.changedPaths();
+
+    const jobId = randomUUID();
+    const diff = await gitText(c.targetRepo, ['diff', '--no-color', c.baselineRef]);
+    const diffStat = await gitText(c.targetRepo, ['diff', '--stat', '--no-color', c.baselineRef]);
+
+    // The typed gap, and it is NEVER empty on a timeout. A non-empty
+    // `couldNotVerify` is exactly how the driver routes a job to a human, so
+    // this is what turns a killed round into an escalation rather than a pass.
+    //
+    // TODO(step 4 — nice-to-have, not landed): a driver-owned oracle re-run on
+    // this committed tree, outside the seat's own oracle cap, would hand the
+    // human a fresh PASS/FAIL rather than only the seat's interrupted one. It
+    // is not wired because setting `couldNotVerify` is precisely what makes the
+    // driver escalate (`admitted-gap`), and that edge deliberately routes
+    // around VERIFYING — so the driver will not run the oracle for this job,
+    // and running it here would mean this seam building and serving two
+    // storybooks (a measured 60–95 s) on a path no cheap unit test can
+    // exercise. The human still has the committed diff, the hygiene verdict,
+    // and the seat's own surviving oracle transcripts in this round directory,
+    // and can run the oracle by hand.
+    const timeoutGap =
+      `the fix seat was stopped by the wall clock after ${invocation.timeoutMs}ms ` +
+      `(${invocation.killedWith}) before it finished its own contract. ` +
+      (report === null
+        ? 'It left no REPORT block, so it made no claim about the tree it left. '
+        : 'Its surviving REPORT is a partial claim from an interrupted run, not a completed one. ') +
+      'The surviving tree is committed and inspectable in this round, but THIS run did not ' +
+      'verify it — a human must read the round before accepting the fix.';
+
+    this.#reports.store(jobId, {
+      gates: [{ gate: hygiene.gate, exitCode: hygiene.exitCode }],
+      // The seat's summary, if one survived, offered as a claim a reviewer can
+      // check — never promoted to a verified result.
+      claims: survivedSummary ? [report!.summary] : [],
+      couldNotVerify: [timeoutGap],
+      filesTouched: [...written],
+      prose: reply,
+    });
+    return { jobId, diff, diffStat, written };
   }
 
   /**
@@ -1339,16 +1478,40 @@ function parseAccepted(
   };
 }
 
-function mapOracleArm(args: {
+export function mapOracleArm(args: {
   readonly armName: 'baseline' | 'fix';
   readonly arm: AcceptanceArm;
   readonly code: number;
   readonly exitCodes: Readonly<Record<string, number>>;
   readonly forCheck: boolean;
+  readonly message?: string | undefined;
 }): OracleResult {
-  const { armName, arm, code, exitCodes, forCheck } = args;
+  const { armName, arm, code, exitCodes, forCheck, message } = args;
   if (code === exitCodes['USAGE']) {
     throw new Error('acceptance runner rejected drive arguments as usage-invalid');
+  }
+  // A cross-arm accessibility regression: the fix arm PASSed its own target but
+  // introduced a NEW violation elsewhere on the page that the baseline arm did
+  // not have. The arm's OWN verdict is 'PASS', so this MUST be caught by exit
+  // code before the `arm.verdict === 'PASS'` branch below — otherwise the
+  // regression the harness exists to detect would be laundered straight into a
+  // PASS at the consumer, which is exactly the false-pass this whole change
+  // closes. It is INCONCLUSIVE, not FAIL: nothing ships, and a human sees the
+  // named findings rather than the loop retrying blind.
+  if (exitCodes['REGRESSED'] !== undefined && code === exitCodes['REGRESSED']) {
+    return {
+      verdict: 'INCONCLUSIVE',
+      failing: [
+        {
+          kind: 'regression-introduced',
+          reason:
+            message ??
+            'the fix arm PASSed its target but introduced a new accessibility violation outside ' +
+              'the target subtree; refusing to treat this as PASS',
+          acceptanceCode: code,
+        },
+      ],
+    };
   }
   if (forCheck && code === exitCodes['BASELINE_VACUOUS']) {
     return {
@@ -1460,6 +1623,7 @@ function describeAcceptanceRun(run: {
   readonly baseline: AcceptanceArm;
   readonly fix: AcceptanceArm;
   readonly code: number;
+  readonly message?: string;
 }): string {
   const arm = (name: string, a: AcceptanceArm): string =>
     [
@@ -1469,9 +1633,18 @@ function describeAcceptanceRun(run: {
       `  evidence: ${a.evidence ?? 'NONE'}`,
       ...(a.error === undefined ? [] : [`  error:    ${a.error}`]),
     ].join('\n');
-  return [`acceptance exit ${run.code}`, '', arm('baseline', run.baseline), '', arm('fix', run.fix)].join(
-    '\n',
-  );
+  return [
+    `acceptance exit ${run.code}`,
+    // The harness headline. A cross-arm regression names the new findings HERE
+    // and nowhere else — neither arm's own evidence carries them, because the
+    // regression is a delta BETWEEN the two arms, not a fact about either — so
+    // the next round's prompt would lose them without this line.
+    ...(run.message === undefined ? [] : ['', run.message]),
+    '',
+    arm('baseline', run.baseline),
+    '',
+    arm('fix', run.fix),
+  ].join('\n');
 }
 
 /** The brief slot's markdown, refusing anything that is not a rendered brief. */
@@ -1531,30 +1704,48 @@ function truncateEvidence(text: string): string {
     : `${trimmed.slice(0, EVIDENCE_LIMIT)}… [${trimmed.length - EVIDENCE_LIMIT} more chars]`;
 }
 
+/**
+ * The two evidence lines a failed seat's own streams become.
+ *
+ * **One helper, used by every arm that has streams**, because the reason a seat
+ * failed lives in stdout/stderr and nowhere else — and the arms kept drifting
+ * apart. Measured 2026-09-08, twice: `nonzero-exit` printed the exit code alone
+ * while stdout held "Failed to authenticate: OAuth session expired"; `timeout`
+ * printed the elapsed ms alone while stdout held a completed REPORT and a
+ * passing oracle line — the very evidence that the killed run had produced a
+ * real fix. Two arms of one contract, the first repaired and the second left
+ * behind. Routing them through this renderer is what stops a future third arm
+ * from silently omitting the streams again.
+ *
+ * `provider.ts`'s refusal for the read-only seat has rendered both streams all
+ * along, under its own comment that they ARE the evidence.
+ */
+function renderSeatStreams(streams: { readonly stdout: string; readonly stderr: string }): readonly string[] {
+  return [
+    `stderr: ${truncateEvidence(streams.stderr) || '(empty)'}`,
+    `stdout: ${truncateEvidence(streams.stdout) || '(empty)'}`,
+  ];
+}
+
 function renderInvocationFailure(result: Exclude<ModelInvokeResult, { readonly ok: true }>): string {
   switch (result.kind) {
     case 'spawn-failed':
+      // No streams to render: the process never started.
       return `claude fixer failed to start: ${result.detail}`;
     case 'timeout':
-      return `claude fixer timed out after ${result.timeoutMs}ms (${result.killedWith})`;
+      return [
+        `claude fixer timed out after ${result.timeoutMs}ms (${result.killedWith})`,
+        ...renderSeatStreams(result),
+      ].join('\n');
     case 'output-unwrappable':
-      return `claude fixer output could not be unwrapped: ${result.detail}`;
+      return [
+        `claude fixer output could not be unwrapped: ${result.detail}`,
+        ...renderSeatStreams(result),
+      ].join('\n');
     case 'nonzero-exit':
-      // Both streams, because the reason is in them and nowhere else.
-      //
-      // Measured 2026-09-08: this printed the exit code alone while
-      // `result.stdout` held the envelope saying "Failed to authenticate: OAuth
-      // session expired and could not be refreshed". Diagnosing a one-line
-      // configuration problem took a hand-run of the same call.
-      //
-      // `provider.ts`'s refusal for the read-only seat has rendered both
-      // streams all along, under its own comment that they ARE the evidence.
-      // Two implementations of one contract, and the one the driver uses was
-      // the unfixed one.
       return [
         `claude fixer exited non-zero (code ${String(result.code)}, signal ${String(result.signal)})`,
-        `stderr: ${truncateEvidence(result.stderr) || '(empty)'}`,
-        `stdout: ${truncateEvidence(result.stdout) || '(empty)'}`,
+        ...renderSeatStreams(result),
       ].join('\n');
     default:
       return 'claude fixer failed';

@@ -216,6 +216,9 @@ importers:
       '@wcag-bot/assertion-spec':
         specifier: workspace:*
         version: link:../assertion-spec
+      '@wcag-bot/at-vocab':
+        specifier: workspace:*
+        version: link:../at-vocab
       axe-core:
         specifier: ^4.13.0
         version: 4.13.0
@@ -226,6 +229,9 @@ importers:
       '@wcag-bot/gate0':
         specifier: workspace:*
         version: link:../gate0
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
 
   packages/aria-at-data: {}
 

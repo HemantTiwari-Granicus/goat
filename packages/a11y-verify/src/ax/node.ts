@@ -67,6 +67,30 @@ export interface EvaluationResult {
 }
 
 /**
+ * A value no real state/value can ever normalise to, so "the property is
+ * absent" can never collide with a real observed or expected value.
+ */
+const ABSENT = Symbol('absent');
+
+/**
+ * Stringify for comparison the way `state`/`value` matching always has —
+ * except `undefined` no longer collapses to `''`.
+ *
+ * `String(got ?? '')` made an ABSENT state/value and an EMPTY-STRING
+ * expectation compare equal, since both stringify to `''`: `state: { checked:
+ * '' }` against a node whose `states` has no `checked` key at all passed
+ * vacuously, and so did `value: ''` against a node with no value. The schema
+ * (`AxExpectationSchema` in `@wcag-bot/assertion-spec`) now rejects both
+ * shapes at the boundary — this is defence in depth for anything that reaches
+ * `evaluateExpectation` directly, the way the eval harness, this package's own
+ * tests, and any future MCP entry point already do (see
+ * `round3-regressions.test.ts`, "evaluateExpectation abstains directly").
+ */
+function normaliseForCompare(v: unknown): string | typeof ABSENT {
+  return v === undefined ? ABSENT : String(v);
+}
+
+/**
  * Compare an expectation against an observed node.
  *
  * Returns `inconclusive` — never `pass` and never `fail` — when the expectation
@@ -194,7 +218,10 @@ export function evaluateExpectation(
       `description: expected ${JSON.stringify(expect.description)}, got ${JSON.stringify(node.description ?? '')}`,
     );
   }
-  if (expect.value !== undefined && String(node.value ?? '') !== String(expect.value)) {
+  if (
+    expect.value !== undefined &&
+    normaliseForCompare(node.value) !== normaliseForCompare(expect.value)
+  ) {
     mismatches.push(`value: expected ${JSON.stringify(expect.value)}, got ${JSON.stringify(node.value ?? '')}`);
   }
   if (expect.state) {
@@ -262,7 +289,7 @@ export function evaluateExpectation(
         }
       }
       const got = node.states[key];
-      if (String(got ?? '') !== String(want)) {
+      if (normaliseForCompare(got) !== normaliseForCompare(want)) {
         mismatches.push(`state.${key}: expected ${JSON.stringify(want)}, got ${JSON.stringify(got ?? '')}`);
       }
     }

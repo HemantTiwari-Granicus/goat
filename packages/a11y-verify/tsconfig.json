@@ -6,8 +6,17 @@
     // `page.evaluate` callbacks are serialised and run in the browser, so they
     // legitimately reference DOM globals. Scoped to this package: the pure
     // packages must not see browser globals they cannot actually use.
-    "lib": ["ES2023", "DOM"]
+    "lib": ["ES2023", "DOM"],
+    // VERIFIER_VERSION hashes the emitted `dist/` bytes (`standard-gates.ts`,
+    // B14). Without this, a comment-only source edit would move the version
+    // for no behavioral reason — the version is supposed to track behavior,
+    // not prose.
+    "removeComments": true
   },
   "include": ["src/**/*"],
-  "references": [{ "path": "../assertion-spec" }, { "path": "../aria-at-data" }]
+  "references": [
+    { "path": "../assertion-spec" },
+    { "path": "../aria-at-data" },
+    { "path": "../at-vocab" }
+  ]
 }

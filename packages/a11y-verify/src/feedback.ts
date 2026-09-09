@@ -104,11 +104,20 @@ export function madeProgress(previous: VerifyResult, current: VerifyResult): boo
  * flake. That defeats the +52%-for-nothing guard this function exists to serve.
  *
  * An assertion nobody could decide is not a fixed assertion.
+ *
+ * Nor is one that went `inapplicable`. This used to count only `fail` and
+ * `inconclusive`, so a patch that made the target selector stop matching (a
+ * rename, a moved wrapper) turned a `fail` into an `inapplicable`, the count
+ * dropped, and `madeProgress` reported progress on a patch that broke the
+ * target instead of fixing it. `collapseNodes` and `computeVerdict` step 5
+ * both already treat `inapplicable` as undecided, not passing; this matches.
  */
 export function countFailing(result: VerifyResult): number {
   const r = result.regression;
   return (
-    result.target.filter((a) => a.status === 'fail' || a.status === 'inconclusive').length +
+    result.target.filter(
+      (a) => a.status === 'fail' || a.status === 'inconclusive' || a.status === 'inapplicable',
+    ).length +
     r.newViolations.length +
     r.axTreeDiff.length +
     r.visualDiff.length +

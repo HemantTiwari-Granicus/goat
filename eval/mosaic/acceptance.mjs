@@ -19,6 +19,10 @@
  *      (worktree/build/storybook/timeout failure) — never counted as a PASS
  *   6  teardown failed — Storybook, a temp worktree, or the port was not
  *      cleaned up; stderr names what leaked and how to remove it manually
+ *   8  the fix arm PASSed its target but introduced a NEW accessibility
+ *      violation outside the target subtree (a cross-arm regression) — never a
+ *      PASS. stderr names the new findings. (7 is skipped: scripts/fix-oracle.mjs
+ *      passes this code through and reserves 7 for its own CAP_SPENT.)
  */
 import {
   EXIT_CODES,
