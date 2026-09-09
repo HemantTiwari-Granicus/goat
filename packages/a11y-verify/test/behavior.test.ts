@@ -49,6 +49,10 @@ const run = (assertions: Assertion[], selector: string, setup?: SetupStep[]) => 
 };
 
 const OPEN_DIALOG: SetupStep[] = [{ do: 'click', selector: '#open-dialog' }];
+// #kb-stall-region stays `hidden` by default so its infinite Tab cycle does
+// not hijack every OTHER scenario's full-document walk (`collectTabStops`
+// walks the whole document regardless of `scope`). This reveals it.
+const REVEAL_STALL: SetupStep[] = [{ do: 'click', selector: '#reveal-stall' }];
 
 beforeAll(async () => {
   substrate = new PlaywrightSubstrate();
@@ -77,6 +81,43 @@ describe('tab order', () => {
     expect(r.verdict).toBe('FAIL');
     expect(r.target[0]?.actual).toMatch(/break DOM order/);
   });
+
+  // P0a-8: one tab stop has no "before" to compare against, so the DOM/visual
+  // break filters are always empty and the scenario used to report a PASS
+  // that asserted nothing. Was PASS "1 tab stops follow both DOM and visual
+  // order"; must abstain instead.
+  it('abstains rather than asserting order on a single tab stop', async () => {
+    const r = await run(
+      [{ kind: 'behavior', id: 'order', scenario: 'tab-order-matches-dom', params: { within: '#kb-onestop' } }],
+      '#kb-onestop',
+    );
+    expect(r.verdict).toBe('INCONCLUSIVE');
+    expect(r.target[0]?.reason ?? '').toMatch(/at least 2/);
+  });
+
+  // P0a-7: #kb-stall-region's #kb-stall cycles between two buttons and never
+  // lets Tab reach #kb-stall-third — a decidable, Chromium-only stand-in for
+  // an engine that stalls the walk (Firefox: stuck on the last stop; WebKit:
+  // reaches only a subset). collectTabStops used to treat the resulting
+  // identity-repeat as a genuinely complete walk, so this reported a
+  // confident PASS over a 2-of-3 prefix that never saw the third stop. Must
+  // abstain instead.
+  it('abstains when the walk ends by stall instead of a genuine ring closure', async () => {
+    const r = await run(
+      [
+        {
+          kind: 'behavior',
+          id: 'order',
+          scenario: 'tab-order-matches-dom',
+          params: { within: '#kb-stall-region' },
+        },
+      ],
+      '#kb-stall-region',
+      REVEAL_STALL,
+    );
+    expect(r.verdict).toBe('INCONCLUSIVE');
+    expect(r.target[0]?.reason ?? '').toMatch(/stopped advancing/);
+  });
 });
 
 describe('focus visibility', () => {
@@ -95,6 +136,26 @@ describe('focus visibility', () => {
     );
     expect(r.verdict).toBe('FAIL');
     expect(r.target[0]?.actual).toMatch(/no perceptible focus change/);
+  });
+
+  // P0a-7, second consumer of the same walk: a stalled walk must not be
+  // reported as a complete pass over #kb-stall-third's (unexamined) focus
+  // ring either.
+  it('abstains when the walk ends by stall instead of a genuine ring closure', async () => {
+    const r = await run(
+      [
+        {
+          kind: 'behavior',
+          id: 'ring',
+          scenario: 'focus-visible-at-every-stop',
+          params: { within: '#kb-stall-region' },
+        },
+      ],
+      '#kb-stall-region',
+      REVEAL_STALL,
+    );
+    expect(r.verdict).toBe('INCONCLUSIVE');
+    expect(r.target[0]?.reason ?? '').toMatch(/stopped advancing/);
   });
 });
 

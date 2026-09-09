@@ -76,6 +76,28 @@
       <button tabindex="0">R1</button><button tabindex="-1">R2</button><button tabindex="-1">R3</button>
     </div>
 
+    <!-- P0a-8: exactly one in-scope tab stop. Order needs a "before" and an
+         "after" to compare; one element has neither. -->
+    <div id="kb-onestop">
+      <button>Only stop</button>
+    </div>
+
+    <!-- P0a-7: a scripted cycle that never escapes #kb-stall, standing in for
+         an engine that stalls the tab walk (Firefox: focus never leaves the
+         last stop; WebKit: Tab reaches only a subset) without needing a real
+         cross-engine run. #kb-stall-third sits after the cycle and is never
+         reachable by Tab, so a walk that treats the cycle's repeat as "done"
+         silently never examines it. Hidden by default — like #dialog below —
+         so it does not hijack every OTHER scenario's full-document tab walk;
+         #reveal-stall un-hides it. -->
+    <button id="reveal-stall">Reveal stall region</button>
+    <div id="kb-stall-region" hidden>
+      <div id="kb-stall">
+        <button id="stall-a">SA</button><button id="stall-b">SB</button>
+      </div>
+      <button id="kb-stall-third">Never reached</button>
+    </div>
+
     <!-- Dialog that traps focus, closes on Escape and restores focus. -->
     <button id="open-dialog">Open dialog</button>
     <div id="dialog" role="dialog" aria-modal="true" hidden>
@@ -106,6 +128,23 @@
     <script>
       document.getElementById('sim-announce').addEventListener('click', () => {
         document.getElementById('sim-live').textContent = 'Saved successfully';
+      });
+    </script>
+
+    <script>
+      document.getElementById('reveal-stall').addEventListener('click', () => {
+        document.getElementById('kb-stall-region').hidden = false;
+      });
+      // P0a-7 stand-in for a stalled engine: Tab inside #kb-stall never
+      // escapes it, so a walk that treats "same node seen again" as "done"
+      // never reaches #kb-stall-third.
+      const stallRegion = document.getElementById('kb-stall');
+      stallRegion.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab') return;
+        e.preventDefault();
+        const a = document.getElementById('stall-a');
+        const b = document.getElementById('stall-b');
+        (document.activeElement === a ? b : a).focus();
       });
     </script>
 

@@ -52,6 +52,24 @@ interface TabWalk {
   readonly truncated: boolean;
   /** Focus entered a shadow root or iframe, where this gate cannot see. */
   readonly opaqueRegion: 'shadow-root' | 'iframe' | undefined;
+  /**
+   * The walk ended because a node already seen was focused again, not because
+   * focus left the document (`document.body`/nothing). A repeat like that is
+   * not proof the tab ring closed — it only proves focus stopped reaching NEW
+   * nodes. On Firefox, focus never leaves the document's last tab stop, so
+   * the very next press re-observes it. On WebKit, Tab reaches only a subset
+   * of the real tab order, so the walk wraps back into that subset well
+   * before the rest of the document has been covered. Both look identical to
+   * a closed ring from in here, and either way `stops` is only a prefix.
+   *
+   * A caller that genuinely wants to know about a closed cycle — a keyboard
+   * trap is a real, on-page, decided answer, not an engine artefact — reads
+   * this walk only to rule out the OTHER unusable states (opaque, truncated,
+   * empty) and then re-walks itself with its own cycle detection; see
+   * `no-keyboard-trap`'s use of `walkUnusable`'s `tolerateStall` and its own
+   * `tabOutOfScope` below.
+   */
+  readonly stalled: boolean;
 }
 
 const MAX_TAB_STOPS = 200;
@@ -138,6 +156,22 @@ async function runScenario(
       const blocked = await walkUnusable(page, id, walk, scope);
       if (blocked) return blocked;
 
+      // Order is a relationship between at least two stops. With one, the
+      // filters below always come back empty — not because order holds, but
+      // because there is no pair to check — and this used to report a
+      // confident PASS ("1 tab stops follow both DOM and visual order") that
+      // asserted nothing. Same shape as `arrow-keys-traverse-composite`'s
+      // `items < 2` refusal below: one stop cannot demonstrate order, and
+      // zero cannot demonstrate anything (zero is already handled above, by
+      // `walkUnusable`'s "no focusable elements" check).
+      if (walk.stops.length < 2) {
+        return undecided(
+          id,
+          `${scope} has ${walk.stops.length} in-scope tab stop(s); order needs at least 2 to ` +
+            `compare — one element has no "before" to be out of order with`,
+        );
+      }
+
       // SC 2.4.3 is about order preserving meaning, so compare against BOTH DOM
       // order and visual order. Checking DOM order alone passes the canonical
       // failure — `flex-direction: row-reverse`, where tab order is 1,2,3 and
@@ -180,7 +214,13 @@ async function runScenario(
 
     case 'no-keyboard-trap': {
       const walk = await collectTabStops(page, scope);
-      const blocked = await walkUnusable(page, id, walk, scope);
+      // This scenario's own question is "does focus ever leave?", answered
+      // below by `tabOutOfScope`'s cycle detection — not by whether THIS
+      // pre-check walk happened to end in a repeat. A real on-page trap (the
+      // dialog fixture's `preventDefault` cycle, for instance) produces
+      // exactly that repeat, and it is the evidence this scenario exists to
+      // find, not a reason to abstain before looking.
+      const blocked = await walkUnusable(page, id, walk, scope, { tolerateStall: true });
       if (blocked) return blocked;
 
       const outcome = await tabOutOfScope(page, scope);
@@ -888,6 +928,17 @@ async function walkUnusable(
   id: string,
   walk: TabWalk,
   scope: string,
+  opts: {
+    /**
+     * `no-keyboard-trap` re-walks with its own cycle detection (`tabOutOfScope`)
+     * and asks a different question than order/visibility do: "does focus
+     * ever leave?" A repeat is exactly the evidence a real trap looks like,
+     * so this call site tolerates `walk.stalled` rather than aborting on it —
+     * the pre-check here is only for opaque/truncated/empty, not for whether
+     * THIS walk happened to end in a repeat.
+     */
+    tolerateStall?: boolean;
+  } = {},
 ): Promise<AssertionOutcome | undefined> {
   if (walk.opaqueRegion) {
     return undecided(
@@ -903,6 +954,18 @@ async function walkUnusable(
       id,
       `the tab walk hit its ${MAX_TAB_STOPS}-press budget before completing, so ` +
         `some stops were never examined`,
+    );
+  }
+  if (walk.stalled && !opts.tolerateStall) {
+    // A repeat is not a genuine ring closure — see `TabWalk.stalled`. Treating
+    // it as "done" reported a confident verdict over a prefix: on Firefox
+    // because focus got stuck on the last real stop, on WebKit because Tab
+    // reaches only a subset of the elements a correct walk would find.
+    return undecided(
+      id,
+      `the tab walk ended because focus stopped advancing to a new node, not because it left ` +
+        `the document — a node already seen was focused again. The stops collected so far are ` +
+        `a prefix of the real tab ring, not the whole of it`,
     );
   }
   if (walk.stops.length === 0) {
@@ -973,6 +1036,7 @@ async function collectTabStops(page: Page, scope: string): Promise<TabWalk> {
   const framesSkipped = new Set<string>();
   let truncated = true;
   let opaqueRegion: TabWalk['opaqueRegion'];
+  let stalled = false;
 
   for (let i = 0; i < MAX_TAB_STOPS; i++) {
     await page.keyboard.press('Tab');
@@ -1212,7 +1276,10 @@ async function collectTabStops(page: Page, scope: string): Promise<TabWalk> {
       break;
     }
     if (seen.has(observed.identity)) {
+      // The budget did not run out — `truncated` stays accurate — but this is
+      // not a genuine closure either. See `TabWalk.stalled`.
       truncated = false;
+      stalled = true;
       break;
     }
     seen.add(observed.identity);
@@ -1237,7 +1304,7 @@ async function collectTabStops(page: Page, scope: string): Promise<TabWalk> {
     }
   }
 
-  return { stops, truncated, opaqueRegion };
+  return { stops, truncated, opaqueRegion, stalled };
 }
 
 type TrapOutcome =
