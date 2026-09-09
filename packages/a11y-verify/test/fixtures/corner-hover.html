@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Corner-hover contamination fixture</title>
+    <style>
+      html, body { margin: 0; padding: 0; background: #fff; color: #111;
+        font: 16px/1.4 system-ui, sans-serif; }
+      /* A block anchored at pixel (0,0) — the "neutral corner" a read-only scan
+         used to move the pointer to. Something reactive lives there on purpose,
+         so a pointer move INTO the corner is observable as a page mutation. */
+      #corner { position: absolute; top: 0; left: 0; width: 260px; height: 140px;
+        background: #fff; color: #111; }
+      /* A pure-CSS :hover cue change on the link, the link-in-text-block shape
+         from UNIQUE-CASES 1.1: underlined at rest, not underlined on hover. */
+      #corner a { color: #1a5; text-decoration: underline; }
+      #corner a:hover { text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <!-- Moving the pointer to (0,0) enters this region and fires `mouseover`,
+         which mutates the DOM (flips #flag). A gate that claims to be read-only
+         must never cause this. -->
+    <div id="corner"
+         onmouseover="document.getElementById('flag').setAttribute('data-state','hovered');">
+      <p>Top-left region with <a href="#target">a link</a> inside a text block.</p>
+      <span id="flag" data-state="rest">rest</span>
+    </div>
+    <main style="margin-top: 160px;">
+      <button id="btn">A button with an accessible name</button>
+      <a id="target" href="#target">Target</a>
+    </main>
+  </body>
+</html>
