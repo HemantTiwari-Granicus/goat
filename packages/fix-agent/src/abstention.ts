@@ -50,6 +50,17 @@ export interface ParsedReport {
   readonly files: readonly string[];
   readonly summary: string;
   readonly unreachableReason: string | null;
+  /**
+   * What the seat says about the rest of the class it just fixed: the other
+   * implementations of the same contract, and their state.
+   *
+   * `null` when the seat did not answer. That is deliberately distinguishable
+   * from "there are no siblings" — an absent answer is not the reassuring one.
+   * Added 2026-09-07 after the first external review of a bot pull request
+   * (sv-mosaic#998) sent it back for fixing one of twenty-one field types with
+   * the oracle green. See `docs/traps.md`.
+   */
+  readonly siblings: string | null;
   /** True when `story` is NONE — the seat declined to name a reproduction path. */
   readonly abstained: boolean;
 }
@@ -97,6 +108,7 @@ export function parseReport(reply: string): ParsedReport | null {
       .filter((f) => f !== '' && !NONE.has(f.toLowerCase())),
     summary: field('summary') ?? '',
     unreachableReason: orNull(field('unreachable-reason')),
+    siblings: orNull(field('siblings')),
     abstained: story === null,
   };
 }

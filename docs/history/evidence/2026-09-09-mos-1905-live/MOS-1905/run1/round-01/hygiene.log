@@ -1,0 +1,12 @@
+diff hygiene — 3 file(s) changed (3 source), d0880692...HEAD
+
+ok    line endings — all 3 file(s) match d0880692
+ok    diff size — 22/0, 1.00x the whitespace-ignoring size
+ok    stray artifacts — 0 added file(s) examined
+      This branch ADDED no file, so the check had nothing to be right about. That is a
+      quiet result, not a clean one.
+ok    comments — 3 added comment line(s), threshold 8
+ok    disabled code — no added line looks like commented-out code
+ok    deprecations — no added line uses a deprecated name (184 names from 4 package(s): @testing-library/react, react, @mui/material, styled-components) — styled-components reached only through a local re-export (3 hop file(s) read)
+
+PASSED — no blocking hygiene finding. Warnings above still want a human.

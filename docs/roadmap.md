@@ -31,6 +31,15 @@ now closed — this queue stays the only queue. What it adds to **B3** is named 
 the write-enabled seat now has a prompt builder, a bounded oracle it can run itself, and a project
 profile, so B3-minimal wires existing pieces rather than inventing them.
 
+**The first human review of a bot PR landed 2026-09-07, and it requested changes.**
+sv-mosaic#998 (MOS-1914, from `wcag drive`'s first live run) drew three findings from a Mosaic
+maintainer, all real, over a green oracle and a green hygiene gate — full record in
+[traps.md](./traps.md#the-first-human-review-of-a-bot-pull-request--2026-09-07). The headline is
+that **the oracle checks one instance and nothing in the loop asks about the class**: the fix wired
+one of twenty-one field types and passed. Authoring now asks (`siblings:` in the REPORT block, an
+absent answer filed as an admitted gap). **The ledger denominator is still zero** — this reviewer
+sits upstream of QE, so it is not a QE verdict and must not be counted as one.
+
 **Launch order for executing this queue (added 2026-08-22):**
 [plans/2026-08-22-batch-two-launch.md](./plans/2026-08-22-batch-two-launch.md) binds B3–B8, the
 B4/B5 refutation verdicts and the ticket window to the measured state, and carries Shri's open
@@ -68,6 +77,7 @@ gate. A prerequisite nobody can execute is not a prerequisite.
 | **Turbo cache scope hole on cross-package guard tests** (found 2026-08-16) | `fix-agent`'s eval-skills-pin guard greps `eval/**`, which is outside its turbo `test` inputs — across the I1 merge it replayed a stale green while the working tree was genuinely red, and only an unrelated `a11y-verify` rebuild forced the real run that caught it. A guard that can replay stale green is a check that cannot fail, on exactly the class it defends. Structural fix: declare `eval/**` (and `probe/**`) in the guard package's turbo test inputs |
 | **The degenerate node fingerprint** | Every real run collides onto one constant string, so three of the four components [learning.md](./learning.md) §1 specifies are dead. Fixing it means adding `tag` to the oracle's `summarise()`, which changes AX snapshot output — so it needs its own ticket with its own number-neutrality proof. **Blocks `learn/L1-recall` entirely** |
 | **`aggregateMetrics` keys on a counter, not on `status`** (found by the B4 refutation, 2026-08-21) | `packages/runner/src/telemetry.ts` — an `unavailable` telemetry value that arrives carrying `unmeasuredSegments: 0` from an untyped boundary is read as **measured zero**, because the aggregate asks the counter rather than the `status` field the union already carries. Pre-existing; B4 deliberately did not smuggle the fix into a one-line ordering branch, and the classifier path now exposes it to a second caller. Not reproduced end to end — the refuter found it by reading, and it needs a reproduction before a fix. Same family as every other "the default is the reassuring answer" defect |
+| **Class coverage is asked for, never checked** (found by the sv-mosaic#998 review, 2026-09-07) | The seat is now told to name the other implementations of the contract it changed, and an unanswered `siblings:` routes the pair to a human. **That is prompt text and an admitted gap — no gate decides it.** A gate would have to enumerate the implementations of an arbitrary contract in an arbitrary repo, which the verifier cannot decide, so this stays authoring per north-star rule 3. What could be built instead is *narrower and decidable*: for a fix that adds an attribute to a component, list the sibling files under the same directory that render a comparable control and lack it. Worth a spike only once a second ticket shows the same shape — one occurrence is not a pattern |
 | **Stale `56 of 395`** (was A9) | Still live at `packages/a11y-verify/src/gates/cdp-ax-tree.ts:39` and `substrate/playwright.ts:11`; the number is 78. A wrong number in an abstention message a triager reads |
 | **A7 — an ADR for what "Safari" means** | Playwright WebKit or real Safari sizes all of workstream A and half of B. One hour to decide, expensive to discover mid-build |
 

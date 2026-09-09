@@ -1,0 +1,38 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "no-key: The ticket bundles three distinct defects. The dominant one, per its own acceptance criteria (screen readers must announce 'switch, on/off' not 'checkbox, unchecked'), is that the toggle exposes the wrong implicit role and the wrong state value: no key states 'an interactive element's role is missing/incorrect for its interaction pattern' (act:674b10 only validates that an existing role token is spelled correctly, it does not require adding role=\"switch\" when no role is present) or 'a state/value that is technically present does not reflect the real application value' (act:4e8ab6 only checks that a role's required properties exist, not that an already-derivable value like aria-checked is correct — here the checked prop simply isn't forwarded to the DOM input). The ticket also separately reports a label-association/name defect that act:e086e5 does state, but that is one of three co-equal, independently-caused problems (role, state, name) named in the title and implementation sections; picking e086e5 alone would leave the ticket's primary reported symptom (wrong role/value announcement) unrepresented, so no single key states what this ticket reports.",
+    "abstainKey": "abstain:no-key",
+    "abstentionCode": "no-key"
+  },
+  "attemptsUsed": 1,
+  "accounting": {
+    "kind": "model-calls",
+    "model": "claude",
+    "invocations": 1,
+    "telemetry": {
+      "rawTokens": {
+        "status": "measured",
+        "value": {
+          "inputTokens": 13488,
+          "outputTokens": 18217,
+          "cacheReadTokens": 4439,
+          "cacheWriteTokens": 17245
+        }
+      },
+      "costUsd": {
+        "status": "measured",
+        "value": 0.2654228
+      }
+    }
+  },
+  "providerIdentity": {
+    "binary": "claude",
+    "absolutePath": "/Users/shrinivas.shah/.nvm/versions/node/v24.16.0/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+    "version": "2.1.266 (Claude Code)",
+    "capturedAt": "2026-09-09T11:56:51.038Z"
+  }
+}

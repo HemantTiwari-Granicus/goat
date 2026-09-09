@@ -1,0 +1,27 @@
+{
+  "accounting": "exact",
+  "budget": {
+    "capTokens": 12000000,
+    "capUsd": 12,
+    "committedTokens": 6699348,
+    "committedDollars": 2.1210100000000005,
+    "callCount": 3,
+    "unavailableTokenCount": 0,
+    "unavailableDollarCount": 0,
+    "stageDollars": {
+      "triage": {
+        "committedUsd": 0,
+        "unavailableCount": 0
+      },
+      "brief": {
+        "committedUsd": 0,
+        "unavailableCount": 0
+      },
+      "fix": {
+        "committedUsd": 2.1210100000000005,
+        "unavailableCount": 0
+      }
+    }
+  },
+  "generatedAt": "2026-09-09T11:18:52.037Z"
+}

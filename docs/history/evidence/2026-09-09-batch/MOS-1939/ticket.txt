@@ -1,0 +1,62 @@
+Title: Main Menu component: Left navigation — keyboard access to sub-menus
+
+Summary
+
+When a user opens a sub-menu with the keyboard (e.g. Admin), they should land on the first item in that sub-menu and be able to move through sub-menu items with the arrow keys.
+
+User story
+
+As a keyboard-only user, when I open a section of the left nav that has sub-items (like Admin), I want the arrow keys to move through those sub-items — so I can reach every page without using a mouse.
+
+Problem
+
+Today, opening a sub-menu with Enter shows the sub-menu panel, but the keyboard "cursor" does not move into it. It stays on the parent item (Admin) in the main nav, or highlights the sub-menu panel itself instead of a real menu item.
+
+Because of that:
+- Arrow Down / Arrow Up skip over the sub-menu and move to other main nav items (Home, Accounts, etc.).
+- Arrow keys inside the sub-menu only work if the user Tabs into the panel or clicks an item first.
+
+This affects every level of nested sub-menus, for example:
+- Admin -> sub-items (Amenities, Markets, etc.)
+- Admin -> Configurable Fields -> its sub-items
+- Admin -> Configurable Fields -> Modules -> the module list
+
+What happens today
+
+- Tab to Admin, press Enter: sub-menu opens, but highlight stays on Admin (or on the empty panel).
+- Press Arrow Down: highlight moves to the next main nav item — not into the sub-menu.
+- Press Tab after the sub-menu opens: highlight moves into the sub-menu; arrow keys then work.
+- Click a sub-menu item, then use arrows: works.
+
+Workaround: After pressing Enter, press Tab to get into the sub-menu, then use arrow keys.
+
+What should happen
+
+- Press Enter on an item that has a sub-menu: sub-menu opens and highlight moves to the first item in that sub-menu.
+- Press Arrow Down while a sub-menu is open: highlight moves to the next item in the sub-menu, not the next main nav item.
+- Press Arrow Up in a sub-menu: highlight moves to the previous item in the sub-menu.
+- Press Escape: sub-menu closes; highlight returns to the item you opened it from (e.g. Admin).
+- Open a nested sub-menu (e.g. Configurable Fields -> Enter): same behavior at each level — first item highlighted, arrows move within that list.
+- Use the mouse to click: no change — clicking should still work as it does today.
+
+The highlight should always sit on a real menu item (a link or button), not on the empty panel around the list.
+
+Steps to reproduce
+
+1. Log into Apex and open the left navigation (full menu visible).
+2. Use Tab or arrow keys to highlight Admin.
+3. Press Enter.
+4. Sub-menu opens, but highlight is still on Admin (or on the panel, not on a menu item).
+5. Press Arrow Down — highlight jumps to another main nav item instead of the first sub-menu item (e.g. Amenities).
+6. Repeat for deeper menus: Admin -> Configurable Fields -> Enter -> Arrow Down; Admin -> Configurable Fields -> Modules -> Enter -> Arrow Down.
+7. In each case, arrows should move within the open sub-menu but currently do not.
+
+Acceptance criteria
+
+- Pressing Enter on a nav item with children opens the sub-menu and highlights the first item in that sub-menu.
+- The highlight is never stuck on the sub-menu panel itself — it is always on a clickable menu item.
+- Arrow Down and Arrow Up move through items in the open sub-menu.
+- Arrow Down does not jump to the next main nav item while a sub-menu is open and should be in use.
+- Nested sub-menus (two or more levels deep) behave the same way.
+- Escape closes the sub-menu and returns highlight to the parent item.
+- Mouse users see no regression — clicking still opens sub-menus and navigates as before.

@@ -1,0 +1,18 @@
+{
+  "round": 1,
+  "history": [],
+  "pending": [
+    {
+      "gate": "diff hygiene",
+      "subject": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-live, base d0880692",
+      "exitCode": 0,
+      "transcript": "diff hygiene — 3 file(s) changed (3 source), d0880692...HEAD\n\nok    line endings — all 3 file(s) match d0880692\nok    diff size — 22/0, 1.00x the whitespace-ignoring size\nok    stray artifacts — 0 added file(s) examined\n      This branch ADDED no file, so the check had nothing to be right about. That is a\n      quiet result, not a clean one.\nok    comments — 3 added comment line(s), threshold 8\nok    disabled code — no added line looks like commented-out code\nok    deprecations — no added line uses a deprecated name (184 names from 4 package(s): @testing-library/react, react, @mui/material, styled-components) — styled-components reached only through a local re-export (3 hop file(s) read)\n\nPASSED — no blocking hygiene finding. Warnings above still want a human."
+    },
+    {
+      "gate": "the acceptance oracle",
+      "subject": "story: components-drawers--playground\nargs:  NONE",
+      "exitCode": 4,
+      "transcript": "acceptance exit 4\n\nbaseline arm:\n  ok:       true\n  verdict:  FAIL\n  evidence: trap[pass]: focus cycled within the dialog without escaping | esc[fail]: still visible after Escape | restore[inconclusive]: could not click #storybook-root > .App > button (locator.click: Timeout 5000ms exceeded.)\n\nfix arm:\n  ok:       true\n  verdict:  FAIL\n  evidence: trap[pass]: focus cycled within the dialog without escaping | esc[fail]: still visible after Escape | restore[inconclusive]: could not click #storybook-root > .App > button (locator.click: Timeout 5000ms exceeded.)"
+    }
+  ]
+}

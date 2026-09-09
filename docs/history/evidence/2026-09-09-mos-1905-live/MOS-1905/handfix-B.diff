@@ -1,0 +1,39 @@
+diff --git a/packages/mosaic/src/components/Drawers/Drawers.tsx b/packages/mosaic/src/components/Drawers/Drawers.tsx
+index c6b4efe9..24956c56 100644
+--- a/packages/mosaic/src/components/Drawers/Drawers.tsx
++++ b/packages/mosaic/src/components/Drawers/Drawers.tsx
+@@ -92,6 +92,11 @@ function Drawers<T>(props: DrawersProps<T>) {
+ 							component: PaperDiv,
+ 						}}
+ 						slotProps={slotProps}
++						onClose={i === bools.length - 1 ? (event, reason) => {
++							if (reason === "escapeKeyDown") {
++								props.onClose?.();
++							}
++						} : undefined}
+ 						data-testid={testIds.DRAWER}
+ 					>
+ 						{showContent ? props.children(props.drawers[i]) : null}
+diff --git a/packages/mosaic/src/components/Drawers/DrawersTypes.ts b/packages/mosaic/src/components/Drawers/DrawersTypes.ts
+index b6726a7c..d5f9b1ea 100644
+--- a/packages/mosaic/src/components/Drawers/DrawersTypes.ts
++++ b/packages/mosaic/src/components/Drawers/DrawersTypes.ts
+@@ -3,4 +3,5 @@ import type { ReactNode } from "react";
+ export interface DrawersProps<T> {
+ 	drawers: T[];
+ 	children: (drawerDef: T) => ReactNode;
++	onClose?: () => void;
+ }
+diff --git a/packages/storybook/stories/components/Drawers/Drawers.stories.tsx b/packages/storybook/stories/components/Drawers/Drawers.stories.tsx
+index c8b959bc..b45ea4a4 100644
+--- a/packages/storybook/stories/components/Drawers/Drawers.stories.tsx
++++ b/packages/storybook/stories/components/Drawers/Drawers.stories.tsx
+@@ -90,7 +90,7 @@ export const Playground = (): ReactElement => {
+ 				>
+ 					Add Form
+ 				</button>
+-				<Drawers drawers={state.drawers}>
++				<Drawers drawers={state.drawers} onClose={removeDrawer}>
+ 					{(drawerDef) => {
+ 						return (
+ 							<Page

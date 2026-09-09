@@ -1,0 +1,38 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "no-key: The ticket reports that decorative icon spans inside CheckboxIcon (StyledCheckboxIcon, StyledCheckboxOutline) are exposed in the accessibility tree and get announced redundantly alongside the native checkbox's own state, and asks that they be hidden via aria-hidden while leaving the sibling input and the outer button root untouched. No catalogue key states 'a non-interactive decorative element should be excluded from the accessibility tree to avoid duplicate/redundant announcement.' act:6cfa84 asserts the opposite direction (that content already marked aria-hidden must not be keyboard-focusable), and none of the other keys address whether visual/decorative sub-elements should be suppressed from AT. This is the same class of judgment as the uncompiled sc-1.1.1-decorative-judgment defect class.",
+    "abstainKey": "abstain:no-key",
+    "abstentionCode": "no-key"
+  },
+  "attemptsUsed": 1,
+  "accounting": {
+    "kind": "model-calls",
+    "model": "claude",
+    "invocations": 1,
+    "telemetry": {
+      "rawTokens": {
+        "status": "measured",
+        "value": {
+          "inputTokens": 12941,
+          "outputTokens": 1899,
+          "cacheReadTokens": 4439,
+          "cacheWriteTokens": 16544
+        }
+      },
+      "costUsd": {
+        "status": "measured",
+        "value": 0.0989218
+      }
+    }
+  },
+  "providerIdentity": {
+    "binary": "claude",
+    "absolutePath": "/Users/shrinivas.shah/.nvm/versions/node/v24.16.0/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+    "version": "2.1.266 (Claude Code)",
+    "capturedAt": "2026-09-09T10:42:57.124Z"
+  }
+}

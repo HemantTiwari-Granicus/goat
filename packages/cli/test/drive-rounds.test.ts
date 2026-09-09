@@ -299,7 +299,7 @@ describe('a round whose seat breaks line endings fails its own gate', () => {
   const posixOnly = process.platform === 'win32' ? it.skip : it;
 
   /** A fake `claude`: rewrites the CRLF file as LF and reports it. */
-  function stubSeat(): string {
+  function stubSeat(siblingsLine?: string): string {
     const js = join(scratch, 'seat.js');
     writeFileSync(
       js,
@@ -318,6 +318,7 @@ process.stdin.on('end', () => {
       'oracle-exit: NOTRUN',
       'files: packages/mosaic/src/Checkbox.tsx',
       'summary: Gave the checkbox an accessible name.',
+${siblingsLine === undefined ? '' : `      ${JSON.stringify(siblingsLine)},`}
       'END REPORT',
     ].join('\\n'),
     total_cost_usd: 0.42,
@@ -367,6 +368,93 @@ process.stdin.on('end', () => {
       expect(round2.markdown).toContain('# ROUND 2');
       expect(round2.markdown).toMatch(/FAIL\s+line endings/);
       expect(round2.markdown).toMatch(/Restore the line endings you changed/);
+
+      // This seat answered nothing about the rest of the class, so the class is
+      // unmeasured and the report has to say so. Silence is not "there are no
+      // siblings" — see sv-mosaic#998, where it was, and nobody was told.
+      const stored = await reports.read('MOS-1850', result.jobId);
+      expect(stored.couldNotVerify).toHaveLength(1);
+      expect(stored.couldNotVerify[0]).toMatch(/unmeasured for the class/);
+    } finally {
+      if (saved === undefined) delete process.env['WCAG_BOT_CLAUDE_BIN'];
+      else process.env['WCAG_BOT_CLAUDE_BIN'] = saved;
+    }
+  });
+
+  posixOnly('carries the seat’s own output when it exits non-zero, not just the exit code', async () => {
+    // Measured 2026-09-08. The seat exited 1 and the driver reported
+    // "claude fixer exited non-zero (code 1, signal null)" while its stdout
+    // held "Failed to authenticate: OAuth session expired and could not be
+    // refreshed". Diagnosing a one-line configuration problem needed a hand-run
+    // of the same call. `provider.ts` has rendered both streams all along —
+    // this is the same contract, implemented twice, fixed once.
+    const js = join(scratch, 'failing-seat.js');
+    writeFileSync(
+      js,
+      `process.stdin.resume();
+process.stdin.on('end', () => {
+  process.stdout.write(JSON.stringify({ type: 'result', is_error: true, result: 'OAuth session expired' }));
+  process.stderr.write('seat could not start a session\\n');
+  process.exit(1);
+});
+`,
+    );
+    const bin = join(scratch, 'failing-claude');
+    writeFileSync(bin, `#!/bin/sh\nexec "${process.execPath}" "${js}" "$@"\n`);
+    chmodSync(bin, 0o755);
+
+    const saved = process.env['WCAG_BOT_CLAUDE_BIN'];
+    process.env['WCAG_BOT_CLAUDE_BIN'] = bin;
+    try {
+      const c = context();
+      const log = new RoundLog(join(scratch, 'run'));
+      const fixer = new ClaudeWorktreeFixer({
+        context: c,
+        log,
+        telemetry: new DriveTelemetry(),
+        reports: new InMemoryJobReports(),
+        diff: new GitDiffPort(c.targetRepo, c.baselineRef),
+      });
+
+      const brief = await new DriveBriefRenderer(c, log).render();
+      await expect(fixer.apply({ brief: { markdown: brief.markdown } })).rejects.toThrow(
+        /OAuth session expired/,
+      );
+      await expect(fixer.apply({ brief: { markdown: brief.markdown } })).rejects.toThrow(
+        /seat could not start a session/,
+      );
+    } finally {
+      if (saved === undefined) delete process.env['WCAG_BOT_CLAUDE_BIN'];
+      else process.env['WCAG_BOT_CLAUDE_BIN'] = saved;
+    }
+  });
+
+  posixOnly('records an answered class question as a claim, not as a gap', async () => {
+    const saved = process.env['WCAG_BOT_CLAUDE_BIN'];
+    process.env['WCAG_BOT_CLAUDE_BIN'] = stubSeat(
+      'siblings: MosaicFieldProps — RadioButton and Toggle render the same input and already name it.',
+    );
+    try {
+      const c = context();
+      const log = new RoundLog(join(scratch, 'run'));
+      const reports = new InMemoryJobReports();
+      const fixer = new ClaudeWorktreeFixer({
+        context: c,
+        log,
+        telemetry: new DriveTelemetry(),
+        reports,
+        diff: new GitDiffPort(c.targetRepo, c.baselineRef),
+      });
+
+      const brief = await new DriveBriefRenderer(c, log).render();
+      const result = await fixer.apply({ brief: { markdown: brief.markdown } });
+
+      const stored = await reports.read('MOS-1850', result.jobId);
+      expect(stored.couldNotVerify).toEqual([]);
+      expect(stored.claims).toContain(
+        'other implementations of this contract: MosaicFieldProps — RadioButton and Toggle render ' +
+          'the same input and already name it.',
+      );
     } finally {
       if (saved === undefined) delete process.env['WCAG_BOT_CLAUDE_BIN'];
       else process.env['WCAG_BOT_CLAUDE_BIN'] = saved;

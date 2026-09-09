@@ -1,0 +1,13 @@
+INCONCLUSIVE — specId ff088e194915f0ab54b1a55b59577fe5 (7130ms, chromium, http://localhost:10021/iframe.html?id=components-drawers--playground&viewMode=story)
+  G1   skipped      0 assertion(s)
+  G2a  skipped      0 assertion(s)
+  G2b  skipped      0 assertion(s)
+  G8   skipped      0 assertion(s)
+  G7   skipped      0 assertion(s)
+  G4   skipped      0 assertion(s)
+  G6   pass         3 assertion(s)
+  G3   skipped      0 assertion(s)
+  pass         trap
+  pass         esc
+  inconclusive restore — could not click #storybook-root > .App > button (locator.click: Timeout 5000ms exceeded.)
+  · assertion restore is undecidable: could not click #storybook-root > .App > button (locator.click: Timeout 5000ms exceeded.)

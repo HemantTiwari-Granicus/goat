@@ -1,0 +1,38 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "too-vague: This describes Escape not closing the Drawer overlay, which per pattern:dialog-focus-management's own known-limitation note is the key that owns 'Escape does not close it' tickets even when only that half is reported. The 'dialog'/'within' slots are namable ('the Drawer panel'/'the topmost Drawer'), but the required 'invoker' slot (the control that opens the Drawer) is never named anywhere in the ticket, so the key cannot be compiled. Needs the reporter to identify what triggers the Drawer's opening.",
+    "abstainKey": "abstain:too-vague",
+    "abstentionCode": "too-vague"
+  },
+  "attemptsUsed": 1,
+  "accounting": {
+    "kind": "model-calls",
+    "model": "claude",
+    "invocations": 1,
+    "telemetry": {
+      "rawTokens": {
+        "status": "measured",
+        "value": {
+          "inputTokens": 12952,
+          "outputTokens": 4994,
+          "cacheReadTokens": 4439,
+          "cacheWriteTokens": 16482
+        }
+      },
+      "costUsd": {
+        "status": "measured",
+        "value": 0.12962980000000002
+      }
+    }
+  },
+  "providerIdentity": {
+    "binary": "claude",
+    "absolutePath": "/Users/shrinivas.shah/.nvm/versions/node/v24.16.0/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+    "version": "2.1.266 (Claude Code)",
+    "capturedAt": "2026-09-09T10:50:30.185Z"
+  }
+}

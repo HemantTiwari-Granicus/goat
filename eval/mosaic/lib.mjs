@@ -14,7 +14,7 @@ import net from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { parseSpecStrict, withSpecId } from '@wcag-bot/assertion-spec';
+import { parseSpecStrict, withReadinessSetup } from '@wcag-bot/assertion-spec';
 import { compileFromKey } from '@wcag-bot/gate0';
 
 export class UsageError extends Error {}
@@ -284,23 +284,10 @@ export function canonicalIframeUrl({ port, story, args }) {
   return href;
 }
 
-/**
- * If the spec has no readiness setup, wait for the target selector before any
- * gate reads the page. Without this the first gate can race Vite's on-demand
- * compile of the story module and abstain with "could not be focused" about
- * an element that simply had not mounted yet.
- */
-export function withReadinessSetup(spec) {
-  if (spec.substrate.kind !== 'component') return spec;
-  if (spec.substrate.setup && spec.substrate.setup.length > 0) return spec;
-  return withSpecId({
-    ...spec,
-    substrate: {
-      ...spec.substrate,
-      setup: [{ do: 'waitFor', selector: spec.target.selector }],
-    },
-  });
-}
+// `withReadinessSetup` used to live here. It now lives in
+// `@wcag-bot/assertion-spec` beside `withSpecId`, and is re-exported so this
+// module's own tests and `compile-spec.mjs` keep importing it from one place.
+export { withReadinessSetup };
 
 export class SpecRefusalError extends Error {}
 
@@ -359,7 +346,20 @@ export function resolveSpec(opts) {
         `(eval/mosaic/compile-spec.mjs takes the same --port/--story/--args), or change the flags to match.`,
     );
   }
-  return spec;
+  // Readiness is a property of RUNNING a component spec, not of the spec's
+  // content, so it is decided here — once, for every path into this harness —
+  // rather than left to whichever tool compiled the file.
+  //
+  // It was applied to `--key` and not to `--spec`, and `--spec` is the only
+  // path `wcag drive` uses: `MosaicOracleRunner.#runAcceptance` always writes
+  // the spec to a file and passes `specPath`. So the driver ran with none of
+  // the protection this function exists to give, and on 2026-09-08 it escalated
+  // `baseline-inconclusive` on a target that was merely late to mount.
+  //
+  // This is not the "silently retargets" shape the harnessUrl check above
+  // guards: a readiness step changes neither what is asserted nor where, and
+  // `withSpecId` recomputes the id rather than leaving a stale one in place.
+  return withReadinessSetup(spec);
 }
 
 /** One line per target assertion, verbatim from the gate — never truncated to a count. */

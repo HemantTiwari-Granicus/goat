@@ -256,3 +256,67 @@ describe('publishDraft — probe test against the real environment (no injection
     }
   });
 });
+
+/**
+ * **The fork flow — `gh pr create` needs `owner:branch` for a cross-fork head.**
+ *
+ * Found 2026-09-02 while publishing a bot-authored fix. The branch was pushed to
+ * a fork; `--head <branch>` then asked `gh` for that branch on the upstream,
+ * where it does not exist. A refusal rather than a wrong PR — but it made the
+ * ordinary contributor flow (fork, branch, PR upstream) unreachable through this
+ * function.
+ *
+ * The push refspec is asserted here too. Qualifying `--head` must not qualify
+ * what gets pushed, or the guarantee at the top of `publish.ts` — this function
+ * pushes the fix branch and nothing else — would quietly change meaning.
+ */
+describe('publishDraft — a branch pushed to a fork', () => {
+  const script = () =>
+    scriptedRun([
+      ok('gh version 2.0.0'),
+      ok('git@github.com:shrishah05/widgets.git'),
+      ok(`${prepared.branchName}\n`),
+      ok(),
+      ok('https://github.com/acme/widgets/pull/43\n'),
+    ]);
+
+  it('qualifies --head with the owner and leaves the push refspec alone', async () => {
+    const { run, calls } = script();
+    const result = await publishDraft('/repo', prepared, {
+      publish: true,
+      remote: 'fork',
+      base: 'develop',
+      headOwner: 'shrishah05',
+      runProcess: run,
+    });
+
+    expect(result.ok).toBe(true);
+    const push = calls.find((c) => c.args.includes('push'));
+    expect(push?.args).toEqual([
+      '-c',
+      'core.autocrlf=false',
+      'push',
+      '--',
+      'fork',
+      `${prepared.branchName}:${prepared.branchName}`,
+    ]);
+    const create = calls.find((c) => c.cmd === 'gh' && c.args.includes('create'));
+    expect(create?.args[create.args.indexOf('--head') + 1]).toBe(`shrishah05:${prepared.branchName}`);
+    expect(create?.args).toContain('--draft');
+    expect(create?.args).not.toContain('merge');
+  });
+
+  it('leaves --head bare when no owner is given', async () => {
+    const { run, calls } = script();
+    await publishDraft('/repo', prepared, { publish: true, runProcess: run });
+    const create = calls.find((c) => c.cmd === 'gh' && c.args.includes('create'));
+    expect(create?.args[create.args.indexOf('--head') + 1]).toBe(prepared.branchName);
+  });
+
+  it('treats a blank owner as absent rather than emitting ":branch"', async () => {
+    const { run, calls } = script();
+    await publishDraft('/repo', prepared, { publish: true, headOwner: '   ', runProcess: run });
+    const create = calls.find((c) => c.cmd === 'gh' && c.args.includes('create'));
+    expect(create?.args[create.args.indexOf('--head') + 1]).toBe(prepared.branchName);
+  });
+});

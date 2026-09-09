@@ -1,0 +1,38 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "no-key: The ticket reports that a <nav> landmark region has no accessible name, which is indistinguishable from other landmarks of the same role. The catalogue's name-presence keys (act:97a4e1 button, act:c487ae link, act:e086e5 form field, act:23a2a8 image, act:59796f input[type=image], act:cae760 iframe, act:m6b1q3 menuitem, act:ffd0e9 heading) enumerate specific roles that do not include navigation/landmark regions, so no key states 'every landmark region exposes a non-empty accessible name'.",
+    "abstainKey": "abstain:no-key",
+    "abstentionCode": "no-key"
+  },
+  "attemptsUsed": 1,
+  "accounting": {
+    "kind": "model-calls",
+    "model": "claude",
+    "invocations": 1,
+    "telemetry": {
+      "rawTokens": {
+        "status": "measured",
+        "value": {
+          "inputTokens": 12898,
+          "outputTokens": 932,
+          "cacheReadTokens": 4439,
+          "cacheWriteTokens": 16410
+        }
+      },
+      "costUsd": {
+        "status": "measured",
+        "value": 0.08867780000000001
+      }
+    }
+  },
+  "providerIdentity": {
+    "binary": "claude",
+    "absolutePath": "/Users/shrinivas.shah/.nvm/versions/node/v24.16.0/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+    "version": "2.1.266 (Claude Code)",
+    "capturedAt": "2026-09-09T11:14:17.991Z"
+  }
+}

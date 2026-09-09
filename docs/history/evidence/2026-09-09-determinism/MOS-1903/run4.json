@@ -1,0 +1,39 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": "act:e086e5",
+    "params": {
+      "target": "the toggle input"
+    },
+    "abstained": false,
+    "reason": null,
+    "abstainKey": null
+  },
+  "attemptsUsed": 1,
+  "accounting": {
+    "kind": "model-calls",
+    "model": "claude",
+    "invocations": 1,
+    "telemetry": {
+      "rawTokens": {
+        "status": "measured",
+        "value": {
+          "inputTokens": 13488,
+          "outputTokens": 19483,
+          "cacheReadTokens": 4439,
+          "cacheWriteTokens": 17245
+        }
+      },
+      "costUsd": {
+        "status": "measured",
+        "value": 0.2781128
+      }
+    }
+  },
+  "providerIdentity": {
+    "binary": "claude",
+    "absolutePath": "/Users/shrinivas.shah/.nvm/versions/node/v24.16.0/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+    "version": "2.1.266 (Claude Code)",
+    "capturedAt": "2026-09-09T11:56:51.331Z"
+  }
+}

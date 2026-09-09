@@ -1,0 +1,40 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": "pattern:focus-moves-into-region-on-open",
+    "params": {
+      "trigger": "Admin",
+      "region": "the sub-menu"
+    },
+    "abstained": false,
+    "reason": null,
+    "abstainKey": null
+  },
+  "attemptsUsed": 1,
+  "accounting": {
+    "kind": "model-calls",
+    "model": "claude",
+    "invocations": 1,
+    "telemetry": {
+      "rawTokens": {
+        "status": "measured",
+        "value": {
+          "inputTokens": 13518,
+          "outputTokens": 2518,
+          "cacheReadTokens": 4439,
+          "cacheWriteTokens": 17325
+        }
+      },
+      "costUsd": {
+        "status": "measured",
+        "value": 0.1088228
+      }
+    }
+  },
+  "providerIdentity": {
+    "binary": "claude",
+    "absolutePath": "/Users/shrinivas.shah/.nvm/versions/node/v24.16.0/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+    "version": "2.1.266 (Claude Code)",
+    "capturedAt": "2026-09-09T11:14:17.991Z"
+  }
+}

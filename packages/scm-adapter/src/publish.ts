@@ -113,7 +113,10 @@ export async function publishDraft(
     '--body',
     prepared.body,
     '--head',
-    prepared.branchName,
+    // `owner:branch` when the branch lives on a fork. See `PublishOptions.headOwner`.
+    opts.headOwner === undefined || opts.headOwner.trim() === ''
+      ? prepared.branchName
+      : `${opts.headOwner.trim()}:${prepared.branchName}`,
     ...(opts.base ? ['--base', opts.base] : []),
   ];
   const created = await run('gh', args, { cwd: repoDir });

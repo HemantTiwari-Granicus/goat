@@ -1,0 +1,38 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "no-key: This ticket bundles two independent, well-evidenced defects on different elements. The select-all/per-row checkbox naming issue (Fix 1) states a property act:e086e5 already covers (checkbox form fields with no accessible name). But the column-header scope issue (Fix 2 -- 'the DataView table column headers lack scope=\"col\" attributes' / cells cannot be programmatically associated with their column headers) states no property this catalogue can express: act:a25f45 only checks that an explicit `headers` attribute cross-references cells within the same table, it says nothing about whether `scope` is present on a `<th>`, and the scope-attribute case is the KNOWN_ENGINE_GAPS item act-d0f69e-table-header-cells, which has no key. Since one ticket must resolve to a single key and the ticket reports two independent, differently-keyed properties, the missing piece to request a template for is: 'every data-column `<th>` exposes a `scope` (or equivalent header-association) attribute.'",
+    "abstainKey": "abstain:no-key",
+    "abstentionCode": "no-key"
+  },
+  "attemptsUsed": 1,
+  "accounting": {
+    "kind": "model-calls",
+    "model": "claude",
+    "invocations": 1,
+    "telemetry": {
+      "rawTokens": {
+        "status": "measured",
+        "value": {
+          "inputTokens": 13011,
+          "outputTokens": 13885,
+          "cacheReadTokens": 3289,
+          "cacheWriteTokens": 17725
+        }
+      },
+      "costUsd": {
+        "status": "measured",
+        "value": 0.2233458
+      }
+    }
+  },
+  "providerIdentity": {
+    "binary": "claude",
+    "absolutePath": "/Users/shrinivas.shah/.nvm/versions/node/v24.16.0/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+    "version": "2.1.266 (Claude Code)",
+    "capturedAt": "2026-09-09T10:37:40.086Z"
+  }
+}

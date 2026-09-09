@@ -1,0 +1,39 @@
+Title: Form SideNav: render section links as <a href> with nav landmark and aria-current (WCAG 4.1.2)
+
+Related Apex ticket: DMSMVR-4581
+
+PROBLEM
+The Form component's section sidebar nav renders items using <a> elements that have no href attribute. An <a> without href has no implicit ARIA role, so assistive technologies do not announce the items as links. Screen readers may report them as buttons or as non-interactive text, which is a WCAG SC 4.1.2 (Name, Role, Value - Level A) violation.
+
+Additional issues in the current implementation:
+- The StyledSideNav (<nav>) has no aria-label, so the landmark is not distinguishable from other nav regions on the page.
+- There is no aria-current on the active item.
+- Items are grouped in a <div> rather than a semantic <ul>/<li> list, which also affects SC 1.3.1 (Info and Relationships).
+- Section containers have no id attribute, so even if href values were added there would be no anchor targets.
+
+REQUIRED CHANGES
+
+1. Form.tsx
+   - When building sideNavItems, add attrs: { href: `#${useSectionHash}-${idx}` } to each item so the <a> renders with a real href and gets the implicit ARIA role of "link".
+   - Pass aria-label="Form sections" to StyledSideNav.
+
+2. SideNav.tsx / SideNavGroup
+   - Add aria-current={item.name === active ? "true" : undefined} to each LinkWrapper.
+   - Forward an aria-label prop through SideNav onto StyledSideNav.
+
+3. SideNav.styled.tsx
+   - Change LinksWrapper from styled.div to styled.ul (add list-style: none; padding: 0; margin: 0).
+   - Wrap each LinkWrapper in a styled.li so every nav item is a proper list item.
+
+4. Section/Section.tsx
+   - Add an id attribute to the StyledAccordion root using the same formula as the Form hash: id={`${sectionHash}-${sectionIdx}`}. The sectionIdx prop is already available. The hash prefix needs threading from Form via context or a new prop.
+
+ACCEPTANCE CRITERIA
+- Each section nav item is rendered as <a href="#section-N"> and announced as a "link" by screen readers (NVDA+Chrome, VoiceOver+Safari).
+- The nav landmark is announced as "Form sections" by screen readers.
+- The active item has aria-current="true" and is announced accordingly.
+- Clicking a nav item scrolls to and focuses the corresponding section (existing scroll behaviour preserved).
+- Ctrl/Cmd+clicking a nav item opens the anchor in a new tab (modifier-key pass-through already implemented in onLinkClicked).
+- Items are wrapped in <ul>/<li> list structure.
+- Section containers have matching id attributes so anchor hrefs resolve correctly.
+- No regression in existing Form or SideNav tests.

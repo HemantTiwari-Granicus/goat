@@ -1,0 +1,6 @@
+drive awaiting-pr-authorization — state REVIEWING, accounting COMPLETE
+reason: G8 clean — waiting for a human to authorize the PR (NORTH-STAR §9)
+evidence: /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-09-batch-two/MOS-1907
+stopped at the human gate. Nothing was pushed and no PR was opened. Read the evidence directory, then authorize a PR yourself if you accept the fix.
+DRIVE EXIT=0
+WRAPPER EXIT=0

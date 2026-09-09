@@ -1,0 +1,9 @@
+Clean — exactly the four intended files, nothing stray, no commit left behind (`dist/` build output is gitignored so it doesn't show up). Everything is verified: the oracle passed (exit 0), the repo's tests pass, types check cleanly, and diff hygiene passed.
+
+REPORT
+story: formfields-formfieldadvancedselection--playground
+args: instructionText:Pick at least one category
+oracle-exit: 0
+files: packages/mosaic/src/components/Field/FieldTypes.tsx, packages/mosaic/src/components/Field/FormFieldAdvancedSelection/FormFieldAdvancedSelection.tsx, packages/mosaic/src/components/FieldWrapper/FieldWrapper.tsx, packages/mosaic/src/components/FieldWrapper/InstructionText.tsx
+summary: InstructionText had no id and field controls had no aria-describedby, so the "Add" button on advancedSelection fields never announced its instruction text to screen readers on keyboard focus. FieldWrapper now derives a stable `${fieldDef.name}-instruction` id, applies it to InstructionText's wrapper, and injects it as `instructionTextId` into the field component via cloneElement; FormFieldAdvancedSelection consumes it and wires `aria-describedby` onto both Add buttons via Button's existing `muiAttrs` passthrough.
+END REPORT

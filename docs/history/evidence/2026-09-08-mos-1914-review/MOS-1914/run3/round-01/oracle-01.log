@@ -1,0 +1,8 @@
+# oracle run 1 of 4
+story: formfields-formfieldtext--playground
+args: instructionText:Sample instruction text
+baseline-ref: 36a8b889
+spec: /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-08-mos-1914-review/MOS-1914/spec.json
+exit: 2
+
+usage error: --spec substrate.harnessUrl (http://localhost:10021/iframe.html?id=formfields-formfieldtext--playground&viewMode=story&args=instructionText:Instruction text) does not match the URL computed from --port/--story/--args (http://localhost:10021/iframe.html?id=formfields-formfieldtext--playground&viewMode=story&args=instructionText:Sample instruction text) — recompile the spec against these exact flags (eval/mosaic/compile-spec.mjs takes the same --port/--story/--args), or change the flags to match.

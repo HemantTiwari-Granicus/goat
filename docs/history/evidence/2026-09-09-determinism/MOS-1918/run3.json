@@ -1,0 +1,38 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "no-key: The ticket reports that a <nav> landmark region has no accessible name (no aria-label), so screen reader users cannot distinguish it from other navigation landmarks. The catalogue's naming rules cover button, link, form field, image, input[type=image], iframe, menuitem, and heading accessible names, but none asserts that a landmark region (nav/banner/main/etc.) exposes a non-empty accessible name. That property has no key in this namespace.",
+    "abstainKey": "abstain:no-key",
+    "abstentionCode": "no-key"
+  },
+  "attemptsUsed": 1,
+  "accounting": {
+    "kind": "model-calls",
+    "model": "claude",
+    "invocations": 1,
+    "telemetry": {
+      "rawTokens": {
+        "status": "measured",
+        "value": {
+          "inputTokens": 12865,
+          "outputTokens": 1059,
+          "cacheReadTokens": 4439,
+          "cacheWriteTokens": 16385
+        }
+      },
+      "costUsd": {
+        "status": "measured",
+        "value": 0.08981979999999999
+      }
+    }
+  },
+  "providerIdentity": {
+    "binary": "claude",
+    "absolutePath": "/Users/shrinivas.shah/.nvm/versions/node/v24.16.0/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+    "version": "2.1.266 (Claude Code)",
+    "capturedAt": "2026-09-09T11:56:51.064Z"
+  }
+}

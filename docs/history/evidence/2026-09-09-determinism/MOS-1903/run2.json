@@ -1,0 +1,38 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "ambiguous: This ticket bundles three distinct WCAG 4.1.2 defects on the same toggle control, each matching a different (or no) key: (1) the outer field label has no htmlFor/id association with the input, so the control exposes no accessible name — act:e086e5; (2) the checked prop is not forwarded to the native input, so once role=switch is added the required state (aria-checked, derived from the native checked attribute) is never exposed — act:4e8ab6; (3) the control currently has no ARIA role override and needs role=\"switch\" added in place of the implicit checkbox role, which is a role-assignment defect no key in this catalogue states (act:674b10 only covers an invalid role token, not an absent/wrong implicit role). The ticket does not identify one of these as the sole reportable property — all three are described with equal specificity and fixed together — so no single key states 'the' property without silently dropping the other two defects.",
+    "abstainKey": "abstain:ambiguous",
+    "abstentionCode": "ambiguous"
+  },
+  "attemptsUsed": 1,
+  "accounting": {
+    "kind": "model-calls",
+    "model": "claude",
+    "invocations": 1,
+    "telemetry": {
+      "rawTokens": {
+        "status": "measured",
+        "value": {
+          "inputTokens": 13488,
+          "outputTokens": 6118,
+          "cacheReadTokens": 4439,
+          "cacheWriteTokens": 17244
+        }
+      },
+      "costUsd": {
+        "status": "measured",
+        "value": 0.1444588
+      }
+    }
+  },
+  "providerIdentity": {
+    "binary": "claude",
+    "absolutePath": "/Users/shrinivas.shah/.nvm/versions/node/v24.16.0/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+    "version": "2.1.266 (Claude Code)",
+    "capturedAt": "2026-09-09T11:56:51.073Z"
+  }
+}

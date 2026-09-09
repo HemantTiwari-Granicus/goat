@@ -1,0 +1,13 @@
+FAIL — specId ff088e194915f0ab54b1a55b59577fe5 (8547ms, chromium, http://localhost:10021/iframe.html?id=components-drawers--playground&viewMode=story)
+  G1   skipped      0 assertion(s)
+  G2a  skipped      0 assertion(s)
+  G2b  skipped      0 assertion(s)
+  G8   skipped      0 assertion(s)
+  G7   skipped      0 assertion(s)
+  G4   skipped      0 assertion(s)
+  G6   fail         3 assertion(s)
+  G3   skipped      0 assertion(s)
+  pass         trap
+  fail         esc
+  inconclusive restore — could not click #storybook-root > .App > button (locator.click: Timeout 5000ms exceeded.)
+  · assertion esc failed: expected "body > .MuiDrawer-root:last-of-type .MuiDrawer-paper is dismissed by Escape", got "still visible after Escape"

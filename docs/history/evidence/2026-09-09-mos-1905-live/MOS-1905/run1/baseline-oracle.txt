@@ -1,0 +1,15 @@
+story:   components-drawers--playground
+args:    NONE
+ref:     d0880692 (both arms — this run asks only whether the defect reproduces)
+
+acceptance exit 4
+
+baseline arm:
+  ok:       true
+  verdict:  FAIL
+  evidence: trap[pass]: focus cycled within the dialog without escaping | esc[fail]: still visible after Escape | restore[inconclusive]: could not click #storybook-root > .App > button (locator.click: Timeout 5000ms exceeded.)
+
+fix arm:
+  ok:       true
+  verdict:  FAIL
+  evidence: trap[pass]: focus cycled within the dialog without escaping | esc[fail]: still visible after Escape | restore[inconclusive]: could not click #storybook-root > .App > button (locator.click: Timeout 5000ms exceeded.)

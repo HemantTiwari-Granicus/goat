@@ -621,6 +621,36 @@ class MosaicOracleRunner implements OracleRunner {
 
   async baseline(spec: JsonValue): Promise<OracleResult> {
     const run = await this.#runAcceptance(spec, this.#context.baselineRef);
+    // Recorded for the same reason `check()` records: an INCONCLUSIVE baseline
+    // ESCALATES, and an escalation routes to a human CARRYING ITS REASON.
+    //
+    // Measured 2026-09-08. A `baseline-inconclusive` run left a three-line log
+    // and an empty run directory, and the one sentence that explained it —
+    // `.Mos-FieldControl matched no element` — existed only inside this
+    // function and was discarded on return. Working out why took a hand-run of
+    // the same oracle.
+    //
+    // Written to the run directory, NOT to the round log. The round log is
+    // rendered into the next round's prompt, and this run grades the baseline
+    // against itself — both arms are `baselineRef` — so its exit code is 4,
+    // "FIX-STILL-FAILS", whenever the defect reproduces. Replaying that to a
+    // seat that has not written a line yet would tell it that its fix failed.
+    // The evidence a human needs and the evidence the next round needs are
+    // different things, and only the second belongs in the prompt.
+    // Baselining runs before the brief renderer opens round-01, so nothing has
+    // created the run directory yet.
+    mkdirSync(this.#context.runDir, { recursive: true });
+    writeFileSync(
+      join(this.#context.runDir, 'baseline-oracle.txt'),
+      `${[
+        `story:   ${this.#context.story}`,
+        `args:    ${this.#context.storyArgs ?? 'NONE'}`,
+        `ref:     ${this.#context.baselineRef} (both arms — this run asks only whether the defect reproduces)`,
+        '',
+        describeAcceptanceRun(run),
+      ].join('\n')}\n`,
+      'utf8',
+    );
     return mapOracleArm({
       armName: 'baseline',
       arm: run.baseline,
@@ -774,9 +804,27 @@ export class ClaudeWorktreeFixer implements FixerPort {
     const jobId = randomUUID();
     const diff = await gitText(c.targetRepo, ['diff', '--no-color', c.baselineRef]);
     const diffStat = await gitText(c.targetRepo, ['diff', '--stat', '--no-color', c.baselineRef]);
+    // What the seat says about the rest of the class it changed. A stated
+    // answer is a claim a reviewer can check; silence is an admitted gap.
+    //
+    // Added 2026-09-07. On sv-mosaic#998 the oracle and the hygiene gate were
+    // both green over a fix that repaired one of twenty-one field types, and
+    // the first human to read it sent it back. Nothing in the loop had asked
+    // what else implemented the contract, so nothing in the loop could tell.
+    const siblingGap =
+      report.siblings === null && !report.abstained
+        ? [
+            'the seat did not say whether anything else in the repository implements the contract ' +
+              'it changed, so the fix is demonstrated for one instance and unmeasured for the class',
+          ]
+        : [];
+
     this.#reports.store(jobId, {
       gates: [{ gate: hygiene.gate, exitCode: hygiene.exitCode }],
-      claims: report.summary === '' ? [] : [report.summary],
+      claims: [
+        ...(report.summary === '' ? [] : [report.summary]),
+        ...(report.siblings === null ? [] : [`other implementations of this contract: ${report.siblings}`]),
+      ],
       // An abstention is an admitted gap, and the driver routes admitted gaps
       // to a human. Its reason travels with it — that reason is now graded,
       // never believed on sight (`gradeAbstention`).
@@ -785,7 +833,7 @@ export class ClaudeWorktreeFixer implements FixerPort {
             report.unreachableReason ??
               'the seat abstained and gave no reason, so nothing about this ticket was demonstrated',
           ]
-        : [],
+        : siblingGap,
       filesTouched: [...report.files],
       prose: reply,
     });
@@ -884,6 +932,12 @@ export async function runDrive(inputs: DriveInputs, io: DriveIo): Promise<number
     return 2;
   }
 
+  const finished = await refuseFinishedTicket(context.value);
+  if (finished !== null) {
+    io.err(finished);
+    return 2;
+  }
+
   try {
     const result = await runDriver(context.value);
     io.out(
@@ -918,6 +972,56 @@ export async function runDrive(inputs: DriveInputs, io: DriveIo): Promise<number
     io.err(error instanceof Error ? error.message : String(error));
     return 1;
   }
+}
+
+/**
+ * **Refuse to re-run a ticket that already finished.**
+ *
+ * Measured 2026-09-02, and it wasted a run. `TicketDriver.run()` loads its
+ * checkpoint, sees a terminal state, and returns the stored outcome without
+ * doing any work — which is correct: a terminal ticket is terminal. But
+ * `runDrive` then printed that outcome in exactly the same words it uses for a
+ * run that just happened.
+ *
+ * So an operator who raised the budget cap tenfold and re-ran got a
+ * byte-identical message reporting the OLD cap's exhaustion, and every sign
+ * pointed at "the raise had no effect". Nothing said the seat was never called.
+ *
+ * A stored answer replayed as a fresh one is this repository's standing defect
+ * shape wearing new clothes: a reassuring output with nothing behind it.
+ */
+async function refuseFinishedTicket(context: DriveContext): Promise<string | null> {
+  const raw = await context.checkpointStore.read(context.ticketKey);
+  if (raw === null || raw === undefined) return null;
+  const state = asObject(raw)['state'];
+  if (typeof state !== 'string') return null;
+  if (!FINISHED_STATES.has(state)) return null;
+  const file = join(context.ledgerDir, 'driver-checkpoints', `${context.ticketKey}.checkpoint.json`);
+  return (
+    `${context.ticketKey} already finished at ${state}, and this checkpoint is what a re-run would ` +
+    'replay — no model call, no oracle run, and an outcome that reads exactly like a fresh one.\n' +
+    `Its recorded budget is capTokens ${readCapTokens(raw)}, which is the cap that run used, not the ` +
+    'one you just passed.\n' +
+    'To start this ticket over, remove the checkpoint or point --ledger at a different directory:\n' +
+    `  ${file}`
+  );
+}
+
+/**
+ * States `run()` returns from without working: terminal, or waiting on a human.
+ * `REVIEWING` is deliberately absent — a stopped-at-evidence run is resumable.
+ */
+const FINISHED_STATES: ReadonlySet<string> = new Set([
+  'VERIFIED_CLOSED',
+  'ESCALATED',
+  'PR_OPEN',
+  'MERGED',
+]);
+
+function readCapTokens(raw: unknown): string {
+  const budget = asObject(asObject(raw)['budget']);
+  const cap = budget['capTokens'];
+  return typeof cap === 'number' ? String(cap) : 'unrecorded';
 }
 
 async function runDriver(
@@ -1411,6 +1515,22 @@ function readingFromTelemetry(telemetry: ModelInvocationTelemetry | undefined): 
   return { tokens, dollars };
 }
 
+/**
+ * How much of a failed process's own output travels with its refusal.
+ *
+ * Same bound as `provider.ts`'s, for the same reason: enough to name the cause,
+ * bounded so one runaway stream cannot bury the rest of the message. The
+ * remainder is counted rather than dropped silently.
+ */
+const EVIDENCE_LIMIT = 2000;
+
+function truncateEvidence(text: string): string {
+  const trimmed = text.trim();
+  return trimmed.length <= EVIDENCE_LIMIT
+    ? trimmed
+    : `${trimmed.slice(0, EVIDENCE_LIMIT)}… [${trimmed.length - EVIDENCE_LIMIT} more chars]`;
+}
+
 function renderInvocationFailure(result: Exclude<ModelInvokeResult, { readonly ok: true }>): string {
   switch (result.kind) {
     case 'spawn-failed':
@@ -1420,7 +1540,22 @@ function renderInvocationFailure(result: Exclude<ModelInvokeResult, { readonly o
     case 'output-unwrappable':
       return `claude fixer output could not be unwrapped: ${result.detail}`;
     case 'nonzero-exit':
-      return `claude fixer exited non-zero (code ${String(result.code)}, signal ${String(result.signal)})`;
+      // Both streams, because the reason is in them and nowhere else.
+      //
+      // Measured 2026-09-08: this printed the exit code alone while
+      // `result.stdout` held the envelope saying "Failed to authenticate: OAuth
+      // session expired and could not be refreshed". Diagnosing a one-line
+      // configuration problem took a hand-run of the same call.
+      //
+      // `provider.ts`'s refusal for the read-only seat has rendered both
+      // streams all along, under its own comment that they ARE the evidence.
+      // Two implementations of one contract, and the one the driver uses was
+      // the unfixed one.
+      return [
+        `claude fixer exited non-zero (code ${String(result.code)}, signal ${String(result.signal)})`,
+        `stderr: ${truncateEvidence(result.stderr) || '(empty)'}`,
+        `stdout: ${truncateEvidence(result.stdout) || '(empty)'}`,
+      ].join('\n');
     default:
       return 'claude fixer failed';
   }

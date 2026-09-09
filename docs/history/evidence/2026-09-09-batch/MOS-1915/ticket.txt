@@ -1,0 +1,14 @@
+Title: DataView column drawer: add accessible name to Remove button and live-region announcement on column apply (WCAG SC 4.1.2 / 4.1.3)
+
+Screen reader users of the DataView column management drawer receive no feedback when columns are dynamically added or removed, and the "Remove Column" icon button lacks a column-specific accessible name.
+
+Two issues exist:
+1. The Remove button in DataViewColumnDrawerColumn renders as an icon-only button using only tooltip="Remove Column". If the Button component does not surface the tooltip as an aria-label, the button has no programmatically determinable name (WCAG SC 4.1.2 failure). Even if the tooltip is exposed, the name is non-specific — it does not identify which column is being removed.
+2. When the user applies column changes (onSave in DataViewColumnDrawerContent), the table re-renders with different columns but no aria-live region or role="status" announcement is made. Screen readers have no way to know the table structure has changed without the user manually re-navigating the table (WCAG SC 4.1.3 failure).
+
+Fix:
+- DataViewColumnDrawerColumn.tsx: Give the Remove button a column-specific accessible name, e.g. aria-label={`Remove ${name} column`}.
+- DataViewColumnDrawerContent.tsx: After onSave fires, update a visually-hidden aria-live="polite" / role="status" element with a message such as "Columns updated. X columns now visible."
+- Optionally, add a role="status" region at the DataView wrapper level (DataView.tsx) that announces whenever activeColumns changes, to cover any other paths that modify visible columns.
+
+Reference: DMSMVR-4573

@@ -1,0 +1,11 @@
+Working tree is clean of anything unintended, tests pass (726/726), and diff hygiene passes. Here's my final report.
+
+REPORT
+story: components-drawers--playground
+args: NONE
+oracle-exit: 4
+files: packages/mosaic/src/components/Drawers/Drawers.tsx, packages/mosaic/src/components/Drawers/DrawersTypes.ts, packages/mosaic/src/__tests__/components/Drawers/Drawers.test.tsx
+summary: `Drawers` never wired `onClose` to the underlying MUI `Drawer`s, so MUI's Escape handler fired but called nothing, trapping keyboard/screen-reader users in the topmost panel. Added an `onClose?: () => void` prop to `DrawersProps` and wired it only on the last-rendered `Drawer`, invoking `props.onClose?.()` when MUI reports `reason === "escapeKeyDown"`, plus a unit test asserting Escape invokes it.
+siblings: contract = wiring a MUI `Drawer`'s `onClose` so `escapeKeyDown` dismisses it. Other MUI-`Drawer` consumers in `packages/mosaic/src`: `components/Drawer/Drawer.tsx` already forwards `onClose` for both `escapeKeyDown` and `backdropClick` (fixed already, no change needed); `components/MainMenu/MainMenu.tsx` already passes `onClose={props.onClose}` straight through (fixed already, no change needed). `Drawers.tsx` was the only unwired instance.
+unreachable-reason: N/A — story is not NONE, but oracle-exit is 4, not 0, so noting why: the `Playground` story (`packages/storybook/stories/components/Drawers/Drawers.stories.tsx`, outside my permitted edit scope of `packages/mosaic/src`) never passes an `onClose` prop into `<Drawers>`, so on the live page `props.onClose?.()` is a no-op and `esc` still fails — ran the oracle once (exit 4, transcript `oracle-01.log`) and confirmed this matches independent pre-existing measurement in this worktree's `docs/history/evidence/2026-09-09-mos-1905-live/MOS-1905/param-resolution.md` (specId `ff088e194915f0ab54b1a55b59577fe5`): even a story rewired to pass `onClose` only reaches `INCONCLUSIVE`, never `PASS`, because the spec's third assertion (`restore`, focus-returns-to-invoker) is permanently undecidable for this modal `Drawer` — its backdrop intercepts the click back to the invoker while G6 always resets to the panel-open state. Exit 0 is structurally unreachable via this key/spec regardless of the fix; I did not spend further runs chasing it.
+END REPORT

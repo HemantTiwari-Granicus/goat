@@ -1,0 +1,38 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "no-key: The ticket reports that a <nav> landmark has no aria-label, so screen reader users cannot distinguish it from other navigation regions or get context beyond the generic role announcement ('navigation'). This is a request to ADD a label to a landmark region for distinguishability, which no key in this catalogue states — act:97a4e1/c487ae/e086e5/etc. only cover accessible names on interactive controls, headings, images, or iframes, and pattern:generic-wrapper-has-no-aria-label asserts the opposite property (that a non-interactive wrapper must NOT carry a label). There is no key asserting that a landmark region exposes a non-empty distinguishing accessible name.",
+    "abstainKey": "abstain:no-key",
+    "abstentionCode": "no-key"
+  },
+  "attemptsUsed": 1,
+  "accounting": {
+    "kind": "model-calls",
+    "model": "claude",
+    "invocations": 1,
+    "telemetry": {
+      "rawTokens": {
+        "status": "measured",
+        "value": {
+          "inputTokens": 12865,
+          "outputTokens": 1451,
+          "cacheReadTokens": 4439,
+          "cacheWriteTokens": 16384
+        }
+      },
+      "costUsd": {
+        "status": "measured",
+        "value": 0.0937358
+      }
+    }
+  },
+  "providerIdentity": {
+    "binary": "claude",
+    "absolutePath": "/Users/shrinivas.shah/.nvm/versions/node/v24.16.0/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+    "version": "2.1.266 (Claude Code)",
+    "capturedAt": "2026-09-09T11:56:51.043Z"
+  }
+}

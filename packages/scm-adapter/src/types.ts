@@ -182,6 +182,23 @@ export interface PublishOptions {
   readonly remote?: string;
   /** `gh pr create --base`. Omitted lets `gh` infer the repo's default branch — its own documented behaviour, not a guess of this package's. */
   readonly base?: string;
+  /**
+   * The GitHub owner the branch was pushed to, when that is not the repository
+   * `gh` resolves from `cwd` — i.e. a fork.
+   *
+   * `gh pr create --head <branch>` looks for the branch on the resolved
+   * repository. Pushing to a fork and then asking for a same-repo head is a
+   * `gh` error, not a wrong PR, so this was a refusal rather than a hazard —
+   * but it made the ordinary contributor flow (fork, branch, PR upstream)
+   * unreachable through this function. With `headOwner` the flag becomes
+   * `--head <owner>:<branch>`, which is `gh`'s own documented cross-fork form.
+   *
+   * It qualifies **only** the `--head` flag. The push refspec stays
+   * `<branch>:<branch>` against `remote`, so the guarantee at the top of
+   * `publish.ts` — this function pushes the fix branch and nothing else — is
+   * unchanged.
+   */
+  readonly headOwner?: string;
   readonly runProcess?: RunProcess;
 }
 

@@ -1,0 +1,11 @@
+Title: Add aria-label to MainMenu <nav> element for WCAG SC 1.3.1
+
+Screen reader users navigating by landmarks encounter a <nav> element in the MainMenu component that has no accessible label, making it impossible to distinguish if multiple navigation regions are present and reducing clarity even when only one exists.
+
+When a screen reader announces a <nav> without an aria-label, it reads only "navigation" with no additional context. Best practice per WCAG SC 1.3.1 (Info and Relationships, Level A) and WAI-ARIA authoring guidelines is to label landmark regions so their purpose is programmatically determinable.
+
+The fix is in containers/mosaic/src/components/MainMenu/MainMenuPrimary.tsx and MainMenu.styled.js. Add an optional aria-label prop to MainMenuProps (defaulting to "Main Navigation") and apply it to StyledMainMenu (which is already a styled.nav element). No structural HTML changes are required.
+
+No other Mosaic components are affected by this specific change. After publishing, consumers should bump the @simpleview/sv-mosaic dependency to pick up the default label automatically.
+
+Reference: DMSMVR-4578

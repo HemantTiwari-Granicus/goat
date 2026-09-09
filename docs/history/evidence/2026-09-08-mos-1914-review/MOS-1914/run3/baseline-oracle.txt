@@ -1,0 +1,15 @@
+story:   formfields-formfieldtext--playground
+args:    instructionText:Instruction text
+ref:     36a8b889 (both arms — this run asks only whether the defect reproduces)
+
+acceptance exit 4
+
+baseline arm:
+  ok:       true
+  verdict:  FAIL
+  evidence: tooltip[fail]: Label has an empty accessible description on focus
+
+fix arm:
+  ok:       true
+  verdict:  FAIL
+  evidence: tooltip[fail]: Label has an empty accessible description on focus

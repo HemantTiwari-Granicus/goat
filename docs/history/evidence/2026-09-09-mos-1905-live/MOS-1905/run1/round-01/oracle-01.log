@@ -1,0 +1,99 @@
+# oracle run 1 of 4
+story: components-drawers--playground
+args: NONE
+baseline-ref: d0880692
+spec: /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-09-mos-1905-live/MOS-1905/spec.json
+exit: 4
+
+[baseline] git -C /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-live worktree add --detach /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-baseline-DCHv4F d0880692
+Preparing worktree (detached HEAD d0880692)
+HEAD is now at d0880692 MOS-1850 FormFieldCheckbox Accessible Name (#996)
+[baseline] pnpm install --frozen-lockfile
+Scope: all 5 workspace projects
+(node:70934) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1114
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1114, reused 1105, downloaded 0, added 285
+Progress: resolved 1114, reused 1105, downloaded 0, added 424
+Progress: resolved 1114, reused 1106, downloaded 0, added 668
+Progress: resolved 1114, reused 1106, downloaded 0, added 1027
+Progress: resolved 1114, reused 1106, downloaded 0, added 1109
+Progress: resolved 1114, reused 1106, downloaded 0, added 1111
+Progress: resolved 1114, reused 1106, downloaded 0, added 1113
+Progress: resolved 1114, reused 1106, downloaded 0, added 1114
+Progress: resolved 1114, reused 1106, downloaded 0, added 1114, done
+
+devDependencies:
++ @stylistic/eslint-plugin 1.6.0
++ @types/node 20.14.6
++ @typescript-eslint/eslint-plugin 5.30.0
++ @typescript-eslint/parser 5.30.0
++ eslint 8.56.0
++ eslint-plugin-react 7.30.1
++ eslint-plugin-react-hooks 4.6.0
++ ts-node 10.9.2
++ typescript 5.5.4
+Done in 14.7s using pnpm v9.15.9
+[baseline] pnpm --filter @simpleview/sv-mosaic build:esm
+
+> @simpleview/sv-mosaic@46.1.0 build:esm /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-baseline-DCHv4F/packages/mosaic
+> rm -rf ./dist/esm ./dist/types && tspc --project ./tsconfig.esm.json && pnpm copy-assets:esm
+
+> @simpleview/sv-mosaic@46.1.0 copy-assets:esm /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-baseline-DCHv4F/packages/mosaic
+> copyfiles -u 1 './src/**/*.css' ./dist/esm
+[baseline] starting storybook on port 10021
+[baseline] waiting for HTTP 200 at http://localhost:10021/iframe.html?id=components-drawers--playground&viewMode=story
+@storybook/core v8.6.15
+(node:72194) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+info Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+info
+ Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+WARN unable to find package.json for @mui/icons-material
+[baseline] running the oracle gate
+[baseline] stopping storybook
+[baseline] removing temp worktree /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-baseline-DCHv4F
+[fix] no --fix-ref — building and serving the working tree in place: /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-live
+[fix] pnpm install --frozen-lockfile
+Scope: all 5 workspace projects
+(node:73493) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 582ms using pnpm v9.15.9
+[fix] pnpm --filter @simpleview/sv-mosaic build:esm
+
+> @simpleview/sv-mosaic@46.1.0 build:esm /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-live/packages/mosaic
+> rm -rf ./dist/esm ./dist/types && tspc --project ./tsconfig.esm.json && pnpm copy-assets:esm
+
+> @simpleview/sv-mosaic@46.1.0 copy-assets:esm /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-live/packages/mosaic
+> copyfiles -u 1 './src/**/*.css' ./dist/esm
+[fix] starting storybook on port 10021
+[fix] waiting for HTTP 200 at http://localhost:10021/iframe.html?id=components-drawers--playground&viewMode=story
+@storybook/core v8.6.15
+(node:73755) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+info
+ Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+info Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+WARN
+ unable to find package.json for @mui/icons-material
+▲ [WARNING] Cannot find base config file "@tsconfig/node20/tsconfig.json" [tsconfig.json]
+
+    ../../../../../jsconfig.json:2:12:
+      2 │   "extends": "@tsconfig/node20/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[fix] running the oracle gate
+[fix] stopping storybook
+
+====================================================================================================
+spec ff088e194915f0ab54b1a55b59577fe5  target body > .MuiDrawer-root:last-of-type .MuiDrawer-paper
+baseline: FAIL — trap[pass]: focus cycled within the dialog without escaping | esc[fail]: still visible after Escape | restore[inconclusive]: could not click #storybook-root > .App > button (locator.click: Timeout 5000ms exceeded.)
+fix     : FAIL — trap[pass]: focus cycled within the dialog without escaping | esc[fail]: still visible after Escape | restore[inconclusive]: could not click #storybook-root > .App > button (locator.click: Timeout 5000ms exceeded.)
+----------------------------------------------------------------------------------------------------
+FIX-STILL-FAILS — baseline FAILed as expected, but the fix arm FAILs too
+====================================================================================================

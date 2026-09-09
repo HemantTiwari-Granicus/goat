@@ -1,0 +1,38 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "no-key: The ticket bundles three coupled defects under one SC 4.1.2 story: (1) the toggle should carry role=\"switch\" instead of the native checkbox role, (2) the checked prop is not forwarded to the underlying input so the reported checked/unchecked state never reflects the real form value, and (3) the outer field label has no htmlFor/id association with the input so the control's accessible name is missing unless a toggleLabel is separately supplied. No catalogue key states 'the role chosen does not match the widget's interaction model' (674b10 only checks that a role token is spelled validly, not that it's the semantically correct one) or 'a state/value the browser derives is stale because the source prop is not forwarded' (4e8ab6 only checks that a required state is present, not that its value is correct). Only the third sub-issue maps to an existing key (act:e086e5, missing accessible name on a form field), but emitting that alone would name only one of the three reported defects and leave the role and checked-value bugs — which the ticket's own acceptance criteria treat as equally essential — unaddressed.",
+    "abstainKey": "abstain:no-key",
+    "abstentionCode": "no-key"
+  },
+  "attemptsUsed": 1,
+  "accounting": {
+    "kind": "model-calls",
+    "model": "claude",
+    "invocations": 1,
+    "telemetry": {
+      "rawTokens": {
+        "status": "measured",
+        "value": {
+          "inputTokens": 13488,
+          "outputTokens": 5233,
+          "cacheReadTokens": 4439,
+          "cacheWriteTokens": 17246
+        }
+      },
+      "costUsd": {
+        "status": "measured",
+        "value": 0.13562180000000001
+      }
+    }
+  },
+  "providerIdentity": {
+    "binary": "claude",
+    "absolutePath": "/Users/shrinivas.shah/.nvm/versions/node/v24.16.0/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+    "version": "2.1.266 (Claude Code)",
+    "capturedAt": "2026-09-09T11:56:51.049Z"
+  }
+}

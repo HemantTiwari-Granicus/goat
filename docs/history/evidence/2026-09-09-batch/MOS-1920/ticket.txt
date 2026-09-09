@@ -1,0 +1,19 @@
+Title: Chip: remove aria-selected from non-interactive chips to fix WCAG SC 4.1.2
+
+The Chip component unconditionally sets aria-selected={selected} on every chip, even when selected defaults to false and the chip has no onClick or onDelete handler. This causes non-interactive, display-only chips to emit aria-selected="false" on a plain <div> element.
+
+Screen readers announce these chips as unselected options or tabs, implying the user can change their selection state when they cannot. WAI-ARIA 1.2 restricts aria-selected to elements with roles that support selection (gridcell, option, row, tab, treeitem). A plain div without one of these roles should not carry aria-selected at all.
+
+The fix is in containers/mosaic/src/components/Chip/Chip.tsx: make aria-selected conditional so it is only emitted when the chip is interactive (has an onClick handler) or when selected is explicitly true.
+
+  // Before
+  aria-selected={selected}
+
+  // After
+  aria-selected={isInteractive || selected ? selected : undefined}
+
+where isInteractive = Boolean(props.onClick).
+
+Scope: ChipList also renders Chip without passing selected, so every ChipList usage (e.g. field value chips on summary pages) carries the same aria-selected="false" violation and will be fixed by the same change.
+
+Reference: DMSMVR-4580

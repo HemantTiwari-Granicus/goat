@@ -1,0 +1,13 @@
+diff hygiene — 7 file(s) changed (7 source), d0880692...HEAD
+
+ok    line endings — all 7 file(s) match d0880692
+ok    diff size — 18/35, 1.00x the whitespace-ignoring size
+ok    stray artifacts — 0 added file(s) examined
+      This branch ADDED no file, so the check had nothing to be right about. That is a
+      quiet result, not a clean one.
+ok    comments — 0 added comment line(s), threshold 8
+ok    disabled code — no added line looks like commented-out code
+WARN  deprecations — 0 rules to apply. 7 package(s) resolved (@playwright/test, @testing-library/react, react, styled-components, csstype, @dnd-kit/sortable, @dnd-kit/utilities) — csstype reached only through a local re-export (16 hop file(s) read) and none declares a migration-shaped deprecation.
+      The check ran; it had nothing to say. That is not the same as a clean result.
+
+PASSED — no blocking hygiene finding. Warnings above still want a human.

@@ -1,0 +1,20 @@
+Title: SideNav: add aria-label prop so the <nav> landmark has an accessible name
+
+The SideNav component renders a <nav> landmark element with no accessible name. When a page contains more than one <nav> element (e.g. the application's main navigation plus the Form section navigation sidebar), screen readers cannot distinguish between them in the landmark list. Users navigating by landmarks hear two identical "navigation" regions and cannot tell which is which.
+
+This breaks WCAG SC 4.1.2 Name, Role, Value (Level A) and ARIA landmark best-practice guidance (ARIA11) which states that pages with multiple instances of the same landmark role must label each one distinctly.
+
+The fix requires three small changes in Mosaic:
+
+1. SideNavTypes.ts: Add an optional label prop to SideNavProps:
+     label?: string;
+
+2. SideNav.tsx: Destructure label from props and pass it to StyledSideNav:
+     <StyledSideNav aria-label={label} ...>
+
+3. Form.tsx: Pass a default label from the StyledSideNav usage in the form layout:
+     <StyledSideNav label="Form sections" ...>
+
+Consumers that embed SideNav outside of Form can supply their own label via the prop.
+
+Reference: DMSMVR-4203

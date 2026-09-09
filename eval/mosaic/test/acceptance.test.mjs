@@ -357,7 +357,30 @@ describe('resolveSpec', () => {
     const specPath = join(dir, 'spec.json');
     writeFileSync(specPath, JSON.stringify(compiled.spec), 'utf8');
     const spec = resolveSpec({ ...opts, specPath });
-    expect(spec.specId).toBe(compiled.spec.specId);
+    // Readiness is added on THIS path too, so the id is recomputed rather than
+    // carried over. It used to be added only on the --key path, and --spec is
+    // the only path `wcag drive` uses — see the comment in `resolveSpec`.
+    expect(spec.substrate.setup).toEqual([{ do: 'waitFor', selector: spec.target.selector }]);
+    expect(spec.specId).not.toBe(compiled.spec.specId);
+    expect(spec.substrate.harnessUrl).toBe(compiled.spec.substrate.harnessUrl);
+    expect(spec.assertions).toEqual(compiled.spec.assertions);
+  });
+
+  it('leaves a --spec file that already carries a readiness step exactly as it is', () => {
+    const harnessUrl = canonicalIframeUrl(opts);
+    const compiled = compileFromKey({
+      key: 'act:97a4e1',
+      params: {},
+      ticket: { key: 'k', url: 'about:blank', title: 't', body: '' },
+      substrate: { kind: 'component', harnessUrl, component: opts.story, fixture: 'default' },
+    });
+    const ready = withReadinessSetup(compiled.spec);
+    const dir = tmp();
+    const specPath = join(dir, 'spec.json');
+    writeFileSync(specPath, JSON.stringify(ready), 'utf8');
+    // Idempotent: a spec compiled by `compile-spec.mjs` must survive unchanged,
+    // id included, or the evidence directory would name a spec nobody ran.
+    expect(resolveSpec({ ...opts, specPath }).specId).toBe(ready.specId);
   });
 
   it('refuses a --spec whose harnessUrl does not match --port/--story/--args, rather than silently retargeting', () => {

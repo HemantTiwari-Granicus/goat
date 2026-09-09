@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 3,
+  "ticketKey": "MOS-1914",
+  "state": "ESCALATED",
+  "completedStages": [
+    "triage",
+    "cluster",
+    "compile"
+  ],
+  "iteration": 0,
+  "lastFailingCount": null,
+  "prReworkRounds": 0,
+  "qeCycles": 0,
+  "budget": {
+    "capTokens": 12000000,
+    "capUsd": 12,
+    "committedTokens": 0,
+    "committedDollars": 0,
+    "callCount": 1,
+    "unavailableTokenCount": 0,
+    "unavailableDollarCount": 0,
+    "stageDollars": {
+      "triage": {
+        "committedUsd": 0,
+        "unavailableCount": 0
+      }
+    }
+  },
+  "slots": {
+    "ticket": {
+      "key": "MOS-1914",
+      "title": "MOS-1914 review: aria-describedby reaches one field type of twenty-one, and the wiring is in the wrong file",
+      "body": "A reviewer on the pull request for this ticket requested changes. The pull request is\nhttps://github.com/simpleviewinc/sv-mosaic/pull/998 and its head commit is 36a8b889, which is the\ncommit this worktree is detached at. The reviewer's words follow, unedited.\n\n--- review summary, GeorgeBatt-SV, 2026-09-07, CHANGES_REQUESTED ---\n\nIt looks as though the bot has focused primarily on the advanced selection field, but other fields\nalso suffer from this issue. The text field's input for example, should also have the\n`aria-describedby` attribute that matches it's instruction text component's ID.\n\nCouple of other things to take a look at as highlighted in the PR.\n\n--- inline comment on packages/mosaic/src/components/FieldWrapper/FieldWrapper.tsx line 151 ---\n\nI don't think it's necessary to clone the field component here. The component is instantiated in\n`Field.tsx`. Can't we just provide the instruction text ID there?\n\n--- inline comment on packages/mosaic/src/components/Field/FieldTypes.tsx line 110 ---\n\nI don't think we want to accept an instruction text ID from the consumer. The form system owns the\nfield component, so we can create the ID internally by:\n- Deriving from the `id` from the field definition if provided\n- Deriving from the `name` from the field definition\n\nWe can utilise React's `useId` hook to keep the ID unique across the page.\n\n--- end of review ---\n\nThe first finding is the one the oracle will check: a text field renders instruction text and its\ninput carries no aria-describedby, on this baseline. The other two are architectural and the oracle\ncannot see them, so they are yours to read from the source and satisfy.",
+      "url": "https://github.com/simpleviewinc/sv-mosaic/pull/998"
+    },
+    "catalogue": {
+      "acceptedKey": "pattern:keyboard-focus-exposes-tooltip",
+      "asserts": "Keyboard focus on each action in the named group exposes a non-empty accessible description (a tooltip that resolves in the accessibility tree)."
+    },
+    "charter": {
+      "source": "wcag drive",
+      "refutation": "not run — cursor suspended, ADR 0006"
+    },
+    "batchHistory": [],
+    "triageOutcome": {
+      "actRuleId": "pattern:keyboard-focus-exposes-tooltip",
+      "componentPath": null,
+      "classified": true,
+      "note": "accepted key pattern:keyboard-focus-exposes-tooltip — target \"the input of a text field that renders instruction text\""
+    },
+    "spec": {
+      "specVersion": 1,
+      "specId": "3efed20b4b675d71d6f523fe7fc605b4",
+      "ticket": {
+        "key": "mosaic-acceptance",
+        "url": "about:blank",
+        "title": "acceptance: formfields-formfieldtext--playground",
+        "body": "pattern:keyboard-focus-exposes-tooltip"
+      },
+      "criterion": {
+        "wcagSc": "1.4.13",
+        "level": "AA"
+      },
+      "substrate": {
+        "kind": "component",
+        "harnessUrl": "http://localhost:10021/iframe.html?id=formfields-formfieldtext--playground&viewMode=story&args=instructionText:Instruction text",
+        "component": "formfields-formfieldtext--playground",
+        "fixture": "default"
+      },
+      "target": {
+        "selector": ".Mos-FieldControl"
+      },
+      "assertions": [
+        {
+          "kind": "behavior",
+          "id": "tooltip",
+          "scenario": "focus-exposes-description",
+          "params": {
+            "actions": ".Mos-FieldControl"
+          }
+        }
+      ],
+      "scope": {
+        "allowedWritePaths": [
+          "**/src/**",
+          "src/**"
+        ],
+        "deniedWritePaths": [
+          "**/node_modules/**",
+          "packages/*/src/**",
+          "packages/*/test/**",
+          "eval/**",
+          "**/.github/**",
+          "**/*.lock",
+          "**/pnpm-lock.yaml",
+          "**/package-lock.json"
+        ],
+        "maxFilesChanged": 20,
+        "maxLinesChanged": 400
+      }
+    },
+    "baselineOracle": {
+      "verdict": "INCONCLUSIVE",
+      "failing": [
+        {
+          "kind": "oracle-inconclusive",
+          "reason": "tooltip[inconclusive]: .Mos-FieldControl matched no element",
+          "acceptanceCode": 5
+        }
+      ]
+    }
+  },
+  "history": [
+    {
+      "from": "INTAKE",
+      "trigger": "intake-complete",
+      "to": "CLUSTERED",
+      "at": "2026-09-08T08:02:23.409Z",
+      "note": null
+    },
+    {
+      "from": "CLUSTERED",
+      "trigger": "cluster-assigned",
+      "to": "COMPILING",
+      "at": "2026-09-08T08:02:23.409Z",
+      "note": null
+    },
+    {
+      "from": "COMPILING",
+      "trigger": "spec-compiled",
+      "to": "BASELINING",
+      "at": "2026-09-08T08:02:23.410Z",
+      "note": null
+    },
+    {
+      "from": "BASELINING",
+      "trigger": "baseline-inconclusive",
+      "to": "ESCALATED",
+      "at": "2026-09-08T08:04:10.026Z",
+      "note": null
+    }
+  ],
+  "updatedAt": "2026-09-08T08:04:10.026Z"
+}

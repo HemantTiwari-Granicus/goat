@@ -59,6 +59,36 @@ export function verifySpecId(spec: AssertionSpec): boolean {
   return computeSpecId(spec) === spec.specId;
 }
 
+/**
+ * Give a component spec a readiness step if it has none.
+ *
+ * Without it the first gate races the dev server's on-demand compile of the
+ * story module and reads a page whose target has not mounted. The gate then
+ * abstains about an element that was going to exist — INCONCLUSIVE, which is
+ * indistinguishable from "this case cannot be decided".
+ *
+ * **Measured 2026-09-08.** `wcag drive` escalated `baseline-inconclusive` on a
+ * spec compiled by `wcag compile`, which emitted no setup step, while
+ * `eval/mosaic/compile-spec.mjs` had emitted one for the same key all along.
+ * Two compilers, two answers, and only one of them safe to run. This function
+ * is the single answer, and it lives here because `withSpecId` does — anything
+ * that adds a step has to recompute the id, and the two must not drift apart.
+ *
+ * Idempotent, and a no-op on any substrate that is not a component: a page
+ * substrate has no story module to wait for.
+ */
+export function withReadinessSetup(spec: AssertionSpec): AssertionSpec {
+  if (spec.substrate.kind !== 'component') return spec;
+  if (spec.substrate.setup !== undefined && spec.substrate.setup.length > 0) return spec;
+  return withSpecId({
+    ...spec,
+    substrate: {
+      ...spec.substrate,
+      setup: [{ do: 'waitFor', selector: spec.target.selector }],
+    },
+  });
+}
+
 export interface ParseSpecOptions {
   /** Required when `substrate.harnessPath` is set — derives the absolute `harnessUrl`. */
   readonly repoRoot?: string;

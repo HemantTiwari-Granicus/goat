@@ -1,0 +1,105 @@
+# oracle run 1 of 4
+story: components-dataview--playground
+args: NONE
+baseline-ref: d0880692
+spec: /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-09-mos-1907-live/MOS-1907/spec.json
+exit: 0
+
+[baseline] git -C /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1907-live worktree add --detach /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-baseline-R9I3nI d0880692
+Preparing worktree (detached HEAD d0880692)
+HEAD is now at d0880692 MOS-1850 FormFieldCheckbox Accessible Name (#996)
+[baseline] pnpm install --frozen-lockfile
+Scope: all 5 workspace projects
+(node:65790) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1114
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1114, reused 1105, downloaded 0, added 143
+Progress: resolved 1114, reused 1105, downloaded 0, added 305
+Progress: resolved 1114, reused 1105, downloaded 0, added 408
+Progress: resolved 1114, reused 1106, downloaded 0, added 568
+Progress: resolved 1114, reused 1106, downloaded 0, added 780
+Progress: resolved 1114, reused 1106, downloaded 0, added 984
+Progress: resolved 1114, reused 1106, downloaded 0, added 1092
+Progress: resolved 1114, reused 1106, downloaded 0, added 1107
+Progress: resolved 1114, reused 1106, downloaded 0, added 1109
+Progress: resolved 1114, reused 1106, downloaded 0, added 1111
+Progress: resolved 1114, reused 1106, downloaded 0, added 1112
+Progress: resolved 1114, reused 1106, downloaded 0, added 1113
+Progress: resolved 1114, reused 1106, downloaded 0, added 1114
+Progress: resolved 1114, reused 1106, downloaded 0, added 1114, done
+
+devDependencies:
++ @stylistic/eslint-plugin 1.6.0
++ @types/node 20.14.6
++ @typescript-eslint/eslint-plugin 5.30.0
++ @typescript-eslint/parser 5.30.0
++ eslint 8.56.0
++ eslint-plugin-react 7.30.1
++ eslint-plugin-react-hooks 4.6.0
++ ts-node 10.9.2
++ typescript 5.5.4
+Done in 19.2s using pnpm v9.15.9
+[baseline] pnpm --filter @simpleview/sv-mosaic build:esm
+
+> @simpleview/sv-mosaic@46.1.0 build:esm /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-baseline-R9I3nI/packages/mosaic
+> rm -rf ./dist/esm ./dist/types && tspc --project ./tsconfig.esm.json && pnpm copy-assets:esm
+
+> @simpleview/sv-mosaic@46.1.0 copy-assets:esm /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-baseline-R9I3nI/packages/mosaic
+> copyfiles -u 1 './src/**/*.css' ./dist/esm
+[baseline] starting storybook on port 10021
+[baseline] waiting for HTTP 200 at http://localhost:10021/iframe.html?id=components-dataview--playground&viewMode=story
+@storybook/core v8.6.15
+(node:66609) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+info Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+info
+ Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+WARN unable to find package.json for @mui/icons-material
+[baseline] running the oracle gate
+[baseline] stopping storybook
+[baseline] removing temp worktree /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-baseline-R9I3nI
+[fix] no --fix-ref — building and serving the working tree in place: /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1907-live
+[fix] pnpm install --frozen-lockfile
+Scope: all 5 workspace projects
+(node:67589) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 812ms using pnpm v9.15.9
+[fix] pnpm --filter @simpleview/sv-mosaic build:esm
+
+> @simpleview/sv-mosaic@46.1.0 build:esm /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1907-live/packages/mosaic
+> rm -rf ./dist/esm ./dist/types && tspc --project ./tsconfig.esm.json && pnpm copy-assets:esm
+
+> @simpleview/sv-mosaic@46.1.0 copy-assets:esm /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1907-live/packages/mosaic
+> copyfiles -u 1 './src/**/*.css' ./dist/esm
+[fix] starting storybook on port 10021
+[fix] waiting for HTTP 200 at http://localhost:10021/iframe.html?id=components-dataview--playground&viewMode=story
+@storybook/core v8.6.15
+(node:68463) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+info
+ Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+info
+ Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+WARN
+ unable to find package.json for @mui/icons-material
+▲ [WARNING] Cannot find base config file "@tsconfig/node20/tsconfig.json" [tsconfig.json]
+
+    ../../../../../jsconfig.json:2:12:
+      2 │   "extends": "@tsconfig/node20/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[fix] running the oracle gate
+[fix] stopping storybook
+
+====================================================================================================
+spec af0a8f63a7567bb1e295200cd7b969de  target tbody[data-testid="mos:DataView:tableBody"] td.expandCell
+baseline: FAIL — noname[fail]: td[0] has aria-label="Image"; td[1] has aria-label="Title"; td[2] has aria-label="Categories"; td[3] has aria-label="Created"; td[4] has aria-label="Rating"; td[5] has aria-label="Image"; td[6] has aria-label="Title"; td[7] has aria-label="Categories"; td[8] has aria-label="Created"; td[9] has aria-label="Rating"; td[10] has aria-label="Image"; td[11] has aria-label="Title"; td[12] has aria-label="Categories"; td[13] has aria-label="Created"; td[14] has aria-label="Rating"; td[15] has aria-label="Image"; td[16] has aria-label="Title"; td[17] has aria-label="Categories"; td[18] has aria-label="Created"; td[19] has aria-label="Rating"; td[20] has aria-label="Image"; td[21] has aria-label="Title"; td[22] has aria-label="Categories"; td[23] has aria-label="Created"; td[24] has aria-label="Rating"; td[25] has aria-label="Image"; td[26] has aria-label="Title"; td[27] has aria-label="Categories"; td[28] has aria-label="Created"; td[29] has aria-label="Rating"; td[30] has aria-label="Image"; td[31] has aria-label="Title"; td[32] has aria-label="Categories"; td[33] has aria-label="Created"; td[34] has aria-label="Rating"; td[35] has aria-label="Image"; td[36] has aria-label="Title"; td[37] has aria-label="Categories"; td[38] has aria-label="Created"; td[39] has aria-label="Rating"; td[40] has aria-label="Image"; td[41] has aria-label="Title"; td[42] has aria-label="Categories"; td[43] has aria-label="Created"; td[44] has aria-label="Rating"; td[45] has aria-label="Image"; td[46] has aria-label="Title"; td[47] has aria-label="Categories"; td[48] has aria-label="Created"; td[49] has aria-label="Rating"; td[50] has aria-label="Image"; td[51] has aria-label="Title"; td[52] has aria-label="Categories"; td[53] has aria-label="Created"; td[54] has aria-label="Rating"; td[55] has aria-label="Image"; td[56] has aria-label="Title"; td[57] has aria-label="Categories"; td[58] has aria-label="Created"; td[59] has aria-label="Rating"; td[60] has aria-label="Image"; td[61] has aria-label="Title"; td[62] has aria-label="Categories"; td[63] has aria-label="Created"; td[64] has aria-label="Rating"; td[65] has aria-label="Image"; td[66] has aria-label="Title"; td[67] has aria-label="Categories"; td[68] has aria-label="Created"; td[69] has aria-label="Rating"; td[70] has aria-label="Image"; td[71] has aria-label="Title"; td[72] has aria-label="Categories"; td[73] has aria-label="Created"; td[74] has aria-label="Rating"; td[75] has aria-label="Image"; td[76] has aria-label="Title"; td[77] has aria-label="Categories"; td[78] has aria-label="Created"; td[79] has aria-label="Rating"; td[80] has aria-label="Image"; td[81] has aria-label="Title"; td[82] has aria-label="Categories"; td[83] has aria-label="Created"; td[84] has aria-label="Rating"; td[85] has aria-label="Image"; td[86] has aria-label="Title"; td[87] has aria-label="Categories"; td[88] has aria-label="Created"; td[89] has aria-label="Rating"; td[90] has aria-label="Image"; td[91] has aria-label="Title"; td[92] has aria-label="Categories"; td[93] has aria-label="Created"; td[94] has aria-label="Rating"; td[95] has aria-label="Image"; td[96] has aria-label="Title"; td[97] has aria-label="Categories"; td[98] has aria-label="Created"; td[99] has aria-label="Rating"; td[100] has aria-label="Image"; td[101] has aria-label="Title"; td[102] has aria-label="Categories"; td[103] has aria-label="Created"; td[104] has aria-label="Rating"; td[105] has aria-label="Image"; td[106] has aria-label="Title"; td[107] has aria-label="Categories"; td[108] has aria-label="Created"; td[109] has aria-label="Rating"; td[110] has aria-label="Image"; td[111] has aria-label="Title"; td[112] has aria-label="Categories"; td[113] has aria-label="Created"; td[114] has aria-label="Rating"; td[115] has aria-label="Image"; td[116] has aria-label="Title"; td[117] has aria-label="Categories"; td[118] has aria-label="Created"; td[119] has aria-label="Rating"; td[120] has aria-label="Image"; td[121] has aria-label="Title"; td[122] has aria-label="Categories"; td[123] has aria-label="Created"; td[124] has aria-label="Rating"
+fix     : PASS — noname[pass]: 125 element(s) matched tbody[data-testid="mos:DataView:tableBody"] td.expandCell and satisfied every asserted attribute
+----------------------------------------------------------------------------------------------------
+PASS — baseline FAILed and the fix arm PASSed
+====================================================================================================

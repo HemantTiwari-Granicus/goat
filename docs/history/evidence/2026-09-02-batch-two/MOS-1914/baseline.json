@@ -1,0 +1,16 @@
+{
+  "verdict": "FAIL",
+  "failing": [
+    {
+      "assertionId": "tooltip",
+      "status": "fail",
+      "expected": "every keyboard-focusable action in .Mos-FieldControl exposes a non-empty accessible description on focus",
+      "actual": "Add has an empty accessible description on focus",
+      "nodes": [
+        {
+          "selector": ".Mos-FieldControl > span:nth-child(1) > button:nth-child(1)"
+        }
+      ]
+    }
+  ]
+}

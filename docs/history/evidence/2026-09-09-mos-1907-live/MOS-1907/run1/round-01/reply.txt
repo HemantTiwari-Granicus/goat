@@ -1,0 +1,10 @@
+Everything looks clean and minimal. Here's the final report.
+
+REPORT
+story: components-dataview--playground
+args: NONE
+oracle-exit: 0
+files: packages/mosaic/src/components/DataView/DataViewTd/DataViewTd.tsx, packages/mosaic/src/components/DataView/DataViewTd/DataViewTdTypes.ts, packages/mosaic/src/components/DataView/DataViewTr/DataViewTr.tsx, packages/mosaic/src/components/DataView/DataViewTh/DataViewTh.tsx, packages/mosaic/src/components/DataView/DataViewTHead/DataViewTHead.tsx, packages/mosaic/src/__tests__/components/DataView/DataView.test.tsx, packages/e2e/pages/Components/DataView/DataViewPage.ts
+summary: Every DataView data `<td>` carried `aria-label={column.label}`, so screen readers announced the column name twice (once from the `<th>`, once from the `<td>`'s aria-label). Removed the `ariaLabel` prop/attribute from `DataViewTd` and its sole caller `DataViewTr`, and added `scope="col"` to every `<th>` in `DataViewTHead`/`DataViewTh` so headers stay reliably associated with cells without the redundant per-cell label.
+siblings: Contract = "DataViewTd renders `aria-label={ariaLabel}` on every `<td>`, duplicating its column `<th>`". Searched all DataView sources for `DataViewTd`/`ariaLabel` usage: the only caller was `DataViewTr.tsx` (fixed). DataViewTr's other `DataViewTd` calls — drag handle, bulk checkbox, actions cells — never passed `ariaLabel`, so no duplication existed there; left unchanged. Second contract = "`<th>` lacks `scope=\"col\"`": DataViewTh.tsx (per-column headers, fixed) plus the four other `<StyledTh>` usages in DataViewTHead.tsx — draggable, bulk-checkbox, bulk-actions, actions headers — all fixed for consistency. DataViewDisplayGrid (the non-table display mode) has no `<th>`/`<td>`/aria-label at all, so it doesn't share this contract. Also updated packages/e2e/pages/Components/DataView/DataViewPage.ts, which had 4 Playwright locators keyed on the now-removed `[aria-label='...']` selectors — replaced with `getPositionOfColumn` + `data-testid="mos:DataView:tdInner"` positional lookups so those e2e tests don't silently break.
+END REPORT

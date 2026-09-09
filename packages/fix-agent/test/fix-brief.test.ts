@@ -247,6 +247,7 @@ describe('the report contract round-trips through parseReport', () => {
     'oracle-exit: 0',
     'files: packages/mosaic/src/Checkbox/Checkbox.tsx',
     'summary: The checkbox had no accessible name. It now labels itself from its own prop.',
+    'siblings: CheckboxList and RadioButton render the same input; both already label it.',
     REPORT_CLOSE,
   ].join('\n');
 
@@ -257,6 +258,7 @@ describe('the report contract round-trips through parseReport', () => {
     expect(parsed?.args).toBe('label:');
     expect(parsed?.oracleExit).toBe(0);
     expect(parsed?.files).toEqual(['packages/mosaic/src/Checkbox/Checkbox.tsx']);
+    expect(parsed?.siblings).toMatch(/CheckboxList/);
     expect(parsed?.abstained).toBe(false);
   });
 
@@ -275,6 +277,7 @@ describe('the report contract round-trips through parseReport', () => {
       'args',
       'files',
       'oracle-exit',
+      'siblings',
       'story',
       'summary',
       'unreachable-reason',
@@ -300,5 +303,44 @@ describe('the report contract round-trips through parseReport', () => {
 
   it('returns null for a reply with no block at all — not an abstention', () => {
     expect(parseReport('Done! I fixed the checkbox.')).toBeNull();
+  });
+
+  it('reads a missing siblings answer as absent, not as "there are none"', () => {
+    // An unanswered question and "this contract has one implementation" are
+    // different claims. Collapsing them is the "optional, with a safe-looking
+    // default" shape that has now cost eleven fields.
+    const silent = [
+      REPORT_OPEN,
+      'story: a--b',
+      'files: x.tsx',
+      'summary: fixed.',
+      REPORT_CLOSE,
+    ].join('\n');
+    expect(parseReport(silent)?.siblings).toBeNull();
+  });
+});
+
+describe('the brief tells the seat that a green oracle is one instance, not the class', () => {
+  const text = renderFixBrief(base);
+
+  it('names the measured failure that added the rule', () => {
+    // Cited, not asserted: the rule exists because sv-mosaic#998 was sent back
+    // on 2026-09-07 with the oracle and the hygiene gate both green.
+    expect(text).toMatch(/MOS-1914, 2026-09-07/);
+    expect(text).toMatch(/ONE story and checks ONE property/);
+  });
+
+  it('asks for the other implementations of the contract, and refuses the ticket as an excuse', () => {
+    expect(text).toMatch(/implements that same contract/);
+    expect(text).toMatch(/"The ticket only mentioned X" is not a reason/);
+  });
+
+  it('sends the seat to the file that owns the element rather than to a clone', () => {
+    expect(text).toMatch(/Edit the file that owns the element/);
+    expect(text).toMatch(/received as `children`/);
+  });
+
+  it('sends the seat to the framework primitive before a hand-rolled id', () => {
+    expect(text).toMatch(/Use the framework's primitive before you hand-roll one/);
   });
 });

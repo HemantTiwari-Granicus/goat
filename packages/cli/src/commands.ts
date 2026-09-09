@@ -53,6 +53,7 @@ import {
   type RunTicketInput,
 } from '@wcag-bot/mcp-server';
 import type { AssertionSpec, Substrate } from '@wcag-bot/assertion-spec';
+import { withReadinessSetup } from '@wcag-bot/assertion-spec';
 import {
   collectLedgerStats,
   createLedgerSink,
@@ -473,7 +474,16 @@ export async function cmdCompile(args: Args, io: Io): Promise<number> {
     input = built.input;
   }
 
-  const result = compileSpec(input);
+  const compiled = compileSpec(input);
+  // A component spec with no readiness step races the dev server's compile of
+  // the story module, and the first gate then abstains about an element that
+  // had not mounted. `eval/mosaic/compile-spec.mjs` has emitted the step for
+  // this key all along; this command did not, and the two answers cost a
+  // `baseline-inconclusive` escalation on 2026-09-08. One answer now.
+  const result =
+    compiled.status === 'refused'
+      ? compiled
+      : { ...compiled, spec: withReadinessSetup(compiled.spec) };
   if (result.status === 'refused') {
     io.err(`REFUSED — ${result.reason}`);
     if (args.flags['json'] === 'true') io.out(JSON.stringify(result, null, 2));

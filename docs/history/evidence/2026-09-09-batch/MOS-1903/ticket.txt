@@ -1,0 +1,58 @@
+Title: Toggle: add role="switch", fix label association, and forward checked/id props (WCAG 4.1.2)
+
+h2. Background
+
+Referenced from DMSMVR-4204 (Leisure Events > Create New — Featured toggle inaccessible to screen readers).
+
+h2. Problems
+
+h3. 1. Missing role="switch"
+
+ToggleSwitch renders a native <input type="checkbox"> with no ARIA role override. Visually and functionally it operates as an on/off switch, so it should carry role="switch" per WAI-ARIA 1.2. Without it, screen readers announce the control as a "checkbox" rather than a "switch", misrepresenting the interaction model to users.
+
+h3. 2. checked prop not forwarded to the input
+
+ToggleSwitch receives a checked prop and uses it to drive the visual track/knob elements, but does not pass it to the underlying StyledCheckboxInput. The native input is therefore uncontrolled and always reports unchecked to the accessibility tree regardless of the form value. Once role="switch" is added, the browser derives aria-checked from the native checked attribute, making this a direct screen-reader bug.
+
+h3. 3. Outer field label not associated with the input
+
+FieldWrapper renders the field label as a <label> element (with htmlFor) only for field types listed in typesWithRealLabel. "toggle" is absent from that list, so the outer label is rendered as a <div> with no htmlFor and no id. The ToggleSwitch input also has no id. As a result, the outer field label (e.g. "Featured") has no programmatic association with the toggle input — a screen reader user hears no name for the control unless a toggleLabel is also supplied.
+
+h2. WCAG criterion
+
+*SC 4.1.2 Name, Role, Value — Level AA:* the name and role of every UI component must be programmatically determinable; states and values that can be set by the user must be programmatically determinable.
+
+h2. Files to change
+
+* containers/mosaic/src/components/Toggle/ToggleSwitch.tsx
+* containers/mosaic/src/components/Toggle/Toggle.tsx
+* containers/mosaic/src/components/Field/FormFieldToggle/FormFieldToggle.tsx
+* containers/mosaic/src/components/Form/Field/FieldWrapper.tsx
+
+h2. Implementation
+
+h3. FieldWrapper.tsx
+
+Add "toggle" to the typesWithRealLabel array. This causes the outer label to render as a real <label> element with htmlFor="<fieldName>-input", consistent with all other field types.
+
+h3. FormFieldToggle.tsx
+
+Accept the id prop (already provided by Field.tsx as `${field.name}-input`) and forward it to Toggle.
+
+h3. Toggle.tsx
+
+Accept the id prop and forward it to ToggleSwitch.
+
+h3. ToggleSwitch.tsx
+
+Accept the id prop and apply it to StyledCheckboxInput. Also pass checked={Boolean(checked)} to StyledCheckboxInput (it is currently received but not forwarded to the input element). Add role="switch" to StyledCheckboxInput.
+
+With role="switch" and checked set on the native input, the browser correctly exposes aria-checked without needing to set it manually.
+
+h2. Acceptance criteria
+
+* Navigating to any toggle form field with a screen reader announces "<field label>, switch, on" or "<field label>, switch, off" (not "checkbox, unchecked").
+* The toggle's checked state is correctly reported when it changes.
+* A field using both a fieldDef.label and an inputSettings.toggleLabel does not double-announce the label.
+* No regression in existing Toggle or FormFieldToggle tests.
+* Verified with NVDA + Chrome and VoiceOver + Safari.

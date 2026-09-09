@@ -1,0 +1,16 @@
+Title: Fix Checkbox duplicate screen reader announcement by adding aria-label to input and aria-hidden to visible label text (WCAG SC 4.1.2)
+
+The Checkbox component renders a MUI FormControlLabel that wraps both the <input> and the visible label text inside a <label> element. Screen readers announce the label text twice: once as the checkbox's accessible name (derived from the <label> association) and again as a traversable text node when navigating the page in browse mode.
+
+This causes a confusing double-announcement, for example "Abbey Harwell, checkbox, unchecked" followed by "Abbey Harwell" again, affecting any screen reader user navigating through checkbox lists such as the Assigned Users filter in Accounts.
+
+The fix is to:
+1. Add inputProps={{ "aria-label": props.label }} to the StyledCheckbox in Checkbox.tsx so the <input> element carries an explicit aria-label (highest-priority accessible name source, overriding the label-derived computation).
+2. Wrap the StyledOptionLabel in <span aria-hidden="true"> so the visible text is removed from the accessibility tree and not traversed separately by screen readers.
+3. Retain the <label> wrapper (StyledOptionFormControl / htmlFor) so clicking the visible text continues to toggle the checkbox.
+
+File to change: containers/mosaic/src/components/Checkbox/Checkbox.tsx
+
+Scope: This pattern affects every Checkbox rendered via CheckboxList (all multi-select filter dropdowns, checkbox-group form fields) — fixing it in Checkbox.tsx resolves all instances.
+
+Reference: DMSMVR-4574

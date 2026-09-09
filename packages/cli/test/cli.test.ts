@@ -17,6 +17,7 @@ import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { verifySpecId } from '@wcag-bot/assertion-spec';
 import { parseArgs, run, USAGE, type Io } from '../src/commands.js';
 
 /** A capturing `Io`, with the buffers still reachable after the call. */
@@ -146,6 +147,37 @@ describe('wcag compile', () => {
     );
     expect(code).toBe(0);
     expect(err.join('')).toContain('COMPILED — specId');
+  });
+
+  it('emits a readiness step for a component substrate, so the spec is safe to run', async () => {
+    // `eval/mosaic/compile-spec.mjs` emitted this step for the same key all
+    // along. This command did not, and a spec compiled here raced the dev
+    // server's compile of the story module: `wcag drive` escalated
+    // `baseline-inconclusive` on 2026-09-08 over a target that had not mounted.
+    const out = join(await mkdtemp(join(tmpdir(), 'wcag-spec-')), 'spec.json');
+    const { io: sink } = io();
+    const code = await run(
+      [
+        'compile',
+        '--key', 'pattern:keyboard-focus-exposes-tooltip',
+        '--param', 'actions=.Mos-FieldControl',
+        '--ticket-key', 'MOS-1914',
+        '--ticket-url', 'https://example.test/browse/MOS-1914',
+        '--ticket-title', 'Instruction text is not announced',
+        '--url', 'http://localhost:10021/iframe.html?id=x--y&viewMode=story',
+        '--kind', 'component',
+        '--component', 'x--y',
+        '--target', '.Mos-FieldControl',
+        '--out', out,
+      ],
+      sink,
+    );
+    expect(code).toBe(0);
+    const spec = JSON.parse(await readFile(out, 'utf8'));
+    expect(spec.substrate.setup).toEqual([{ do: 'waitFor', selector: '.Mos-FieldControl' }]);
+    // The id has to describe the spec that was written, not the one before the
+    // step was added, or the harness reads it as hand-tampered.
+    expect(verifySpecId(spec)).toBe(true);
   });
 
   it('exits 1 on a Gate 0 refusal, with the refusal text', async () => {

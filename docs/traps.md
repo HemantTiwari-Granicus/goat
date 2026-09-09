@@ -19,6 +19,10 @@ is a fast path, not the roadmap. Nothing here overrides the charter.
 
 - **Cross-cutting traps** — build-before-test, `.pathname`, CRLF, the empty-input class, and the
   rest of the list that cost real time to rediscover · [jump](#traps-that-cost-real-time-to-rediscover)
+- **The first human review of a bot pull request** — 2026-09-07, sv-mosaic#998: three real findings
+  over a green oracle, none of them visible to any gate · [jump](#the-first-human-review-of-a-bot-pull-request--2026-09-07)
+- **Running the bot on that review** — 2026-09-08: three defects in this repo, found by trying to
+  use it, none visible to any test · [jump](#running-the-bot-on-that-review--2026-09-08)
 - **The rounds** — 1 through 15, each with what it found and how it was closed
 - **Recurring shapes worth knowing before you read any of it:**
   - *A check that cannot fail.* Vacuous expectations, counters that see nothing, guards whose
@@ -31,6 +35,10 @@ is a fast path, not the roadmap. Nothing here overrides the charter.
     loop re-fix correct code until the budget runs out.
   - *Green calibration means "no regression", never "verified"* — the corpus and adversarial
     review measure disjoint things.
+  - *A green oracle is evidence about one instance, never about the class.* It loads one story and
+    checks one property. Nothing else in the loop asks what else implements the contract.
+  - *An escalation that carries no evidence is a refusal without a reason.* Twice now the sentence
+    explaining a stop existed in memory and was discarded on the way out.
 
 ---
 
@@ -139,6 +147,199 @@ is a fast path, not the roadmap. Nothing here overrides the charter.
   than reading it once — each attempt is a real verification, so it costs nothing when the app was already
   ready, and a spent budget converts "it may not have caught up" into "re-run N times over X ms", which is
   a sentence a triager can act on.
+
+
+## The first human review of a bot pull request — 2026-09-07
+
+**What happened.** `wcag drive`'s first live run produced sv-mosaic PR #998 for MOS-1914. A Mosaic
+maintainer reviewed it on 2026-09-07 and requested changes, with three findings. All three are real.
+The bot's own oracle was green (baseline FAIL, fix PASS) and so was the diff-hygiene gate.
+
+**This is a new evidence channel, and it is not QE.** The reviewer sits *upstream* of the QE gate the
+90% number counts, so this is not a false pass in the north-star sense — nothing the bot asserted was
+untrue. It is worse in a different way: the bot asserted something *narrow* and nothing in the loop
+could tell that it was narrow.
+
+### Finding 1 — the oracle goes green on one instance of a class, and nothing asks about the rest
+
+The ticket named the AdvancedSelection field. The fix wired `aria-describedby` onto that field's two
+Add buttons and stopped. **Twenty other field types render the same instruction text and got
+nothing** — text, number, dropdown, date, time, phone, checkbox, radio, chip, toggle, colour, upload,
+group, address and the rest. The reviewer noticed in one sentence: *"the text field's input for
+example, should also have the `aria-describedby` attribute"*.
+
+The oracle loads **one** story URL and checks **one** asserted property. That is by design and it is
+why it is trustworthy. But it means a green oracle is evidence about one instance and says nothing
+about the class, and **no other part of the loop asks the class question** — not Gate 0, not the
+classifier, not diff hygiene, not the refuter, which reads the diff rather than the repository.
+
+*What changed.* `renderFixBrief` now carries a "Fix the class, not the one instance the ticket names"
+section, and the REPORT block carries a required `siblings:` field: name the contract you changed,
+then every other implementation of it and its state. `drive.ts` files a stated answer as a **claim**
+and an absent one as an **admitted gap** in `couldNotVerify`, which routes the pair to a human. That
+is deliberately the expensive direction — an unanswered question is not "there are no siblings", and
+this is the same "optional, with a safe-looking default" shape as the other eleven.
+
+*What did **not** change, and why.* This is authoring guidance, not a gate. Enumerating the
+implementations of an arbitrary contract in an arbitrary repository is not something the verifier can
+decide, and north-star rule 3 says verification never learns. A check that cannot fail would be worse
+than the admitted gap.
+
+### Finding 2 — the bot edited the consumer instead of the owner
+
+To get the id from `FieldWrapper` (which renders the instruction text) into the field component
+(which renders the control), the bot reached for `cloneElement` on its own `children`. The reviewer:
+*"I don't think it's necessary to clone the field component here. The component is instantiated in
+`Field.tsx`."* He was right — `Form/Field/Field.tsx` constructs **both** sides, so one prop passed
+there replaces the clone entirely.
+
+**The tell is mechanical and worth memorising: the fix needed to reach inside an element the file had
+received as `children`.** That is the signal the edit is in the wrong file. A reviewer reads a clone
+as the bot working around the architecture rather than using it, and they are not wrong.
+
+### Finding 3 — a hand-rolled id where the host repo already had the primitive
+
+The id was `` `${fieldDef.name}-instruction` ``, which collides the moment one page renders the same
+form twice. The repo already calls React's `useId` in `Tooltip/useTooltip.ts:15` and
+`CheckboxList/CheckboxList.tsx:14`, in the same `prefix-${id}` shape. The brief already said "match
+the host repo's idiom"; that was not enough, because the seat read the component it was *editing* and
+not the ones that had already solved the same sub-problem.
+
+*What changed.* Two rules in the brief's "How to work here": edit the file that owns the element, and
+reach for the framework's primitive before hand-rolling one.
+
+### The number that matters
+
+**One PR, one external reviewer, three real findings, zero of them visible to any gate.** Six of six
+green-gated branches came back with real defects under adversarial refutation on 2026-08-15; this is
+the same result from a channel that costs nothing and that the project had never sampled.
+
+
+
+## Running the bot on that review — 2026-09-08
+
+**What was attempted.** Feed the #998 review back through the real seam and let `wcag drive` fix
+it. The bot has no PR-review intake — `packages/watcher` (B6) has no `src/` — so the reviewer's
+words went in as the ticket body, fenced as untrusted data like any tracker prose, with the
+baseline set to the PR head `36a8b889` rather than `develop`. Against `develop` the oracle would
+have gone green on the AdvancedSelection work already merged into the branch.
+
+**What happened.** Two runs. Neither reached a fix. Real model spend: **zero**. Three defects in
+this repository, all found by trying to use it, and none of them visible to any test.
+
+### 1. Two spec compilers, two answers, and the driver's path got the unsafe one
+
+`wcag compile` — the documented CLI command, the one in `wcag --help` — emitted a component spec
+with **no readiness setup**. `eval/mosaic/compile-spec.mjs` had emitted one for the same key all
+along. Same key, same params, two specs, and only one of them safe to run.
+
+Worse: `resolveSpec` applied `withReadinessSetup` **only on its `--key` path**. The `--spec` path
+returned the file untouched — and `--spec` is the only path `wcag drive` uses, because
+`MosaicOracleRunner.#runAcceptance` always writes the spec to a file and passes `specPath`. So the
+production path received none of the protection the function exists to provide, and the function's
+own doc comment describes exactly the race that then happened: the gate read the page before the
+story module had mounted, and reported `.Mos-FieldControl matched no element`. The driver escalated
+`baseline-inconclusive` over a target that was merely late.
+
+*Fixed.* `withReadinessSetup` now lives in `@wcag-bot/assertion-spec` beside `withSpecId`, and
+there is one implementation. `resolveSpec` applies it on **both** paths, because readiness is a
+property of *running* a component spec rather than of the spec's content. That is not the
+"silently retargets" shape the neighbouring `harnessUrl` check guards — a readiness step changes
+neither what is asserted nor where, and the id is recomputed rather than left stale. `wcag compile`
+applies it too, so the documented command stops emitting race-prone specs.
+
+### 2. `baseline-inconclusive` escalated to a human carrying nothing
+
+`MosaicOracleRunner.check()` records the oracle's transcript. `baseline()` did not. The escalation
+arrived as three lines of text and an empty run directory, and the one sentence that explained it
+existed only inside the function and was discarded on return. Working out why cost a hand-run of
+the same oracle.
+
+Same family as the abstention work in `abstention.ts`: **a refusal routes to a human carrying its
+reason**, and this one carried none.
+
+*Fixed,* and deliberately **not** into the round log. The baseline run grades the baseline against
+itself — both arms are `baselineRef` — so its exit code is 4, `FIX-STILL-FAILS`, whenever the
+defect reproduces. The round log is rendered into the next round's prompt, so replaying that would
+tell a seat that its fix failed before it had written a line. It goes to `baseline-oracle.txt` in
+the run directory instead. **The evidence a human needs and the evidence the next round needs are
+different things.**
+
+### 3. The write seat's failure renderer dropped the streams that held the answer
+
+The second run reached the seat, and the seat exited 1. `drive.ts` reported
+`claude fixer exited non-zero (code 1, signal null)`. Its `stdout` — carried on the result object,
+at `types.ts:167` — held the sentence
+`Failed to authenticate: OAuth session expired and could not be refreshed`. The host's headless
+`claude` had an expired OAuth session. Diagnosing a one-line configuration problem took a hand-run
+of the same call.
+
+`provider.ts:686`, the refusal path for the *read-only* seat, has rendered both streams all along,
+under its own comment saying they **are** the evidence.
+
+**So: one contract, two implementations, one of them fixed and one not — and the unfixed one is the
+production path.** That is the same defect class the #998 reviewer found in the Mosaic code, sitting
+inside this bot's own source, found on the same day. Whatever else the class-coverage rule in
+`renderFixBrief` is worth, it was not a hypothetical.
+
+*Fixed.* Both streams travel with the refusal, bounded the same way `provider.ts` bounds them.
+
+### Run 3, after the host was re-authenticated — the seat solved it and the clock threw it away
+
+`wcag drive` exit 1: **`claude fixer timed out after 980000ms (SIGTERM)`**. The seat had already
+succeeded. Its own oracle log, run 2 of its 4:
+
+```
+baseline: FAIL — tooltip[fail]: Label has an empty accessible description on focus
+fix     : PASS — tooltip[pass]: 1 action(s) in .Mos-FieldControl expose a non-empty accessible description on keyboard focus
+PASS — baseline FAILed and the fix arm PASSed
+```
+
+The timeout killed it before it emitted its REPORT block, so the driver has no story, no file list
+and no `siblings:` answer, and **the run is recorded as a failure while the working tree holds a
+passing fix.** The default comes from `defaultFixTimeoutMs(maxOracleRuns)` — derived from the
+oracle cap alone. A class-wide fix over 31 files is not what that number was sized for, and the
+budget caps were nowhere near: this stop was wall-clock, not money.
+
+**Not changed here.** Raising the cap trades money for completion and that is a decision with a
+price, not a defect to quietly patch.
+
+*One thing that worked.* The seat's first oracle attempt invented its own args string and got
+`--spec substrate.harnessUrl … does not match the URL computed from --port/--story/--args`. It read
+the refusal and corrected itself on attempt 2. The check that exists to stop a silent retarget also
+taught a seat something, at the cost of one run out of four.
+
+**What the seat produced, graded.** All three review findings addressed: `cloneElement` gone,
+`useId` in `Field.tsx`, and ~19 field types wired. Its id is
+`` `${field.id ?? field.name}-instruction-${reactId}` `` — character-for-character what a separate
+hand-written attempt reached independently, in the same file. Two attempts converging is the best
+evidence available here that it is the answer the reviewer wanted.
+
+Three defects in it, none of which any gate in this bot can see:
+
+1. **`FormFieldMatrix` destructures `instructionTextId` and never uses it.** A pure no-op, and
+   `'instructionTextId' is assigned a value but never used` fails the host repo's own
+   `linter.test.ts` — which runs inside `pnpm test`. **The seat never ran the host's tests**,
+   because the timeout killed it first.
+2. **`NumberTable` repeats the description on every cell of the grid.**
+3. **No custom-field guard.** `CustomFieldWrapper` renders no instruction text, so a custom field
+   now carries `aria-describedby` pointing at an element that is never rendered — a dangling
+   reference, which axe flags. Nothing in the loop asks the question, and the oracle loads a text
+   field, so it cannot see it.
+
+The third is worth naming precisely: **the class-coverage rule made the seat reach further, and
+reaching further created a new instance of the same class it could not check.** Wiring more field
+types is not the same as knowing which ones have somewhere for the id to point.
+
+### What is still open from this run
+
+- **The run never reached the fix seat.** `claude` needs an interactive re-login on the host. That
+  is a machine state, not a defect, but it is why there is no verdict on whether the new
+  class-coverage brief changes what the seat does.
+- **`baseline-oracle.txt` has no automated test.** `MosaicOracleRunner` reaches the acceptance
+  harness through a dynamic `import()` of `eval/mosaic/lib.mjs` with no injection seam, so there is
+  no way to drive it from a unit test without building and serving two storybooks. Written down
+  here rather than covered by a test that would only assert the call it cannot make.
 
 
 ## The rounds — measured findings, in order

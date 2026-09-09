@@ -1,0 +1,19 @@
+Title: Add aria-hidden="true" to CheckboxIcon decorative spans to fix WCAG SC 1.1.1
+
+The CheckboxIcon component renders decorative visual spans (StyledCheckboxIcon, StyledCheckboxOutline) that are unnecessarily exposed in the accessibility tree, causing screen readers to announce them alongside the checkbox state.
+
+When a screen reader encounters the Checkbox component, the inner decorative spans (which represent the visual appearance of the checkbox — the outline box and checkmark) are announced aloud in addition to the actual checkbox state communicated via the native input. This creates redundant and confusing announcements for screen reader users.
+
+The fix is to add aria-hidden="true" to the StyledCheckboxIcon wrapper in CheckboxIcon.tsx. This single attribute suppresses the entire icon subtree (StyledCheckboxIcon > StyledCheckboxOutline / MUI SvgIcons) from the accessibility tree, while leaving the sibling input[type="checkbox"] fully accessible. The outer span.MuiButtonBase-root (checkbox root) must NOT receive aria-hidden — doing so would hide the entire checkbox from AT.
+
+File to change:
+  containers/mosaic/src/components/Checkbox/CheckboxIcon.tsx
+
+Change:
+  <StyledCheckboxIcon aria-hidden="true">
+    ...
+  </StyledCheckboxIcon>
+
+This fix affects every usage of the Mosaic Checkbox component — DataView row selection, Form checkbox fields, and any consumer passing Checkbox directly.
+
+Reference: DMSMVR-4571

@@ -1,0 +1,5 @@
+{
+  "key": "pattern:generic-wrapper-has-no-aria-label",
+  "target": "the DataView list-display data cells — the <td> elements DataViewTr renders for each active column",
+  "asserts": "The DataView data <td> cells expose no aria-label, so a screen reader reads the cell's content once instead of repeating the column name the <th> header already announces."
+}

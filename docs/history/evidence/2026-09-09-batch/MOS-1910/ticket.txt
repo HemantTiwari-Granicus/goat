@@ -1,0 +1,16 @@
+Title: Form: focus first errored field (inputRef) when moveToError fires on submit failure
+
+When a user submits a form with validation errors, the Form component scrolls the first errored field into view but does not move keyboard focus to it. Screen reader users never hear the error announced, and keyboard users must Tab backwards from the Submit button to find the problem.
+
+This breaks WCAG SC 3.3.1 Error Identification (Level A). The supporting technique (SCR32) requires programmatic focus movement to the errored field or an error summary so assistive technology can announce it immediately.
+
+The fix is a one-line addition to the moveToError useEffect in Form.tsx. After the existing scrollTo call, call mount.inputRef?.focus(). A window.requestAnimationFrame wrapper (matching the pattern already used in the autoFocus effect) should be used to ensure the scroll animation does not race with the focus call.
+
+File to change:
+  containers/mosaic/src/components/Form/Form.tsx
+  Inside the useEffect that checks moveToError (around line 104-132), after scrollTo({ target: mount.fieldRef }), add:
+    window.requestAnimationFrame(() => { mount.inputRef?.focus(); });
+
+This change benefits every Form consumer automatically. No Apex-side changes are needed if this is implemented in Mosaic.
+
+Reference: DMSMVR-4203

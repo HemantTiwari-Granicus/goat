@@ -1,0 +1,38 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "ambiguous: This ticket bundles three separate, individually well-evidenced defects on the toggle control, each pointing at a different catalogue property: (1) the outer label has no htmlFor/id association with the input, so the control exposes no accessible name — matches act:e086e5; (2) checked is received but never forwarded to the native input, so once role=\"switch\" exists the required state/value is not exposed — closest to act:4e8ab6; (3) role=\"switch\" is entirely absent (announced as 'checkbox' instead of 'switch'), which is neither an invalid role token (act:674b10) nor a missing required state on an existing role — no key states 'wrong/missing role used'. No single key can state all three properties the ticket reports, and picking just one (e.g. e086e5) would silently drop the role and state defects the ticket equally documents with file-level evidence.",
+    "abstainKey": "abstain:ambiguous",
+    "abstentionCode": "ambiguous"
+  },
+  "attemptsUsed": 1,
+  "accounting": {
+    "kind": "model-calls",
+    "model": "claude",
+    "invocations": 1,
+    "telemetry": {
+      "rawTokens": {
+        "status": "measured",
+        "value": {
+          "inputTokens": 13488,
+          "outputTokens": 5893,
+          "cacheReadTokens": 4439,
+          "cacheWriteTokens": 17245
+        }
+      },
+      "costUsd": {
+        "status": "measured",
+        "value": 0.1422078
+      }
+    }
+  },
+  "providerIdentity": {
+    "binary": "claude",
+    "absolutePath": "/Users/shrinivas.shah/.nvm/versions/node/v24.16.0/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+    "version": "2.1.266 (Claude Code)",
+    "capturedAt": "2026-09-09T11:56:51.046Z"
+  }
+}

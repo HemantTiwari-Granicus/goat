@@ -1,0 +1,38 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "no-key: The core defect is that <a> elements rendered without an href expose no implicit ARIA role at all, so they are never recognized as links in the accessibility tree ('screen readers may report them as buttons or as non-interactive text'). That is a missing/incorrect ROLE-via-markup problem, not a missing accessible NAME — act:c487ae only asserts an existing link has a non-empty name, and none of the role-related keys (act:674b10, act:5c01ea, act:5f99a7, act:bc4a75) cover an implicit role failing to be established because a native attribute (href) is absent. The ticket also bundles several other distinct, specific defects with no matching key: an unnamed <nav> landmark needing aria-label (not the wrapper-must-have-no-label pattern, since a nav landmark is not the non-interactive generic wrapper that pattern targets, and the direction wanted is opposite), missing aria-current on the active item (no key asserts aria-current state), and div-vs-ul/li list semantics (SC 1.3.1 structural markup, not covered by act:bc4a75 which is about role-required children, not native list markup).",
+    "abstainKey": "abstain:no-key",
+    "abstentionCode": "no-key"
+  },
+  "attemptsUsed": 1,
+  "accounting": {
+    "kind": "model-calls",
+    "model": "claude",
+    "invocations": 1,
+    "telemetry": {
+      "rawTokens": {
+        "status": "measured",
+        "value": {
+          "inputTokens": 13302,
+          "outputTokens": 3449,
+          "cacheReadTokens": 4439,
+          "cacheWriteTokens": 16988
+        }
+      },
+      "costUsd": {
+        "status": "measured",
+        "value": 0.11654379999999999
+      }
+    }
+  },
+  "providerIdentity": {
+    "binary": "claude",
+    "absolutePath": "/Users/shrinivas.shah/.nvm/versions/node/v24.16.0/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe",
+    "version": "2.1.266 (Claude Code)",
+    "capturedAt": "2026-09-09T11:50:08.383Z"
+  }
+}

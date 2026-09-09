@@ -1,0 +1,5 @@
+{
+  "key": "pattern:dialog-focus-management",
+  "target": "the topmost (last) rendered MUI Drawer panel in the Drawers component, and the story control that opens it",
+  "asserts": "Pressing Escape while the topmost Drawer panel is open dismisses that panel. Focus stays inside the open panel while it is open, and returns to the control that opened it once it closes."
+}

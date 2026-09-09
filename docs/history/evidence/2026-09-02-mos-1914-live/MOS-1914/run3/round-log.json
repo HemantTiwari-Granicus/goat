@@ -1,0 +1,18 @@
+{
+  "round": 1,
+  "history": [],
+  "pending": [
+    {
+      "gate": "diff hygiene",
+      "subject": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1914-bot-run-1, base 5a5bad07",
+      "exitCode": 0,
+      "transcript": "diff hygiene — 4 file(s) changed (4 source), 5a5bad07...HEAD\n\nok    line endings — all 4 file(s) match 5a5bad07\nok    diff size — 23/6, 1.00x the whitespace-ignoring size\nok    stray artifacts — 0 added file(s) examined\n      This branch ADDED no file, so the check had nothing to be right about. That is a\n      quiet result, not a clean one.\nok    comments — 2 added comment line(s), threshold 8\nok    disabled code — no added line looks like commented-out code\nok    deprecations — no added line uses a deprecated name (184 names from 3 package(s): react, @mui/material, styled-components) — @mui/material, styled-components reached only through a local re-export (13 hop file(s) read)\n\nPASSED — no blocking hygiene finding. Warnings above still want a human."
+    },
+    {
+      "gate": "the acceptance oracle",
+      "subject": "story: formfields-formfieldadvancedselection--playground\nargs:  instructionText:Pick at least one category",
+      "exitCode": 0,
+      "transcript": "acceptance exit 0\n\nbaseline arm:\n  ok:       true\n  verdict:  FAIL\n  evidence: tooltip[fail]: Add has an empty accessible description on focus\n\nfix arm:\n  ok:       true\n  verdict:  PASS\n  evidence: tooltip[pass]: 1 action(s) in .Mos-FieldControl expose a non-empty accessible description on keyboard focus"
+    }
+  ]
+}

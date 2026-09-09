@@ -416,6 +416,38 @@ export function renderFixBrief(input: FixBriefInput): string {
   );
   out.push('');
 
+  out.push('## Fix the class, not the one instance the ticket names');
+  out.push('');
+  out.push(
+    'The oracle loads ONE story and checks ONE property. It goes green the moment the control the',
+    'ticket named passes, and it cannot see the other controls in this repository that carry the',
+    'same defect. A green oracle is therefore evidence about one instance, never about the class.',
+  );
+  out.push('');
+  out.push(
+    'Measured on MOS-1914, 2026-09-07. The fix wired the field description onto the one field type',
+    'the ticket named. Twenty other field types render that same description and got nothing. The',
+    'oracle was green, the hygiene gate was green, and the first human to read the pull request',
+    'asked about it in one sentence and sent the work back.',
+  );
+  out.push('');
+  out.push('So, before you report:');
+  out.push('');
+  out.push(
+    '1. Name the contract you changed — the prop, the attribute, the type, or the shared base',
+    '   component your edit touches.',
+    '2. Find every other place in the source that implements that same contract. Search for the',
+    '   type name, the prop name, the base component, or the sibling directories of the file you',
+    '   fixed.',
+    '3. Fix them too, or say in one line each why a sibling does not need the change.',
+  );
+  out.push('');
+  out.push(
+    '"The ticket only mentioned X" is not a reason. A ticket says where a human hit the defect. It',
+    'does not say where the defect lives.',
+  );
+  out.push('');
+
   out.push('## Check your own diff before you report');
   out.push('');
   out.push('```');
@@ -434,6 +466,13 @@ export function renderFixBrief(input: FixBriefInput): string {
   out.push('');
   out.push('- Match the host repo\'s idiom. Read neighbouring components before you choose a pattern.');
   out.push('  Check the neighbour is not stale: a prop a neighbour still uses can be deprecated.');
+  out.push('- **Edit the file that owns the element.** If your fix has to reach inside something the');
+  out.push('  file received as `children` — cloning it, injecting a prop into it, wrapping it — you');
+  out.push('  are editing the wrong file. Find where that element is constructed and change it there.');
+  out.push('  A reviewer reads a clone as the bot working around the architecture instead of using it.');
+  out.push('- **Use the framework\'s primitive before you hand-roll one.** Unique ids, refs, context:');
+  out.push('  if a neighbouring component already calls a hook for that job, call the same hook. A');
+  out.push('  hand-built id derived from a name collides the moment the same form renders twice.');
   out.push('- Minimal diff. Change what the defect requires and nothing else.');
   out.push('- No comments that explain your reasoning to a reviewer. The code is the artifact.');
   out.push('- Add or extend a test only where behaviour changed.');
@@ -453,8 +492,15 @@ export function renderFixBrief(input: FixBriefInput): string {
   out.push('oracle-exit: <the exit code of your LAST oracle run, or NOTRUN>');
   out.push('files: <comma-separated repo-relative paths you changed>');
   out.push('summary: <two sentences: what was broken, what you changed>');
+  out.push('siblings: <the contract you changed, then every other implementation of it and its state>');
   out.push('unreachable-reason: <only if story is NONE — see below>');
   out.push(REPORT_CLOSE);
+  out.push('');
+  out.push(
+    '**About `siblings`.** One line, and it is read. Name the contract, then each other place that',
+    'implements it, then whether you fixed it or why it did not need fixing. `NONE` here means "this',
+    'contract has exactly one implementation" — a claim, so only write it once you have searched.',
+  );
   out.push('');
   out.push(
     '**About `NONE`.** Abstaining is a first-class answer and it is better than a fix you cannot',
