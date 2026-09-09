@@ -232,15 +232,27 @@ describe('publishDraft — round 15 finding 5: a sanitised title reaches gh pr c
 });
 
 describe('publishDraft — probe test against the real environment (no injection)', () => {
-  it('never throws, and refuses politely: this repo has gh installed but no configured remote', async () => {
-    // Empirically: `gh` is present in this environment but `git remote -v` in
-    // this worktree prints nothing — DECISIONS' own premise, exercised for
-    // real rather than assumed. Tolerant of either refusal kind so this test
-    // stays true on a machine where gh is ALSO absent.
+  it('never throws, and always refuses politely for a real infrastructure reason', async () => {
+    // This calls the REAL publishDraft against process.cwd() (this repo) with
+    // no injected runProcess — whatever infrastructure this machine actually
+    // has decides which typed refusal comes back. Tolerant of every refusal
+    // kind that is a legitimate real-environment outcome here, not of any one
+    // premise about this machine's setup:
+    //   - 'gh-not-found' — the GitHub CLI is not on PATH.
+    //   - 'no-remote'    — the checkout has no configured remote.
+    //   - 'branch-mismatch' — the checkout has a remote and gh, but `prepared`
+    //     is a fixture: its `branchName` is a synthetic ticket-derived name
+    //     (see test/fixtures.ts / branch-name.ts) that will essentially never
+    //     match whatever branch is actually checked out (main, a feature
+    //     branch, whatever). That is expected here and on any other machine
+    //     with a real remote configured — it is not evidence of a bug.
+    // What this test must never reach is a push or a `gh pr create` against a
+    // real remote, so 'push-failed' / 'gh-pr-create-failed' / a true 'ok'
+    // result are deliberately NOT in this list.
     const result = await publishDraft(process.cwd(), prepared, { publish: true, runProcess: realRunProcess });
     expect(result.ok).toBe(false);
     if (!result.ok) {
-      expect(['gh-not-found', 'no-remote']).toContain(result.kind);
+      expect(['gh-not-found', 'no-remote', 'branch-mismatch']).toContain(result.kind);
     }
   });
 });
