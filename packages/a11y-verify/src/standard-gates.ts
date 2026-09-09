@@ -1,4 +1,7 @@
 import { createHash } from 'node:crypto';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { AT_VOCAB_VERSION } from '@wcag-bot/at-vocab';
 import type { Assertion, AssertionKind, AssertionSpec } from '@wcag-bot/assertion-spec';
 import type { Gate, GateId } from './types.js';
 import type { PageSession } from './substrate/playwright.js';
@@ -10,6 +13,7 @@ import { createContrastGate } from './gates/contrast.js';
 import { createAriaAtGate } from './gates/aria-at.js';
 import { createBehaviorGate } from './gates/behavior.js';
 import { createSimulatorGate } from './gates/simulator.js';
+import { hashModuleTree } from './verifier-version.js';
 
 /**
  * Which gate decides each assertion kind.
@@ -59,15 +63,45 @@ const VERIFIER_COMPOSITION = {
   pipelineOnly: ['G5'] as const,
 } as const;
 
+/**
+ * B14: `VERIFIER_COMPOSITION` alone names the oracle's *shape* — which gates
+ * exist and which kind each one decides — but not its *behavior*. Editing the
+ * logic inside a gate (a threshold, a selector, a scoring rule) changed what
+ * the oracle decided and moved `VERIFIER_VERSION` not at all, so two runs
+ * could report the same version while being graded by two different oracles.
+ *
+ * The fix folds in a content hash over every emitted module this package
+ * ships, discovered by walking `moduleRootDir()` — `dist/` in production,
+ * `src/` under vitest (different bytes, both correct: see `hashModuleTree`).
+ * `AT_VOCAB_VERSION` is folded in too, since the modelled-reader plane is
+ * part of what a run is graded by.
+ */
+function moduleRootDir(): string {
+  // `standard-gates.ts` sits at this package's own root (not in a
+  // subdirectory), so its own directory *is* the tree to walk — it already
+  // contains every gate under `gates/`, every substrate module, etc.
+  return dirname(fileURLToPath(import.meta.url));
+}
+
 function deriveVerifierVersion(): string {
-  const payload = JSON.stringify(VERIFIER_COMPOSITION);
+  const moduleHash = hashModuleTree(moduleRootDir());
+  const payload = JSON.stringify({
+    composition: VERIFIER_COMPOSITION,
+    atVocabVersion: AT_VOCAB_VERSION,
+    moduleHash,
+  });
   const hash = createHash('sha256').update(payload).digest('hex').slice(0, 12);
   return `oracle-${hash}`;
 }
 
 /**
- * Derived from the oracle's composition. Was frozen at `'0.0.1'` across 122
- * commits and 60+ gate fixes, which made re-measurement illegible.
+ * Derived from the oracle's composition AND the built bytes of every module
+ * it ships (B14). Was frozen at `'0.0.1'` across 122 commits and 60+ gate
+ * fixes, which made re-measurement illegible; the composition-only successor
+ * fixed that for shape changes but stayed blind to in-place gate edits — the
+ * single most common kind of change. This value is expected to move when the
+ * toolchain re-emits `dist/` (a TypeScript bump, say) — that is legitimate,
+ * not a regression.
  */
 export const VERIFIER_VERSION = deriveVerifierVersion();
 
