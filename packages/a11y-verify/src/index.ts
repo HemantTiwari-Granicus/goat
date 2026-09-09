@@ -298,18 +298,25 @@ export async function verify(opts: RunOptions): Promise<VerifyResult> {
   ];
 
   for (const gate of ordered) {
-    if (!gate.appliesTo(validated)) {
-      gates[gate.id] = {
-        gate: gate.id,
-        status: 'skipped',
-        assertions: [],
-        durationMs: 0,
-        detail: { reason: 'no assertions of a kind this gate can decide' },
-      };
-      continue;
-    }
     const gateStarted = clock();
     try {
+      // `appliesTo` used to run OUTSIDE this try — the one call in the loop
+      // that was not isolated. Every other gate integration bug (a bad
+      // result shape, a throw from `run`) already surfaces as an
+      // inconclusive gate result instead of taking the whole run down; a
+      // throwing `appliesTo` (a gate reading a spec field that is not
+      // there) escaped `verify()` entirely and produced no VerifyResult at
+      // all — failing precisely when the isolation promise mattered most.
+      if (!gate.appliesTo(validated)) {
+        gates[gate.id] = {
+          gate: gate.id,
+          status: 'skipped',
+          assertions: [],
+          durationMs: 0,
+          detail: { reason: 'no assertions of a kind this gate can decide' },
+        };
+        continue;
+      }
       const result = await gate.run({
         spec: validated,
         ...(opts.baseline ? { baseline: opts.baseline } : {}),

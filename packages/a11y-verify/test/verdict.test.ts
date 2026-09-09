@@ -96,6 +96,32 @@ describe('verdict precedence', () => {
     expect(d.reasons.join(' ')).toMatch(/escalate rather than retry/);
   });
 
+  // P0b-4: step 1 (the broken-gate path above) hand-built its own regression
+  // reasons and only carried newViolations and axTreeDiff forward, silently
+  // dropping unitTests/visualDiff/unresolvedIncomplete — the exact three kinds
+  // step 2b, twenty lines below, already knows how to report. A run with
+  // failing unit tests plus one crashed gate must not escalate as if the unit
+  // tests were never touched.
+  it('a broken gate still surfaces a failing-unit-tests regression the OTHER gates measured', () => {
+    const d = computeVerdict({
+      gates: {
+        G2a: {
+          gate: 'G2a',
+          status: 'inconclusive',
+          assertions: [],
+          durationMs: 1,
+          detail: { error: 'harness did not load' },
+        },
+      },
+      target: [outcome({ assertionId: 'a1', status: 'pass' })],
+      regression: regression({ unitTests: 'fail' }),
+      expectedAssertionIds: ['a1'],
+      regressionExpectation: 'not-expected',
+    });
+    expect(d.verdict).toBe('INCONCLUSIVE');
+    expect(d.reasons.join(' ')).toMatch(/unit tests failed/);
+  });
+
   it('FAILs on a failing assertion', () => {
     const d = computeVerdict({
       gates: {},
@@ -221,6 +247,25 @@ describe('gate isolation', () => {
     expect(result.gates.G3?.detail?.['error']).toBe('simulator crashed');
   });
 
+  // P0b-5: `appliesTo` used to run OUTSIDE the per-gate try/catch, so a gate
+  // reading a spec field that is not there (an integration bug, not a page
+  // defect) escaped `verify()` entirely instead of producing an inconclusive
+  // VerifyResult — the one place the isolation promise mattered most.
+  it('a throwing appliesTo() becomes an inconclusive gate result, not an escape from verify()', async () => {
+    const boom: Gate = {
+      id: 'G4',
+      mutatesPage: false,
+      appliesTo: () => {
+        throw new Error('spec has no such field');
+      },
+      run: async () => ({ gate: 'G4', status: 'pass', assertions: [], durationMs: 0 }),
+    };
+    const result = await verify({ spec, gates: [boom] });
+    expect(result.verdict).toBe('INCONCLUSIVE');
+    expect(result.gates.G4?.status).toBe('inconclusive');
+    expect(result.gates.G4?.detail?.['error']).toBe('spec has no such field');
+  });
+
   it('skips gates with nothing to decide', async () => {
     const skipped: Gate = { id: 'G7', mutatesPage: false, appliesTo: () => false, run: async () => ({ gate: 'G7', status: 'pass', assertions: [], durationMs: 0 }) };
     const result = await verify({
@@ -290,5 +335,26 @@ describe('feedback to the fixer', () => {
     expect(madeProgress(worse, failing)).toBe(true);
     expect(madeProgress(failing, failing)).toBe(false);
     expect(madeProgress(failing, worse)).toBe(false);
+  });
+
+  // P0b-6: a patch that makes the target selector stop matching (a rename, a
+  // moved wrapper) turns `fail` into `inapplicable`, not into evidence the
+  // defect is gone. `collapseNodes` and `computeVerdict` step 5 both already
+  // treat `inapplicable` as undecided; `countFailing` must agree, or a broken
+  // selector reads as a fixed one and `madeProgress` reports progress on a
+  // patch that broke the target instead of fixing it.
+  it('does not count a fail-turned-inapplicable as progress — a vanished selector is not a fix', () => {
+    const brokeTheSelector = {
+      ...failing,
+      target: [
+        outcome({
+          assertionId: 'nameNotEmpty',
+          status: 'inapplicable',
+          reason: 'selector matched no nodes',
+        }),
+      ],
+    };
+    expect(countFailing(brokeTheSelector)).toBe(1);
+    expect(madeProgress(failing, brokeTheSelector)).toBe(false);
   });
 });
