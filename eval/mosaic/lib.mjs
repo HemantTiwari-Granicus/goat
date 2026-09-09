@@ -27,6 +27,11 @@ export const EXIT_CODES = Object.freeze({
   FIX_STILL_FAILS: 4,
   INCONCLUSIVE: 5,
   CLEANUP_FAILED: 6,
+  // 7 is deliberately skipped: `scripts/fix-oracle.mjs` passes this harness's
+  // exit code through unchanged and reserves 7 for its own CAP_SPENT, so reusing
+  // it would make "the fix regressed" indistinguishable from "the run cap is
+  // spent" to the seat that reads the wrapper.
+  REGRESSED: 8,
 });
 
 const KNOWN_VERDICTS = new Set(['PASS', 'FAIL', 'INCONCLUSIVE']);
@@ -469,6 +474,116 @@ export function decideOutcome({ baseline, fix }) {
   };
 }
 
+/**
+ * Cross-arm accessibility regression: did the FIX arm introduce a violation
+ * OUTSIDE the target subtree that the BASELINE arm did not have?
+ *
+ * This is the acceptance-harness analogue of G5. G5 compares a before-scan and
+ * an after-scan of ONE page across a patch; here the "before" and "after" are
+ * two separate git checkouts — the baseline arm and the fix arm — each scanned
+ * by `runGateReal` with `scanForRegression`, which keys every finding by content
+ * via `identifyFinding` (ADR 0002) and marks whether it lies inside the target
+ * subtree. Findings inside the target are the ticket's own subject — the fix is
+ * allowed to change them — so only NEW findings OUTSIDE it count as a regression.
+ *
+ * The diff itself reuses G5's own `newFindings` / `rulesThatGrew` — imported
+ * dynamically so the browser-free parts of this module (arg parsing, the
+ * exit-code mapping) do not pull the oracle package into their import graph, the
+ * same reason `runGateReal` imports it dynamically.
+ *
+ * Returns one of, and never a bare boolean — "we did not look" must be its own
+ * state, distinct from "we looked and it was clean":
+ *   - { measured: false, regressed: false, reason }  — the two arms could not be
+ *     compared (a scan errored, the scopes differ, the scope covers the whole
+ *     document, or the target matched nothing). Fail closed: the caller must NOT
+ *     turn this into a PASS.
+ *   - { measured: true, regressed: false, ... }      — measured and clean.
+ *   - { measured: true, regressed: true, granularity, newFindings } — regression.
+ */
+export async function decideRegression({ baseline, fix }) {
+  const before = baseline?.regressionScan;
+  const after = fix?.regressionScan;
+
+  const unmeasurable = (reason) => ({ measured: false, regressed: false, reason });
+
+  if (!before || !Array.isArray(before.findings)) {
+    return unmeasurable(
+      `the baseline arm produced no comparable regression scan${before?.scanError ? `: ${before.scanError}` : ''}`,
+    );
+  }
+  if (!after || !Array.isArray(after.findings)) {
+    return unmeasurable(
+      `the fix arm produced no comparable regression scan${after?.scanError ? `: ${after.scanError}` : ''}`,
+    );
+  }
+
+  // Two scans that partitioned the page differently are not comparable — the
+  // same guard G5 makes. A different exemption in the two arms makes anything
+  // newly exempt read as "removed" and hides anything genuinely new inside it.
+  if (before.intendedScope !== after.intendedScope) {
+    return unmeasurable(
+      `the two arms were scanned with different intended scopes ` +
+        `(baseline ${JSON.stringify(before.intendedScope)}, fix ${JSON.stringify(after.intendedScope)})`,
+    );
+  }
+
+  // A scope covering the whole document leaves no "outside" to compare, so a
+  // clean result would mean nothing. This is G5's own shipped-with defect; the
+  // component specs this harness runs scope to a specific selector, but fail
+  // closed if one ever does not.
+  if (before.coversDocument || after.coversDocument) {
+    return unmeasurable(
+      `the target subtree ${JSON.stringify(after.intendedScope)} covers the whole scanned ` +
+        `document, so there is no region outside it in which to detect a regression`,
+    );
+  }
+
+  // A target selector that matched nothing marks nothing, so the fix's own
+  // intended change would land in the "outside" set and be blamed as collateral
+  // — the false-FAIL twin of the vacuous PASS.
+  if (after.intendedScope !== null && (before.scopeMatched === 0 || after.scopeMatched === 0)) {
+    return unmeasurable(
+      `the target subtree ${JSON.stringify(after.intendedScope)} matched no element ` +
+        `(baseline ${before.scopeMatched}, fix ${after.scopeMatched})`,
+    );
+  }
+
+  const outsideBefore = before.findings.filter((f) => !f.inTargetScope);
+  const outsideAfter = after.findings.filter((f) => !f.inTargetScope);
+  const identifiable = before.allIdentifiable && after.allIdentifiable;
+
+  // Reuse G5's diff helpers rather than restate them: the node-level multiset
+  // difference and the rule-level count-growth backstop are exactly ADR 0002's
+  // options 1 and 4, and re-deriving axe's own delta here is the "restated axe
+  // data" trap this repo has paid for before.
+  const { newFindings, rulesThatGrew } = await import('@wcag-bot/a11y-verify');
+
+  if (identifiable) {
+    const added = newFindings(outsideBefore, outsideAfter);
+    return added.length === 0
+      ? { measured: true, regressed: false, granularity: 'node', newFindings: [] }
+      : {
+          measured: true,
+          regressed: true,
+          granularity: 'node',
+          newFindings: added.map((f) => f.identity.descriptor),
+        };
+  }
+
+  // At least one finding could not be told apart from a same-shaped sibling, so
+  // node-level diffing would be guesswork; per-rule count growth cannot name the
+  // node but cannot be fooled by renumbering either.
+  const grew = rulesThatGrew(outsideBefore, outsideAfter);
+  return grew.length === 0
+    ? { measured: true, regressed: false, granularity: 'rule', newFindings: [] }
+    : {
+        measured: true,
+        regressed: true,
+        granularity: 'rule',
+        newFindings: grew.map((g) => `${g.ruleId}: ${g.before} -> ${g.after}`),
+      };
+}
+
 // ---- process / network plumbing (the fakeable seam) -----------------------
 
 function runCommand(cmd, args, { cwd, log, timeoutMs } = {}) {
@@ -644,9 +759,8 @@ async function waitForPortFree(port, timeoutMs = 10_000, intervalMs = 300) {
 }
 
 async function runGateReal(spec) {
-  const { PlaywrightSubstrate, createStandardGates, verify, substrateUrl, applySetup } = await import(
-    '@wcag-bot/a11y-verify'
-  );
+  const { PlaywrightSubstrate, createStandardGates, verify, substrateUrl, applySetup, scanForRegression } =
+    await import('@wcag-bot/a11y-verify');
   const substrate = new PlaywrightSubstrate();
   try {
     const session = await substrate.open(spec);
@@ -661,7 +775,35 @@ async function runGateReal(spec) {
         await applySetup(session.page, spec.substrate.setup);
       };
       const result = await verify({ spec, run: 'unpatched', gates: createStandardGates(session, { reset }) });
-      return { verdict: result.verdict, evidence: formatEvidence(result), raw: result };
+
+      // Cross-arm accessibility-regression scan.
+      //
+      // `verify()` above is a SINGLE-STATE oracle: within one arm's own git
+      // checkout there is no before/after, which is exactly why `run:
+      // 'unpatched'` is honest here and why G5 (the delta gate) is not in
+      // `createStandardGates`. But the regression THIS harness must catch is a
+      // cross-CHECKOUT one — a fix that clears the target FAIL yet adds a new
+      // violation somewhere else on the page. No single arm's verdict can see
+      // it. So each arm scans its own rendered page the way G5 does
+      // (`scanForRegression` keys every finding by content via `identifyFinding`
+      // — ADR 0002 — and marks whether it lies inside the target subtree), and
+      // `decideRegression` in `runAcceptance` diffs the two arms' scans.
+      //
+      // Reset first: the mutating gates above (G3/G6) leave the page driven, so
+      // an unreset scan would compare the two arms in different post-gate states
+      // and manufacture a difference that is the verifier's own doing.
+      let regressionScan;
+      try {
+        await reset();
+        regressionScan = await scanForRegression(session, spec.target.selector);
+      } catch (err) {
+        // A scan that could not run is "we did not look", never "clean". It
+        // travels as a `scanError` so `decideRegression` fails closed rather
+        // than letting an unmeasured arm reach a PASS.
+        regressionScan = { scanError: err instanceof Error ? err.message : String(err) };
+      }
+
+      return { verdict: result.verdict, evidence: formatEvidence(result), raw: result, regressionScan };
     } finally {
       await session.close();
     }
@@ -766,6 +908,13 @@ export async function runArm({ armName, ref, opts, spec, deps }) {
         verdict: result.verdict,
         evidence: result.evidence,
         ...(('raw' in result && result.raw !== undefined) ? { raw: result.raw } : {}),
+        // Carried the same way `raw` is — only when present — so an arm run
+        // against a fake `runGate` that reports no scan stays byte-identical to
+        // its old shape, while the real `runGateReal` always supplies one and
+        // `decideRegression` gets both arms' evidence.
+        ...(('regressionScan' in result && result.regressionScan !== undefined)
+          ? { regressionScan: result.regressionScan }
+          : {}),
         teardownFailures,
       };
     } catch (err) {
@@ -811,8 +960,39 @@ export async function runAcceptance(opts, deps) {
     const spec = resolveSpec(opts);
     const baseline = await runArm({ armName: 'baseline', ref: opts.baselineRef, opts, spec, deps });
     const fix = await runArm({ armName: 'fix', ref: opts.fixRef, opts, spec, deps });
-    const { code, message } = decideOutcome({ baseline, fix });
-    return { spec, baseline, fix, code, message };
+    let { code, message } = decideOutcome({ baseline, fix });
+    let regression;
+
+    // The acceptance oracle reaches SUCCESS only when the baseline FAILed and
+    // the fix arm PASSed — exactly the moment a fix could ship, and exactly
+    // where ~30% of LLM patches introduce a NEW violation elsewhere on the page
+    // that neither arm's own verdict can see (packages/a11y-verify/src/types.ts).
+    // So a would-be PASS is not final until the cross-arm regression check runs.
+    // Every other outcome is already not-a-PASS, so it needs no overlay.
+    if (code === EXIT_CODES.SUCCESS) {
+      regression = await decideRegression({ baseline, fix });
+      if (regression.regressed) {
+        code = EXIT_CODES.REGRESSED;
+        message =
+          `REGRESSION — baseline FAILed and the fix arm PASSed, but the fix introduced ` +
+          `${regression.newFindings.length} new accessibility violation(s) outside the target ` +
+          `subtree (${regression.granularity}-level): ${regression.newFindings.join('; ')}. ` +
+          `A fix that resolves its target but breaks something else on the page is not a PASS.`;
+      } else if (!regression.measured) {
+        // An unmeasured regression can never accompany a PASS — the same rule
+        // `verdict.ts` enforces for a single `verify()`. Abstain, do not ship.
+        code = EXIT_CODES.INCONCLUSIVE;
+        message =
+          `INCONCLUSIVE — baseline FAILed and the fix arm PASSed, but the cross-arm regression ` +
+          `check could not run, so "no new violations" is unmeasured, not clean: ${regression.reason}`;
+      } else {
+        message =
+          'PASS — baseline FAILed, the fix arm PASSed, and the cross-arm regression check found ' +
+          'no new accessibility violations outside the target subtree';
+      }
+    }
+
+    return { spec, baseline, fix, code, message, regression };
   } finally {
     activeResources.deps = null;
     activeResources.port = null;
