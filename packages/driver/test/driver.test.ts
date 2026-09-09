@@ -182,9 +182,17 @@ describe('the happy path', () => {
     ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
     const outcome = await driver.run();
     expect(outcome.state).toBe('REVIEWING');
+    // G8 — gates, refuter, judgment — never ran on this path.
     expect(ports.gates.ran).toEqual([]);
     expect(ports.refuter.calls).toBe(0);
     expect(ports.judgment.calls).toBe(0);
+    // P0b-2 (docs/history/sessions/2026-09-09-pipeline-audit.md): before the
+    // fix, #outcome() printed "G8 clean" here despite none of G8 having run.
+    // The status and reason must now say the run stopped before G8, not that
+    // G8 passed.
+    expect(outcome.status).toBe('stopped-after-evidence');
+    expect(outcome.reason).not.toMatch(/G8 clean/);
+    expect(outcome.reason).toMatch(/G8 was NOT run/);
   });
 });
 
