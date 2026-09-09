@@ -182,11 +182,44 @@ export const AxExpectationSchema = z
           'namePattern cannot match any string, so the assertion can never pass — ' +
           'the fix loop would exhaust its budget against an unreachable goal',
       }),
-    state: z.record(z.string(), z.unknown()).optional(),
+    /**
+     * `state: { haspopup: '' }` (or any key) would stringify to `''`, exactly
+     * like a state the node never carries at all — `ax/node.ts` compares with
+     * `String(got ?? '') !== String(want)`, so an absent state and an
+     * empty-string expectation are indistinguishable there and the assertion
+     * would pass vacuously against a node with no such state whatsoever.
+     * Measured 2026-09-09 for a key already inside `ARIA_SNAPSHOT_STATES`
+     * (`checked`), where an earlier fix covering only keys outside that set
+     * left the hole open. Same shape as `namePattern` matching `''` above —
+     * rejected here, at the boundary, rather than trusted to the comparer.
+     */
+    state: z.record(z.string(), z.unknown()).optional().refine(
+      (s) => s === undefined || !Object.values(s).some((v) => v === ''),
+      {
+        message:
+          'a state value is the empty string, which stringifies the same as an absent ' +
+          "state and would pass vacuously against a node that never carries that state — " +
+          'use the real value (e.g. "true"/"false") or drop the key',
+      },
+    ),
     /** Accessible description. Requires CDP — the ARIA snapshot omits it. */
     description: z.string().optional(),
-    /** Range value. Requires CDP — the ARIA snapshot has no value fields. */
-    value: z.union([z.string(), z.number()]).optional(),
+    /**
+     * Range value. Requires CDP — the ARIA snapshot has no value fields.
+     *
+     * `''` is rejected for the same reason an empty `state` value is: the
+     * comparer stringifies an absent `node.value` to `''` too, so `value: ''`
+     * would pass vacuously against a node with no value at all.
+     */
+    value: z
+      .union([z.string(), z.number()])
+      .optional()
+      .refine((v) => v === undefined || v !== '', {
+        message:
+          'value is the empty string, which stringifies the same as an absent value and ' +
+          'would pass vacuously against a node with no value at all — assert the real value ' +
+          'or drop this expectation',
+      }),
   })
   .strict()
   .refine((v) => Object.keys(v).length > 0, {
