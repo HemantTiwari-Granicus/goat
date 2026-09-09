@@ -186,6 +186,81 @@ describe('G8 — count and attributePresent', () => {
     expect(wrong.status).toBe('fail');
     expect(wrong.actual).toMatch(/expected "navigation"/);
   });
+
+  /**
+   * Measured false-PASS (2026-09-09). `attributePresent: { x: null }` means
+   * "present, any value" — but the gate only checked `!== null`, so an empty
+   * or whitespace-only attribute counted as present. A screen reader gets no
+   * accessible name from `aria-label=""`, so a fix seat could satisfy "add an
+   * accessible name" with a blank attribute and collect a green oracle.
+   *
+   * Fixed semantics: `{ x: null }` now means "present AND non-blank". An
+   * explicit empty string in the spec — `{ x: '' }` — still passes on an
+   * empty attribute, so the legitimate `alt=""` decorative idiom survives.
+   */
+  it('rejects a blank value where the spec asked for "present, any value"', async () => {
+    await session.page.evaluate(() => {
+      const empty = document.createElement('button');
+      empty.id = 'g8-blank-label-empty';
+      empty.setAttribute('aria-label', '');
+      empty.textContent = 'X';
+      document.body.appendChild(empty);
+
+      const whitespace = document.createElement('button');
+      whitespace.id = 'g8-blank-label-whitespace';
+      whitespace.setAttribute('aria-label', '   ');
+      whitespace.textContent = 'Y';
+      document.body.appendChild(whitespace);
+
+      const named = document.createElement('button');
+      named.id = 'g8-blank-label-named';
+      named.setAttribute('aria-label', 'Save');
+      named.textContent = 'Z';
+      document.body.appendChild(named);
+    });
+
+    const empty = await runDom({
+      kind: 'dom', id: 'blank', selector: '#g8-blank-label-empty',
+      expect: { attributePresent: { 'aria-label': null } },
+    });
+    const whitespace = await runDom({
+      kind: 'dom', id: 'blank', selector: '#g8-blank-label-whitespace',
+      expect: { attributePresent: { 'aria-label': null } },
+    });
+    const named = await runDom({
+      kind: 'dom', id: 'named', selector: '#g8-blank-label-named',
+      expect: { attributePresent: { 'aria-label': null } },
+    });
+
+    expect(empty.status).toBe('fail');
+    expect(empty.actual).toMatch(/present but blank/);
+    expect(whitespace.status).toBe('fail');
+    expect(whitespace.actual).toMatch(/present but blank/);
+    // A real, non-blank value must still pass — the fix must not turn
+    // `{ x: null }` into a stricter-than-intended check.
+    expect(named.status).toBe('pass');
+  });
+
+  /**
+   * `alt=""` is the legitimate decorative-image idiom, and a spec that asks
+   * for it explicitly (`attributePresent: { alt: '' }`, not `null`) must keep
+   * passing against an empty attribute — only the `null` ("any value") case
+   * gains the non-blank requirement.
+   */
+  it('still passes an explicit empty-string expectation against alt=""', async () => {
+    await session.page.evaluate(() => {
+      const img = document.createElement('img');
+      img.id = 'g8-decorative-alt';
+      img.setAttribute('alt', '');
+      img.setAttribute('src', 'x.png');
+      document.body.appendChild(img);
+    });
+    const o = await runDom({
+      kind: 'dom', id: 'decorative', selector: '#g8-decorative-alt',
+      expect: { attributePresent: { alt: '' } },
+    });
+    expect(o.status).toBe('pass');
+  });
 });
 
 describe('mustExist (DMSMVR-4196)', () => {

@@ -2,6 +2,24 @@ import { assertionsOfKind, type AssertionSpec } from '@wcag-bot/assertion-spec';
 import type { Gate, GateContext, GateResult, AssertionOutcome } from '../types.js';
 import type { PageSession } from '../substrate/playwright.js';
 
+// The same invisible-codepoint set `@wcag-bot/job-report`'s schema and
+// `@wcag-bot/project-profile` each restate (see
+// `packages/project-profile/src/profile.ts` for the full reasoning). A plain
+// `.trim()` lets eleven invisible-but-not-whitespace codepoints through — a
+// lone `U+200B` ZERO WIDTH SPACE survives `.trim()` unchanged — which is the
+// exact defect CLAUDE.md's history records for `nonBlank`. Restated rather
+// than imported: neither package exports this helper, and a dependency on a
+// whole schema module to reach one private validator would couple two
+// unrelated packages for nothing. If the alphabet ever changes, all three
+// copies change together — this comment is the link.
+const EXTRA_BLANK_CODE_POINTS = [0x180e, 0x3164, 0x2800].map((cp) => String.fromCodePoint(cp)).join('');
+const INVISIBLE = new RegExp(`[\\s\\p{Cf}\\p{Cc}${EXTRA_BLANK_CODE_POINTS}]`, 'gu');
+
+/** True for a string that is empty, whitespace-only, or made only of codepoints that render as nothing. */
+function isBlank(v: string): boolean {
+  return v.replace(INVISIBLE, '').length === 0;
+}
+
 /**
  * G8 — DOM-level properties.
  *
@@ -173,10 +191,34 @@ async function evaluate(session: PageSession, a: DomAssertion): Promise<Assertio
   for (const [name, want] of Object.entries(expect.attributePresent ?? {})) {
     found.forEach((el, i) => {
       const got = el.attrs[name];
-      if (got === null) missing.push(`${describe(i)} is missing ${name}`);
-      // `null` in the spec means "present, any value" — an explicit string
-      // demands that exact value.
-      else if (want !== null && got !== want) {
+      // `noUncheckedIndexedAccess` types this access as `string | null |
+      // undefined`; `undefined` cannot occur at runtime (`name` is always one
+      // of the keys `attrs` was built from, above), but the `=== undefined`
+      // arm narrows `got` to `string` for the blank check below regardless.
+      if (got === null || got === undefined) {
+        missing.push(`${describe(i)} is missing ${name}`);
+        return;
+      }
+      // `null` in the spec means "present, any value" — but a blank value
+      // (empty, or made only of whitespace / invisible codepoints) gives an
+      // assistive technology nothing to announce, so it is a distinct
+      // failure, never a pass. Measured 2026-09-09: `aria-label=""` and
+      // `aria-label="   "` both satisfied this check, so a fix seat could
+      // add a blank accessible name and collect a green oracle.
+      //
+      // A spec that genuinely wants to allow an empty value — the legitimate
+      // `alt=""` decorative idiom — must ask for it explicitly with the exact
+      // string `''`, which takes the exact-match branch below instead of this
+      // one, and passes on `got === ''`.
+      if (want === null) {
+        if (isBlank(got)) {
+          missing.push(
+            `${describe(i)} has ${name}="${got}" — present but blank, which is not a value`,
+          );
+        }
+        return;
+      }
+      if (got !== want) {
         missing.push(`${describe(i)} has ${name}="${got}", expected "${want}"`);
       }
     });
