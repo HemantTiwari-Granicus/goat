@@ -4,8 +4,7 @@
  * `createFixBranch` and `publishDraft` both go through this rather than
  * calling `node:child_process` directly, so `publishDraft`'s tests can inject
  * a double that records exact argv without touching a real `git`/`gh` binary
- * or the network — this repo has no remote, so there is no real remote to
- * test `publishDraft` against even if a test wanted to.
+ * or the network.
  *
  * Never a shell: `shell: false` and an argv array throughout this package, so
  * a ticket title or a file path containing a space, a quote, or a `$(...)`

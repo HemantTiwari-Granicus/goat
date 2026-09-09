@@ -181,7 +181,7 @@ the build if this is violated.
 
 ## Open questions
 
-- **No git remote.** The project exists on one disk plus `~/wcag-bot-backups/*.bundle`.
+- **Git remote now configured.** The project is backed up at `origin` (https://github.com/shrishah05/goat.git) and also at `~/wcag-bot-backups/*.bundle`.
 - **The ledger denominator is zero** — five sv-mosaic fixes are built and reviewed by Shri
   (2026-08-21, 5/5 approved on substance, zero false passes), but unpushed and un-QE'd. Every
   sequencing decision is provisional until that changes. **Three of the five carry an oracle

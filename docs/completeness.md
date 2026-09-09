@@ -168,11 +168,11 @@ Three consequences:
 `eval/phase1/cases/*.diff` (human diffs) · `eval/phase1/tickets/*.json` (Jira text) ·
 `eval/phase1/measure.mjs` (the instrument).
 
-**Committed deliberately, and the repo has no remote.** `tickets/*.json` is internal Jira prose and
+**Committed deliberately.** `tickets/*.json` is internal Jira prose and
 `cases/*.diff` is proprietary Apex source. Both are committed because the eval set *is* the evidence and
-the measurement must be reproducible — the same reasoning as pinning the ACT corpus. **If a remote is ever
-added, that is the moment to decide whether these move to a private store**; do not let it happen by
-default.
+the measurement must be reproducible — the same reasoning as pinning the ACT corpus. **A remote has now been
+configured; the proprietary artifacts in this set should have been moved to a private store beforehand,
+and that decision is now overdue.**
 
 `DMSMVR-3227` was pulled from the set on inspection — it is Playwright coverage work, not an
 accessibility fix, and was surfaced only by a keyword false positive.
