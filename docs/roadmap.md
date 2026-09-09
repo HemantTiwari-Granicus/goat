@@ -211,8 +211,7 @@ each item re-checked on 2026-08-15 — the ones that had become false were dropp
 
 ## Still open, stated plainly
 
-- **No git remote.** The entire project exists on one disk plus `~/wcag-bot-backups/*.bundle`.
-  Creating one publishes the repo, so it needs Shri's call.
+- **Git remote now configured** at `origin` (https://github.com/shrishah05/goat.git). The project is also backed up at `~/wcag-bot-backups/*.bundle`.
 - **CLAUDE.md has not been slimmed.** Its traps ledger (~80% of 570 lines) still belongs in a
   `docs/traps.md`. Judgment work, deliberately left for review.
 - **`packages/dossier` and `packages/driver` are unwired** — delivered as ports and fakes, not

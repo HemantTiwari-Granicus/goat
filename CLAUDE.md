@@ -181,7 +181,13 @@ the build if this is violated.
 
 ## Open questions
 
-- **No git remote.** The project exists on one disk plus `~/wcag-bot-backups/*.bundle`.
+- **A git remote exists now, and it is not a backup.** `origin` is
+  https://github.com/shrishah05/goat.git, **private**. But the last push was 2026-08-25 and local
+  `main` is **8 commits ahead** of `origin/main`, so everything since 2026-09-01 — B3, the first
+  live `wcag drive` run, the #998 review work and today's — exists on one disk plus
+  `~/wcag-bot-backups/*.bundle`, exactly as before. Treat the single-disk risk as reduced for old
+  history and unchanged for recent work. Do not read "a remote exists" as "it is backed up"; check
+  `git rev-list --count origin/main..main` before believing either.
 - **The ledger denominator is zero** — five sv-mosaic fixes are built and reviewed by Shri
   (2026-08-21, 5/5 approved on substance, zero false passes), but unpushed and un-QE'd. Every
   sequencing decision is provisional until that changes. **Three of the five carry an oracle

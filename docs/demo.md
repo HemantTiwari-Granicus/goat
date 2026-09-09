@@ -380,8 +380,8 @@ there. On Windows, run the same script with `--wsl` instead — see
 - **Live Jira.** §4 above uses `FileJiraTransport` against local fixtures. `HttpJiraTransport` exists
   and takes the same calls; nothing has pointed it at a real Jira instance yet.
 - **A real PR.** `wcag prepare-pr` defaults to a local markdown artifact only. `--publish` pushes and
-  opens a **draft** PR via `gh`; this checkout has no remote wired for that, and whether to wire one is
-  a decision nobody has made — see HANDOFF's opening line.
+  opens a **draft** PR via `gh`; the demo does not exercise the `--publish` path, so the real remote
+  is not used — see HANDOFF's opening line.
 - **Verifying a live app behind a login.** `PlaywrightSubstrate` calls `newContext()` with no options,
   so it carries neither a stored session nor an ignored TLS error. The one live-Apex run this project
   has done injected its own `openSession`; the library still needs this generally.

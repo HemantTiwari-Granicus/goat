@@ -4,8 +4,8 @@ Step 5 of the product goal, "raise a PR": turns a `PR-READY` outcome from
 `@wcag-bot/runner`'s `runTicket` into a branch, a commit, and a PR artifact.
 
 **Local-only by default.** Nothing is pushed anywhere unless a caller opts in.
-This repository has no remote and publishing to a real one is a decision
-nobody has made — see `DECISIONS` in the project root's session notes.
+Publishing to the configured remote is opt-in and always produces a draft PR —
+see `DECISIONS` in the project root's session notes.
 
 ## The four operations
 
@@ -47,9 +47,9 @@ publishDraft(repoDir, prepared, { publish: true, ... })   OPT-IN ONLY
 4. **`publishDraft(repoDir, prepared, opts)`** — opt-in only
    (`opts.publish === true`, re-checked internally rather than trusted from
    the caller). Probes `gh` presence and a configured remote; refuses
-   (returns `{ ok: false, kind, reason }`, never throws — this is an ordinary,
-   expected outcome in an environment with no remote wired up, not a caller
-   error) when either is missing. When both are present: pushes the fix
+   (returns `{ ok: false, kind, reason }`, never throws — this handles the
+   case where either is missing gracefully, not as a caller error) when either
+   is missing. When both are present: pushes the fix
    branch and runs `gh pr create --draft`. **`--draft` is unconditional** —
    there is no code path that omits it, and there is no merge command
    anywhere in this package.

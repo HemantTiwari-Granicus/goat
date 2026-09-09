@@ -8,8 +8,8 @@
  * union (mirroring `@wcag-bot/runner`'s own `ApplyOutcome`/`RevertOutcome`)
  * instead of throwing the way `preparePullRequest`/`createFixBranch` do.
  *
- * This repository has no remote, so there is no real remote to test this
- * against here — covered instead by an injected `RunProcess` double that
+ * An injected `RunProcess` double handles testing the push and PR operations,
+ * bypassing the need for a real remote — covered by assertions on exact argv
  * asserts exact argv (`test/publish.test.ts`), plus a probe test for each of
  * the two refusal paths.
  *

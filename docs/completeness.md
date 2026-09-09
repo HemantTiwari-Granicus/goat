@@ -168,11 +168,15 @@ Three consequences:
 `eval/phase1/cases/*.diff` (human diffs) · `eval/phase1/tickets/*.json` (Jira text) ·
 `eval/phase1/measure.mjs` (the instrument).
 
-**Committed deliberately, and the repo has no remote.** `tickets/*.json` is internal Jira prose and
+**Committed deliberately.** `tickets/*.json` is internal Jira prose and
 `cases/*.diff` is proprietary Apex source. Both are committed because the eval set *is* the evidence and
-the measurement must be reproducible — the same reasoning as pinning the ACT corpus. **If a remote is ever
-added, that is the moment to decide whether these move to a private store**; do not let it happen by
-default.
+the measurement must be reproducible — the same reasoning as pinning the ACT corpus. **The decision this
+paragraph called for was never made — it happened by default.** A remote was added and pushed on
+2026-08-25, and `git ls-tree -r --name-only origin/main | grep eval/jira-tiers/tickets/` returns **37
+files** of internal Jira prose now sitting on it. The mitigating fact is that `origin`
+(https://github.com/shrishah05/goat.git) is **private**, so this is a change of trust boundary, not a
+disclosure. The open question is unchanged and now concrete: do these artifacts stay in a private
+GitHub repo, or move to a private store — and who else can read that repo?
 
 `DMSMVR-3227` was pulled from the set on inspection — it is Playwright coverage work, not an
 accessibility fix, and was surfaced only by a keyword false positive.

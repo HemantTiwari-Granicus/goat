@@ -12,8 +12,8 @@
  *
  * `publishDraft` is deliberately different — see `publish.ts`. Failing to
  * publish (no `gh`, no remote) is an everyday, expected outcome in an
- * environment where publishing is opt-in and this repo itself has no remote,
- * so it returns a discriminated union rather than throwing, matching
+ * environment where publishing is opt-in, so it returns a discriminated union
+ * rather than throwing, matching
  * `@wcag-bot/runner`'s own `ApplyOutcome`/`RevertOutcome` idiom for the same
  * reason.
  *

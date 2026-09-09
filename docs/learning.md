@@ -287,7 +287,8 @@ the codemods already own.
 
 1. **Where does the ledger live** — git-tracked in this repo (reviewable, survives machines, but
    embeds target-repo source fragments) or a local state dir outside version control (private, but
-   invisible and losable)? Recommendation: git-tracked while there is no remote, revisit at publish.
+   invisible and losable)? Recommendation: decide now that a remote is configured, since the ledger
+   may contain sensitive target-repo source fragments.
 2. **One ledger per target repo, or one global?** Recommendation: per-target-repo namespace inside
    one store — fingerprints are repo-agnostic but patches are not, and Apex's source must not leak
    into another tenant's prompts.
