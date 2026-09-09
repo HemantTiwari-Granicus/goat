@@ -322,6 +322,10 @@ interface AcceptanceOutcome {
   readonly baseline: AcceptanceArm;
   readonly fix: AcceptanceArm;
   readonly code: number;
+  /** The harness's own headline for this run; on a regression it names the new findings. */
+  readonly message?: string;
+  /** Cross-arm regression evidence, present only when the harness ran the check. */
+  readonly regression?: unknown;
 }
 
 interface AcceptanceArm {
@@ -657,6 +661,7 @@ class MosaicOracleRunner implements OracleRunner {
       code: run.code,
       exitCodes: run.exitCodes,
       forCheck: false,
+      message: run.message,
     });
   }
 
@@ -677,6 +682,7 @@ class MosaicOracleRunner implements OracleRunner {
       code: run.code,
       exitCodes: run.exitCodes,
       forCheck: true,
+      message: run.message,
     });
   }
 
@@ -688,6 +694,7 @@ class MosaicOracleRunner implements OracleRunner {
     readonly fix: AcceptanceArm;
     readonly code: number;
     readonly exitCodes: Readonly<Record<string, number>>;
+    readonly message?: string;
   }> {
     // @ts-expect-error eval/mosaic is a JS harness with no .d.ts.
     const module = (await import('../../../eval/mosaic/lib.mjs')) as unknown as AcceptanceModule;
@@ -714,6 +721,10 @@ class MosaicOracleRunner implements OracleRunner {
         fix: result.fix,
         code: result.code,
         exitCodes: module.EXIT_CODES,
+        // The harness headline — on a REGRESSED run it names the new findings,
+        // which no arm's own evidence carries. Threaded into the escalation
+        // reason and the next round's prompt.
+        ...(typeof result.message === 'string' ? { message: result.message } : {}),
       };
     } finally {
       await rm(tmpDir, { recursive: true, force: true });
@@ -1339,16 +1350,40 @@ function parseAccepted(
   };
 }
 
-function mapOracleArm(args: {
+export function mapOracleArm(args: {
   readonly armName: 'baseline' | 'fix';
   readonly arm: AcceptanceArm;
   readonly code: number;
   readonly exitCodes: Readonly<Record<string, number>>;
   readonly forCheck: boolean;
+  readonly message?: string | undefined;
 }): OracleResult {
-  const { armName, arm, code, exitCodes, forCheck } = args;
+  const { armName, arm, code, exitCodes, forCheck, message } = args;
   if (code === exitCodes['USAGE']) {
     throw new Error('acceptance runner rejected drive arguments as usage-invalid');
+  }
+  // A cross-arm accessibility regression: the fix arm PASSed its own target but
+  // introduced a NEW violation elsewhere on the page that the baseline arm did
+  // not have. The arm's OWN verdict is 'PASS', so this MUST be caught by exit
+  // code before the `arm.verdict === 'PASS'` branch below — otherwise the
+  // regression the harness exists to detect would be laundered straight into a
+  // PASS at the consumer, which is exactly the false-pass this whole change
+  // closes. It is INCONCLUSIVE, not FAIL: nothing ships, and a human sees the
+  // named findings rather than the loop retrying blind.
+  if (exitCodes['REGRESSED'] !== undefined && code === exitCodes['REGRESSED']) {
+    return {
+      verdict: 'INCONCLUSIVE',
+      failing: [
+        {
+          kind: 'regression-introduced',
+          reason:
+            message ??
+            'the fix arm PASSed its target but introduced a new accessibility violation outside ' +
+              'the target subtree; refusing to treat this as PASS',
+          acceptanceCode: code,
+        },
+      ],
+    };
   }
   if (forCheck && code === exitCodes['BASELINE_VACUOUS']) {
     return {
@@ -1460,6 +1495,7 @@ function describeAcceptanceRun(run: {
   readonly baseline: AcceptanceArm;
   readonly fix: AcceptanceArm;
   readonly code: number;
+  readonly message?: string;
 }): string {
   const arm = (name: string, a: AcceptanceArm): string =>
     [
@@ -1469,9 +1505,18 @@ function describeAcceptanceRun(run: {
       `  evidence: ${a.evidence ?? 'NONE'}`,
       ...(a.error === undefined ? [] : [`  error:    ${a.error}`]),
     ].join('\n');
-  return [`acceptance exit ${run.code}`, '', arm('baseline', run.baseline), '', arm('fix', run.fix)].join(
-    '\n',
-  );
+  return [
+    `acceptance exit ${run.code}`,
+    // The harness headline. A cross-arm regression names the new findings HERE
+    // and nowhere else — neither arm's own evidence carries them, because the
+    // regression is a delta BETWEEN the two arms, not a fact about either — so
+    // the next round's prompt would lose them without this line.
+    ...(run.message === undefined ? [] : ['', run.message]),
+    '',
+    arm('baseline', run.baseline),
+    '',
+    arm('fix', run.fix),
+  ].join('\n');
 }
 
 /** The brief slot's markdown, refusing anything that is not a rendered brief. */

@@ -40,6 +40,7 @@ import {
   GitDiffPort,
   InMemoryJobReports,
   RoundLog,
+  mapOracleArm,
   type DriveContext,
 } from '../src/drive.js';
 
@@ -550,5 +551,57 @@ describe('the fix timeout is derived from the oracle cap', () => {
     expect(c.maxOracleRuns).toBe(4);
     expect(c.fixTimeoutMs).toBeGreaterThan(c.maxOracleRuns * 95_000);
     expect(c.fixTimeoutMs).toBeGreaterThan(300_000);
+  });
+});
+
+/**
+ * The consumer boundary. `eval/mosaic/lib.mjs` now returns a dedicated
+ * REGRESSED exit code when the fix arm PASSes its own target but introduces a
+ * new accessibility violation elsewhere on the page. The fix arm's OWN verdict
+ * is still 'PASS', so `mapOracleArm` — the function that turns the harness's
+ * exit code into a submit/abstain decision — MUST catch the code before it
+ * reads that verdict, or the regression the harness exists to detect is
+ * laundered straight into a PASS at `wcag drive`.
+ */
+describe('the oracle consumer never launders a cross-arm regression into a PASS', () => {
+  // Mirrors eval/mosaic/lib.mjs EXIT_CODES. The eval-mosaic suite is the
+  // authority on these values; here only REGRESSED vs SUCCESS is load-bearing.
+  const EXIT_CODES = {
+    SUCCESS: 0,
+    USAGE: 2,
+    BASELINE_VACUOUS: 3,
+    FIX_STILL_FAILS: 4,
+    INCONCLUSIVE: 5,
+    CLEANUP_FAILED: 6,
+    REGRESSED: 8,
+  };
+  const fixArmPass = { ok: true, verdict: 'PASS', evidence: 'target resolved', raw: { target: [] } };
+
+  it('maps a REGRESSED exit code to INCONCLUSIVE, not PASS, even though the fix arm PASSed', () => {
+    const result = mapOracleArm({
+      armName: 'fix',
+      arm: fixArmPass,
+      code: EXIT_CODES.REGRESSED,
+      exitCodes: EXIT_CODES,
+      forCheck: true,
+      message: 'REGRESSION — the fix introduced 1 new violation: img (image-alt). This is not a PASS.',
+    });
+    expect(result.verdict).not.toBe('PASS');
+    expect(result.verdict).toBe('INCONCLUSIVE');
+    const failing = result.failing[0] as { kind?: string; reason?: string };
+    expect(failing.kind).toBe('regression-introduced');
+    // The named findings travel with the refusal, not just an opaque code.
+    expect(failing.reason).toContain('img (image-alt)');
+  });
+
+  it('still maps a genuine SUCCESS fix arm to PASS — the check does not over-block', () => {
+    const result = mapOracleArm({
+      armName: 'fix',
+      arm: fixArmPass,
+      code: EXIT_CODES.SUCCESS,
+      exitCodes: EXIT_CODES,
+      forCheck: true,
+    });
+    expect(result.verdict).toBe('PASS');
   });
 });

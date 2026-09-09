@@ -86,9 +86,13 @@
  *   4  baseline FAILed but the fix arm FAILs too
  *   5  either arm abstained, or a harness error
  *   6  teardown failed
+ *   8  the fix arm PASSed its target but introduced a new accessibility
+ *      violation outside the target subtree (a cross-arm regression) — not a
+ *      PASS; the transcript names the new findings
  * plus this wrapper's own:
  *   2  usage error, or a required environment variable is missing
- *   7  the run cap for this round is spent
+ *   7  the run cap for this round is spent (this wrapper reserves 7 for itself,
+ *      which is why the harness's regression code is 8, not 7)
  */
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
