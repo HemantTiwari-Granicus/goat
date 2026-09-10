@@ -3,6 +3,10 @@
 The map of every document under `docs/`, one line each, grouped by directory. `scripts/check-repo-shape.mjs`
 fails if a file under `docs/` is missing from this list, so this file is a gate, not a courtesy.
 
+## Current M1 — complete contracts and one acceptance service
+
+- [`docs/plans/2026-09-10-m1-acceptance-contract.md`](./plans/2026-09-10-m1-acceptance-contract.md) — M1 execution plan: requirement coverage on the classifier contract, a profile-driven acceptance harness, oracle integrity, write scope, one readiness answer; tiered builders with intra-family review, then one untouched live Mosaic ticket through the Codex provider.
+
 ## Current screen-reader behavior work
 
 - [`docs/research/2026-09-10-reader-behavior.md`](./research/2026-09-10-reader-behavior.md) — North Star goal to eliminate routine manual reader checks; command-aware corpus instrument, fresh NVDA/JAWS/WebKit/VoiceOver evidence and M2/M3 qualification path.
