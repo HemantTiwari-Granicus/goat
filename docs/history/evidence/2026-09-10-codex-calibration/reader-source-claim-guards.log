@@ -1,0 +1,13 @@
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/at-vocab
+
+ ✓ test/jaws-artifacts.test.ts (145 tests) 5ms
+ ✓ test/nvda-source.test.ts (32 tests) 4ms
+ ✓ test/fail-closed.test.ts (70 tests) 10ms
+ ✓ test/export-graph.test.ts (3 tests) 27ms
+
+ Test Files  4 passed (4)
+      Tests  250 passed (250)
+   Start at  02:57:02
+   Duration  399ms (transform 113ms, setup 0ms, collect 350ms, tests 46ms, environment 0ms, prepare 258ms)
+

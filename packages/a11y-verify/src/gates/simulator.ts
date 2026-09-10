@@ -86,6 +86,12 @@ async function ensureLoaded(page: Page): Promise<void> {
 export interface SimulatorGateOptions {
   /** Restore the page between assertions — this gate drives the page. */
   readonly reset: () => Promise<void>;
+  /**
+   * Maximum public cursor advances per container. The production default is
+   * deliberately generous; callers with a bounded fixture can lower it to
+   * prove exhaustion without spending a full suite timeout on inert nodes.
+   */
+  readonly maxWalkSteps?: number;
 }
 
 export function createSimulatorGate(session: PageSession, opts: SimulatorGateOptions): Gate {
@@ -103,6 +109,13 @@ export function createSimulatorGate(session: PageSession, opts: SimulatorGateOpt
       const started = Date.now();
       const outcomes: AssertionOutcome[] = [];
       const container = ctx.spec.target.selector;
+      const requestedMaxWalkSteps = opts.maxWalkSteps;
+      const maxWalkSteps =
+        typeof requestedMaxWalkSteps === 'number' &&
+        Number.isSafeInteger(requestedMaxWalkSteps) &&
+        requestedMaxWalkSteps > 0
+          ? requestedMaxWalkSteps
+          : 500;
 
       for (const assertion of assertionsOfKind(ctx.spec, 'announcement')) {
         await opts.reset();
@@ -123,10 +136,9 @@ export function createSimulatorGate(session: PageSession, opts: SimulatorGateOpt
         // So it is conjunctive, exactly as G2a, G2b and G4 are, and it collapses
         // through the same `collapseNodes`. A reset precedes every container
         // because this gate drives the page: `applySetup` clicks, and the
-        // simulator stamps `__vsrStamp` on the nodes it visits — a stale stamp
-        // from the previous container's walk would be reused as identity by the
-        // next one and could end its walk early, reporting a partial reading as
-        // complete.
+        // Walk identity is kept in the browser evaluation below. It is local to
+        // this traversal, so a node seen while reading one container cannot
+        // affect another container after the reset.
         const matched = await countContainers(session.page, container);
         if (matched < 0) {
           outcomes.push({
@@ -183,6 +195,7 @@ export function createSimulatorGate(session: PageSession, opts: SimulatorGateOpt
               assertion.expectPhrases,
               index,
               matched,
+              maxWalkSteps,
             ),
           );
         }
@@ -232,6 +245,7 @@ async function runAnnouncement(
   expectPhrases: readonly string[],
   index: number,
   matched: number,
+  maxWalkSteps: number,
 ): Promise<AssertionOutcome> {
   // ---- guard the phrases HERE, not only in the schema -------------------------
   //
@@ -325,61 +339,159 @@ async function runAnnouncement(
     // reached rather than only the at-rest reading.
     await applySetup(page, steps);
 
-    const walk = await page.evaluate(async () => {
+    const walk = await page.evaluate(async ([containerNode, walkBudget]) => {
       const vsr = (window as unknown as { __vsr: { virtual: VirtualLike } }).__vsr;
       // The virtual cursor WRAPS at the end of the container and keeps going, so
       // the library's own spokenPhraseLog accumulates laps. Reading it wholesale
       // makes any ordering assertion vacuous — every phrase eventually follows
       // every other one. Build the log from the walk itself, one entry per step,
-      // stopping the moment a node repeats.
-      const seen = new Set<string>();
+      // stopping the moment the cursor returns to an already-read node event.
+      // A node can legitimately appear more than once in a pass: structural
+      // elements have distinct opening and closing announcements. The event is
+      // therefore the node plus the utterance for that navigation phase. A
+      // WeakMap keeps the node identity private to this walk; mutating a page
+      // node with an expando leaks instrumentation into the page and can
+      // collide with an application-owned property.
+      const seenEvents = new WeakMap<Node, Set<string>>();
+      const hasSeen = (node: Node, event: string): boolean => {
+        let events = seenEvents.get(node);
+        if (!events) {
+          events = new Set<string>();
+          seenEvents.set(node, events);
+        }
+        if (events.has(event)) return true;
+        events.add(event);
+        return false;
+      };
       const log: string[] = [];
       let completed = false;
+      let incompleteReason: string | undefined;
+
+      // VSR rebuilds its private accessibility tree after DOM mutations. Its
+      // public API exposes only the DOM node and utterance, so a tree rebuild
+      // later in the walk can look exactly like a return to a prior cursor
+      // event. Treat changes to the readable surface as incomplete instead of
+      // guessing that the repeated event is a completed lap.
+      //
+      // Observe the container and every currently reachable open shadow root.
+      // Newly reachable open roots are also a surface change. Closed roots are
+      // not observable from page JavaScript, so this is deliberately not a
+      // claim of closed-shadow coverage.
+      let surfaceChanged = false;
+      const observedRoots = new Set<Node>();
+      const observer = new MutationObserver((records) => {
+        if (records.length > 0) surfaceChanged = true;
+      });
+      const observeReachableRoots = (node: Node, initial: boolean): void => {
+        if (observedRoots.has(node)) return;
+        if (!initial) surfaceChanged = true;
+        observedRoots.add(node);
+        observer.observe(node, { subtree: true, childList: true, attributes: true, characterData: true });
+
+        const parent = node as ParentNode;
+        const elements: Element[] = [];
+        if (node instanceof Element) elements.push(node);
+        if ('querySelectorAll' in parent) elements.push(...Array.from(parent.querySelectorAll('*')));
+        for (const element of elements) {
+          if (element.shadowRoot) observeReachableRoots(element.shadowRoot, initial);
+        }
+      };
+      const changedDuringWalk = (): boolean => {
+        observeReachableRoots(containerNode, false);
+        if (observer.takeRecords().length > 0) surfaceChanged = true;
+        return surfaceChanged;
+      };
+      const stopForSurfaceChange = (): boolean => {
+        if (!changedDuringWalk()) return false;
+        incompleteReason =
+          'the readable DOM changed while the virtual cursor was walking, so a complete pass could not be established';
+        return true;
+      };
+      const completeIfSurfaceStable = (): void => {
+        // Completion is a claim about the entire transcript. This synchronous
+        // final drain must follow the last awaited VSR read; otherwise a
+        // mutation that occurs while reading the final phrase can make a stale
+        // repeated event look like a completed lap.
+        if (!stopForSurfaceChange()) completed = true;
+      };
+      observeReachableRoots(containerNode, true);
+
       // The container's own entry announcement precedes the first next().
       const entryNode = vsr.virtual.activeNode;
       const entry = await vsr.virtual.lastSpokenPhrase();
+      // Seed the entry event before walking. Without this, the first lap back
+      // to the entry becomes new evidence and can make reversed-order phrases
+      // pass. An empty phrase is still an event, even though it is not useful
+      // assertion evidence.
+      if (entryNode) hasSeen(entryNode, entry);
       if (entry) log.push(entry);
+      let leftEntryNode = false;
+      let resynchronisedEntry = false;
 
-      for (let i = 0; i < 500; i++) {
-        await vsr.virtual.next();
-        const node = vsr.virtual.activeNode;
-        if (!node) {
-          completed = true;
-          break;
+      try {
+        for (let i = 0; i < walkBudget; i++) {
+          await vsr.virtual.next();
+          // Drain MutationObserver records after the navigation call and
+          // before accepting a repeated event as wraparound. `next()` yields,
+          // so delayed app work that rebuilds VSR's tree is visible here.
+          if (stopForSurfaceChange()) break;
+          const node = vsr.virtual.activeNode;
+          if (!node) {
+            completeIfSurfaceStable();
+            break;
+          }
+          const phrase = await vsr.virtual.lastSpokenPhrase();
+          // `lastSpokenPhrase()` also yields. Do not accept a repeated event
+          // until this post-read drain establishes that no mutation raced it.
+          if (stopForSurfaceChange()) break;
+
+          // Identity is (node, announcement), NOT node alone.
+          //
+          // A structured element is visited twice — once opening ("paragraph"),
+          // once closing ("end of paragraph") — on the SAME node. Keying on the
+          // node alone made that second visit look like a wrap-around, so the
+          // walk broke at the first nested block element and reported itself
+          // COMPLETE. Measured: 5 of 11 announcements read on a landmark
+          // fixture, with `completed: true`, which made the partial-walk guard
+          // below unreachable. That is verbatim the failure G6 records at
+          // `behavior.ts:19-21` ("reported PASS when the walk was truncated").
+          //
+          // A genuine lap repeats both the node and what was said about it, so
+          // the wrap is still detected before its duplicate reaches the log.
+          //
+          // There is one lifecycle exception. Setup can focus the entry node and
+          // mutate its accessibility state before this walk begins. VSR keeps its
+          // prior internal accessibility record until next() rebuilds the tree.
+          // If the updated record happens to speak the same phrase, its first
+          // next() returns the same DOM node and utterance without moving around
+          // the container. That is a re-synchronisation, not wraparound. The
+          // public API exposes the DOM node and speech, but not VSR's internal
+          // accessibility-record identity, so permit one such pre-departure
+          // repeat. A second repeat before any departure is incomplete rather
+          // than a fabricated completed pass.
+          if (hasSeen(node, phrase)) {
+            if (node === entryNode && !leftEntryNode) {
+              if (resynchronisedEntry) {
+                incompleteReason =
+                  'the virtual cursor repeated its entry node before advancing, so its traversal state could not be established';
+                break;
+              }
+              resynchronisedEntry = true;
+              continue;
+            }
+            completeIfSurfaceStable();
+            break;
+          }
+
+          if (node !== entryNode) leftEntryNode = true;
+
+          log.push(phrase);
         }
-        const phrase = await vsr.virtual.lastSpokenPhrase();
-
-        // Identity is (node, announcement), NOT node alone.
-        //
-        // A structured element is visited twice — once opening ("paragraph"),
-        // once closing ("end of paragraph") — on the SAME node. Keying on the
-        // node alone made that second visit look like a wrap-around, so the
-        // walk broke at the first nested block element and reported itself
-        // COMPLETE. Measured: 5 of 11 announcements read on a landmark
-        // fixture, with `completed: true`, which made the partial-walk guard
-        // below unreachable. That is verbatim the failure G6 records at
-        // `behavior.ts:19-21` ("reported PASS when the walk was truncated").
-        //
-        // A genuine lap repeats both the node and what was said about it, so
-        // the wrap is still detected.
-        const stamped = node as unknown as Record<string, string | undefined>;
-        stamped['__vsrStamp'] ??= `v${i}`;
-        const identity = `${stamped['__vsrStamp']!}::${phrase}`;
-        if (seen.has(identity)) {
-          completed = true;
-          break;
-        }
-        seen.add(identity);
-
-        // The container's entry announcement and its first walked step are the
-        // same utterance when the container IS the element under test. Logging
-        // both invented a second piece of evidence that never happened, and
-        // gave multi-phrase assertions a phantom line to match against.
-        if (i === 0 && node === entryNode && phrase === entry) continue;
-        log.push(phrase);
+      } finally {
+        observer.disconnect();
       }
-      return { log, completed };
-    });
+      return { log, completed, incompleteReason };
+    }, [root, maxWalkSteps] as const);
 
     if (!walk.completed) {
       // A partial reading cannot support an ordering claim.
@@ -388,7 +500,7 @@ async function runAnnouncement(
         status: 'inconclusive',
         expected: expectPhrases,
         actual: walk.log,
-        reason: 'the virtual cursor did not complete a full pass within its budget',
+        reason: walk.incompleteReason ?? 'the virtual cursor did not complete a full pass within its budget',
       };
     }
     const log = walk.log;

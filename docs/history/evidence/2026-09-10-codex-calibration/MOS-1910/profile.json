@@ -1,0 +1,22 @@
+{
+  "profileId": "sv-mosaic",
+  "profileFile": "../../../../../packages/project-profile/profiles/sv-mosaic.json",
+  "description": "@simpleview/sv-mosaic — a React component library. Storybook serves the BUILT package (dist/esm), never src, so a source edit is invisible until build:esm re-runs.",
+  "commands": {
+    "install": "pnpm install --frozen-lockfile",
+    "test": "CI=true pnpm --filter @simpleview/sv-mosaic test",
+    "build": "pnpm --filter @simpleview/sv-mosaic build"
+  },
+  "ui": {
+    "kind": "storybook",
+    "root": "packages/storybook",
+    "storiesRoot": "packages/storybook/stories",
+    "serve": "pnpm --filter @simpleview/sv-mosaic-storybook exec storybook dev -p ${port} --ci --no-open",
+    "port": 10021,
+    "substrate": {
+      "watchesSource": false,
+      "rebuild": "pnpm --filter @simpleview/sv-mosaic build:esm"
+    },
+    "libraryPrefixes": ["#mosaic", "@simpleview/sv-mosaic"]
+  }
+}

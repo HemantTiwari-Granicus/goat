@@ -1,0 +1,11 @@
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/inference
+
+ ✓ test/prompt.test.ts (14 tests) 4ms
+ ✓ test/catalogue.test.ts (28 tests) 10ms
+
+ Test Files  2 passed (2)
+      Tests  42 passed (42)
+   Start at  06:08:36
+   Duration  448ms (transform 167ms, setup 0ms, collect 306ms, tests 14ms, environment 0ms, prepare 125ms)
+

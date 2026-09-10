@@ -1,5 +1,23 @@
 # WCAG fix bot
 
+**Current ticket campaign — Shri, 2026-09-10:** start a fresh calibration session, select an
+unsolved Mosaic ticket that is neither in progress nor in review, then run the bot with Codex
+CLI. Implement that provider if needed. This explicitly supersedes the historical Claude-only
+engine rule for this campaign, including ticket execution. Astra plans and coordinates; Sol,
+Terra, and Luna implement and review according to capability, with different-model reviews
+labelled `intra-family`. Preserve prior local work. VoiceOver permission work is deferred by
+Shri; browser observations and source-derived NVDA/JAWS predictions cannot become real-reader
+claims. Follow the [campaign plan](./docs/plans/2026-09-10-codex-ticket-calibration.md).
+Shri subsequently requested local branches and explicitly no PR; additional eligible tickets
+may be run sequentially through the bot after reviewing the preceding result.
+
+**Current implementation routing — Shri, 2026-09-09:** for the accessibility-reliability work in
+[this plan](./docs/plans/2026-09-09-accessibility-reliability-review.md), Astra plans and coordinates;
+Sol, Terra, and Luna implement according to task complexity, with a different model reviewing
+each change. This user instruction supersedes the older Claude-only build routing below for this
+campaign. Record these reviews as `intra-family`. The later 2026-09-10 directive above separately
+authorizes Codex CLI as the target-ticket provider for the new calibration campaign.
+
 **Start here:** [docs/north-star.md](./docs/north-star.md) is the mission contract and outranks
 every other document including this one. [docs/roadmap.md](./docs/roadmap.md) is the single live
 queue. [docs/traps.md](./docs/traps.md) is the measured record of everything that has gone wrong
@@ -124,6 +142,13 @@ pnpm build          # turbo: test depends on build, so stale dist/ can no longer
 pnpm test           # every package, plus the doc-link and repo-shape gates
 pnpm typecheck
 ```
+
+Routine tests must use offline provider behavior. The phase-five fallback baseline test passes
+`--offline` explicitly, including under ambient live-provider settings. Direct live execution of
+`eval/fix-agent/phase5-fallback.mjs` requires `RUN_CURSOR_INTEGRATION=1`; that opt-in does not
+supersede the campaign's authorized provider. See
+[DR-010](./docs/history/evidence/2026-09-10-codex-calibration/bot-issues/DR-010-phase5-fallback-test-invoked-live-provider.md)
+for the accidental live-call regression and its controls.
 
 The four eval harnesses are **exact-number instruments**, deliberately outside turbo and uncached —
 a cache replay is not a measurement. A moved number is a finding, never a test to relax.

@@ -6,7 +6,7 @@ import {
   type AssertionSpec,
   type BehaviorScenario,
 } from '@wcag-bot/assertion-spec';
-import type { Page } from 'playwright';
+import type { Locator, Page } from 'playwright';
 import type { Gate, GateContext, GateResult, AssertionOutcome } from '../types.js';
 import type { PageSession } from '../substrate/playwright.js';
 import { readAccessibleNodes } from '../ax/read.js';
@@ -395,15 +395,66 @@ async function runScenario(
       if (initial === null) {
         return failed(id, `${trigger} exposes aria-expanded`, 'attribute is absent');
       }
+
+      const VALID = new Set(['true', 'false']);
+      if (!VALID.has(initial)) {
+        return failed(
+          id,
+          'aria-expanded starts as either "true" or "false"',
+          `started as ${JSON.stringify(initial)}, which is not a valid token`,
+        );
+      }
+
+      // aria-controls is authoritative when present. params.region is only a
+      // fallback for disclosure patterns that omit aria-controls; otherwise an
+      // unrelated visible element could hide a broken declared relationship.
+      const explicitRegion = need('region');
+      const controls = await locator.getAttribute('aria-controls');
+      const relationship: RegionRelationship | undefined =
+        controls !== null
+          ? { kind: 'controls', ids: controls.trim().split(/\s+/).filter(Boolean) }
+          : explicitRegion
+            ? { kind: 'selector', selector: explicitRegion }
+            : undefined;
+      const initialRegions = relationship
+        ? await observeRegions(page, locator, relationship)
+        : undefined;
+      if (initialRegions && !initialRegions.ok) return undecided(id, initialRegions.reason);
+
       const expandClickErr = await tryClick(page, trigger);
       if (expandClickErr) return undecided(id, `could not click ${trigger} (${expandClickErr})`);
       await settle(page);
-      const next = await locator.getAttribute('aria-expanded');
+
+      if (!relationship) {
+        const next = await locator.getAttribute('aria-expanded');
+        if (next === null || !VALID.has(next)) {
+          return failed(
+            id,
+            'aria-expanded flips between "true" and "false"',
+            `became ${JSON.stringify(next)}, which is not a valid token — the browser ` +
+              `drops it, so no state is exposed`,
+          );
+        }
+        if (next === initial) {
+          return failed(id, 'aria-expanded flips on activation', `stayed ${JSON.stringify(next)}`);
+        }
+        return undecided(
+          id,
+          `${trigger} flipped aria-expanded, but no valid aria-controls or explicit params.region ` +
+            'identifies a region whose visibility can be checked',
+        );
+      }
+
+      // Rendering often trails the state update. Poll the actual predicate to
+      // a fixed deadline instead of treating one 150ms sample as final. This is
+      // long enough for ordinary disclosure transitions and delayed rendering,
+      // while keeping the behavioral check bounded.
+      const final = await waitForExpandedAgreement(page, locator, relationship, initial);
+      const next = final.expanded;
 
       // Any-change-is-a-pass accepted `"false" -> "undefined"` (React stringifying
       // an undefined prop). The browser drops the invalid token entirely, so the
       // state disappears from the accessibility tree and nothing is announced.
-      const VALID = new Set(['true', 'false']);
       if (next === null || !VALID.has(next)) {
         return failed(
           id,
@@ -425,42 +476,33 @@ async function runScenario(
       // (`onClick={() => setExpanded(true)}` with the panel never wired up) is
       // a one-line change the oracle would have signed off.
       //
-      // `aria-controls` names the region, so its visibility is checkable. Where
-      // it is absent this gate cannot correlate the two and says so rather than
-      // accepting the flip on trust.
-      const controls = await locator.getAttribute('aria-controls');
-      if (!controls) {
-        // `aria-controls` is recommended by APG, not required, so demanding it
-        // made correct disclosures unpassable. Where it is absent this gate
-        // genuinely cannot correlate the attribute with what expanded — say so
-        // in the result rather than implying more was verified than was.
-        return passed(
-          id,
-          `aria-expanded flipped ${initial} → ${next}; ${trigger} has no aria-controls, so ` +
-            `whether anything actually expanded was NOT checked`,
-        );
-      }
-      // Attribute selector rather than `#id`: this line runs in NODE, where
-      // `CSS.escape` does not exist — calling it threw and the gate reported
-      // INCONCLUSIVE on a perfectly correct disclosure.
-      const controlledId = (controls.split(/\s+/)[0] ?? '').replace(/["\\]/g, '\\$&');
-      const region = `[id="${controlledId}"]`;
-      const visibleNow = await isVisible(page, region);
+      const finalRegions = final.regions;
+      if (!finalRegions.ok) return undecided(id, finalRegions.reason);
       const saysExpanded = next === 'true';
-      if (visibleNow !== saysExpanded) {
+      const mismatch = visibilityMismatch(finalRegions, saysExpanded);
+      if (mismatch) {
         return failed(
           id,
-          `aria-expanded="${next}" matches whether ${region} is shown`,
-          visibleNow
-            ? `${region} is visible but aria-expanded says "${next}"`
-            : `${region} is not visible but aria-expanded says "${next}"`,
-          [trigger, region],
+          `aria-expanded="${next}" matches every controlled region`,
+          `${mismatch} but aria-expanded says "${next}"`,
+          [trigger, ...finalRegions.labels],
         );
+      }
+      if (initialRegions?.ok) {
+        const initialMismatch = visibilityMismatch(initialRegions, initial === 'true');
+        if (initialMismatch) {
+          return failed(
+            id,
+            `aria-expanded="${initial}" matches the initial visibility of ${describeRegions(initialRegions)}`,
+            `${initialMismatch} before activation while aria-expanded said "${initial}"`,
+            [trigger, ...initialRegions.labels],
+          );
+        }
       }
       return passed(
         id,
-        `aria-expanded flipped ${initial} → ${next} and ${region} is ` +
-          `${visibleNow ? 'shown' : 'hidden'} to match`,
+        `aria-expanded flipped ${initial} → ${next} and every region ` +
+          `(${finalRegions.labels.join(', ')}) is ${saysExpanded ? 'shown' : 'hidden'} to match`,
       );
     }
 
@@ -810,6 +852,70 @@ async function runScenario(
           ? `no click event fired on ${item} — something consumed the pointer sequence`
           : `${item} was removed from the page between mousedown and mouseup`,
         [item],
+      );
+    }
+
+    case 'failed-submit-focuses-first-error': {
+      const form = need('form');
+      const submit = need('submit');
+      const errorTarget = need('errorTarget');
+      const orderedFields = need('orderedFields');
+      if (!form || !submit || !errorTarget || !orderedFields) {
+        return undecided(
+          id,
+          'scenario requires params.form, params.submit, params.errorTarget, and params.orderedFields',
+        );
+      }
+
+      // A ticket's known first-error sequence is data, not something this gate
+      // infers from labels, geometry, or selector strings. All four selectors
+      // must resolve uniquely in one open root; a match across a shadow boundary
+      // or another form could otherwise make a correct nearby control PASS.
+      const contract = await inspectFailedSubmitContract(page, form, submit, errorTarget, orderedFields);
+      if (!contract.ok) return undecided(id, contract.reason);
+      if (contract.targetWasFocused) {
+        return undecided(
+          id,
+          `${errorTarget} was already focused before the submit control was established; refusing stale setup as submit-result evidence`,
+        );
+      }
+
+      try {
+        await page.locator(submit).focus({ timeout: 5_000 });
+      } catch (error) {
+        return undecided(
+          id,
+          `could not focus ${submit}: ${error instanceof Error ? error.message.split('\n')[0] : String(error)}`,
+        );
+      }
+      if (!(await isFocused(page, submit))) {
+        return undecided(id, `could not establish exact keyboard focus on ${submit}`);
+      }
+
+      const urlBefore = page.url();
+      await page.keyboard.press('Enter');
+      const observed = await waitForFailedSubmitFocus(page, form, submit, errorTarget, orderedFields);
+      if (page.url() !== urlBefore) {
+        return failed(
+          id,
+          `Enter on ${submit} keeps the failed form available for error focus`,
+          `the page navigated to ${page.url()} before the failed-submit focus result could be observed`,
+          [form, submit],
+        );
+      }
+      if (observed.ok) {
+        return passed(
+          id,
+          `${contract.targetWasInvalid ? `${errorTarget} was already marked invalid before activation; ` : ''}` +
+            `Enter produced a trusted activation on ${submit} and kept exact focus on the first visible invalid field ${errorTarget}`,
+        );
+      }
+      if (observed.inconclusive) return undecided(id, observed.reason);
+      return failed(
+        id,
+        `a failed Enter submit focuses the first visible invalid field ${errorTarget}`,
+        observed.reason,
+        [form, submit, errorTarget, orderedFields],
       );
     }
 
@@ -1971,6 +2077,353 @@ async function isVisible(page: Page, selector: string): Promise<boolean> {
     .first()
     .isVisible()
     .catch(() => false);
+}
+
+type FailedSubmitContract =
+  | { readonly ok: true; readonly targetWasFocused: boolean; readonly targetWasInvalid: boolean }
+  | { readonly ok: false; readonly reason: string };
+
+interface FailedSubmitSnapshot {
+  readonly activationObserved: boolean;
+  readonly targetFocused: boolean;
+  readonly targetInvalid: boolean;
+  readonly targetEligible: boolean;
+  readonly unlistedEarlierInvalid: boolean;
+  readonly firstInvalid: 'none' | 'not-observable' | 'target' | 'other';
+}
+
+/**
+ * Validate the deliberately narrow MOS-1910 substrate contract before it is
+ * changed. The normal Playwright locator pierces open roots, which is helpful
+ * for interaction but unsafe for a relationship among a form, its submitter,
+ * and a field: matches in different roots can describe unrelated controls.
+ */
+async function inspectFailedSubmitContract(
+  page: Page,
+  form: string,
+  submit: string,
+  errorTarget: string,
+  orderedFields: string,
+): Promise<FailedSubmitContract> {
+  return page
+    .evaluate(
+      new Function('args', `${PIERCE_HELPERS}
+        const [formSel, submitSel, targetSel, fieldsSel] = args;
+        const one = (selector, name) => {
+          const found = __deepQuery(selector);
+          if (found.length !== 1) return { error: name + ' selector ' + JSON.stringify(selector) +
+            ' matched ' + found.length + ' elements; it must identify exactly one' };
+          return { value: found[0] };
+        };
+        const form = one(formSel, 'params.form');
+        const submit = one(submitSel, 'params.submit');
+        const target = one(targetSel, 'params.errorTarget');
+        if (form.error || submit.error || target.error) return { ok: false, reason: (form.error || submit.error || target.error) };
+        if (form.value.tagName !== 'FORM') return { ok: false, reason: formSel + ' is not a native <form>; this scenario only observes Enter submission of native forms' };
+        const fields = __deepQuery(fieldsSel);
+        if (!fields.length) return { ok: false, reason: 'params.orderedFields ' + JSON.stringify(fieldsSel) + ' matched no fields' };
+        const root = form.value.getRootNode();
+        if (submit.value.getRootNode() !== root || target.value.getRootNode() !== root ||
+            fields.some((field) => field.getRootNode() !== root)) {
+          return { ok: false, reason: 'form, submit, errorTarget, and orderedFields must resolve in one open root; closed or cross-root form relationships are unsupported' };
+        }
+        if (!(form.value.contains(submit.value) || submit.value.form === form.value)) {
+          return { ok: false, reason: submitSel + ' is not associated with ' + formSel };
+        }
+        if (fields.some((field) => !form.value.contains(field))) {
+          return { ok: false, reason: 'every params.orderedFields match must be a descendant of ' + formSel + '; external form-associated controls are unsupported' };
+        }
+        if (!fields.includes(target.value)) {
+          return { ok: false, reason: targetSel + ' is not one of the explicit params.orderedFields matches' };
+        }
+        const marker = {
+          control: submit.value,
+          trustedClickObserved: false,
+        };
+        window.__wcagFailedSubmitActivation = marker;
+        submit.value.addEventListener('click', (event) => {
+          if (event.currentTarget === submit.value && event.isTrusted) marker.trustedClickObserved = true;
+        }, { capture: true, once: true });
+        return {
+          ok: true,
+          targetWasFocused: __deepActive() === target.value,
+          targetWasInvalid: target.value.getAttribute('aria-invalid') === 'true',
+        };
+      `) as (args: readonly [string, string, string, string]) => FailedSubmitContract,
+      [form, submit, errorTarget, orderedFields] as const,
+    )
+    .catch((error) => ({
+      ok: false as const,
+      reason: `failed-submit selector contract could not be inspected: ${
+        error instanceof Error ? error.message.split('\n')[0] : String(error)
+      }`,
+    }));
+}
+
+/**
+ * Read only browser-observable state. `aria-invalid="true"` is intentional:
+ * constraint validity alone is often already false before a form has attempted
+ * submission. The exact trusted activation marker supplies action evidence;
+ * the result labels a preexisting invalid target instead of claiming Enter
+ * newly exposed it. Error summaries, text, and speech belong to separate claims.
+ */
+async function observeFailedSubmit(
+  page: Page,
+  form: string,
+  submit: string,
+  errorTarget: string,
+  orderedFields: string,
+): Promise<FailedSubmitSnapshot | { readonly error: string }> {
+  return page
+    .evaluate(
+      new Function('args', `${PIERCE_HELPERS}
+        const [formSel, submitSel, targetSel, fieldsSel] = args;
+        const form = __deepQuery(formSel)[0];
+        const submit = __deepQuery(submitSel)[0];
+        const target = __deepQuery(targetSel)[0];
+        const fields = __deepQuery(fieldsSel);
+        if (!form || !submit || !target || !fields.length) return { error: 'one or more failed-submit selectors no longer resolved after Enter' };
+        const visible = (el) => {
+          const style = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return !el.hidden && el.getAttribute('aria-hidden') !== 'true' && style.display !== 'none' &&
+            style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+        };
+        const eligible = (el) => visible(el) && !el.disabled && el.getAttribute('aria-disabled') !== 'true';
+        const invalid = (el) => el.getAttribute('aria-invalid') === 'true';
+        const invalidFields = fields.filter((field) => eligible(field) && invalid(field));
+        const allInvalid = Array.from(form.querySelectorAll('[aria-invalid="true"]')).filter(eligible);
+        const first = invalidFields[0];
+        const activation = window.__wcagFailedSubmitActivation;
+        return {
+          activationObserved: Boolean(activation && activation.control === submit && activation.trustedClickObserved),
+          targetFocused: __deepActive() === target,
+          targetInvalid: invalid(target),
+          targetEligible: eligible(target),
+          // Only an omitted invalid element BEFORE the nominated target can
+          // falsify "target is first". Later composite fields may expose
+          // aria-invalid on a role=group wrapper rather than the input-shaped
+          // controls in orderedFields; rejecting those makes a correct earlier
+          // target impossible to prove without broadening the selector to
+          // unrelated representations. An omitted earlier control still fails.
+          unlistedEarlierInvalid: allInvalid.some((field) =>
+            !fields.includes(field) && !field.contains(target) &&
+            Boolean(field.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING)),
+          firstInvalid: first === undefined ? 'none' : first === target ? 'target' : 'other',
+        };
+      `) as (args: readonly [string, string, string, string]) => FailedSubmitSnapshot | { readonly error: string },
+      [form, submit, errorTarget, orderedFields] as const,
+    )
+    .catch((error) => ({
+      error: `failed-submit state could not be observed: ${
+        error instanceof Error ? error.message.split('\n')[0] : String(error)
+      }`,
+    }));
+}
+
+async function waitForFailedSubmitFocus(
+  page: Page,
+  form: string,
+  submit: string,
+  errorTarget: string,
+  orderedFields: string,
+  timeoutMs = 1_500,
+): Promise<
+  | { readonly ok: true }
+  | { readonly ok: false; readonly reason: string; readonly inconclusive?: boolean }
+> {
+  const deadline = Date.now() + timeoutMs;
+  let last: FailedSubmitSnapshot | { readonly error: string } = await observeFailedSubmit(
+    page,
+    form,
+    submit,
+    errorTarget,
+    orderedFields,
+  );
+  for (;;) {
+    if ('error' in last) return { ok: false, reason: last.error };
+    const correct =
+      last.activationObserved && !last.unlistedEarlierInvalid && last.targetFocused &&
+      last.targetInvalid && last.targetEligible && last.firstInvalid === 'target';
+    if (correct) {
+      // A target that receives focus for one frame and then returns it to the
+      // submitter is not a usable result. Keep the predicate true through a
+      // bounded second sample; a requestAnimationFrame focus still passes.
+      await page.waitForTimeout(125);
+      const stable = await observeFailedSubmit(page, form, submit, errorTarget, orderedFields);
+      if (!('error' in stable) && stable.activationObserved && !stable.unlistedEarlierInvalid &&
+          stable.targetFocused && stable.targetInvalid && stable.targetEligible &&
+          stable.firstInvalid === 'target') {
+        return { ok: true };
+      }
+      last = stable;
+    }
+    if (Date.now() >= deadline) break;
+    await page.waitForTimeout(50);
+    last = await observeFailedSubmit(page, form, submit, errorTarget, orderedFields);
+  }
+  if ('error' in last) return { ok: false, reason: last.error };
+  if (!last.activationObserved) {
+    return { ok: false, reason: `Enter did not produce a trusted activation on the exact control ${submit}; stale invalid state or unrelated focus movement is not submit-result evidence` };
+  }
+  if (last.unlistedEarlierInvalid) {
+    return {
+      ok: false,
+      inconclusive: true,
+      reason: 'the form contains a visible eligible aria-invalid="true" descendant before the target that is omitted by params.orderedFields; the supplied ordering is insufficient to prove which invalid field is first',
+    };
+  }
+  if (last.firstInvalid === 'none') {
+    return { ok: false, reason: 'after activation no visible eligible aria-invalid="true" field was observed, so no failed-submit error focus was established' };
+  }
+  if (!last.targetEligible) {
+    return { ok: false, reason: `${errorTarget} is hidden, suppressed, or disabled after validation and cannot be the eligible focus target` };
+  }
+  if (!last.targetInvalid) {
+    return { ok: false, reason: `${errorTarget} was not observed with aria-invalid="true" after activation` };
+  }
+  if (last.firstInvalid === 'other') {
+    return { ok: false, reason: `${errorTarget} is invalid but is not the first visible eligible invalid field in params.orderedFields` };
+  }
+  return {
+    ok: false,
+    reason: last.targetFocused
+      ? `${errorTarget} was focused but the failed-submit invalid-field state was not established`
+      : `${errorTarget} was invalid after activation, but exact focus did not remain on it`,
+  };
+}
+
+type RegionRelationship =
+  | { readonly kind: 'controls'; readonly ids: readonly string[] }
+  | { readonly kind: 'selector'; readonly selector: string };
+
+type RegionObservation =
+  | {
+      readonly ok: true;
+      readonly labels: readonly string[];
+      readonly visible: readonly boolean[];
+    }
+  | { readonly ok: false; readonly reason: string };
+
+async function observeRegions(
+  page: Page,
+  trigger: Locator,
+  relationship: RegionRelationship,
+): Promise<RegionObservation> {
+  if (relationship.kind === 'selector') {
+    const { selector } = relationship;
+    try {
+      const locator = page.locator(selector);
+      const count = await locator.count();
+      if (count !== 1) {
+        return {
+          ok: false,
+          reason:
+            count === 0
+              ? `${selector} did not match a fallback region`
+              : `${selector} matched ${count} regions; params.region must identify exactly one`,
+        };
+      }
+      return { ok: true, labels: [selector], visible: [await locator.isVisible()] };
+    } catch (err) {
+      return {
+        ok: false,
+        reason:
+          `${selector} could not be observed as a fallback region: ` +
+          (err instanceof Error ? err.message.split('\n')[0] : String(err)),
+      };
+    }
+  }
+
+  if (relationship.ids.length === 0) {
+    return { ok: false, reason: 'aria-controls is present but contains no ID references' };
+  }
+
+  const labels: string[] = [];
+  const visible: boolean[] = [];
+  try {
+    for (const controlledId of relationship.ids) {
+      const label = `[id="${controlledId.replace(/["\\]/g, '\\$&')}"]`;
+      const count = await trigger.evaluate((element, idref) => {
+        const root = element.getRootNode() as Document | ShadowRoot;
+        return root.querySelectorAll(`[id="${CSS.escape(idref)}"]`).length;
+      }, controlledId);
+      if (count !== 1) {
+        return {
+          ok: false,
+          reason:
+            count === 0
+              ? `aria-controls target ${JSON.stringify(controlledId)} did not resolve in the trigger's root`
+              : `aria-controls target ${JSON.stringify(controlledId)} resolved to ${count} elements in the trigger's root`,
+        };
+      }
+
+      const handle = await trigger.evaluateHandle((element, idref) => {
+        const root = element.getRootNode() as Document | ShadowRoot;
+        return root.querySelector(`[id="${CSS.escape(idref)}"]`);
+      }, controlledId);
+      try {
+        const target = handle.asElement();
+        if (!target) {
+          return {
+            ok: false,
+            reason: `aria-controls target ${JSON.stringify(controlledId)} could not be observed`,
+          };
+        }
+        labels.push(label);
+        visible.push(await target.isVisible());
+      } finally {
+        await handle.dispose();
+      }
+    }
+    return { ok: true, labels, visible };
+  } catch (err) {
+    return {
+      ok: false,
+      reason:
+        `aria-controls targets could not be observed in the trigger's root: ` +
+        (err instanceof Error ? err.message.split('\n')[0] : String(err)),
+    };
+  }
+}
+
+function visibilityMismatch(observation: Extract<RegionObservation, { readonly ok: true }>, expected: boolean): string | undefined {
+  const index = observation.visible.findIndex((value) => value !== expected);
+  if (index < 0) return undefined;
+  return `${observation.labels[index]} is ${observation.visible[index] ? 'visible' : 'not visible'}`;
+}
+
+function describeRegions(observation: Extract<RegionObservation, { readonly ok: true }>): string {
+  return observation.labels.length === 1
+    ? observation.labels[0]!
+    : `all controlled regions (${observation.labels.join(', ')})`;
+}
+
+async function waitForExpandedAgreement(
+  page: Page,
+  trigger: Locator,
+  relationship: RegionRelationship,
+  initial: string,
+  timeoutMs = 1_500,
+): Promise<{ readonly expanded: string | null; readonly regions: RegionObservation }> {
+  const deadline = Date.now() + timeoutMs;
+  let expanded = await trigger.getAttribute('aria-expanded');
+  let regions = await observeRegions(page, trigger, relationship);
+
+  for (;;) {
+    if (
+      expanded !== initial &&
+      (expanded === 'true' || expanded === 'false') &&
+      regions.ok &&
+      !visibilityMismatch(regions, expanded === 'true')
+    ) {
+      return { expanded, regions };
+    }
+    if (Date.now() >= deadline) return { expanded, regions };
+    await page.waitForTimeout(50);
+    expanded = await trigger.getAttribute('aria-expanded');
+    regions = await observeRegions(page, trigger, relationship);
+  }
 }
 
 async function describeActiveElement(page: Page): Promise<string> {

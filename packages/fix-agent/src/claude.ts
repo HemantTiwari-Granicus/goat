@@ -420,6 +420,7 @@ export interface WriteEnabledModelInvocation {
   readonly prompt: string;
   readonly worktreeCwd: string;
   readonly timeoutMs: number;
+  readonly signal?: AbortSignal;
 }
 
 export type WriteEnabledModelInvoker = (invocation: WriteEnabledModelInvocation) => Promise<ModelInvokeResult>;
@@ -601,5 +602,6 @@ export function createClaudeWriteInvoker(options: ClaudeWriteSpawnOptions): Writ
       prompt: invocation.prompt,
       cwd: invocation.worktreeCwd,
       timeoutMs: invocation.timeoutMs,
+      ...(invocation.signal === undefined ? {} : { signal: invocation.signal }),
     });
 }

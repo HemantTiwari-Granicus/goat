@@ -1,0 +1,60 @@
+{
+  "schema": "wcag.mosaic.clean-candidate-project-test/v1",
+  "identity": {
+    "candidate": "e10c23e44689e1bc4ca47f35518df485ec8df584",
+    "worktree": "/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-project-test-candidate-QJ8KbT",
+    "head": "e10c23e44689e1bc4ca47f35518df485ec8df584",
+    "cleanBeforeInstall": true,
+    "node": {
+      "executable": "/Users/shrinivas.shah/.nvm/versions/node/v24.16.0/bin/node",
+      "version": "v24.16.0"
+    },
+    "pnpm": {
+      "executable": "/Users/shrinivas.shah/.nvm/versions/node/v24.16.0/bin/pnpm",
+      "version": "11.21.0"
+    },
+    "pnpmLockSha256": "ca0ba4baaa491cd26152f23c30d656059d9608bc9905514ce0c6e7df4ca71a46",
+    "formSha256": "0bfba86536a15ff8c8300cb3d60f48bd9d15dd3d878756651ed773945c463ee5",
+    "focusTestSha256": "3573852fb78c2390680ec652508b91901b71c1bae7e01ecc3a5ceb6d4267da44"
+  },
+  "install": {
+    "command": "pnpm install --frozen-lockfile",
+    "cwd": "/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-project-test-candidate-QJ8KbT",
+    "startedAt": "2026-09-10T03:24:13.426Z",
+    "completedAt": "2026-09-10T03:24:32.424Z",
+    "durationMs": 18999,
+    "status": 0,
+    "signal": null,
+    "error": null
+  },
+  "test": {
+    "command": "pnpm --filter @simpleview/sv-mosaic test",
+    "cwd": "/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-project-test-candidate-QJ8KbT",
+    "startedAt": "2026-09-10T03:24:32.425Z",
+    "completedAt": "2026-09-10T03:25:15.429Z",
+    "durationMs": 43004,
+    "status": 0,
+    "signal": null,
+    "error": null
+  },
+  "cleanup": {
+    "command": "git -C /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10 worktree remove --force /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-project-test-candidate-QJ8KbT",
+    "cwd": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-10-contrast-resolution",
+    "startedAt": "2026-09-10T03:25:15.429Z",
+    "completedAt": "2026-09-10T03:25:30.351Z",
+    "durationMs": 14922,
+    "status": 0,
+    "signal": null,
+    "error": null
+  },
+  "originalBefore": {
+    "head": "e10c23e44689e1bc4ca47f35518df485ec8df584",
+    "status": ""
+  },
+  "originalAfter": {
+    "head": "e10c23e44689e1bc4ca47f35518df485ec8df584",
+    "status": ""
+  },
+  "failure": null,
+  "interpretationBoundary": "A pass supports a checkout/install-state confound but does not explain the prior timeout or clear the reused-target preflight. A failure is not retried."
+}

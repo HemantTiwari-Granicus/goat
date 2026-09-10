@@ -1,0 +1,3 @@
+COMMAND=node scripts/check-repo-shape.mjs
+repo shape OK — root has exactly 2 markdown file(s) (CLAUDE.md, README.md), and all 148 docs/**/*.md files are indexed in docs/INDEX.md
+EXIT_CODE=0

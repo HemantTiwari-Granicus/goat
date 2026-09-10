@@ -1,0 +1,170 @@
+{
+  "capturedAt": "2026-09-10",
+  "scope": "read-only Mosaic ticket history inventory; Jira authority intentionally omitted",
+  "sources": {
+    "botRepo": "/Users/shrinivas.shah/goat",
+    "mosaicRepo": "/Users/Shared/sv-kubernetes/containers/sv-mosaic",
+    "github": "gh-axi pr list/view -R simpleviewinc/sv-mosaic",
+    "githubHelp": "gh-axi pr --help"
+  },
+  "mosaicCheckout": {
+    "remoteOrigin": "git@github.com:simpleviewinc/sv-mosaic.git",
+    "remoteFork": "git@github.com:shrishah05/sv-mosaic.git",
+    "defaultBranch": "develop",
+    "originDevelop": "d088069214f0b70e2fdd34b506132b81d180d401",
+    "originMaster": "5a5bad076d07d6a59b2240241373fbfe0ab5bed3",
+    "checkoutHead": "e821ba23e0d72ad61ac88fd4632573a08f3d5c50",
+    "checkoutBranch": "MOS-1914-instructiontext-aria-describedby",
+    "checkoutDirty": false
+  },
+  "exclusions": [
+    {
+      "ticket": "MOS-1850",
+      "class": "solved",
+      "reason": "PR #996 merged 2026-09-07; STABLE-5 docs call it oracle-verified.",
+      "source": ["PR #996", "docs/history/evidence/2026-08-21-stable5/README.md"]
+    },
+    {
+      "ticket": "MOS-1912",
+      "class": "in-progress/review",
+      "reason": "Open draft PR #1000; preserved branch/worktree; earlier evidence component-test-only.",
+      "source": ["PR #1000", "sv-mosaic-worktrees/MOS-1912", "docs/history/evidence/2026-08-21-stable5/README.md"]
+    },
+    {
+      "ticket": "MOS-1913",
+      "class": "in-progress/review",
+      "reason": "Open draft PR #1001; preserved branch/worktree; STABLE-5 oracle-verified earlier.",
+      "source": ["PR #1001", "sv-mosaic-worktrees/MOS-1913", "docs/history/evidence/2026-08-21-stable5/README.md"]
+    },
+    {
+      "ticket": "MOS-1914",
+      "class": "in-progress/review",
+      "reason": "PR #998 open with changes requested; closed predecessor #997; checkout is clean on the review branch.",
+      "source": ["PR #998 (changes_requested)", "PR #997 (closed)", "sv-mosaic branch MOS-1914-instructiontext-aria-describedby", "docs/history/evidence/2026-09-08-mos-1914-review"]
+    },
+    {
+      "ticket": "MOS-1929",
+      "class": "in-progress/review",
+      "reason": "Open draft PR #1002; preserved branch/worktree; STABLE-5 oracle-verified earlier.",
+      "source": ["PR #1002", "sv-mosaic-worktrees/MOS-1929", "docs/history/evidence/2026-08-21-stable5/README.md"]
+    },
+    {
+      "ticket": "MOS-1917",
+      "class": "attempted",
+      "reason": "Closed PR #995 (not merged), preserved branch/worktree; STABLE-5 component-test/AX-only evidence.",
+      "source": ["PR #995", "sv-mosaic-worktrees/MOS-1917", "docs/history/evidence/2026-08-21-stable5/README.md"]
+    },
+    {
+      "ticket": "MOS-1905",
+      "class": "attempted",
+      "reason": "Live drive escalated; committed fix branch plus multiple preserved dirty/detached worktrees; classify was too-vague.",
+      "source": ["docs/history/evidence/2026-09-09-mos-1905-live/MOS-1905/RESULT.md", "sv-mosaic-worktrees/MOS-1905", "sv-mosaic-worktrees/MOS-1905-live"]
+    },
+    {
+      "ticket": "MOS-1907",
+      "class": "in-progress/review",
+      "reason": "Live drive reached awaiting-pr-authorization; clean committed branch and preserved earlier dirty detached worktree; no PR listed.",
+      "source": ["docs/history/evidence/2026-09-09-mos-1907-live/MOS-1907/RESULT.md", "sv-mosaic-worktrees/MOS-1907-live", "sv-mosaic-worktrees/MOS-1907"]
+    },
+    {
+      "ticket": "MOS-1911",
+      "class": "attempted",
+      "reason": "Two preserved dirty worktrees, each modifying Form.tsx, SideNav.tsx and SideNavTypes.ts; classify-only result was no-key, but diffs prove prior fix attempts.",
+      "source": ["sv-mosaic-worktrees/MOS-1911", "sv-mosaic-worktrees/MOS-1911-v2", "docs/history/evidence/2026-09-09-batch/MOS-1911/classify-result.json"]
+    },
+    {
+      "ticket": "MOS-1918",
+      "class": "attempted",
+      "reason": "Two preserved dirty worktrees, each modifying MainMenuPrimary.tsx and MainMenuTypes.ts; classify/determinism evidence also exists.",
+      "source": ["sv-mosaic-worktrees/MOS-1918", "sv-mosaic-worktrees/MOS-1918-v2", "docs/history/evidence/2026-09-09-batch/MOS-1918/classify-result.json", "docs/history/evidence/2026-09-09-determinism/MOS-1918"]
+    },
+    {
+      "ticket": "MOS-1920",
+      "class": "attempted",
+      "reason": "Three preserved dirty worktrees, each modifying Chip.tsx; classify accepted act:5c01ea but no PR.",
+      "source": ["sv-mosaic-worktrees/MOS-1920", "sv-mosaic-worktrees/MOS-1920-sonnet", "sv-mosaic-worktrees/MOS-1920-v2", "docs/history/evidence/2026-09-09-batch/MOS-1920/classify-result.json"]
+    },
+    {
+      "ticket": "MOS-1904",
+      "class": "attempted",
+      "reason": "Two preserved dirty CheckboxIcon worktrees match the ticket; latest classify result abstained no-key and did not run a new worktree.",
+      "source": ["sv-mosaic-worktrees/MOS-1904", "sv-mosaic-worktrees/MOS-1904-v2", "docs/history/evidence/2026-09-09-mos-1904-live/MOS-1904/RESULT.md"]
+    },
+    {
+      "ticket": "MOS-1906",
+      "class": "attempted",
+      "reason": "Preserved dirty Checkbox worktree(s) match the ticket; classify result abstained no-key.",
+      "source": ["sv-mosaic-worktrees/MOS-1906", "sv-mosaic-worktrees/MOS-1906-v2", "docs/history/evidence/2026-09-09-batch/MOS-1906/classify-result.json"]
+    },
+    {
+      "ticket": "MOS-1900",
+      "class": "attempted",
+      "reason": "Two preserved dirty ButtonRow worktrees named for this ticket; no PR found.",
+      "source": ["sv-mosaic-worktrees/MOS-1900", "sv-mosaic-worktrees/MOS-1900-v2"]
+    },
+    {
+      "ticket": "MOS-1901",
+      "class": "attempted",
+      "reason": "Two preserved dirty FormFieldTextEditor worktrees named for this ticket; no PR found.",
+      "source": ["sv-mosaic-worktrees/MOS-1901", "sv-mosaic-worktrees/MOS-1901-v2"]
+    },
+    {
+      "ticket": "MOS-1938",
+      "class": "attempted",
+      "reason": "Two preserved dirty Dialog worktrees named for this ticket; no PR found.",
+      "source": ["sv-mosaic-worktrees/MOS-1938", "sv-mosaic-worktrees/MOS-1938-v2"]
+    },
+    {
+      "ticket": "MOS-1910",
+      "class": "attempted-classification-only",
+      "reason": "Classify evidence is an accepted no-key abstention; no MOS-1910 worktree or PR found.",
+      "source": ["docs/history/evidence/2026-09-09-batch/MOS-1910/classify-result.json"]
+    },
+    {
+      "ticket": "MOS-1915",
+      "class": "attempted-classification-only",
+      "reason": "Classify evidence is an accepted no-key abstention; no MOS-1915 worktree or PR found.",
+      "source": ["docs/history/evidence/2026-09-09-batch/MOS-1915/classify-result.json"]
+    },
+    {
+      "ticket": "MOS-1909",
+      "class": "attempted-classification-only",
+      "reason": "Classify evidence is an accepted no-key abstention for bundled defects; no MOS-1909 worktree or PR found.",
+      "source": ["docs/history/evidence/2026-09-09-batch/MOS-1909/classify-result.json", "docs/history/sessions/2026-09-09-ticket-supply-bottlenecks.md"]
+    },
+    {
+      "ticket": "MOS-1908",
+      "class": "attempted-classification-only",
+      "reason": "Historical STABLE-5 calibration explicitly records an abstention as too-vague; no current worktree/PR found.",
+      "source": ["docs/ticket-calibration.md"]
+    },
+    {
+      "ticket": "MOS-1902",
+      "class": "attempted-classification-only",
+      "reason": "2026-09-09 classify evidence is an accepted no-key abstention; no current worktree/PR found.",
+      "source": ["docs/history/evidence/2026-09-09-batch/MOS-1902/classify-result.json"]
+    },
+    {
+      "ticket": "MOS-1903",
+      "class": "attempted-classification-only",
+      "reason": "2026-09-09 classify plus determinism runs exist; no current Mosaic worktree/PR found.",
+      "source": ["docs/history/evidence/2026-09-09-batch/MOS-1903", "docs/history/evidence/2026-09-09-determinism/MOS-1903"]
+    },
+    {
+      "ticket": "MOS-1939",
+      "class": "attempted-classification-only",
+      "reason": "2026-09-09 classify evidence accepted a focus pattern; no current worktree/PR found.",
+      "source": ["docs/history/evidence/2026-09-09-batch/MOS-1939/classify-result.json"]
+    }
+  ],
+  "githubRelevantPRs": [
+    {"number": 1002, "ticket": "MOS-1929", "state": "open", "draft": true, "review": "none"},
+    {"number": 1001, "ticket": "MOS-1913", "state": "open", "draft": true, "review": "none"},
+    {"number": 1000, "ticket": "MOS-1912", "state": "open", "draft": true, "review": "none"},
+    {"number": 998, "ticket": "MOS-1914", "state": "open", "draft": false, "review": "changes_requested"},
+    {"number": 997, "ticket": "MOS-1914", "state": "closed", "draft": true, "review": "none"},
+    {"number": 996, "ticket": "MOS-1850", "state": "merged", "draft": false, "review": "changes_requested"},
+    {"number": 995, "ticket": "MOS-1917", "state": "closed", "draft": false, "review": "none"}
+  ],
+  "note": "Absence of a PR/worktree is not proof of Jira eligibility; root must reconcile this inventory against live Jira. All dirty Mosaic worktrees and bot M0 changes were preserved."
+}

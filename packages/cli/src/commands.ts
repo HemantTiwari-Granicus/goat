@@ -117,7 +117,7 @@ export function parseArgs(argv: readonly string[]): Args {
 export const USAGE = `wcag — WCAG fix bot, from a terminal
 
   wcag keys [--json]
-      The 34-key namespace: 23 act:*, 8 pattern:*, 3 abstain:*.
+      The 35-key namespace: 23 act:*, 9 pattern:*, 3 abstain:*.
 
   wcag prompt [--ticket <file>]
       Print the classifier prompt — the exact text the MCP tool hands to the
@@ -128,11 +128,15 @@ export const USAGE = `wcag — WCAG fix bot, from a terminal
       (${MAX_ATTEMPTS} attempts, and only an unreadable envelope buys the second).
       An abstain:* answer is ACCEPTED — it is a correct answer, not a failure.
 
-  wcag classify --live --ticket-key <id> --ticket <file> [--json]
+  wcag classify --live --ticket-key <id> --ticket <file>
+                [--param-facts <file>] [--json]
       Invoke the host model in-process via the same createCursorInvoker seam the
       fix path uses: --mode ask (read-only), timeout + process-group kill, empty
       scratch cwd (never this checkout). Ticket prose stays fenced as data. The
       retry budget is consumed in this process — exhausting it refuses.
+      --param-facts supplies separately measured, typed Gate 0 bindings for one
+      candidate key. The model still chooses the key or abstains independently;
+      invalid facts refuse before any model call.
 
   wcag compile --input <file> [--out <file>] [--json]
   wcag compile --key <k> --param <name=value> ... --ticket-key <id>
@@ -158,6 +162,10 @@ export const USAGE = `wcag — WCAG fix bot, from a terminal
       how many segments of the run nobody measured and why.
 
   wcag drive --ticket <KEY> --ledger <dir> --profile <id>
+             [--provider claude-code|codex-cli] [--model <id>]
+             [--timeout-ms <ms>] [--max-oracle-runs <n>]
+             [--max-fix-calls <n>]
+             [--budget-cap-tokens <n>] [--max-budget-usd <n>]
       Runs intake -> triage -> locate -> fix -> verify -> evidence and stops at
       the human gate. No refutation, no judgment, and no path to a push or a PR.
       --ledger is mandatory and must be ON. --profile names a file in
@@ -170,7 +178,13 @@ export const USAGE = `wcag — WCAG fix bot, from a terminal
         WCAG_DRIVE_ACCEPTED_PATH   JSON {key,target,asserts} the classifier accepted
         WCAG_DRIVE_BASELINE_REF    the ref the defect must reproduce on
         WCAG_DRIVE_STORY           the storybook id the baseline arm loads
-        WCAG_DRIVE_PERMISSION_MODE the write seat's --permission-mode
+        WCAG_DRIVE_PERMISSION_MODE Claude write seat only: its --permission-mode
+
+      Codex runs use saved CLI authentication, \`--sandbox workspace-write\`,
+      stdin prompt transport, JSONL output, and ephemeral sessions (no resume).
+      Codex JSONL reports tokens but not dollars, so dollar accounting stays
+      INCOMPLETE; --max-budget-usd remains a driver reservation stop, not a
+      measured or guaranteed Codex spend bound.
 
   wcag ledger stats [--ledger <dir>] [--target-repo <slug>] [--json]
       Read-only counts by ruleKey / outcome / provenance. Same activation as run.
@@ -266,6 +280,11 @@ export async function cmdClassify(args: Args, io: Io, store = new SessionStore()
     return cmdClassifyLive(args, io);
   }
 
+  if (args.flags['param-facts'] !== undefined) {
+    io.err('classify --param-facts is supported only with --live');
+    return 2;
+  }
+
   const answerPath = args.flags['answer'];
   if (!answerPath) {
     io.err('classify requires --answer <file|-> (or --live --ticket <file>)');
@@ -331,7 +350,19 @@ async function cmdClassifyLive(args: Args, io: Io): Promise<number> {
   }
 
   const ticketText = await readFile(resolvePath(ticketFile), 'utf8');
-  const result = await classifyLive({ ticketKey, ticketText });
+  const factsFile = args.flags['param-facts'];
+  if (factsFile === 'true') {
+    io.err('classify --param-facts requires a file path');
+    return 2;
+  }
+  const parameterFacts = factsFile
+    ? await readParameterFactsFile(resolvePath(factsFile))
+    : undefined;
+  const result = await classifyLive({
+    ticketKey,
+    ticketText,
+    ...(parameterFacts ? { parameterFacts } : {}),
+  });
 
   if (args.flags['json'] === 'true') {
     io.out(JSON.stringify(result, null, 2));
@@ -349,6 +380,8 @@ async function cmdClassifyLive(args: Args, io: Io): Promise<number> {
           ? result.result.detail
           : result.result.kind === 'timeout'
             ? `model timed out after ${result.result.timeoutMs} ms (${result.result.killedWith})`
+            : result.result.kind === 'cancelled'
+              ? `model invocation was cancelled (${result.result.killedWith})`
             : result.result.kind === 'output-unwrappable'
               ? // Not "the model failed". This harness could not open the
                 // envelope; naming the model here would send a reader to the
@@ -365,6 +398,11 @@ async function cmdClassifyLive(args: Args, io: Io): Promise<number> {
   }
 
   return result.status === 'accepted' ? 0 : 1;
+}
+
+async function readParameterFactsFile(path: string): Promise<{ raw: string }> {
+  const raw = await readFile(path, 'utf8');
+  return { raw };
 }
 
 /**
@@ -447,7 +485,7 @@ export async function cmdProviderProbe(args: Args, io: Io): Promise<number> {
           : `PROVIDER PROBE UNKNOWN — ${result.reason}`;
     (result.verdict === 'pass' ? io.out : io.err)(line);
     io.out(`  identity: ${result.identityString}`);
-    io.out(`  modeAskPresent: ${result.modeAskPresent}`);
+    io.out(`  readOnlyConfigurationPresent: ${result.readOnlyConfigurationPresent}`);
     io.out(`  writeRefused: ${result.writeRefused}`);
     io.out(`  shellRefused: ${result.shellRefused}`);
     if (result.evidence.length > 0) {
@@ -688,8 +726,33 @@ export async function cmdDrive(args: Args, io: Io): Promise<number> {
     io.err('drive requires --profile <id>; the project profile is never guessed');
     return 2;
   }
+  for (const name of [
+    'provider',
+    'model',
+    'timeout-ms',
+    'max-oracle-runs',
+    'max-fix-calls',
+    'budget-cap-tokens',
+    'max-budget-usd',
+  ] as const) {
+    if (args.flags[name] === 'true') {
+      io.err(`drive --${name} requires a value`);
+      return 2;
+    }
+  }
   const { runDrive } = await import('./drive.js');
-  return runDrive({ ticketKey, ledgerDir: resolvePath(ledger), profileId }, io);
+  return runDrive({
+    ticketKey,
+    ledgerDir: resolvePath(ledger),
+    profileId,
+    ...(args.flags['provider'] === undefined ? {} : { providerId: args.flags['provider'] }),
+    ...(args.flags['model'] === undefined ? {} : { model: args.flags['model'] }),
+    ...(args.flags['timeout-ms'] === undefined ? {} : { fixTimeoutMs: args.flags['timeout-ms'] }),
+    ...(args.flags['max-oracle-runs'] === undefined ? {} : { maxOracleRuns: args.flags['max-oracle-runs'] }),
+    ...(args.flags['max-fix-calls'] === undefined ? {} : { maxFixCalls: args.flags['max-fix-calls'] }),
+    ...(args.flags['budget-cap-tokens'] === undefined ? {} : { budgetCapTokens: args.flags['budget-cap-tokens'] }),
+    ...(args.flags['max-budget-usd'] === undefined ? {} : { maxBudgetUsd: args.flags['max-budget-usd'] }),
+  }, io);
 }
 
 export async function cmdLedgerStats(args: Args, io: Io): Promise<number> {

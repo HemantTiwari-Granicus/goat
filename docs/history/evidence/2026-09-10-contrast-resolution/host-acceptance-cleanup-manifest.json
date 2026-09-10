@@ -1,0 +1,71 @@
+{
+  "schema": "wcag.contrast-resolution.cleanup/v1",
+  "capturedAt": "2026-09-10T03:44:00.894Z",
+  "target": {
+    "path": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10",
+    "head": "e10c23e44689e1bc4ca47f35518df485ec8df584",
+    "clean": true,
+    "formSha256": "0bfba86536a15ff8c8300cb3d60f48bd9d15dd3d878756651ed773945c463ee5",
+    "focusTestSha256": "3573852fb78c2390680ec652508b91901b71c1bae7e01ecc3a5ceb6d4267da44"
+  },
+  "verifier": {
+    "version": "oracle-46092af7fabe",
+    "axeEngine": {
+      "name": "axe-core",
+      "version": "4.13.0",
+      "sourceSha256": "21f1c9ce363ff394c7064446c787b99d21a7bb5332422cb6a5fda6bbfaff5be5"
+    },
+    "files": [
+      {
+        "path": "packages/a11y-verify/src/axe-engine.ts",
+        "sha256": "83baf5e13f15f2a0504baa87c652b063de715a3ab1139d6ab327157e4455b872"
+      },
+      {
+        "path": "packages/a11y-verify/src/gates/rules.ts",
+        "sha256": "993a293e2bdeaa965bafbc72136b032716b9b780ec1b3f113f10b3bdfb623f47"
+      },
+      {
+        "path": "packages/a11y-verify/src/gates/regression.ts",
+        "sha256": "ca2a0a70c468abee94e8d8c9f42b0873bb647099482537b8eab4475ce9fef3aa"
+      },
+      {
+        "path": "packages/a11y-verify/src/standard-gates.ts",
+        "sha256": "4fcb75b9073a42b3208713ef86860d7ae97bb91c11a76ccbd1aa83aff29f9b83"
+      },
+      {
+        "path": "packages/a11y-verify/dist/axe-engine.js",
+        "sha256": "d03a3bf7efdf5c01aa81205a877d6e61dbd72984e6c5ec07f84e630e6774ed8d"
+      },
+      {
+        "path": "packages/a11y-verify/dist/gates/rules.js",
+        "sha256": "62dc425173dcc3597f1b8e91f3799b9f9b6894786e9925a076422c24cf5da2f7"
+      },
+      {
+        "path": "packages/a11y-verify/dist/gates/regression.js",
+        "sha256": "35a37ffdd81a919c779fc86cac413d7d23127c98f0a863f44e03d892870fdb36"
+      },
+      {
+        "path": "packages/a11y-verify/dist/standard-gates.js",
+        "sha256": "6c0d60d874ba215f6948d03e0b4dffac49067666fea429810df7535a632ac896"
+      }
+    ]
+  },
+  "hostRun": {
+    "counter": 2,
+    "maxRuns": 3,
+    "attempt01RawSha256": "571c0e30ed35acb6fbb88ce8c9f4669833db85906eedbe399ef94af828647cd6",
+    "attempt02RawExists": true,
+    "attempt02RawSha256": "b616ea583f7a165104f1310d2c5a0532b18d3c37716f4b9a84e7e3235be7b2db",
+    "attempt02ResultCode": 5,
+    "activeLockExists": false
+  },
+  "cleanup": {
+    "port10021Listeners": "",
+    "port10025Listeners": "",
+    "ownedProcesses": [],
+    "temporaryWorktreeEntries": [],
+    "auditSelfMatchesExcluded": [
+      "The first manifest audit matched its own zsh heredoc command text; that completed auditor was not a host runner and was not killed."
+    ]
+  }
+}

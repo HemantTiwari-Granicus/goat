@@ -1,0 +1,20 @@
+START_UTC=2026-09-09T19:00:01Z
+COMMAND=node eval/phase2/run.mjs
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+browserContext.close: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Users/shrinivas.shah/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/playwright_chromiumdev_profile-9RcebV --remote-debugging-pipe --no-startup-window
+<launched> pid=66797
+[pid=66797][err] [0910/003002.816506:WARNING:net/dns/address_sorter_posix.cc:588] FromSockAddr failed on netmask
+[pid=66797] <gracefully close start>
+    at async file:///Users/shrinivas.shah/goat/eval/phase2/run.mjs:363:1 {
+  log: []
+}
+
+Node.js v24.16.0
+STOPPED_UTC=2026-09-09T19:00:02Z
+STOP_REASON=Paused at root-agent request after combined validation failure; instrument was interrupted before a headline was produced.

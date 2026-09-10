@@ -1,0 +1,65 @@
+{
+  "runAt": "2026-09-10T00:08:45.950Z",
+  "browser": "Chromium via Playwright",
+  "target": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10",
+  "candidateCommit": "e10c23e44689e1bc4ca47f35518df485ec8df584",
+  "stories": {
+    "validators": "http://127.0.0.1:10023/iframe.html?id=components-form--validators&viewMode=story",
+    "quickSubmit": "http://127.0.0.1:10023/iframe.html?id=components-form--quick-submit&viewMode=story"
+  },
+  "results": [
+    {
+      "name": "Required first invalid receives focus",
+      "status": "PASS",
+      "observation": {
+        "activeElement": {
+          "id": "required-input",
+          "ariaLabel": "Required",
+          "tagName": "INPUT"
+        }
+      }
+    },
+    {
+      "name": "Email becomes first invalid and repeated submit refocuses it",
+      "status": "PASS",
+      "observation": {
+        "firstSubmit": {
+          "id": "email-input",
+          "ariaLabel": "Email",
+          "tagName": "INPUT"
+        },
+        "repeatedSubmit": {
+          "id": "email-input",
+          "ariaLabel": "Email",
+          "tagName": "INPUT"
+        }
+      }
+    },
+    {
+      "name": "Later validation does not steal focus",
+      "status": "PASS",
+      "observation": {
+        "activeElement": {
+          "id": "slow-input",
+          "ariaLabel": "Slow",
+          "tagName": "INPUT"
+        },
+        "emailInvalid": true
+      }
+    },
+    {
+      "name": "QuickSubmit valid native submit does not create error focus",
+      "status": "PASS",
+      "observation": {
+        "activeElement": {
+          "id": null,
+          "ariaLabel": "Save",
+          "tagName": "BUTTON"
+        },
+        "dialogSeen": true
+      }
+    }
+  ],
+  "limitation": "This probe observes DOM focus only. It neither runs Safari/VoiceOver nor establishes screen-reader speech or general WCAG conformance.",
+  "storybookLogTail": "@storybook/core v8.6.15\n\n(node:46614) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.\n(Use `node --trace-deprecation ...` to show where the warning was created)\ninfo Found existing addon {\"name\":\"@storybook/addon-docs\",\"options\":{\"mdxPluginOptions\":{\"mdxCompileOptions\":{\"remarkPlugins\":[null]}}}}, skipping.\ninfo Found existing addon {\"name\":\"@storybook/addon-docs\",\"options\":{\"mdxPluginOptions\":{\"mdxCompileOptions\":{\"remarkPlugins\":[null]}}}}, skipping.\ninfo => Starting manager..\nWARN unable to find package.json for @mui/icons-material\ninfo => Starting preview..\n▲ [WARNING] Cannot find base config file \"@tsconfig/node20/tsconfig.json\" [tsconfig.json]\n\n    ../../../../../jsconfig.json:2:12:\n      2 │   \"extends\": \"@tsconfig/node20/tsconfig.json\",\n        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n\n╭─────────────────────────────────────────────────────────────────────╮\n│                                                                     │\n│   \u001b[38;2;162;224;94mStorybook 8.6.15 for react-vite started\u001b[39m                           │\n│   367 ms for manager and 120 ms for preview                         │\n│                                                                     │\n│   Local:            http://localhost:10023/                         │\n│   On your network:  http://192.168.0.157:10023/                     │\n│                                                                     │\n│   \u001b[38;2;243;173;56mA new version (10.6.0) is available!\u001b[39m                              │\n│                                                                     │\n│   Upgrade now: \u001b[38;2;162;224;94mnpx storybook@latest upgrade\u001b[39m                         │\n│                                                                     │\n│   Read full changelog:                                              │\n│   https://github.com/storybookjs/storybook/blob/main/CHANGELOG.md   │\n│                                                                     │\n╰─────────────────────────────────────────────────────────────────────╯\n"
+}

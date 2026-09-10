@@ -58,6 +58,13 @@ import {
 } from './claude.js';
 import { createCursorInvoker, resolveCursorBinary } from './cursor.js';
 import {
+  CODEX_BIN_ENV,
+  CODEX_MODEL_ENV,
+  createCodexInvoker,
+  resolveCodexBinary,
+  resolveCodexModel,
+} from './codex.js';
+import {
   captureProviderIdentity,
   formatProviderIdentity,
   type ProviderIdentity,
@@ -75,7 +82,7 @@ export const PROVIDER_ENV = 'WCAG_BOT_PROVIDER';
  * list gets "unknown provider, here are the ones that exist". Those are
  * different mistakes with different fixes, so they are different answers.
  */
-export type ProviderId = 'cursor-agent' | 'claude-code' | 'bedrock' | 'anthropic-api';
+export type ProviderId = 'cursor-agent' | 'claude-code' | 'codex-cli' | 'bedrock' | 'anthropic-api';
 
 export const DEFAULT_PROVIDER_ID: ProviderId = 'cursor-agent';
 
@@ -124,6 +131,18 @@ export const PROVIDERS: readonly ProviderDescriptor[] = [
       `the \`claude\` binary on PATH (or ${CLAUDE_BIN_ENV} naming it)`,
       'a Claude Code login already established on this host (`claude /login`)',
       `a model id, stated explicitly — ${CLAUDE_MODEL_ENV} or the caller. There is no host default.`,
+    ],
+  },
+  {
+    id: 'codex-cli',
+    status: 'built',
+    summary:
+      "OpenAI's Codex CLI, spawned with `codex exec --json` and an explicit sandbox. " +
+      'Saved CLI authentication stays with Codex; this repository reads no credential.',
+    requires: [
+      `the \`codex\` binary on PATH (or ${CODEX_BIN_ENV} naming it)`,
+      'a Codex CLI login already established on this host (`codex login status`)',
+      `a model id, stated explicitly — ${CODEX_MODEL_ENV} or the caller. There is no bot default.`,
     ],
   },
   {
@@ -198,7 +217,9 @@ export type ProviderUnavailableKind =
   /** The id is not in `PROVIDERS` at all — a typo, or a provider that was never planned. */
   | 'unknown-provider'
   /** The id is known and deliberately unbuilt. Naming it is not the same as having it. */
-  | 'not-implemented';
+  | 'not-implemented'
+  /** The adapter exists but a required explicit setting, such as model id, is absent. */
+  | 'provider-misconfigured';
 
 export type InvokerResolution =
   | {
@@ -224,6 +245,8 @@ export interface ResolveInvokerOptions {
   readonly env?: NodeJS.ProcessEnv;
   /** Override the binary name for a binary-backed provider. */
   readonly binary?: string;
+  /** Explicit model override for providers that require one. */
+  readonly model?: string;
   readonly selection?: ProviderSelection;
 }
 
@@ -277,6 +300,30 @@ export function resolveInvoker(options: ResolveInvokerOptions = {}): InvokerReso
   // cursor-agent's invoker under its own name — the exact substitution this
   // file exists to prevent, arriving quietly as a one-line PROVIDERS edit.
   switch (descriptor.id) {
+    case 'codex-cli': {
+      const binary = resolveCodexBinary(options.binary, env);
+      const model = resolveCodexModel(options.model, env);
+      if (model === null) {
+        return {
+          ok: false,
+          kind: 'provider-misconfigured',
+          id: descriptor.id,
+          source,
+          reason:
+            `provider ${JSON.stringify(descriptor.id)} is built, but no model was stated. ` +
+            `Set ${CODEX_MODEL_ENV} (or pass a model through the caller); the Codex host default ` +
+            'is not used for a named calibration run.',
+          missing: [`a non-empty ${CODEX_MODEL_ENV}`],
+        };
+      }
+      return {
+        ok: true,
+        id: descriptor.id,
+        source,
+        invoke: createCodexInvoker({ binary, model, env }),
+        binary,
+      };
+    }
     case 'claude-code': {
       const binary = resolveClaudeBinary(options.binary, env);
       return {
@@ -392,7 +439,7 @@ export async function checkProviderReadiness(
     'credentials — no model call was made, so nothing here proves the provider is logged in',
     'network reachability to the model service',
     'the read-only guarantee held in practice (cursor-agent `--mode ask`, claude-code ' +
-      '`--tools ""`) — run `wcag provider-probe`',
+      '`--tools ""`, codex-cli `--sandbox read-only`) — run `wcag provider-probe`',
   ];
 
   if (!resolution.ok) {
@@ -451,7 +498,7 @@ export async function checkProviderReadiness(
       evidence: [
         `identity: ${identityString}`,
         `binary: ${resolution.binary}`,
-        `fix: install it, or set ${CURSOR_BIN_ENV} to the name this host uses`,
+        `fix: install it, or set ${binaryEnvFor(resolution.id)} to the name this host uses`,
       ],
     };
   }
@@ -489,6 +536,12 @@ export async function checkProviderReadiness(
     notVerified: notVerifiedAlways,
     evidence: [`identity: ${identityString}`],
   };
+}
+
+function binaryEnvFor(id: ProviderId): string {
+  if (id === 'claude-code') return CLAUDE_BIN_ENV;
+  if (id === 'codex-cli') return CODEX_BIN_ENV;
+  return CURSOR_BIN_ENV;
 }
 
 function sourceWord(source: ProviderSource): string {

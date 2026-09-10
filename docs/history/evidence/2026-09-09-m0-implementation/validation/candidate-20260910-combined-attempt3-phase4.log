@@ -1,0 +1,111 @@
+START_UTC=2026-09-09T19:18:41Z
+COMMAND=node eval/phase4/verify-transforms.mjs
+======================================================================================================================
+PHASE 4 — NEW TRANSFORMS AGAINST THE W3C ACT CORPUS (baseline FAIL must become PASS)
+======================================================================================================================
+
+allow-viewport-zoom  —  ACT b4f0c3, WCAG 1.4.4,  4 failing case(s)
+----------------------------------------------------------------------------------------------------------------------
+  CASE            BEFORE          AFTER           VERDICT             WHAT THE TRANSFORM DID
+  31f334557a02    FAIL            PASS            FIXED                     removed user-scalable=no from the viewpo
+  c5f798530233    FAIL            PASS            FIXED                     removed maximum-scale=1.5 from the viewp
+  52463746d10d    FAIL            PASS            FIXED                     removed maximum-scale=1.0 from the viewp
+  94bfda6abb69    FAIL            PASS            FIXED                     removed maximum-scale=yes from the viewp
+
+set-html-lang  —  ACT b5c3f8, WCAG 3.1.1,  4 failing case(s)
+----------------------------------------------------------------------------------------------------------------------
+  CASE            BEFORE          AFTER           VERDICT             WHAT THE TRANSFORM DID
+  2f3f2c774ba3    FAIL            PASS            FIXED                     set lang="en" on <html> — the document d
+  71b6d84f72e6    FAIL            PASS            FIXED                     set lang="en" on <html>, replacing an em
+  1b7bd1aaf282    FAIL            PASS            FIXED                     set lang="en" on <html>, replacing an em
+  474d1225bab2    FAIL            PASS            FIXED                     set lang="en" on <html> — the document d
+
+hide-focusable-from-aria-hidden  —  ACT 6cfa84, WCAG 4.1.2,  6 failing case(s)
+----------------------------------------------------------------------------------------------------------------------
+  CASE            BEFORE          AFTER           VERDICT             WHAT THE TRANSFORM DID
+  8028b91449bd    FAIL            PASS            FIXED                     added tabindex="-1" to <a> inside aria-h
+  8e728d4484e9    FAIL            PASS            FIXED                     added tabindex="-1" to <input> inside ar
+  2749b82af024    FAIL            PASS            FIXED                     added tabindex="-1" to <button> inside a
+  c7b59d766471    FAIL            PASS            FIXED                     changed tabindex="0" to "-1" on <p> insi
+  1d19581eebfa    FAIL            PASS            FIXED                     added tabindex="-1" to <summary> inside 
+  237081473ffc    INCONCLUSIVE    -               ORACLE-ABSTAINS           aria-hidden-focus returns `incomplete`; axe 
+
+strip-invalid-role  —  ACT 674b10, WCAG 1.3.1,  2 failing case(s)
+----------------------------------------------------------------------------------------------------------------------
+  CASE            BEFORE          AFTER           VERDICT             WHAT THE TRANSFORM DID
+  e13183529116    FAIL            INCONCLUSIVE    FIXED-RULE-INAPPLICABLE   removed role="lnik" from <span> — no tok (G8 confirms the attribute is gone)
+  158817a3dd84    FAIL            INCONCLUSIVE    FIXED-RULE-INAPPLICABLE   removed role="bibliographic-reference ln (G8 confirms the attribute is gone)
+
+strip-undefined-aria-attrs  —  ACT 5f99a7, WCAG 4.1.2,  2 failing case(s)
+----------------------------------------------------------------------------------------------------------------------
+  CASE            BEFORE          AFTER           VERDICT             WHAT THE TRANSFORM DID
+  5552a82ba7fd    FAIL            INCONCLUSIVE    FIXED-RULE-INAPPLICABLE   removed aria-not-checked="true" from <li (G8 confirms the attribute is gone)
+  8a920a0a51a6    FAIL            PASS            FIXED                     removed aria-labelled="label" from <div>
+
+remove-meta-refresh  —  ACT bc659a, WCAG 2.2.1,  4 failing case(s)
+----------------------------------------------------------------------------------------------------------------------
+  CASE            BEFORE          AFTER           VERDICT             WHAT THE TRANSFORM DID
+  95f01f2edc22    FAIL            INCONCLUSIVE    FIXED-RULE-INAPPLICABLE   removed <meta http-equiv="refresh" conte (G8 confirms the attribute is gone)
+  bcf969320f87    FAIL            INCONCLUSIVE    FIXED-RULE-INAPPLICABLE   removed <meta http-equiv="refresh" conte (G8 confirms the attribute is gone)
+  f2a48cafddd3    FAIL            PASS            FIXED                     removed <meta http-equiv="refresh" conte
+  af2a6e7b7e60    FAIL            INCONCLUSIVE    FIXED-RULE-INAPPLICABLE   removed <meta http-equiv="refresh" conte (G8 confirms the attribute is gone)
+
+drop-broken-headers-attr  —  ACT a25f45, WCAG 1.3.1,  4 failing case(s)
+----------------------------------------------------------------------------------------------------------------------
+  CASE            BEFORE          AFTER           VERDICT             WHAT THE TRANSFORM DID
+  de7be114aef0    FAIL            PASS            FIXED                     removed headers="headOfColumn1" from <td
+  5299339c3196    FAIL            PASS            FIXED                     removed headers="headOfColumn1" from <td
+  a376cd9a2dab    FAIL            PASS            FIXED                     removed headers="headerBday" from <td> —
+  48a474d83398    FAIL            PASS            FIXED                     removed headers="headerProject" from <td
+
+set-html-lang  —  ACT bf051a, WCAG 3.1.1,  4 failing case(s)
+----------------------------------------------------------------------------------------------------------------------
+  CASE            BEFORE          AFTER           VERDICT             WHAT THE TRANSFORM DID
+  a0e1c0cf6997    FAIL            PASS            FIXED                     set lang="en" on <html>, replacing lang=
+  e806126ba40c    FAIL            PASS            FIXED                     set lang="en" on <html>, replacing lang=
+  6b30e5fdcfd9    FAIL            PASS            FIXED                     set lang="en" on <html>, replacing lang=
+  ead0da7af1ba    FAIL            PASS            FIXED                     set lang="en" on <html>, replacing lang=
+
+strip-aria-not-permitted  —  ACT 5c01ea, WCAG 4.1.2,  2 failing case(s)
+----------------------------------------------------------------------------------------------------------------------
+  CASE            BEFORE          AFTER           VERDICT             WHAT THE TRANSFORM DID
+  9fe60b403371    FAIL            INCONCLUSIVE    FIXED-RULE-INAPPLICABLE   removed aria-sort="" from <button> — rol (G8 confirms the attribute is gone)
+  46a07f5e7ad1    FAIL            INCONCLUSIVE    FIXED-RULE-INAPPLICABLE   removed aria-orientation="horizontal" fr (G8 confirms the attribute is gone)
+
+restore-focus-indicator  —  ACT oj04fd, WCAG 2.4.7,  1 failing case(s)
+----------------------------------------------------------------------------------------------------------------------
+  CASE            BEFORE          AFTER           VERDICT             WHAT THE TRANSFORM DID
+  a4cd21db6368    FAIL            PASS            FIXED                     removed "outline: none" from ".no-focus-
+
+wire-existing-label  —  ACT e086e5, WCAG 4.1.2,  7 failing case(s)
+----------------------------------------------------------------------------------------------------------------------
+  CASE            BEFORE          AFTER           VERDICT             WHAT THE TRANSFORM DID
+  2531f5fa4a4c    FAIL            -               CORRECTLY-REFUSED         a <div> before an <input> is proximity, not 
+  41595c4b33d1    FAIL            -               CORRECTLY-REFUSED         no label text exists anywhere — <input disab
+  84e492b81cec    FAIL            -               CORRECTLY-REFUSED         aria-label is whitespace, and no other text 
+  ac208d5116ef    FAIL            -               CORRECTLY-REFUSED         aria-labelledby resolves, but to an EMPTY el
+  1547b7ef694c    INCONCLUSIVE    -               ORACLE-ABSTAINS           Gate 0 e086e5 applicability excludes [role=t
+  5891d23a51ac    INCONCLUSIVE    -               ORACLE-ABSTAINS           Gate 0 e086e5 applicability excludes [role=t
+  a9ff16fec8b9    INCONCLUSIVE    -               ORACLE-ABSTAINS           Gate 0 e086e5 applicability excludes [role=t
+
+strengthen-text-contrast  —  ACT afw4f7, WCAG 1.4.3,  8 failing case(s)
+----------------------------------------------------------------------------------------------------------------------
+  CASE            BEFORE          AFTER           VERDICT             WHAT THE TRANSFORM DID
+  25998b873747    FAIL            PASS            FIXED                     changed color from #AAA to #747474 on <p
+  76cfbf9680b3    INCONCLUSIVE    -               ORACLE-ABSTAINS           contrast gate abstains — gradient background
+  11ec274fc1fd    INCONCLUSIVE    -               ORACLE-ABSTAINS           contrast gate abstains — background photogra
+  732a99485735    INCONCLUSIVE    -               ORACLE-ABSTAINS           contrast gate abstains — rgba() text colour
+  71886cad3662    INCONCLUSIVE    -               ORACLE-ABSTAINS           contrast gate abstains — opacity on the elem
+  6f8fa71c663c    INCONCLUSIVE    -               ORACLE-ABSTAINS           contrast gate abstains — text inside a shado
+  e1094dcd0697    INCONCLUSIVE    -               ORACLE-ABSTAINS           contrast gate abstains — offset background i
+  8edb54199f19    FAIL            PASS            FIXED                     changed color from #777 to #6a6a6a on <p
+
+======================================================================================================================
+38/38 decidable ACT failures handled correctly (of 48 total)
+  34 fixed and confirmed by the oracle · 4 correctly refused (a human must write the text)
+  wrongly refused 0 · wrongly fixed 0 · not fixed 0 · NEW unreproduced 0
+  10 case(s) the oracle already could not decide before this work — declared, not counted either way
+
+wrote eval/phase4/results.json
+END_UTC=2026-09-09T19:19:01Z
+EXIT_CODE=0

@@ -1,0 +1,13 @@
+Instrument replay counts (2026-09-10; raw logs are adjacent)
+
+phase2: exit 0; SOLVED 7/10; REFUSED 2/10; OTHER 1/10. The OTHER row is DMSVR-5192 FIX-REFUSED.
+Expected preserved M0 classification: 7 SOLVED / 2 REFUSED / 1 FIX-REFUSED.
+
+phase4: exit 0; 38/38 decidable ACT failures handled correctly (of 48 total); 34 fixed; 4 correctly refused; wrongly refused 0; wrongly fixed 0; not fixed 0; NEW unreproduced 0; 10 oracle-inconclusive cases excluded from the denominator.
+Expected preserved M0 classification: 38/38.
+
+phase5: exit 0; 6 PR-READY / 4 escalated / 0 false PASSes. The runner reports expected 7 / 3 / 0; DMSMVR-4569 is REGRESSION-NOT-MEASURED because six findings remain identity-ambiguous. Expectation was preserved; no result was adjusted.
+Expected preserved M0 classification: 6 PR-READY / 4 escalated / 0 false-PASS (DMSMVR-4569 hold remains).
+
+ACT calibrate-full: exit 0; corpus 1134, Gate 0 compiled 319; failed 106, passed 123, inapplicable 90, unscoreable 0; false-PASS 0/106; false-FAIL 9/123.
+Expected preserved M0 classification: false-PASS 0/106 and false-FAIL 9/123.

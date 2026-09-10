@@ -1,0 +1,25 @@
+{
+  "capturedAt": "2026-09-10",
+  "command": "node docs/history/evidence/2026-09-10-codex-calibration/MOS-1910/probe-selector-contract.mjs --port 10003",
+  "replay": {
+    "command": "node docs/history/evidence/2026-09-10-codex-calibration/MOS-1910/probe-selector-contract.mjs --port 10004",
+    "output": "docs/history/evidence/2026-09-10-codex-calibration/MOS-1910/selector-probe-replay.json",
+    "sourceSha": "d088069214f0b70e2fdd34b506132b81d180d401",
+    "serverStopped": true
+  },
+  "worktree": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10",
+  "sourceSha": "d088069214f0b70e2fdd34b506132b81d180d401",
+  "story": "components-form--validators",
+  "server": {"port": 10003, "pid": 95631, "stopped": true},
+  "observed": {
+    "formSelector": "form",
+    "formMatches": 1,
+    "submitSelector": "form button[aria-label=\"Save\"]",
+    "submitMatches": 1,
+    "orderedFieldsSelector": "form input:not([aria-hidden=\"true\"])",
+    "orderedFieldIds": ["required-input", "email-input", "slow-input", "number-input", "url-input"],
+    "allFormInputCount": 14,
+    "emptyCaseErrorTarget": "#required-input",
+    "invalidEmailCaseErrorTarget": "#email-input"
+  }
+}

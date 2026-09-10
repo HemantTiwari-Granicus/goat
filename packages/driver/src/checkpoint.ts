@@ -27,8 +27,13 @@ import type { HaltRecord, HaltStore } from './stopline.js';
  * byte-identical to a measured 0. `UnknownCheckpointVersionError` already tells the
  * operator the two honest ways out ("migrate the checkpoint or start the ticket from
  * INTAKE"); a wrong number does not announce itself at all.
+ *
+ * **v4** records both the configured fixer-call ceiling and every fixer call
+ * started, before invocation. Older checkpoints cannot reveal whether a
+ * cancelled FIXING call already started, so this build refuses them rather
+ * than silently granting a fresh allowance.
  */
-export const CHECKPOINT_SCHEMA_VERSION = 3;
+export const CHECKPOINT_SCHEMA_VERSION = 4;
 
 /** The stages a driver can complete. Completion is recorded, so it is skipped on resume. */
 export const STAGE_NAMES = ['triage', 'cluster', 'compile', 'baseline', 'fix', 'verify', 'review'] as const;
@@ -57,6 +62,10 @@ export interface Checkpoint {
    */
   readonly completedStages: readonly StageName[];
   readonly iteration: number;
+  /** Fixer invocations started, including ones cancelled or failed before an iteration completed. */
+  readonly fixCallsStarted: number;
+  /** Frozen at ticket creation so resume cannot silently widen the allowance. */
+  readonly maxFixCalls: number;
   /** `|failing|` at the last measurement. Monotonic progress is checked against it. */
   readonly lastFailingCount: number | null;
   /**
@@ -132,6 +141,14 @@ export function parseCheckpoint(raw: unknown): Checkpoint {
   const iteration = raw['iteration'];
   if (typeof iteration !== 'number' || !Number.isInteger(iteration) || iteration < 0) {
     throw new MalformedCheckpointError('iteration must be a non-negative integer');
+  }
+  const fixCallsStarted = counterField(raw, 'fixCallsStarted');
+  const maxFixCalls = counterField(raw, 'maxFixCalls');
+  if (maxFixCalls < 1 || maxFixCalls > 3) {
+    throw new MalformedCheckpointError('maxFixCalls must be an integer from 1 through 3');
+  }
+  if (fixCallsStarted > maxFixCalls) {
+    throw new MalformedCheckpointError('fixCallsStarted may not exceed maxFixCalls');
   }
 
   const lastFailingRaw = raw['lastFailingCount'];
@@ -211,6 +228,8 @@ export function parseCheckpoint(raw: unknown): Checkpoint {
     state: state as TicketState,
     completedStages,
     iteration,
+    fixCallsStarted,
+    maxFixCalls,
     lastFailingCount,
     prReworkRounds,
     qeCycles,

@@ -1,0 +1,7 @@
+{
+  "command": "pnpm --filter @simpleview/sv-mosaic test",
+  "cwd": "/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-project-test-baseline-fdRLH7",
+  "status": 0,
+  "signal": null,
+  "error": null
+}

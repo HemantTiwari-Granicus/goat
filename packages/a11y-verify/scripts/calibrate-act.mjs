@@ -13,7 +13,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
-import { AxeBuilder } from '@axe-core/playwright';
+import {
+  AXE_ENGINE,
+  assertPinnedAxeResult,
+  createPinnedAxeBuilder,
+} from '../dist/axe-engine.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const corpus = join(here, '../../act-corpus/data');
@@ -39,7 +43,8 @@ async function worker() {
 
     try {
       await page.goto(file, { waitUntil: 'load', timeout: 15_000 });
-      const r = await new AxeBuilder({ page }).options({ ancestry: true }).analyze();
+      const r = await createPinnedAxeBuilder(page).options({ ancestry: true }).analyze();
+      assertPinnedAxeResult(r);
       violations = r.violations.map((v) => v.id);
       incomplete = r.incomplete.map((v) => v.id);
       verdict = violations.length > 0 ? 'FAIL' : incomplete.length > 0 ? 'INCONCLUSIVE' : 'PASS';
@@ -53,6 +58,7 @@ async function worker() {
       ruleId: tc.ruleId,
       ruleName: tc.ruleName,
       expected: tc.expected,
+      axeEngine: AXE_ENGINE,
       verdict,
       violations,
       incomplete,

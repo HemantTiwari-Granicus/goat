@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-09-10",
+  "review": "R1/R2 MCP real-codemod integration fixture correction",
+  "reviewer": {
+    "model": "gpt-5.6-terra",
+    "relationship": "independent review of gpt-5.6-sol test-only correction",
+    "separation": "intra-family"
+  },
+  "verdict": "ACCEPTED",
+  "builderPacket": "r1-r2-mcp-integration-sol.json",
+  "hashReconciliation": {
+    "result": "all independently captured hashes match the builder packet",
+    "sha256": {
+      "packages/mcp-server/test/resolve-fixer-real-codemod.test.ts": "8d4053d8152424605a53d3818c2d17eada22602bc1f9e2be84f4cfcf5169aba6",
+      "eval/phase2/fixtures/tickets.html": "a2ceade92a96e07b0500043d4dcee02335af327a3c8eb87046333d7ca6ecaa8a",
+      "packages/a11y-verify/src/gates/regression.ts": "8530556eabd3c08a49556e48691520afff0fc43703e6ed86f8881373b5864dfa",
+      "packages/runner/src/run.ts": "7ec8973040c01d6172d08be5c1fb04ae95b87d0ddde3066366c8353398c0a068"
+    }
+  },
+  "reviewedContract": [
+    {
+      "control": "production-shaped original fixture",
+      "result": "still exercises the real built codemod and runner path; it is REGRESSION-NOT-MEASURED, has no new violations, and retains required identity-ambiguous findings"
+    },
+    {
+      "control": "semantic-ID temporary baseline and candidate copies",
+      "result": "the same IDs are added before both arm snapshots to the four target headings and four target buttons; the real built codemod and runner reach measured G5 PASS and PR-READY"
+    },
+    {
+      "scope and limitation propagation": "the target remains #t4569, no production fixture or comparator policy changes, and the negative control reports unresolved required-surface identity limits instead of concealing them"
+    }
+  ],
+  "independentChecks": [
+    {
+      "command": "pnpm --filter @wcag-bot/mcp-server typecheck",
+      "result": "PASS"
+    },
+    {
+      "command": "pnpm --filter @wcag-bot/mcp-server exec vitest run test/resolve-fixer-real-codemod.test.ts",
+      "result": "PASS: 1 file, 2 tests; positive PR-READY in 2769ms and original-fixture REGRESSION-NOT-MEASURED in 1142ms"
+    },
+    {
+      "command": "git diff --check -- packages/mcp-server/test/resolve-fixer-real-codemod.test.ts",
+      "result": "PASS"
+    }
+  ],
+  "scope": "Test-only integration correction. No production source, production fixture, or comparator policy was changed."
+}

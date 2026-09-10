@@ -29,6 +29,8 @@ const valid: Checkpoint = {
   state: 'FIXING',
   completedStages: ['triage', 'cluster', 'compile', 'baseline'],
   iteration: 1,
+  fixCallsStarted: 1,
+  maxFixCalls: 3,
   lastFailingCount: 2,
   prReworkRounds: 0,
   qeCycles: 0,
@@ -67,7 +69,11 @@ describe('checkpoint schema version', () => {
     expect(() => parseCheckpoint(v1)).toThrow(UnknownCheckpointVersionError);
   });
 
-  it('rejects a v3 checkpoint whose rework counters are missing or not counts', () => {
+  it('refuses a v3 checkpoint because cancelled fixer calls were not counted', () => {
+    expect(() => parseCheckpoint({ ...valid, schemaVersion: 3 })).toThrow(UnknownCheckpointVersionError);
+  });
+
+  it('rejects a v4 checkpoint whose rework counters are missing or not counts', () => {
     const { prReworkRounds: _drop, ...noPr } = valid;
     expect(() => parseCheckpoint(noPr)).toThrow(MalformedCheckpointError);
     const { qeCycles: _drop2, ...noQe } = valid;
@@ -116,6 +122,16 @@ describe('checkpoint validation', () => {
     expect(() => parseCheckpoint({ ...valid, budget: { ...valid.budget, capUsd: -1 } })).toThrow(
       MalformedCheckpointError,
     );
+  });
+  it('requires bounded, internally consistent fixer-call accounting', () => {
+    const { fixCallsStarted: _missingStarted, ...withoutStarted } = valid;
+    const { maxFixCalls: _missingCap, ...withoutCap } = valid;
+    expect(() => parseCheckpoint(withoutStarted)).toThrow(MalformedCheckpointError);
+    expect(() => parseCheckpoint(withoutCap)).toThrow(MalformedCheckpointError);
+    expect(() => parseCheckpoint({ ...valid, fixCallsStarted: -1 })).toThrow(MalformedCheckpointError);
+    expect(() => parseCheckpoint({ ...valid, maxFixCalls: 0 })).toThrow(MalformedCheckpointError);
+    expect(() => parseCheckpoint({ ...valid, maxFixCalls: 4 })).toThrow(MalformedCheckpointError);
+    expect(() => parseCheckpoint({ ...valid, fixCallsStarted: 3, maxFixCalls: 2 })).toThrow(MalformedCheckpointError);
   });
   it('accepts spent rework counters, which is the state a resumed rework ticket is in', () => {
     expect(parseCheckpoint({ ...valid, prReworkRounds: 2, qeCycles: 2 })).toMatchObject({

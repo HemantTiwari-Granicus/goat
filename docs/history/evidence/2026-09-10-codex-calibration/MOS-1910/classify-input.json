@@ -1,0 +1,15 @@
+{
+  "purpose": "Public wcag classify input profile for operator execution",
+  "ticketKey": "MOS-1910",
+  "ticketFile": "classify-ticket.txt",
+  "ticketJson": "ticket.json",
+  "profile": "sv-mosaic",
+  "profileFile": "../../../../../packages/project-profile/profiles/sv-mosaic.json",
+  "command": "WCAG_BOT_PROVIDER=codex-cli WCAG_BOT_CODEX_MODEL=gpt-5.6-sol pnpm exec wcag classify --live --ticket-key MOS-1910 --ticket docs/history/evidence/2026-09-10-codex-calibration/MOS-1910/classify-ticket.txt --json",
+  "operator": "Sol",
+  "execution": "attempt 01 failed pre-inference; attempt 02 used stale dist; attempt 03 completed against rebuilt dist",
+  "modelCall": "attempt 03 used one successful Codex invocation; usage measured, USD unavailable",
+  "resultArtifact": "classify-attempt-03-result.json",
+  "inputSemantics": "The public --ticket flag reads plain UTF-8 ticket text. classify-ticket.txt contains the live Jira description and its latest acceptance comment, reconstructed from the saved full intake. ticket.json records the structured body/comment provenance for drive/spec preparation.",
+  "classifierAuthority": "The public command produced accepted abstain:too-vague on the current 35-key prompt because orderedFields is absent from ticket prose. This packet does not force a compile key or treat the measured selector as classifier output."
+}

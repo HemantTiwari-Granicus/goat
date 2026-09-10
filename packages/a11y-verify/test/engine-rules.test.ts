@@ -1,7 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium, type Browser, type Page } from 'playwright';
-import { AxeBuilder } from '@axe-core/playwright';
 import { KNOWN_ENGINE_GAPS, listTemplates } from '@wcag-bot/gate0';
+import {
+  AXE_ENGINE,
+  assertPinnedAxeResult,
+  createPinnedAxeBuilder,
+} from '../src/axe-engine.js';
 
 /**
  * Every `engineRule` template credits an axe rule with deciding an ACT rule, and
@@ -10,11 +14,10 @@ import { KNOWN_ENGINE_GAPS, listTemplates } from '@wcag-bot/gate0';
  * calibration run 5) and four more to rules axe never runs at all — the second
  * kind is invisible in the headline number because it abstains rather than lies.
  *
- * These tests are the standing guard. They interrogate the axe that is actually
- * injected into the page, which is NOT the `axe-core` on the import graph:
- * `@axe-core/playwright@4.12.1` bundles its own copy, while this package depends
- * on `axe-core@^4.13.0` for types. A registry check against the npm package
- * would be checking a rule set that never runs.
+ * These tests are the standing guard. They interrogate the same exact axe
+ * source G1 and G5 inject through the shared builder seam. Letting this audit
+ * use the wrapper's implicit nested engine would calibrate a different rule set
+ * than production.
  */
 
 /** Parsed out of the template registry so this cannot drift from what Gate 0 emits. */
@@ -45,7 +48,8 @@ describe('engineRule templates delegate to rules axe will actually run', () => {
     page = await context.newPage();
     await page.setContent('<html lang="en"><head><title>t</title></head><body></body></html>');
     // Running axe is what injects it; there is no lighter way to reach the audit.
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await createPinnedAxeBuilder(page).analyze();
+    assertPinnedAxeResult(results);
     injectedVersion = results.testEngine.version;
     const rules = await page.evaluate(() => {
       const a = (window as unknown as { axe: { _audit?: { rules: { id: string; enabled?: boolean }[] } } }).axe;
@@ -58,8 +62,13 @@ describe('engineRule templates delegate to rules axe will actually run', () => {
     await browser?.close();
   });
 
-  it('injects axe 4.12.1 — the version every measured number was taken against', () => {
-    expect(injectedVersion).toBe('4.12.1');
+  it('injects the same pinned axe source as G1 and G5', () => {
+    expect(injectedVersion).toBe(AXE_ENGINE.version);
+    expect(AXE_ENGINE).toMatchObject({
+      name: 'axe-core',
+      version: '4.13.0',
+      sourceSha256: expect.stringMatching(/^[0-9a-f]{64}$/),
+    });
   });
 
   it.each(engineRuleTemplates())(

@@ -1,0 +1,25 @@
+{
+  "capturedAt": "2026-09-10T03:44:53.654Z",
+  "targetHead": "e10c23e44689e1bc4ca47f35518df485ec8df584",
+  "targetStatusPorcelain": "",
+  "activeLockExists": false,
+  "port10021": {
+    "status": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  "port10025": {
+    "status": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  "temporaryWorktreeEntries": [],
+  "note": "The raw pattern match is the audit command own zsh ancestor containing the heredoc source. It is preserved as a self-match and excluded from host processes; the finished host runner, worktrees, browsers, and listeners had no remaining matches.",
+  "rawPatternMatches": [
+    "27285 79965       00:00 /bin/zsh -c cat > /tmp/wcag-contrast-cleanup-audit.mjs <<'NODE'\\012import { execFileSync } from 'node:child_process';\\012import { existsSync, writeFileSync } from 'node:fs';\\012const target='/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10';\\012const out='docs/history/evidence/2026-09-10-contrast-resolution/host-acceptance-cleanup-audit.raw.txt';\\012const run=(c,a)=>{try{return {status:0,stdout:execFileSync(c,a,{encoding:'utf8'}).trim()};}catch(e){return {status:e.status??null,stdout:String(e.stdout??'').trim(),stderr:String(e.stderr??'').trim()}}};\\012const ps=run('ps',['-axo','pid,ppid,etime,command']);\\012const owned=ps.stdout.split('\\n').filter(line=>/run-host-acceptance|wcag-mosaic-(baseline|fix|project-test)|storybook.*10021|vitest.*wcag-mosaic/.test(line));\\012const worktrees=run('git',['-C',target,'worktree','list','--porcelain']).stdout.split('\\n').filter(line=>/wcag-mosaic-(baseline|fix|project-test)/.test(line));\\012const record={capturedAt:new Date().toISOString(),targetHead:run('git',['-C',target,'rev-parse','HEAD']).stdout,targetStatusPorcelain:run('git',['-C',target,'status','--porcelain']).stdout,activeLockExists:existsSync('docs/history/evidence/2026-09-10-contrast-resolution/host-acceptance-run/active.lock'),port10021:run('lsof',['-nP','-iTCP:10021','-sTCP:LISTEN']),port10025:run('lsof',['-nP','-iTCP:10025','-sTCP:LISTEN']),ownedProcesses:owned,temporaryWorktreeEntries:worktrees,note:'The auditor process command was `node /tmp/wcag-contrast-cleanup-audit.mjs`; it cannot match the inspected host-runner patterns. A prior in-process audit self-matched its own heredoc command and was explicitly excluded in the manifest.'};\\012writeFileSync(out,JSON.stringify(record,null,2)+'\\n');\\012NODE\\012node /tmp/wcag-contrast-cleanup-audit.mjs\\012rm /tmp/wcag-contrast-cleanup-audit.mjs\\012cat docs/history/evidence/2026-09-10-contrast-resolution/host-acceptance-cleanup-audit.raw.txt\\012git diff --check"
+  ],
+  "classifiedHostProcesses": [],
+  "selfMatches": [
+    "27285 79965       00:00 /bin/zsh -c cat > /tmp/wcag-contrast-cleanup-audit.mjs <<'NODE'\\012import { execFileSync } from 'node:child_process';\\012import { existsSync, writeFileSync } from 'node:fs';\\012const target='/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10';\\012const out='docs/history/evidence/2026-09-10-contrast-resolution/host-acceptance-cleanup-audit.raw.txt';\\012const run=(c,a)=>{try{return {status:0,stdout:execFileSync(c,a,{encoding:'utf8'}).trim()};}catch(e){return {status:e.status??null,stdout:String(e.stdout??'').trim(),stderr:String(e.stderr??'').trim()}}};\\012const ps=run('ps',['-axo','pid,ppid,etime,command']);\\012const owned=ps.stdout.split('\\n').filter(line=>/run-host-acceptance|wcag-mosaic-(baseline|fix|project-test)|storybook.*10021|vitest.*wcag-mosaic/.test(line));\\012const worktrees=run('git',['-C',target,'worktree','list','--porcelain']).stdout.split('\\n').filter(line=>/wcag-mosaic-(baseline|fix|project-test)/.test(line));\\012const record={capturedAt:new Date().toISOString(),targetHead:run('git',['-C',target,'rev-parse','HEAD']).stdout,targetStatusPorcelain:run('git',['-C',target,'status','--porcelain']).stdout,activeLockExists:existsSync('docs/history/evidence/2026-09-10-contrast-resolution/host-acceptance-run/active.lock'),port10021:run('lsof',['-nP','-iTCP:10021','-sTCP:LISTEN']),port10025:run('lsof',['-nP','-iTCP:10025','-sTCP:LISTEN']),ownedProcesses:owned,temporaryWorktreeEntries:worktrees,note:'The auditor process command was `node /tmp/wcag-contrast-cleanup-audit.mjs`; it cannot match the inspected host-runner patterns. A prior in-process audit self-matched its own heredoc command and was explicitly excluded in the manifest.'};\\012writeFileSync(out,JSON.stringify(record,null,2)+'\\n');\\012NODE\\012node /tmp/wcag-contrast-cleanup-audit.mjs\\012rm /tmp/wcag-contrast-cleanup-audit.mjs\\012cat docs/history/evidence/2026-09-10-contrast-resolution/host-acceptance-cleanup-audit.raw.txt\\012git diff --check"
+  ]
+}

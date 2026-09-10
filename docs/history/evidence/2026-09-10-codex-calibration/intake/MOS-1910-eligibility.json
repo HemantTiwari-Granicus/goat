@@ -1,0 +1,127 @@
+{
+  "capturedAt": "2026-09-10",
+  "ticket": "MOS-1910",
+  "liveJira": {
+    "status": "Ready",
+    "statusCategory": "To Do",
+    "assignee": null,
+    "resolution": null,
+    "resolutionDate": null,
+    "updated": "2026-08-31T09:12:33.459+0000",
+    "comments": 1,
+    "changelogEvents": 14
+  },
+  "historyExclusionChecks": {
+    "solved": false,
+    "inProgressOrReview": false,
+    "priorFixAttempt": false,
+    "priorClassification": true,
+    "classificationResult": "accepted abstain:no-key",
+    "githubPRCount": 0,
+    "matchingTargetBranches": 0,
+    "matchingTargetWorktrees": 0,
+    "evidence": [
+      "docs/history/evidence/2026-09-09-batch/MOS-1910/classify-result.json",
+      "gh-axi search repo:simpleviewinc/sv-mosaic MOS-1910 type:pr returned total_count=0",
+      "sv-mosaic git branch/worktree inventory has no MOS-1910 entries"
+    ]
+  },
+  "baseline": {
+    "defaultBranch": "develop",
+    "sha": "d088069214f0b70e2fdd34b506132b81d180d401",
+    "worktree": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10",
+    "buildCommand": "pnpm --filter @simpleview/sv-mosaic build:esm",
+    "storybookCommand": "pnpm --filter @simpleview/sv-mosaic-storybook exec storybook dev -p 10002 --ci --no-open",
+    "storybookPid": 82717,
+    "rawObservation": "docs/history/evidence/2026-09-10-codex-calibration/mosaic-baseline-fresh-observation.json",
+    "selectorContract": "docs/history/evidence/2026-09-10-codex-calibration/mosaic-baseline-selector-contract.json",
+    "setupReplay": "docs/history/evidence/2026-09-10-codex-calibration/setup-fill-replay-observation.json",
+    "provenance": "Fresh rerun from the MOS-1910 d088 worktree. The earlier preliminary 10001 run served the original MOS-1914 checkout and is not used as the current-develop provenance.",
+    "bugPresent": true,
+    "story": "components-form--validators",
+    "storySource": "packages/storybook/stories/components/Form/Validators.stories.tsx",
+    "storyUrl": "http://127.0.0.1:10002/iframe.html?id=components-form--validators&viewMode=story",
+    "positiveControl": {
+      "story": "components-form--quick-submit",
+      "source": "packages/storybook/stories/components/Form/QuickSubmitForm.stories.tsx",
+      "observed": "autoFocus places focus on observed input #firstName-input (aria-label First Name)"
+    },
+    "negativeControl": {
+      "emptySubmit": {
+        "action": "mouse click observed role button name Save",
+        "firstError": "observed input #required-input (aria-label Required) becomes aria-invalid=true",
+        "expectedFocus": "#required-input",
+        "observedFocus": "Save button remains document.activeElement"
+      },
+      "invalidEmailSubmit": {
+        "setup": "fill observed role textbox name Required with ok; fill observed role textbox name Email with bad",
+        "action": "keyboard press Enter on observed Save button",
+        "firstError": "observed input #email-input (aria-label Email) becomes aria-invalid=true",
+        "expectedFocus": "#email-input",
+        "observedFocus": "Save button remains document.activeElement"
+      }
+    },
+    "frozenAcceptanceContract": {
+      "firstErrorRule": "The first mounted field with a validation error in stable.fields order receives focus after failed submit.",
+      "mouse": "Click the observed role=button name=Save with Required empty; Required becomes aria-invalid=true and document.activeElement must be the Required input.",
+      "keyboard": "Fill Required=ok and Email=bad, then press Enter on the observed Save button; Email becomes aria-invalid=true and document.activeElement must be the Email input.",
+      "positiveControl": "components-form--quick-submit: autoFocus places focus on First Name.",
+      "scopeLimit": "This browser contract measures focus movement and invalid-field exposure. SC 3.3.1/SCR32 also concern identifying or describing the error in text; a focus PASS alone does not establish full criterion compliance or prove speech output.",
+      "realReaderPending": "Screen-reader announcement remains pending independent assistive-technology verification after the code fix."
+    },
+    "driver": {
+      "story": "components-form--validators",
+      "args": null,
+      "submitSelector": "form button[aria-label=\"Save\"]",
+      "formSelector": "form",
+      "orderedFieldsSelector": "form input:not([aria-hidden=\"true\"])",
+      "emptyCase": {
+        "setup": [],
+        "action": "click Save",
+        "expectedFirstErrorSelector": "#required-input"
+      },
+      "invalidFieldCase": {
+        "setup": [
+          "fill #required-input with ok",
+          "fill #email-input with bad",
+          "focus form button[aria-label=\"Save\"]"
+        ],
+        "action": "press Enter while Save is focused",
+        "expectedFirstErrorSelector": "#email-input"
+      },
+      "harnessLimitation": "The bounded setup extension now supports fill with a string value, so a compiled spec can enter the Required=ok/Email=bad state. Because filling leaves the last field focused and G6 rejects stale target focus before submit, the public substrate.setup must append focus Save after the fills. The dedicated gate then owns submit and exact activeElement checking. Observed CSS selectors are recorded in mosaic-baseline-selector-contract.json; no selector should be invented or replaced by an announcement assertion."
+    }
+  },
+  "botCoverage": {
+    "classification": "abstain:no-key",
+    "noKeyDefect": "sc-3.3.1-3.3.3-error-identification",
+    "gateExists": true,
+    "compileKey": "pattern:failed-submit-focuses-first-error",
+    "catalogueEvidence": "packages/inference/src/catalogue.ts:365 and NO_KEY_DEFECTS entry near line 1508",
+    "existingMoveToErrorTests": false,
+    "issueRecord": "docs/history/evidence/2026-09-10-codex-calibration/bot-issues/MOS-1910-error-identification-no-key.md",
+    "gate0Integration": "pattern, catalogue, and Gate0 tests pass with form/submit/errorTarget/orderedFields; browser gate positive and negative controls are recorded separately",
+    "setupFillReview": {
+      "schemaAndSubstrate": "do:fill with strict locator and string value",
+      "setupTests": "5/5 pass (empty, missing, duplicate, hidden, readonly)",
+      "specTests": "34/34 pass including fill value in spec identity",
+      "laterInvalidScenario": "Corrected fill Required=ok, fill Email=bad, focus Save setup passes; omitting final focus remains an intentional INCONCLUSIVE stale-focus control"
+    }
+  },
+  "calibrationBranches": {
+    "botRepo": {
+      "branch": "work/codex-calibration-2026-09-10",
+      "startingHead": "46a021ee970278477d62091505fe0e6244f0cdb8",
+      "startingStatus": "dirty; all pre-existing modifications and untracked evidence preserved"
+    },
+    "targetRepo": {
+      "branch": "MOS-1910-codex-calibration-2026-09-10",
+      "base": "origin/develop",
+      "baseSha": "d088069214f0b70e2fdd34b506132b81d180d401",
+      "worktree": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10",
+      "existingCheckoutPreserved": "MOS-1914-instructiontext-aria-describedby remains checked out and clean"
+    }
+  },
+  "eligibility": "ELIGIBLE_FOR_FRESH_BOT_ATTEMPT",
+  "caveat": "This is live Jira and repository evidence captured 2026-09-10; no Jira or GitHub state was changed."
+}

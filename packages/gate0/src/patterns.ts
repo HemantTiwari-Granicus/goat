@@ -375,6 +375,38 @@ export const PATTERNS: readonly PatternTemplate[] = [
       },
     ],
   },
+  {
+    // MOS-1910. This is deliberately narrower than the general 3.3.1 family:
+    // the scenario proves focus after a failed submit, not error wording,
+    // suggestions, live-region output, or screen-reader speech.
+    name: 'failed-submit-focuses-first-error',
+    description:
+      'After a failed form submit, the first invalid field in the named ordered field set ' +
+      'receives programmatic focus.',
+    wcagSc: '3.3.1',
+    level: 'A',
+    scope: 'component',
+    params: [
+      selector('form', 'The form container whose failed submit is under test'),
+      selector('submit', 'The unique control that submits the form'),
+      selector('errorTarget', 'The field expected to be the first invalid field after submit'),
+      selector('orderedFields', 'The ordered set of fields used to determine which invalid field is first'),
+    ],
+    targetParam: 'errorTarget',
+    build: (p) => [
+      {
+        kind: 'behavior',
+        id: 'failed-submit-focus',
+        scenario: 'failed-submit-focuses-first-error',
+        params: {
+          form: sel(p, 'form'),
+          submit: sel(p, 'submit'),
+          errorTarget: sel(p, 'errorTarget'),
+          orderedFields: sel(p, 'orderedFields'),
+        },
+      },
+    ],
+  },
 ];
 
 const BY_NAME = new Map(PATTERNS.map((p) => [p.name, p]));

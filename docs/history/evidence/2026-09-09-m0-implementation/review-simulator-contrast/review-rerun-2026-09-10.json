@@ -1,0 +1,68 @@
+{
+  "date": "2026-09-10",
+  "reviewType": "intra-family",
+  "reviewer": "gpt-5.6-sol",
+  "builders": {
+    "simulator": "gpt-5.6-terra",
+    "contrastTemplateAndGate": "gpt-5.6-luna"
+  },
+  "supersedesOriginalVerdicts": false,
+  "originalEvidence": "review.json",
+  "verdicts": {
+    "simulatorR3": "REFUTED",
+    "contrastR5": "ACCEPTED"
+  },
+  "simulator": {
+    "fixedEvidence": [
+      "The original setup-mutated entry probe now returns PASS with button entry, child text, closing boundary, and Tail in the log.",
+      "Plain and landmark reversed order fail.",
+      "Nested opening and closing boundaries remain complete.",
+      "A single-event ambiguous container returns INCONCLUSIVE.",
+      "Budget exhaustion remains INCONCLUSIVE."
+    ],
+    "blockingFinding": {
+      "id": "post-departure-tree-rebuild-false-completion",
+      "severity": "P0",
+      "location": "packages/a11y-verify/src/gates/simulator.ts:399",
+      "summary": "After leftEntryNode becomes true, every repeated entry node plus utterance is treated as a completed wrap. A delayed DOM mutation can invalidate Guidepup's current accessibility record and make next() rebuild at the entry without completing a pass. The public API exposes no record identity that distinguishes this jump from wrap, so the result must be inconclusive or come from a restarted stable traversal.",
+      "fixture": "/tmp/simulator-post-departure-regression.html",
+      "probe": "/tmp/probe-simulator-post-departure-gate.mjs",
+      "command": "node /tmp/probe-simulator-post-departure-gate.mjs",
+      "observed": {
+        "verdict": "PASS",
+        "expected": ["Alpha", "Beta"],
+        "actualPrefix": ["button, Start", "link, Alpha", "link, Beta", "link, Item 0", "link, Item 1", "link, Item 2", "link, Item 3", "link, Item 4"],
+        "finalDomFirstTwo": ["Beta", "Alpha"],
+        "tailVisited": false
+      },
+      "scope": "This is wrap-completion correctness under cursor/tree invalidation. It does not rely on R4 same-subject, cardinality, or live-event assertion semantics."
+    }
+  },
+  "contrast": {
+    "acceptedEvidence": {
+      "probe": "/tmp/probe-contrast-boundary.mjs",
+      "command": "node /tmp/probe-contrast-boundary.mjs",
+      "observed": [
+        "18.66px bold at 3.54:1: FAIL, effective floor 4.5",
+        "14pt computed by Chromium as 18.6667px at 3.54:1: PASS, floor 3",
+        "18.67px bold at 3.54:1: PASS, floor 3"
+      ],
+      "implementation": "packages/a11y-verify/src/gates/contrast.ts uses (14 * 96) / 72 rather than the old rounded 18.66px cutoff."
+    },
+    "residual": "Disabled-control applicability is a pre-existing broader G7 issue and is outside the declared adaptive-threshold correction."
+  },
+  "commands": [
+    {
+      "command": "pnpm --filter @wcag-bot/a11y-verify build && pnpm --filter @wcag-bot/gate0 build",
+      "result": "passed"
+    },
+    {
+      "command": "cd packages/a11y-verify && pnpm exec vitest run test/simulator-wrap.test.ts test/contrast-simulator.test.ts test/defect-d4-g3.test.ts",
+      "result": "28 passed"
+    },
+    {
+      "command": "cd packages/gate0 && pnpm exec vitest run test/contrast-threshold.test.ts",
+      "result": "5 passed"
+    }
+  ]
+}

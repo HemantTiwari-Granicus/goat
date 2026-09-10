@@ -24,6 +24,7 @@ import {
   selectProvider,
 } from '../src/provider-select.js';
 import { DEFAULT_CLAUDE_BIN } from '../src/claude.js';
+import { CODEX_MODEL_ENV, DEFAULT_CODEX_BIN } from '../src/codex.js';
 import { DEFAULT_CURSOR_BIN } from '../src/types.js';
 import type { ProviderIdentity } from '../src/provider-identity.js';
 import { probeProviderCapabilities } from '../src/provider-probe.js';
@@ -99,7 +100,12 @@ describe('selectProvider — pure, and it never guesses', () => {
     const built = PROVIDERS.filter((p) => p.status === 'built');
     expect(built.length).toBeGreaterThan(0);
     for (const p of built) {
-      const r = resolveInvoker({ env: { [PROVIDER_ENV]: p.id } });
+      const r = resolveInvoker({
+        env: {
+          [PROVIDER_ENV]: p.id,
+          ...(p.id === 'codex-cli' ? { [CODEX_MODEL_ENV]: 'gpt-test-codex' } : {}),
+        },
+      });
       expect(r.ok, `${p.id} is marked built but did not resolve`).toBe(true);
       if (!r.ok) continue;
       expect(r.id).toBe(p.id);
@@ -112,12 +118,25 @@ describe('selectProvider — pure, and it never guesses', () => {
   // asking for provider X must never hand back provider Y's binary.
   it('a built provider never resolves to another built provider binary', () => {
     const claude = resolveInvoker({ env: { [PROVIDER_ENV]: 'claude-code' } });
+    const codex = resolveInvoker({
+      env: { [PROVIDER_ENV]: 'codex-cli', [CODEX_MODEL_ENV]: 'gpt-test-codex' },
+    });
     const cursor = resolveInvoker({ env: {} });
-    expect(claude.ok && cursor.ok).toBe(true);
-    if (!claude.ok || !cursor.ok) return;
+    expect(claude.ok && codex.ok && cursor.ok).toBe(true);
+    if (!claude.ok || !codex.ok || !cursor.ok) return;
     expect(claude.binary).toBe(DEFAULT_CLAUDE_BIN);
+    expect(codex.binary).toBe(DEFAULT_CODEX_BIN);
     expect(cursor.binary).toBe(DEFAULT_CURSOR_BIN);
     expect(claude.binary).not.toBe(cursor.binary);
+    expect(codex.binary).not.toBe(cursor.binary);
+  });
+
+  it('Codex is built but refuses to inherit an unstated model', () => {
+    const r = resolveInvoker({ env: { [PROVIDER_ENV]: 'codex-cli' } });
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.kind).toBe('provider-misconfigured');
+    expect(r.reason).toContain(CODEX_MODEL_ENV);
   });
 
   it('every descriptor names what an implementation must supply', () => {

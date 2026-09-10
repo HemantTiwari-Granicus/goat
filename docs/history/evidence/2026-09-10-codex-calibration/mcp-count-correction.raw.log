@@ -1,0 +1,65 @@
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/mcp-server
+
+ ❯ test/operations.test.ts (32 tests | 1 failed) 169ms
+   ✓ the tool surface > exposes exactly the five operations, each with a description the model reads 1ms
+   ✓ the tool surface > declares NO enum on the classification key — the enum trap, structurally 0ms
+   × the tool surface > hands back the classifier prompt and the whole namespace 3ms
+     → expected 35 to be 34 // Object.is equality
+   ✓ an out-of-catalogue key > is refused, terminally, and buys no retry at all 0ms
+   ✓ an out-of-catalogue key > is NOT marked isError — a host that renders it as a failure invites a retry 0ms
+   ✓ an out-of-catalogue key > refuses the second key too, so re-answering cannot land inside the list 0ms
+   ✓ an out-of-catalogue key > never converts the refusal into an abstention the model did not make 0ms
+   ✓ an out-of-catalogue key > does not reopen when the model re-reads the prompt 0ms
+   ✓ a missing required param > is refused, and the key is still recorded 0ms
+   ✓ a missing required param > refuses a selector where a prose phrase belongs 0ms
+   ✓ a missing required param > refuses a slot the key does not declare 0ms
+   ✓ a malformed response > buys exactly one retry, and the retry does not restate the key list 0ms
+   ✓ a malformed response > escalates on the second unreadable answer rather than asking a third time 0ms
+   ✓ a malformed response > reads a fenced JSON answer submitted as raw text, without hunting for JSON in prose 0ms
+   ✓ an abstain:* answer > is ACCEPTED — a correct answer, not a failure 0ms
+   ✓ an abstain:* answer > accepts all three, because they escalate to three different people 0ms
+   ✓ an abstain:* answer > refuses an abstention with no reason — an escalation nobody can act on 0ms
+   ✓ an abstain:* answer > does not let an accepted abstention be compiled into a nearby key 0ms
+   ✓ the budget cannot be bypassed by the order of tool calls > refuses a submission for a ticket that was never started, rather than opening one 0ms
+   ✓ the budget cannot be bypassed by the order of tool calls > does not consume an attempt when the prompt tool is called twice 0ms
+   ✓ the budget cannot be bypassed by the order of tool calls > keeps the ticket text from the first call rather than accepting a rewrite 0ms
+   ✓ compilation > compiles a key and params into a spec with a content-addressed id 2ms
+   ✓ compilation > passes Gate 0 refusals through unsoftened 0ms
+   ✓ the two key spaces > agree exactly: 32 compilable keys, 3 abstentions, no key on one side only 0ms
+   ✓ the pipeline binding > reports a missing runner as unavailable rather than inventing an outcome 154ms
+   ✓ the pipeline binding > refuses to run with no fixer rather than stubbing one 2ms
+   ✓ the pipeline binding > prefers an explicitly configured runner, and injects the configured fixer 0ms
+   ✓ the pipeline binding > forwards applyPatch and findTestReferences when the fixer module has them 1ms
+   ✓ the pipeline binding > takes the runner-shaped factory over the one whose fix expects another request 1ms
+   ✓ the pipeline binding > will not classify a ticket itself — there is no model on this side 0ms
+   ✓ the pipeline binding > picks up an accepted classification from the session 0ms
+   ✓ the pipeline binding > ends the pipeline on an accepted abstention instead of finding a nearby key 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/operations.test.ts > the tool surface > hands back the classifier prompt and the whole namespace
+AssertionError: expected 35 to be 34 // Object.is equality
+
+- Expected
++ Received
+
+- 34
++ 35
+
+ ❯ test/operations.test.ts:100:30
+     98|     const meta = payload(result);
+     99|     expect(meta['status']).toBe('ready');
+    100|     expect(meta['keyCount']).toBe(34);
+       |                              ^
+    101|     expect(meta['maxAttempts']).toBe(2);
+    102|     expect(meta['promptIncludesTicket']).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 31 passed (32)
+   Start at  06:08:36
+   Duration  2.13s (transform 255ms, setup 0ms, collect 517ms, tests 169ms, environment 0ms, prepare 89ms)
+

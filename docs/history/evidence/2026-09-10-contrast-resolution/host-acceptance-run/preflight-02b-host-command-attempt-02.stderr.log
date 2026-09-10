@@ -1,0 +1,11 @@
+file:///Users/shrinivas.shah/goat/docs/history/evidence/2026-09-10-contrast-resolution/run-host-acceptance.mjs:222
+  throw new Error(`candidate project tests did not pass: ${JSON.stringify(candidateProjectTestResult)}`);
+        ^
+
+Error: candidate project tests did not pass: {"command":"pnpm --filter @simpleview/sv-mosaic test","cwd":"/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10","status":1,"signal":null,"error":null}
+    at file:///Users/shrinivas.shah/goat/docs/history/evidence/2026-09-10-contrast-resolution/run-host-acceptance.mjs:222:9
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:633:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.16.0

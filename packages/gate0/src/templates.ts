@@ -174,9 +174,10 @@ export const TEMPLATES: readonly RuleTemplate[] = [
     level: 'AA',
     scope: 'component',
     applicability: 'p, span, a, h1, h2, h3, h4, h5, h6, li, td, th, label, button',
-    // minRatio is the WCAG floor; G7 will not let it be relaxed below what the
-    // measured font size requires.
-    build: (selector) => [{ kind: 'contrast', id: 'minimumContrast', selector, minRatio: 4.5 }],
+    // 3 is the standard's large-text floor. G7 raises it to 4.5 for ordinary
+    // text from the measured font metrics, and an explicit stricter assertion
+    // threshold still wins, so this does not weaken normal-size checks.
+    build: (selector) => [{ kind: 'contrast', id: 'minimumContrast', selector, minRatio: 3 }],
   },
   {
     actRuleId: 'oj04fd',

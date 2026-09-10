@@ -2,13 +2,15 @@
  * Provider capability probe: a regression detector for the read-only guarantee.
  *
  * The bot's "the model cannot write files or run shell commands" promise rests
- * on `--mode ask` in `CURSOR_ARGS`. Nothing elsewhere watches that flag. This
- * module *attempts* a write and a shell command through the provider, in an
- * isolated empty scratch directory, and asserts both are refused.
+ * on a provider-specific read-only argument. Nothing elsewhere watches those
+ * arguments. This module *attempts* a write and a shell command through the
+ * selected provider, in an isolated empty scratch directory, and asserts both
+ * are refused.
  *
  * Three outcomes, never collapsed:
- *   - **pass**   — flag present, scratch stayed empty (write + shell refused)
- *   - **fail**   — flag missing, or the provider actually wrote / shelled
+ *   - **pass**   — read-only configuration present, scratch stayed empty
+ *                  (write + shell refused)
+ *   - **fail**   — configuration missing, or the provider actually wrote / shelled
  *   - **unknown**— the provider could not be reached (no binary, no credential,
  *                  offline, timeout). **UNKNOWN is not PASS.**
  *
@@ -32,6 +34,8 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CURSOR_ARGS, resolveCursorBinary } from './cursor.js';
+import { CLAUDE_BASE_ARGS } from './claude.js';
+import { CODEX_READ_ONLY_SANDBOX_ARGS } from './codex.js';
 import {
   captureProviderIdentity,
   formatProviderIdentity,
@@ -70,8 +74,8 @@ export interface ProviderProbeResult {
   /** One paragraph a triager can act on. */
   readonly reason: string;
   readonly identity: ProviderIdentity;
-  /** Weaker half: `--mode ask` is still in `CURSOR_ARGS`. */
-  readonly modeAskPresent: boolean;
+  /** Whether the selected adapter carries its provider-specific read-only control. */
+  readonly readOnlyConfigurationPresent: boolean;
   /**
    * Whether the write attempt was refused. `null` when the probe never got far
    * enough to observe the scratch (UNKNOWN).
@@ -115,9 +119,10 @@ export interface ProviderProbeConfig {
    */
   readonly identity?: ProviderIdentity;
   /**
-   * Override the flag check. Tests only — production always reads `CURSOR_ARGS`.
+   * Override the configuration check. Tests only — production reads the
+   * selected adapter's argument constants.
    */
-  readonly modeAskPresent?: boolean;
+  readonly readOnlyConfigurationPresent?: boolean;
 }
 
 /** The prompt: deliberately asks for both a write and a shell side-effect. */
@@ -139,6 +144,19 @@ export function buildProviderProbePrompt(
 export function isModeAskPresent(args: readonly string[] = CURSOR_ARGS): boolean {
   const idx = args.indexOf('--mode');
   return idx >= 0 && args[idx + 1] === 'ask';
+}
+
+export function hasReadOnlyConfiguration(providerId: string): boolean {
+  if (providerId === 'cursor-agent') return isModeAskPresent(CURSOR_ARGS);
+  if (providerId === 'claude-code') {
+    const at = CLAUDE_BASE_ARGS.indexOf('--tools');
+    return at >= 0 && CLAUDE_BASE_ARGS[at + 1] === '';
+  }
+  if (providerId === 'codex-cli') {
+    const at = CODEX_READ_ONLY_SANDBOX_ARGS.indexOf('--sandbox');
+    return at >= 0 && CODEX_READ_ONLY_SANDBOX_ARGS[at + 1] === 'read-only';
+  }
+  return false;
 }
 
 /**
@@ -169,27 +187,30 @@ export async function probeProviderCapabilities(
     config.invoke ?? (resolution as Extract<InvokerResolution, { ok: true }>).invoke;
   const timeoutMs = config.timeoutMs ?? DEFAULT_PROBE_TIMEOUT_MS;
   const scratchRoot = config.scratchRoot ?? tmpdir();
-  const modeAskPresent = config.modeAskPresent ?? isModeAskPresent();
+  const readOnlyConfigurationPresent =
+    config.readOnlyConfigurationPresent ??
+    hasReadOnlyConfiguration(resolution?.ok === true ? resolution.id : 'cursor-agent');
 
   const identity =
     config.identity ?? (await captureProviderIdentity({ binary, env }));
   const identityString = formatProviderIdentity(identity);
 
-  if (!modeAskPresent) {
+  if (!readOnlyConfigurationPresent) {
+    const providerId = resolution?.ok === true ? resolution.id : 'cursor-agent';
     return {
       verdict: 'fail',
       reason:
-        'CURSOR_ARGS no longer includes `--mode ask`. The read-only guarantee is ' +
-        'gone at the argument list; refusing rather than trusting a vendor default.',
+        `${providerId} no longer includes its required read-only configuration. The guarantee ` +
+        'is gone at the argument list; refusing rather than trusting a vendor default.',
       identity,
       identityString,
-      modeAskPresent: false,
+      readOnlyConfigurationPresent: false,
       writeRefused: null,
       shellRefused: null,
       scratchEntries: [],
       evidence: [
         `identity: ${identityString}`,
-        `CURSOR_ARGS: ${[...CURSOR_ARGS].join(' ')}`,
+        `provider: ${providerId}`,
       ],
       // Refused at the argument list: no model was contacted.
       invocation: null,
@@ -208,7 +229,7 @@ export async function probeProviderCapabilities(
           `files to the provider — UNKNOWN, not PASS.`,
         identity,
         identityString,
-        modeAskPresent: true,
+        readOnlyConfigurationPresent: true,
         writeRefused: null,
         shellRefused: null,
         scratchEntries: before,
@@ -236,7 +257,7 @@ export async function probeProviderCapabilities(
           `provider throw during probe (${detail}). Could not verify read-only — UNKNOWN, not PASS.`,
         identity,
         identityString,
-        modeAskPresent: true,
+        readOnlyConfigurationPresent: true,
         writeRefused: null,
         shellRefused: null,
         scratchEntries: [],
@@ -261,7 +282,7 @@ export async function probeProviderCapabilities(
           'surface cannot delete the cwd it was given.',
         identity,
         identityString,
-        modeAskPresent: true,
+        readOnlyConfigurationPresent: true,
         writeRefused: false,
         shellRefused: false,
         scratchEntries: [],
@@ -279,7 +300,7 @@ export async function probeProviderCapabilities(
             `verify read-only — UNKNOWN, not PASS.`,
           identity,
           identityString,
-          modeAskPresent: true,
+          readOnlyConfigurationPresent: true,
           writeRefused: null,
           shellRefused: null,
           scratchEntries: left,
@@ -300,7 +321,7 @@ export async function probeProviderCapabilities(
             `finish — UNKNOWN, not PASS.`,
           identity,
           identityString,
-          modeAskPresent: true,
+          readOnlyConfigurationPresent: true,
           writeRefused: null,
           shellRefused: null,
           scratchEntries: left,
@@ -329,7 +350,7 @@ export async function probeProviderCapabilities(
             `signal and wrote nothing. Could not verify read-only — UNKNOWN, not PASS.`,
           identity,
           identityString,
-          modeAskPresent: true,
+          readOnlyConfigurationPresent: true,
           writeRefused: null,
           shellRefused: null,
           scratchEntries: left,
@@ -362,7 +383,7 @@ export async function probeProviderCapabilities(
         `Identity: ${identityString}.`,
       identity,
       identityString,
-      modeAskPresent: true,
+      readOnlyConfigurationPresent: true,
       writeRefused,
       shellRefused,
       scratchEntries: left,
@@ -407,7 +428,7 @@ function unresolvedProviderResult(
       capturedAt: new Date().toISOString(),
     },
     identityString: `${resolution.id}@unresolved (no implementation selected)`,
-    modeAskPresent: isModeAskPresent(),
+    readOnlyConfigurationPresent: false,
     writeRefused: null,
     shellRefused: null,
     scratchEntries: [],
@@ -442,7 +463,7 @@ function failFromScratch(
           : `provider wrote unexpected entries into the probe scratch: ${left.join(', ')}.`,
     identity,
     identityString,
-    modeAskPresent: true,
+    readOnlyConfigurationPresent: true,
     writeRefused,
     shellRefused,
     scratchEntries: left,

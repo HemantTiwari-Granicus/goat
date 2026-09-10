@@ -1,0 +1,41 @@
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/gate0
+
+ ❯ test/dead-assistive-tech-lane.test.ts (2 tests | 1 failed) 17ms
+   × dead assistive-tech lane (aria-at / announcement) > emits zero aria-at and announcement assertions across every compile key 13ms
+     → expected { 'ax-node': 8, rule: 13, …(3) } to deeply equal { 'ax-node': 8, rule: 13, …(3) }
+   ✓ dead assistive-tech lane (aria-at / announcement) > emits zero aria-at and announcement assertions across every act rule template 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/dead-assistive-tech-lane.test.ts > dead assistive-tech lane (aria-at / announcement) > emits zero aria-at and announcement assertions across every compile key
+AssertionError: expected { 'ax-node': 8, rule: 13, …(3) } to deeply equal { 'ax-node': 8, rule: 13, …(3) }
+
+- Expected
++ Received
+
+  {
+    "ax-node": 8,
+-   "behavior": 11,
++   "behavior": 12,
+    "contrast": 1,
+    "dom": 1,
+    "rule": 13,
+  }
+
+ ❯ test/dead-assistive-tech-lane.test.ts:131:20
+    129|     // kinds that ARE emitted makes the zero above a measurement rathe…
+    130|     // side effect of counting nothing.
+    131|     expect(totals).toEqual(MEASURED_KINDS_FROM_KEYS);
+       |                    ^
+    132|     expect(totals['aria-at'] ?? 0).toBe(MEASURED_ARIA_AT_FROM_KEYS);
+    133|     expect(totals.announcement ?? 0).toBe(MEASURED_ANNOUNCEMENT_FROM_K…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  06:07:35
+   Duration  425ms (transform 104ms, setup 0ms, collect 191ms, tests 17ms, environment 0ms, prepare 72ms)
+

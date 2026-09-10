@@ -79,6 +79,8 @@ export interface OracleAccess {
   readonly command: string;
   /** How many runs this round is allowed. Enforced by the wrapper, not by trust. */
   readonly maxRuns: number;
+  /** The driver, outside the model sandbox, runs this oracle after the seat returns. */
+  readonly hostOwned?: boolean;
 }
 
 /** How the seat checks its own diff before it reports. */
@@ -384,36 +386,48 @@ export function renderFixBrief(input: FixBriefInput): string {
   );
   out.push('');
 
-  out.push('## Run the oracle yourself. Do not report until it is green.');
-  out.push('');
-  out.push(
-    'The oracle checks out the baseline ref into a temporary worktree, serves it, loads ONE story',
-    'URL, and checks the asserted property. Then it does the same on your branch. It only',
-    'succeeds when the baseline FAILS and your fix PASSES.',
-  );
-  out.push('');
-  out.push('```');
-  out.push(`${oracle.command} --story <story id> [--args "<storybook args>"]`);
-  out.push('```');
-  out.push('');
-  out.push('Its exit codes:');
-  out.push('');
-  out.push('  0  baseline FAILed and the fix arm PASSed — the only success case');
-  out.push('  3  baseline arm PASSed — vacuous, the defect never reproduced on the baseline');
-  out.push('  4  baseline FAILed as expected, but the fix arm FAILs too');
-  out.push('  5  either arm abstained, or a harness error');
-  out.push('');
-  out.push(
-    '**Two mechanical facts about it, so you do not lose a run rediscovering them.**',
-    '',
-    'First: the baseline arm contains only stories that exist on the BASELINE. A story you add in',
-    'your own change does not exist there, and the baseline arm then renders nothing to measure —',
-    'exit 5, and it tells you nothing about your fix.',
-    '',
-    `Second: each run takes 60–95 seconds because it builds both arms. You get **${oracle.maxRuns} runs this`,
-    'round** and the wrapper refuses the next one. Spend them on hypotheses you have already',
-    'checked against the source.',
-  );
+  if (oracle.hostOwned) {
+    out.push('## The host runs the browser oracle after you return.');
+    out.push('');
+    out.push(
+      'Do not invoke the browser oracle from this model sandbox. Its Git worktree and browser',
+      'processes require host capabilities this seat deliberately does not have. Your candidate is',
+      'unverified until the driver runs that oracle after your reply; do not claim a browser PASS.',
+      'Run the project source tests you can run here and report `oracle-exit: NOTRUN`. If the host',
+      'oracle fails, its exact transcript will be supplied to the next bounded round.',
+    );
+  } else {
+    out.push('## Run the oracle yourself. Do not report until it is green.');
+    out.push('');
+    out.push(
+      'The oracle checks out the baseline ref into a temporary worktree, serves it, loads ONE story',
+      'URL, and checks the asserted property. Then it does the same on your branch. It only',
+      'succeeds when the baseline FAILS and your fix PASSES.',
+    );
+    out.push('');
+    out.push('```');
+    out.push(`${oracle.command} --story <story id> [--args "<storybook args>"]`);
+    out.push('```');
+    out.push('');
+    out.push('Its exit codes:');
+    out.push('');
+    out.push('  0  baseline FAILed and the fix arm PASSed — the only success case');
+    out.push('  3  baseline arm PASSed — vacuous, the defect never reproduced on the baseline');
+    out.push('  4  baseline FAILed as expected, but the fix arm FAILs too');
+    out.push('  5  either arm abstained, or a harness error');
+    out.push('');
+    out.push(
+      '**Two mechanical facts about it, so you do not lose a run rediscovering them.**',
+      '',
+      'First: the baseline arm contains only stories that exist on the BASELINE. A story you add in',
+      'your own change does not exist there, and the baseline arm then renders nothing to measure —',
+      'exit 5, and it tells you nothing about your fix.',
+      '',
+      `Second: each run takes 60–95 seconds because it builds both arms. You get **${oracle.maxRuns} runs this`,
+      'round** and the wrapper refuses the next one. Spend them on hypotheses you have already',
+      'checked against the source.',
+    );
+  }
   out.push('');
 
   out.push('## Fix the class, not the one instance the ticket names');
@@ -479,7 +493,10 @@ export function renderFixBrief(input: FixBriefInput): string {
   out.push(`- Keep the repository's own tests passing: \`${profile.commands.test}\`.`);
   out.push('- Clean up after yourself. `git status` must show nothing you did not intend, and that');
   out.push('  includes editor and `sed` backup files.');
-  out.push('- Do not commit. Do not push. Leave the change in the working tree.');
+  out.push(
+    '- Keep this run local. Do not commit or push, do not open or merge a pull request, and do not',
+    '  change Jira or any other tracker. Leave the change in the working tree.',
+  );
   out.push('');
 
   out.push('## What to report back');

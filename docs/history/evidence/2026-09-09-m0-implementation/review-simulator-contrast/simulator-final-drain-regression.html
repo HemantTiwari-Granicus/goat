@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <body>
+    <button id="arm">Arm traversal mutation</button>
+    <section id="root">
+      <a id="alpha" href="#alpha">Alpha</a>
+      <a id="beta" href="#beta">Beta</a>
+    </section>
+    <script>
+      document.querySelector('#arm').addEventListener('click', () => {
+        const virtual = window.__vsr.virtual;
+        const original = virtual.lastSpokenPhrase.bind(virtual);
+        let calls = 0;
+        virtual.lastSpokenPhrase = async (...args) => {
+          const phrase = await original(...args);
+          calls += 1;
+          // The calls are entry Alpha, next Beta, then the repeated Alpha that
+          // the gate treats as wrap. This ordinary DOM change lands after the
+          // post-next observer drain and before the wrap decision.
+          if (calls === 3) {
+            const root = document.querySelector('#root');
+            root.dataset.mutated = 'true';
+            root.querySelector('#alpha').before(root.querySelector('#beta'));
+          }
+          return phrase;
+        };
+      });
+    </script>
+  </body>
+</html>

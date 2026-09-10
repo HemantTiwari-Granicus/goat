@@ -1,0 +1,251 @@
+{
+  "measuredOn": "2026-09-10",
+  "generator": "packages/at-vocab/scripts/analyze-command-effects.mjs",
+  "generatorSha256": "11a7c7967746b1a464a9dd9994bd3e21ddb9f6e2da0eee0c4b833559724efb3f",
+  "corpusSha256": "2fd08a19b9469397157ef92c772df5c4b08ea7df91c885006747dc3bf8e36c1f",
+  "corpusRows": 12432,
+  "humanRowsExcluded": 8648,
+  "counts": {
+    "nvda": {
+      "automationRows": 1671,
+      "eligibleRows": 1671,
+      "excludedIdentityRows": 0,
+      "groups": 476,
+      "multipleCommandGroups": 421,
+      "differentOutputGroups": 341,
+      "sameCommandVariationGroups": 3
+    },
+    "jaws": {
+      "automationRows": 1108,
+      "eligibleRows": 1108,
+      "excludedIdentityRows": 0,
+      "groups": 310,
+      "multipleCommandGroups": 265,
+      "differentOutputGroups": 200,
+      "sameCommandVariationGroups": 18
+    },
+    "voiceover": {
+      "automationRows": 1005,
+      "eligibleRows": 1005,
+      "excludedIdentityRows": 0,
+      "groups": 322,
+      "multipleCommandGroups": 279,
+      "differentOutputGroups": 226,
+      "sameCommandVariationGroups": 53
+    }
+  },
+  "excludedIdentityRows": 0,
+  "candidateGroups": 784,
+  "examples": [
+    {
+      "id": "09842ceb2ffea1e513998a1d49b36f85f878c074a43556d3810c8d64fa7c395b",
+      "report": "230",
+      "reader": "nvda",
+      "atVersion": "2023.3",
+      "browser": "Chrome",
+      "browserVersion": "120.0.6099.217",
+      "plan": "Link Example 1 (span element with text content)",
+      "planVersion": "V23.12.13",
+      "test": "Request information about a link",
+      "differentOutputs": true,
+      "sameCommandVariation": false,
+      "observations": [
+        {
+          "commands": [
+            "Insert+Tab (browse mode on)"
+          ],
+          "outputs": [
+            {
+              "output": " W 3C website\n link\n focused\n linked",
+              "rowIndexes": [
+                6260
+              ]
+            }
+          ]
+        },
+        {
+          "commands": [
+            "Insert+Tab (focus mode on)"
+          ],
+          "outputs": [
+            {
+              "output": " W 3C website\n link\n focused\n linked",
+              "rowIndexes": [
+                6261
+              ]
+            }
+          ]
+        },
+        {
+          "commands": [
+            "Insert+Up Arrow (browse mode on)"
+          ],
+          "outputs": [
+            {
+              "output": " link\n W 3C website",
+              "rowIndexes": [
+                6263
+              ]
+            }
+          ]
+        },
+        {
+          "commands": [
+            "Insert+Up Arrow (focus mode on)"
+          ],
+          "outputs": [
+            {
+              "output": " W 3C website",
+              "rowIndexes": [
+                6257
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "df27f365e41f042f94a8ef31aa5d070530a5660cf7e2c2b93bd2320054bb9d6d",
+      "report": "566",
+      "reader": "jaws",
+      "atVersion": "2025.2508.120",
+      "browser": "Chrome",
+      "browserVersion": "148",
+      "plan": "Link Example 1 (span element with text content)",
+      "planVersion": "V25.11.03",
+      "test": "Request information about a link",
+      "differentOutputs": true,
+      "sameCommandVariation": false,
+      "observations": [
+        {
+          "commands": [
+            "Insert+Tab (PC cursor active)"
+          ],
+          "outputs": [
+            {
+              "output": "W3C website \u001d Link \u001e \nTo activate press Enter.",
+              "rowIndexes": [
+                4317
+              ]
+            }
+          ]
+        },
+        {
+          "commands": [
+            "Insert+Tab (virtual cursor active)"
+          ],
+          "outputs": [
+            {
+              "output": "W3C website  \u001d Link \u001e  \n",
+              "rowIndexes": [
+                4318
+              ]
+            }
+          ]
+        },
+        {
+          "commands": [
+            "Insert+Up Arrow (PC cursor active)"
+          ],
+          "outputs": [
+            {
+              "output": "W3C website \u001d Link \u001e ",
+              "rowIndexes": [
+                4316
+              ]
+            }
+          ]
+        },
+        {
+          "commands": [
+            "Insert+Up Arrow (virtual cursor active)"
+          ],
+          "outputs": [
+            {
+              "output": " \u001d Link \u001e W3C website\n",
+              "rowIndexes": [
+                4315
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "170d21cbed5a618514bed8191a6c57af0639475248e5bb6d903cae066aec8375",
+      "report": "482",
+      "reader": "voiceover",
+      "atVersion": "15.6.1",
+      "browser": "Safari",
+      "browserVersion": "18.6",
+      "plan": "Color Viewer Slider",
+      "planVersion": "V24.12.04",
+      "test": "Decrement a slider by one step",
+      "differentOutputs": true,
+      "sameCommandVariation": false,
+      "observations": [
+        {
+          "commands": [
+            "Control+Option+Shift+Down Arrow",
+            "Control+Option+Down Arrow"
+          ],
+          "outputs": [
+            {
+              "output": "In slider\n128",
+              "rowIndexes": [
+                12120
+              ]
+            }
+          ]
+        },
+        {
+          "commands": [
+            "Control+Option+Shift+Down Arrow",
+            "Control+Option+Left Arrow"
+          ],
+          "outputs": [
+            {
+              "output": "In slider\n128",
+              "rowIndexes": [
+                12121
+              ]
+            }
+          ]
+        },
+        {
+          "commands": [
+            "Down Arrow (quick nav off)"
+          ],
+          "outputs": [
+            {
+              "output": "127",
+              "rowIndexes": [
+                12119
+              ]
+            }
+          ]
+        },
+        {
+          "commands": [
+            "Left Arrow (quick nav off)"
+          ],
+          "outputs": [
+            {
+              "output": "127",
+              "rowIndexes": [
+                12118
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Output differences are exact raw-text differences, including punctuation, whitespace and capture delimiters.",
+    "Same report/test title does not prove identical subjects, setup, prior state or reader settings.",
+    "Commands retain mode annotations and sequence order; comparisons are candidates, not isolated causal effects.",
+    "Missing recordings cannot establish silence; aggregated repetition counts are not independent trials.",
+    "This instrument produces no PASS, accuracy estimate or runtime model promotion."
+  ]
+}

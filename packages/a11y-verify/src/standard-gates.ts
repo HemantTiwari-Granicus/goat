@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AT_VOCAB_VERSION } from '@wcag-bot/at-vocab';
@@ -13,7 +12,8 @@ import { createContrastGate } from './gates/contrast.js';
 import { createAriaAtGate } from './gates/aria-at.js';
 import { createBehaviorGate } from './gates/behavior.js';
 import { createSimulatorGate } from './gates/simulator.js';
-import { hashModuleTree } from './verifier-version.js';
+import { AXE_ENGINE } from './axe-engine.js';
+import { hashModuleTree, verifierVersionFromInputs } from './verifier-version.js';
 
 /**
  * Which gate decides each assertion kind.
@@ -85,13 +85,12 @@ function moduleRootDir(): string {
 
 function deriveVerifierVersion(): string {
   const moduleHash = hashModuleTree(moduleRootDir());
-  const payload = JSON.stringify({
+  return verifierVersionFromInputs({
     composition: VERIFIER_COMPOSITION,
     atVocabVersion: AT_VOCAB_VERSION,
     moduleHash,
+    axeEngine: AXE_ENGINE,
   });
-  const hash = createHash('sha256').update(payload).digest('hex').slice(0, 12);
-  return `oracle-${hash}`;
 }
 
 /**

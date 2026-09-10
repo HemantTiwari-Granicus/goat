@@ -1,0 +1,7 @@
+{
+  "port": 10021,
+  "harnessUrl": "http://localhost:10021/iframe.html?id=components-form--validators&viewMode=story",
+  "status": 1,
+  "signal": null,
+  "error": null
+}

@@ -1,0 +1,534 @@
+{
+  "run": "post-cr003-2026-09-10",
+  "command": "pnpm exec turbo run build typecheck test --concurrency=2 --force",
+  "exitCode": 0,
+  "tasks": {
+    "successful": 72,
+    "total": 72,
+    "cached": 0
+  },
+  "vitestSummary": {
+    "tests": 3317,
+    "files": 171,
+    "derivation": "sum of every Test Files/Tests footer in combined.raw.log"
+  },
+  "durationSeconds": 86.336,
+  "sourceFreeze": {
+    "cr": "CR003",
+    "mosaicHead": "e10c23e44689e1bc4ca47f35518df485ec8df584",
+    "axeSourceSha256": "21f1c9ce363ff394c7064446c787b99d21a7bb5332422cb6a5fda6bbfaff5be5",
+    "verifierVersion": "oracle-46092af7fabe"
+  },
+  "rawLog": {
+    "path": "docs/history/evidence/2026-09-10-contrast-resolution/validation-runs/post-cr003-2026-09-10/combined.raw.log",
+    "sha256": "7a846bb629834ace42ebd871b64790a5d0be3d0c17c751207fe41099982bb038",
+    "bytes": 88499
+  },
+  "modelOrProviderCalls": "none",
+  "processAudit": "docs/history/evidence/2026-09-10-contrast-resolution/validation-runs/post-cr003-2026-09-10/post-combined-process-audit.raw.log",
+  "turboReportedSeconds": 86.336,
+  "elapsedSeconds": 86.61,
+  "instrumentReplay": {
+    "phase2": {
+      "command": "node eval/phase2/run.mjs",
+      "exitCode": 0,
+      "counts": {
+        "FIX-REFUSED": 1,
+        "REFUSED": 2,
+        "SOLVED": 7
+      },
+      "rawLog": "phase2.raw.log",
+      "rawSha256": "3a2347764442003e4127e4e4d292a732cba09314d85491c7f6f44e42b1269661",
+      "movedCases": [
+        {
+          "ticket": "DMSMVR-4569",
+          "from": "FAIL",
+          "to": "PASS",
+          "outcome": "SOLVED"
+        },
+        {
+          "ticket": "DMSMVR-4913",
+          "from": "FAIL",
+          "to": "PASS",
+          "outcome": "SOLVED"
+        },
+        {
+          "ticket": "DMSMVR-4209",
+          "from": "FAIL",
+          "to": "PASS",
+          "outcome": "SOLVED"
+        },
+        {
+          "ticket": "DMSMVR-4196",
+          "from": "FAIL",
+          "to": "PASS",
+          "outcome": "SOLVED"
+        },
+        {
+          "ticket": "DMSMVR-4195",
+          "from": "FAIL",
+          "to": "PASS",
+          "outcome": "SOLVED"
+        },
+        {
+          "ticket": "DMSMVR-5055",
+          "from": "FAIL",
+          "to": "PASS",
+          "outcome": "SOLVED"
+        },
+        {
+          "ticket": "DMSMVR-5110",
+          "from": "FAIL",
+          "to": "PASS",
+          "outcome": "SOLVED"
+        },
+        {
+          "ticket": "DMSMVR-5192",
+          "from": "FAIL",
+          "to": null,
+          "outcome": "FIX-REFUSED"
+        },
+        {
+          "ticket": "DMSMVR-5071",
+          "from": "FAIL",
+          "to": null,
+          "outcome": "REFUSED"
+        },
+        {
+          "ticket": "DMSMVR-4584",
+          "from": "FAIL",
+          "to": null,
+          "outcome": "REFUSED"
+        }
+      ]
+    },
+    "phase5": {
+      "command": "node eval/phase5/run.mjs",
+      "exitCode": 0,
+      "counts": {
+        "FIX-REFUSED": 3,
+        "PR-READY": 6,
+        "REGRESSION-NOT-MEASURED": 1
+      },
+      "rawLog": "phase5.raw.log",
+      "rawSha256": "e5a821dff8a1dd88be7896388e1d6440d84f17b5a84161a9c89f7a1da527bc1a",
+      "movedCases": [
+        {
+          "ticket": "DMSMVR-4569",
+          "outcome": "REGRESSION-NOT-MEASURED",
+          "step": 11
+        },
+        {
+          "ticket": "DMSMVR-4913",
+          "outcome": "PR-READY",
+          "step": 12
+        },
+        {
+          "ticket": "DMSMVR-4209",
+          "outcome": "PR-READY",
+          "step": 12
+        },
+        {
+          "ticket": "DMSMVR-4196",
+          "outcome": "PR-READY",
+          "step": 12
+        },
+        {
+          "ticket": "DMSMVR-4195",
+          "outcome": "PR-READY",
+          "step": 12
+        },
+        {
+          "ticket": "DMSMVR-5055",
+          "outcome": "PR-READY",
+          "step": 12
+        },
+        {
+          "ticket": "DMSMVR-5110",
+          "outcome": "PR-READY",
+          "step": 12
+        },
+        {
+          "ticket": "DMSMVR-5192",
+          "outcome": "FIX-REFUSED",
+          "step": 7
+        },
+        {
+          "ticket": "DMSMVR-5071",
+          "outcome": "FIX-REFUSED",
+          "step": 7
+        },
+        {
+          "ticket": "DMSMVR-4584",
+          "outcome": "FIX-REFUSED",
+          "step": 7
+        }
+      ]
+    },
+    "phase4": {
+      "command": "node eval/phase4/verify-transforms.mjs",
+      "exitCode": 0,
+      "counts": {
+        "CORRECTLY-REFUSED": 4,
+        "FIXED": 26,
+        "FIXED-RULE-INAPPLICABLE": 8,
+        "ORACLE-ABSTAINS": 10
+      },
+      "rawLog": "phase4.raw.log",
+      "rawSha256": "61c874777d1295317a8aed0e0852d5b64b145c3c3bef1331e53215757c8c4ca1",
+      "movedCases": [
+        {
+          "id": "31f334557a025bf43ca166fc34a28fdcfcae5aab",
+          "codemod": "allow-viewport-zoom",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "c5f798530233fd0eebd7cf6b5261b84dba732204",
+          "codemod": "allow-viewport-zoom",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "52463746d10d2bf67ea6f0e579a2f76bde9346ca",
+          "codemod": "allow-viewport-zoom",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "94bfda6abb6966e3681e234b88daf04c095ff3be",
+          "codemod": "allow-viewport-zoom",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "2f3f2c774ba3e0ac44c37bdb43a34c85bf73e484",
+          "codemod": "set-html-lang",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "71b6d84f72e6a65150e8bf82a6b3f8ad090dea39",
+          "codemod": "set-html-lang",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "1b7bd1aaf28209779a14e227ed6b04602f3988b4",
+          "codemod": "set-html-lang",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "474d1225bab283228455fbee4f7df67f1ec21ace",
+          "codemod": "set-html-lang",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "8028b91449bd3f9f607dcc91be3b559035bf719c",
+          "codemod": "hide-focusable-from-aria-hidden",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "8e728d4484e9a796f142c6edb4545a3b8c15f88b",
+          "codemod": "hide-focusable-from-aria-hidden",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "2749b82af024c1f878272013d7bb8a961e662d7a",
+          "codemod": "hide-focusable-from-aria-hidden",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "c7b59d766471afb67d9d5e5dc6492b1a0f3421c1",
+          "codemod": "hide-focusable-from-aria-hidden",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "1d19581eebfa0f92c17dd772ca67623cb3ad3bdb",
+          "codemod": "hide-focusable-from-aria-hidden",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "237081473ffc97a08ded45307d2b2c99660c1380",
+          "codemod": "hide-focusable-from-aria-hidden",
+          "before": "INCONCLUSIVE",
+          "after": null,
+          "outcome": "ORACLE-ABSTAINS"
+        },
+        {
+          "id": "e13183529116f26df6f6b3904d4b38db148752f3",
+          "codemod": "strip-invalid-role",
+          "before": "FAIL",
+          "after": "INCONCLUSIVE",
+          "outcome": "FIXED-RULE-INAPPLICABLE"
+        },
+        {
+          "id": "158817a3dd84625f5c228b4b818b3a2ef10837db",
+          "codemod": "strip-invalid-role",
+          "before": "FAIL",
+          "after": "INCONCLUSIVE",
+          "outcome": "FIXED-RULE-INAPPLICABLE"
+        },
+        {
+          "id": "5552a82ba7fd830b212b4e858205521f1b52d5ee",
+          "codemod": "strip-undefined-aria-attrs",
+          "before": "FAIL",
+          "after": "INCONCLUSIVE",
+          "outcome": "FIXED-RULE-INAPPLICABLE"
+        },
+        {
+          "id": "8a920a0a51a6eecba025b59d037e46f6a1d775ea",
+          "codemod": "strip-undefined-aria-attrs",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "95f01f2edc22df2794ea7f606f7fb855f1e2dc67",
+          "codemod": "remove-meta-refresh",
+          "before": "FAIL",
+          "after": "INCONCLUSIVE",
+          "outcome": "FIXED-RULE-INAPPLICABLE"
+        },
+        {
+          "id": "bcf969320f87281ac6e996b1725e5633f1255863",
+          "codemod": "remove-meta-refresh",
+          "before": "FAIL",
+          "after": "INCONCLUSIVE",
+          "outcome": "FIXED-RULE-INAPPLICABLE"
+        },
+        {
+          "id": "f2a48cafddd30c8b9a918fe0fe664c44db253b0d",
+          "codemod": "remove-meta-refresh",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "af2a6e7b7e607d0cfeff0f70a1f9ab6330ba50a4",
+          "codemod": "remove-meta-refresh",
+          "before": "FAIL",
+          "after": "INCONCLUSIVE",
+          "outcome": "FIXED-RULE-INAPPLICABLE"
+        },
+        {
+          "id": "de7be114aef0050e7e9b0eb5cc114c2dead9a2ed",
+          "codemod": "drop-broken-headers-attr",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "5299339c3196acea1ca2091e1ecefc8678ab8e50",
+          "codemod": "drop-broken-headers-attr",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "a376cd9a2dab75096ea41cf3178cfce91e803cea",
+          "codemod": "drop-broken-headers-attr",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "48a474d8339827ca31a341e784a6ebbc2b52ab10",
+          "codemod": "drop-broken-headers-attr",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "a0e1c0cf69971fb9faf31a5a1180cf9124aa8db9",
+          "codemod": "set-html-lang",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "e806126ba40cc2ee3da9d01afb217bded3b816bc",
+          "codemod": "set-html-lang",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "6b30e5fdcfd916ef0f745359c8130cc53c46006c",
+          "codemod": "set-html-lang",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "ead0da7af1ba13e4006e7fc024555a6f08d77592",
+          "codemod": "set-html-lang",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "9fe60b403371e0e5d057f4f6c871dfed42f7ac4c",
+          "codemod": "strip-aria-not-permitted",
+          "before": "FAIL",
+          "after": "INCONCLUSIVE",
+          "outcome": "FIXED-RULE-INAPPLICABLE"
+        },
+        {
+          "id": "46a07f5e7ad1db02e255f3d6c7d7b0e1ecf3b1fd",
+          "codemod": "strip-aria-not-permitted",
+          "before": "FAIL",
+          "after": "INCONCLUSIVE",
+          "outcome": "FIXED-RULE-INAPPLICABLE"
+        },
+        {
+          "id": "a4cd21db636880a4f6f074307bf8307a07edf51e",
+          "codemod": "restore-focus-indicator",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "2531f5fa4a4c2f8f357de91cc8a54e244fd1e3d1",
+          "codemod": "wire-existing-label",
+          "before": null,
+          "after": null,
+          "outcome": "CORRECTLY-REFUSED"
+        },
+        {
+          "id": "41595c4b33d1b0f57d8acddf80fcdb3f45e50259",
+          "codemod": "wire-existing-label",
+          "before": null,
+          "after": null,
+          "outcome": "CORRECTLY-REFUSED"
+        },
+        {
+          "id": "84e492b81cec73eb4b9996290cc34fb01a911d0c",
+          "codemod": "wire-existing-label",
+          "before": null,
+          "after": null,
+          "outcome": "CORRECTLY-REFUSED"
+        },
+        {
+          "id": "ac208d5116efc2a0fb06d2a414cd8a600a5b3723",
+          "codemod": "wire-existing-label",
+          "before": null,
+          "after": null,
+          "outcome": "CORRECTLY-REFUSED"
+        },
+        {
+          "id": "1547b7ef694cffb1d6c097c593fedcc5c4a9a18a",
+          "codemod": "wire-existing-label",
+          "before": "INCONCLUSIVE",
+          "after": null,
+          "outcome": "ORACLE-ABSTAINS"
+        },
+        {
+          "id": "5891d23a51ac07d7b85d2b469f970637d45a6382",
+          "codemod": "wire-existing-label",
+          "before": "INCONCLUSIVE",
+          "after": null,
+          "outcome": "ORACLE-ABSTAINS"
+        },
+        {
+          "id": "a9ff16fec8b977eb20b51b2150574b06bb81a177",
+          "codemod": "wire-existing-label",
+          "before": "INCONCLUSIVE",
+          "after": null,
+          "outcome": "ORACLE-ABSTAINS"
+        },
+        {
+          "id": "25998b8737470e28b6a3de8bb775f1d7acc81008",
+          "codemod": "strengthen-text-contrast",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "76cfbf9680b3ecc83029d8eefc6e037bd5075fab",
+          "codemod": "strengthen-text-contrast",
+          "before": "INCONCLUSIVE",
+          "after": null,
+          "outcome": "ORACLE-ABSTAINS"
+        },
+        {
+          "id": "11ec274fc1fdac1792436368e7ad1b25bfa50370",
+          "codemod": "strengthen-text-contrast",
+          "before": "INCONCLUSIVE",
+          "after": null,
+          "outcome": "ORACLE-ABSTAINS"
+        },
+        {
+          "id": "732a994857350f2e945ddd88e8767819a29e720f",
+          "codemod": "strengthen-text-contrast",
+          "before": "INCONCLUSIVE",
+          "after": null,
+          "outcome": "ORACLE-ABSTAINS"
+        },
+        {
+          "id": "71886cad36622fb466cf3177a341ade74322f0fe",
+          "codemod": "strengthen-text-contrast",
+          "before": "INCONCLUSIVE",
+          "after": null,
+          "outcome": "ORACLE-ABSTAINS"
+        },
+        {
+          "id": "6f8fa71c663ca8e52324a3dddbd4a2d60140dba1",
+          "codemod": "strengthen-text-contrast",
+          "before": "INCONCLUSIVE",
+          "after": null,
+          "outcome": "ORACLE-ABSTAINS"
+        },
+        {
+          "id": "e1094dcd0697b11e6228556c7c4da9703786e3d2",
+          "codemod": "strengthen-text-contrast",
+          "before": "INCONCLUSIVE",
+          "after": null,
+          "outcome": "ORACLE-ABSTAINS"
+        },
+        {
+          "id": "8edb54199f19f6b983aafe6dfd04a4710f23c3ea",
+          "codemod": "strengthen-text-contrast",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        }
+      ]
+    },
+    "actCalibrateFull": {
+      "command": "cd packages/a11y-verify && node scripts/calibrate-full.mjs",
+      "exitCode": 0,
+      "corpus": 1134,
+      "compiled": 319,
+      "scored": 319,
+      "failed": 106,
+      "passed": 123,
+      "inapplicable": 90,
+      "unscoreable": 0,
+      "falsePass": "0/106",
+      "falseFail": "9/123",
+      "rawLog": "act-calibrate-full.raw.log",
+      "rawSha256": "f94d666351721183d08731b657c506850e5db8e3f935e76e44e0651befcaa157"
+    }
+  }
+}

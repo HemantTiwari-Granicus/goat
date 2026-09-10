@@ -1,0 +1,1151 @@
+{
+  "schema": "wcag-bot.axe-version-calibration/v1",
+  "runAt": "2026-09-10T02:19:54.365Z",
+  "target": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10",
+  "targetHead": "e10c23e44689e1bc4ca47f35518df485ec8df584",
+  "observations": [
+    {
+      "requestedVersion": "4.12.1",
+      "sourcePath": "/Users/shrinivas.shah/goat/node_modules/.pnpm/axe-core@4.12.1/node_modules/axe-core/axe.js",
+      "sourceSha256": "15197c63ff683f76f7e544a266b239c7bb003fa8e2c904c32434d0e9ff6575de",
+      "surface": "isolated-controls",
+      "cdp": {
+        "#known-bad": {
+          "background": {
+            "backgroundColors": [
+              "rgb(17, 17, 17)"
+            ],
+            "computedFontSize": "16px",
+            "computedFontWeight": "400"
+          },
+          "computed": [
+            {
+              "name": "position",
+              "value": "static"
+            },
+            {
+              "name": "color",
+              "value": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "background-color",
+              "value": "rgb(17, 17, 17)"
+            },
+            {
+              "name": "background-image",
+              "value": "none"
+            },
+            {
+              "name": "border-top-color",
+              "value": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "border-top-width",
+              "value": "0px"
+            },
+            {
+              "name": "box-shadow",
+              "value": "none"
+            },
+            {
+              "name": "filter",
+              "value": "none"
+            },
+            {
+              "name": "mix-blend-mode",
+              "value": "normal"
+            },
+            {
+              "name": "opacity",
+              "value": "1"
+            },
+            {
+              "name": "pointer-events",
+              "value": "auto"
+            }
+          ],
+          "snapshot": {
+            "paintOrder": 4,
+            "blendedBackgroundColors": 29,
+            "textColorOpacity": 1,
+            "bounds": [
+              8,
+              8,
+              78.65625,
+              18
+            ]
+          }
+        },
+        "#known-good": {
+          "background": {
+            "backgroundColors": [
+              "rgb(255, 255, 255)"
+            ],
+            "computedFontSize": "16px",
+            "computedFontWeight": "400"
+          },
+          "computed": [
+            {
+              "name": "position",
+              "value": "static"
+            },
+            {
+              "name": "color",
+              "value": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "background-color",
+              "value": "rgb(255, 255, 255)"
+            },
+            {
+              "name": "background-image",
+              "value": "none"
+            },
+            {
+              "name": "border-top-color",
+              "value": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "border-top-width",
+              "value": "0px"
+            },
+            {
+              "name": "box-shadow",
+              "value": "none"
+            },
+            {
+              "name": "filter",
+              "value": "none"
+            },
+            {
+              "name": "mix-blend-mode",
+              "value": "normal"
+            },
+            {
+              "name": "opacity",
+              "value": "1"
+            },
+            {
+              "name": "pointer-events",
+              "value": "auto"
+            }
+          ],
+          "snapshot": {
+            "paintOrder": 4,
+            "blendedBackgroundColors": 15,
+            "textColorOpacity": 1,
+            "bounds": [
+              90.65625,
+              8,
+              86.65625,
+              18
+            ]
+          }
+        }
+      },
+      "axeVersion": "4.12.1",
+      "bySelector": {
+        "#known-bad": {
+          "rect": {
+            "x": 8,
+            "y": 8,
+            "width": 78.65625,
+            "height": 18
+          },
+          "axeStack": [
+            "div",
+            "#known-bad",
+            "div",
+            "div",
+            "body",
+            "html"
+          ],
+          "uaStack": [
+            "#known-bad",
+            "div",
+            "div",
+            "div",
+            "body",
+            "html"
+          ],
+          "colorContrast": {
+            "category": "incomplete",
+            "target": [
+              "#known-bad"
+            ],
+            "checks": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "12.0pt (16px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgOverlap",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it is overlapped by another element"
+              }
+            ]
+          }
+        },
+        "#known-good": {
+          "rect": {
+            "x": 90.65625,
+            "y": 8,
+            "width": 86.65625,
+            "height": 18
+          },
+          "axeStack": [
+            "div",
+            "#known-good",
+            "div",
+            "div",
+            "body",
+            "html"
+          ],
+          "uaStack": [
+            "#known-good",
+            "div",
+            "div",
+            "div",
+            "body",
+            "html"
+          ],
+          "colorContrast": {
+            "category": "incomplete",
+            "target": [
+              "#known-good"
+            ],
+            "checks": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "12.0pt (16px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgOverlap",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it is overlapped by another element"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "requestedVersion": "4.12.1",
+      "sourcePath": "/Users/shrinivas.shah/goat/node_modules/.pnpm/axe-core@4.12.1/node_modules/axe-core/axe.js",
+      "sourceSha256": "15197c63ff683f76f7e544a266b239c7bb003fa8e2c904c32434d0e9ff6575de",
+      "surface": "mosaic-email",
+      "story": "http://127.0.0.1:10024/iframe.html?id=components-form--validators&viewMode=story",
+      "decorativePaint": {
+        "inputRect": {
+          "x": 24,
+          "y": 227,
+          "width": 450,
+          "height": 44,
+          "top": 227,
+          "right": 474,
+          "bottom": 271,
+          "left": 24
+        },
+        "outlineRect": {
+          "x": 24,
+          "y": 227,
+          "width": 450,
+          "height": 44,
+          "top": 227,
+          "right": 474,
+          "bottom": 271,
+          "left": 24
+        },
+        "outlineHtml": "<fieldset aria-hidden=\"true\" class=\"MuiOutlinedInput-notchedOutline css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline\"><legend class=\"css-1nf2c5d-MuiNotchedOutlined-root\"><span class=\"notranslate\" aria-hidden=\"true\">​</span></legend></fieldset>",
+        "outlineStyle": {
+          "backgroundColor": "rgb(255, 239, 239)",
+          "backgroundImage": "none",
+          "borderTop": "0px none rgb(211, 47, 47)",
+          "borderRight": "0px none rgb(211, 47, 47)",
+          "borderBottom": "0px none rgb(211, 47, 47)",
+          "borderLeft": "0px none rgb(211, 47, 47)",
+          "boxShadow": "rgb(209, 0, 0) 0px 0px 0px 1px, rgba(0, 0, 0, 0.08) 0px 1px 4px 0px",
+          "content": "normal",
+          "filter": "none",
+          "mixBlendMode": "normal",
+          "opacity": "1",
+          "pointerEvents": "none",
+          "position": "absolute"
+        },
+        "outlineBefore": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "borderTop": "0px none rgba(0, 0, 0, 0.87)",
+          "borderRight": "0px none rgba(0, 0, 0, 0.87)",
+          "borderBottom": "0px none rgba(0, 0, 0, 0.87)",
+          "borderLeft": "0px none rgba(0, 0, 0, 0.87)",
+          "boxShadow": "none",
+          "content": "none",
+          "filter": "none",
+          "mixBlendMode": "normal",
+          "opacity": "1",
+          "pointerEvents": "none",
+          "position": "static"
+        },
+        "outlineAfter": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "borderTop": "0px none rgba(0, 0, 0, 0.87)",
+          "borderRight": "0px none rgba(0, 0, 0, 0.87)",
+          "borderBottom": "0px none rgba(0, 0, 0, 0.87)",
+          "borderLeft": "0px none rgba(0, 0, 0, 0.87)",
+          "boxShadow": "none",
+          "content": "none",
+          "filter": "none",
+          "mixBlendMode": "normal",
+          "opacity": "1",
+          "pointerEvents": "none",
+          "position": "static"
+        },
+        "descendants": [
+          {
+            "tag": "legend",
+            "html": "<legend class=\"css-1nf2c5d-MuiNotchedOutlined-root\"><span class=\"notranslate\" aria-hidden=\"true\">​</span></legend>",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "style": {
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundImage": "none",
+              "borderTop": "0px none rgba(0, 0, 0, 0.87)",
+              "borderRight": "0px none rgba(0, 0, 0, 0.87)",
+              "borderBottom": "0px none rgba(0, 0, 0, 0.87)",
+              "borderLeft": "0px none rgba(0, 0, 0, 0.87)",
+              "boxShadow": "none",
+              "content": "normal",
+              "filter": "none",
+              "mixBlendMode": "normal",
+              "opacity": "1",
+              "pointerEvents": "none",
+              "position": "static"
+            },
+            "before": {
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundImage": "none",
+              "borderTop": "0px none rgba(0, 0, 0, 0.87)",
+              "borderRight": "0px none rgba(0, 0, 0, 0.87)",
+              "borderBottom": "0px none rgba(0, 0, 0, 0.87)",
+              "borderLeft": "0px none rgba(0, 0, 0, 0.87)",
+              "boxShadow": "none",
+              "content": "none",
+              "filter": "none",
+              "mixBlendMode": "normal",
+              "opacity": "1",
+              "pointerEvents": "none",
+              "position": "static"
+            },
+            "after": {
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundImage": "none",
+              "borderTop": "0px none rgba(0, 0, 0, 0.87)",
+              "borderRight": "0px none rgba(0, 0, 0, 0.87)",
+              "borderBottom": "0px none rgba(0, 0, 0, 0.87)",
+              "borderLeft": "0px none rgba(0, 0, 0, 0.87)",
+              "boxShadow": "none",
+              "content": "none",
+              "filter": "none",
+              "mixBlendMode": "normal",
+              "opacity": "1",
+              "pointerEvents": "none",
+              "position": "static"
+            }
+          },
+          {
+            "tag": "span",
+            "html": "<span class=\"notranslate\" aria-hidden=\"true\">​</span>",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "style": {
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundImage": "none",
+              "borderTop": "0px none rgba(0, 0, 0, 0.87)",
+              "borderRight": "0px none rgba(0, 0, 0, 0.87)",
+              "borderBottom": "0px none rgba(0, 0, 0, 0.87)",
+              "borderLeft": "0px none rgba(0, 0, 0, 0.87)",
+              "boxShadow": "none",
+              "content": "normal",
+              "filter": "none",
+              "mixBlendMode": "normal",
+              "opacity": "1",
+              "pointerEvents": "none",
+              "position": "static"
+            },
+            "before": {
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundImage": "none",
+              "borderTop": "0px none rgba(0, 0, 0, 0.87)",
+              "borderRight": "0px none rgba(0, 0, 0, 0.87)",
+              "borderBottom": "0px none rgba(0, 0, 0, 0.87)",
+              "borderLeft": "0px none rgba(0, 0, 0, 0.87)",
+              "boxShadow": "none",
+              "content": "none",
+              "filter": "none",
+              "mixBlendMode": "normal",
+              "opacity": "1",
+              "pointerEvents": "none",
+              "position": "static"
+            },
+            "after": {
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundImage": "none",
+              "borderTop": "0px none rgba(0, 0, 0, 0.87)",
+              "borderRight": "0px none rgba(0, 0, 0, 0.87)",
+              "borderBottom": "0px none rgba(0, 0, 0, 0.87)",
+              "borderLeft": "0px none rgba(0, 0, 0, 0.87)",
+              "boxShadow": "none",
+              "content": "none",
+              "filter": "none",
+              "mixBlendMode": "normal",
+              "opacity": "1",
+              "pointerEvents": "none",
+              "position": "static"
+            }
+          }
+        ]
+      },
+      "cdp": {
+        "#email-input": {
+          "background": {
+            "computedFontSize": "16px",
+            "computedFontWeight": "400"
+          },
+          "computed": [
+            {
+              "name": "position",
+              "value": "static"
+            },
+            {
+              "name": "color",
+              "value": "rgba(0, 0, 0, 0.87)"
+            },
+            {
+              "name": "background-color",
+              "value": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": "background-image",
+              "value": "none"
+            },
+            {
+              "name": "border-top-color",
+              "value": "rgba(0, 0, 0, 0.87)"
+            },
+            {
+              "name": "border-top-width",
+              "value": "0px"
+            },
+            {
+              "name": "box-shadow",
+              "value": "none"
+            },
+            {
+              "name": "filter",
+              "value": "none"
+            },
+            {
+              "name": "mix-blend-mode",
+              "value": "normal"
+            },
+            {
+              "name": "opacity",
+              "value": "1"
+            },
+            {
+              "name": "pointer-events",
+              "value": "auto"
+            }
+          ],
+          "snapshot": {
+            "paintOrder": 72,
+            "blendedBackgroundColors": -1,
+            "textColorOpacity": 1,
+            "bounds": [
+              24,
+              227,
+              450,
+              44
+            ]
+          }
+        }
+      },
+      "axeVersion": "4.12.1",
+      "bySelector": {
+        "#email-input": {
+          "rect": {
+            "x": 24,
+            "y": 227,
+            "width": 450,
+            "height": 44
+          },
+          "axeStack": [
+            "fieldset.MuiOutlinedInput-notchedOutline.css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline",
+            "#email-input",
+            "div.MuiInputBase-root.MuiOutlinedInput-root.MuiInputBase-colorPrimary.Mui-error.MuiInputBase-formControl.css-x07yts-MuiInputBase-root-MuiOutlinedInput-root",
+            "div.MuiFormControl-root.MuiTextField-root.sc-tagGt.iFBUxm.css-1xp5r68-MuiFormControl-root-MuiTextField-root",
+            "div.sc-sLsrW.cbkNvJ.Mos-FieldControl",
+            "div.sc-kbousD.kshazU",
+            "div.sc-gfoqjU.gnfOF",
+            "#email",
+            "div.sc-kdBSHE.elzSSP.Mos-FormColumn",
+            "div.sc-lcIPJf.dKYrmx.Mos-FormRow",
+            "div.sc-fatcLE.giJJSc",
+            "div.sc-gFqAkO.jTeiec",
+            "div.sc-ikkxIz.ehsHoD.form-primary",
+            "form.sc-fPXMVh.bvAoOK",
+            "div.sc-eldPxw.kRgGTX.Mos-Form",
+            "div",
+            "#storybook-root",
+            "body.sb-main-fullscreen.sb-show-main",
+            "html"
+          ],
+          "uaStack": [
+            "#email-input",
+            "div.MuiInputBase-root.MuiOutlinedInput-root.MuiInputBase-colorPrimary.Mui-error.MuiInputBase-formControl.css-x07yts-MuiInputBase-root-MuiOutlinedInput-root",
+            "div.MuiFormControl-root.MuiTextField-root.sc-tagGt.iFBUxm.css-1xp5r68-MuiFormControl-root-MuiTextField-root",
+            "div.sc-sLsrW.cbkNvJ.Mos-FieldControl",
+            "div.sc-kbousD.kshazU",
+            "div.sc-gfoqjU.gnfOF",
+            "#email",
+            "div.sc-kdBSHE.elzSSP.Mos-FormColumn",
+            "div.sc-lcIPJf.dKYrmx.Mos-FormRow",
+            "div.sc-fatcLE.giJJSc",
+            "div.sc-gFqAkO.jTeiec",
+            "div.sc-ikkxIz.ehsHoD.form-primary",
+            "form.sc-fPXMVh.bvAoOK",
+            "div.sc-eldPxw.kRgGTX.Mos-Form",
+            "div",
+            "#storybook-root",
+            "body.sb-main-fullscreen.sb-show-main",
+            "html"
+          ],
+          "colorContrast": {
+            "category": "incomplete",
+            "target": [
+              "#email-input"
+            ],
+            "checks": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "12.0pt (16px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgOverlap",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it is overlapped by another element"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "requestedVersion": "4.13.0",
+      "sourcePath": "/Users/shrinivas.shah/goat/node_modules/.pnpm/axe-core@4.13.0/node_modules/axe-core/axe.js",
+      "sourceSha256": "138a93a4ce7b7c6c08ed84144e45dcd8cc36d2d4ff8ed673619faf0406906d88",
+      "surface": "isolated-controls",
+      "cdp": {
+        "#known-bad": {
+          "background": {
+            "backgroundColors": [
+              "rgb(17, 17, 17)"
+            ],
+            "computedFontSize": "16px",
+            "computedFontWeight": "400"
+          },
+          "computed": [
+            {
+              "name": "position",
+              "value": "static"
+            },
+            {
+              "name": "color",
+              "value": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "background-color",
+              "value": "rgb(17, 17, 17)"
+            },
+            {
+              "name": "background-image",
+              "value": "none"
+            },
+            {
+              "name": "border-top-color",
+              "value": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "border-top-width",
+              "value": "0px"
+            },
+            {
+              "name": "box-shadow",
+              "value": "none"
+            },
+            {
+              "name": "filter",
+              "value": "none"
+            },
+            {
+              "name": "mix-blend-mode",
+              "value": "normal"
+            },
+            {
+              "name": "opacity",
+              "value": "1"
+            },
+            {
+              "name": "pointer-events",
+              "value": "auto"
+            }
+          ],
+          "snapshot": {
+            "paintOrder": 4,
+            "blendedBackgroundColors": 29,
+            "textColorOpacity": 1,
+            "bounds": [
+              8,
+              8,
+              78.65625,
+              18
+            ]
+          }
+        },
+        "#known-good": {
+          "background": {
+            "backgroundColors": [
+              "rgb(255, 255, 255)"
+            ],
+            "computedFontSize": "16px",
+            "computedFontWeight": "400"
+          },
+          "computed": [
+            {
+              "name": "position",
+              "value": "static"
+            },
+            {
+              "name": "color",
+              "value": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "background-color",
+              "value": "rgb(255, 255, 255)"
+            },
+            {
+              "name": "background-image",
+              "value": "none"
+            },
+            {
+              "name": "border-top-color",
+              "value": "rgb(0, 0, 0)"
+            },
+            {
+              "name": "border-top-width",
+              "value": "0px"
+            },
+            {
+              "name": "box-shadow",
+              "value": "none"
+            },
+            {
+              "name": "filter",
+              "value": "none"
+            },
+            {
+              "name": "mix-blend-mode",
+              "value": "normal"
+            },
+            {
+              "name": "opacity",
+              "value": "1"
+            },
+            {
+              "name": "pointer-events",
+              "value": "auto"
+            }
+          ],
+          "snapshot": {
+            "paintOrder": 4,
+            "blendedBackgroundColors": 15,
+            "textColorOpacity": 1,
+            "bounds": [
+              90.65625,
+              8,
+              86.65625,
+              18
+            ]
+          }
+        }
+      },
+      "axeVersion": "4.13.0",
+      "bySelector": {
+        "#known-bad": {
+          "rect": {
+            "x": 8,
+            "y": 8,
+            "width": 78.65625,
+            "height": 18
+          },
+          "axeStack": [
+            "#known-bad",
+            "div",
+            "div",
+            "div",
+            "body",
+            "html"
+          ],
+          "uaStack": [
+            "#known-bad",
+            "div",
+            "div",
+            "div",
+            "body",
+            "html"
+          ],
+          "colorContrast": {
+            "category": "violations",
+            "target": [
+              "#known-bad"
+            ],
+            "checks": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#000000",
+                  "bgColor": "#111111",
+                  "contrastRatio": 1.11,
+                  "fontSize": "12.0pt (16px)",
+                  "fontWeight": "normal",
+                  "messageKey": null,
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<span id=\"known-bad\" style=\"background:#111;color:#000\">low contrast</span>",
+                    "target": [
+                      "#known-bad"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element has insufficient color contrast of 1.11 (foreground color: #000000, background color: #111111, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+              }
+            ]
+          }
+        },
+        "#known-good": {
+          "rect": {
+            "x": 90.65625,
+            "y": 8,
+            "width": 86.65625,
+            "height": 18
+          },
+          "axeStack": [
+            "#known-good",
+            "div",
+            "div",
+            "div",
+            "body",
+            "html"
+          ],
+          "uaStack": [
+            "#known-good",
+            "div",
+            "div",
+            "div",
+            "body",
+            "html"
+          ],
+          "colorContrast": {
+            "category": "passes",
+            "target": [
+              "#known-good"
+            ],
+            "checks": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#000000",
+                  "bgColor": "#ffffff",
+                  "contrastRatio": 21,
+                  "fontSize": "12.0pt (16px)",
+                  "fontWeight": "normal",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element has sufficient color contrast of 21"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "requestedVersion": "4.13.0",
+      "sourcePath": "/Users/shrinivas.shah/goat/node_modules/.pnpm/axe-core@4.13.0/node_modules/axe-core/axe.js",
+      "sourceSha256": "138a93a4ce7b7c6c08ed84144e45dcd8cc36d2d4ff8ed673619faf0406906d88",
+      "surface": "mosaic-email",
+      "story": "http://127.0.0.1:10024/iframe.html?id=components-form--validators&viewMode=story",
+      "decorativePaint": {
+        "inputRect": {
+          "x": 24,
+          "y": 227,
+          "width": 450,
+          "height": 44,
+          "top": 227,
+          "right": 474,
+          "bottom": 271,
+          "left": 24
+        },
+        "outlineRect": {
+          "x": 24,
+          "y": 227,
+          "width": 450,
+          "height": 44,
+          "top": 227,
+          "right": 474,
+          "bottom": 271,
+          "left": 24
+        },
+        "outlineHtml": "<fieldset aria-hidden=\"true\" class=\"MuiOutlinedInput-notchedOutline css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline\"><legend class=\"css-1nf2c5d-MuiNotchedOutlined-root\"><span class=\"notranslate\" aria-hidden=\"true\">​</span></legend></fieldset>",
+        "outlineStyle": {
+          "backgroundColor": "rgb(255, 239, 239)",
+          "backgroundImage": "none",
+          "borderTop": "0px none rgb(211, 47, 47)",
+          "borderRight": "0px none rgb(211, 47, 47)",
+          "borderBottom": "0px none rgb(211, 47, 47)",
+          "borderLeft": "0px none rgb(211, 47, 47)",
+          "boxShadow": "rgb(209, 0, 0) 0px 0px 0px 1px, rgba(0, 0, 0, 0.08) 0px 1px 4px 0px",
+          "content": "normal",
+          "filter": "none",
+          "mixBlendMode": "normal",
+          "opacity": "1",
+          "pointerEvents": "none",
+          "position": "absolute"
+        },
+        "outlineBefore": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "borderTop": "0px none rgba(0, 0, 0, 0.87)",
+          "borderRight": "0px none rgba(0, 0, 0, 0.87)",
+          "borderBottom": "0px none rgba(0, 0, 0, 0.87)",
+          "borderLeft": "0px none rgba(0, 0, 0, 0.87)",
+          "boxShadow": "none",
+          "content": "none",
+          "filter": "none",
+          "mixBlendMode": "normal",
+          "opacity": "1",
+          "pointerEvents": "none",
+          "position": "static"
+        },
+        "outlineAfter": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "borderTop": "0px none rgba(0, 0, 0, 0.87)",
+          "borderRight": "0px none rgba(0, 0, 0, 0.87)",
+          "borderBottom": "0px none rgba(0, 0, 0, 0.87)",
+          "borderLeft": "0px none rgba(0, 0, 0, 0.87)",
+          "boxShadow": "none",
+          "content": "none",
+          "filter": "none",
+          "mixBlendMode": "normal",
+          "opacity": "1",
+          "pointerEvents": "none",
+          "position": "static"
+        },
+        "descendants": [
+          {
+            "tag": "legend",
+            "html": "<legend class=\"css-1nf2c5d-MuiNotchedOutlined-root\"><span class=\"notranslate\" aria-hidden=\"true\">​</span></legend>",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "style": {
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundImage": "none",
+              "borderTop": "0px none rgba(0, 0, 0, 0.87)",
+              "borderRight": "0px none rgba(0, 0, 0, 0.87)",
+              "borderBottom": "0px none rgba(0, 0, 0, 0.87)",
+              "borderLeft": "0px none rgba(0, 0, 0, 0.87)",
+              "boxShadow": "none",
+              "content": "normal",
+              "filter": "none",
+              "mixBlendMode": "normal",
+              "opacity": "1",
+              "pointerEvents": "none",
+              "position": "static"
+            },
+            "before": {
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundImage": "none",
+              "borderTop": "0px none rgba(0, 0, 0, 0.87)",
+              "borderRight": "0px none rgba(0, 0, 0, 0.87)",
+              "borderBottom": "0px none rgba(0, 0, 0, 0.87)",
+              "borderLeft": "0px none rgba(0, 0, 0, 0.87)",
+              "boxShadow": "none",
+              "content": "none",
+              "filter": "none",
+              "mixBlendMode": "normal",
+              "opacity": "1",
+              "pointerEvents": "none",
+              "position": "static"
+            },
+            "after": {
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundImage": "none",
+              "borderTop": "0px none rgba(0, 0, 0, 0.87)",
+              "borderRight": "0px none rgba(0, 0, 0, 0.87)",
+              "borderBottom": "0px none rgba(0, 0, 0, 0.87)",
+              "borderLeft": "0px none rgba(0, 0, 0, 0.87)",
+              "boxShadow": "none",
+              "content": "none",
+              "filter": "none",
+              "mixBlendMode": "normal",
+              "opacity": "1",
+              "pointerEvents": "none",
+              "position": "static"
+            }
+          },
+          {
+            "tag": "span",
+            "html": "<span class=\"notranslate\" aria-hidden=\"true\">​</span>",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "style": {
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundImage": "none",
+              "borderTop": "0px none rgba(0, 0, 0, 0.87)",
+              "borderRight": "0px none rgba(0, 0, 0, 0.87)",
+              "borderBottom": "0px none rgba(0, 0, 0, 0.87)",
+              "borderLeft": "0px none rgba(0, 0, 0, 0.87)",
+              "boxShadow": "none",
+              "content": "normal",
+              "filter": "none",
+              "mixBlendMode": "normal",
+              "opacity": "1",
+              "pointerEvents": "none",
+              "position": "static"
+            },
+            "before": {
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundImage": "none",
+              "borderTop": "0px none rgba(0, 0, 0, 0.87)",
+              "borderRight": "0px none rgba(0, 0, 0, 0.87)",
+              "borderBottom": "0px none rgba(0, 0, 0, 0.87)",
+              "borderLeft": "0px none rgba(0, 0, 0, 0.87)",
+              "boxShadow": "none",
+              "content": "none",
+              "filter": "none",
+              "mixBlendMode": "normal",
+              "opacity": "1",
+              "pointerEvents": "none",
+              "position": "static"
+            },
+            "after": {
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "backgroundImage": "none",
+              "borderTop": "0px none rgba(0, 0, 0, 0.87)",
+              "borderRight": "0px none rgba(0, 0, 0, 0.87)",
+              "borderBottom": "0px none rgba(0, 0, 0, 0.87)",
+              "borderLeft": "0px none rgba(0, 0, 0, 0.87)",
+              "boxShadow": "none",
+              "content": "none",
+              "filter": "none",
+              "mixBlendMode": "normal",
+              "opacity": "1",
+              "pointerEvents": "none",
+              "position": "static"
+            }
+          }
+        ]
+      },
+      "cdp": {
+        "#email-input": {
+          "background": {
+            "computedFontSize": "16px",
+            "computedFontWeight": "400"
+          },
+          "computed": [
+            {
+              "name": "position",
+              "value": "static"
+            },
+            {
+              "name": "color",
+              "value": "rgba(0, 0, 0, 0.87)"
+            },
+            {
+              "name": "background-color",
+              "value": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": "background-image",
+              "value": "none"
+            },
+            {
+              "name": "border-top-color",
+              "value": "rgba(0, 0, 0, 0.87)"
+            },
+            {
+              "name": "border-top-width",
+              "value": "0px"
+            },
+            {
+              "name": "box-shadow",
+              "value": "none"
+            },
+            {
+              "name": "filter",
+              "value": "none"
+            },
+            {
+              "name": "mix-blend-mode",
+              "value": "normal"
+            },
+            {
+              "name": "opacity",
+              "value": "1"
+            },
+            {
+              "name": "pointer-events",
+              "value": "auto"
+            }
+          ],
+          "snapshot": {
+            "paintOrder": 72,
+            "blendedBackgroundColors": -1,
+            "textColorOpacity": 1,
+            "bounds": [
+              24,
+              227,
+              450,
+              44
+            ]
+          }
+        }
+      },
+      "axeVersion": "4.13.0",
+      "bySelector": {
+        "#email-input": {
+          "rect": {
+            "x": 24,
+            "y": 227,
+            "width": 450,
+            "height": 44
+          },
+          "axeStack": [
+            "fieldset.MuiOutlinedInput-notchedOutline.css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline",
+            "#email-input",
+            "div.MuiInputBase-root.MuiOutlinedInput-root.MuiInputBase-colorPrimary.Mui-error.MuiInputBase-formControl.css-x07yts-MuiInputBase-root-MuiOutlinedInput-root",
+            "div.MuiFormControl-root.MuiTextField-root.sc-tagGt.iFBUxm.css-1xp5r68-MuiFormControl-root-MuiTextField-root",
+            "div.sc-sLsrW.cbkNvJ.Mos-FieldControl",
+            "div.sc-kbousD.kshazU",
+            "div.sc-gfoqjU.gnfOF",
+            "#email",
+            "div.sc-kdBSHE.elzSSP.Mos-FormColumn",
+            "div.sc-lcIPJf.dKYrmx.Mos-FormRow",
+            "div.sc-fatcLE.giJJSc",
+            "div.sc-gFqAkO.jTeiec",
+            "div.sc-ikkxIz.ehsHoD.form-primary",
+            "form.sc-fPXMVh.bvAoOK",
+            "div.sc-eldPxw.kRgGTX.Mos-Form",
+            "div",
+            "#storybook-root",
+            "body.sb-main-fullscreen.sb-show-main",
+            "html"
+          ],
+          "uaStack": [
+            "#email-input",
+            "div.MuiInputBase-root.MuiOutlinedInput-root.MuiInputBase-colorPrimary.Mui-error.MuiInputBase-formControl.css-x07yts-MuiInputBase-root-MuiOutlinedInput-root",
+            "div.MuiFormControl-root.MuiTextField-root.sc-tagGt.iFBUxm.css-1xp5r68-MuiFormControl-root-MuiTextField-root",
+            "div.sc-sLsrW.cbkNvJ.Mos-FieldControl",
+            "div.sc-kbousD.kshazU",
+            "div.sc-gfoqjU.gnfOF",
+            "#email",
+            "div.sc-kdBSHE.elzSSP.Mos-FormColumn",
+            "div.sc-lcIPJf.dKYrmx.Mos-FormRow",
+            "div.sc-fatcLE.giJJSc",
+            "div.sc-gFqAkO.jTeiec",
+            "div.sc-ikkxIz.ehsHoD.form-primary",
+            "form.sc-fPXMVh.bvAoOK",
+            "div.sc-eldPxw.kRgGTX.Mos-Form",
+            "div",
+            "#storybook-root",
+            "body.sb-main-fullscreen.sb-show-main",
+            "html"
+          ],
+          "colorContrast": {
+            "category": "incomplete",
+            "target": [
+              "#email-input"
+            ],
+            "checks": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "contrastRatio": 0,
+                  "fontSize": "12.0pt (16px)",
+                  "fontWeight": "normal",
+                  "messageKey": "bgOverlap",
+                  "expectedContrastRatio": "4.5:1"
+                },
+                "relatedNodes": [],
+                "impact": "serious",
+                "message": "Element's background color could not be determined because it is overlapped by another element"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "storybookLogTail": "@storybook/core v8.6.15\n\n(node:40807) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.\n(Use `node --trace-deprecation ...` to show where the warning was created)\ninfo Found existing addon {\"name\":\"@storybook/addon-docs\",\"options\":{\"mdxPluginOptions\":{\"mdxCompileOptions\":{\"remarkPlugins\":[null]}}}}, skipping.\ninfo Found existing addon {\"name\":\"@storybook/addon-docs\",\"options\":{\"mdxPluginOptions\":{\"mdxCompileOptions\":{\"remarkPlugins\":[null]}}}}, skipping.\ninfo => Starting manager..\nWARN unable to find package.json for @mui/icons-material\ninfo => Starting preview..\n▲ [WARNING] Cannot find base config file \"@tsconfig/node20/tsconfig.json\" [tsconfig.json]\n\n    ../../../../../jsconfig.json:2:12:\n      2 │   \"extends\": \"@tsconfig/node20/tsconfig.json\",\n        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n\n╭─────────────────────────────────────────────────────────────────────╮\n│                                                                     │\n│   \u001b[38;2;162;224;94mStorybook 8.6.15 for react-vite started\u001b[39m                           │\n│   356 ms for manager and 124 ms for preview                         │\n│                                                                     │\n│   Local:            http://localhost:10024/                         │\n│   On your network:  http://192.168.0.157:10024/                     │\n│                                                                     │\n│   \u001b[38;2;243;173;56mA new version (10.6.0) is available!\u001b[39m                              │\n│                                                                     │\n│   Upgrade now: \u001b[38;2;162;224;94mnpx storybook@latest upgrade\u001b[39m                         │\n│                                                                     │\n│   Read full changelog:                                              │\n│   https://github.com/storybookjs/storybook/blob/main/CHANGELOG.md   │\n│                                                                     │\n╰─────────────────────────────────────────────────────────────────────╯\n"
+}

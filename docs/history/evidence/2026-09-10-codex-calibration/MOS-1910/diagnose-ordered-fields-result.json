@@ -1,0 +1,133 @@
+{
+  "url": "http://127.0.0.1:10004/iframe.html?id=components-form--validators&viewMode=story",
+  "orderedFields": "form input:not([aria-hidden=\"true\"])",
+  "orderedFieldIds": [
+    "required-input",
+    "email-input",
+    "slow-input",
+    "number-input",
+    "url-input"
+  ],
+  "activeElement": "Save",
+  "invalidDescendants": [
+    {
+      "tag": "input",
+      "id": "email-input",
+      "role": null,
+      "type": "text",
+      "className": "MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input",
+      "disabled": false,
+      "ariaDisabled": null,
+      "ariaHidden": null,
+      "visibleByGate": true,
+      "inOrderedFields": true,
+      "outerHTML": "<input aria-invalid=\"true\" id=\"email-input\" aria-label=\"Email\" class=\"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input\" type=\"text\" value=\"bad\">"
+    },
+    {
+      "tag": "div",
+      "id": null,
+      "role": "group",
+      "type": null,
+      "className": "MuiPickersInputBase-root MuiPickersOutlinedInput-root Mui-error MuiPickersInputBase-colorPrimary MuiPickersInputBase-adornedEnd css-bdu6x2-MuiPickersInputBase-root-MuiPickersOutlinedInput-root",
+      "disabled": false,
+      "ariaDisabled": null,
+      "ariaHidden": null,
+      "visibleByGate": true,
+      "inOrderedFields": false,
+      "outerHTML": "<div aria-invalid=\"true\" role=\"group\" class=\"MuiPickersInputBase-root MuiPickersOutlinedInput-root Mui-error MuiPickersInputBase-colorPrimary MuiPickersInputBase-adornedEnd css-bdu6x2-MuiPickersInputBase-root-MuiPickersOutlinedInput-root\"><div contenteditable=\"false\" tabindex=\"0\" class=\"MuiPickersSectionList-root MuiPickersInputBase-sectionsContainer css-1nuizi9-MuiPickersSectionList-root-MuiPickersInputBase-sectionsContainer-MuiPickersOutlinedInput-sectionsContainer\"><span data-sectionindex=\"0\""
+    },
+    {
+      "tag": "div",
+      "id": null,
+      "role": "group",
+      "type": null,
+      "className": "MuiPickersInputBase-root MuiPickersOutlinedInput-root Mui-error MuiPickersInputBase-colorPrimary MuiPickersInputBase-adornedEnd css-w06sbp-MuiPickersInputBase-root-MuiPickersOutlinedInput-root",
+      "disabled": false,
+      "ariaDisabled": null,
+      "ariaHidden": null,
+      "visibleByGate": true,
+      "inOrderedFields": false,
+      "outerHTML": "<div aria-invalid=\"true\" role=\"group\" class=\"MuiPickersInputBase-root MuiPickersOutlinedInput-root Mui-error MuiPickersInputBase-colorPrimary MuiPickersInputBase-adornedEnd css-w06sbp-MuiPickersInputBase-root-MuiPickersOutlinedInput-root\"><div contenteditable=\"false\" tabindex=\"0\" class=\"MuiPickersSectionList-root MuiPickersInputBase-sectionsContainer css-1y4gq5a-MuiPickersSectionList-root-MuiPickersInputBase-sectionsContainer-MuiPickersOutlinedInput-sectionsContainer\"><span data-sectionindex=\"0\""
+    },
+    {
+      "tag": "div",
+      "id": null,
+      "role": "group",
+      "type": null,
+      "className": "MuiPickersInputBase-root MuiPickersOutlinedInput-root Mui-error MuiPickersInputBase-colorPrimary MuiPickersInputBase-adornedEnd css-bdu6x2-MuiPickersInputBase-root-MuiPickersOutlinedInput-root",
+      "disabled": false,
+      "ariaDisabled": null,
+      "ariaHidden": null,
+      "visibleByGate": true,
+      "inOrderedFields": false,
+      "outerHTML": "<div aria-invalid=\"true\" role=\"group\" class=\"MuiPickersInputBase-root MuiPickersOutlinedInput-root Mui-error MuiPickersInputBase-colorPrimary MuiPickersInputBase-adornedEnd css-bdu6x2-MuiPickersInputBase-root-MuiPickersOutlinedInput-root\"><div contenteditable=\"false\" tabindex=\"0\" class=\"MuiPickersSectionList-root MuiPickersInputBase-sectionsContainer css-1nuizi9-MuiPickersSectionList-root-MuiPickersInputBase-sectionsContainer-MuiPickersOutlinedInput-sectionsContainer\"><span data-sectionindex=\"0\""
+    },
+    {
+      "tag": "div",
+      "id": null,
+      "role": "group",
+      "type": null,
+      "className": "MuiPickersInputBase-root MuiPickersOutlinedInput-root Mui-error MuiPickersInputBase-colorPrimary MuiPickersInputBase-adornedEnd css-w06sbp-MuiPickersInputBase-root-MuiPickersOutlinedInput-root",
+      "disabled": false,
+      "ariaDisabled": null,
+      "ariaHidden": null,
+      "visibleByGate": true,
+      "inOrderedFields": false,
+      "outerHTML": "<div aria-invalid=\"true\" role=\"group\" class=\"MuiPickersInputBase-root MuiPickersOutlinedInput-root Mui-error MuiPickersInputBase-colorPrimary MuiPickersInputBase-adornedEnd css-w06sbp-MuiPickersInputBase-root-MuiPickersOutlinedInput-root\"><div contenteditable=\"false\" tabindex=\"0\" class=\"MuiPickersSectionList-root MuiPickersInputBase-sectionsContainer css-1y4gq5a-MuiPickersSectionList-root-MuiPickersInputBase-sectionsContainer-MuiPickersOutlinedInput-sectionsContainer\"><span data-sectionindex=\"0\""
+    }
+  ],
+  "omittedEligibleByCurrentGate": [
+    {
+      "tag": "div",
+      "id": null,
+      "role": "group",
+      "type": null,
+      "className": "MuiPickersInputBase-root MuiPickersOutlinedInput-root Mui-error MuiPickersInputBase-colorPrimary MuiPickersInputBase-adornedEnd css-bdu6x2-MuiPickersInputBase-root-MuiPickersOutlinedInput-root",
+      "disabled": false,
+      "ariaDisabled": null,
+      "ariaHidden": null,
+      "visibleByGate": true,
+      "inOrderedFields": false,
+      "outerHTML": "<div aria-invalid=\"true\" role=\"group\" class=\"MuiPickersInputBase-root MuiPickersOutlinedInput-root Mui-error MuiPickersInputBase-colorPrimary MuiPickersInputBase-adornedEnd css-bdu6x2-MuiPickersInputBase-root-MuiPickersOutlinedInput-root\"><div contenteditable=\"false\" tabindex=\"0\" class=\"MuiPickersSectionList-root MuiPickersInputBase-sectionsContainer css-1nuizi9-MuiPickersSectionList-root-MuiPickersInputBase-sectionsContainer-MuiPickersOutlinedInput-sectionsContainer\"><span data-sectionindex=\"0\""
+    },
+    {
+      "tag": "div",
+      "id": null,
+      "role": "group",
+      "type": null,
+      "className": "MuiPickersInputBase-root MuiPickersOutlinedInput-root Mui-error MuiPickersInputBase-colorPrimary MuiPickersInputBase-adornedEnd css-w06sbp-MuiPickersInputBase-root-MuiPickersOutlinedInput-root",
+      "disabled": false,
+      "ariaDisabled": null,
+      "ariaHidden": null,
+      "visibleByGate": true,
+      "inOrderedFields": false,
+      "outerHTML": "<div aria-invalid=\"true\" role=\"group\" class=\"MuiPickersInputBase-root MuiPickersOutlinedInput-root Mui-error MuiPickersInputBase-colorPrimary MuiPickersInputBase-adornedEnd css-w06sbp-MuiPickersInputBase-root-MuiPickersOutlinedInput-root\"><div contenteditable=\"false\" tabindex=\"0\" class=\"MuiPickersSectionList-root MuiPickersInputBase-sectionsContainer css-1y4gq5a-MuiPickersSectionList-root-MuiPickersInputBase-sectionsContainer-MuiPickersOutlinedInput-sectionsContainer\"><span data-sectionindex=\"0\""
+    },
+    {
+      "tag": "div",
+      "id": null,
+      "role": "group",
+      "type": null,
+      "className": "MuiPickersInputBase-root MuiPickersOutlinedInput-root Mui-error MuiPickersInputBase-colorPrimary MuiPickersInputBase-adornedEnd css-bdu6x2-MuiPickersInputBase-root-MuiPickersOutlinedInput-root",
+      "disabled": false,
+      "ariaDisabled": null,
+      "ariaHidden": null,
+      "visibleByGate": true,
+      "inOrderedFields": false,
+      "outerHTML": "<div aria-invalid=\"true\" role=\"group\" class=\"MuiPickersInputBase-root MuiPickersOutlinedInput-root Mui-error MuiPickersInputBase-colorPrimary MuiPickersInputBase-adornedEnd css-bdu6x2-MuiPickersInputBase-root-MuiPickersOutlinedInput-root\"><div contenteditable=\"false\" tabindex=\"0\" class=\"MuiPickersSectionList-root MuiPickersInputBase-sectionsContainer css-1nuizi9-MuiPickersSectionList-root-MuiPickersInputBase-sectionsContainer-MuiPickersOutlinedInput-sectionsContainer\"><span data-sectionindex=\"0\""
+    },
+    {
+      "tag": "div",
+      "id": null,
+      "role": "group",
+      "type": null,
+      "className": "MuiPickersInputBase-root MuiPickersOutlinedInput-root Mui-error MuiPickersInputBase-colorPrimary MuiPickersInputBase-adornedEnd css-w06sbp-MuiPickersInputBase-root-MuiPickersOutlinedInput-root",
+      "disabled": false,
+      "ariaDisabled": null,
+      "ariaHidden": null,
+      "visibleByGate": true,
+      "inOrderedFields": false,
+      "outerHTML": "<div aria-invalid=\"true\" role=\"group\" class=\"MuiPickersInputBase-root MuiPickersOutlinedInput-root Mui-error MuiPickersInputBase-colorPrimary MuiPickersInputBase-adornedEnd css-w06sbp-MuiPickersInputBase-root-MuiPickersOutlinedInput-root\"><div contenteditable=\"false\" tabindex=\"0\" class=\"MuiPickersSectionList-root MuiPickersInputBase-sectionsContainer css-1y4gq5a-MuiPickersSectionList-root-MuiPickersInputBase-sectionsContainer-MuiPickersOutlinedInput-sectionsContainer\"><span data-sectionindex=\"0\""
+    }
+  ]
+}

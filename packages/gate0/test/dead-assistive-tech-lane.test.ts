@@ -27,8 +27,8 @@ import {
   type PatternParams,
 } from '../src/index.js';
 
-/** Measured 2026-08-14 via `pnpm build` then iterating the registry in this worktree. */
-const MEASURED_KEY_COUNT = 31;
+/** Measured 2026-09-10 after adding the failed-submit focus pattern. */
+const MEASURED_KEY_COUNT = 32;
 const MEASURED_ACT_TEMPLATE_COUNT = 23;
 const MEASURED_COMPILE_REFUSALS_FROM_KEYS = 0;
 const MEASURED_ARIA_AT_FROM_KEYS = 0;
@@ -46,7 +46,7 @@ const MEASURED_KINDS_FROM_KEYS = {
   'ax-node': 8,
   rule: 13,
   contrast: 1,
-  behavior: 11,
+  behavior: 12,
   dom: 1,
 } as const;
 const MEASURED_KINDS_FROM_RULES = {

@@ -1,0 +1,81 @@
+{
+  "date": "2026-09-09T18:43:56Z",
+  "purpose": "Fresh baseline for later M0 candidate comparison. Headline outcomes, not exit status alone, decide whether an instrument matched.",
+  "base": {
+    "commit": "46a021ee970278477d62091505fe0e6244f0cdb8",
+    "subject": "Land Phase 0: ten verifier and drive-path fixes, composed and proven green",
+    "archive": "/private/tmp/goat-m0-baseline.3DElMm",
+    "archiveMethod": "git archive --format=tar 46a021ee970278477d62091505fe0e6244f0cdb8 | tar -xf - -C /private/tmp/goat-m0-baseline.3DElMm",
+    "isolation": "The archive has no .git directory and used its own node_modules. It was installed and built before any instrument ran, so it cannot load the dirty repository's dist output."
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "pnpm": "11.21.0",
+    "concurrency": "Serial: build, then phase2, phase5, phase4, and calibrate-full one at a time."
+  },
+  "preparation": [
+    {
+      "command": "pnpm --dir /private/tmp/goat-m0-baseline.3DElMm install --offline --frozen-lockfile",
+      "exitCode": 0,
+      "log": "baseline-46a021e-install.log",
+      "sha256": "9f9598748f311b6bb2c3d7f8c1158b6f7faf289b8dbb8973c2af9456f648293d"
+    },
+    {
+      "command": "pnpm --dir /private/tmp/goat-m0-baseline.3DElMm build",
+      "exitCode": 0,
+      "log": "baseline-46a021e-build.log",
+      "sha256": "4c54f38d8ec9c1b0ce2b728252802514df463fa09f317eb7a09c8021ff88ec62"
+    }
+  ],
+  "instruments": [
+    {
+      "name": "phase2",
+      "command": "node eval/phase2/run.mjs",
+      "workingDirectory": "/private/tmp/goat-m0-baseline.3DElMm",
+      "exitCode": 0,
+      "expectedHeadline": "7 SOLVED / 2 REFUSED / 1 FIX-REFUSED",
+      "observedHeadline": "SOLVED 7/10; REFUSED 2/10; OTHER 1/10 (DMSMVR-5192 FIX-REFUSED)",
+      "headlineMatched": true,
+      "log": "baseline-46a021e-phase2.log",
+      "sha256": "3a2347764442003e4127e4e4d292a732cba09314d85491c7f6f44e42b1269661"
+    },
+    {
+      "name": "phase5",
+      "command": "node eval/phase5/run.mjs",
+      "workingDirectory": "/private/tmp/goat-m0-baseline.3DElMm",
+      "exitCode": 0,
+      "expectedHeadline": "7 PR-READY / 3 escalated / 0 false PASSes",
+      "observedHeadline": "7 PR-READY / 3 escalated / 0 false PASSes",
+      "headlineMatched": true,
+      "pathSensitiveSpecIdsCompared": false,
+      "pathComparisonNote": "The isolated archive has a different absolute path. The substantive per-ticket outcomes and headline were compared; phase5 specIds were not.",
+      "log": "baseline-46a021e-phase5.log",
+      "sha256": "f30c23eaeeb2d1150b194beb783f17fd57a5444b605126473b00dbd42e52511b"
+    },
+    {
+      "name": "phase4",
+      "command": "node eval/phase4/verify-transforms.mjs",
+      "workingDirectory": "/private/tmp/goat-m0-baseline.3DElMm",
+      "exitCode": 0,
+      "expectedHeadline": "38/38 decidable ACT failures handled correctly",
+      "observedHeadline": "38/38 decidable ACT failures handled correctly (34 fixed; 4 correctly refused)",
+      "headlineMatched": true,
+      "log": "baseline-46a021e-phase4.log",
+      "sha256": "61c874777d1295317a8aed0e0852d5b64b145c3c3bef1331e53215757c8c4ca1"
+    },
+    {
+      "name": "calibrate-full",
+      "command": "node scripts/calibrate-full.mjs",
+      "workingDirectory": "/private/tmp/goat-m0-baseline.3DElMm/packages/a11y-verify",
+      "exitCode": 0,
+      "expectedHeadline": "0/106 false-PASS",
+      "observedHeadline": "0/106 = 0.00% false-PASS; PASS",
+      "headlineMatched": true,
+      "exitCodeInterpretation": "The script has no process.exit call. Its zero exit code was recorded but is not evidence without the false-PASS headline.",
+      "log": "baseline-46a021e-calibrate-full.log",
+      "sha256": "c4a5f17d5fe47f7707d522a513017745174f550f0a49bd0f8d4d88f07b647828"
+    }
+  ],
+  "mismatches": [],
+  "result": "Baseline ready for candidate comparison. All four required headline outcomes were freshly observed from the isolated 46a021e archive."
+}

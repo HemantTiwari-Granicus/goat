@@ -132,20 +132,19 @@ const beforeAndAfter = async (
   return baseline;
 };
 
-describe('defect 1 — a scope covering the document made every diff vacuous', () => {
-  it('ABSTAINS when the intended scope is the whole document, instead of passing', async () => {
-    // The executed defect, verbatim: scope `body`, a patch that adds an alt-less
-    // `<img>` outside the edit, and a gate that reported
-    // "no new violations outside body (0 pre-existing, unchanged)".
+describe('defect 1 — whole-page comparison does not exempt the intended scope', () => {
+  it('detects a regression when the intended scope is the whole document', async () => {
+    // R1 removes the subtree exemption. `body` is therefore a valid scope: all
+    // findings are compared and the new image remains visible to G5.
     const baseline = await beforeAndAfter('body', PAGE(), PAGE({ collateral: true }));
     const r = await verify({
       spec: spec('body'),
       gates: [createRegressionGate(session, { baseline, intendedScope: 'body' })],
     });
 
-    expect(r.gates.G5?.status).toBe('inconclusive');
-    expect(String(r.gates.G5?.detail?.['error'])).toMatch(/entire scanned document/);
-    expect(r.verdict).toBe('INCONCLUSIVE');
+    expect(r.gates.G5?.status).toBe('fail');
+    expect(r.regression.newViolations.map((v) => v.ruleId)).toContain('image-alt');
+    expect(r.verdict).toBe('FAIL');
   });
 
   it('GUARD — the same patch is still caught when the scope names what was edited', async () => {
@@ -226,7 +225,7 @@ describe('defect 1 — a scope covering the document made every diff vacuous', (
     });
 
     expect(r.gates.G5?.status).toBe('inconclusive');
-    expect(String(r.gates.G5?.detail?.['error'])).toMatch(/partition the page differently/);
+    expect(String(r.gates.G5?.detail?.['error'])).toMatch(/different intended scopes/);
   });
 
   it('ABSTAINS when the intended scope matches no element — the false-FAIL twin', async () => {
@@ -274,10 +273,7 @@ describe('defect 2 — G5 ran, and the verdict never heard about it', () => {
     expect(r.reasons.join(' ')).toMatch(/new violation\(s\) introduced/);
   });
 
-  it('carries a RULE-level G5 failure too — the branch that produces no nodes at all', async () => {
-    // The old shim read `assertion.nodes`, which only the node-granularity branch
-    // populates. A rule-level regression therefore yielded an EMPTY regression:
-    // measured and dirty, reported as measured and clean.
+  it('keeps a stable new node when unrelated page findings lack identity', async () => {
     const baseline = await beforeAndAfter(
       '#edit',
       BARE(),
@@ -288,9 +284,9 @@ describe('defect 2 — G5 ran, and the verdict never heard about it', () => {
       gates: [createRegressionGate(session, { baseline, intendedScope: '#edit' })],
     });
 
-    expect(r.gates.G5?.detail?.['granularity']).toBe('rule');
+    expect(r.gates.G5?.detail?.['granularity']).toBe('node');
     expect(r.regression.newViolations.map((v) => v.ruleId)).toContain('button-name');
-    // …and the rule-level regression must flip the verdict on its own, with the
+    // …and the regression must flip the verdict on its own, with the
     // Regression-driven reason line — not merely populate a field somewhere. The
     // reason text below is produced from `regression.newViolations`, so it fails
     // if the violations reach the result object but not the verdict.
@@ -355,7 +351,7 @@ describe('defect 2 — G5 ran, and the verdict never heard about it', () => {
     expect(r.verdict).toBe('PASS');
   });
 
-  it('maps each of G5’s three states, and a failing gate never yields an empty regression', () => {
+  it('maps clean, unmeasured, and malformed failure without inventing a violation', () => {
     expect(
       toRegression({ gate: 'G5', status: 'inconclusive', assertions: [], durationMs: 1 }).measured,
     ).toBe(false);
@@ -364,8 +360,8 @@ describe('defect 2 — G5 ran, and the verdict never heard about it', () => {
     expect(clean.measured).toBe(true);
     expect(clean.newViolations).toHaveLength(0);
 
-    // The rule-level shape: a failure with no per-node evidence anywhere on the
-    // result. It must still arrive as a regression, or the FAIL evaporates.
+    // A foreign/legacy failing shape with no typed violation evidence cannot be
+    // relabelled as an axe defect. Preserve it as unresolved scan evidence.
     const dirty = toRegression({
       gate: 'G5',
       status: 'fail',
@@ -374,7 +370,10 @@ describe('defect 2 — G5 ran, and the verdict never heard about it', () => {
       ],
       durationMs: 1,
     });
-    expect(dirty.measured).toBe(true);
-    expect(dirty.newViolations.length).toBeGreaterThan(0);
+    expect(dirty.measured).toBe(false);
+    expect(dirty.newViolations).toHaveLength(0);
+    expect(dirty.unresolvedIncomplete).toMatchObject([
+      { reason: 'scan-invalid', ruleId: 'scan-completion' },
+    ]);
   });
 });

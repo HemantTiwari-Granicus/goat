@@ -1,0 +1,63 @@
+{
+  "change": "R9 expanded-state-flips relationship correction",
+  "builder": {
+    "model": "gpt-5-sol",
+    "routing": "complex corrective build after Luna patch refutation"
+  },
+  "scope": "aria-expanded state and rendered visibility agreement for declared controlled regions",
+  "source_review": "docs/history/evidence/2026-09-09-m0-implementation/review-behavior/r9-luna-terra.json",
+  "red": {
+    "command": "pnpm --filter @wcag-bot/a11y-verify exec vitest run test/expanded-state.test.ts",
+    "result": "1 file failed; 6 failed, 10 passed",
+    "observations": [
+      "multiple controls with only the first region shown: PASS (false pass)",
+      "duplicate controlled ID in the trigger root: PASS (false pass)",
+      "explicit region overriding declared aria-controls: PASS (false pass)",
+      "ambiguous explicit region selector: PASS (false pass)",
+      "valid region shown after 300ms: FAIL (false fail)",
+      "missing reference remained INCONCLUSIVE; the new assertion initially differed only in evidence wording"
+    ]
+  },
+  "green": [
+    {
+      "command": "pnpm --filter @wcag-bot/a11y-verify exec vitest run test/expanded-state.test.ts test/adversarial-round8.test.ts test/adversarial-round9.test.ts test/g6-shadow.test.ts",
+      "result": "4 files passed; 58 tests passed"
+    },
+    {
+      "command": "pnpm --filter @wcag-bot/a11y-verify typecheck",
+      "result": "passed"
+    },
+    {
+      "command": "pnpm --filter @wcag-bot/assertion-spec typecheck",
+      "result": "passed"
+    },
+    {
+      "command": "pnpm --filter @wcag-bot/assertion-spec build && pnpm --filter @wcag-bot/a11y-verify build && node /tmp/r9-behavior-review.mjs",
+      "result": {
+        "collapse_correct": "pass",
+        "multiple_controls_second_never_changes": "fail",
+        "explicit_overrides_aria_controls": "fail",
+        "ambiguous_explicit_region": "inconclusive",
+        "late_valid_region_render": "pass",
+        "shadow_controls": "pass"
+      }
+    },
+    {
+      "command": "git diff --check -- packages/a11y-verify/src/gates/behavior.ts packages/assertion-spec/src/behavior-params.ts packages/a11y-verify/test/expanded-state.test.ts packages/a11y-verify/test/fixtures/expanded-state.html",
+      "result": "passed"
+    }
+  ],
+  "contract": [
+    "Every whitespace-separated aria-controls ID resolves exactly once within the trigger's own document or open shadow root.",
+    "Every resolved region must agree with aria-expanded before and after activation.",
+    "params.region is used only when aria-controls is absent and must match exactly one region.",
+    "Final state and visibility agreement is polled for up to 1500ms; unresolved relationships remain inconclusive and stable contradictions fail with the mismatching region in evidence.",
+    "A valid state flip without a controlled or explicit region remains inconclusive."
+  ],
+  "limits": [
+    "The visibility predicate remains Playwright isVisible; opacity-only concealment is outside this correction.",
+    "The scenario drives click and does not establish Space or Enter keyboard activation.",
+    "The scenario does not make a real assistive-technology claim."
+  ],
+  "review": "pending independent Terra review"
+}

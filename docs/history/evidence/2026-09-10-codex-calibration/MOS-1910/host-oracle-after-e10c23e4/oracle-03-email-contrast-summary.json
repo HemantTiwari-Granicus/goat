@@ -1,0 +1,620 @@
+{
+  "code": 5,
+  "message": "INCONCLUSIVE — baseline FAILed and the fix arm PASSed, but 1 new or changed incomplete/coverage result(s) remain: axe-incomplete: color-contrast at input[id=email-input][type=text] (color-contrast)",
+  "arms": {
+    "baseline": {
+      "verdict": "FAIL",
+      "evidence": "failed-submit-focus[fail]: #email-input was invalid after activation, but exact focus did not remain on it",
+      "normalized": {
+        "ruleId": "color-contrast",
+        "identity": {
+          "key": "fc6073b9fc6f7933",
+          "nodeIdentifiable": true,
+          "descriptor": "input[id=email-input][type=text] (color-contrast)"
+        },
+        "inTargetScope": true,
+        "reason": "axe-incomplete"
+      },
+      "timeOrigin": 1788999610273,
+      "now": 913.6000000238419,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "fonts": {
+        "statusBeforeReady": "loaded",
+        "readyResolved": true,
+        "statusAfterReady": "loaded"
+      },
+      "activeElement": {
+        "selector": "button[aria-label=\"Save\"]",
+        "rect": {
+          "x": 1193.703125,
+          "y": 21,
+          "width": 62.296875,
+          "height": 36,
+          "top": 21,
+          "right": 1256,
+          "bottom": 57,
+          "left": 1193.703125
+        },
+        "animations": [],
+        "style": {
+          "color": "rgb(16, 17, 18)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(253, 186, 38) 0%, rgb(253, 174, 2) 100%)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "position": "relative",
+          "zIndex": "2",
+          "transform": "none",
+          "transition": "background-color 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+          "animation": "none",
+          "fontFamily": "Roboto, sans-serif",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "lineHeight": "18px"
+        }
+      },
+      "emailInput": {
+        "rect": {
+          "x": 24,
+          "y": 227,
+          "width": 450,
+          "height": 44,
+          "top": 227,
+          "right": 474,
+          "bottom": 271,
+          "left": 24
+        },
+        "animations": [],
+        "style": {
+          "color": "rgba(0, 0, 0, 0.87)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "position": "static",
+          "zIndex": "auto",
+          "transform": "none",
+          "transition": "all",
+          "animation": "0.01s mui-auto-fill-cancel",
+          "fontFamily": "Roboto, sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "20px"
+        }
+      },
+      "emailLabel": {
+        "rect": {
+          "x": 24,
+          "y": 199,
+          "width": 39.765625,
+          "height": 20,
+          "top": 199,
+          "right": 63.765625,
+          "bottom": 219,
+          "left": 24
+        },
+        "animations": [],
+        "style": {
+          "color": "rgb(16, 17, 18)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "position": "relative",
+          "zIndex": "auto",
+          "transform": "none",
+          "transition": "color 0.2s cubic-bezier(0, 0, 0.2, 1), transform 0.2s cubic-bezier(0, 0, 0.2, 1), max-width 0.2s cubic-bezier(0, 0, 0.2, 1)",
+          "animation": "none",
+          "fontFamily": "Roboto, sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "500",
+          "lineHeight": "20px"
+        }
+      },
+      "elementsAtCenter": [
+        {
+          "selector": "#email-input",
+          "tag": "input",
+          "id": "email-input",
+          "rect": {
+            "x": 24,
+            "y": 227,
+            "width": 450,
+            "height": 44,
+            "top": 227,
+            "right": 474,
+            "bottom": 271,
+            "left": 24
+          },
+          "style": {
+            "color": "rgba(0, 0, 0, 0.87)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "block",
+            "position": "static",
+            "zIndex": "auto",
+            "transform": "none",
+            "transition": "all",
+            "animation": "0.01s mui-auto-fill-cancel",
+            "fontFamily": "Roboto, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "20px"
+          }
+        },
+        {
+          "selector": "div",
+          "tag": "div",
+          "id": null,
+          "rect": {
+            "x": 24,
+            "y": 227,
+            "width": 450,
+            "height": 44,
+            "top": 227,
+            "right": 474,
+            "bottom": 271,
+            "left": 24
+          },
+          "style": {
+            "color": "rgba(0, 0, 0, 0.87)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "position": "relative",
+            "zIndex": "1",
+            "transform": "none",
+            "transition": "all",
+            "animation": "none",
+            "fontFamily": "Roboto, sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "400",
+            "lineHeight": "20.125px"
+          }
+        },
+        {
+          "selector": "div",
+          "tag": "div",
+          "id": null,
+          "rect": {
+            "x": 24,
+            "y": 227,
+            "width": 450,
+            "height": 44,
+            "top": 227,
+            "right": 474,
+            "bottom": 271,
+            "left": 24
+          },
+          "style": {
+            "color": "rgb(16, 17, 18)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "position": "relative",
+            "zIndex": "auto",
+            "transform": "none",
+            "transition": "all",
+            "animation": "none",
+            "fontFamily": "Roboto, sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "400",
+            "lineHeight": "21px"
+          }
+        },
+        {
+          "selector": "div",
+          "tag": "div",
+          "id": null,
+          "rect": {
+            "x": 24,
+            "y": 227,
+            "width": 450,
+            "height": 44,
+            "top": 227,
+            "right": 474,
+            "bottom": 271,
+            "left": 24
+          },
+          "style": {
+            "color": "rgb(16, 17, 18)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "position": "static",
+            "zIndex": "auto",
+            "transform": "none",
+            "transition": "all",
+            "animation": "none",
+            "fontFamily": "Roboto, sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "400",
+            "lineHeight": "21px"
+          }
+        },
+        {
+          "selector": "div",
+          "tag": "div",
+          "id": null,
+          "rect": {
+            "x": 24,
+            "y": 199,
+            "width": 450,
+            "height": 72,
+            "top": 199,
+            "right": 474,
+            "bottom": 271,
+            "left": 24
+          },
+          "style": {
+            "color": "rgb(16, 17, 18)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "block",
+            "position": "static",
+            "zIndex": "auto",
+            "transform": "none",
+            "transition": "all",
+            "animation": "none",
+            "fontFamily": "Roboto, sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "400",
+            "lineHeight": "21px"
+          }
+        }
+      ],
+      "axe": {
+        "engine": {
+          "name": "axe-core",
+          "version": "4.12.1"
+        },
+        "timestamp": "2026-09-10T00:20:11.282Z",
+        "target": [
+          "#email-input"
+        ],
+        "html": "<input aria-invalid=\"true\" id=\"email-input\" aria-label=\"Email\" class=\"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input\" type=\"text\" value=\"bad\" data-g5-scope=\"1\">",
+        "any": [
+          {
+            "id": "color-contrast",
+            "data": {
+              "contrastRatio": 0,
+              "fontSize": "12.0pt (16px)",
+              "fontWeight": "normal",
+              "messageKey": "bgOverlap",
+              "expectedContrastRatio": "4.5:1"
+            },
+            "relatedNodes": [],
+            "impact": "serious",
+            "message": "Element's background color could not be determined because it is overlapped by another element"
+          }
+        ],
+        "all": [],
+        "none": [],
+        "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+      }
+    },
+    "fix": {
+      "verdict": "PASS",
+      "evidence": "failed-submit-focus[pass]: #email-input was already marked invalid before activation; Enter produced a trusted activation on form button[aria-label=\"Save\"] and kept exact focus on the first visible invalid field #email-input",
+      "normalized": {
+        "ruleId": "color-contrast",
+        "identity": {
+          "key": "fc6073b9fc6f7933",
+          "nodeIdentifiable": true,
+          "descriptor": "input[id=email-input][type=text] (color-contrast)"
+        },
+        "inTargetScope": true,
+        "reason": "axe-incomplete"
+      },
+      "timeOrigin": 1788999636427.6,
+      "now": 875.3000000119209,
+      "scroll": {
+        "x": 0,
+        "y": 0
+      },
+      "fonts": {
+        "statusBeforeReady": "loaded",
+        "readyResolved": true,
+        "statusAfterReady": "loaded"
+      },
+      "activeElement": {
+        "selector": "button[aria-label=\"Save\"]",
+        "rect": {
+          "x": 1193.703125,
+          "y": 21,
+          "width": 62.296875,
+          "height": 36,
+          "top": 21,
+          "right": 1256,
+          "bottom": 57,
+          "left": 1193.703125
+        },
+        "animations": [],
+        "style": {
+          "color": "rgb(16, 17, 18)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(rgb(253, 186, 38) 0%, rgb(253, 174, 2) 100%)",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "flex",
+          "position": "relative",
+          "zIndex": "2",
+          "transform": "none",
+          "transition": "background-color 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+          "animation": "none",
+          "fontFamily": "Roboto, sans-serif",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "lineHeight": "18px"
+        }
+      },
+      "emailInput": {
+        "rect": {
+          "x": 24,
+          "y": 227,
+          "width": 450,
+          "height": 44,
+          "top": 227,
+          "right": 474,
+          "bottom": 271,
+          "left": 24
+        },
+        "animations": [],
+        "style": {
+          "color": "rgba(0, 0, 0, 0.87)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "position": "static",
+          "zIndex": "auto",
+          "transform": "none",
+          "transition": "all",
+          "animation": "0.01s mui-auto-fill-cancel",
+          "fontFamily": "Roboto, sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "20px"
+        }
+      },
+      "emailLabel": {
+        "rect": {
+          "x": 24,
+          "y": 199,
+          "width": 39.765625,
+          "height": 20,
+          "top": 199,
+          "right": 63.765625,
+          "bottom": 219,
+          "left": 24
+        },
+        "animations": [],
+        "style": {
+          "color": "rgb(16, 17, 18)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "opacity": "1",
+          "visibility": "visible",
+          "display": "block",
+          "position": "relative",
+          "zIndex": "auto",
+          "transform": "none",
+          "transition": "color 0.2s cubic-bezier(0, 0, 0.2, 1), transform 0.2s cubic-bezier(0, 0, 0.2, 1), max-width 0.2s cubic-bezier(0, 0, 0.2, 1)",
+          "animation": "none",
+          "fontFamily": "Roboto, sans-serif",
+          "fontSize": "16px",
+          "fontWeight": "500",
+          "lineHeight": "20px"
+        }
+      },
+      "elementsAtCenter": [
+        {
+          "selector": "#email-input",
+          "tag": "input",
+          "id": "email-input",
+          "rect": {
+            "x": 24,
+            "y": 227,
+            "width": 450,
+            "height": 44,
+            "top": 227,
+            "right": 474,
+            "bottom": 271,
+            "left": 24
+          },
+          "style": {
+            "color": "rgba(0, 0, 0, 0.87)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "block",
+            "position": "static",
+            "zIndex": "auto",
+            "transform": "none",
+            "transition": "all",
+            "animation": "0.01s mui-auto-fill-cancel",
+            "fontFamily": "Roboto, sans-serif",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "lineHeight": "20px"
+          }
+        },
+        {
+          "selector": "div",
+          "tag": "div",
+          "id": null,
+          "rect": {
+            "x": 24,
+            "y": 227,
+            "width": 450,
+            "height": 44,
+            "top": 227,
+            "right": 474,
+            "bottom": 271,
+            "left": 24
+          },
+          "style": {
+            "color": "rgba(0, 0, 0, 0.87)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "position": "relative",
+            "zIndex": "1",
+            "transform": "none",
+            "transition": "all",
+            "animation": "none",
+            "fontFamily": "Roboto, sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "400",
+            "lineHeight": "20.125px"
+          }
+        },
+        {
+          "selector": "div",
+          "tag": "div",
+          "id": null,
+          "rect": {
+            "x": 24,
+            "y": 227,
+            "width": 450,
+            "height": 44,
+            "top": 227,
+            "right": 474,
+            "bottom": 271,
+            "left": 24
+          },
+          "style": {
+            "color": "rgb(16, 17, 18)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "position": "relative",
+            "zIndex": "auto",
+            "transform": "none",
+            "transition": "all",
+            "animation": "none",
+            "fontFamily": "Roboto, sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "400",
+            "lineHeight": "21px"
+          }
+        },
+        {
+          "selector": "div",
+          "tag": "div",
+          "id": null,
+          "rect": {
+            "x": 24,
+            "y": 227,
+            "width": 450,
+            "height": 44,
+            "top": 227,
+            "right": 474,
+            "bottom": 271,
+            "left": 24
+          },
+          "style": {
+            "color": "rgb(16, 17, 18)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "flex",
+            "position": "static",
+            "zIndex": "auto",
+            "transform": "none",
+            "transition": "all",
+            "animation": "none",
+            "fontFamily": "Roboto, sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "400",
+            "lineHeight": "21px"
+          }
+        },
+        {
+          "selector": "div",
+          "tag": "div",
+          "id": null,
+          "rect": {
+            "x": 24,
+            "y": 199,
+            "width": 450,
+            "height": 72,
+            "top": 199,
+            "right": 474,
+            "bottom": 271,
+            "left": 24
+          },
+          "style": {
+            "color": "rgb(16, 17, 18)",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none",
+            "opacity": "1",
+            "visibility": "visible",
+            "display": "block",
+            "position": "static",
+            "zIndex": "auto",
+            "transform": "none",
+            "transition": "all",
+            "animation": "none",
+            "fontFamily": "Roboto, sans-serif",
+            "fontSize": "14px",
+            "fontWeight": "400",
+            "lineHeight": "21px"
+          }
+        }
+      ],
+      "axe": {
+        "engine": {
+          "name": "axe-core",
+          "version": "4.12.1"
+        },
+        "timestamp": "2026-09-10T00:20:37.401Z",
+        "target": [
+          "#email-input"
+        ],
+        "html": "<input aria-invalid=\"true\" id=\"email-input\" aria-label=\"Email\" class=\"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input\" type=\"text\" value=\"bad\" data-g5-scope=\"1\">",
+        "any": [
+          {
+            "id": "color-contrast",
+            "data": {
+              "contrastRatio": 0,
+              "fontSize": "12.0pt (16px)",
+              "fontWeight": "normal",
+              "messageKey": "bgOverlap",
+              "expectedContrastRatio": "4.5:1"
+            },
+            "relatedNodes": [],
+            "impact": "serious",
+            "message": "Element's background color could not be determined because it is overlapped by another element"
+          }
+        ],
+        "all": [],
+        "none": [],
+        "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+      }
+    }
+  }
+}

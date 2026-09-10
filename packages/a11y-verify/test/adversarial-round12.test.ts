@@ -312,11 +312,12 @@ describe('G3 reads every container the selector matches, not the first', () => {
     await session.page.goto(FIXTURE, { waitUntil: 'load' });
   };
 
-  it('FAILs when a later region does not announce what the first one does', async () => {
+  it('FAILs when a later, decisively traversed region does not announce what the first one does', async () => {
     // Two `.region` landmarks: the first is `<nav aria-label="Primary">`, the
-    // second a plain `<section>` with no accessible name. Reading only the first
+    // second is `<nav aria-label="Secondary">`. Reading only the first
     // certifies both — the same false-PASS D1 closed on G4, on a gate that
-    // prints no count and so looked exempt.
+    // prints no count and so looked exempt. Landmark opening/closing events let
+    // the public cursor establish a completed pass for each region.
     const spec = specFor(
       [
         {
@@ -339,6 +340,33 @@ describe('G3 reads every container the selector matches, not the first', () => {
     expect(outcome?.status).toBe('fail');
     // The evidence names WHICH region, or a fixer has nowhere to start.
     expect(outcome?.nodes?.some((n) => n.selector?.includes('nth='))).toBe(true);
+  }, 180_000);
+
+  it('stays INCONCLUSIVE for the original single-event unnamed-section shape', async () => {
+    // This is intentionally not a FAIL control. The cursor begins on the sole
+    // link and repeats that public node/event before it has visibly departed;
+    // without private VSR identity, treating it as wraparound would reopen R3.
+    const spec = specFor(
+      [
+        {
+          id: 'ambiguous-announced',
+          kind: 'announcement',
+          steps: [],
+          expectPhrases: ['navigation, Primary'],
+        },
+      ],
+      '.ambiguous-region',
+    );
+    const result = await verify({
+      spec,
+      gates: [createSimulatorGate(session, { reset })],
+      run: 'unpatched',
+    });
+
+    expect(result.verdict).toBe('INCONCLUSIVE');
+    expect(result.target.find((a) => a.assertionId === 'ambiguous-announced')?.reason).toMatch(
+      /repeated its entry node before advancing/,
+    );
   }, 180_000);
 
   it('still PASSes when every matching container announces it', async () => {

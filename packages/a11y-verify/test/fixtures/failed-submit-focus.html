@@ -1,0 +1,142 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>failed submit focus controls</title>
+<style>.hidden { display: none; }</style>
+
+<form id="good">
+  <label>Required <input id="good-first"></label>
+  <label>Email <input id="good-second"></label>
+  <button id="good-submit" type="submit">Save</button>
+</form>
+
+<form id="no-move">
+  <label>Required <input id="no-move-first"></label>
+  <label>Email <input id="no-move-second"></label>
+  <button id="no-move-submit" type="submit">Save</button>
+</form>
+
+<form id="later">
+  <label>Required <input id="later-first"></label>
+  <label>Email <input id="later-second"></label>
+  <button id="later-submit" type="submit">Save</button>
+</form>
+
+<form id="wrapper">
+  <div id="wrapper-focus" tabindex="-1"><label>Required <input id="wrapper-first"></label></div>
+  <label>Email <input id="wrapper-second"></label>
+  <button id="wrapper-submit" type="submit">Save</button>
+</form>
+
+<form id="delayed">
+  <label>Required <input id="delayed-first"></label>
+  <label>Email <input id="delayed-second"></label>
+  <button id="delayed-submit" type="submit">Save</button>
+</form>
+
+<form id="brief">
+  <label>Required <input id="brief-first"></label>
+  <label>Email <input id="brief-second"></label>
+  <button id="brief-submit" type="submit">Save</button>
+</form>
+
+<form id="no-error">
+  <label>Required <input id="no-error-first"></label>
+  <label>Email <input id="no-error-second"></label>
+  <button id="no-error-submit" type="submit">Save</button>
+</form>
+
+<form id="duplicate">
+  <label>Required <input class="duplicate-target" id="duplicate-first"></label>
+  <label>Email <input class="duplicate-target" id="duplicate-second"></label>
+  <button id="duplicate-submit" type="submit">Save</button>
+</form>
+
+<form id="hidden">
+  <label class="hidden">Required <input id="hidden-first"></label>
+  <label>Email <input id="hidden-second"></label>
+  <button id="hidden-submit" type="submit">Save</button>
+</form>
+
+<form id="stale">
+  <label>Required <input id="stale-first" autofocus></label>
+  <label>Email <input id="stale-second"></label>
+  <button id="stale-submit" type="submit">Save</button>
+</form>
+
+<form id="second-error">
+  <label>Required <input id="second-error-first"></label>
+  <label>Email <input id="second-error-second"></label>
+  <button id="second-error-submit" type="submit">Save</button>
+</form>
+
+<form id="omitted-earlier">
+  <label>Required <input id="omitted-earlier-first"></label>
+  <label>Email <input id="omitted-earlier-second"></label>
+  <button id="omitted-earlier-submit" type="button">Save</button>
+</form>
+
+<form id="omitted-later-wrapper">
+  <label>Email <input id="omitted-later-wrapper-first"></label>
+  <div id="omitted-later-wrapper-group" role="group"><span tabindex="0">Date parts</span></div>
+  <button id="omitted-later-wrapper-submit" type="button">Save</button>
+</form>
+
+<form id="stale-no-activation">
+  <label>Required <input id="stale-no-activation-first" aria-invalid="true"></label>
+  <label>Email <input id="stale-no-activation-second"></label>
+  <button id="stale-no-activation-submit" type="button">Save</button>
+</form>
+
+<form id="repeated-invalid">
+  <label>Required <input id="repeated-invalid-first" aria-invalid="true"></label>
+  <label>Email <input id="repeated-invalid-second"></label>
+  <button id="repeated-invalid-submit" type="button">Save</button>
+</form>
+
+<script>
+  const fields = (form) => [...form.querySelectorAll('input')];
+  const invalidate = (form) => fields(form).forEach((field) => field.setAttribute('aria-invalid', 'true'));
+  const wire = (id, after) => {
+    const form = document.getElementById(id);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      after(form);
+    });
+  };
+  wire('good', (form) => { invalidate(form); requestAnimationFrame(() => fields(form)[0].focus()); });
+  wire('no-move', invalidate);
+  wire('later', (form) => { invalidate(form); fields(form)[1].focus(); });
+  wire('wrapper', (form) => { invalidate(form); document.getElementById('wrapper-focus').focus(); });
+  wire('delayed', (form) => setTimeout(() => { invalidate(form); requestAnimationFrame(() => fields(form)[0].focus()); }, 250));
+  wire('brief', (form) => { invalidate(form); fields(form)[0].focus(); setTimeout(() => form.querySelector('button').focus(), 25); });
+  wire('no-error', () => {});
+  wire('duplicate', (form) => { invalidate(form); fields(form)[0].focus(); });
+  wire('hidden', (form) => { invalidate(form); fields(form)[1].focus(); });
+  wire('stale', (form) => { invalidate(form); fields(form)[0].focus(); });
+  wire('second-error', (form) => {
+    const [required, email] = fields(form);
+    if (required.value !== 'ok') required.setAttribute('aria-invalid', 'true');
+    if (email.value === 'bad') email.setAttribute('aria-invalid', 'true');
+    requestAnimationFrame(() => (required.getAttribute('aria-invalid') === 'true' ? required : email).focus());
+  });
+  document.getElementById('omitted-earlier-submit').addEventListener('click', () => {
+    const form = document.getElementById('omitted-earlier');
+    invalidate(form);
+    fields(form)[1].focus();
+  });
+  document.getElementById('omitted-later-wrapper-submit').addEventListener('click', () => {
+    const target = document.getElementById('omitted-later-wrapper-first');
+    const later = document.getElementById('omitted-later-wrapper-group');
+    target.setAttribute('aria-invalid', 'true');
+    later.setAttribute('aria-invalid', 'true');
+    target.focus();
+  });
+  document.getElementById('stale-no-activation-submit').addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    document.getElementById('stale-no-activation-first').focus();
+  });
+  document.getElementById('repeated-invalid-submit').addEventListener('click', () => {
+    document.getElementById('repeated-invalid-first').focus();
+  });
+</script>

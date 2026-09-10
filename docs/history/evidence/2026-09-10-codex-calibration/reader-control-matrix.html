@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <title>WCAG bot reader calibration control matrix</title>
+    <style>
+      body { color: #111; background: #fff; font: 18px/1.5 system-ui, sans-serif; max-width: 56rem; margin: 2rem auto; }
+      section { border: 1px solid #777; margin: 1rem 0; padding: 1rem; }
+      button, a { margin: .25rem; padding: .35rem .55rem; }
+      [hidden] { display: none; }
+      #contrast-good { color: #767676; background: #fff; }
+      #contrast-bad { color: #ccc; background: #fff; }
+      #contrast-gradient { color: #ccc; background: linear-gradient(#fff, #fff); }
+    </style>
+  </head>
+  <body>
+    <h1>Reader calibration controls</h1>
+    <p>This is an offline known-good/known-bad matrix. It has no production ticket contract.</p>
+
+    <section aria-labelledby="label-heading">
+      <h2 id="label-heading">CAL label controls</h2>
+      <button id="label-good" type="button" aria-label="Add item"><span aria-hidden="true">+</span></button>
+      <button id="label-bad" type="button"><span aria-hidden="true">+</span></button>
+    </section>
+
+    <section aria-labelledby="order-heading">
+      <h2 id="order-heading">CAL keyboard order controls</h2>
+      <p>Good order:</p>
+      <button id="order-good-a" type="button">Good one</button>
+      <button id="order-good-b" type="button">Good two</button>
+      <p>Bad order:</p>
+      <button id="order-bad-a" type="button" tabindex="2">Bad visual first</button>
+      <button id="order-bad-b" type="button" tabindex="1">Bad visual second</button>
+    </section>
+
+    <section aria-labelledby="disclosure-heading">
+      <h2 id="disclosure-heading">CAL disclosure controls</h2>
+      <button id="disclosure-good" type="button" aria-expanded="false" aria-controls="disclosure-good-panel">Good details</button>
+      <div id="disclosure-good-panel" hidden>Good details revealed</div>
+      <button id="disclosure-bad" type="button" aria-expanded="false" aria-controls="disclosure-bad-panel">Bad details</button>
+      <div id="disclosure-bad-panel" hidden>Bad details remain hidden</div>
+    </section>
+
+    <section aria-labelledby="contrast-heading">
+      <h2 id="contrast-heading">CAL contrast and uncertainty controls</h2>
+      <p id="contrast-good">Good contrast: #767676 on white.</p>
+      <p id="contrast-bad">Bad contrast: #ccc on white.</p>
+      <p id="contrast-gradient">Undetermined contrast: #ccc over a gradient.</p>
+    </section>
+
+    <script>
+      document.getElementById('disclosure-good').addEventListener('click', (event) => {
+        const trigger = event.currentTarget;
+        const open = trigger.getAttribute('aria-expanded') === 'true';
+        trigger.setAttribute('aria-expanded', String(!open));
+        document.getElementById('disclosure-good-panel').hidden = open;
+      });
+      document.getElementById('disclosure-bad').addEventListener('click', (event) => {
+        event.currentTarget.setAttribute('aria-expanded', 'true');
+      });
+    </script>
+  </body>
+</html>

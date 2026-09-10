@@ -1,0 +1,7 @@
+{
+  "command": "pnpm install --frozen-lockfile",
+  "cwd": "/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-project-test-baseline-4M4Rby",
+  "status": 0,
+  "signal": null,
+  "error": null
+}

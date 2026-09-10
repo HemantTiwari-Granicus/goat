@@ -67,6 +67,7 @@ export const TRANSITION_TRIGGERS = [
   'verify-all-green',
   'verify-inconclusive',
   'iteration-cap-hit',
+  'fix-call-cap-hit',
   'non-monotonic-progress',
   'admitted-gap',
   'budget-exhausted',
@@ -124,6 +125,7 @@ export const TRANSITIONS: readonly TransitionEdge[] = [
 
   { from: 'FIXING', trigger: 'fix-attempted', to: 'VERIFYING', source: A6, meaning: 'a fix was authored; the oracle decides' },
   { from: 'FIXING', trigger: 'iteration-cap-hit', to: 'ESCALATED', source: A6E, meaning: 'iteration cap 3 reached' },
+  { from: 'FIXING', trigger: 'fix-call-cap-hit', to: 'ESCALATED', source: A6E, meaning: 'configured fixer-call cap reached' },
   { from: 'FIXING', trigger: 'admitted-gap', to: 'ESCALATED', source: CGAP, meaning: 'the job listed something it could not verify — an abstention the driver refuses to grade' },
   { from: 'FIXING', trigger: 'budget-exhausted', to: 'ESCALATED', source: A6E, meaning: 'per-ticket budget cap reached' },
 

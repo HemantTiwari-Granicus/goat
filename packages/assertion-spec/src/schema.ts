@@ -46,6 +46,10 @@ export const SetupStepSchema = z.discriminatedUnion('do', [
   z.object({ do: z.literal('click'), selector: z.string().min(1) }),
   z.object({ do: z.literal('focus'), selector: z.string().min(1) }),
   z.object({ do: z.literal('hover'), selector: z.string().min(1) }),
+  // Ticket setup sometimes needs a valid earlier field so a later invalid
+  // field becomes the expected first error. This remains a deterministic page
+  // action, not arbitrary script evaluation.
+  z.object({ do: z.literal('fill'), selector: z.string().min(1), value: z.string() }),
   z.object({ do: z.literal('press'), keys: z.string().min(1) }),
   z.object({ do: z.literal('setProp'), name: z.string().min(1), value: z.unknown() }),
   z.object({ do: z.literal('waitFor'), selector: z.string().min(1) }),
@@ -142,6 +146,12 @@ export const BehaviorScenarioSchema = z.enum([
   'activation-moves-focus-to-target',
   /** Pointer activation reaches the target rather than being eaten by a blur handler. DMSMVR-5071. */
   'pointer-activation-reaches-target',
+  /**
+   * After a failed native form submit, focus lands on the explicit first invalid
+   * field. MOS-1910. This observes browser focus and `aria-invalid`; it does
+   * not claim error text or assistive-technology speech.
+   */
+  'failed-submit-focuses-first-error',
   /**
    * Keyboard focus on each action in a group exposes a non-empty accessible description
    * (tooltip / aria-describedby that resolves). DMSMVR-5139. CDP-only: AriaNode has no description.

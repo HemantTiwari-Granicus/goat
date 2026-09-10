@@ -1,0 +1,17 @@
+story:   components-form--validators
+args:    NONE
+ref:     d088069214f0b70e2fdd34b506132b81d180d401 (both arms — this run asks only whether the defect reproduces)
+
+acceptance exit 4
+
+FIX-STILL-FAILS — baseline FAILed as expected, but the fix arm FAILs too
+
+baseline arm:
+  ok:       true
+  verdict:  FAIL
+  evidence: failed-submit-focus[fail]: the form contains a visible eligible aria-invalid="true" descendant omitted by params.orderedFields; the nominated target cannot be proved first
+
+fix arm:
+  ok:       true
+  verdict:  FAIL
+  evidence: failed-submit-focus[fail]: the form contains a visible eligible aria-invalid="true" descendant omitted by params.orderedFields; the nominated target cannot be proved first

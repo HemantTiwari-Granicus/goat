@@ -42,6 +42,19 @@ export {
 } from './parse.js';
 export { createCursorInvoker, resolveCursorBinary, CURSOR_ARGS, type SpawnOptions } from './cursor.js';
 export {
+  CODEX_BIN_ENV,
+  CODEX_MODEL_ENV,
+  CODEX_READ_ONLY_SANDBOX_ARGS,
+  DEFAULT_CODEX_BIN,
+  createCodexInvoker,
+  createCodexWriteInvoker,
+  observeCodexStdout,
+  resolveCodexBinary,
+  resolveCodexModel,
+  type CodexSpawnOptions,
+  type CodexWriteSpawnOptions,
+} from './codex.js';
+export {
   CLAUDE_BASE_ARGS,
   CLAUDE_BIN_ENV,
   CLAUDE_MODEL_ENV,
@@ -146,6 +159,7 @@ export {
   probeProviderCapabilities,
   preflightProviderProbe,
   buildProviderProbePrompt,
+  hasReadOnlyConfiguration,
   isModeAskPresent,
   providerProbeRequested,
   allowUnknownProbe,

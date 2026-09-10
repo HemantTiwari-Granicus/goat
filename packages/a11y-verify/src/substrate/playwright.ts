@@ -152,6 +152,12 @@ export async function applySetup(
       case 'hover':
         await page.locator(step.selector).hover({ timeout: timeoutMs });
         break;
+      case 'fill':
+        // Keep Playwright strictness: setup that fills a different matching
+        // field is worse than a setup failure, because the resulting first
+        // invalid field would make a ticket-specific focus assertion lie.
+        await page.locator(step.selector).fill(step.value, { timeout: timeoutMs });
+        break;
       case 'press':
         await page.keyboard.press(step.keys);
         break;

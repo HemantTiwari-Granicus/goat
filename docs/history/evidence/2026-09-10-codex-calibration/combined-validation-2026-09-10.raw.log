@@ -1,0 +1,181 @@
+• turbo 2.10.10
+
+   • Packages in scope: @wcag-bot/a11y-verify, @wcag-bot/aria-at-data, @wcag-bot/assertion-spec, @wcag-bot/at-vocab, @wcag-bot/cli, @wcag-bot/codemod, @wcag-bot/dossier, @wcag-bot/driver, @wcag-bot/eval-brief-lint, @wcag-bot/eval-diff-hygiene, @wcag-bot/eval-e2e, @wcag-bot/eval-fix-agent, @wcag-bot/eval-fix-round, @wcag-bot/eval-mosaic, @wcag-bot/eval-phase2, @wcag-bot/eval-phase3, @wcag-bot/eval-phase4, @wcag-bot/eval-phase5, @wcag-bot/eval-resolve-live, @wcag-bot/eval-review-ledger, @wcag-bot/eval-skills, @wcag-bot/eval-variance, @wcag-bot/fix-agent, @wcag-bot/gate0, @wcag-bot/inference, @wcag-bot/jira-adapter, @wcag-bot/job-report, @wcag-bot/ledger, @wcag-bot/mcp-server, @wcag-bot/project-profile, @wcag-bot/runner, @wcag-bot/scm-adapter, @wcag-bot/skills
+   • Running build, typecheck, test in 33 packages
+   • Remote caching disabled
+
+@wcag-bot/eval-review-ledger:typecheck: cache bypass, force executing 839f45280bef23b3
+@wcag-bot/aria-at-data:typecheck: cache bypass, force executing 5c53910a3e4e3ca6
+@wcag-bot/aria-at-data:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/eval-review-ledger:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/job-report:build: cache bypass, force executing b14b14d8cddfc839
+@wcag-bot/project-profile:typecheck: cache bypass, force executing 47ec49c1696d7aa9
+@wcag-bot/job-report:build: $ tsc -p tsconfig.json
+@wcag-bot/project-profile:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/eval-diff-hygiene:typecheck: cache bypass, force executing 37f28ff2106c5e0a
+@wcag-bot/ledger:typecheck: cache bypass, force executing 381892fb352fbac0
+@wcag-bot/ledger:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/eval-diff-hygiene:typecheck: $ node --check ../../scripts/check-diff-hygiene.mjs && node --check ../../scripts/diff-hygiene/line-endings.mjs && node --check ../../scripts/diff-hygiene/comments.mjs && node --check ../../scripts/diff-hygiene/deprecations.mjs
+@wcag-bot/at-vocab:typecheck: cache bypass, force executing 2510025a21dfbffb
+@wcag-bot/assertion-spec:build: cache bypass, force executing edd76d5e1b7e4ccd
+@wcag-bot/at-vocab:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/assertion-spec:build: $ tsc -p tsconfig.json
+@wcag-bot/driver:build: cache bypass, force executing fe4096a076c0500e
+@wcag-bot/assertion-spec:typecheck: cache bypass, force executing 416aeb0ee9b6afb3
+@wcag-bot/driver:build: $ tsc -p tsconfig.json
+@wcag-bot/assertion-spec:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/dossier:build: cache bypass, force executing 11feeedcb5d0a3dd
+@wcag-bot/eval-review-ledger:build: cache bypass, force executing 0cc2aebab8ee4af2
+@wcag-bot/dossier:build: $ tsc -p tsconfig.json
+@wcag-bot/eval-review-ledger:build: $ tsc -p tsconfig.json
+@wcag-bot/at-vocab:build: cache bypass, force executing 044faeb9fa34c721
+@wcag-bot/eval-brief-lint:typecheck: cache bypass, force executing 340a7983ae987577
+@wcag-bot/at-vocab:build: $ tsc -p tsconfig.json
+@wcag-bot/eval-brief-lint:typecheck: $ node --check ../../scripts/brief/boilerplate.mjs && node --check ../../scripts/brief/grounding.mjs && node --check ../../scripts/brief/lint.mjs && node --check ../../scripts/brief/placeholders.mjs && node --check ../../scripts/brief/render.mjs && node --check ../../scripts/check-brief.mjs && node --check calibrate.mjs && node --check fixtures/lazy-calibration.mjs && node --check fixtures/lazy-holdout.mjs
+@wcag-bot/aria-at-data:build: cache bypass, force executing 02d15859e8636b47
+@wcag-bot/aria-at-data:build: $ tsc -p tsconfig.json
+@wcag-bot/job-report:typecheck: cache bypass, force executing 82e1f21a4081241c
+@wcag-bot/job-report:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/ledger:build: cache bypass, force executing 68e29e544475fadb
+@wcag-bot/ledger:build: $ tsc -p tsconfig.json
+@wcag-bot/project-profile:build: cache bypass, force executing bfc5e3ddc8b5ca53
+@wcag-bot/project-profile:build: $ tsc -p tsconfig.json
+@wcag-bot/dossier:typecheck: cache bypass, force executing 4783d69f9939d853
+@wcag-bot/dossier:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/eval-fix-round:typecheck: cache bypass, force executing e7d467822f619b88
+@wcag-bot/eval-fix-round:typecheck: $ node --check ../../scripts/fix-oracle.mjs && node --check ../../scripts/fix-round.mjs
+@wcag-bot/driver:typecheck: cache bypass, force executing f4c5fb0870c800f9
+@wcag-bot/job-report:test: cache bypass, force executing ddb49c17aac650bc
+@wcag-bot/driver:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/job-report:test: $ vitest run
+@wcag-bot/eval-brief-lint:test: cache bypass, force executing 8efbf7f1fcc6316f
+@wcag-bot/job-report:test: 
+@wcag-bot/job-report:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/job-report
+@wcag-bot/job-report:test: 
+@wcag-bot/eval-brief-lint:test: $ vitest run
+@wcag-bot/job-report:test:  ✓ test/refute-report.test.ts (21 tests) 4ms
+@wcag-bot/job-report:test:  ✓ test/job-report.test.ts (61 tests) 7ms
+@wcag-bot/job-report:test:  ✓ test/verdict.test.ts (27 tests) 3ms
+@wcag-bot/job-report:test: 
+@wcag-bot/job-report:test:  Test Files  3 passed (3)
+@wcag-bot/job-report:test:       Tests  109 passed (109)
+@wcag-bot/job-report:test:    Start at  05:59:01
+@wcag-bot/job-report:test:    Duration  296ms (transform 72ms, setup 0ms, collect 175ms, tests 14ms, environment 0ms, prepare 183ms)
+@wcag-bot/job-report:test: 
+@wcag-bot/gate0:build: cache bypass, force executing 435534b8fb30dc3d
+@wcag-bot/eval-brief-lint:test: 
+@wcag-bot/eval-brief-lint:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/eval/brief-lint
+@wcag-bot/eval-brief-lint:test: 
+@wcag-bot/gate0:build: $ tsc -p tsconfig.json
+@wcag-bot/eval-brief-lint:test: /Users/shrinivas.shah/goat/eval/brief-lint/fixtures/good-brief.md: ok
+@wcag-bot/eval-brief-lint:test:  ✓ test/check-brief.test.mjs (12 tests) 7ms
+@wcag-bot/eval-brief-lint:test:  ✓ test/lint-redesign.test.mjs (58 tests) 65ms
+@wcag-bot/eval-brief-lint:test: 
+@wcag-bot/eval-brief-lint:test:  Test Files  2 passed (2)
+@wcag-bot/eval-brief-lint:test:       Tests  70 passed (70)
+@wcag-bot/eval-brief-lint:test:    Start at  05:59:02
+@wcag-bot/eval-brief-lint:test:    Duration  330ms (transform 34ms, setup 0ms, collect 72ms, tests 73ms, environment 0ms, prepare 105ms)
+@wcag-bot/eval-brief-lint:test: 
+@wcag-bot/gate0:typecheck: cache bypass, force executing c84cc12fcc0a1e74
+@wcag-bot/assertion-spec:test: cache bypass, force executing 9738e6e1b1829581
+@wcag-bot/gate0:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/assertion-spec:test: $ vitest run
+@wcag-bot/driver:test: cache bypass, force executing 34bca0b3e8cedee5
+@wcag-bot/assertion-spec:test: 
+@wcag-bot/assertion-spec:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/assertion-spec
+@wcag-bot/assertion-spec:test: 
+@wcag-bot/driver:test: $ vitest run
+@wcag-bot/assertion-spec:test:  ✓ test/provenance-skills.test.ts (5 tests) 2ms
+@wcag-bot/assertion-spec:test:  ✓ test/defect-d4.test.ts (6 tests) 5ms
+@wcag-bot/assertion-spec:test:  ✓ test/defect-ax-empty-state.test.ts (6 tests) 5ms
+@wcag-bot/assertion-spec:test:  ✓ test/readiness.test.ts (6 tests) 2ms
+@wcag-bot/assertion-spec:test:  ✓ test/spec.test.ts (34 tests) 14ms
+@wcag-bot/assertion-spec:test:  ✓ test/refusal.test.ts (17 tests) 4ms
+@wcag-bot/assertion-spec:test:  ✓ test/scope.test.ts (9 tests) 5ms
+@wcag-bot/assertion-spec:test: 
+@wcag-bot/assertion-spec:test:  Test Files  7 passed (7)
+@wcag-bot/assertion-spec:test:       Tests  83 passed (83)
+@wcag-bot/assertion-spec:test:    Start at  05:59:02
+@wcag-bot/assertion-spec:test:    Duration  342ms (transform 115ms, setup 0ms, collect 499ms, tests 38ms, environment 1ms, prepare 418ms)
+@wcag-bot/assertion-spec:test: 
+@wcag-bot/dossier:test: cache bypass, force executing 192c0c5f3d79e6ad
+@wcag-bot/driver:test: 
+@wcag-bot/driver:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/driver
+@wcag-bot/driver:test: 
+@wcag-bot/dossier:test: $ vitest run
+@wcag-bot/driver:test:  ✓ test/judgment.test.ts (14 tests) 2ms
+@wcag-bot/driver:test:  ✓ test/budget.test.ts (14 tests) 3ms
+@wcag-bot/driver:test:  ✓ test/context-contract.test.ts (11 tests) 3ms
+@wcag-bot/driver:test:  ✓ test/stop-the-line.test.ts (10 tests) 3ms
+@wcag-bot/driver:test:  ❯ test/states.test.ts (13 tests | 1 failed) 5ms
+@wcag-bot/driver:test:    ✓ the ARCHITECTURE §6 state machine > carries exactly the eleven documented states 1ms
+@wcag-bot/driver:test:    ✓ the ARCHITECTURE §6 state machine > reproduces the diagram’s forward spine 0ms
+@wcag-bot/driver:test:    ✓ the ARCHITECTURE §6 state machine > fails BASELINING open: a passing baseline escalates and can never reach FIXING 0ms
+@wcag-bot/driver:test:    ✓ the ARCHITECTURE §6 state machine > routes every INCONCLUSIVE oracle verdict to a human, never to a retry 0ms
+@wcag-bot/driver:test:    ✓ the ARCHITECTURE §6 state machine > throws on an illegal (state, trigger) pair rather than silently staying put 0ms
+@wcag-bot/driver:test:    ✓ the ARCHITECTURE §6 state machine > names the legal alternatives in the refusal, so a headless run is debuggable 0ms
+@wcag-bot/driver:test:    ✓ the ARCHITECTURE §6 state machine > has no edges out of a terminal state 0ms
+@wcag-bot/driver:test:    ✓ the ARCHITECTURE §6 state machine > never lets a ticket leave REVIEWING for PR_OPEN except on an explicit authorization 0ms
+@wcag-bot/driver:test:    ✓ the ARCHITECTURE §6 state machine > records the failure sink: every non-terminal state can reach ESCALATED 0ms
+@wcag-bot/driver:test:    ✓ the ARCHITECTURE §6 state machine > cites a source document for every edge, so the table can be audited against the docs 0ms
+@wcag-bot/driver:test:    ✓ the ARCHITECTURE §6 state machine > routes both rework caps to ESCALATED, and not through the human-rejects edge 0ms
+@wcag-bot/driver:test:    ✓ the ARCHITECTURE §6 state machine > has no duplicate (from, trigger) pairs — the table is a function, not a lookup race 0ms
+@wcag-bot/driver:test:    × the ARCHITECTURE §6 state machine > measures the table: 34 edges over 11 states 3ms
+@wcag-bot/driver:test:      → expected 35 to be 34 // Object.is equality
+@wcag-bot/driver:test:  ✓ test/checkpoint.test.ts (23 tests) 17ms
+@wcag-bot/driver:test:  ✓ test/driver.test.ts (68 tests) 24ms
+@wcag-bot/driver:test:  ✓ test/publication-unreachable.test.ts (7 tests) 11ms
+@wcag-bot/driver:test: 
+@wcag-bot/driver:test: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+@wcag-bot/driver:test: 
+@wcag-bot/driver:test:  FAIL  test/states.test.ts > the ARCHITECTURE §6 state machine > measures the table: 34 edges over 11 states
+@wcag-bot/driver:test: AssertionError: expected 35 to be 34 // Object.is equality
+@wcag-bot/driver:test: 
+@wcag-bot/driver:test: - Expected
+@wcag-bot/driver:test: + Received
+@wcag-bot/driver:test: 
+@wcag-bot/driver:test: - 34
+@wcag-bot/driver:test: + 35
+@wcag-bot/driver:test: 
+@wcag-bot/driver:test:  ❯ test/states.test.ts:120:32
+@wcag-bot/driver:test:     118|     // 34 since `pr-cap-hit` (TICKET-CALIBRATION §3a) joined its §3b s…
+@wcag-bot/driver:test:     119|     // `qe-cap-hit`; both were previously dead or absent.
+@wcag-bot/driver:test:     120|     expect(TRANSITIONS.length).toBe(34);
+@wcag-bot/driver:test:        |                                ^
+@wcag-bot/driver:test:     121|     const froms = new Set<TicketState>(TRANSITIONS.map((e) => e.from));
+@wcag-bot/driver:test:     122|     expect(froms.size).toBe(9);
+@wcag-bot/driver:test: 
+@wcag-bot/driver:test: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+@wcag-bot/driver:test: 
+@wcag-bot/driver:test: 
+@wcag-bot/driver:test:  Test Files  1 failed | 7 passed (8)
+@wcag-bot/driver:test:       Tests  1 failed | 159 passed (160)
+@wcag-bot/driver:test:    Start at  05:59:03
+@wcag-bot/driver:test:    Duration  478ms (transform 238ms, setup 0ms, collect 1.01s, tests 70ms, environment 1ms, prepare 595ms)
+@wcag-bot/driver:test: 
+@wcag-bot/dossier:test: 
+@wcag-bot/dossier:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/dossier
+@wcag-bot/dossier:test: 
+@wcag-bot/driver:test: [ELIFECYCLE] Test failed. See above for more details.
+@wcag-bot/eval-diff-hygiene:test: cache bypass, force executing 9675e744eb0bc23d
+@wcag-bot/eval-fix-round:test: cache bypass, force executing 3f58008f893341ee
+@wcag-bot/eval-review-ledger:test: cache bypass, force executing 6e87699a03977c61
+@wcag-bot/at-vocab:test: cache bypass, force executing 27f4eb7b18324acb
+@wcag-bot/aria-at-data:test: cache bypass, force executing 91bb905e4873e6da
+@wcag-bot/ledger:test: cache bypass, force executing 51c260f76bd919db
+@wcag-bot/eval-phase3:test: cache bypass, force executing 34c6dae175bba392
+@wcag-bot/project-profile:test: cache bypass, force executing 0e144c9260cb714d
+@wcag-bot/a11y-verify:build: cache bypass, force executing 38deec60e17954c4
+@wcag-bot/inference:typecheck: cache bypass, force executing 5c5422c90b177863
+@wcag-bot/gate0:test: cache bypass, force executing ad5fad13bb030ef3
+@wcag-bot/a11y-verify:typecheck: cache bypass, force executing 78b277e3a0c50003
+@wcag-bot/inference:build: cache bypass, force executing 1e06e21b37befc22
+@wcag-bot/dossier:test: [ELIFECYCLE] Test failed. See above for more details.
+@wcag-bot/driver#test:  ERROR  command (/Users/shrinivas.shah/goat/packages/driver) /Users/shrinivas.shah/.nvm/versions/node/v24.16.0/bin/pnpm run test exited (1)
+
+ Tasks:    26 successful, 41 total
+Cached:    0 cached, 41 total
+  Time:    7.525s 
+Failed:    @wcag-bot/driver#test
+
+ ERROR  run failed: command  exited (1)

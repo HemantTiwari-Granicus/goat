@@ -1,0 +1,171 @@
+{
+  "date": "2026-09-09T19:19:33Z",
+  "attempt": "attempt3",
+  "purpose": "Fresh bounded combined validation after the reviewed MCP integration test correction, followed by the four uncached exact-number instruments.",
+  "base": {
+    "commit": "46a021ee970278477d62091505fe0e6244f0cdb8",
+    "baseline": "baseline-46a021e-validation.json",
+    "baselineNote": "Baseline logs are pinned under this validation directory. Phase5 absolute-path specIds were ignored for comparison."
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "pnpm": "11.21.0",
+    "turbo": "2.10.10",
+    "concurrency": 2,
+    "cachePolicy": "--force; 0 cached tasks"
+  },
+  "sourceTestHashes": {
+    "scope": "521 production/source/test/config files under packages src/test/scripts, selected eval harness code/tests, scripts, and root package configuration; generated eval results and docs/evidence excluded",
+    "start": {
+      "manifestSha256": "d39891bf13b5a128507c6b3dc81ce6290e158539ff6898da91c185c7ec8fb43a",
+      "record": "candidate-20260910-combined-attempt3-production-test-hash-start.txt"
+    },
+    "end": {
+      "manifestSha256": "d39891bf13b5a128507c6b3dc81ce6290e158539ff6898da91c185c7ec8fb43a",
+      "record": "candidate-20260910-combined-attempt3-production-test-hash-end-restored.txt"
+    },
+    "unchanged": true,
+    "manifestDiffLines": 0
+  },
+  "combined": {
+    "command": "pnpm exec turbo run build typecheck test --concurrency=2 --force",
+    "exitCode": 0,
+    "packagesInScope": 33,
+    "tasks": {
+      "successful": 72,
+      "total": 72,
+      "cached": 0,
+      "duration": "3m34.489s"
+    },
+    "freshTestEvidence": {
+      "reportedVitestSummaries": 26,
+      "testFilesPassed": 166,
+      "testsPassed": 3197
+    },
+    "log": "candidate-20260910-combined-attempt3-turbo.log"
+  },
+  "guards": {
+    "docLinks": {
+      "command": "node scripts/check-doc-links.mjs",
+      "exitCode": 0,
+      "headline": "173 markdown files checked; 0 dead relative links; 2 known allowlisted links",
+      "log": "candidate-20260910-combined-attempt3-doc-links.log"
+    },
+    "repoShape": {
+      "command": "node scripts/check-repo-shape.mjs",
+      "exitCode": 0,
+      "headline": "repo shape OK; 148 docs/**/*.md files indexed",
+      "log": "candidate-20260910-combined-attempt3-repo-shape.log"
+    },
+    "diffCheck": {
+      "command": "git diff --check",
+      "exitCode": 0,
+      "log": "candidate-20260910-combined-attempt3-diff-check.log"
+    }
+  },
+  "instruments": {
+    "phase2": {
+      "command": "node eval/phase2/run.mjs",
+      "exitCode": 0,
+      "expected": "7 SOLVED / 2 REFUSED / 1 FIX-REFUSED",
+      "observed": "SOLVED 7/10; REFUSED 2/10; OTHER 1/10 (DMSMVR-5192 FIX-REFUSED)",
+      "headlineMatched": true,
+      "perCase": {
+        "DMSMVR-4569": "SOLVED",
+        "DMSMVR-4913": "SOLVED",
+        "DMSMVR-4209": "SOLVED",
+        "DMSMVR-4196": "SOLVED",
+        "DMSMVR-4195": "SOLVED",
+        "DMSMVR-5055": "SOLVED",
+        "DMSMVR-5110": "SOLVED",
+        "DMSMVR-5192": "FIX-REFUSED",
+        "DMSMVR-5071": "REFUSED",
+        "DMSMVR-4584": "REFUSED"
+      },
+      "log": "candidate-20260910-combined-attempt3-phase2.log"
+    },
+    "phase5": {
+      "command": "node eval/phase5/run.mjs",
+      "exitCode": 0,
+      "expected": "7 PR-READY / 3 escalated / 0 false PASSes",
+      "observed": "6 PR-READY / 4 escalated / 0 false PASSes",
+      "headlineMatched": false,
+      "finding": "DMSMVR-4569 moved from PR-READY to REGRESSION-NOT-MEASURED because six identity-ambiguous button-name/region results remained unresolved. Expected counts were preserved.",
+      "perCase": {
+        "DMSMVR-4569": {"baseline": "PR-READY", "candidate": "REGRESSION-NOT-MEASURED"},
+        "DMSMVR-4913": {"baseline": "PR-READY", "candidate": "PR-READY"},
+        "DMSMVR-4209": {"baseline": "PR-READY", "candidate": "PR-READY"},
+        "DMSMVR-4196": {"baseline": "PR-READY", "candidate": "PR-READY"},
+        "DMSMVR-4195": {"baseline": "PR-READY", "candidate": "PR-READY"},
+        "DMSMVR-5055": {"baseline": "PR-READY", "candidate": "PR-READY"},
+        "DMSMVR-5110": {"baseline": "PR-READY", "candidate": "PR-READY"},
+        "DMSMVR-5192": {"baseline": "FIX-REFUSED", "candidate": "FIX-REFUSED"},
+        "DMSMVR-5071": {"baseline": "FIX-REFUSED", "candidate": "FIX-REFUSED"},
+        "DMSMVR-4584": {"baseline": "FIX-REFUSED", "candidate": "FIX-REFUSED"}
+      },
+      "pathSensitiveSpecIdsCompared": false,
+      "log": "candidate-20260910-combined-attempt3-phase5.log"
+    },
+    "phase4": {
+      "command": "node eval/phase4/verify-transforms.mjs",
+      "exitCode": 0,
+      "expected": "38/38 decidable ACT failures handled correctly",
+      "observed": "38/38 decidable ACT failures handled correctly (34 fixed; 4 correctly refused)",
+      "headlineMatched": true,
+      "log": "candidate-20260910-combined-attempt3-phase4.log"
+    },
+    "calibrateFull": {
+      "command": "node scripts/calibrate-full.mjs",
+      "workingDirectory": "packages/a11y-verify",
+      "exitCode": 0,
+      "expected": "0/106 false-PASS",
+      "observed": "0/106 = 0.00% false-PASS; PASS",
+      "headlineMatched": true,
+      "secondaryComparison": {
+        "falsePassOnFailed": {"baseline": "0/106", "candidate": "0/106"},
+        "correctlyFailed": {"baseline": "92/106", "candidate": "92/106"},
+        "falseFailOnPassed": {"baseline": "11/123", "candidate": "9/123"},
+        "correctlyPassed": {"baseline": "96/123", "candidate": "98/123"},
+        "note": "Known-good control outcomes improved by two cases; false-PASS safety stayed unchanged."
+      },
+      "exitCodeInterpretation": "The script has no process.exit call; the printed headline is the evidence.",
+      "log": "candidate-20260910-combined-attempt3-calibrate-full.log"
+    }
+  },
+  "generatedInstrumentOutputs": {
+    "preserved": [
+      {
+        "original": "eval/phase5/results.json",
+        "candidateCopy": "candidate-20260910-combined-attempt3-generated-phase5-results.json",
+        "sha256": "00a365b07ee335cc88cfe2647de1834acc03f5ebc15b4ef7a70a1db964df13ec"
+      },
+      {
+        "original": "packages/act-corpus/data/derived/calibration-full.json",
+        "candidateCopy": "candidate-20260910-combined-attempt3-generated-calibration-full.json",
+        "sha256": "dbddc20b1451007db5d12649e9c6b88a14781f7c2a20d8c11c100629da137b7c"
+      }
+    ],
+    "restoredToHead": true,
+    "restorationVerification": "Both original paths match HEAD after restoration; neither is dirty."
+  },
+  "attemptHistory": {
+    "attempt1": {
+      "status": "stopped_on_failure",
+      "finding": "a11y-verify had two failures: adversarial-round12 expected FAIL but received INCONCLUSIVE, and simulator-wrap timed out",
+      "turboLog": "candidate-20260910-combined-turbo.log",
+      "partialPhase2Log": "candidate-20260910-phase2.log"
+    },
+    "attempt2": {
+      "status": "stopped_on_failure",
+      "finding": "mcp-server resolve-fixer-real-codemod expected PR-READY but received REGRESSION-NOT-MEASURED",
+      "turboLog": "candidate-20260910-combined-attempt2-turbo.log"
+    }
+  },
+  "materialLimitations": [
+    "Phase5 has a substantive identity-coverage reduction for DMSMVR-4569; this is a finding, not a relaxed expectation.",
+    "Phase5 specIds were not compared because absolute paths differ between runs.",
+    "The exact-number phase2 and calibration scripts print their evidence but do not make exit status sufficient; headlines were used.",
+    "No paid provider calls, live model calls, actual screen readers, or VoiceOver were used."
+  ],
+  "result": "Combined build/typecheck/test and all root guards passed. Phase2, phase4, and calibration matched baseline. Phase5 completed with 0 false passes but did not match baseline: one ticket moved from PR-READY to REGRESSION-NOT-MEASURED."
+}

@@ -1,0 +1,198 @@
+{
+  "schema": "wcag.mosaic.contrast-resolution.validation-plan/v1",
+  "generatedAt": "2026-09-10T02:26:04.459Z",
+  "status": "combined attempted; failed before instruments",
+  "mode": "read-only preparation; commands listed for later source-freeze execution",
+  "sourceFreezeGate": "Do not execute until root confirms Sol/Terra source freeze. No browser/model/full-suite/instrument call was made for this plan.",
+  "identity": {
+    "bot": {
+      "path": "/Users/shrinivas.shah/goat",
+      "branch": "work/codex-calibration-2026-09-10",
+      "head": "46a021ee970278477d62091505fe0e6244f0cdb8",
+      "statusPorcelainLines": 442,
+      "dirtyPreserved": true
+    },
+    "target": {
+      "path": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10",
+      "branch": "MOS-1910-codex-calibration-2026-09-10",
+      "head": "e10c23e44689e1bc4ca47f35518df485ec8df584",
+      "clean": true,
+      "baseline": "d088069214f0b70e2fdd34b506132b81d180d401"
+    }
+  },
+  "commands": {
+    "combined": {
+      "cwd": "/Users/shrinivas.shah/goat",
+      "command": "pnpm exec turbo run build typecheck test --concurrency=2 --force",
+      "uncached": true,
+      "expected": "72/72 Turbo tasks; 3,295 tests across 170 files (post-DR-010 reference)",
+      "rawEvidence": "../2026-09-10-codex-calibration/combined-validation-2026-09-10-post-DR010.raw.log",
+      "exitCode": 0,
+      "saveAs": "combined-validation-2026-09-10-contrast-resolution-post-freeze.raw.log",
+      "safeguard": "DR-010 phase5 fallback test explicitly selects offline and tests poisoned ambient live/provider settings; preserve raw process audit."
+    },
+    "instruments": [
+      {
+        "id": "phase2",
+        "cwd": ".",
+        "command": "node eval/phase2/run.mjs",
+        "expected": "7 SOLVED / 2 REFUSED / 1 FIX-REFUSED across 10 rows",
+        "rawEvidence": "../2026-09-10-codex-calibration/instruments-2026-09-10/phase2.raw.log",
+        "candidateJson": "../2026-09-10-codex-calibration/instruments-2026-09-10/phase2.candidate-results.json",
+        "exitEvidence": "../2026-09-10-codex-calibration/instruments-2026-09-10/phase2.exit-code.txt",
+        "exitExpectation": "0; judge printed headline because script has no process.exit"
+      },
+      {
+        "id": "phase5",
+        "cwd": ".",
+        "command": "node eval/phase5/run.mjs",
+        "expected": "prior observed 6 PR-READY / 4 escalated / 0 false PASS; published harness expectation remains 7 / 3 / 0 and DMSMVR-4569 hold stays REGRESSION-NOT-MEASURED",
+        "rawEvidence": "../2026-09-10-codex-calibration/instruments-2026-09-10/phase5.raw.log",
+        "candidateJson": "../2026-09-10-codex-calibration/instruments-2026-09-10/phase5.candidate-results.json",
+        "exitEvidence": "../2026-09-10-codex-calibration/instruments-2026-09-10/phase5.exit-code.txt",
+        "exitExpectation": "0"
+      },
+      {
+        "id": "phase4",
+        "cwd": ".",
+        "command": "node eval/phase4/verify-transforms.mjs",
+        "expected": "38/38 decidable ACT failures handled correctly: 34 fixed, 4 refused; 0 wrongly refused/fixed/not fixed; 10 oracle-inconclusive excluded",
+        "rawEvidence": "../2026-09-10-codex-calibration/instruments-2026-09-10/phase4.raw.log",
+        "candidateJson": "../2026-09-10-codex-calibration/instruments-2026-09-10/phase4.candidate-results.json",
+        "exitEvidence": "../2026-09-10-codex-calibration/instruments-2026-09-10/phase4.exit-code.txt",
+        "exitExpectation": "0"
+      },
+      {
+        "id": "act-calibrate-full",
+        "cwd": "packages/a11y-verify",
+        "command": "node scripts/calibrate-full.mjs",
+        "expected": "Gate 0 compiled 319/1134; 106 failed, 123 passed, 90 inapplicable, 0 unscoreable; false-PASS 0/106 and false-FAIL 9/123",
+        "rawEvidence": "../2026-09-10-codex-calibration/instruments-2026-09-10/act-calibrate-full.raw.log",
+        "candidateJson": "../2026-09-10-codex-calibration/instruments-2026-09-10/act-calibrate-full.candidate-results.json",
+        "exitEvidence": "../2026-09-10-codex-calibration/instruments-2026-09-10/act-calibrate-full.exit-code.txt",
+        "exitExpectation": "0; judge printed headline because script has no process.exit"
+      }
+    ]
+  },
+  "safeguards": {
+    "beforeRun": [
+      "Confirm root source-freeze message and no Sol/Terra browser/model activity.",
+      "Confirm no RUN_CURSOR_INTEGRATION=1 and do not invoke direct phase5 fallback integration; retain ordinary test offline route.",
+      "Record current hashes of every generated output below before any instrument writes.",
+      "Run four instruments serially after the combined suite, because each may rewrite a tracked generated output.",
+      "For any future host observation, verify explicit axe-core 4.13.0 and record injected source SHA-256 per arm; preserve the old 4.12/no-SHA packet as immutable legacy evidence."
+    ],
+    "combined": "Use exact --force command; do not substitute cached turbo output or add live-provider flags. Preserve failed/intermediate logs if any.",
+    "phase5": "Post-DR-010 tests pass --offline explicitly, refuse default/malformed execution, and poison ambient live/provider settings; no new test-owned provider worker is expected.",
+    "afterRun": [
+      "Run generated-output audit comparing post-run hashes with pre-run hashes and restore only from owned backups if different.",
+      "Run process audit for Storybook/provider workers; do not kill unrelated Claude.app or old external Cursor processes.",
+      "Run repo-shape/doc-link/whitespace guards after global docs are complete."
+    ]
+  },
+  "generatedOutputs": {
+    "backupPolicy": "Create a unique backup directory under docs/history/evidence/2026-09-10-contrast-resolution/validation-runs/<timestamp>/before-generated/ before instruments; copy bytes and record SHA-256. Restore each output byte-for-byte from that backup, then compare against preserved prior-correct evidence.",
+    "retainedPriorCorrectDir": "../2026-09-10-codex-calibration/instruments-2026-09-10/prior-correct/",
+    "retainedRestorationAudit": "../2026-09-10-codex-calibration/instruments-2026-09-10/restored-generated-hashes.tsv",
+    "current": [
+      {
+        "id": "phase2-results",
+        "file": "eval/phase2/results.json",
+        "currentSha256": "a764f1a812cd4edd71a14b2f48bdd6155d9c7b7025420fc9b54d74020998a630",
+        "restoredHashEvidence": "../2026-09-10-codex-calibration/instruments-2026-09-10/restored-generated-hashes.tsv",
+        "priorCorrectEvidence": "../2026-09-10-codex-calibration/instruments-2026-09-10/prior-correct/phase2-results.json"
+      },
+      {
+        "id": "phase5-results",
+        "file": "eval/phase5/results.json",
+        "currentSha256": "4ddec4d63d5986c4f5336ff33c1a27dbdf8cc84b1f468bd71a1b3b767d188133",
+        "restoredHashEvidence": "../2026-09-10-codex-calibration/instruments-2026-09-10/restored-generated-hashes.tsv",
+        "priorCorrectEvidence": "../2026-09-10-codex-calibration/instruments-2026-09-10/prior-correct/phase5-results.json"
+      },
+      {
+        "id": "phase4-results",
+        "file": "eval/phase4/results.json",
+        "currentSha256": "9364336cc0f84098bfc6732e3b4bad27f64ea583c1b06c43c05d0adeed0fbb32",
+        "restoredHashEvidence": "../2026-09-10-codex-calibration/instruments-2026-09-10/restored-generated-hashes.tsv",
+        "priorCorrectEvidence": "../2026-09-10-codex-calibration/instruments-2026-09-10/prior-correct/phase4-results.json"
+      },
+      {
+        "id": "act-calibration-full",
+        "file": "packages/act-corpus/data/derived/calibration-full.json",
+        "currentSha256": "55902f0174e3df9f3c64dc0fd51db32b6d8ec0345e5a91a108e87b33ff501566",
+        "restoredHashEvidence": "../2026-09-10-codex-calibration/instruments-2026-09-10/restored-generated-hashes.tsv",
+        "priorCorrectEvidence": "../2026-09-10-codex-calibration/instruments-2026-09-10/prior-correct/calibration-full-results.json"
+      }
+    ],
+    "candidateArtifactsDir": "../2026-09-10-codex-calibration/instruments-2026-09-10/",
+    "noRestoreOfUnknown": "Do not overwrite an output with a hash not recorded before this run; preserve any unexpected bytes as candidate evidence and stop for review."
+  },
+  "accounting": {
+    "instruments": "These are exact-number, uncached instruments; expected counts are evidence and must not be relaxed. Prior M0 outcomes: Phase2 7/2/1; Phase4 38/38; ACT false-PASS 0/106 and false-FAIL 9/123; Phase5 observed 6/4/0 with DMSMVR-4569 held REGRESSION-NOT-MEASURED while harness expectation remains 7/3/0.",
+    "combined": "Retained post-DR-010 reference: 72 successful uncached Turbo tasks and 3,295 tests across 170 files. Pre-DR-010 72/72 run is preserved as nonhermetic intermediate evidence; do not replace it.",
+    "classifier": {
+      "attempts": "Attempts 02/03/04 completed; attempt 01 failed before inference with no usage event.",
+      "tokens": {
+        "attempt02": {
+          "input": 14999,
+          "cached": 10624,
+          "output": 79
+        },
+        "attempt03": {
+          "input": 15294,
+          "cached": 10624,
+          "output": 171
+        },
+        "attempt04": {
+          "input": 15832,
+          "cached": 10624,
+          "output": 39
+        },
+        "completedTotals": {
+          "nonCachedInput": 145843,
+          "cachedInput": 1523968,
+          "output": 9053,
+          "inclusiveInput": 1669811
+        }
+      },
+      "cost": "USD unmeasured; Codex CLI emitted no dollar cost."
+    },
+    "fixer": {
+      "started": "2 of 3 allowed fixer calls started; first cancelled with unknown usage and no turn.completed event; Drive02 round 1 reported inclusive input 1591814, cached 1492096, adapter noncached 99718, output 8764, reasoning output 2179; third fixer call unused."
+    },
+    "hostOracle": {
+      "originalCalibration": "3/3 host oracle slots consumed in retained packet; no fourth run.",
+      "renewedContrastPhase": "Plan allows up to 3 fresh host calls in its own counter after diagnosis/review; currently 0 executed in this phase.",
+      "modelAuthoring": "No model authoring call planned for validation."
+    }
+  },
+  "hazards": [
+    "The Phase5 expected headline and prior observed output differ (7/3/0 versus 6/4/0); preserve DMSMVR-4569 hold and treat movement as a finding.",
+    "Phase2 and ACT scripts have no process.exit and may exit 0 even when their printed instrument headline changes; parse raw output, not exit alone.",
+    "Phase5 specIds are path-dependent; compare run-vs-run and do not call a changed specId alone a regression.",
+    "The prior pre-DR-010 full run spawned ambient Cursor workers; DR-010 correction must be evidenced by post-run process audit and no provider usage attribution to routine tests.",
+    "Generated outputs are tracked and mutable; backup and restore must happen around the instrument sequence, with raw candidate output retained.",
+    "Instrument results are rules/loop evidence and do not establish native AT speech or total campaign cost.",
+    "The retained 4.12.1 oracle scan has no injected source SHA and predates the mandatory engine provenance schema; a future 4.13/source-SHA result must remain a separate measurement until compatibility is established."
+  ],
+  "evidence": {
+    "referenceManifest": "../2026-09-10-codex-calibration/final-source-verifier-branch-manifest.json",
+    "referenceReport": "../2026-09-10-codex-calibration/instruments-2026-09-10/validation-report.md",
+    "dr010Issue": "../2026-09-10-codex-calibration/bot-issues/DR-010-phase5-fallback-test-invoked-live-provider.md",
+    "preflight": "./preflight-inventory.json"
+  },
+  "engineProvenanceBoundary": {
+    "currentPhase": "The retained 4.12.1 host scans and the 02:22 DR-007 pure replay are pre-engine-provenance-schema legacy evidence. Their bytes remain immutable and no injected-source SHA is claimed.",
+    "futureHostRequirement": "After source freeze, new host observations must explicitly use axe-core 4.13.0 and persist the exact injected source SHA-256 for each arm before a comparator result is interpreted.",
+    "comparabilityRule": "Do not compare or merge old 4.12/no-SHA observations with new 4.13/source-SHA observations as if they were one measurement.",
+    "noRetrofit": true
+  },
+  "updatedAt": "2026-09-10T02:48:43.555Z",
+  "execution": {
+    "combinedResult": "./validation-runs/post-freeze-2026-09-10/combined-run-result.json",
+    "raw": "./validation-runs/post-freeze-2026-09-10/combined.raw.log",
+    "exitCode": 1,
+    "instrumentsStarted": false,
+    "reason": "@wcag-bot/eval-mosaic acceptance expectation still matches old scan-error wording; current engine-provenance failure says scan-invalid: scan-completion at the fix arm regression scan has no axe engine identity."
+  }
+}

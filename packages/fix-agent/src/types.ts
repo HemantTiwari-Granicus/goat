@@ -81,6 +81,8 @@ export interface ModelInvocation {
    */
   readonly cwd: string;
   readonly timeoutMs: number;
+  /** Caller cancellation. The invoker terminates the whole spawned process group. */
+  readonly signal?: AbortSignal;
 }
 
 /**
@@ -157,6 +159,15 @@ export type ModelInvokeResult =
       readonly reply?: string;
       readonly telemetry?: ModelInvocationTelemetry;
       /** Whether SIGTERM was enough, or SIGKILL had to follow. */
+      readonly killedWith: 'SIGTERM' | 'SIGKILL';
+    }
+  | {
+      readonly ok: false;
+      readonly kind: 'cancelled';
+      readonly stdout: string;
+      readonly stderr: string;
+      readonly reply?: string;
+      readonly telemetry?: ModelInvocationTelemetry;
       readonly killedWith: 'SIGTERM' | 'SIGKILL';
     }
   | {

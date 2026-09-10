@@ -1,0 +1,9 @@
+START_UTC=2026-09-09T19:17:52Z
+COMMAND=node scripts/check-doc-links.mjs
+2 known-failing link(s), allowlisted (Phase 2 owns these):
+  docs/history/sessions/2026-08-14-e2e-walk.md:37  `file`
+  eval/mosaic/README.md:81  `../../REPORT.md`
+
+checked 173 markdown files — 0 dead relative links (excluding 2 allowlisted)
+END_UTC=2026-09-09T19:17:52Z
+EXIT_CODE=0

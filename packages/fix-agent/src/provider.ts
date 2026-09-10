@@ -683,6 +683,16 @@ function invokeRefusal(result: Extract<ModelInvokeResult, { ok: false }>): Model
           `stderr: ${truncate(result.stderr) || '(empty)'}`,
         ],
       );
+    case 'cancelled':
+      return refuse(
+        'model-nonzero-exit',
+        `the model invocation was cancelled by the caller and its process group was killed ` +
+          `(${result.killedWith}). Nothing about the fix was measured.`,
+        [
+          `stdout so far (${result.stdout.length} chars): ${truncate(result.stdout)}`,
+          `stderr: ${truncate(result.stderr) || '(empty)'}`,
+        ],
+      );
     case 'nonzero-exit':
       return refuse(
         'model-nonzero-exit',

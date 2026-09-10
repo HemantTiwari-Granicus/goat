@@ -1,0 +1,10 @@
+diff hygiene — 2 file(s) changed (2 source), d088069214f0b70e2fdd34b506132b81d180d401...HEAD
+
+ok    line endings — all 2 file(s) match d088069214f0b70e2fdd34b506132b81d180d401
+ok    diff size — 117/0, 1.00x the whitespace-ignoring size
+ok    stray artifacts — none of the 1 added file(s) is a backup, patch or OS artifact
+ok    comments — 0 added comment line(s), threshold 8
+ok    disabled code — no added line looks like commented-out code
+ok    deprecations — no added line uses a deprecated name (184 names from 5 package(s): @testing-library/react, react, styled-components, @mui/material, nanoid) — styled-components, @mui/material, nanoid reached only through a local re-export (11 hop file(s) read)
+
+PASSED — no blocking hygiene finding. Warnings above still want a human.

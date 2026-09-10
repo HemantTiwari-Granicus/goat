@@ -7,7 +7,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { withSpecId } from '@wcag-bot/assertion-spec';
 import { compileFromKey } from '@wcag-bot/gate0';
 import {
@@ -576,7 +576,14 @@ describe('runAcceptance (end-to-end over fakes)', () => {
     // is correctly withheld as unmeasured — that is the whole point of the
     // cross-arm check — so a fake that omits it no longer models a real SUCCESS.
     const cleanScan = {
+      engine: {
+        name: 'axe-core',
+        version: '4.13.0',
+        sourceSha256: 'a'.repeat(64),
+      },
       findings: [],
+      incomplete: [],
+      scanError: null,
       allIdentifiable: true,
       intendedScope: '#storybook-root button',
       coversDocument: false,
@@ -750,8 +757,15 @@ describe('performEmergencyCleanup (signal-path seam)', () => {
  */
 
 describe('cross-arm accessibility regression', () => {
-  const scan = (outside) => ({
+  const scan = (outside, incomplete = []) => ({
+    engine: {
+      name: 'axe-core',
+      version: '4.13.0',
+      sourceSha256: 'a'.repeat(64),
+    },
     findings: outside,
+    incomplete,
+    scanError: null,
     allIdentifiable: outside.every((f) => f.identity.nodeIdentifiable),
     intendedScope: '#storybook-root button',
     coversDocument: false,
@@ -763,6 +777,11 @@ describe('cross-arm accessibility regression', () => {
     ruleId,
     identity: { key, nodeIdentifiable: true, descriptor },
     inTargetScope: false,
+  });
+  const incomplete = (ruleId, key, descriptor, inTargetScope = false) => ({
+    ...finding(ruleId, key, descriptor),
+    inTargetScope,
+    reason: ruleId === 'frame-tested' ? 'coverage-gap' : 'axe-incomplete',
   });
 
   // The armSeq runs runGate baseline-first, fix-second, returning the given
@@ -826,7 +845,7 @@ describe('cross-arm accessibility regression', () => {
     expect(result.regression.regressed).toBe(false);
   });
 
-  it('a new violation INSIDE the target subtree is the fix\'s own subject, not a regression', async () => {
+  it('a new violation inside the target subtree is still a regression', async () => {
     const opts = parseCliArgs(BASE_ARGS());
     const insideTarget = {
       ...finding('button-name', 'k-btn', 'button (button-name)'),
@@ -837,8 +856,8 @@ describe('cross-arm accessibility regression', () => {
       { verdict: 'PASS', evidence: 'fix evidence', regressionScan: scan([insideTarget]) },
     ]);
     const result = await runAcceptance(opts, deps);
-    expect(result.code).toBe(EXIT_CODES.SUCCESS);
-    expect(result.regression.regressed).toBe(false);
+    expect(result.code).toBe(EXIT_CODES.REGRESSED);
+    expect(result.regression.regressed).toBe(true);
   });
 
   it('falls back to rule-level counting when a finding is not node-identifiable', async () => {
@@ -867,10 +886,122 @@ describe('cross-arm accessibility regression', () => {
     const result = await runAcceptance(opts, deps);
     expect(result.code).toBe(EXIT_CODES.INCONCLUSIVE);
     expect(result.regression.measured).toBe(false);
-    expect(result.message).toMatch(/axe threw/);
+    expect(result.message).toMatch(/scan failed: axe threw/);
+    expect(result.message).not.toMatch(/axe engine identity/);
   });
 
-  it('fails closed when the target subtree covers the whole document — no outside to compare', async () => {
+  it('blocks a newly introduced incomplete result through runAcceptance', async () => {
+    const opts = parseCliArgs(BASE_ARGS());
+    const { deps } = armSeqDeps([
+      { verdict: 'FAIL', evidence: 'baseline evidence', regressionScan: scan([]) },
+      {
+        verdict: 'PASS',
+        evidence: 'fix evidence',
+        regressionScan: scan([], [incomplete('color-contrast', 'gradient', 'p (color-contrast)')]),
+      },
+    ]);
+    const result = await runAcceptance(opts, deps);
+    expect(result.code).toBe(EXIT_CODES.INCONCLUSIVE);
+    expect(result.regression.newIncomplete.join(' ')).toMatch(/color-contrast/);
+    expect(result.message).toMatch(/incomplete\/coverage/);
+  });
+
+  it('keeps unchanged outside incomplete as a visible baseline limitation', async () => {
+    const opts = parseCliArgs(BASE_ARGS());
+    const known = incomplete('color-contrast', 'gradient', 'p (color-contrast)');
+    const { deps } = armSeqDeps([
+      { verdict: 'FAIL', evidence: 'baseline evidence', regressionScan: scan([], [known]) },
+      { verdict: 'PASS', evidence: 'fix evidence', regressionScan: scan([], [known]) },
+    ]);
+    const result = await runAcceptance(opts, deps);
+    expect(result.code).toBe(EXIT_CODES.SUCCESS);
+    expect(result.regression.baselineLimitations.join(' ')).toMatch(/color-contrast/);
+    expect(result.message).toMatch(/baseline limitation/);
+  });
+
+  it('labels unchanged required-surface incomplete as persistent uncertainty, not a new result', async () => {
+    const opts = parseCliArgs(BASE_ARGS());
+    const required = incomplete(
+      'color-contrast',
+      'same-result',
+      'input[id=email-input][type=text] (color-contrast)',
+      true,
+    );
+    const { deps } = armSeqDeps([
+      { verdict: 'FAIL', evidence: 'baseline evidence', regressionScan: scan([], [required]) },
+      { verdict: 'PASS', evidence: 'fix evidence', regressionScan: scan([], [required]) },
+    ]);
+    const result = await runAcceptance(opts, deps);
+    expect(result.code).toBe(EXIT_CODES.INCONCLUSIVE);
+    expect(result.regression.newOrChangedIncomplete).toHaveLength(0);
+    expect(result.regression.persistentRequiredUncertainty.join(' ')).toMatch(/email-input/);
+    expect(result.message).toMatch(/persistent required-scope uncertainty/);
+    expect(result.message).not.toMatch(/new or changed incomplete/);
+  });
+
+  it('treats a same-key incomplete-kind change as new uncertainty', async () => {
+    const existing = incomplete('color-contrast', 'same-result', 'p (color-contrast)');
+    const changed = { ...existing, reason: 'coverage-gap' };
+    const decision = await decideRegression({
+      baseline: { regressionScan: scan([], [existing]) },
+      fix: { regressionScan: scan([], [changed]) },
+    });
+    expect(decision.measured).toBe(true);
+    expect(decision.newIncomplete.join(' ')).toMatch(/coverage-gap/);
+    expect(decision.baselineLimitations).toHaveLength(0);
+  });
+
+  it('keeps baseline required-surface uncertainty blocking after it moves outside', async () => {
+    const required = incomplete('color-contrast', 'same-result', 'p (color-contrast)', true);
+    const moved = { ...required, inTargetScope: false };
+    const decision = await decideRegression({
+      baseline: { regressionScan: scan([], [required]) },
+      fix: { regressionScan: scan([], [moved]) },
+    });
+    expect(decision.newIncomplete.join(' ')).toMatch(/color-contrast/);
+    expect(decision.baselineLimitations).toHaveLength(0);
+  });
+
+  it('rejects non-finite scan metadata with explicit unresolved evidence', async () => {
+    const invalid = { ...scan([]), totalElements: Number.NaN };
+    const decision = await decideRegression({
+      baseline: { regressionScan: invalid },
+      fix: { regressionScan: scan([]) },
+    });
+    expect(decision.measured).toBe(false);
+    expect(decision.newIncomplete.join(' ')).toMatch(/scan-invalid.*scan-completion/);
+  });
+
+  it('does not let unchanged incomplete discharge coverage in the changed target', async () => {
+    const opts = parseCliArgs(BASE_ARGS());
+    const known = incomplete('frame-tested', 'frame', 'iframe[src=x] (frame-tested)', true);
+    const { deps } = armSeqDeps([
+      { verdict: 'FAIL', evidence: 'baseline evidence', regressionScan: scan([], [known]) },
+      { verdict: 'PASS', evidence: 'fix evidence', regressionScan: scan([], [known]) },
+    ]);
+    const result = await runAcceptance(opts, deps);
+    expect(result.code).toBe(EXIT_CODES.INCONCLUSIVE);
+    expect(result.regression.newIncomplete.join(' ')).toMatch(/coverage-gap.*frame-tested/);
+  });
+
+  it('reports an unchanged ambiguous same-count result as a limitation', async () => {
+    const opts = parseCliArgs(BASE_ARGS());
+    const ambiguous = {
+      ruleId: 'region',
+      identity: { key: 'same-shape', nodeIdentifiable: false, descriptor: 'main (region)' },
+      inTargetScope: false,
+    };
+    const { deps } = armSeqDeps([
+      { verdict: 'FAIL', evidence: 'baseline evidence', regressionScan: scan([ambiguous]) },
+      { verdict: 'PASS', evidence: 'fix evidence', regressionScan: scan([ambiguous]) },
+    ]);
+    const result = await runAcceptance(opts, deps);
+    expect(result.code).toBe(EXIT_CODES.SUCCESS);
+    expect(result.regression.baselineLimitations.join(' ')).toMatch(/identity-ambiguous/);
+    expect(result.message).toMatch(/baseline limitation/);
+  });
+
+  it('compares a target subtree that covers the whole document', async () => {
     const opts = parseCliArgs(BASE_ARGS());
     const covers = { ...scan([]), coversDocument: true };
     const { deps } = armSeqDeps([
@@ -878,8 +1009,8 @@ describe('cross-arm accessibility regression', () => {
       { verdict: 'PASS', evidence: 'fix evidence', regressionScan: covers },
     ]);
     const result = await runAcceptance(opts, deps);
-    expect(result.code).toBe(EXIT_CODES.INCONCLUSIVE);
-    expect(result.message).toMatch(/whole scanned document/);
+    expect(result.code).toBe(EXIT_CODES.SUCCESS);
+    expect(result.regression.measured).toBe(true);
   });
 
   it('decideRegression is a pure function of the two arms\' scans', async () => {
@@ -890,5 +1021,84 @@ describe('cross-arm accessibility regression', () => {
       fix: { regressionScan: scan([finding('image-alt', 'k', 'img (image-alt)')]) },
     };
     expect(await decideRegression(dirty)).toMatchObject({ measured: true, regressed: true });
+  });
+});
+
+describe('cross-arm regression scans from a real browser', () => {
+  let substrate;
+  let session;
+  const compiled = compileFromKey({
+    key: 'act:97a4e1',
+    ticket: {
+      key: 'M0', url: 'https://example.test/M0', title: 'M0', body: '',
+    },
+    substrate: {
+      kind: 'component',
+      harnessUrl: 'about:blank',
+      component: 'M0',
+      fixture: 'default',
+    },
+    targetSelector: '#target',
+  });
+
+  beforeAll(async () => {
+    const { PlaywrightSubstrate } = await import('@wcag-bot/a11y-verify');
+    if (!compiled.ok) throw new Error(compiled.reason);
+    substrate = new PlaywrightSubstrate();
+    session = await substrate.open(compiled.spec);
+  }, 60_000);
+
+  afterAll(async () => {
+    await session?.close();
+    await substrate?.dispose();
+  });
+
+  const html = (content) =>
+    `<!doctype html><html lang="en"><head><title>M0</title></head>` +
+    `<body><h1>M0</h1><main>${content}</main></body></html>`;
+
+  async function scan(content, scope = '#target') {
+    const { scanForRegression } = await import('@wcag-bot/a11y-verify');
+    await session.page.setContent(html(content));
+    return scanForRegression(session, scope);
+  }
+
+  it('rejects the recorded name-fix plus same-target contrast regression', async () => {
+    const baseline = await scan('<button id="target"><span aria-hidden="true">+</span></button>');
+    const fix = await scan(
+      '<button id="target" aria-label="Add" style="color:#ccc;background:#fff">Add</button>',
+    );
+    const decision = await decideRegression({
+      baseline: { regressionScan: baseline },
+      fix: { regressionScan: fix },
+    });
+    expect(decision).toMatchObject({ measured: true, regressed: true });
+    expect(decision.newFindings.join(' ')).toMatch(/color-contrast/);
+  });
+
+  it('does not turn a newly introduced gradient incomplete into measured-clean', async () => {
+    const baseline = await scan('<button id="target"><span aria-hidden="true">+</span></button>');
+    const fix = await scan(
+      '<button id="target" aria-label="Add">Add</button>' +
+        '<p style="color:#ccc;background:linear-gradient(white,white)">Unreadable</p>',
+    );
+    const decision = await decideRegression({
+      baseline: { regressionScan: baseline },
+      fix: { regressionScan: fix },
+    });
+    expect(decision.measured).toBe(true);
+    expect(decision.regressed).toBe(false);
+    expect(decision.newIncomplete.join(' ')).toMatch(/color-contrast/);
+  });
+
+  it('treats a legacy untyped scan with no incomplete channel as unmeasured', async () => {
+    const current = await scan('<button id="target" aria-label="Add">Add</button>');
+    const { incomplete: _dropped, ...legacy } = current;
+    const decision = await decideRegression({
+      baseline: { regressionScan: legacy },
+      fix: { regressionScan: current },
+    });
+    expect(decision.measured).toBe(false);
+    expect(decision.reason).toMatch(/incomplete|coverage/i);
   });
 });

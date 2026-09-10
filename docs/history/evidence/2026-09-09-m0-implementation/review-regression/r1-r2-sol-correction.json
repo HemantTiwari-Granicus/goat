@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-09-10",
+  "task": "R1/R2 regression evidence correction",
+  "reviewModelSeparation": {
+    "builder": "gpt-5.6-sol",
+    "reviewer": "gpt-5.6-terra",
+    "label": "intra-family",
+    "reviewStatus": "pending-independent-review"
+  },
+  "status": "ready-for-independent-review",
+  "corrections": [
+    {
+      "refutation": "same-key incomplete kind change was treated as unchanged",
+      "result": "Incomplete persistence now includes the uncertainty reason; axe-incomplete to coverage-gap is new unresolved evidence."
+    },
+    {
+      "refutation": "required-surface uncertainty became outside scope after target movement",
+      "result": "Persistent and ambiguous uncertainty uses baseline.inTargetScope OR candidate.inTargetScope."
+    },
+    {
+      "refutation": "NaN and other invalid scan counts were accepted",
+      "result": "Scan counts must be finite non-negative safe integers; invalid metadata yields scan-invalid unresolved evidence and an unmeasured comparison."
+    },
+    {
+      "refutation": "gradient-only incomplete evidence fabricated a G5 violation and runner regression",
+      "result": "Coverage-only or invalid-scan deficits are INCONCLUSIVE with unresolved evidence and no synthetic violation; actual violations remain FAIL, including when incomplete evidence is also present."
+    }
+  ],
+  "sourceHashesSha256": {
+    "packages/a11y-verify/src/gates/regression.ts": "8530556eabd3c08a49556e48691520afff0fc43703e6ed86f8881373b5864dfa",
+    "packages/a11y-verify/src/types.ts": "ba48b8040f5fa59ed22135b879e00277ee18888084f483c9a1a730b9220a7177",
+    "packages/a11y-verify/src/verdict.ts": "c1b4c505d6d9405dfc51aa2450c8bbced779e112406aaf1fc97334b1714c59f8",
+    "packages/a11y-verify/src/index.ts": "8a59c750c4d5440d998c596dc157c681d3ce667dc0a850021429bb9dca8f8b6b",
+    "packages/a11y-verify/src/feedback.ts": "da9ad94e84219dbe3b6e57004304f994b13a00ed136864d2446ef683354f9a48",
+    "packages/a11y-verify/test/regression-g5.test.ts": "6445d73bd1eeb34b622b1946967187431c68e2e9053ff9ea72b3f8d33df3afcc",
+    "packages/a11y-verify/test/verdict.test.ts": "3d80a4666df6e5f736521e3c8bb0e3360b6c67a1d6ec8a0e187d9a941bad3dd3",
+    "packages/a11y-verify/test/adversarial-round10.test.ts": "8d40287a38c61c62929055e945ef7a857bd258960400fe031814cc02e6652d19",
+    "packages/runner/src/run.ts": "7ec8973040c01d6172d08be5c1fb04ae95b87d0ddde3066366c8353398c0a068",
+    "packages/runner/src/types.ts": "6842f76116217aa630b985065a1eabb8ee428d07eeb0a0a3f6f324c5d5ec0075",
+    "packages/runner/test/escalations.test.ts": "09babb0518c2131f77dc08a3d75f5f297ef83036149aeed617b60835268f281c",
+    "packages/runner/test/fixtures/fixed-with-gradient.html": "8668e6774c82188cf96112b86e503c4f3006d88b1e4187addc7b42e104d24a6b",
+    "eval/mosaic/lib.mjs": "11350f9c2a5efab8da888b96c2051f24765107baab968fe5eb7e8cd63510d422",
+    "eval/mosaic/test/acceptance.test.mjs": "59d58e94187c477b419adf9ec1920f338ace81672e00939f0a41df60d18b943b"
+  },
+  "verification": [
+    {
+      "command": "pnpm --filter @wcag-bot/a11y-verify typecheck",
+      "result": "PASS"
+    },
+    {
+      "command": "pnpm --filter @wcag-bot/runner typecheck",
+      "result": "PASS"
+    },
+    {
+      "command": "cd packages/a11y-verify && pnpm exec vitest run test/regression-g5.test.ts test/adversarial-round10.test.ts test/run-declaration.test.ts test/verdict.test.ts test/regressions.test.ts",
+      "result": "PASS: 5 files, 88 tests"
+    },
+    {
+      "command": "cd eval/mosaic && pnpm exec vitest run test/acceptance.test.mjs",
+      "result": "PASS: 1 file, 79 tests"
+    },
+    {
+      "command": "cd packages/runner && pnpm exec vitest run test/escalations.test.ts",
+      "result": "PASS: 1 file, 76 tests"
+    },
+    {
+      "command": "pnpm --filter @wcag-bot/a11y-verify build",
+      "result": "PASS"
+    },
+    {
+      "command": "pnpm --filter @wcag-bot/runner build",
+      "result": "PASS"
+    },
+    {
+      "command": "git diff --check -- packages/a11y-verify/src/gates/regression.ts packages/a11y-verify/src/types.ts packages/a11y-verify/src/index.ts packages/a11y-verify/src/verdict.ts packages/a11y-verify/src/feedback.ts packages/a11y-verify/test/regression-g5.test.ts packages/a11y-verify/test/verdict.test.ts packages/a11y-verify/test/adversarial-round10.test.ts packages/runner/src/run.ts packages/runner/src/types.ts packages/runner/test/escalations.test.ts packages/runner/test/fixtures/fixed-with-gradient.html eval/mosaic/lib.mjs eval/mosaic/test/acceptance.test.mjs",
+      "result": "PASS"
+    },
+    {
+      "command": "node docs/history/evidence/2026-09-09-m0-implementation/review-regression/r1-r2-terra-cases.mjs",
+      "result": "PASS: kind change unresolved; baseline-target to candidate-outside remains required; NaN and legacy metadata become scan-invalid; violation plus incomplete remains a real regression; gradient-only becomes inconclusive with no fabricated violation."
+    }
+  ],
+  "controls": {
+    "gradientOnly": "G5 INCONCLUSIVE; regression unmeasured; no new violations; color-contrast remains unresolved; runner uses REGRESSION-NOT-MEASURED and states it is not a proven violation.",
+    "actualViolationPlusIncomplete": "G5 FAIL; outer verdict FAIL; actual violation preserved with unresolved evidence; runner regression detection remains available.",
+    "terraCaseScriptNote": "The script's literal runnerCurrentBranch value 'unexpected' is a stale pre-fix display branch. The actual result printed immediately above is gateStatus 'inconclusive'. The immutable review script was not edited."
+  },
+  "validationLimit": "The known iframe browser case was not rerun because it can hang beyond 15 seconds; timeout redesign and broad integration validation are outside this bounded correction."
+}

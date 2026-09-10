@@ -10,7 +10,7 @@
  * Three families:
  *
  *   act:<ruleId>      23 keys, one per template in `@wcag-bot/gate0`.
- *   pattern:<name>     8 keys, the behaviour/DOM shapes Phase 3a compiles (plus
+ *   pattern:<name>     9 keys, the behaviour/DOM shapes Phase 3a compiles (plus
  *                      keyboard-focus-exposes-tooltip for DMSMVR-5139).
  *   abstain:<code>     3 keys — **first-class answers, not an error path.**
  *
@@ -942,7 +942,7 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
 ];
 
 /* ------------------------------------------------------------------------- *
- * pattern:*  — 7 keys, the behaviour/DOM shapes Phase 3a compiles
+ * pattern:*  — 9 keys, the behaviour/DOM shapes Phase 3a compiles
  * ------------------------------------------------------------------------- */
 
 const ARROW_CUES = [
@@ -1101,6 +1101,57 @@ const PATTERN_ENTRIES: readonly CatalogueEntry[] = [
       ['does not move', "doesn't move", 'is not moved', 'not moved into', 'never moves', 'stays on', 'remains on', 'is not placed', 'not sent to', 'not set to', 'is not focused', 'no focus', 'left behind', 'not moved to'],
     ],
     vetoes: ['returns to', 'return focus', 'after clos', 'when clos', 'on close', 'after dismiss', 'once dismissed', 'back to the button', 'back to the trigger'],
+  },
+  {
+    key: 'pattern:failed-submit-focuses-first-error',
+    family: 'pattern',
+    wcagSc: '3.3.1',
+    level: 'A',
+    asserts:
+      'After the named form fails validation on submit, the first invalid field in the named ' +
+      'ordered field set receives programmatic focus.',
+    params: [
+      { name: 'form', required: true, names: 'the form container whose failed submit is under test' },
+      { name: 'submit', required: true, names: 'the unique control that submits the form' },
+      { name: 'errorTarget', required: true, names: 'the field expected to be the first invalid field after submit' },
+      { name: 'orderedFields', required: true, names: 'the ordered set of fields used to determine which invalid field is first' },
+    ],
+    discriminators: [
+      {
+        against: 'no-key:sc-3.3.1-3.3.3-error-identification',
+        decidedBy:
+          'The known pattern is the narrow failed-submit focus behavior: it names a form, a submit ' +
+          'control, an ordered field set, and the expected first invalid field. General error ' +
+          'identification, labels, instructions, suggestions, error wording, or announcement ' +
+          'without this focus transition remains the no-key family.',
+      },
+      {
+        against: 'pattern:focus-moves-into-region-on-open',
+        decidedBy:
+          'A failed form submission that moves focus to an invalid field versus activation that ' +
+          'opens a region and moves focus inside it.',
+      },
+    ],
+    cues: [
+      'focus',
+      'focused',
+      'first error',
+      'first errored',
+      'error field',
+      'invalid field',
+      'moveToError',
+      'validation error',
+      'submit',
+      'submitted',
+      'submission',
+      'failed submit',
+    ],
+    requires: [
+      ['focus', 'focused', 'moveToError'],
+      ['first error', 'first errored', 'error field', 'invalid field', 'validation error'],
+      ['submit', 'submitted', 'submission', 'failed submit'],
+    ],
+    vetoes: ['error message only', 'labels and instructions only', 'live region only', 'screen reader announcement only'],
   },
   {
     key: 'pattern:bypass-block-skip-link',

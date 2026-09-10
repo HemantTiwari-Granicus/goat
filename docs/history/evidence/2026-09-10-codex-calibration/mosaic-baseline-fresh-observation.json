@@ -1,0 +1,54 @@
+{
+  "capturedAt": "2026-09-09T21:15:15.510Z",
+  "command": "node docs/history/evidence/2026-09-10-codex-calibration/run-mosaic-baseline-fresh.mjs",
+  "worktree": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10",
+  "sourceSha": "d088069214f0b70e2fdd34b506132b81d180d401",
+  "story": "components-form--validators",
+  "url": "http://127.0.0.1:10002/iframe.html?id=components-form--validators&viewMode=story",
+  "server": {
+    "port": 10002,
+    "pid": 82717
+  },
+  "browser": "151.0.7922.34",
+  "cases": [
+    {
+      "name": "mouse-empty-required",
+      "setup": [],
+      "action": "click getByRole('button', { name: 'Save', exact: true })",
+      "expectedFirstError": "getByRole('textbox', { name: 'Required', exact: true })",
+      "observation": {
+        "active": {
+          "tag": "BUTTON",
+          "id": "",
+          "text": "Save",
+          "ariaLabel": "Save"
+        },
+        "target": {
+          "id": "required-input",
+          "ariaInvalid": "true"
+        }
+      }
+    },
+    {
+      "name": "keyboard-invalid-email",
+      "setup": [
+        "fill getByRole('textbox', { name: 'Required', exact: true }) with ok",
+        "fill getByRole('textbox', { name: 'Email', exact: true }) with bad"
+      ],
+      "action": "focus Save; press Enter",
+      "expectedFirstError": "getByRole('textbox', { name: 'Email', exact: true })",
+      "observation": {
+        "active": {
+          "tag": "BUTTON",
+          "id": "",
+          "text": "Save",
+          "ariaLabel": "Save"
+        },
+        "target": {
+          "id": "email-input",
+          "ariaInvalid": "true"
+        }
+      }
+    }
+  ]
+}

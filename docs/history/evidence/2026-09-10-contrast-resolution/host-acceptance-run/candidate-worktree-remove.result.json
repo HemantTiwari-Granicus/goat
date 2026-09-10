@@ -1,0 +1,7 @@
+{
+  "command": "git -C /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10 worktree remove --force /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-project-test-candidate-DiAANl",
+  "cwd": "/Users/shrinivas.shah/goat",
+  "status": 0,
+  "signal": null,
+  "error": null
+}

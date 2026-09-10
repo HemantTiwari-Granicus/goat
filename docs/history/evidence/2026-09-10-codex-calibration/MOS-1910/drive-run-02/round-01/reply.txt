@@ -1,0 +1,10 @@
+Implemented and verified the shared Form error-focus behavior. Full suite passed: 729 tests, type checks, and lint; ESM build succeeded. Oracle was blocked by sandbox permissions, returning exit 6.
+
+REPORT
+story: components-form--validators
+args: NONE
+oracle-exit: 6
+files: packages/mosaic/src/components/Form/Form.tsx, packages/mosaic/src/__tests__/components/Form/Form.focusError.test.tsx
+summary: Failed submissions scrolled to the first invalid field but left keyboard focus behind, and the persistent moveToError flag could retrigger on later validation. The Form now consumes each focus request and focuses the mounted input on requestAnimationFrame, with regression coverage for ordering, repetition, later validation, valid submission, missing refs, and scrolling.
+siblings: moveToError error-focus contract — packages/mosaic/src/components/Form/Form.tsx fixed; no other implementation exists, while all field types participate through the shared Form/Field mount registry.
+END REPORT

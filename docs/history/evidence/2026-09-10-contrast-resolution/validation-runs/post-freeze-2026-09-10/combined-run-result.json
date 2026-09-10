@@ -1,0 +1,58 @@
+{
+  "schema": "wcag.mosaic.contrast-resolution.combined-run/v1",
+  "observedAt": "2026-09-10T02:48:07.644Z",
+  "status": "failed-before-instruments",
+  "command": "pnpm exec turbo run build typecheck test --concurrency=2 --force",
+  "uncached": true,
+  "exitCode": 1,
+  "rawLog": "combined.raw.log",
+  "rawLogSha256": "b023d8eafe109ea07e2f2a042b690c62ce1bda0d6d54cbab42bef04ed53814cb",
+  "exitEvidence": "combined.exit-code.txt",
+  "turbo": "48 successful, 59 total; 0 cached; failed @wcag-bot/eval-mosaic#test",
+  "failure": {
+    "package": "@wcag-bot/eval-mosaic",
+    "testFile": "test/acceptance.test.mjs",
+    "case": "cross-arm accessibility regression > fails closed to INCONCLUSIVE when a scan errored — an unmeasured regression never PASSes",
+    "expected": "/axe threw/",
+    "actual": "INCONCLUSIVE — baseline FAILed and the fix arm PASSed, but 1 new or changed incomplete/coverage result(s) remain: scan-invalid: scan-completion at the fix arm regression scan has no axe engine identity"
+  },
+  "timing": "29.67s real; terminal result preserved; four instruments not started.",
+  "sourceFreezeContext": {
+    "engine": "axe-core 4.13.0",
+    "injectedSourceSha256": "21f1c9ce363ff394c7064446c787b99d21a7bb5332422cb6a5fda6bbfaff5be5",
+    "verifierVersion": "oracle-4e24799a1cae",
+    "providedBy": "root source-freeze handoff"
+  },
+  "identity": {
+    "botBranch": "work/codex-calibration-2026-09-10",
+    "botHead": "46a021ee970278477d62091505fe0e6244f0cdb8",
+    "targetBranch": "MOS-1910-codex-calibration-2026-09-10",
+    "targetHead": "e10c23e44689e1bc4ca47f35518df485ec8df584",
+    "targetClean": true
+  },
+  "generatedOutputs": [
+    {
+      "file": "eval/phase2/results.json",
+      "beforeSha256": "a764f1a812cd4edd71a14b2f48bdd6155d9c7b7025420fc9b54d74020998a630",
+      "backup": "before-generated/eval/phase2/results.json"
+    },
+    {
+      "file": "eval/phase5/results.json",
+      "beforeSha256": "4ddec4d63d5986c4f5336ff33c1a27dbdf8cc84b1f468bd71a1b3b767d188133",
+      "backup": "before-generated/eval/phase5/results.json"
+    },
+    {
+      "file": "eval/phase4/results.json",
+      "beforeSha256": "9364336cc0f84098bfc6732e3b4bad27f64ea583c1b06c43c05d0adeed0fbb32",
+      "backup": "before-generated/eval/phase4/results.json"
+    },
+    {
+      "file": "packages/act-corpus/data/derived/calibration-full.json",
+      "beforeSha256": "55902f0174e3df9f3c64dc0fd51db32b6d8ec0345e5a91a108e87b33ff501566",
+      "backup": "before-generated/packages/act-corpus/data/derived/calibration-full.json"
+    }
+  ],
+  "processAudit": "post-combined-process-audit.raw.log",
+  "processAuditSha256": "f453ac3bddae0f19e9713437fd533af5cd8b293bcac4c882672725e51dd37126",
+  "nextAction": "Hold instruments pending review/correction of the narrow eval-mosaic expectation; do not reinterpret this failed suite as a runtime or model result."
+}

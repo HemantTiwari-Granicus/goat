@@ -105,6 +105,13 @@ describe('the ARCHITECTURE §6 state machine', () => {
     }
   });
 
+  it('routes a spent fixer-call cap to ESCALATED with its own safety reason', () => {
+    expect(transition('FIXING', 'fix-call-cap-hit').to).toBe('ESCALATED');
+    const edge = TRANSITIONS.find((e) => e.from === 'FIXING' && e.trigger === 'fix-call-cap-hit');
+    expect(edge?.source).toContain('ARCHITECTURE §6');
+    expect(edge?.meaning).toContain('configured fixer-call cap reached');
+  });
+
   it('has no duplicate (from, trigger) pairs — the table is a function, not a lookup race', () => {
     const seen = new Set<string>();
     for (const e of TRANSITIONS) {
@@ -114,10 +121,11 @@ describe('the ARCHITECTURE §6 state machine', () => {
     }
   });
 
-  it('measures the table: 34 edges over 11 states', () => {
-    // 34 since `pr-cap-hit` (TICKET-CALIBRATION §3a) joined its §3b sibling
-    // `qe-cap-hit`; both were previously dead or absent.
-    expect(TRANSITIONS.length).toBe(34);
+  it('measures the table: 35 edges over 11 states', () => {
+    // 35 includes the started-call fixer cap (`fix-call-cap-hit`), which is
+    // distinct from the completed-iteration cap and fails closed after a
+    // cancelled or failed provider invocation.
+    expect(TRANSITIONS.length).toBe(35);
     const froms = new Set<TicketState>(TRANSITIONS.map((e) => e.from));
     expect(froms.size).toBe(9);
   });

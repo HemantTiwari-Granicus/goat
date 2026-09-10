@@ -16,6 +16,7 @@ import {
 import { VERIFIER_VERSION } from './standard-gates.js';
 
 export * from './types.js';
+export * from './axe-engine.js';
 export * from './verdict.js';
 export * from './feedback.js';
 export * from './ax/node.js';
@@ -176,6 +177,7 @@ function mergeRegression(a: Regression | undefined, b: Regression | undefined): 
     axTreeDiff: [...a.axTreeDiff, ...b.axTreeDiff],
     visualDiff: [...a.visualDiff, ...b.visualDiff],
     unresolvedIncomplete: [...a.unresolvedIncomplete, ...b.unresolvedIncomplete],
+    baselineLimitations: [...a.baselineLimitations, ...b.baselineLimitations],
     // A failure anywhere is a failure; 'skipped' must never overwrite a real result.
     unitTests:
       a.unitTests === 'fail' || b.unitTests === 'fail'

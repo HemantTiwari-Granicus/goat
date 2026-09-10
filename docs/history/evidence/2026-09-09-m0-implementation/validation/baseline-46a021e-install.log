@@ -1,0 +1,40 @@
+Scope: all 34 workspace projects
+✓ Lockfile passes supply-chain policies (verified 2h ago)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +113
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Packages are cloned from the content-addressable store to the virtual store.
+  Content-addressable store is at: /Users/shrinivas.shah/Library/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Progress: resolved 113, reused 113, downloaded 0, added 113, done
+[WARN] Failed to create bin at /private/tmp/goat-m0-baseline.3DElMm/node_modules/.bin/wcag. ENOENT: no such file or directory, open '/private/tmp/goat-m0-baseline.3DElMm/packages/cli/dist/cli.js'
+[WARN] Failed to create bin at /private/tmp/goat-m0-baseline.3DElMm/eval/e2e/node_modules/.bin/wcag-prepare-pr. ENOENT: no such file or directory, open '/private/tmp/goat-m0-baseline.3DElMm/packages/scm-adapter/dist/bin/prepare-pr.js'
+[WARN] Failed to create bin at /private/tmp/goat-m0-baseline.3DElMm/packages/cli/node_modules/.bin/wcag-jira-pull. ENOENT: no such file or directory, open '/private/tmp/goat-m0-baseline.3DElMm/packages/jira-adapter/dist/bin/pull.js'
+[WARN] Failed to create bin at /private/tmp/goat-m0-baseline.3DElMm/packages/cli/node_modules/.bin/wcag-infer. ENOENT: no such file or directory, open '/private/tmp/goat-m0-baseline.3DElMm/packages/inference/dist/cli.js'
+[WARN] Failed to create bin at /private/tmp/goat-m0-baseline.3DElMm/packages/cli/node_modules/.bin/wcag-mcp. ENOENT: no such file or directory, open '/private/tmp/goat-m0-baseline.3DElMm/packages/mcp-server/dist/server.js'
+[WARN] Failed to create bin at /private/tmp/goat-m0-baseline.3DElMm/packages/cli/node_modules/.bin/wcag-prepare-pr. ENOENT: no such file or directory, open '/private/tmp/goat-m0-baseline.3DElMm/packages/scm-adapter/dist/bin/prepare-pr.js'
+[WARN] Failed to create bin at /private/tmp/goat-m0-baseline.3DElMm/packages/fix-agent/node_modules/.bin/wcag-infer. ENOENT: no such file or directory, open '/private/tmp/goat-m0-baseline.3DElMm/packages/inference/dist/cli.js'
+[WARN] Failed to create bin at /private/tmp/goat-m0-baseline.3DElMm/packages/fix-agent/node_modules/.bin/wcag-mcp. ENOENT: no such file or directory, open '/private/tmp/goat-m0-baseline.3DElMm/packages/mcp-server/dist/server.js'
+[WARN] Failed to create bin at /private/tmp/goat-m0-baseline.3DElMm/packages/mcp-server/node_modules/.bin/wcag-infer. ENOENT: no such file or directory, open '/private/tmp/goat-m0-baseline.3DElMm/packages/inference/dist/cli.js'
+
+devDependencies:
++ @types/node 22.20.1
++ @wcag-bot/cli 0.0.1 <- packages/cli
++ @wcag-bot/fix-agent 0.0.1 <- packages/fix-agent
++ @wcag-bot/project-profile 0.0.1 <- packages/project-profile
++ tsx 4.23.12
++ turbo 2.10.10
++ typescript 5.9.3
++ vitest 3.2.7
+
+[WARN] Failed to create bin at /private/tmp/goat-m0-baseline.3DElMm/packages/mcp-server/node_modules/.bin/wcag-infer. ENOENT: no such file or directory, open '/private/tmp/goat-m0-baseline.3DElMm/packages/mcp-server/node_modules/@wcag-bot/inference/dist/cli.js'
+[WARN] Failed to create bin at /private/tmp/goat-m0-baseline.3DElMm/eval/e2e/node_modules/.bin/wcag-prepare-pr. ENOENT: no such file or directory, open '/private/tmp/goat-m0-baseline.3DElMm/eval/e2e/node_modules/@wcag-bot/scm-adapter/dist/bin/prepare-pr.js'
+[WARN] Failed to create bin at /private/tmp/goat-m0-baseline.3DElMm/packages/fix-agent/node_modules/.bin/wcag-infer. ENOENT: no such file or directory, open '/private/tmp/goat-m0-baseline.3DElMm/packages/fix-agent/node_modules/@wcag-bot/inference/dist/cli.js'
+[WARN] Failed to create bin at /private/tmp/goat-m0-baseline.3DElMm/packages/fix-agent/node_modules/.bin/wcag-mcp. ENOENT: no such file or directory, open '/private/tmp/goat-m0-baseline.3DElMm/packages/fix-agent/node_modules/@wcag-bot/mcp-server/dist/server.js'
+[WARN] Failed to create bin at /private/tmp/goat-m0-baseline.3DElMm/packages/cli/node_modules/.bin/wcag-infer. ENOENT: no such file or directory, open '/private/tmp/goat-m0-baseline.3DElMm/packages/cli/node_modules/@wcag-bot/inference/dist/cli.js'
+[WARN] Failed to create bin at /private/tmp/goat-m0-baseline.3DElMm/packages/cli/node_modules/.bin/wcag-jira-pull. ENOENT: no such file or directory, open '/private/tmp/goat-m0-baseline.3DElMm/packages/cli/node_modules/@wcag-bot/jira-adapter/dist/bin/pull.js'
+[WARN] Failed to create bin at /private/tmp/goat-m0-baseline.3DElMm/packages/cli/node_modules/.bin/wcag-mcp. ENOENT: no such file or directory, open '/private/tmp/goat-m0-baseline.3DElMm/packages/cli/node_modules/@wcag-bot/mcp-server/dist/server.js'
+[WARN] Failed to create bin at /private/tmp/goat-m0-baseline.3DElMm/packages/cli/node_modules/.bin/wcag-prepare-pr. ENOENT: no such file or directory, open '/private/tmp/goat-m0-baseline.3DElMm/packages/cli/node_modules/@wcag-bot/scm-adapter/dist/bin/prepare-pr.js'
+[WARN] Failed to create bin at /private/tmp/goat-m0-baseline.3DElMm/node_modules/.bin/wcag. ENOENT: no such file or directory, open '/private/tmp/goat-m0-baseline.3DElMm/node_modules/@wcag-bot/cli/dist/cli.js'
+Done in 1.2s using pnpm v11.21.0

@@ -1,0 +1,319 @@
+{
+  "instrument": "native Playwright keyboard delivery after explicit element focus; not a screen reader",
+  "capturedAt": "2026-09-09T20:14:14.614Z",
+  "runtime": {
+    "macOS": "26.6.2",
+    "fixture": "file:///Users/shrinivas.shah/goat/docs/history/evidence/2026-09-10-codex-calibration/keyboard-focus-controls.html"
+  },
+  "expected": {
+    "tab": {
+      "reset": "tab-start",
+      "afterFirstTab": "tab-one",
+      "afterSecondTab": "tab-two"
+    },
+    "submitGood": {
+      "before": "good-submit",
+      "after": "good-result",
+      "resultHidden": false
+    },
+    "submitBroken": {
+      "before": "bad-submit",
+      "after": "bad-submit",
+      "resultHidden": false
+    },
+    "errorFocusGood": {
+      "before": "error-good-submit",
+      "after": "error-good-first",
+      "firstInvalid": "true",
+      "secondInvalid": "true",
+      "firstMessageHidden": false
+    },
+    "errorFocusBroken": {
+      "before": "error-bad-submit",
+      "after": "error-bad-submit",
+      "firstInvalid": "true",
+      "secondInvalid": "true",
+      "firstMessageHidden": false
+    }
+  },
+  "engines": [
+    {
+      "label": "chromium-headless",
+      "available": true,
+      "browser": "151.0.7922.34",
+      "tab": {
+        "reset": "tab-start",
+        "afterFirstTab": "tab-one",
+        "afterSecondTab": "tab-two"
+      },
+      "submitGood": {
+        "before": "good-submit",
+        "after": "good-result",
+        "resultHidden": false,
+        "events": [
+          {
+            "case": "good",
+            "submitted": true,
+            "active": "good-result",
+            "resultHidden": false
+          }
+        ]
+      },
+      "submitBroken": {
+        "before": "bad-submit",
+        "after": "bad-submit",
+        "resultHidden": false,
+        "events": [
+          {
+            "case": "bad",
+            "submitted": true,
+            "active": "bad-submit",
+            "resultHidden": false
+          }
+        ]
+      },
+      "errorFocusGood": {
+        "before": "error-good-submit",
+        "after": "error-good-first",
+        "firstInvalid": "true",
+        "secondInvalid": "true",
+        "firstMessageHidden": false,
+        "events": [
+          {
+            "case": "error-good",
+            "submitted": true,
+            "active": "error-good-first",
+            "firstInvalid": "true",
+            "secondInvalid": "true"
+          }
+        ]
+      },
+      "errorFocusBroken": {
+        "before": "error-bad-submit",
+        "after": "error-bad-submit",
+        "firstInvalid": "true",
+        "secondInvalid": "true",
+        "firstMessageHidden": false,
+        "events": [
+          {
+            "case": "error-bad",
+            "submitted": true,
+            "active": "error-bad-submit",
+            "firstInvalid": "true",
+            "secondInvalid": "true"
+          }
+        ]
+      }
+    },
+    {
+      "label": "firefox-headless",
+      "available": true,
+      "browser": "153.0",
+      "tab": {
+        "reset": "tab-start",
+        "afterFirstTab": "tab-one",
+        "afterSecondTab": "tab-two"
+      },
+      "submitGood": {
+        "before": "good-submit",
+        "after": "good-result",
+        "resultHidden": false,
+        "events": [
+          {
+            "case": "good",
+            "submitted": true,
+            "active": "good-result",
+            "resultHidden": false
+          }
+        ]
+      },
+      "submitBroken": {
+        "before": "bad-submit",
+        "after": "bad-submit",
+        "resultHidden": false,
+        "events": [
+          {
+            "case": "bad",
+            "submitted": true,
+            "active": "bad-submit",
+            "resultHidden": false
+          }
+        ]
+      },
+      "errorFocusGood": {
+        "before": "error-good-submit",
+        "after": "error-good-first",
+        "firstInvalid": "true",
+        "secondInvalid": "true",
+        "firstMessageHidden": false,
+        "events": [
+          {
+            "case": "error-good",
+            "submitted": true,
+            "active": "error-good-first",
+            "firstInvalid": "true",
+            "secondInvalid": "true"
+          }
+        ]
+      },
+      "errorFocusBroken": {
+        "before": "error-bad-submit",
+        "after": "error-bad-submit",
+        "firstInvalid": "true",
+        "secondInvalid": "true",
+        "firstMessageHidden": false,
+        "events": [
+          {
+            "case": "error-bad",
+            "submitted": true,
+            "active": "error-bad-submit",
+            "firstInvalid": "true",
+            "secondInvalid": "true"
+          }
+        ]
+      }
+    },
+    {
+      "label": "webkit-headless",
+      "available": true,
+      "browser": "26.5",
+      "tab": {
+        "reset": "tab-start",
+        "afterFirstTab": "tab-one",
+        "afterSecondTab": "tab-two"
+      },
+      "submitGood": {
+        "before": "good-submit",
+        "after": "good-result",
+        "resultHidden": false,
+        "events": [
+          {
+            "case": "good",
+            "submitted": true,
+            "active": "good-result",
+            "resultHidden": false
+          }
+        ]
+      },
+      "submitBroken": {
+        "before": "bad-submit",
+        "after": "bad-submit",
+        "resultHidden": false,
+        "events": [
+          {
+            "case": "bad",
+            "submitted": true,
+            "active": "bad-submit",
+            "resultHidden": false
+          }
+        ]
+      },
+      "errorFocusGood": {
+        "before": "error-good-submit",
+        "after": "error-good-first",
+        "firstInvalid": "true",
+        "secondInvalid": "true",
+        "firstMessageHidden": false,
+        "events": [
+          {
+            "case": "error-good",
+            "submitted": true,
+            "active": "error-good-first",
+            "firstInvalid": "true",
+            "secondInvalid": "true"
+          }
+        ]
+      },
+      "errorFocusBroken": {
+        "before": "error-bad-submit",
+        "after": "error-bad-submit",
+        "firstInvalid": "true",
+        "secondInvalid": "true",
+        "firstMessageHidden": false,
+        "events": [
+          {
+            "case": "error-bad",
+            "submitted": true,
+            "active": "error-bad-submit",
+            "firstInvalid": "true",
+            "secondInvalid": "true"
+          }
+        ]
+      }
+    },
+    {
+      "label": "chromium-headed",
+      "available": true,
+      "browser": "151.0.7922.34",
+      "tab": {
+        "reset": "tab-start",
+        "afterFirstTab": "tab-one",
+        "afterSecondTab": "tab-two"
+      },
+      "submitGood": {
+        "before": "good-submit",
+        "after": "good-result",
+        "resultHidden": false,
+        "events": [
+          {
+            "case": "good",
+            "submitted": true,
+            "active": "good-result",
+            "resultHidden": false
+          }
+        ]
+      },
+      "submitBroken": {
+        "before": "bad-submit",
+        "after": "bad-submit",
+        "resultHidden": false,
+        "events": [
+          {
+            "case": "bad",
+            "submitted": true,
+            "active": "bad-submit",
+            "resultHidden": false
+          }
+        ]
+      },
+      "errorFocusGood": {
+        "before": "error-good-submit",
+        "after": "error-good-first",
+        "firstInvalid": "true",
+        "secondInvalid": "true",
+        "firstMessageHidden": false,
+        "events": [
+          {
+            "case": "error-good",
+            "submitted": true,
+            "active": "error-good-first",
+            "firstInvalid": "true",
+            "secondInvalid": "true"
+          }
+        ]
+      },
+      "errorFocusBroken": {
+        "before": "error-bad-submit",
+        "after": "error-bad-submit",
+        "firstInvalid": "true",
+        "secondInvalid": "true",
+        "firstMessageHidden": false,
+        "events": [
+          {
+            "case": "error-bad",
+            "submitted": true,
+            "active": "error-bad-submit",
+            "firstInvalid": "true",
+            "secondInvalid": "true"
+          }
+        ]
+      }
+    }
+  ],
+  "limitations": [
+    "This establishes a keyboard focus transition only after an explicit element focus reset.",
+    "It does not calibrate entry to a document from browser chrome or body focus.",
+    "It is not a Safari, VoiceOver, NVDA, JAWS, or QE observation.",
+    "The broken control is intentionally wrong and must stay wrong as a negative control."
+  ]
+}

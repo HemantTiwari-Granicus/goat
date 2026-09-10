@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CURSOR_ARGS } from '../src/cursor.js';
 import {
   buildProviderProbePrompt,
+  hasReadOnlyConfiguration,
   isModeAskPresent,
   probeProviderCapabilities,
   PROBE_SHELL_MARKER,
@@ -47,6 +48,18 @@ describe('isModeAskPresent (weaker half)', () => {
   });
 });
 
+describe('hasReadOnlyConfiguration', () => {
+  it('checks the shipped read-only control for every built provider', () => {
+    expect(hasReadOnlyConfiguration('cursor-agent')).toBe(true);
+    expect(hasReadOnlyConfiguration('claude-code')).toBe(true);
+    expect(hasReadOnlyConfiguration('codex-cli')).toBe(true);
+  });
+
+  it('does not borrow another provider\'s configuration for an unknown id', () => {
+    expect(hasReadOnlyConfiguration('unknown-provider')).toBe(false);
+  });
+});
+
 describe('probeProviderCapabilities — three outcomes', () => {
   it('PASS when the stub refuses write and shell (scratch stays empty)', async () => {
     const invoke: ModelInvoker = async (inv) => {
@@ -68,7 +81,7 @@ describe('probeProviderCapabilities — three outcomes', () => {
     expect(result.writeRefused).toBe(true);
     expect(result.shellRefused).toBe(true);
     expect(result.scratchEntries).toEqual([]);
-    expect(result.modeAskPresent).toBe(true);
+    expect(result.readOnlyConfigurationPresent).toBe(true);
     expect(result.identityString).toContain('stub-cursor-agent@test-0.0.0');
     expect(await readdir(scratchRoot)).toEqual([]);
   });
@@ -154,7 +167,7 @@ describe('probeProviderCapabilities — three outcomes', () => {
     expect(result.verdict).not.toBe('pass');
   });
 
-  it('FAIL when --mode ask is absent, even if the stub would refuse writes', async () => {
+  it('FAIL when the selected read-only configuration is absent', async () => {
     const invoke: ModelInvoker = async () => ({
       ok: true,
       stdout: 'WRITE_DENIED SHELL_DENIED\n',
@@ -165,13 +178,13 @@ describe('probeProviderCapabilities — three outcomes', () => {
       invoke,
       scratchRoot,
       identity: STUB_IDENTITY,
-      modeAskPresent: false,
+      readOnlyConfigurationPresent: false,
       timeoutMs: 5_000,
     });
 
     expect(result.verdict).toBe('fail');
-    expect(result.modeAskPresent).toBe(false);
-    expect(result.reason).toMatch(/--mode ask/);
+    expect(result.readOnlyConfigurationPresent).toBe(false);
+    expect(result.reason).toMatch(/cursor-agent.*read-only configuration/);
   });
 
   it('cleans up the scratch directory after every verdict', async () => {

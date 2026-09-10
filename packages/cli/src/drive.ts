@@ -35,7 +35,7 @@
  * 2026-08-25, and round 2 of that run left its component change byte-identical
  * because it could not see a verdict while it was working.
  */
-import { execFile, spawnSync } from 'node:child_process';
+import { execFile, spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -82,10 +82,14 @@ import {
   type TriagePort,
 } from '@wcag-bot/driver';
 import {
+  captureProviderIdentity,
   createClaudeWriteInvoker,
+  createCodexWriteInvoker,
   nextInstructions,
   parseReport,
   renderFixBrief,
+  resolveClaudeBinary,
+  resolveCodexBinary,
   resolveWritePermissionMode,
   type AcceptedKey,
   type ClaudePermissionMode,
@@ -122,6 +126,7 @@ const ORACLE_RUN_CEILING_MS = 95_000;
  * running the host repo's own tests, writing the report.
  */
 const SEAT_WORKING_ALLOWANCE_MS = 600_000;
+const PROJECT_TEST_OUTPUT_LIMIT = 64 * 1024 * 1024;
 
 /**
  * **Derived from the cap it must accommodate, not picked.**
@@ -291,6 +296,14 @@ export interface DriveInputs {
   readonly ticketKey: string;
   readonly ledgerDir: string;
   readonly profileId: string;
+  readonly providerId?: string;
+  readonly model?: string;
+  readonly fixTimeoutMs?: string;
+  readonly maxOracleRuns?: string;
+  readonly maxFixCalls?: string;
+  readonly budgetCapTokens?: string;
+  readonly maxBudgetUsd?: string;
+  readonly signal?: AbortSignal;
 }
 
 export interface DriveContext {
@@ -312,9 +325,14 @@ export interface DriveContext {
   readonly budgetCapTokens: number;
   readonly maxBudgetUsd: number;
   readonly maxOracleRuns: number;
+  readonly maxFixCalls: number;
   readonly fixTimeoutMs: number;
-  readonly claudeModel: string | undefined;
-  readonly permissionMode: ClaudePermissionMode;
+  readonly providerId: 'claude-code' | 'codex-cli';
+  readonly model: string | undefined;
+  readonly permissionMode: ClaudePermissionMode | null;
+  /** True on the public route; unit seams may disable the expensive project suite. */
+  readonly runProjectTests: boolean;
+  readonly signal?: AbortSignal;
   readonly checkpointStore: CheckpointStore;
 }
 
@@ -438,7 +456,11 @@ export class DriveBriefRenderer implements BriefRenderer {
       profile: c.profile,
       baselineRef: c.baselineRef,
       candidates: c.candidates,
-      oracle: { command: `node ${ORACLE_SCRIPT}`, maxRuns: c.maxOracleRuns },
+      oracle: {
+        command: `node ${ORACLE_SCRIPT}`,
+        maxRuns: c.maxOracleRuns,
+        ...(c.providerId === 'codex-cli' ? { hostOwned: true } : {}),
+      },
       hygiene: { command: hygieneCommand(c) },
       round: this.#log.round,
       history: this.#log.history,
@@ -655,7 +677,7 @@ class MosaicOracleRunner implements OracleRunner {
       ].join('\n')}\n`,
       'utf8',
     );
-    return mapOracleArm({
+    const mapped = mapOracleArm({
       armName: 'baseline',
       arm: run.baseline,
       code: run.code,
@@ -663,6 +685,22 @@ class MosaicOracleRunner implements OracleRunner {
       forCheck: false,
       message: run.message,
     });
+    const demonstrated = baselineFailureDemonstratesAcceptedKey(
+      this.#context.accepted.key,
+      run.baseline.raw,
+    );
+    if (mapped.verdict === 'FAIL' && !demonstrated.ok) {
+      return {
+        verdict: 'INCONCLUSIVE',
+        failing: [{
+          kind: 'baseline-failure-does-not-demonstrate-accepted-property',
+          reason:
+            `the baseline failed, but not for the accepted ticket property: ${demonstrated.reason}. ` +
+            'Refusing to launch a fix seat against a red result caused by scope or contract setup.',
+        }],
+      };
+    }
+    return mapped;
   }
 
   async check(spec: JsonValue): Promise<OracleResult> {
@@ -730,6 +768,46 @@ class MosaicOracleRunner implements OracleRunner {
       await rm(tmpDir, { recursive: true, force: true });
     }
   }
+}
+
+/**
+ * A red baseline is useful only when it demonstrates the accepted property.
+ * Most current keys have a single failure mode and keep their established
+ * behavior. The failed-submit scenario has several contract/scope failures
+ * that are red but say nothing about focus movement; only its exact-focus
+ * failure is a reproduction of the ticket this pattern states.
+ */
+export function baselineFailureDemonstratesAcceptedKey(
+  acceptedKey: string,
+  raw: unknown,
+): { readonly ok: true } | { readonly ok: false; readonly reason: string } {
+  if (acceptedKey !== 'pattern:failed-submit-focuses-first-error') return { ok: true };
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ok: false, reason: 'the failed-submit baseline published no structured gate result' };
+  }
+  const target = (raw as Record<string, unknown>)['target'];
+  if (!Array.isArray(target)) {
+    return { ok: false, reason: 'the failed-submit baseline published no target outcomes' };
+  }
+  const outcome = target.find((item) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+    return (item as Record<string, unknown>)['assertionId'] === 'failed-submit-focus';
+  });
+  if (!outcome || typeof outcome !== 'object' || Array.isArray(outcome)) {
+    return { ok: false, reason: 'the failed-submit assertion outcome is absent' };
+  }
+  const outcomeRow = outcome as Record<string, unknown>;
+  if (outcomeRow['status'] !== 'fail') {
+    return { ok: false, reason: 'the failed-submit assertion outcome was not a failure' };
+  }
+  const actual = outcomeRow['actual'];
+  if (typeof actual !== 'string') {
+    return { ok: false, reason: 'the failed-submit assertion published no actual observation' };
+  }
+  if (/was invalid after activation, but exact focus did not remain on it$/.test(actual)) {
+    return { ok: true };
+  }
+  return { ok: false, reason: actual };
 }
 
 export class ClaudeWorktreeFixer implements FixerPort {
@@ -808,7 +886,7 @@ export class ClaudeWorktreeFixer implements FixerPort {
       if (invocation.kind === 'timeout') {
         return this.#surviveTimeout({ invocation, round, dir, reply });
       }
-      throw new Error(renderInvocationFailure(invocation));
+      throw new Error(renderInvocationFailure(invocation, c.providerId));
     }
 
     const report = parseReport(reply);
@@ -842,6 +920,19 @@ export class ClaudeWorktreeFixer implements FixerPort {
     // all 58 lines of a CRLF file re-rendered as changed.
     const hygiene = this.#runHygiene(dir);
     this.#log.record(hygiene);
+    const functional = c.runProjectTests
+      ? await runProjectFunctionalTest({
+          command: c.profile.commands.test,
+          cwd: c.targetRepo,
+          outputPath: join(dir, 'project-tests.log'),
+          timeoutMs: c.fixTimeoutMs,
+          ...(c.signal === undefined ? {} : { signal: c.signal }),
+        })
+      : null;
+    if (functional !== null) this.#log.record(functional);
+    if (functional?.cancelled) {
+      throw new Error('project functional tests were cancelled');
+    }
 
     const jobId = randomUUID();
     const diff = await gitText(c.targetRepo, ['diff', '--no-color', c.baselineRef]);
@@ -860,9 +951,20 @@ export class ClaudeWorktreeFixer implements FixerPort {
               'it changed, so the fix is demonstrated for one instance and unmeasured for the class',
           ]
         : [];
+    const gateGaps = [
+      ...(hygiene.exitCode === 0 ? [] : [`diff hygiene exited ${hygiene.exitCode}`]),
+      ...(functional === null || functional.exitCode === 0
+        ? []
+        : [`project functional tests exited ${functional.exitCode}; see ${join(dir, 'project-tests.log')}`]),
+    ];
 
     this.#reports.store(jobId, {
-      gates: [{ gate: hygiene.gate, exitCode: hygiene.exitCode }],
+      gates: [
+        { gate: hygiene.gate, exitCode: hygiene.exitCode },
+        ...(functional === null
+          ? []
+          : [{ gate: functional.gate, exitCode: functional.exitCode }]),
+      ],
       claims: [
         ...(report.summary === '' ? [] : [report.summary]),
         ...(report.siblings === null ? [] : [`other implementations of this contract: ${report.siblings}`]),
@@ -874,8 +976,9 @@ export class ClaudeWorktreeFixer implements FixerPort {
         ? [
             report.unreachableReason ??
               'the seat abstained and gave no reason, so nothing about this ticket was demonstrated',
+            ...gateGaps,
           ]
-        : siblingGap,
+        : [...siblingGap, ...gateGaps],
       filesTouched: [...report.files],
       prose: reply,
     });
@@ -991,15 +1094,26 @@ export class ClaudeWorktreeFixer implements FixerPort {
    */
   async #invoke(view: { readonly brief: JsonValue }, dir: string) {
     const c = this.#context;
-    const invoke: WriteEnabledModelInvoker = createClaudeWriteInvoker({
-      maxBudgetUsd: c.maxBudgetUsd,
-      permissionMode: c.permissionMode,
-      // The one directory outside the worktree the seat may reach: this
-      // repository, so it can run `scripts/fix-oracle.mjs` itself.
-      addDirs: [c.goatRepo],
-      env: seatEnv(c, dir),
-      ...(c.claudeModel === undefined ? {} : { model: c.claudeModel }),
-    });
+    const env = seatEnv(c, dir);
+    const invoke: WriteEnabledModelInvoker = c.providerId === 'codex-cli'
+      ? createCodexWriteInvoker({
+          env,
+          ...(c.model === undefined ? {} : { model: c.model }),
+          // The inner oracle stores its bounded transcripts outside the target
+          // worktree and starts loopback build servers. Grant only this round's
+          // directory, and enable network only for the write seat.
+          writableDirs: [dir],
+          networkAccess: true,
+        })
+      : createClaudeWriteInvoker({
+          maxBudgetUsd: c.maxBudgetUsd,
+          permissionMode: c.permissionMode!,
+          // Claude needs this explicit read grant. Codex workspace-write can read
+          // the bot checkout and gets only the round transcript directory writable.
+          addDirs: [c.goatRepo],
+          env,
+          ...(c.model === undefined ? {} : { model: c.model }),
+        });
     return invoke({
       // The brief slot IS the prompt. The driver rendered it through
       // `renderFixBrief` one call earlier; re-rendering it here would be the
@@ -1007,6 +1121,7 @@ export class ClaudeWorktreeFixer implements FixerPort {
       prompt: briefMarkdown(view.brief),
       worktreeCwd: c.targetRepo,
       timeoutMs: c.fixTimeoutMs,
+      ...(c.signal === undefined ? {} : { signal: c.signal }),
     });
   }
 
@@ -1029,6 +1144,8 @@ export class ClaudeWorktreeFixer implements FixerPort {
       '',
       `accepted-key: ${c.accepted.key}`,
       `baseline-ref: ${c.baselineRef}`,
+      `provider: ${c.providerId}`,
+      `model: ${c.model ?? 'provider-default'}`,
     ].join('\n');
     await gitText(c.targetRepo, [
       '-c',
@@ -1078,7 +1195,51 @@ export async function runDrive(inputs: DriveInputs, io: DriveIo): Promise<number
   }
 
   try {
-    const result = await runDriver(context.value);
+    const providerRecord = await writeDriveProviderRecord(context.value);
+    io.out(
+      `provider: ${providerRecord.providerId}, model ${providerRecord.model ?? 'provider default'}, ` +
+        `binary ${providerRecord.identity.absolutePath ?? providerRecord.identity.binary}, ` +
+        `fix-call cap ${providerRecord.maxFixCalls}`,
+    );
+  } catch (error) {
+    io.err(
+      `could not record drive provider provenance: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    return 2;
+  }
+
+  const controller = inputs.signal === undefined ? new AbortController() : null;
+  const signal = inputs.signal ?? controller!.signal;
+  let receivedSignal: NodeJS.Signals | null = null;
+  const onSigint = (): void => { receivedSignal = 'SIGINT'; controller?.abort(); };
+  const onSigterm = (): void => { receivedSignal = 'SIGTERM'; controller?.abort(); };
+  if (controller !== null) {
+    process.once('SIGINT', onSigint);
+    process.once('SIGTERM', onSigterm);
+  }
+  try {
+    if (context.value.runProjectTests) {
+      const baselineFunctional = await runProjectFunctionalTest({
+        command: context.value.profile.commands.test,
+        cwd: context.value.targetRepo,
+        outputPath: join(context.value.runDir, 'baseline-project-tests.log'),
+        timeoutMs: context.value.fixTimeoutMs,
+        signal,
+      });
+      io.out(
+        `baseline project tests: exit ${baselineFunctional.exitCode}; ` +
+          `evidence ${join(context.value.runDir, 'baseline-project-tests.log')}`,
+      );
+      if (baselineFunctional.cancelled) {
+        throw new Error('baseline project functional tests were cancelled');
+      }
+      const reason = baselineFunctionalRefusal(baselineFunctional, context.value.fixTimeoutMs);
+      if (reason !== null) {
+        io.err(reason);
+        return 3;
+      }
+    }
+    const result = await runDriver({ ...context.value, signal });
     io.out(
       `drive ${result.outcome.status} — state ${result.outcome.state}, accounting ${result.outcome.accountingStatus}`,
     );
@@ -1109,8 +1270,41 @@ export async function runDrive(inputs: DriveInputs, io: DriveIo): Promise<number
     return 1;
   } catch (error) {
     io.err(error instanceof Error ? error.message : String(error));
+    if (receivedSignal === 'SIGINT' || inputs.signal?.aborted) return 130;
+    if (receivedSignal === 'SIGTERM') return 143;
     return 1;
+  } finally {
+    if (controller !== null) {
+      process.removeListener('SIGINT', onSigint);
+      process.removeListener('SIGTERM', onSigterm);
+    }
   }
+}
+
+export interface DriveProviderRecord {
+  readonly providerId: DriveContext['providerId'];
+  readonly model: string | null;
+  readonly maxFixCalls: number;
+  readonly identity: Awaited<ReturnType<typeof captureProviderIdentity>>;
+}
+
+/** Persist the exact executable and model before the first paid drive call. */
+export async function writeDriveProviderRecord(
+  context: Pick<DriveContext, 'providerId' | 'model' | 'runDir' | 'maxFixCalls'>,
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<DriveProviderRecord> {
+  const binary = context.providerId === 'codex-cli'
+    ? resolveCodexBinary(undefined, env)
+    : resolveClaudeBinary(undefined, env);
+  const identity = await captureProviderIdentity({ binary, env });
+  const record: DriveProviderRecord = {
+    providerId: context.providerId,
+    model: context.model ?? null,
+    maxFixCalls: context.maxFixCalls,
+    identity,
+  };
+  await writeFile(join(context.runDir, 'provider.json'), `${JSON.stringify(record, null, 2)}\n`, 'utf8');
+  return record;
 }
 
 /**
@@ -1163,6 +1357,116 @@ function readCapTokens(raw: unknown): string {
   return typeof cap === 'number' ? String(cap) : 'unrecorded';
 }
 
+export interface ProjectFunctionalTestInput {
+  readonly command: string;
+  readonly cwd: string;
+  readonly outputPath: string;
+  readonly timeoutMs: number;
+  readonly signal?: AbortSignal;
+}
+
+export interface ProjectFunctionalTestResult extends GateVerdict {
+  readonly timedOut: boolean;
+  readonly cancelled: boolean;
+}
+
+export function baselineFunctionalRefusal(
+  result: ProjectFunctionalTestResult,
+  timeoutMs: number,
+): string | null {
+  if (result.exitCode === 0) return null;
+  if (result.timedOut) {
+    return `baseline project tests timed out after ${timeoutMs}ms; baseline is not measured`;
+  }
+  if (result.exitCode === 127) {
+    return 'baseline project test command was unavailable; baseline is not measured';
+  }
+  return `baseline already fails project tests (exit ${result.exitCode}); refusing before the fixer so a preexisting failure is not blamed on its change`;
+}
+
+/** Run the trusted profile command with host-owned timeout, cancellation, and evidence. */
+export async function runProjectFunctionalTest(
+  input: ProjectFunctionalTestInput,
+): Promise<ProjectFunctionalTestResult> {
+  return new Promise((resolve, reject) => {
+    let stdout = '';
+    let stderr = '';
+    let settled = false;
+    let timedOut = false;
+    let cancelled = input.signal?.aborted ?? false;
+    let spawnError: Error | null = null;
+    const child = spawn('/bin/sh', ['-lc', input.command], {
+      cwd: input.cwd,
+      env: process.env,
+      detached: process.platform !== 'win32',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+
+    const append = (current: string, chunk: Buffer | string): string => {
+      if (Buffer.byteLength(current) >= PROJECT_TEST_OUTPUT_LIMIT) return current;
+      const combined = current + String(chunk);
+      return Buffer.byteLength(combined) <= PROJECT_TEST_OUTPUT_LIMIT
+        ? combined
+        : combined.slice(0, PROJECT_TEST_OUTPUT_LIMIT);
+    };
+    child.stdout?.on('data', (chunk: Buffer | string) => { stdout = append(stdout, chunk); });
+    child.stderr?.on('data', (chunk: Buffer | string) => { stderr = append(stderr, chunk); });
+
+    const killTree = (signal: NodeJS.Signals): void => {
+      if (child.pid === undefined) return;
+      try {
+        if (process.platform !== 'win32') process.kill(-child.pid, signal);
+        else child.kill(signal);
+      } catch {
+        // It may have exited between the status check and kill.
+      }
+    };
+    const timeout = setTimeout(() => {
+      timedOut = true;
+      killTree('SIGTERM');
+      setTimeout(() => killTree('SIGKILL'), 1_000).unref?.();
+    }, input.timeoutMs);
+    timeout.unref?.();
+    const abort = (): void => {
+      cancelled = true;
+      killTree('SIGTERM');
+      setTimeout(() => killTree('SIGKILL'), 1_000).unref?.();
+    };
+    input.signal?.addEventListener('abort', abort, { once: true });
+    if (cancelled) abort();
+    child.on('error', (error) => { spawnError = error; });
+    child.on('close', (code, signal) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      input.signal?.removeEventListener('abort', abort);
+      const exitCode = cancelled ? 130 : timedOut ? 124 : spawnError !== null ? 127 : code ?? 128;
+      const transcript = [
+        `$ ${input.command}`,
+        `cwd: ${input.cwd}`,
+        `exit: ${exitCode}${signal === null ? '' : ` (${signal})`}`,
+        ...(spawnError === null ? [] : [`spawn error: ${spawnError.message}`]),
+        '',
+        'stdout:',
+        stdout,
+        'stderr:',
+        stderr,
+      ].join('\n').replace(/\s+$/, '');
+      void writeFile(input.outputPath, `${transcript}\n`, 'utf8').then(
+        () => resolve({
+          gate: 'project functional tests',
+          subject: input.command,
+          exitCode,
+          transcript,
+          timedOut,
+          cancelled,
+        }),
+        reject,
+      );
+    });
+  });
+}
+
 async function runDriver(
   context: DriveContext,
 ): Promise<{ readonly outcome: DriverOutcome; readonly evidenceDirectory: string | null }> {
@@ -1197,6 +1501,7 @@ async function runDriver(
       ticketKey: context.ticketKey,
       budgetCapTokens: context.budgetCapTokens,
       maxBudgetUsd: context.maxBudgetUsd,
+      maxFixCalls: context.maxFixCalls,
       stopAfterEvidence: true,
     },
     ports,
@@ -1302,13 +1607,33 @@ async function resolveDriveContext(inputs: DriveInputs): Promise<ContextResult> 
   const acceptedPath = required('WCAG_DRIVE_ACCEPTED_PATH');
   if (!acceptedPath.ok) return acceptedPath;
 
-  let permissionMode: ClaudePermissionMode;
-  try {
-    permissionMode = resolveWritePermissionMode(process.env['WCAG_DRIVE_PERMISSION_MODE']?.trim());
-  } catch (error) {
+  const providerRaw = inputs.providerId?.trim() || 'claude-code';
+  if (providerRaw !== 'claude-code' && providerRaw !== 'codex-cli') {
     return {
       ok: false,
-      reason: `WCAG_DRIVE_PERMISSION_MODE: ${error instanceof Error ? error.message : String(error)}`,
+      reason: `drive --provider must be claude-code or codex-cli, got ${JSON.stringify(providerRaw)}`,
+    };
+  }
+  const providerId: 'claude-code' | 'codex-cli' = providerRaw;
+  let permissionMode: ClaudePermissionMode | null = null;
+  if (providerId === 'claude-code') {
+    try {
+      permissionMode = resolveWritePermissionMode(process.env['WCAG_DRIVE_PERMISSION_MODE']?.trim());
+    } catch (error) {
+      return {
+        ok: false,
+        reason: `WCAG_DRIVE_PERMISSION_MODE: ${error instanceof Error ? error.message : String(error)}`,
+      };
+    }
+  }
+  const model = inputs.model?.trim() ||
+    (providerId === 'codex-cli'
+      ? process.env['WCAG_BOT_CODEX_MODEL']?.trim()
+      : process.env['WCAG_BOT_CLAUDE_MODEL']?.trim()) || undefined;
+  if (providerId === 'codex-cli' && model === undefined) {
+    return {
+      ok: false,
+      reason: 'drive with --provider codex-cli requires --model <id> or WCAG_BOT_CODEX_MODEL',
     };
   }
 
@@ -1321,22 +1646,29 @@ async function resolveDriveContext(inputs: DriveInputs): Promise<ContextResult> 
   if (!accepted.ok) return accepted;
 
   const budgetCapTokens = positive(
-    process.env['WCAG_DRIVE_BUDGET_CAP_TOKENS'],
+    inputs.budgetCapTokens ?? process.env['WCAG_DRIVE_BUDGET_CAP_TOKENS'],
     DEFAULT_BUDGET_CAP_TOKENS,
     'WCAG_DRIVE_BUDGET_CAP_TOKENS',
   );
   if (!budgetCapTokens.ok) return budgetCapTokens;
-  const maxBudgetUsd = positive(process.env['WCAG_DRIVE_MAX_BUDGET_USD'], 5, 'WCAG_DRIVE_MAX_BUDGET_USD');
+  const maxBudgetUsd = positive(inputs.maxBudgetUsd ?? process.env['WCAG_DRIVE_MAX_BUDGET_USD'], 5, 'WCAG_DRIVE_MAX_BUDGET_USD');
   if (!maxBudgetUsd.ok) return maxBudgetUsd;
   const maxOracleRuns = positive(
-    process.env['WCAG_DRIVE_MAX_ORACLE_RUNS'],
+    inputs.maxOracleRuns ?? process.env['WCAG_DRIVE_MAX_ORACLE_RUNS'],
     DEFAULT_MAX_ORACLE_RUNS,
     'WCAG_DRIVE_MAX_ORACLE_RUNS',
   );
   if (!maxOracleRuns.ok) return maxOracleRuns;
+  const maxFixCalls = parseDriveMaxFixCalls(
+    inputs.maxFixCalls ?? process.env['WCAG_DRIVE_MAX_FIX_CALLS'],
+  );
+  if (!maxFixCalls.ok) return maxFixCalls;
+  if (!Number.isInteger(maxFixCalls.value) || maxFixCalls.value > 3) {
+    return { ok: false, reason: 'WCAG_DRIVE_MAX_FIX_CALLS must be an integer from 1 through 3' };
+  }
   // Read after the oracle cap, because the default is derived from it.
   const fixTimeoutMs = positive(
-    process.env['WCAG_DRIVE_FIX_TIMEOUT_MS'],
+    inputs.fixTimeoutMs ?? process.env['WCAG_DRIVE_FIX_TIMEOUT_MS'],
     defaultFixTimeoutMs(maxOracleRuns.value),
     'WCAG_DRIVE_FIX_TIMEOUT_MS',
   );
@@ -1427,12 +1759,27 @@ async function resolveDriveContext(inputs: DriveInputs): Promise<ContextResult> 
       budgetCapTokens: budgetCapTokens.value,
       maxBudgetUsd: maxBudgetUsd.value,
       maxOracleRuns: maxOracleRuns.value,
+      maxFixCalls: maxFixCalls.value,
       fixTimeoutMs: fixTimeoutMs.value,
-      claudeModel: process.env['WCAG_BOT_CLAUDE_MODEL']?.trim() || undefined,
+      providerId,
+      model,
       permissionMode,
+      runProjectTests: true,
       checkpointStore: new FileCheckpointStore(join(ledgerDir, 'driver-checkpoints')),
     },
   };
+}
+
+/** Parse the public fixer-call ceiling without rounding or widening it. */
+export function parseDriveMaxFixCalls(
+  raw: string | undefined,
+): { ok: true; value: number } | { ok: false; reason: string } {
+  const parsed = positive(raw, 3, 'WCAG_DRIVE_MAX_FIX_CALLS');
+  if (!parsed.ok) return parsed;
+  if (!Number.isInteger(parsed.value) || parsed.value > 3) {
+    return { ok: false, reason: 'WCAG_DRIVE_MAX_FIX_CALLS must be an integer from 1 through 3' };
+  }
+  return parsed;
 }
 
 function required(name: string): { ok: true; value: string } | { ok: false; reason: string } {
@@ -1531,7 +1878,10 @@ export function mapOracleArm(args: {
       failing: [
         {
           kind: 'oracle-inconclusive',
-          reason: arm.error ?? arm.evidence ?? 'acceptance harness could not decide',
+          // The arm can PASS while cross-arm G5 remains incomplete. In that
+          // case arm.evidence is reassuring but does not explain the aggregate
+          // refusal; preserve the harness headline that does.
+          reason: message ?? arm.error ?? arm.evidence ?? 'acceptance harness could not decide',
           acceptanceCode: code,
         },
       ],
@@ -1727,28 +2077,36 @@ function renderSeatStreams(streams: { readonly stdout: string; readonly stderr: 
   ];
 }
 
-function renderInvocationFailure(result: Exclude<ModelInvokeResult, { readonly ok: true }>): string {
+function renderInvocationFailure(
+  result: Exclude<ModelInvokeResult, { readonly ok: true }>,
+  providerId: string,
+): string {
   switch (result.kind) {
     case 'spawn-failed':
       // No streams to render: the process never started.
-      return `claude fixer failed to start: ${result.detail}`;
+      return `${providerId} fixer failed to start: ${result.detail}`;
     case 'timeout':
       return [
-        `claude fixer timed out after ${result.timeoutMs}ms (${result.killedWith})`,
+        `${providerId} fixer timed out after ${result.timeoutMs}ms (${result.killedWith})`,
+        ...renderSeatStreams(result),
+      ].join('\n');
+    case 'cancelled':
+      return [
+        `${providerId} fixer was cancelled (${result.killedWith})`,
         ...renderSeatStreams(result),
       ].join('\n');
     case 'output-unwrappable':
       return [
-        `claude fixer output could not be unwrapped: ${result.detail}`,
+        `${providerId} fixer output could not be unwrapped: ${result.detail}`,
         ...renderSeatStreams(result),
       ].join('\n');
     case 'nonzero-exit':
       return [
-        `claude fixer exited non-zero (code ${String(result.code)}, signal ${String(result.signal)})`,
+        `${providerId} fixer exited non-zero (code ${String(result.code)}, signal ${String(result.signal)})`,
         ...renderSeatStreams(result),
       ].join('\n');
     default:
-      return 'claude fixer failed';
+      return `${providerId} fixer failed`;
   }
 }
 

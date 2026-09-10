@@ -1,0 +1,50 @@
+{
+  "date": "2026-09-10",
+  "review": "R9 expanded-state-flips relationship correction",
+  "reviewer": {
+    "model": "gpt-5.6-terra",
+    "relationship": "independent intra-family review of Sol correction"
+  },
+  "reviewedCorrection": "docs/history/evidence/2026-09-09-m0-implementation/behavior-correction/r9-sol-correction.json",
+  "preservedRefutation": "docs/history/evidence/2026-09-09-m0-implementation/review-behavior/r9-luna-terra.json",
+  "verdict": "ACCEPTED",
+  "findings": [],
+  "originalCases": {
+    "multipleControls": "PASS review: the partial second controlled region produces FAIL with its selector in evidence.",
+    "explicitOverride": "PASS review: declared aria-controls remains authoritative and the unrelated explicit region cannot produce PASS.",
+    "ambiguousFallback": "PASS review: a fallback selector matching two regions is INCONCLUSIVE.",
+    "delayedRender": "PASS review: the 300 ms valid state/visibility update passes within the bounded 1.5 s polling window."
+  },
+  "additionalControl": {
+    "case": "same ID in another open shadow root",
+    "result": "INCONCLUSIVE: the control does not borrow the other root's target; the ID must resolve once within the trigger root."
+  },
+  "sourceAssessment": [
+    "Every whitespace-separated aria-controls token is resolved with CSS.escape within element.getRootNode() and must have exactly one match.",
+    "Initial and final region visibility both agree with aria-expanded before a PASS is possible.",
+    "params.region is a unique fallback only when aria-controls is absent."
+  ],
+  "checks": [
+    {
+      "command": "pnpm --filter @wcag-bot/a11y-verify exec vitest run test/expanded-state.test.ts test/adversarial-round8.test.ts test/adversarial-round9.test.ts test/g6-shadow.test.ts",
+      "result": "58 passed"
+    },
+    {
+      "command": "pnpm --filter @wcag-bot/a11y-verify typecheck && pnpm --filter @wcag-bot/assertion-spec typecheck",
+      "result": "passed"
+    },
+    {
+      "command": "pnpm --filter @wcag-bot/assertion-spec build && pnpm --filter @wcag-bot/a11y-verify build && node /tmp/r9-behavior-review.mjs",
+      "result": "passed; standalone cases returned pass, fail, fail, inconclusive, pass, pass as expected"
+    },
+    {
+      "command": "git diff --check -- packages/a11y-verify/src/gates/behavior.ts packages/assertion-spec/src/behavior-params.ts packages/a11y-verify/test/expanded-state.test.ts packages/a11y-verify/test/fixtures/expanded-state.html",
+      "result": "passed"
+    }
+  ],
+  "residualLimits": [
+    "Visibility uses Playwright isVisible and does not establish perceptual opacity semantics.",
+    "The scenario drives click and does not independently establish Space or Enter activation.",
+    "This is browser behavior evidence, not real assistive-technology verification."
+  ]
+}

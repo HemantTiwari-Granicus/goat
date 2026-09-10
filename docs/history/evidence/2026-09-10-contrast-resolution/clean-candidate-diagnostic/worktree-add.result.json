@@ -1,0 +1,10 @@
+{
+  "command": "git -C /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10 worktree add --detach /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-project-test-candidate-QJ8KbT e10c23e44689e1bc4ca47f35518df485ec8df584",
+  "cwd": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-10-contrast-resolution",
+  "startedAt": "2026-09-10T03:24:12.723Z",
+  "completedAt": "2026-09-10T03:24:13.000Z",
+  "durationMs": 276,
+  "status": 0,
+  "signal": null,
+  "error": null
+}

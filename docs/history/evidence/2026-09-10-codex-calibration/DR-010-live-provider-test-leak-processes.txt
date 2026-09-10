@@ -1,0 +1,33 @@
+captured_utc=2026-09-10T00:46:13Z
+process_group=54309
+54833     1 54309 Thu Sep 10 06:12:14 2026           03:59 /Users/shrinivas.shah/.local/share/cursor-agent/versions/2026.09.08-6caf4ff/node /Users/shrinivas.shah/.local/share/cursor-agent/versions/2026.09.08-6caf4ff/index.js worker-server
+54878 54833 54309 Thu Sep 10 06:12:14 2026           03:59 npm exec typescript-language-server --stdio    
+54949 54878 54309 Thu Sep 10 06:12:15 2026           03:58 node /Users/shrinivas.shah/.npm/_npx/94207acffe67148d/node_modules/.bin/typescript-language-server --stdio
+process_group=55899
+56402     1 55899 Thu Sep 10 06:12:39 2026           03:34 /Users/shrinivas.shah/.local/share/cursor-agent/versions/2026.09.08-6caf4ff/node /Users/shrinivas.shah/.local/share/cursor-agent/versions/2026.09.08-6caf4ff/index.js worker-server
+56485 56402 55899 Thu Sep 10 06:12:40 2026           03:33 npm exec typescript-language-server --stdio    
+56658 56485 55899 Thu Sep 10 06:12:40 2026           03:33 node /Users/shrinivas.shah/.npm/_npx/94207acffe67148d/node_modules/.bin/typescript-language-server --stdio
+process_group=57680
+58180     1 57680 Thu Sep 10 06:13:10 2026           03:03 /Users/shrinivas.shah/.local/share/cursor-agent/versions/2026.09.08-6caf4ff/node /Users/shrinivas.shah/.local/share/cursor-agent/versions/2026.09.08-6caf4ff/index.js worker-server
+58232 58180 57680 Thu Sep 10 06:13:11 2026           03:02 npm exec typescript-language-server --stdio    
+58442 58232 57680 Thu Sep 10 06:13:11 2026           03:02 node /Users/shrinivas.shah/.npm/_npx/94207acffe67148d/node_modules/.bin/typescript-language-server --stdio
+pid=54833
+p54833
+fcwd
+n/private/tmp/wcag-fix-agent-5fQlQq
+node    54833 shrinivas.shah   30u     unix 0x1c4ba9ee1df46bdf       0t0                     /Users/shrinivas.shah/.cursor/projects/private-tmp-wcag-fix-agent-5fQlQq/worker.sock
+pid=56402
+p56402
+fcwd
+n/private/tmp/wcag-fix-agent-CzGj9C
+node    56402 shrinivas.shah   30u     unix 0x8bd835a3a5a46182       0t0                     /Users/shrinivas.shah/.cursor/projects/private-tmp-wcag-fix-agent-CzGj9C/worker.sock
+pid=58180
+p58180
+fcwd
+n/private/tmp/wcag-fix-agent-djg2VI
+node    58180 shrinivas.shah   30u     unix  0x1d116ddadd31d0d       0t0                     /Users/shrinivas.shah/.cursor/projects/private-tmp-wcag-fix-agent-djg2VI/worker.sock
+
+cleanup_action=SIGTERM process groups 54309,55899,57680 only
+cleanup_verified_utc=2026-09-10T00:53:12Z
+remaining_owned_worker_pids=none
+excluded_from_cleanup=external Claude.app processes; pre-existing Cursor PID 16233

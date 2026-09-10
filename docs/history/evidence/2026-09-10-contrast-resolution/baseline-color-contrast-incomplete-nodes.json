@@ -1,0 +1,190 @@
+[
+  {
+    "target": [
+      ".dUiZYb > .sc-dcJsrX.cAptkf.Mos-ButtonContent > .sc-iGgWBk.jfpkkh.Mos-ButtonLabel"
+    ],
+    "ancestry": [
+      "html > body > div:nth-child(5) > div > div > form > div:nth-child(1) > div > div:nth-child(2) > div > div:nth-child(1) > span > button > div:nth-child(2) > div"
+    ],
+    "html": "<div class=\"sc-iGgWBk jfpkkh Mos-ButtonLabel\">Cancel</div>",
+    "checks": [
+      {
+        "id": "color-contrast",
+        "data": {
+          "contrastRatio": 0,
+          "fontSize": "10.5pt (14px)",
+          "fontWeight": "normal",
+          "messageKey": "bgGradient",
+          "expectedContrastRatio": "4.5:1"
+        },
+        "relatedNodes": [
+          {
+            "html": "<button class=\"MuiButtonBase-root M...\" tabindex=\"0\" type=\"button\" aria-label=\"Cancel\">",
+            "target": [
+              ".dUiZYb"
+            ],
+            "ancestry": [
+              "html > body > div:nth-child(5) > div > div > form > div:nth-child(1) > div > div:nth-child(2) > div > div:nth-child(1) > span > button"
+            ]
+          }
+        ],
+        "impact": "serious",
+        "message": "Element's background color could not be determined due to a background gradient"
+      }
+    ]
+  },
+  {
+    "target": [
+      ".Mui-focusVisible > .sc-dcJsrX.cAptkf.Mos-ButtonContent > .sc-iGgWBk.jfpkkh.Mos-ButtonLabel"
+    ],
+    "ancestry": [
+      "html > body > div:nth-child(5) > div > div > form > div:nth-child(1) > div > div:nth-child(2) > div > div:nth-child(2) > span > button > div:nth-child(2) > div"
+    ],
+    "html": "<div class=\"sc-iGgWBk jfpkkh Mos-ButtonLabel\">Save</div>",
+    "checks": [
+      {
+        "id": "color-contrast",
+        "data": {
+          "contrastRatio": 0,
+          "fontSize": "10.5pt (14px)",
+          "fontWeight": "normal",
+          "messageKey": "bgGradient",
+          "expectedContrastRatio": "4.5:1"
+        },
+        "relatedNodes": [
+          {
+            "html": "<button class=\"MuiButtonBase-root M...\" tabindex=\"0\" type=\"button\" aria-label=\"Save\">",
+            "target": [
+              ".Mui-focusVisible"
+            ],
+            "ancestry": [
+              "html > body > div:nth-child(5) > div > div > form > div:nth-child(1) > div > div:nth-child(2) > div > div:nth-child(2) > span > button"
+            ]
+          }
+        ],
+        "impact": "serious",
+        "message": "Element's background color could not be determined due to a background gradient"
+      }
+    ]
+  },
+  {
+    "target": [
+      "#required-input"
+    ],
+    "ancestry": [
+      "html > body > div:nth-child(5) > div > div > form > div:nth-child(2) > div > div > div:nth-child(1) > div > div > div > div > div:nth-child(2) > div > div > input:nth-child(1)"
+    ],
+    "html": "<input aria-invalid=\"false\" id=\"required-input\" required=\"\" aria-label=\"Required\" class=\"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input\" type=\"text\" value=\"ok\">",
+    "checks": [
+      {
+        "id": "color-contrast",
+        "data": {
+          "contrastRatio": 0,
+          "fontSize": "12.0pt (16px)",
+          "fontWeight": "normal",
+          "messageKey": "bgOverlap",
+          "expectedContrastRatio": "4.5:1"
+        },
+        "relatedNodes": [],
+        "impact": "serious",
+        "message": "Element's background color could not be determined because it is overlapped by another element"
+      }
+    ]
+  },
+  {
+    "target": [
+      "#email-input"
+    ],
+    "ancestry": [
+      "html > body > div:nth-child(5) > div > div > form > div:nth-child(2) > div > div > div:nth-child(2) > div > div > div > div:nth-child(1) > div:nth-child(2) > div > div > input:nth-child(1)"
+    ],
+    "html": "<input aria-invalid=\"true\" id=\"email-input\" aria-label=\"Email\" class=\"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input\" type=\"text\" value=\"bad\" data-g5-scope=\"1\">",
+    "checks": [
+      {
+        "id": "color-contrast",
+        "data": {
+          "contrastRatio": 0,
+          "fontSize": "12.0pt (16px)",
+          "fontWeight": "normal",
+          "messageKey": "bgOverlap",
+          "expectedContrastRatio": "4.5:1"
+        },
+        "relatedNodes": [],
+        "impact": "serious",
+        "message": "Element's background color could not be determined because it is overlapped by another element"
+      }
+    ]
+  },
+  {
+    "target": [
+      "#slow-input"
+    ],
+    "ancestry": [
+      "html > body > div:nth-child(5) > div > div > form > div:nth-child(2) > div > div > div:nth-child(3) > div > div > div > div > div:nth-child(2) > div > div > input:nth-child(1)"
+    ],
+    "html": "<input aria-invalid=\"false\" id=\"slow-input\" aria-label=\"Slow\" class=\"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input\" type=\"text\" value=\"\">",
+    "checks": [
+      {
+        "id": "color-contrast",
+        "data": {
+          "contrastRatio": 0,
+          "fontSize": "12.0pt (16px)",
+          "fontWeight": "normal",
+          "messageKey": "bgOverlap",
+          "expectedContrastRatio": "4.5:1"
+        },
+        "relatedNodes": [],
+        "impact": "serious",
+        "message": "Element's background color could not be determined because it is overlapped by another element"
+      }
+    ]
+  },
+  {
+    "target": [
+      "#number-input"
+    ],
+    "ancestry": [
+      "html > body > div:nth-child(5) > div > div > form > div:nth-child(2) > div > div > div:nth-child(4) > div > div > div > div > div:nth-child(2) > div > div > input:nth-child(1)"
+    ],
+    "html": "<input aria-invalid=\"false\" id=\"number-input\" aria-label=\"Number\" class=\"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input\" type=\"text\" value=\"\">",
+    "checks": [
+      {
+        "id": "color-contrast",
+        "data": {
+          "contrastRatio": 0,
+          "fontSize": "12.0pt (16px)",
+          "fontWeight": "normal",
+          "messageKey": "bgOverlap",
+          "expectedContrastRatio": "4.5:1"
+        },
+        "relatedNodes": [],
+        "impact": "serious",
+        "message": "Element's background color could not be determined because it is overlapped by another element"
+      }
+    ]
+  },
+  {
+    "target": [
+      "#url-input"
+    ],
+    "ancestry": [
+      "html > body > div:nth-child(5) > div > div > form > div:nth-child(2) > div > div > div:nth-child(5) > div > div > div > div > div:nth-child(2) > div > div > input:nth-child(1)"
+    ],
+    "html": "<input aria-invalid=\"false\" id=\"url-input\" aria-label=\"URL\" class=\"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input\" type=\"text\" value=\"\">",
+    "checks": [
+      {
+        "id": "color-contrast",
+        "data": {
+          "contrastRatio": 0,
+          "fontSize": "12.0pt (16px)",
+          "fontWeight": "normal",
+          "messageKey": "bgOverlap",
+          "expectedContrastRatio": "4.5:1"
+        },
+        "relatedNodes": [],
+        "impact": "serious",
+        "message": "Element's background color could not be determined because it is overlapped by another element"
+      }
+    ]
+  }
+]

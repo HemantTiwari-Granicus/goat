@@ -1,0 +1,46 @@
+▲ [WARNING] Cannot find base config file "@tsconfig/node20/tsconfig.json" [tsconfig.json]
+
+    ../../../../../jsconfig.json:2:12:
+      2 │   "extends": "@tsconfig/node20/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+stderr | src/__tests__/components/DataViewFilterText/DataViewFilterText.test.tsx > /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10/packages/mosaic/src/__tests__/components/DataViewFilterText > should throw if the comparison default provided is not in the list of valid comparisons
+Promise returned by `expect(actual).rejects.toThrow(expected)` was not awaited. Vitest currently auto-awaits hanging assertions at the end of the test, but this will cause the test to fail in Vitest 3. Please remember to await the assertion.
+    at /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10/packages/mosaic/src/__tests__/components/DataViewFilterText/DataViewFilterText.test.tsx:39:61
+
+stderr | src/__tests__/components/DataView/DataView.test.tsx > /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10/packages/mosaic/src/__tests__/components/DataView > should throw if an unknown view option is provided
+Promise returned by `expect(actual).rejects.toThrow(expected)` was not awaited. Vitest currently auto-awaits hanging assertions at the end of the test, but this will cause the test to fail in Vitest 3. Please remember to await the assertion.
+    at /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10/packages/mosaic/src/__tests__/components/DataView/DataView.test.tsx:255:54
+
+stderr | src/__tests__/components/DataView/DataView.test.tsx > /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10/packages/mosaic/src/__tests__/components/DataView > should throw if the display provided is not in the list of available displays
+Promise returned by `expect(actual).rejects.toThrow(expected)` was not awaited. Vitest currently auto-awaits hanging assertions at the end of the test, but this will cause the test to fail in Vitest 3. Please remember to await the assertion.
+    at /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10/packages/mosaic/src/__tests__/components/DataView/DataView.test.tsx:263:79
+
+stderr | src/__tests__/components/DataView/DataView.test.tsx > /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10/packages/mosaic/src/__tests__/components/DataView > should throw if any of the active columns provided is not in the columns list provided
+Promise returned by `expect(actual).rejects.toThrow(expected)` was not awaited. Vitest currently auto-awaits hanging assertions at the end of the test, but this will cause the test to fail in Vitest 3. Please remember to await the assertion.
+    at /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10/packages/mosaic/src/__tests__/components/DataView/DataView.test.tsx:271:53
+
+stderr | src/__tests__/components/DataView/DataViewDisplayGrid/DataViewDisplayGrid.test.tsx > /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10/packages/mosaic/src/__tests__/components/DataView/DataViewDisplayGrid > should throw if no grid column map is provided
+Promise returned by `expect(actual).rejects.toThrow(expected)` was not awaited. Vitest currently auto-awaits hanging assertions at the end of the test, but this will cause the test to fail in Vitest 3. Please remember to await the assertion.
+    at /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10/packages/mosaic/src/__tests__/components/DataView/DataViewDisplayGrid/DataViewDisplayGrid.test.tsx:46:52
+
+stderr | src/__tests__/components/DataView/DataViewColumDrawer/DataViewColumnDrawerColumn.test.tsx > /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10/packages/mosaic/src/__tests__/components/DataView/DataViewColumDrawer > should throw an error if the name of the column is not found amongst the list of all columns
+Promise returned by `expect(actual).rejects.toThrow(expected)` was not awaited. Vitest currently auto-awaits hanging assertions at the end of the test, but this will cause the test to fail in Vitest 3. Please remember to await the assertion.
+    at /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10/packages/mosaic/src/__tests__/components/DataView/DataViewColumDrawer/DataViewColumnDrawerColumn.test.tsx:36:42
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/__tests__/quality/types.test.ts > /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10/packages/mosaic/src/__tests__/quality/types.test.ts > Check types
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/__tests__/quality/types.test.ts:5:2
+      3| 
+      4| describe(__filename, function() {
+      5|  it("Check types", { timeout: 30_000 }, () => {
+       |  ^
+      6|   execSync("pnpm types", {
+      7|    stdio: "inherit",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

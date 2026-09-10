@@ -1,0 +1,102 @@
+{
+  "review": "R9 expanded-state-flips adversarial refutation",
+  "reviewer": {
+    "model": "gpt-5.6-terra",
+    "relationship": "different-model review of Luna implementation",
+    "independence": "intra-family"
+  },
+  "verdict": "REFUTED",
+  "reviewed_paths": [
+    "packages/a11y-verify/src/gates/behavior.ts",
+    "packages/assertion-spec/src/behavior-params.ts",
+    "packages/a11y-verify/test/expanded-state.test.ts",
+    "packages/a11y-verify/test/fixtures/expanded-state.html",
+    "packages/a11y-verify/test/adversarial-round9.test.ts"
+  ],
+  "findings": [
+    {
+      "id": "R9-REVIEW-1",
+      "severity": "false-pass",
+      "introduced_by_patch": true,
+      "location": "packages/a11y-verify/src/gates/behavior.ts:414-415,2001-2007",
+      "finding": "A multi-IDREF aria-controls value is reduced to its first ID. The gate passes after only that region changes, even while another explicitly controlled region remains hidden.",
+      "reproduction": {
+        "markup": "#multi aria-controls=\"multi-first multi-second\"; click changes aria-expanded false→true and reveals only #multi-first; #multi-second stays hidden",
+        "observed": "PASS: aria-expanded flipped false → true and [id=\"multi-first\"] is shown to match",
+        "expected": "FAIL or INCONCLUSIVE until every identified controlled region is resolved and agrees with the state"
+      }
+    },
+    {
+      "id": "R9-REVIEW-2",
+      "severity": "false-pass",
+      "introduced_by_patch": true,
+      "location": "packages/a11y-verify/src/gates/behavior.ts:413-415",
+      "finding": "params.region overrides an existing aria-controls relationship. This contradicts the bounded contract that explicit region is the fallback when aria-controls is absent, and lets a caller bypass a broken declared controlled region.",
+      "reproduction": {
+        "markup": "#precedence aria-controls=\"declared-bad\"; click changes aria-expanded false→true and reveals only #explicit-good; #declared-bad remains hidden",
+        "params": { "trigger": "#precedence", "region": "#explicit-good" },
+        "observed": "PASS: aria-expanded flipped false → true and #explicit-good is shown to match",
+        "expected": "Use aria-controls when present, or reject a conflicting explicit region; never pass from an unrelated override"
+      }
+    },
+    {
+      "id": "R9-REVIEW-3",
+      "severity": "false-pass",
+      "introduced_by_patch": true,
+      "location": "packages/a11y-verify/src/gates/behavior.ts:2010-2019",
+      "finding": "The new optional params.region accepts a selector that matches several regions and observeRegion silently checks only .first(). This broadens target ambiguity and can certify an unchecked region.",
+      "reproduction": {
+        "markup": "#ambiguous has no aria-controls; two .ambiguous-panel elements start hidden; click changes aria-expanded false→true and reveals only the first",
+        "params": { "trigger": "#ambiguous", "region": ".ambiguous-panel" },
+        "observed": "PASS: aria-expanded flipped false → true and .ambiguous-panel is shown to match",
+        "expected": "INCONCLUSIVE for a non-unique explicit selector, or evaluate every matched region with an explicit multi-region contract"
+      }
+    },
+    {
+      "id": "R9-REVIEW-4",
+      "severity": "false-fail",
+      "introduced_by_patch": true,
+      "location": "packages/a11y-verify/src/gates/behavior.ts:419-421,462-465; settle at 1987-1991",
+      "finding": "The one 150 ms sample can precede a valid asynchronous render. The new final-region requirement then reports a component failure instead of waiting for a stable visibility result or abstaining.",
+      "reproduction": {
+        "markup": "#late aria-controls=\"late-panel\"; click changes aria-expanded false→true immediately and removes late-panel.hidden after 300 ms",
+        "observed": "FAIL: [id=\"late-panel\"] is not visible but aria-expanded says \"true\"",
+        "expected": "Wait for the expected visibility state with a bounded timeout, or return INCONCLUSIVE when timing prevents an observation"
+      }
+    }
+  ],
+  "verified_cases": [
+    {
+      "case": "correct collapse",
+      "markup": "aria-expanded true, visible aria-controls target; click changes both to false/hidden",
+      "observed": "PASS"
+    },
+    {
+      "case": "open shadow-root disclosure",
+      "markup": "trigger and aria-controls target in one open shadow root; click changes both",
+      "observed": "PASS"
+    },
+    {
+      "case": "focused patch tests",
+      "command": "pnpm exec vitest run test/expanded-state.test.ts test/adversarial-round8.test.ts test/adversarial-round9.test.ts",
+      "observed": "3 files, 41 tests passed"
+    }
+  ],
+  "residual_scope": [
+    {
+      "case": "keyboard activation",
+      "status": "not a defect in this patch",
+      "reason": "expanded-state-flips intentionally drives a click. It does not establish Space/Enter activation independently; that belongs to a separately named keyboard scenario."
+    },
+    {
+      "case": "perceptual opacity",
+      "status": "preexisting predicate limit",
+      "reason": "The scenario uses Playwright isVisible; opacity:0 can still be reported visible. This was present in the controls-backed path before R9 and is not caused by the optional region parameter."
+    }
+  ],
+  "artifacts": {
+    "scratch_fixture": "/tmp/r9-behavior-review.html",
+    "scratch_runner": "/tmp/r9-behavior-review.mjs",
+    "command": "node /tmp/r9-behavior-review.mjs"
+  }
+}

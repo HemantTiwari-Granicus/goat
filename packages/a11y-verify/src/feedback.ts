@@ -11,12 +11,23 @@ import type { VerifyResult } from './types.js';
  * Never emit a bare count.
  */
 export function formatFeedback(result: VerifyResult): string {
+  const baselineLimitations = () =>
+    result.regression.baselineLimitations.length === 0
+      ? []
+      : [
+          `\n! ${result.regression.baselineLimitations.length} unchanged baseline limitation(s) remain; ` +
+            'these were not counted as new regressions:',
+          ...result.regression.baselineLimitations.slice(0, 10).map(
+            (v) => `    ${v.reason}: ${v.ruleId} at ${v.fingerprint}`,
+          ),
+        ];
   if (result.verdict === 'PASS') {
     // The same three-state honesty the verdict now carries. This line used to
     // claim "with no regression" on runs where no regression gate existed.
-    return result.regression.measured
+    const message = result.regression.measured
       ? 'All assertions passed, and the regression check found nothing new.'
       : 'All assertions passed. No regression check ran on this run — nothing compared this page before and after.';
+    return [message, ...baselineLimitations()].join('\n');
   }
 
   const out: string[] = [];
@@ -24,6 +35,7 @@ export function formatFeedback(result: VerifyResult): string {
   if (result.verdict === 'INCONCLUSIVE') {
     out.push('VERIFICATION INCONCLUSIVE — this is not a code failure. Do not retry.');
     out.push(...result.reasons.map((r) => `  · ${r}`));
+    out.push(...baselineLimitations());
     return out.join('\n');
   }
 
@@ -37,6 +49,7 @@ export function formatFeedback(result: VerifyResult): string {
   if (failed.length === 0) {
     out.push('VERIFICATION FAILED with no per-assertion detail:');
     out.push(...result.reasons.map((r) => `  · ${r}`));
+    out.push(...baselineLimitations());
     return out.join('\n');
   }
 
@@ -78,6 +91,7 @@ export function formatFeedback(result: VerifyResult): string {
     );
     for (const v of r.unresolvedIncomplete.slice(0, 10)) out.push(`    ${v.ruleId} at ${v.fingerprint}`);
   }
+  out.push(...baselineLimitations());
 
   return out.join('\n');
 }

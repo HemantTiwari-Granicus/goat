@@ -1,0 +1,88 @@
+{
+  "schema": "wcag.mosaic.host-acceptance-provenance/v1",
+  "attempt": 1,
+  "maxRuns": 3,
+  "startedAt": "2026-09-10T03:04:47.674Z",
+  "target": {
+    "path": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10",
+    "baseline": "d088069214f0b70e2fdd34b506132b81d180d401",
+    "candidate": "e10c23e44689e1bc4ca47f35518df485ec8df584",
+    "candidateClean": true,
+    "baselineFormSha256": "dea2512de7925f015accb6f4848182411c2d7bc01380dea31b3460eb1c426c23",
+    "candidateFormSha256": "0bfba86536a15ff8c8300cb3d60f48bd9d15dd3d878756651ed773945c463ee5",
+    "candidateFocusTestSha256": "3573852fb78c2390680ec652508b91901b71c1bae7e01ecc3a5ceb6d4267da44"
+  },
+  "spec": {
+    "path": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-10-codex-calibration/MOS-1910/spec.json",
+    "sha256": "fa965e8c6fb33cb3ccc5fea189f6ca3b3400af89c4a1c9c1bbc88c185da7d737"
+  },
+  "immutableInputs": [
+    {
+      "path": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-10-codex-calibration/MOS-1910/parameter-facts.json",
+      "expectedSha256": "fab92f6cee63cc3736a5c226684a9a287883a3f0f8d98f6fc692be64f22b330c",
+      "actualSha256": "fab92f6cee63cc3736a5c226684a9a287883a3f0f8d98f6fc692be64f22b330c"
+    },
+    {
+      "path": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-10-codex-calibration/MOS-1910/parameter-facts-keyboard-invalid-email.json",
+      "expectedSha256": "2d42e32e71facabdb394aa6c7fb6040d6b8ef4b8f8bab87e12da98e88413d20c",
+      "actualSha256": "2d42e32e71facabdb394aa6c7fb6040d6b8ef4b8f8bab87e12da98e88413d20c"
+    },
+    {
+      "path": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-10-codex-calibration/MOS-1910/accepted-drive-input.json",
+      "expectedSha256": "d130713c18e84a4f231ac4666f5405bec1f9d1feb99932922d92b4630c9b9bea",
+      "actualSha256": "d130713c18e84a4f231ac4666f5405bec1f9d1feb99932922d92b4630c9b9bea"
+    }
+  ],
+  "verifier": {
+    "version": "oracle-46092af7fabe",
+    "axeEngine": {
+      "name": "axe-core",
+      "version": "4.13.0",
+      "sourceSha256": "21f1c9ce363ff394c7064446c787b99d21a7bb5332422cb6a5fda6bbfaff5be5"
+    }
+  },
+  "botFiles": {
+    "packages/a11y-verify/src/axe-engine.ts": "83baf5e13f15f2a0504baa87c652b063de715a3ab1139d6ab327157e4455b872",
+    "packages/a11y-verify/src/gates/rules.ts": "993a293e2bdeaa965bafbc72136b032716b9b780ec1b3f113f10b3bdfb623f47",
+    "packages/a11y-verify/src/gates/regression.ts": "ca2a0a70c468abee94e8d8c9f42b0873bb647099482537b8eab4475ce9fef3aa",
+    "packages/a11y-verify/src/standard-gates.ts": "4fcb75b9073a42b3208713ef86860d7ae97bb91c11a76ccbd1aa83aff29f9b83",
+    "packages/a11y-verify/dist/axe-engine.js": "d03a3bf7efdf5c01aa81205a877d6e61dbd72984e6c5ec07f84e630e6774ed8d",
+    "packages/a11y-verify/dist/gates/rules.js": "62dc425173dcc3597f1b8e91f3799b9f9b6894786e9925a076422c24cf5da2f7",
+    "packages/a11y-verify/dist/gates/regression.js": "35a37ffdd81a919c779fc86cac413d7d23127c98f0a863f44e03d892870fdb36",
+    "packages/a11y-verify/dist/standard-gates.js": "6c0d60d874ba215f6948d03e0b4dffac49067666fea429810df7535a632ac896"
+  },
+  "projectTests": {
+    "baseline": {
+      "command": "pnpm --filter @simpleview/sv-mosaic test",
+      "cwd": "/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-project-test-baseline-KUFedf",
+      "status": 0,
+      "signal": null,
+      "error": null
+    },
+    "candidate": {
+      "command": "pnpm --filter @simpleview/sv-mosaic test",
+      "cwd": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10",
+      "status": 0,
+      "signal": null,
+      "error": null
+    }
+  },
+  "completedAt": "2026-09-10T03:04:47.705Z",
+  "invocationError": "--spec substrate.harnessUrl (http://localhost:10021/iframe.html?id=components-form--validators&viewMode=story) does not match the URL computed from --port/--story/--args (http://localhost:10025/iframe.html?id=components-form--validators&viewMode=story) — recompile the spec against these exact flags (eval/mosaic/compile-spec.mjs takes the same --port/--story/--args), or change the flags to match.",
+  "observed": {
+    "baselineFocus": null,
+    "candidateFocus": null,
+    "baselineEngine": null,
+    "candidateEngine": null
+  },
+  "integrityFailures": [
+    "acceptance threw: --spec substrate.harnessUrl (http://localhost:10021/iframe.html?id=components-form--validators&viewMode=story) does not match the URL computed from --port/--story/--args (http://localhost:10025/iframe.html?id=components-form--validators&viewMode=story) — recompile the spec against these exact flags (eval/mosaic/compile-spec.mjs takes the same --port/--story/--args), or change the flags to match.",
+    "baseline verifier identity mismatch",
+    "candidate verifier identity mismatch",
+    "baseline axe engine identity mismatch",
+    "candidate axe engine identity mismatch",
+    "baseline focus outcome was missing, expected fail",
+    "candidate focus outcome was missing, expected pass"
+  ],
+  "logs": []
+}

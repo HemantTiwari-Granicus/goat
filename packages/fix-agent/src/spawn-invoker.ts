@@ -149,6 +149,7 @@ export function createSpawnInvoker(spec: SpawnInvokerSpec): ModelInvoker {
       });
 
       const release = (): void => {
+        invocation.signal?.removeEventListener('abort', abort);
         for (const event of ['exit', 'close', 'error'] as const) child.removeAllListeners(event);
         child.on('error', () => {});
         child.stdin?.removeAllListeners('error');
@@ -176,6 +177,7 @@ export function createSpawnInvoker(spec: SpawnInvokerSpec): ModelInvoker {
 
       let killedWith: 'SIGTERM' | 'SIGKILL' = 'SIGTERM';
       let timedOut = false;
+      let cancelled = false;
       let exited = false;
       let exitCode: number | null = null;
       let exitSignal: NodeJS.Signals | null = null;
@@ -184,6 +186,18 @@ export function createSpawnInvoker(spec: SpawnInvokerSpec): ModelInvoker {
 
       const settleFromExit = (): void => {
         const observed = spec.observe(stdout);
+        if (cancelled) {
+          finish({
+            ok: false,
+            kind: 'cancelled',
+            stdout,
+            stderr,
+            reply: observed.reply,
+            telemetry: observed.telemetry,
+            killedWith,
+          });
+          return;
+        }
         if (timedOut) {
           finish({
             ok: false,
@@ -243,6 +257,21 @@ export function createSpawnInvoker(spec: SpawnInvokerSpec): ModelInvoker {
         killTimer.unref?.();
       }, invocation.timeoutMs);
       timer.unref?.();
+
+      const abort = (): void => {
+        if (settled || cancelled) return;
+        cancelled = true;
+        killGroup('SIGTERM');
+        killTimer = setTimeout(() => {
+          if (exited) return;
+          killedWith = 'SIGKILL';
+          killGroup('SIGKILL');
+          drainThenSettle();
+        }, graceMs);
+        killTimer.unref?.();
+      };
+      invocation.signal?.addEventListener('abort', abort, { once: true });
+      if (invocation.signal?.aborted) abort();
 
       child.on('error', (error: NodeJS.ErrnoException) => {
         finish({

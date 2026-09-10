@@ -1,0 +1,142 @@
+{
+  "inspectedOn": "2026-09-10",
+  "kind": "static-source-and-artifact-inspection",
+  "runtimeCapture": false,
+  "nvda": {
+    "commit": "4c2ce75b592fa78e0ddf786d31fa492202f31ff5",
+    "clean": true,
+    "vocabularySnapshotByteMatch": true,
+    "files": [
+      {
+        "path": "source/speech/speech.py",
+        "sha256": "31d086241b49f3f77ae11e3b4152884cbc1391675e451abc7411ead427c7a113"
+      },
+      {
+        "path": "source/browseMode.py",
+        "sha256": "0cb71b89a2b2ed148ea7425ab035abdfd3981c823d90caac9903a62db4ee1f23"
+      },
+      {
+        "path": "tests/system/libraries/SystemTestSpy/speechSpySynthDriver.py",
+        "sha256": "424cfcdb6c7566d2627bf27e88be266b3c94c5e0cb98dc480b5a51ba2374f890"
+      }
+    ]
+  },
+  "jaws": {
+    "pin": "jaws@J2026.2608.25.400",
+    "bootstrapperSha256": "c06c7f102e9a44c84a6e7cf84505ab79411a1066d380a59ea729547a491933ed",
+    "manifestSha256": "a62cdce8a7a47fddc61ae40e28efeb3d29a454d5b982b7dcc7ffb18ddfe244b6",
+    "payloads": [
+      {
+        "file": "JAWSBase.msi",
+        "size": 165044224,
+        "sha512": "d99a7eb8e936469a65e3b106f35be6c9a337766911611231b3546d5d64be3458b9772cb61a6bdd8cc626ac2885c289718f4f018d17e9d8455be19d119d668a07",
+        "manifestMatch": true,
+        "url": "https://software.vfo.digital/JAWS/2026/2026.2608.25.400/CE91C3D2-8EB2-4BA1-8C0E-BC2A974F66B1/enu/x64/JAWSBase.msi"
+      },
+      {
+        "file": "JAWSLanguage.msi",
+        "size": 9490432,
+        "sha512": "df4b1b0cd7832faf00d972b245ba7b7c7f353bbf1995aff6615f716a93a9c79137983ad92db705fce09aefbd87d34a5f4a50b128cbd03d540a59f2c8d8731ba5",
+        "manifestMatch": true,
+        "url": "https://software.vfo.digital/JAWS/2026/2026.2608.25.400/CE91C3D2-8EB2-4BA1-8C0E-BC2A974F66B1/enu/x64/JAWSLanguage.msi"
+      }
+    ],
+    "artifactSnapshotByteMatch": true,
+    "artifacts": {
+      "Default.JCF": {
+        "sha256": "91ac4a8be322cd92b0bfe25f18872298434e09ff68230698c8095642ac68df3b",
+        "shipsAt": "SETTINGS/enu/Default.JCF"
+      },
+      "FsDomSrv.enu": {
+        "sha256": "1a88210355d107a1e0ccde0483a25f1c1a1fb021adeab5f62b645883790b3950",
+        "shipsAt": "JAWS/2026/FsDomSrv.enu"
+      },
+      "HJConst.JSH": {
+        "sha256": "e5296b8b5d3302cf9c846a92b982887807a21f90091d91b86e62944fabbacfe6",
+        "shipsAt": "JAWS/2026/Scripts/HJConst.JSH"
+      },
+      "TutorialHelp.jsm": {
+        "sha256": "09aed3b57bbb489db2d2931622736c124f531637f1eb5ceb2f685c0a1a3c9392",
+        "shipsAt": "JAWS/2026/Scripts/TutorialHelp.jsm"
+      },
+      "TutorialHelp.jss": {
+        "sha256": "a9f0e0e94a2a7964d73ac726033850f1d4f7e6fd60b57bff9a3d8e4662e29dc7",
+        "shipsAt": "JAWS/2026/Scripts/TutorialHelp.jss"
+      },
+      "common.jsm": {
+        "sha256": "1cb2ea16f082ff9cdc126865304015be6e31fe1b80d78d88706177a06cfbdf4b",
+        "shipsAt": "JAWS/2026/Scripts/common.jsm"
+      },
+      "jfw.exe": {
+        "sha256": "2244a0c08f2db5dfe33620eab23805e88980efd9269c6d637f2a868bbf3b4ec9",
+        "shipsAt": "JAWS/2026/jfw.exe"
+      },
+      "virtual.jsi": {
+        "sha256": "4b656641fc1cbe27a228ef4ac3c2e9beb0eb4d9841d660dc752820f17095d8c4",
+        "shipsAt": "SETTINGS/enu/PersonalizedSettings/virtual.jsi"
+      }
+    },
+    "extraction": "7zz x bootstrapper 0; msiextract each MSI; extract-jaws-artifacts.py over extraction root",
+    "limitation": "Manifest hash/size verification performed; Authenticode signature chain was not independently validated in this session. Reader was not executed."
+  },
+  "voiceover": {
+    "osVersion": "26.6.2",
+    "osBuild": "25G83",
+    "safariVersion": "26.6.2",
+    "safariBuild": "21624.5.1.11.3",
+    "resources": [
+      {
+        "path": "/System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/SCRGeneral.loctable",
+        "sha256": "4598356a0d0c954babf57aad02dde2ca5f57cc6e776b5d4459cc4d5844f9ff07",
+        "languageKey": "en",
+        "entryCount": 452,
+        "selectedStrings": {
+          "required": "required",
+          "checked": "checked",
+          "unchecked": "unchecked",
+          "dimmed": "dimmed"
+        }
+      },
+      {
+        "path": "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/RoleDescriptions.loctable",
+        "sha256": "4380149a89c930c28fe4942ae0816315c1bfd4e4fbe0927a15cef457d807ddf9",
+        "languageKey": "English",
+        "entryCount": 139,
+        "selectedStrings": {
+          "AXCheckBox": "checkbox",
+          "AXTextField": "text field",
+          "AXImage": "image",
+          "AXButton:AXToggle": "toggle button"
+        }
+      },
+      {
+        "path": "/System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/en.lproj/Localizable.strings",
+        "sha256": "3110f1236cec16d625c43002976c065321b77704d7f73de7ed708b4158944a96",
+        "languageKey": null,
+        "entryCount": 748,
+        "selectedStrings": {
+          "heading": "heading",
+          "web dialog": "web dialog",
+          "web alert dialog": "web alert dialog"
+        }
+      }
+    ],
+    "limitation": "Installed OS differs from PIN_VOICEOVER. Resource strings establish existence only, not utterance composition or runtime behavior. No settings changed."
+  },
+  "webkit": {
+    "commit": "965bde9fd2a8a6aba855793ba4a94816228b56f3",
+    "installedSafariSourceMatchEstablished": false,
+    "files": [
+      {
+        "path": "Source/WebCore/accessibility/mac/AXObjectCacheMac.mm",
+        "sha256": "589f8bdcd67fdfcff20f0b216e6d2cd96620b29508846cf6c7dfcbb8c2e4ee83",
+        "url": "https://github.com/WebKit/WebKit/blob/965bde9fd2a8a6aba855793ba4a94816228b56f3/Source/WebCore/accessibility/mac/AXObjectCacheMac.mm"
+      },
+      {
+        "path": "Source/WebCore/accessibility/mac/WebAccessibilityObjectWrapperMac.mm",
+        "sha256": "47a7b1e90fbb7666304fb5257e971b382f4ada05d4e7827816be0daadfc80273",
+        "url": "https://github.com/WebKit/WebKit/blob/965bde9fd2a8a6aba855793ba4a94816228b56f3/Source/WebCore/accessibility/mac/WebAccessibilityObjectWrapperMac.mm"
+      }
+    ]
+  }
+}

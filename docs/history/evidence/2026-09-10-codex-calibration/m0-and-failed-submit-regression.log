@@ -1,0 +1,38 @@
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/a11y-verify
+
+ ✓ test/standard-gates.test.ts (7 tests) 5ms
+ ✓ test/contrast-simulator.test.ts (11 tests) 525ms
+ ✓ test/setup-fill.test.ts (5 tests) 796ms
+ ✓ test/adversarial-round9.test.ts (29 tests) 3004ms
+   ✓ the executed false-PASS: escape-closes retargeting to the spec target > still decides the same page correctly when the param the scenario reads is used  1696ms
+   ✓ the reverse key follows the axis actually being driven > passes a correct ArrowRight/ArrowLeft toolbar  323ms
+ ✓ test/regression-g5.test.ts (25 tests) 3782ms
+   ✓ identity survives the attack that blocked this gate > gives ONE key for an unchanged element across sibling insertion  479ms
+ ✓ test/behavior.test.ts (24 tests) 5555ms
+   ✓ dialog behaviour > confirms focus enters the dialog and returns to the invoker  341ms
+   ✓ review regressions > produces the same verdict regardless of assertion order  483ms
+   ✓ D11 residual — an async trap that reasserts itself > reports FAIL, and reports it on every run  2210ms
+ ✓ test/expanded-state.test.ts (17 tests) 10560ms
+   ✓ expanded-state-flips region correlation > fails when an explicit region stays hidden after aria-expanded becomes true  1692ms
+   ✓ expanded-state-flips region correlation > fails when only one of multiple controlled regions follows the state  1755ms
+   ✓ expanded-state-flips region correlation > does not let an explicit fallback override a declared relationship  1704ms
+   ✓ expanded-state-flips region correlation > waits for a valid delayed region update  380ms
+   ✓ expanded-state-flips region correlation > fails an invalid final boolean state  1720ms
+   ✓ expanded-state-flips region correlation > fails when the boolean state does not change  1709ms
+ ✓ test/failed-submit-focus.test.ts (14 tests) 13675ms
+   ✓ failed-submit-focuses-first-error > fails when validation exposes errors but focus stays on Save  1548ms
+   ✓ failed-submit-focuses-first-error > fails when focus lands on a later invalid field  1548ms
+   ✓ failed-submit-focuses-first-error > fails when a wrapper rather than the exact invalid field receives focus  1558ms
+   ✓ failed-submit-focuses-first-error > waits for delayed validation and focus instead of sampling once  427ms
+   ✓ failed-submit-focuses-first-error > fails when focus only visits the first error briefly and escapes  1540ms
+   ✓ failed-submit-focuses-first-error > fails rather than passing a no-error submit arm  1523ms
+   ✓ failed-submit-focuses-first-error > fails when the nominated target is hidden and therefore not eligible  1566ms
+   ✓ failed-submit-focuses-first-error > fails when orderedFields omits an earlier visible invalid field  1520ms
+   ✓ failed-submit-focuses-first-error > fails when Enter moves focus over stale invalid state without activating Save  1534ms
+
+ Test Files  8 passed (8)
+      Tests  132 passed (132)
+   Start at  02:56:42
+   Duration  14.31s (transform 241ms, setup 0ms, collect 2.82s, tests 37.90s, environment 1ms, prepare 447ms)
+

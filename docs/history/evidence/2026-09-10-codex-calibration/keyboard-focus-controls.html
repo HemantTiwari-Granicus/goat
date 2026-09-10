@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <title>Keyboard focus-after-submit calibration controls</title>
+    <style>
+      body { color: #111; background: #fff; font: 18px/1.5 system-ui, sans-serif; max-width: 56rem; margin: 2rem auto; }
+      section { border: 1px solid #777; margin: 1rem 0; padding: 1rem; }
+      [hidden] { display: none; }
+      :focus-visible { outline: 3px solid #005fcc; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <h1>Keyboard focus-after-submit controls</h1>
+    <p>Each case starts by focusing its visible submit button. It never relies on document-body focus.</p>
+
+    <section aria-labelledby="tab-heading">
+      <h2 id="tab-heading">Known-good ordinary Tab order</h2>
+      <button id="tab-start" type="button">Tab start</button>
+      <button id="tab-one" type="button">Tab one</button>
+      <button id="tab-two" type="button">Tab two</button>
+    </section>
+
+    <section aria-labelledby="good-heading">
+      <h2 id="good-heading">Known-good keyboard submit</h2>
+      <form id="good-form">
+        <label for="good-input">Search</label>
+        <input id="good-input" name="search" value="library" />
+        <button id="good-submit" type="submit">Submit good search</button>
+      </form>
+      <div id="good-result" tabindex="-1" hidden>Good search results, 1 item</div>
+    </section>
+
+    <section aria-labelledby="bad-heading">
+      <h2 id="bad-heading">Known-broken keyboard submit</h2>
+      <form id="bad-form">
+        <label for="bad-input">Search</label>
+        <input id="bad-input" name="search" value="library" />
+        <button id="bad-submit" type="submit">Submit broken search</button>
+      </form>
+      <div id="bad-result" tabindex="-1" hidden>Broken search results, 1 item</div>
+    </section>
+
+    <section aria-labelledby="error-heading">
+      <h2 id="error-heading">Known-good failed-submit error focus</h2>
+      <form id="error-good-form" novalidate>
+        <label for="error-good-first">First required value</label>
+        <input id="error-good-first" aria-describedby="error-good-first-message" />
+        <p id="error-good-first-message" hidden>First required value is required.</p>
+        <label for="error-good-second">Second required value</label>
+        <input id="error-good-second" aria-describedby="error-good-second-message" />
+        <p id="error-good-second-message" hidden>Second required value is required.</p>
+        <button id="error-good-submit" type="submit">Save good form</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="error-bad-heading">
+      <h2 id="error-bad-heading">Known-broken failed-submit error focus</h2>
+      <form id="error-bad-form" novalidate>
+        <label for="error-bad-first">First required value</label>
+        <input id="error-bad-first" aria-describedby="error-bad-first-message" />
+        <p id="error-bad-first-message" hidden>First required value is required.</p>
+        <label for="error-bad-second">Second required value</label>
+        <input id="error-bad-second" aria-describedby="error-bad-second-message" />
+        <p id="error-bad-second-message" hidden>Second required value is required.</p>
+        <button id="error-bad-submit" type="submit">Save broken form</button>
+      </form>
+    </section>
+
+    <script>
+      window.__keyboardCalibrationEvents = [];
+      const log = (event) => window.__keyboardCalibrationEvents.push(event);
+      document.getElementById('good-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const result = document.getElementById('good-result');
+        result.hidden = false;
+        result.focus();
+        log({ case: 'good', submitted: true, active: document.activeElement.id, resultHidden: result.hidden });
+      });
+      document.getElementById('bad-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const result = document.getElementById('bad-result');
+        result.hidden = false;
+        // Deliberately missing `result.focus()`: the result renders but a keyboard
+        // user is still on Submit and receives no programmatic focus transition.
+        log({ case: 'bad', submitted: true, active: document.activeElement.id, resultHidden: result.hidden });
+      });
+      const revealErrors = (kind, focusFirst) => {
+        const first = document.getElementById(`error-${kind}-first`);
+        const second = document.getElementById(`error-${kind}-second`);
+        for (const input of [first, second]) input.setAttribute('aria-invalid', 'true');
+        for (const message of document.querySelectorAll(`#error-${kind}-form p`)) message.hidden = false;
+        if (focusFirst) first.focus();
+        log({ case: `error-${kind}`, submitted: true, active: document.activeElement.id, firstInvalid: first.getAttribute('aria-invalid'), secondInvalid: second.getAttribute('aria-invalid') });
+      };
+      document.getElementById('error-good-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        revealErrors('good', true);
+      });
+      document.getElementById('error-bad-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        revealErrors('bad', false);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,470 @@
+result:
+  expand: "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations"
+  id: "1520757"
+  self: "https://jira.granicus.com/rest/api/2/issue/1520757"
+  key: MOS-1910
+  fields:
+    summary: "Form: focus first errored field (inputRef) when moveToError fires on submit failure"
+    attachment: []
+    resolutiondate: null
+    description: "When a user submits a form with validation errors, the Form component scrolls the first errored field into view but does not move keyboard focus to it. Screen reader users never hear the error announced, and keyboard users must Tab backwards from the Submit button to find the problem.\n\nThis breaks WCAG SC 3.3.1 Error Identification (Level A). The supporting technique (SCR32) requires programmatic focus movement to the errored field or an error summary so assistive technology can announce it immediately.\n\nThe fix is a one-line addition to the moveToError useEffect in Form.tsx. After the existing scrollTo call, call mount.inputRef?.focus(). A window.requestAnimationFrame wrapper (matching the pattern already used in the autoFocus effect) should be used to ensure the scroll animation does not race with the focus call.\n\nFile to change:\n  containers/mosaic/src/components/Form/Form.tsx\n  Inside the useEffect that checks moveToError (around line 104–132), after scrollTo({ target: mount.fieldRef }), add:\n    window.requestAnimationFrame(() => { mount.inputRef?.focus(); });\n\nThis change benefits every Form consumer automatically. No Apex-side changes are needed if this is implemented in Mosaic.\n\nReference: DMSMVR-4203"
+    comment:
+      comments[1]:
+        - self: "https://jira.granicus.com/rest/api/2/issue/1520757/comment/3293189"
+          id: "3293189"
+          author:
+            self: "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com"
+            name: shrinivas.shah@granicus.com
+            key: JIRAUSER43921
+            emailAddress: shrinivas.shah@granicus.com
+            avatarUrls:
+              "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093"
+              "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093"
+              "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093"
+              "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+            displayName: Shri GOPAL SHAH
+            active: true
+            timeZone: America/Chicago
+          body: "*Backlog refinement — 2026-08-31 — Apex WCAG blocker batch*\n\n*Sequence position:* 4 of 7 — Form bundle with MOS-1911 (4 pts combined).\n\n*Unblocks:* Contributes to DMSMVR-4203 (Ready, 1 pt). That Apex ticket needs BOTH this and MOS-1911 — finishing either one alone releases nothing.\n\n*Sequencing / conflicts:* Linked as relates to MOS-1911. Different files (Form.tsx effect vs. SideNav types/props), so they can run in parallel, but ship them in the same sv-mosaic release or DMSMVR-4203 stays blocked.\n\n*Acceptance criteria*\n# In the {{moveToError}} useEffect in Form/Form.tsx (around lines 104-132), after {{scrollTo({ target: mount.fieldRef })}}, focus moves programmatically: {{window.requestAnimationFrame(() => { mount.inputRef?.focus(); });}}\n# The requestAnimationFrame wrapper matches the existing autoFocus effect so the focus call does not race the scroll animation.\n# On a failed submit, a screen reader announces the first errored field; a keyboard user does not have to Tab backwards from Submit.\n# Satisfies WCAG technique SCR32. No Apex-side change required.\n\nBatch context: this ticket is one of 12 sv-mosaic tickets that block a [High] severity Apex (DMSMVR) accessibility ticket. None can be worked around on the Apex side; the fix reaches Apex only through a version bump of @simpleview/sv-mosaic (Apex currently pins 46.1.0).\nQuery the whole batch with: {{project = MOS AND labels = apex-wcag-blocker}}\nPriority raised Medium -> High to reflect the blocked Apex work. Epic: MOS-1721."
+          updateAuthor:
+            self: "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com"
+            name: shrinivas.shah@granicus.com
+            key: JIRAUSER43921
+            emailAddress: shrinivas.shah@granicus.com
+            avatarUrls:
+              "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093"
+              "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093"
+              "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093"
+              "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+            displayName: Shri GOPAL SHAH
+            active: true
+            timeZone: America/Chicago
+          created: "2026-08-31T08:41:23.376+0000"
+          updated: "2026-08-31T08:41:23.376+0000"
+      maxResults: 1000
+      total: 1
+      startAt: 0
+    issuelinks[4]:
+      - id: "1870660"
+        self: "https://jira.granicus.com/rest/api/2/issueLink/1870660"
+        outwardIssue:
+          id: "1419463"
+          key: DMSMVR-4203
+          self: "https://jira.granicus.com/rest/api/2/issue/1419463"
+          fields:
+            summary: "[High] Screen Reader - Accounts > Create New > Account Details"
+            status:
+              self: "https://jira.granicus.com/rest/api/2/status/10015"
+              description: "The work item's scope, requirements and UACs is/are defined and the work item is ready to be picked up for work in an active sprint or from the backlog."
+              iconUrl: "https://jira.granicus.com/images/icons/statuses/generic.png"
+              name: Ready
+              id: "10015"
+              statusCategory:
+                self: "https://jira.granicus.com/rest/api/2/statuscategory/2"
+                id: 2
+                key: new
+                colorName: default
+                name: To Do
+            priority:
+              self: "https://jira.granicus.com/rest/api/2/priority/4"
+              iconUrl: "https://jira.granicus.com/images/icons/priorities/medium.svg"
+              name: Medium
+              id: "4"
+            issuetype:
+              self: "https://jira.granicus.com/rest/api/2/issuetype/7"
+              id: "7"
+              description: Created by Jira Software - do not edit or delete. Issue type for a user story.
+              iconUrl: "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype"
+              name: Story
+              subtask: false
+              avatarId: 15005
+        type:
+          id: "10000"
+          name: Blocks
+          inward: is blocked by
+          outward: blocks
+          self: "https://jira.granicus.com/rest/api/2/issueLinkType/10000"
+      - id: "1870658"
+        self: "https://jira.granicus.com/rest/api/2/issueLink/1870658"
+        outwardIssue:
+          id: "1419463"
+          key: DMSMVR-4203
+          self: "https://jira.granicus.com/rest/api/2/issue/1419463"
+          fields:
+            summary: "[High] Screen Reader - Accounts > Create New > Account Details"
+            status:
+              self: "https://jira.granicus.com/rest/api/2/status/10015"
+              description: "The work item's scope, requirements and UACs is/are defined and the work item is ready to be picked up for work in an active sprint or from the backlog."
+              iconUrl: "https://jira.granicus.com/images/icons/statuses/generic.png"
+              name: Ready
+              id: "10015"
+              statusCategory:
+                self: "https://jira.granicus.com/rest/api/2/statuscategory/2"
+                id: 2
+                key: new
+                colorName: default
+                name: To Do
+            priority:
+              self: "https://jira.granicus.com/rest/api/2/priority/4"
+              iconUrl: "https://jira.granicus.com/images/icons/priorities/medium.svg"
+              name: Medium
+              id: "4"
+            issuetype:
+              self: "https://jira.granicus.com/rest/api/2/issuetype/7"
+              id: "7"
+              description: Created by Jira Software - do not edit or delete. Issue type for a user story.
+              iconUrl: "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype"
+              name: Story
+              subtask: false
+              avatarId: 15005
+        type:
+          id: "10420"
+          name: Mention
+          inward: is mentioned by
+          outward: mentions
+          self: "https://jira.granicus.com/rest/api/2/issueLinkType/10420"
+      - id: "1878834"
+        self: "https://jira.granicus.com/rest/api/2/issueLink/1878834"
+        inwardIssue:
+          id: "1206543"
+          key: MOS-1721
+          self: "https://jira.granicus.com/rest/api/2/issue/1206543"
+          fields:
+            summary: Improve Accessibility of Mosaic UI components
+            status:
+              self: "https://jira.granicus.com/rest/api/2/status/16447"
+              description: "The work item requires detailed information on the requirements, scope of work and UACs."
+              iconUrl: "https://jira.granicus.com/images/icons/statuses/generic.png"
+              name: DEFINITION
+              id: "16447"
+              statusCategory:
+                self: "https://jira.granicus.com/rest/api/2/statuscategory/2"
+                id: 2
+                key: new
+                colorName: default
+                name: To Do
+            priority:
+              self: "https://jira.granicus.com/rest/api/2/priority/4"
+              iconUrl: "https://jira.granicus.com/images/icons/priorities/medium.svg"
+              name: Medium
+              id: "4"
+            issuetype:
+              self: "https://jira.granicus.com/rest/api/2/issuetype/6"
+              id: "6"
+              description: Created by Jira Software - do not edit or delete. Issue type for a big user story that needs to be broken down.
+              iconUrl: "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=14997&avatarType=issuetype"
+              name: Epic
+              subtask: false
+              avatarId: 14997
+        type:
+          id: "10420"
+          name: Mention
+          inward: is mentioned by
+          outward: mentions
+          self: "https://jira.granicus.com/rest/api/2/issueLinkType/10420"
+      - id: "2119105"
+        self: "https://jira.granicus.com/rest/api/2/issueLink/2119105"
+        inwardIssue:
+          id: "1520758"
+          key: MOS-1911
+          self: "https://jira.granicus.com/rest/api/2/issue/1520758"
+          fields:
+            summary: "SideNav: add aria-label prop so the <nav> landmark has an accessible name"
+            status:
+              self: "https://jira.granicus.com/rest/api/2/status/10015"
+              description: "The work item's scope, requirements and UACs is/are defined and the work item is ready to be picked up for work in an active sprint or from the backlog."
+              iconUrl: "https://jira.granicus.com/images/icons/statuses/generic.png"
+              name: Ready
+              id: "10015"
+              statusCategory:
+                self: "https://jira.granicus.com/rest/api/2/statuscategory/2"
+                id: 2
+                key: new
+                colorName: default
+                name: To Do
+            priority:
+              self: "https://jira.granicus.com/rest/api/2/priority/3"
+              iconUrl: "https://jira.granicus.com/images/icons/priorities/high.svg"
+              name: High
+              id: "3"
+            issuetype:
+              self: "https://jira.granicus.com/rest/api/2/issuetype/7"
+              id: "7"
+              description: Created by Jira Software - do not edit or delete. Issue type for a user story.
+              iconUrl: "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype"
+              name: Story
+              subtask: false
+              avatarId: 15005
+        type:
+          id: "10003"
+          name: Relates
+          inward: relates to
+          outward: relates to
+          self: "https://jira.granicus.com/rest/api/2/issueLinkType/10003"
+    assignee: null
+    resolution: null
+    updated: "2026-08-31T09:12:33.459+0000"
+    status:
+      self: "https://jira.granicus.com/rest/api/2/status/10015"
+      description: "The work item's scope, requirements and UACs is/are defined and the work item is ready to be picked up for work in an active sprint or from the backlog."
+      iconUrl: "https://jira.granicus.com/images/icons/statuses/generic.png"
+      name: Ready
+      id: "10015"
+      statusCategory:
+        self: "https://jira.granicus.com/rest/api/2/statuscategory/2"
+        id: 2
+        key: new
+        colorName: default
+        name: To Do
+  renderedFields: null
+  changelog:
+    startAt: 0
+    maxResults: 14
+    total: 14
+    histories[14]:
+      - id: "17854507"
+        author:
+          self: "https://jira.granicus.com/rest/api/2/user?username=anthony.glazebrook%40granicus.com"
+          name: anthony.glazebrook@granicus.com
+          key: JIRAUSER46441
+          emailAddress: anthony.glazebrook@granicus.com
+          avatarUrls:
+            "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46441&avatarId=42431"
+            "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46441&avatarId=42431"
+            "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46441&avatarId=42431"
+            "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46441&avatarId=42431"
+          displayName: Anthony Glazebrook
+          active: true
+          timeZone: America/Chicago
+        created: "2026-04-16T22:16:42.146+0000"
+        items[1]{field,fieldtype,from,fromString,to,toString}:
+          Link,jira,null,null,DMSMVR-4203,This issue mentions DMSMVR-4203
+      - id: "17854509"
+        author:
+          self: "https://jira.granicus.com/rest/api/2/user?username=anthony.glazebrook%40granicus.com"
+          name: anthony.glazebrook@granicus.com
+          key: JIRAUSER46441
+          emailAddress: anthony.glazebrook@granicus.com
+          avatarUrls:
+            "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46441&avatarId=42431"
+            "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46441&avatarId=42431"
+            "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46441&avatarId=42431"
+            "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46441&avatarId=42431"
+          displayName: Anthony Glazebrook
+          active: true
+          timeZone: America/Chicago
+        created: "2026-04-16T22:16:43.733+0000"
+        items[1]{field,fieldtype,from,fromString,to,toString}:
+          status,jira,"1",Open,"16447",DEFINITION
+      - id: "17854513"
+        author:
+          self: "https://jira.granicus.com/rest/api/2/user?username=anthony.glazebrook%40granicus.com"
+          name: anthony.glazebrook@granicus.com
+          key: JIRAUSER46441
+          emailAddress: anthony.glazebrook@granicus.com
+          avatarUrls:
+            "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46441&avatarId=42431"
+            "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46441&avatarId=42431"
+            "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46441&avatarId=42431"
+            "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46441&avatarId=42431"
+          displayName: Anthony Glazebrook
+          active: true
+          timeZone: America/Chicago
+        created: "2026-04-16T22:16:57.739+0000"
+        items[1]{field,fieldtype,from,fromString,to,toString}:
+          Link,jira,null,null,DMSMVR-4203,This issue blocks DMSMVR-4203
+      - id: "17856992"
+        author:
+          self: "https://jira.granicus.com/rest/api/2/user?username=elena.potapova%40granicus.com"
+          name: elena.potapova@granicus.com
+          key: JIRAUSER46527
+          emailAddress: elena.potapova@granicus.com
+          avatarUrls:
+            "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46527&avatarId=40293"
+            "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46527&avatarId=40293"
+            "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46527&avatarId=40293"
+            "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46527&avatarId=40293"
+          displayName: Elena Potapova
+          active: true
+          timeZone: America/Chicago
+        created: "2026-04-17T07:50:56.111+0000"
+        items[1]{field,fieldtype,from,fromString,to,toString}:
+          Epic Link,custom,null,null,"1206543",MOS-1721
+      - id: "17857042"
+        author:
+          self: "https://jira.granicus.com/rest/api/2/user?username=elena.potapova%40granicus.com"
+          name: elena.potapova@granicus.com
+          key: JIRAUSER46527
+          emailAddress: elena.potapova@granicus.com
+          avatarUrls:
+            "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46527&avatarId=40293"
+            "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46527&avatarId=40293"
+            "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46527&avatarId=40293"
+            "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46527&avatarId=40293"
+          displayName: Elena Potapova
+          active: true
+          timeZone: America/Chicago
+        created: "2026-04-17T07:52:58.991+0000"
+        items[1]{field,fieldtype,from,fromString,to,toString}:
+          Granicus Products,custom,null,null,"[37075]",CRM APEX
+      - id: "17906078"
+        author:
+          self: "https://jira.granicus.com/rest/api/2/user?username=elena.potapova%40granicus.com"
+          name: elena.potapova@granicus.com
+          key: JIRAUSER46527
+          emailAddress: elena.potapova@granicus.com
+          avatarUrls:
+            "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46527&avatarId=40293"
+            "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46527&avatarId=40293"
+            "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46527&avatarId=40293"
+            "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46527&avatarId=40293"
+          displayName: Elena Potapova
+          active: true
+          timeZone: America/Chicago
+        created: "2026-04-22T09:00:37.884+0000"
+        items[1]{field,fieldtype,from,fromString,to,toString}:
+          Component,jira,null,null,"32988",Form
+      - id: "17931519"
+        author:
+          self: "https://jira.granicus.com/rest/api/2/user?username=george.batt%40granicus.com"
+          name: george.batt@granicus.com
+          key: JIRAUSER46541
+          emailAddress: george.batt@granicus.com
+          avatarUrls:
+            "48x48": "https://jira.granicus.com/secure/useravatar?avatarId=10112"
+            "24x24": "https://jira.granicus.com/secure/useravatar?size=small&avatarId=10112"
+            "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&avatarId=10112"
+            "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&avatarId=10112"
+          displayName: George Batt
+          active: true
+          timeZone: America/Chicago
+        created: "2026-04-24T09:41:02.702+0000"
+        items[1]{field,fieldtype,from,fromString,to,toString}:
+          Story Points,custom,null,null,null,"2"
+      - id: "17931522"
+        author:
+          self: "https://jira.granicus.com/rest/api/2/user?username=svc-jira-confluence-service%40granicusinc.com"
+          name: svc-jira-confluence-service@granicusinc.com
+          key: JIRAUSER50831
+          emailAddress: ""
+          avatarUrls:
+            "48x48": "https://jira.granicus.com/secure/useravatar?avatarId=10112"
+            "24x24": "https://jira.granicus.com/secure/useravatar?size=small&avatarId=10112"
+            "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&avatarId=10112"
+            "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&avatarId=10112"
+          displayName: svc-jira-confluence-service
+          active: true
+          timeZone: America/Chicago
+        created: "2026-04-24T09:41:05.966+0000"
+        items[1]{field,fieldtype,from,fromString,to,toString}:
+          Link,jira,null,null,MOS-1721,This issue is mentioned by MOS-1721
+      - id: "17931796"
+        author:
+          self: "https://jira.granicus.com/rest/api/2/user?username=elena.potapova%40granicus.com"
+          name: elena.potapova@granicus.com
+          key: JIRAUSER46527
+          emailAddress: elena.potapova@granicus.com
+          avatarUrls:
+            "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46527&avatarId=40293"
+            "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46527&avatarId=40293"
+            "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46527&avatarId=40293"
+            "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46527&avatarId=40293"
+          displayName: Elena Potapova
+          active: true
+          timeZone: America/Chicago
+        created: "2026-04-24T10:51:41.779+0000"
+        items[8]{field,fieldtype,from,fromString,to,toString}:
+          issuetype,jira,"3",Task,"7",Story
+          Test Execution Defects,custom,null,"",null,""
+          Test Plan,custom,null,"",null,""
+          Test Plan Root Folders Custom Field,custom,null,"",null,""
+          Test Plans associated with a Test,custom,null,"",null,""
+          Tests associated with a Test Plan,custom,null,"",null,""
+          Tests association with a Pre-Condition,custom,null,"",null,""
+          Test Sets association with a Test,custom,null,"",null,""
+      - id: "20177765"
+        author:
+          self: "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com"
+          name: shrinivas.shah@granicus.com
+          key: JIRAUSER43921
+          emailAddress: shrinivas.shah@granicus.com
+          avatarUrls:
+            "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093"
+            "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093"
+            "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093"
+            "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+          displayName: Shri GOPAL SHAH
+          active: true
+          timeZone: America/Chicago
+        created: "2026-08-31T08:36:03.001+0000"
+        items[2]{field,fieldtype,from,fromString,to,toString}:
+          labels,jira,null,"",null,apex-wcag-blocker
+          priority,jira,"4",Medium,"3",High
+      - id: "20176946"
+        author:
+          self: "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com"
+          name: shrinivas.shah@granicus.com
+          key: JIRAUSER43921
+          emailAddress: shrinivas.shah@granicus.com
+          avatarUrls:
+            "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093"
+            "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093"
+            "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093"
+            "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+          displayName: Shri GOPAL SHAH
+          active: true
+          timeZone: America/Chicago
+        created: "2026-08-31T08:37:07.835+0000"
+        items[1]{field,fieldtype,from,fromString,to,toString}:
+          Link,jira,null,null,MOS-1911,This issue relates to MOS-1911
+      - id: "20177310"
+        author:
+          self: "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com"
+          name: shrinivas.shah@granicus.com
+          key: JIRAUSER43921
+          emailAddress: shrinivas.shah@granicus.com
+          avatarUrls:
+            "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093"
+            "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093"
+            "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093"
+            "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+          displayName: Shri GOPAL SHAH
+          active: true
+          timeZone: America/Chicago
+        created: "2026-08-31T08:37:31.602+0000"
+        items[1]{field,fieldtype,from,fromString,to,toString}:
+          status,jira,"16447",DEFINITION,"11068",Planning
+      - id: "20178668"
+        author:
+          self: "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com"
+          name: shrinivas.shah@granicus.com
+          key: JIRAUSER43921
+          emailAddress: shrinivas.shah@granicus.com
+          avatarUrls:
+            "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093"
+            "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093"
+            "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093"
+            "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+          displayName: Shri GOPAL SHAH
+          active: true
+          timeZone: America/Chicago
+        created: "2026-08-31T09:06:24.276+0000"
+        items[1]{field,fieldtype,from,fromString,to,toString}:
+          Rank,custom,"","","",Ranked lower
+      - id: "20179273"
+        author:
+          self: "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com"
+          name: shrinivas.shah@granicus.com
+          key: JIRAUSER43921
+          emailAddress: shrinivas.shah@granicus.com
+          avatarUrls:
+            "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093"
+            "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093"
+            "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093"
+            "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+          displayName: Shri GOPAL SHAH
+          active: true
+          timeZone: America/Chicago
+        created: "2026-08-31T09:12:33.459+0000"
+        items[1]{field,fieldtype,from,fromString,to,toString}:
+          status,jira,"11068",Planning,"10015",Ready

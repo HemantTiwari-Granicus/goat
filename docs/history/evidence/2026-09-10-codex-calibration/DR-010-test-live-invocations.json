@@ -1,0 +1,50 @@
+{
+  "schema": "wcag-bot.test-live-invocation-evidence/v1",
+  "capturedAtUtc": "2026-09-10T00:46:13Z",
+  "sourceTest": "eval/fix-agent/test/phase5-fallback-baseline.test.ts",
+  "sourceEntrypoint": "eval/fix-agent/phase5-fallback.mjs",
+  "invocations": [
+    {
+      "ticketKey": "DMSMVR-5192",
+      "workerPid": 54833,
+      "processGroup": 54309,
+      "scratchCwd": "/private/tmp/wcag-fix-agent-5fQlQq",
+      "cursorProject": "/Users/shrinivas.shah/.cursor/projects/private-tmp-wcag-fix-agent-5fQlQq",
+      "transcript": "/Users/shrinivas.shah/.cursor/projects/private-tmp-wcag-fix-agent-5fQlQq/agent-transcripts/bf8be6dd-e9d7-460b-82c7-2f14e3a64c0a/bf8be6dd-e9d7-460b-82c7-2f14e3a64c0a.jsonl",
+      "transcriptBytes": 21526
+    },
+    {
+      "ticketKey": "DMSMVR-5071",
+      "workerPid": 56402,
+      "processGroup": 55899,
+      "scratchCwd": "/private/tmp/wcag-fix-agent-CzGj9C",
+      "cursorProject": "/Users/shrinivas.shah/.cursor/projects/private-tmp-wcag-fix-agent-CzGj9C",
+      "transcript": "/Users/shrinivas.shah/.cursor/projects/private-tmp-wcag-fix-agent-CzGj9C/agent-transcripts/6709b885-d550-47ca-aba7-683f486ff356/6709b885-d550-47ca-aba7-683f486ff356.jsonl",
+      "transcriptBytes": 21825
+    },
+    {
+      "ticketKey": "DMSMVR-4584",
+      "workerPid": 58180,
+      "processGroup": 57680,
+      "scratchCwd": "/private/tmp/wcag-fix-agent-djg2VI",
+      "cursorProject": "/Users/shrinivas.shah/.cursor/projects/private-tmp-wcag-fix-agent-djg2VI",
+      "transcript": "/Users/shrinivas.shah/.cursor/projects/private-tmp-wcag-fix-agent-djg2VI/agent-transcripts/77c1aaed-6c21-4af6-8532-49fbe31b2e02/77c1aaed-6c21-4af6-8532-49fbe31b2e02.jsonl",
+      "transcriptBytes": 24044
+    }
+  ],
+  "telemetry": {
+    "requestCompletion": "unknown",
+    "usage": "unknown",
+    "cost": "unknown",
+    "reason": "The entrypoint and retained startup/session/transcript files expose no provider usage or completion accounting fields. Worker existence and transcript content are not accounting evidence."
+  },
+  "cleanup": {
+    "action": "SIGTERM sent only to process groups 54309, 55899, and 57680 after cwd, socket, and descendant provenance were captured",
+    "remainingOwnedWorkerPids": [],
+    "excludedProcesses": [
+      "external Claude.app processes",
+      "pre-existing Cursor PID 16233"
+    ]
+  },
+  "rawProcessEvidence": "DR-010-live-provider-test-leak-processes.txt"
+}

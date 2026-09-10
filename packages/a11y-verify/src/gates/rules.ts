@@ -1,16 +1,19 @@
-// Named import, not default: the package ships `export { AxeBuilder, AxeBuilder
-// as default }`, and under NodeNext resolution the default form resolves to a
-// namespace rather than a constructor.
-import { AxeBuilder } from '@axe-core/playwright';
 import type { AxeResults, Result, NodeResult, RunOptions } from 'axe-core';
 import { assertionsOfKind, type AssertionSpec } from '@wcag-bot/assertion-spec';
 import type { Gate, GateContext, GateResult, AssertionOutcome, Violation } from '../types.js';
 import type { PageSession } from '../substrate/playwright.js';
+import {
+  AXE_ENGINE,
+  assertPinnedAxeResult,
+  createPinnedAxeBuilder,
+  type AxeEngineIdentity,
+} from '../axe-engine.js';
 
 export interface AxeScan {
   readonly violations: readonly Violation[];
   readonly incomplete: readonly Violation[];
   readonly passes: readonly string[];
+  readonly engine: AxeEngineIdentity;
 }
 
 /**
@@ -57,7 +60,7 @@ export async function scanWithAxe(session: PageSession, spec: AssertionSpec): Pr
   // now a property of the substrate's ready-to-be-read state (run once before the
   // read-only/mutating partition, and again inside every `reset()` closure), so
   // the resting styles are still what get measured. `scanWithAxe` only reads.
-  const builder = new AxeBuilder({ page: session.page })
+  const builder = createPinnedAxeBuilder(session.page)
     // Adds the full ancestor chain to each node, which is what makes findings
     // comparable across runs.
     .options({ ancestry: true } as RunOptions);
@@ -68,10 +71,12 @@ export async function scanWithAxe(session: PageSession, spec: AssertionSpec): Pr
       : builder;
 
   const results: AxeResults = await scoped.analyze();
+  assertPinnedAxeResult(results);
   return {
     violations: toViolations(results.violations),
     incomplete: toViolations(results.incomplete),
     passes: results.passes.map((p) => p.id),
+    engine: AXE_ENGINE,
   };
 }
 
@@ -196,6 +201,7 @@ export function createRulesGate(session: PageSession): Gate {
         detail: {
           violations: scan.violations.length,
           incomplete: scan.incomplete.length,
+          axeEngine: scan.engine,
         },
         durationMs: Date.now() - started,
       };

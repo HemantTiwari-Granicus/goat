@@ -40,9 +40,66 @@ import {
   GitDiffPort,
   InMemoryJobReports,
   RoundLog,
+  baselineFunctionalRefusal,
+  baselineFailureDemonstratesAcceptedKey,
+  parseDriveMaxFixCalls,
   mapOracleArm,
+  runProjectFunctionalTest,
+  writeDriveProviderRecord,
   type DriveContext,
 } from '../src/drive.js';
+
+describe('baseline failure provenance', () => {
+  const raw = (actual: string) => ({
+    target: [{ assertionId: 'failed-submit-focus', status: 'fail', actual }],
+  });
+
+  it('refuses a red failed-submit baseline caused by contract scope', () => {
+    const result = baselineFailureDemonstratesAcceptedKey(
+      'pattern:failed-submit-focuses-first-error',
+      raw('the form contains a visible invalid descendant omitted by params.orderedFields'),
+    );
+    expect(result.ok).toBe(false);
+  });
+
+  it('accepts only the exact focus-movement failure as reproduction for this pattern', () => {
+    const result = baselineFailureDemonstratesAcceptedKey(
+      'pattern:failed-submit-focuses-first-error',
+      raw('#email-input was invalid after activation, but exact focus did not remain on it'),
+    );
+    expect(result.ok).toBe(true);
+  });
+
+  it('refuses matching prose from a non-failing assertion outcome', () => {
+    const result = baselineFailureDemonstratesAcceptedKey(
+      'pattern:failed-submit-focuses-first-error',
+      {
+        target: [{
+          assertionId: 'failed-submit-focus',
+          status: 'pass',
+          actual: '#email-input was invalid after activation, but exact focus did not remain on it',
+        }],
+      },
+    );
+    expect(result.ok).toBe(false);
+  });
+
+  it('leaves established baseline behavior unchanged for other keys', () => {
+    expect(baselineFailureDemonstratesAcceptedKey('act:97a4e1', null).ok).toBe(true);
+  });
+});
+
+describe('public fixer-call ceiling', () => {
+  it('accepts only integer ceilings 1 through 3 and defaults to 3', () => {
+    expect(parseDriveMaxFixCalls(undefined)).toEqual({ ok: true, value: 3 });
+    for (const value of ['1', '2', '3']) {
+      expect(parseDriveMaxFixCalls(value)).toEqual({ ok: true, value: Number(value) });
+    }
+    for (const value of ['0', '1.5', '4']) {
+      expect(parseDriveMaxFixCalls(value).ok).toBe(false);
+    }
+  });
+});
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const HYGIENE = join(REPO_ROOT, 'scripts', 'check-diff-hygiene.mjs');
@@ -119,14 +176,65 @@ function context(): DriveContext {
     budgetCapTokens: 2_000_000,
     maxBudgetUsd: 5,
     maxOracleRuns: 4,
+    maxFixCalls: 3,
     // Derived the way `defaultFixTimeoutMs` derives it: oracle cap x the 95 s
     // ceiling, plus the seat's working allowance.
     fixTimeoutMs: 4 * 95_000 + 600_000,
-    claudeModel: 'claude-haiku-4-5-20251001',
+    providerId: 'claude-code',
+    model: 'claude-haiku-4-5-20251001',
     permissionMode: 'bypassPermissions',
+    runProjectTests: false,
     checkpointStore: { async read() { return null; }, async write() {} } as unknown as DriveContext['checkpointStore'],
   };
 }
+
+describe('host-owned project functional test gate', () => {
+  const output = () => join(scratch, `project-test-${Math.random()}.log`);
+
+  it('records stdout and a zero exit', async () => {
+    const path = output();
+    const result = await runProjectFunctionalTest({
+      command: 'printf functional-pass', cwd: target, outputPath: path, timeoutMs: 2_000,
+    });
+    expect(result).toMatchObject({ exitCode: 0, timedOut: false, cancelled: false });
+    expect(readFileSync(path, 'utf8')).toContain('functional-pass');
+  });
+
+  it('records a functional failure as nonzero', async () => {
+    const result = await runProjectFunctionalTest({
+      command: 'printf functional-fail >&2; exit 7', cwd: target, outputPath: output(), timeoutMs: 2_000,
+    });
+    expect(result).toMatchObject({ exitCode: 7, timedOut: false, cancelled: false });
+    expect(result.transcript).toContain('functional-fail');
+    expect(baselineFunctionalRefusal(result, 2_000)).toMatch(/baseline already fails/);
+  });
+
+  it('types an unavailable command as nonzero', async () => {
+    const result = await runProjectFunctionalTest({
+      command: 'wcag-definitely-missing-command', cwd: target, outputPath: output(), timeoutMs: 2_000,
+    });
+    expect(result.exitCode).not.toBe(0);
+    expect(result.transcript).toMatch(/not found/i);
+    expect(baselineFunctionalRefusal(result, 2_000)).toMatch(/baseline is not measured/);
+  });
+
+  it('bounds a hanging suite', async () => {
+    const result = await runProjectFunctionalTest({
+      command: 'sleep 30', cwd: target, outputPath: output(), timeoutMs: 100,
+    });
+    expect(result).toMatchObject({ exitCode: 124, timedOut: true, cancelled: false });
+    expect(baselineFunctionalRefusal(result, 100)).toMatch(/timed out.*not measured/);
+  });
+
+  it('cancels the suite through AbortSignal', async () => {
+    const controller = new AbortController();
+    const pending = runProjectFunctionalTest({
+      command: 'sleep 30', cwd: target, outputPath: output(), timeoutMs: 20_000, signal: controller.signal,
+    });
+    setTimeout(() => controller.abort(), 100);
+    expect(await pending).toMatchObject({ exitCode: 130, timedOut: false, cancelled: true });
+  });
+});
 
 /**
  * A real round-1 hygiene failure: rewrite the CRLF file as LF, commit it the way
@@ -166,6 +274,19 @@ function realHygieneFailure(): GateVerdict {
 }
 
 describe('round 1’s hygiene verdict reaches round 2’s prompt', () => {
+  it('keeps the browser oracle host-owned for a Codex write seat', async () => {
+    const c = {
+      ...context(),
+      providerId: 'codex-cli' as const,
+      model: 'gpt-5.6-sol',
+      permissionMode: null,
+    };
+    const text = (await new DriveBriefRenderer(c, new RoundLog(join(scratch, 'codex-host-oracle'))).render()).markdown;
+    expect(text).toContain('host runs the browser oracle after you return');
+    expect(text).toContain('report `oracle-exit: NOTRUN`');
+    expect(text).not.toContain(`${REPO_ROOT}/scripts/fix-oracle.mjs --story`);
+  });
+
   it('the gate really fails on line-ending churn — otherwise this file proves nothing', () => {
     const verdict = realHygieneFailure();
     expect(verdict.exitCode).toBe(1);
@@ -299,6 +420,25 @@ describe('the round log keeps rounds apart', () => {
 describe('a round whose seat breaks line endings fails its own gate', () => {
   const posixOnly = process.platform === 'win32' ? it.skip : it;
 
+  posixOnly('records the selected Codex executable and model before a drive call', async () => {
+    const binary = join(scratch, 'codex-version-stub');
+    writeFileSync(binary, '#!/bin/sh\necho "codex-cli test-1.2.3"\n');
+    chmodSync(binary, 0o755);
+    const runDir = join(scratch, 'provider-run');
+    mkdirSync(runDir, { recursive: true });
+
+    const record = await writeDriveProviderRecord(
+      { providerId: 'codex-cli', model: 'gpt-5.6-sol', runDir, maxFixCalls: 2 },
+      { ...process.env, WCAG_BOT_CODEX_BIN: binary },
+    );
+
+    expect(record.providerId).toBe('codex-cli');
+    expect(record.model).toBe('gpt-5.6-sol');
+    expect(record.maxFixCalls).toBe(2);
+    expect(record.identity.version).toBe('codex-cli test-1.2.3');
+    expect(JSON.parse(readFileSync(join(runDir, 'provider.json'), 'utf8'))).toEqual(record);
+  });
+
   /** A fake `claude`: rewrites the CRLF file as LF and reports it. */
   function stubSeat(siblingsLine?: string): string {
     const js = join(scratch, 'seat.js');
@@ -337,6 +477,84 @@ ${siblingsLine === undefined ? '' : `      ${JSON.stringify(siblingsLine)},`}
     return bin;
   }
 
+  function stubCodexSeat(capture: string): string {
+    const js = join(scratch, 'codex-seat.js');
+    writeFileSync(
+      js,
+      `const { readFileSync, writeFileSync } = require('node:fs');
+const { join } = require('node:path');
+let stdin = '';
+process.stdin.setEncoding('utf8');
+process.stdin.on('data', chunk => { stdin += chunk; });
+process.stdin.on('end', () => {
+  writeFileSync(${JSON.stringify(capture)}, JSON.stringify({ argv: process.argv.slice(2), stdin }));
+  const file = join(process.cwd(), 'packages/mosaic/src/Checkbox.tsx');
+  writeFileSync(file, readFileSync(file, 'utf8').replace('export default', 'export const NAMED = true;\\r\\nexport default'));
+  const reply = [
+    'REPORT',
+    'story: components-checkbox--playground',
+    'args: NONE',
+    'oracle-exit: NOTRUN',
+    'files: packages/mosaic/src/Checkbox.tsx',
+    'summary: Gave the checkbox an accessible name.',
+    'siblings: Checked the related checkbox controls.',
+    'END REPORT',
+  ].join('\\n');
+  for (const event of [
+    { type: 'thread.started', thread_id: 't' },
+    { type: 'turn.started' },
+    { type: 'item.completed', item: { type: 'agent_message', text: reply } },
+    { type: 'turn.completed', usage: { input_tokens: 5000, cached_input_tokens: 1000, output_tokens: 120, reasoning_output_tokens: 10 } },
+  ]) process.stdout.write(JSON.stringify(event) + '\\n');
+});
+`,
+    );
+    const bin = join(scratch, 'stub-codex');
+    writeFileSync(bin, `#!/bin/sh\nexec "${process.execPath}" "${js}" "$@"\n`);
+    chmodSync(bin, 0o755);
+    return bin;
+  }
+
+  posixOnly('routes the real worktree fixer through Codex with explicit model and sandbox', async () => {
+    const capture = join(scratch, 'codex-capture.json');
+    const saved = process.env['WCAG_BOT_CODEX_BIN'];
+    process.env['WCAG_BOT_CODEX_BIN'] = stubCodexSeat(capture);
+    try {
+      const c = {
+        ...context(),
+        providerId: 'codex-cli' as const,
+        model: 'gpt-5.6-sol',
+        permissionMode: null,
+      };
+      const log = new RoundLog(c.runDir);
+      const reports = new InMemoryJobReports();
+      const fixer = new ClaudeWorktreeFixer({
+        context: c,
+        log,
+        telemetry: new DriveTelemetry(),
+        reports,
+        diff: new GitDiffPort(c.targetRepo, c.baselineRef),
+      });
+      const brief = await new DriveBriefRenderer(c, log).render();
+      const result = await fixer.apply({ brief: { markdown: brief.markdown } });
+      expect(result.written).toEqual(['packages/mosaic/src/Checkbox.tsx']);
+      const seen = JSON.parse(readFileSync(capture, 'utf8')) as { argv: string[]; stdin: string };
+      expect(seen.argv).toContain('workspace-write');
+      expect(seen.argv).toContain('gpt-5.6-sol');
+      expect(seen.argv).toContain('--ephemeral');
+      expect(seen.argv).toContain('--add-dir');
+      expect(seen.argv).toContain(join(c.runDir, 'round-01'));
+      expect(seen.argv).toContain('sandbox_workspace_write.network_access=true');
+      expect(seen.stdin).toBe(brief.markdown);
+      expect(readFileSync(join(c.runDir, 'round-01', 'envelope.json'), 'utf8')).toContain(
+        'turn.completed',
+      );
+    } finally {
+      if (saved === undefined) delete process.env['WCAG_BOT_CODEX_BIN'];
+      else process.env['WCAG_BOT_CODEX_BIN'] = saved;
+    }
+  });
+
   posixOnly('records the gate’s real verdict and replays it into round 2', async () => {
     const saved = process.env['WCAG_BOT_CLAUDE_BIN'];
     process.env['WCAG_BOT_CLAUDE_BIN'] = stubSeat();
@@ -374,8 +592,9 @@ ${siblingsLine === undefined ? '' : `      ${JSON.stringify(siblingsLine)},`}
       // unmeasured and the report has to say so. Silence is not "there are no
       // siblings" — see sv-mosaic#998, where it was, and nobody was told.
       const stored = await reports.read('MOS-1850', result.jobId);
-      expect(stored.couldNotVerify).toHaveLength(1);
+      expect(stored.couldNotVerify).toHaveLength(2);
       expect(stored.couldNotVerify[0]).toMatch(/unmeasured for the class/);
+      expect(stored.couldNotVerify[1]).toMatch(/diff hygiene exited 1/);
     } finally {
       if (saved === undefined) delete process.env['WCAG_BOT_CLAUDE_BIN'];
       else process.env['WCAG_BOT_CLAUDE_BIN'] = saved;
@@ -451,7 +670,7 @@ process.stdin.on('end', () => {
       const result = await fixer.apply({ brief: { markdown: brief.markdown } });
 
       const stored = await reports.read('MOS-1850', result.jobId);
-      expect(stored.couldNotVerify).toEqual([]);
+      expect(stored.couldNotVerify).toEqual(['diff hygiene exited 1']);
       expect(stored.claims).toContain(
         'other implementations of this contract: MosaicFieldProps — RadioButton and Toggle render ' +
           'the same input and already name it.',
@@ -731,5 +950,19 @@ describe('the oracle consumer never launders a cross-arm regression into a PASS'
       forCheck: true,
     });
     expect(result.verdict).toBe('PASS');
+  });
+
+  it('retains the aggregate G5 reason when a passing arm is still inconclusive', () => {
+    const message = 'INCONCLUSIVE — 1 new incomplete result: color-contrast at #email-input';
+    const result = mapOracleArm({
+      armName: 'fix',
+      arm: fixArmPass,
+      code: EXIT_CODES.INCONCLUSIVE,
+      exitCodes: EXIT_CODES,
+      forCheck: true,
+      message,
+    });
+    expect(result.verdict).toBe('INCONCLUSIVE');
+    expect((result.failing[0] as { reason?: string }).reason).toBe(message);
   });
 });

@@ -1,0 +1,852 @@
+START_UTC=2026-09-09T19:05:02Z
+COMMAND=pnpm exec turbo run build typecheck test --concurrency=2 --force
+--- OUTPUT ---
+• turbo 2.10.10
+
+   • Packages in scope: @wcag-bot/a11y-verify, @wcag-bot/aria-at-data, @wcag-bot/assertion-spec, @wcag-bot/at-vocab, @wcag-bot/cli, @wcag-bot/codemod, @wcag-bot/dossier, @wcag-bot/driver, @wcag-bot/eval-brief-lint, @wcag-bot/eval-diff-hygiene, @wcag-bot/eval-e2e, @wcag-bot/eval-fix-agent, @wcag-bot/eval-fix-round, @wcag-bot/eval-mosaic, @wcag-bot/eval-phase2, @wcag-bot/eval-phase3, @wcag-bot/eval-phase4, @wcag-bot/eval-phase5, @wcag-bot/eval-resolve-live, @wcag-bot/eval-review-ledger, @wcag-bot/eval-skills, @wcag-bot/eval-variance, @wcag-bot/fix-agent, @wcag-bot/gate0, @wcag-bot/inference, @wcag-bot/jira-adapter, @wcag-bot/job-report, @wcag-bot/ledger, @wcag-bot/mcp-server, @wcag-bot/project-profile, @wcag-bot/runner, @wcag-bot/scm-adapter, @wcag-bot/skills
+   • Running build, typecheck, test in 33 packages
+   • Remote caching disabled
+
+@wcag-bot/assertion-spec:build: cache bypass, force executing 7d2ee3a9f9dd0260
+@wcag-bot/ledger:build: cache bypass, force executing 6f31db8c06fe68a7
+@wcag-bot/ledger:build: $ tsc -p tsconfig.json
+@wcag-bot/assertion-spec:build: $ tsc -p tsconfig.json
+@wcag-bot/eval-brief-lint:typecheck: cache bypass, force executing e4da544395384bda
+@wcag-bot/project-profile:build: cache bypass, force executing b7631c54f2053e0f
+@wcag-bot/eval-brief-lint:typecheck: $ node --check ../../scripts/brief/boilerplate.mjs && node --check ../../scripts/brief/grounding.mjs && node --check ../../scripts/brief/lint.mjs && node --check ../../scripts/brief/placeholders.mjs && node --check ../../scripts/brief/render.mjs && node --check ../../scripts/check-brief.mjs && node --check calibrate.mjs && node --check fixtures/lazy-calibration.mjs && node --check fixtures/lazy-holdout.mjs
+@wcag-bot/project-profile:build: $ tsc -p tsconfig.json
+@wcag-bot/eval-review-ledger:build: cache bypass, force executing a116cebec0e102f4
+@wcag-bot/assertion-spec:typecheck: cache bypass, force executing 54ec27bbff2c0172
+@wcag-bot/eval-review-ledger:build: $ tsc -p tsconfig.json
+@wcag-bot/assertion-spec:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/dossier:build: cache bypass, force executing 2285e8c77989a1dc
+@wcag-bot/eval-diff-hygiene:typecheck: cache bypass, force executing f1b90feff3159bdb
+@wcag-bot/dossier:build: $ tsc -p tsconfig.json
+@wcag-bot/eval-diff-hygiene:typecheck: $ node --check ../../scripts/check-diff-hygiene.mjs && node --check ../../scripts/diff-hygiene/line-endings.mjs && node --check ../../scripts/diff-hygiene/comments.mjs && node --check ../../scripts/diff-hygiene/deprecations.mjs
+@wcag-bot/job-report:typecheck: cache bypass, force executing 2661c5eaabb3c70c
+@wcag-bot/aria-at-data:build: cache bypass, force executing 66f56987161df6a7
+@wcag-bot/job-report:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/aria-at-data:build: $ tsc -p tsconfig.json
+@wcag-bot/ledger:typecheck: cache bypass, force executing 1898004ad9fb4ce1
+@wcag-bot/at-vocab:typecheck: cache bypass, force executing 1a70958cf9684c52
+@wcag-bot/ledger:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/at-vocab:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/eval-review-ledger:typecheck: cache bypass, force executing cf64a3b662d34c75
+@wcag-bot/driver:typecheck: cache bypass, force executing 24e18316f6d201bb
+@wcag-bot/eval-review-ledger:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/driver:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/project-profile:typecheck: cache bypass, force executing c50ef459b773e5e5
+@wcag-bot/dossier:typecheck: cache bypass, force executing 6071f62a4f015947
+@wcag-bot/project-profile:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/dossier:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/eval-fix-round:typecheck: cache bypass, force executing 09cb2129313570f0
+@wcag-bot/at-vocab:build: cache bypass, force executing 1e706c4762e87179
+@wcag-bot/eval-fix-round:typecheck: $ node --check ../../scripts/fix-oracle.mjs && node --check ../../scripts/fix-round.mjs
+@wcag-bot/at-vocab:build: $ tsc -p tsconfig.json
+@wcag-bot/job-report:build: cache bypass, force executing b2351a6f42f61444
+@wcag-bot/aria-at-data:typecheck: cache bypass, force executing c2d3247b4c511451
+@wcag-bot/job-report:build: $ tsc -p tsconfig.json
+@wcag-bot/aria-at-data:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/driver:build: cache bypass, force executing 8f51667d04c31403
+@wcag-bot/ledger:test: cache bypass, force executing b0f423b43977c482
+@wcag-bot/driver:build: $ tsc -p tsconfig.json
+@wcag-bot/ledger:test: $ vitest run
+@wcag-bot/gate0:build: cache bypass, force executing 425351685d881f9f
+@wcag-bot/ledger:test: 
+@wcag-bot/ledger:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/ledger
+@wcag-bot/ledger:test: 
+@wcag-bot/gate0:build: $ tsc -p tsconfig.json
+@wcag-bot/ledger:test:  ✓ test/ledger.test.ts (33 tests) 28ms
+@wcag-bot/ledger:test: 
+@wcag-bot/ledger:test:  Test Files  1 passed (1)
+@wcag-bot/ledger:test:       Tests  33 passed (33)
+@wcag-bot/ledger:test:    Start at  00:35:09
+@wcag-bot/ledger:test:    Duration  411ms (transform 74ms, setup 0ms, collect 136ms, tests 28ms, environment 0ms, prepare 79ms)
+@wcag-bot/ledger:test: 
+@wcag-bot/assertion-spec:test: cache bypass, force executing 6788ed4d914f06e7
+@wcag-bot/gate0:typecheck: cache bypass, force executing 217315f2454dfd17
+@wcag-bot/assertion-spec:test: $ vitest run
+@wcag-bot/gate0:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/assertion-spec:test: 
+@wcag-bot/assertion-spec:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/assertion-spec
+@wcag-bot/assertion-spec:test: 
+@wcag-bot/project-profile:test: cache bypass, force executing 788cec83ed8ce060
+@wcag-bot/assertion-spec:test:  ✓ test/refusal.test.ts (17 tests) 7ms
+@wcag-bot/assertion-spec:test:  ✓ test/defect-d4.test.ts (6 tests) 11ms
+@wcag-bot/assertion-spec:test:  ✓ test/scope.test.ts (9 tests) 10ms
+@wcag-bot/assertion-spec:test:  ✓ test/spec.test.ts (32 tests) 28ms
+@wcag-bot/assertion-spec:test:  ✓ test/readiness.test.ts (6 tests) 4ms
+@wcag-bot/project-profile:test: $ vitest run
+@wcag-bot/assertion-spec:test:  ✓ test/provenance-skills.test.ts (5 tests) 4ms
+@wcag-bot/assertion-spec:test:  ✓ test/defect-ax-empty-state.test.ts (6 tests) 13ms
+@wcag-bot/assertion-spec:test: 
+@wcag-bot/assertion-spec:test:  Test Files  7 passed (7)
+@wcag-bot/assertion-spec:test:       Tests  81 passed (81)
+@wcag-bot/assertion-spec:test:    Start at  00:35:10
+@wcag-bot/assertion-spec:test:    Duration  862ms (transform 370ms, setup 0ms, collect 1.49s, tests 77ms, environment 1ms, prepare 1.02s)
+@wcag-bot/assertion-spec:test: 
+@wcag-bot/eval-review-ledger:test: cache bypass, force executing 17a8872fe338a0ec
+@wcag-bot/project-profile:test: 
+@wcag-bot/project-profile:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/project-profile
+@wcag-bot/project-profile:test: 
+@wcag-bot/eval-review-ledger:test: $ vitest run
+@wcag-bot/project-profile:test:  ✓ test/csf.test.ts (32 tests) 10ms
+@wcag-bot/project-profile:test:  ✓ test/story-index.test.ts (14 tests) 110ms
+@wcag-bot/project-profile:test:  ✓ test/profile.test.ts (29 tests) 12ms
+@wcag-bot/project-profile:test: 
+@wcag-bot/project-profile:test:  Test Files  3 passed (3)
+@wcag-bot/project-profile:test:       Tests  75 passed (75)
+@wcag-bot/project-profile:test:    Start at  00:35:12
+@wcag-bot/project-profile:test:    Duration  767ms (transform 178ms, setup 0ms, collect 374ms, tests 132ms, environment 0ms, prepare 395ms)
+@wcag-bot/project-profile:test: 
+@wcag-bot/eval-review-ledger:test: 
+@wcag-bot/eval-review-ledger:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/eval/review-ledger
+@wcag-bot/eval-review-ledger:test: 
+@wcag-bot/dossier:test: cache bypass, force executing 0a31b7591137c949
+@wcag-bot/dossier:test: $ vitest run
+@wcag-bot/eval-review-ledger:test:  ✓ test/review-ledger.test.ts (45 tests) 50ms
+@wcag-bot/eval-review-ledger:test: 
+@wcag-bot/eval-review-ledger:test:  Test Files  1 passed (1)
+@wcag-bot/eval-review-ledger:test:       Tests  45 passed (45)
+@wcag-bot/eval-review-ledger:test:    Start at  00:35:13
+@wcag-bot/eval-review-ledger:test:    Duration  706ms (transform 129ms, setup 0ms, collect 207ms, tests 50ms, environment 0ms, prepare 153ms)
+@wcag-bot/eval-review-ledger:test: 
+@wcag-bot/eval-fix-round:test: cache bypass, force executing 2069e7e9865b9a30
+@wcag-bot/dossier:test: 
+@wcag-bot/dossier:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/dossier
+@wcag-bot/dossier:test: 
+@wcag-bot/eval-fix-round:test: $ vitest run
+@wcag-bot/dossier:test:  ✓ test/parse.test.ts (29 tests) 5ms
+@wcag-bot/dossier:test:  ✓ test/render.test.ts (12 tests) 13ms
+@wcag-bot/dossier:test:  ✓ test/import-graph.test.ts (15 tests) 12ms
+@wcag-bot/eval-fix-round:test: 
+@wcag-bot/eval-fix-round:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/eval/fix-round
+@wcag-bot/eval-fix-round:test: 
+@wcag-bot/eval-fix-round:test: oracle said 4
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 4
+@wcag-bot/eval-fix-round:test: oracle said 4
+@wcag-bot/eval-fix-round:test: oracle could not be spawned: killed
+@wcag-bot/eval-fix-round:test: oracle said 4
+@wcag-bot/eval-fix-round:test: oracle said 4
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: spawn failedoracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test:  ✓ test/fix-oracle.test.mjs (26 tests) 142ms
+@wcag-bot/dossier:test:  ✓ test/authoring-only-guard.test.ts (7 tests) 935ms
+@wcag-bot/eval-fix-round:test:  ✓ test/fix-round.test.mjs (13 tests) 3ms
+@wcag-bot/eval-fix-round:test: 
+@wcag-bot/eval-fix-round:test:  Test Files  2 passed (2)
+@wcag-bot/eval-fix-round:test:       Tests  39 passed (39)
+@wcag-bot/eval-fix-round:test:    Start at  00:35:14
+@wcag-bot/eval-fix-round:test:    Duration  2.08s (transform 514ms, setup 0ms, collect 1.60s, tests 145ms, environment 0ms, prepare 201ms)
+@wcag-bot/eval-fix-round:test: 
+@wcag-bot/aria-at-data:test: cache bypass, force executing 3eb3b5f85a39f026
+@wcag-bot/aria-at-data:test: $ vitest run
+@wcag-bot/aria-at-data:test: 
+@wcag-bot/aria-at-data:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/aria-at-data
+@wcag-bot/aria-at-data:test: 
+@wcag-bot/aria-at-data:test:  ✓ test/corpus.test.ts (17 tests) 6ms
+@wcag-bot/aria-at-data:test: 
+@wcag-bot/aria-at-data:test:  Test Files  1 passed (1)
+@wcag-bot/aria-at-data:test:       Tests  17 passed (17)
+@wcag-bot/aria-at-data:test:    Start at  00:35:17
+@wcag-bot/aria-at-data:test:    Duration  317ms (transform 60ms, setup 0ms, collect 69ms, tests 6ms, environment 0ms, prepare 72ms)
+@wcag-bot/aria-at-data:test: 
+@wcag-bot/eval-diff-hygiene:test: cache bypass, force executing 8ef4556cf364a2fc
+@wcag-bot/eval-diff-hygiene:test: $ vitest run
+@wcag-bot/eval-diff-hygiene:test: 
+@wcag-bot/eval-diff-hygiene:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/eval/diff-hygiene
+@wcag-bot/eval-diff-hygiene:test: 
+@wcag-bot/eval-diff-hygiene:test:  ✓ test/comments.test.mjs (21 tests) 5ms
+@wcag-bot/eval-diff-hygiene:test:  ✓ test/line-endings.test.mjs (12 tests) 4ms
+@wcag-bot/eval-diff-hygiene:test:  ✓ test/hop.test.mjs (6 tests) 4ms
+@wcag-bot/eval-diff-hygiene:test:  ✓ test/artifacts.test.mjs (31 tests) 6ms
+@wcag-bot/eval-diff-hygiene:test:  ✓ test/deprecations.test.mjs (26 tests) 6ms
+@wcag-bot/eval-diff-hygiene:test: 
+@wcag-bot/eval-diff-hygiene:test:  Test Files  5 passed (5)
+@wcag-bot/eval-diff-hygiene:test:       Tests  96 passed (96)
+@wcag-bot/eval-diff-hygiene:test:    Start at  00:35:18
+@wcag-bot/eval-diff-hygiene:test:    Duration  610ms (transform 64ms, setup 0ms, collect 137ms, tests 25ms, environment 1ms, prepare 525ms)
+@wcag-bot/eval-diff-hygiene:test: 
+@wcag-bot/eval-phase3:test: cache bypass, force executing f0cedf0d0c9c8c53
+@wcag-bot/eval-phase3:test: $ node score.mjs --self-test
+@wcag-bot/dossier:test:  ✓ test/freshness.test.ts (15 tests) 5071ms
+@wcag-bot/dossier:test:    ✓ checkFreshness — fresh > reports fresh when nothing has touched componentPath since derivedAtSha  806ms
+@wcag-bot/dossier:test:    ✓ checkFreshness — fresh > stays fresh across commits that do not touch componentPath  503ms
+@wcag-bot/dossier:test:    ✓ checkFreshness — fresh > normalises a Windows-style backslash componentPath before shelling out  302ms
+@wcag-bot/dossier:test:    ✓ checkFreshness — stale > reports stale when componentPath changed after derivedAtSha  411ms
+@wcag-bot/dossier:test:    ✓ checkFreshness — stale > counts multiple commits touching componentPath  553ms
+@wcag-bot/dossier:test:    ✓ checkFreshness — stale > reports stale (never path-gone) when componentPath existed at derivedAtSha and was deleted afterwards  401ms
+@wcag-bot/dossier:test:    ✓ checkFreshness — undeterminable, never silently "fresh" > sha-unknown-to-repo: a SHA-shaped but non-existent commit  403ms
+@wcag-bot/dossier:test:    ✓ checkDossierFreshness > reads componentPath/derivedAtSha off a parsed ComponentDossier  633ms
+@wcag-bot/dossier:test:    ✓ checkDossierFreshness > does not treat dossier.repoRoot as the local checkout path  303ms
+@wcag-bot/dossier:test: 
+@wcag-bot/dossier:test:  Test Files  5 passed (5)
+@wcag-bot/dossier:test:       Tests  78 passed (78)
+@wcag-bot/dossier:test:    Start at  00:35:13
+@wcag-bot/dossier:test:    Duration  5.75s (transform 339ms, setup 0ms, collect 1.15s, tests 6.04s, environment 1ms, prepare 760ms)
+@wcag-bot/dossier:test: 
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: SELF-TEST - synthetic predictions written to eval/phase3/.selftest/ and scored through the CLI path
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test:   PASS  n is 10 in-scope tickets                                                       n=10
+@wcag-bot/eval-phase3:test:   PASS  perfect: precision 1.000                                                       100.0%
+@wcag-bot/eval-phase3:test:   PASS  perfect: recall 1.000                                                          100.0%
+@wcag-bot/eval-phase3:test:   PASS  perfect: abstention 0.000                                                        0.0%
+@wcag-bot/eval-phase3:test:   PASS  perfect: every param slot agrees                                               15/15
+@wcag-bot/eval-phase3:test:   PASS  perfect: mean param F1 is 1.000                                                1
+@wcag-bot/eval-phase3:test:   PASS  all-wrong: precision 0.000                                                       0.0%
+@wcag-bot/eval-phase3:test:   PASS  all-wrong: recall 0.000                                                          0.0%
+@wcag-bot/eval-phase3:test:   PASS  all-wrong: abstention 0.000                                                      0.0%
+@wcag-bot/eval-phase3:test:   PASS  all-wrong: no params scored (no correct keys)                                  0
+@wcag-bot/eval-phase3:test:   PASS  all-abstain: precision is n/a, NOT 0 and NOT 1                                 null
+@wcag-bot/eval-phase3:test:   PASS  all-abstain: recall 0.000                                                        0.0%
+@wcag-bot/eval-phase3:test:   PASS  all-abstain: abstention 1.000                                                  100.0%
+@wcag-bot/eval-phase3:test:   PASS  all-abstain: every abstention carries a reason                                 ok
+@wcag-bot/eval-phase3:test:   PASS  4-correct/6-abstain: precision 1.000                                           100.0%
+@wcag-bot/eval-phase3:test:   PASS  4-correct/6-abstain: recall 0.400                                               40.0%
+@wcag-bot/eval-phase3:test:   PASS  4-correct/6-abstain: abstention 0.600                                           60.0%
+@wcag-bot/eval-phase3:test:   PASS  7-correct/3-wrong: precision 0.700                                              70.0%
+@wcag-bot/eval-phase3:test:   PASS  7-correct/3-wrong: recall 0.700                                                 70.0%
+@wcag-bot/eval-phase3:test:   PASS  docs/plans/phase3.md section 4 ordering: 4-correct/6-abstain OUTRANKS 7-correct/3-wrong on precision 100.0% >  70.0%
+@wcag-bot/eval-phase3:test:   PASS  half-missing: 5 counted as MISSING, not silently dropped                       5
+@wcag-bot/eval-phase3:test:   PASS  half-missing: precision still 1.000 (missing does not fake a wrong)            100.0%
+@wcag-bot/eval-phase3:test:   PASS  half-missing: recall 0.500 (missing costs recall)                               50.0%
+@wcag-bot/eval-phase3:test:   PASS  all-wrong: none of the 10 lands on an acknowledged alternate                   other=10
+@wcag-bot/eval-phase3:test:   PASS  right-key/wrong-params: precision and recall untouched at 1.000                unmoved
+@wcag-bot/eval-phase3:test:   PASS  right-key/wrong-params: every slot FILLED                                      15/15
+@wcag-bot/eval-phase3:test:   PASS  right-key/wrong-params: zero slots AGREE - the param metric can fail           agreed=0
+@wcag-bot/eval-phase3:test:   PASS  right-key/wrong-params: mean param F1 below 0.2                                0.000
+@wcag-bot/eval-phase3:test:   PASS  pathological: a key outside the key space is WRONG, not ignored                1
+@wcag-bot/eval-phase3:test:   PASS  pathological: abstain-with-no-reason is flagged malformed                      flagged
+@wcag-bot/eval-phase3:test:   PASS  pathological: entry with neither key nor abstained is flagged                  flagged
+@wcag-bot/eval-phase3:test:   PASS  pathological: abstained:true WITH a key counts as abstention and is flagged    flagged
+@wcag-bot/eval-phase3:test:   PASS  pathological: a key emitted for the out-of-scope ticket moves no number        isolated
+@wcag-bot/eval-phase3:test:   PASS  pathological: an unknown ticket key in the file is reported, not scored        reported
+@wcag-bot/eval-phase3:test:   PASS  every ticket lands in exactly one bucket, in every fixture                     disjoint
+@wcag-bot/eval-phase3:test: --------------------------------------------------------------------------------------------------------
+@wcag-bot/eval-phase3:test: 35/35 checks passed.
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: And the same three fixtures rendered the way a real run would print them:
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: PHASE 3 - ticket prose -> compile key. Precision is the gate (docs/plans/phase3.md section 4).
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: In scope: 10 tickets. Out of scope: DMSMVR-3227.
+@wcag-bot/eval-phase3:test: A run with 4 correct and 6 abstentions beats one with 7 correct and 3 wrong.
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: SIDE BY SIDE - every number carries its arm AND its condition
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: ARM           CONDITION  EMIT  CORR  WRONG  ABST  MISS  PRECISION  RECALL   ABSTAIN
+@wcag-bot/eval-phase3:test: --------------------------------------------------------------------------------------------------------
+@wcag-bot/eval-phase3:test: perfect       full       10    10    0      0     0     100.0%     100.0%     0.0%
+@wcag-bot/eval-phase3:test: all-wrong     full       10    0     10     0     0       0.0%       0.0%     0.0%
+@wcag-bot/eval-phase3:test: all-abstain   full       0     0     0      10    0       n/a        0.0%   100.0%
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: PERFECT / FULL
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: TICKET         ACTUAL                                    PREDICTED                                 VERDICT
+@wcag-bot/eval-phase3:test: --------------------------------------------------------------------------------------------------------
+@wcag-bot/eval-phase3:test: DMSMVR-4195    pattern:focus-moves-into-region-on-open   pattern:focus-moves-into-region-on-open   CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-4196    pattern:bypass-block-skip-link            pattern:bypass-block-skip-link            CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-4209    pattern:generic-wrapper-has-no-aria-label pattern:generic-wrapper-has-no-aria-label CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-4569    act:97a4e1                                act:97a4e1                                CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-4584    pattern:dialog-focus-management           pattern:dialog-focus-management           CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-4913    act:97a4e1                                act:97a4e1                                CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-5055    pattern:composite-arrow-traversal         pattern:composite-arrow-traversal         CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-5071    pattern:pointer-activation-reaches-target pattern:pointer-activation-reaches-target CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-5110    pattern:composite-arrow-traversal         pattern:composite-arrow-traversal         CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-5192    pattern:composite-arrow-boundary          pattern:composite-arrow-boundary          CORRECT
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   precision 100.0%  (10/10 keys emitted)   recall 100.0%  (10/10)   abstention   0.0%  (0/10)
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   PARAM SLOTS (scored separately - never summed into the key number)
+@wcag-bot/eval-phase3:test:     slots required 15   filled 15   agreed 15   mean token-F1 1.000   (agreement threshold 0.5)
+@wcag-bot/eval-phase3:test:       DMSMVR-4195   trigger     f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the global search input (Enter) or the search button"
+@wcag-bot/eval-phase3:test:         pred : "the global search input (Enter) or the search button"
+@wcag-bot/eval-phase3:test:       DMSMVR-4195   region      f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the search results overlay"
+@wcag-bot/eval-phase3:test:         pred : "the search results overlay"
+@wcag-bot/eval-phase3:test:       DMSMVR-4196   link        f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the skip to main content link"
+@wcag-bot/eval-phase3:test:         pred : "the skip to main content link"
+@wcag-bot/eval-phase3:test:       DMSMVR-4196   bypasses    f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the repeated navigation block at the top of every page"
+@wcag-bot/eval-phase3:test:         pred : "the repeated navigation block at the top of every page"
+@wcag-bot/eval-phase3:test:       DMSMVR-4209   selector    f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the title and subtitle wrapper divs inside each Bulletins card"
+@wcag-bot/eval-phase3:test:         pred : "the title and subtitle wrapper divs inside each Bulletins card"
+@wcag-bot/eval-phase3:test:       DMSMVR-4209   count       f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "2"
+@wcag-bot/eval-phase3:test:         pred : "2"
+@wcag-bot/eval-phase3:test:       DMSMVR-4569   target      f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the icon-only Add (\"+\") button in the summary card header"
+@wcag-bot/eval-phase3:test:         pred : "the icon-only Add (\"+\") button in the summary card header"
+@wcag-bot/eval-phase3:test:       DMSMVR-4584   within      f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the unsaved changes confirmation dialog"
+@wcag-bot/eval-phase3:test:         pred : "the unsaved changes confirmation dialog"
+@wcag-bot/eval-phase3:test:       DMSMVR-4584   dialog      f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the unsaved changes confirmation dialog"
+@wcag-bot/eval-phase3:test:         pred : "the unsaved changes confirmation dialog"
+@wcag-bot/eval-phase3:test:       DMSMVR-4584   invoker     f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the Close bulletin button"
+@wcag-bot/eval-phase3:test:         pred : "the Close bulletin button"
+@wcag-bot/eval-phase3:test:       DMSMVR-4913   target      f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the summary page toolbar action buttons (Restore, Edit, Delete, Approve)"
+@wcag-bot/eval-phase3:test:         pred : "the summary page toolbar action buttons (Restore, Edit, Delete, Approve)"
+@wcag-bot/eval-phase3:test:       DMSMVR-5055   composite   f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the global search overlay's result rows"
+@wcag-bot/eval-phase3:test:         pred : "the global search overlay's result rows"
+@wcag-bot/eval-phase3:test:       DMSMVR-5071   item        f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "a search result link in the global search overlay"
+@wcag-bot/eval-phase3:test:         pred : "a search result link in the global search overlay"
+@wcag-bot/eval-phase3:test:       DMSMVR-5110   composite   f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the main navigation item list"
+@wcag-bot/eval-phase3:test:         pred : "the main navigation item list"
+@wcag-bot/eval-phase3:test:       DMSMVR-5192   composite   f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the main navigation"
+@wcag-bot/eval-phase3:test:         pred : "the main navigation"
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: ALL-WRONG / FULL
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: TICKET         ACTUAL                                    PREDICTED                                 VERDICT
+@wcag-bot/eval-phase3:test: --------------------------------------------------------------------------------------------------------
+@wcag-bot/eval-phase3:test: DMSMVR-4195    pattern:focus-moves-into-region-on-open   act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-4196    pattern:bypass-block-skip-link            act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-4209    pattern:generic-wrapper-has-no-aria-label act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-4569    act:97a4e1                                pattern:bypass-block-skip-link            WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-4584    pattern:dialog-focus-management           act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-4913    act:97a4e1                                pattern:bypass-block-skip-link            WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-5055    pattern:composite-arrow-traversal         act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-5071    pattern:pointer-activation-reaches-target act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-5110    pattern:composite-arrow-traversal         act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-5192    pattern:composite-arrow-boundary          act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   precision   0.0%  (0/10 keys emitted)   recall   0.0%  (0/10)   abstention   0.0%  (0/10)
+@wcag-bot/eval-phase3:test:   wrong keys: 10 plain, 0 acknowledged-alternate, 0 outside the key space
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   PARAM SLOTS (scored separately - never summed into the key number)
+@wcag-bot/eval-phase3:test:     no correctly-keyed tickets, so no slots are defined to score
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: ALL-ABSTAIN / FULL
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: TICKET         ACTUAL                                    PREDICTED                                 VERDICT
+@wcag-bot/eval-phase3:test: --------------------------------------------------------------------------------------------------------
+@wcag-bot/eval-phase3:test: DMSMVR-4195    pattern:focus-moves-into-region-on-open   -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-4196    pattern:bypass-block-skip-link            -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-4209    pattern:generic-wrapper-has-no-aria-label -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-4569    act:97a4e1                                -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-4584    pattern:dialog-focus-management           -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-4913    act:97a4e1                                -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-5055    pattern:composite-arrow-traversal         -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-5071    pattern:pointer-activation-reaches-target -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-5110    pattern:composite-arrow-traversal         -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-5192    pattern:composite-arrow-boundary          -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   precision   n/a   (0/0 keys emitted)   recall   0.0%  (0/10)   abstention 100.0%  (10/10)
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   Abstentions, with reasons:
+@wcag-bot/eval-phase3:test:     DMSMVR-4195    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-4196    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-4209    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-4569    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-4584    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-4913    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-5055    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-5071    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-5110    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-5192    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   PARAM SLOTS (scored separately - never summed into the key number)
+@wcag-bot/eval-phase3:test:     no correctly-keyed tickets, so no slots are defined to score
+@wcag-bot/at-vocab:test: cache bypass, force executing 12ed86d1fab889a6
+@wcag-bot/eval-brief-lint:test: cache bypass, force executing d1e41ff140492bef
+@wcag-bot/at-vocab:test: $ vitest run
+@wcag-bot/eval-brief-lint:test: $ vitest run
+@wcag-bot/at-vocab:test: 
+@wcag-bot/at-vocab:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/at-vocab
+@wcag-bot/at-vocab:test: 
+@wcag-bot/eval-brief-lint:test: 
+@wcag-bot/eval-brief-lint:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/eval/brief-lint
+@wcag-bot/eval-brief-lint:test: 
+@wcag-bot/at-vocab:test:  ✓ test/nvda-source.test.ts (32 tests) 10ms
+@wcag-bot/at-vocab:test:  ✓ test/jaws-artifacts.test.ts (145 tests) 15ms
+@wcag-bot/at-vocab:test:  ✓ test/aria-at-recordings.test.ts (15 tests) 161ms
+@wcag-bot/at-vocab:test:  ✓ test/utterance.test.ts (28 tests) 10ms
+@wcag-bot/at-vocab:test:  ✓ test/export-graph.test.ts (3 tests) 90ms
+@wcag-bot/at-vocab:test:  ✓ test/fail-closed.test.ts (70 tests) 28ms
+@wcag-bot/at-vocab:test: 
+@wcag-bot/at-vocab:test:  Test Files  6 passed (6)
+@wcag-bot/at-vocab:test:       Tests  293 passed (293)
+@wcag-bot/at-vocab:test:    Start at  00:35:20
+@wcag-bot/at-vocab:test:    Duration  1.27s (transform 602ms, setup 0ms, collect 1.73s, tests 314ms, environment 1ms, prepare 1.36s)
+@wcag-bot/at-vocab:test: 
+@wcag-bot/eval-brief-lint:test: /Users/shrinivas.shah/goat/eval/brief-lint/fixtures/good-brief.md: ok
+@wcag-bot/eval-brief-lint:test:  ✓ test/check-brief.test.mjs (12 tests) 22ms
+@wcag-bot/eval-brief-lint:test:  ✓ test/lint-redesign.test.mjs (58 tests) 143ms
+@wcag-bot/eval-brief-lint:test: 
+@wcag-bot/eval-brief-lint:test:  Test Files  2 passed (2)
+@wcag-bot/eval-brief-lint:test:       Tests  70 passed (70)
+@wcag-bot/eval-brief-lint:test:    Start at  00:35:20
+@wcag-bot/eval-brief-lint:test:    Duration  1.23s (transform 93ms, setup 0ms, collect 242ms, tests 166ms, environment 1ms, prepare 669ms)
+@wcag-bot/eval-brief-lint:test: 
+@wcag-bot/job-report:test: cache bypass, force executing 212a33d721697fbb
+@wcag-bot/driver:test: cache bypass, force executing bec0754dafa0fa68
+@wcag-bot/job-report:test: $ vitest run
+@wcag-bot/driver:test: $ vitest run
+@wcag-bot/job-report:test: 
+@wcag-bot/job-report:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/job-report
+@wcag-bot/job-report:test: 
+@wcag-bot/driver:test: 
+@wcag-bot/driver:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/driver
+@wcag-bot/driver:test: 
+@wcag-bot/job-report:test:  ✓ test/verdict.test.ts (27 tests) 8ms
+@wcag-bot/job-report:test:  ✓ test/job-report.test.ts (61 tests) 33ms
+@wcag-bot/job-report:test:  ✓ test/refute-report.test.ts (21 tests) 112ms
+@wcag-bot/job-report:test: 
+@wcag-bot/job-report:test:  Test Files  3 passed (3)
+@wcag-bot/job-report:test:       Tests  109 passed (109)
+@wcag-bot/job-report:test:    Start at  00:35:22
+@wcag-bot/job-report:test:    Duration  1.24s (transform 395ms, setup 0ms, collect 1.39s, tests 153ms, environment 1ms, prepare 351ms)
+@wcag-bot/job-report:test: 
+@wcag-bot/inference:typecheck: cache bypass, force executing 259a2ee0d28eb30e
+@wcag-bot/driver:test:  ✓ test/context-contract.test.ts (11 tests) 5ms
+@wcag-bot/driver:test:  ✓ test/stop-the-line.test.ts (10 tests) 6ms
+@wcag-bot/driver:test:  ✓ test/judgment.test.ts (14 tests) 6ms
+@wcag-bot/driver:test:  ✓ test/budget.test.ts (14 tests) 6ms
+@wcag-bot/driver:test:  ✓ test/checkpoint.test.ts (21 tests) 47ms
+@wcag-bot/driver:test:  ✓ test/states.test.ts (13 tests) 8ms
+@wcag-bot/driver:test:  ✓ test/driver.test.ts (62 tests) 54ms
+@wcag-bot/driver:test:  ✓ test/publication-unreachable.test.ts (7 tests) 25ms
+@wcag-bot/driver:test: 
+@wcag-bot/driver:test:  Test Files  8 passed (8)
+@wcag-bot/driver:test:       Tests  152 passed (152)
+@wcag-bot/driver:test:    Start at  00:35:23
+@wcag-bot/driver:test:    Duration  1.75s (transform 701ms, setup 0ms, collect 2.47s, tests 157ms, environment 1ms, prepare 2.00s)
+@wcag-bot/driver:test: 
+@wcag-bot/inference:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/gate0:test: cache bypass, force executing b3c39b263018c5b3
+@wcag-bot/gate0:test: $ vitest run
+@wcag-bot/a11y-verify:typecheck: cache bypass, force executing 77760412195cb027
+@wcag-bot/gate0:test: 
+@wcag-bot/gate0:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/gate0
+@wcag-bot/gate0:test: 
+@wcag-bot/a11y-verify:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/gate0:test:  ✓ test/unreachable-capabilities.test.ts (4 tests) 3ms
+@wcag-bot/gate0:test:  ✓ test/compile.test.ts (8 tests) 12ms
+@wcag-bot/gate0:test:  ✓ test/dead-assistive-tech-lane.test.ts (2 tests) 17ms
+@wcag-bot/gate0:test:  ✓ test/patterns.test.ts (68 tests) 31ms
+@wcag-bot/a11y-verify:build: cache bypass, force executing f5a695bf2c14955b
+@wcag-bot/gate0:test:  ✓ test/contrast-threshold.test.ts (5 tests) 326ms
+@wcag-bot/a11y-verify:build: $ tsc -p tsconfig.json
+@wcag-bot/gate0:test:  ✓ test/no-codemod-tooltip.test.ts (2 tests) 1208ms
+@wcag-bot/gate0:test:    ✓ keyboard-focus-exposes-tooltip has no codemod > compiles, and the real codemod fixer refuses with a typed unknown-codemod reason  1207ms
+@wcag-bot/gate0:test: 
+@wcag-bot/gate0:test:  Test Files  6 passed (6)
+@wcag-bot/gate0:test:       Tests  89 passed (89)
+@wcag-bot/gate0:test:    Start at  00:35:26
+@wcag-bot/gate0:test:    Duration  2.03s (transform 701ms, setup 0ms, collect 1.94s, tests 1.60s, environment 1ms, prepare 1.07s)
+@wcag-bot/gate0:test: 
+@wcag-bot/inference:build: cache bypass, force executing b4fdb65faecc8e04
+@wcag-bot/inference:build: $ tsc -p tsconfig.json
+@wcag-bot/runner:build: cache bypass, force executing 84576133b2119d09
+@wcag-bot/runner:build: $ tsc -p tsconfig.json
+@wcag-bot/runner:typecheck: cache bypass, force executing d5b752569554492d
+@wcag-bot/runner:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/a11y-verify:test: cache bypass, force executing 8bc521fe9aeb986b
+@wcag-bot/skills:typecheck: cache bypass, force executing 66d8594e172a329d
+@wcag-bot/a11y-verify:test: $ vitest run
+@wcag-bot/skills:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/a11y-verify:test: 
+@wcag-bot/a11y-verify:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/a11y-verify
+@wcag-bot/a11y-verify:test: 
+@wcag-bot/skills:build: cache bypass, force executing 3c957aa5d0043c85
+@wcag-bot/skills:build: $ tsc -p tsconfig.json
+@wcag-bot/mcp-server:build: cache bypass, force executing c4a16ff3c34c36ff
+@wcag-bot/mcp-server:build: $ tsc -p tsconfig.json
+@wcag-bot/a11y-verify:test:  ✓ test/focus-description.test.ts (8 tests) 3947ms
+@wcag-bot/a11y-verify:test:    ✓ focus-exposes-description > PASSes when every action exposes a resolved description on keyboard focus  893ms
+@wcag-bot/a11y-verify:test:    ✓ focus-exposes-description > FAILs when the tooltip is hover-only and focus exposes nothing  307ms
+@wcag-bot/a11y-verify:test:    ✓ focus-exposes-description > decides a group whose actions have no DOM id  530ms
+@wcag-bot/a11y-verify:test:  ✓ test/adversarial-round6.test.ts (9 tests) 4330ms
+@wcag-bot/a11y-verify:test:    ✓ currentItem: aria-activedescendant is meaningless once focus leaves > detects an escape from an activedescendant composite  588ms
+@wcag-bot/a11y-verify:test:    ✓ currentItem: aria-activedescendant is meaningless once focus leaves > does not report traversal as sound when focus left the composite  394ms
+@wcag-bot/a11y-verify:test:    ✓ pointer-activation aims at an element it has scrolled into view > reaches a button below the fold rather than blaming the page  737ms
+@wcag-bot/a11y-verify:test:  ✓ test/focus-return-gap.test.ts (3 tests) 4546ms
+@wcag-bot/a11y-verify:test:    ✓ focus-return gap — before/after fixture proof > BEFORE: trap+Escape alone PASSes the strand-focus dialog (the false-PASS)  933ms
+@wcag-bot/a11y-verify:test:    ✓ focus-return gap — before/after fixture proof > AFTER: the compiled dialog template FAILs the same strand-focus dialog  872ms
+@wcag-bot/a11y-verify:test:    ✓ focus-return gap — before/after fixture proof > AFTER: a correct dialog that restores focus to its invoker PASSes (false-positive guard)  827ms
+@wcag-bot/a11y-verify:test:  ✓ test/adversarial-round9.test.ts (28 tests) 4976ms
+@wcag-bot/a11y-verify:test:    ✓ the executed false-PASS: escape-closes retargeting to the spec target > confirms Escape closes the drawer and leaves the dialog on screen  303ms
+@wcag-bot/a11y-verify:test:    ✓ the executed false-PASS: escape-closes retargeting to the spec target > still decides the same page correctly when the param the scenario reads is used  1962ms
+@wcag-bot/a11y-verify:test:    ✓ the reverse key follows the axis actually being driven > passes a correct ArrowRight/ArrowLeft toolbar  398ms
+@wcag-bot/a11y-verify:test:  ✓ test/gates.integration.test.ts (17 tests) 5418ms
+@wcag-bot/a11y-verify:test:    ✓ G2a — aria snapshot > reads a true state from the snapshot  359ms
+@wcag-bot/a11y-verify:test:    ✓ G1 — axe > detects the missing button name  591ms
+@wcag-bot/a11y-verify:test:    ✓ G1 — axe > produces fingerprints stable enough to diff across runs  837ms
+@wcag-bot/a11y-verify:test:    ✓ G1 — axe > passes a rule that genuinely ran clean  523ms
+@wcag-bot/a11y-verify:test:    ✓ substrate > applies setup steps to reach a stateful bug  346ms
+@wcag-bot/a11y-verify:test:  ✓ test/real-tickets.test.ts (8 tests) 5913ms
+@wcag-bot/a11y-verify:test:    ✓ DMSMVR-4200 — ribbon buttons have no labels > reproduces the defect: baseline FAILs  305ms
+@wcag-bot/a11y-verify:test:    ✓ DMSMVR-4585 — drawer cannot be dismissed with Escape > reproduces the defect: Escape leaves the drawer open  1924ms
+@wcag-bot/a11y-verify:test:    ✓ the fix closes the ticket > turns DMSMVR-4585 into a PASS once Escape closes the drawer  2036ms
+@wcag-bot/a11y-verify:test:  ✓ test/adversarial-round8.test.ts (9 tests) 6423ms
+@wcag-bot/a11y-verify:test:    ✓ the walk helpers cross shadow boundaries > detects that focus escapes a dialog containing a web component  477ms
+@wcag-bot/a11y-verify:test:    ✓ expanded-state-flips correlates the attribute with what expanded > fails a control whose attribute flips the wrong way  2093ms
+@wcag-bot/a11y-verify:test:    ✓ expanded-state-flips correlates the attribute with what expanded > fails a control that flips the attribute and expands nothing  1840ms
+@wcag-bot/a11y-verify:test:    ✓ expanded-state-flips correlates the attribute with what expanded > still passes a correct disclosure  327ms
+@wcag-bot/inference:test: cache bypass, force executing 570eafd32ab69eaa
+@wcag-bot/a11y-verify:test:  ✓ test/shadow-focus.test.ts (7 tests) 7741ms
+@wcag-bot/a11y-verify:test:    ✓ G2b pierces shadow roots > resolves and evaluates an element inside a shadow root  322ms
+@wcag-bot/a11y-verify:test:    ✓ focus visibility sees rings drawn off the focused element > detects a ring drawn on a CHILD of the focused element  352ms
+@wcag-bot/a11y-verify:test:    ✓ focus-moves-into-region-on-open distinguishes a failed click from a failed component > abstains when the trigger cannot be clicked, rather than blaming the page  5082ms
+@wcag-bot/inference:test: $ vitest run
+@wcag-bot/a11y-verify:test:  ✓ test/live-apex-findings.test.ts (4 tests) 2492ms
+@wcag-bot/a11y-verify:test:    ✓ applySetup waitFor — a readiness probe asks "has this rendered", not "is this unique" > still times out when the selector matches NOTHING  762ms
+@wcag-bot/a11y-verify:test:    ✓ applySetup waitFor — a readiness probe asks "has this rendered", not "is this unique" > waits for content that arrives LATE, which is the whole point  815ms
+@wcag-bot/a11y-verify:test:  ✓ test/pointer-reset.test.ts (4 tests) 2779ms
+@wcag-bot/a11y-verify:test:    ✓ G1 is read-only: scanWithAxe does not move the pointer > leaves a page with a reactive corner byte-identical  561ms
+@wcag-bot/a11y-verify:test:    ✓ G1 is read-only: scanWithAxe does not move the pointer > issues no pointer move at all  589ms
+@wcag-bot/a11y-verify:test:  ✓ test/composites.test.ts (23 tests) 9142ms
+@wcag-bot/a11y-verify:test:    ✓ arrow-keys-traverse-composite (DMSMVR-5055, -5110) > detects a composite whose arrow keys do nothing  459ms
+@wcag-bot/a11y-verify:test:    ✓ arrow-keys-traverse-composite (DMSMVR-5055, -5110) > confirms a roving-tabindex composite  447ms
+@wcag-bot/a11y-verify:test:    ✓ arrow-keys-traverse-composite (DMSMVR-5055, -5110) > confirms an aria-activedescendant composite, where DOM focus never moves  365ms
+@wcag-bot/a11y-verify:test:    ✓ arrow-keys-traverse-composite (DMSMVR-5055, -5110) > detects one-way traversal — forward works, back does not  374ms
+@wcag-bot/a11y-verify:test:    ✓ arrow-key-stays-within-composite (DMSMVR-5192) > detects focus escaping at the boundary  357ms
+@wcag-bot/a11y-verify:test:    ✓ arrow-key-stays-within-composite (DMSMVR-5192) > confirms a boundary that holds  393ms
+@wcag-bot/a11y-verify:test:    ✓ arrow-key-stays-within-composite (DMSMVR-5192) > confirms a boundary that wraps — wrapping also keeps the user inside  345ms
+@wcag-bot/a11y-verify:test:    ✓ arrow-key-stays-within-composite (DMSMVR-5192) > is not satisfied by the composite that traverses but leaks  710ms
+@wcag-bot/a11y-verify:test:    ✓ activation-moves-focus-to-target (DMSMVR-4196) > confirms a correct skip link  406ms
+@wcag-bot/a11y-verify:test:    ✓ activation-moves-focus-to-target (DMSMVR-4196) > detects the wrapper bug that actually shipped, which focus-moved alone passes  603ms
+@wcag-bot/a11y-verify:test:    ✓ pointer-activation-reaches-target (DMSMVR-5071) > confirms a link a real pointer sequence reaches  610ms
+@wcag-bot/a11y-verify:test:    ✓ pointer-activation-reaches-target (DMSMVR-5071) > detects an item torn down between mousedown and mouseup  614ms
+@wcag-bot/a11y-verify:test:  ✓ test/simulator-wrap.test.ts (11 tests) 2740ms
+@wcag-bot/a11y-verify:test:    ✓ R3 — simulator walks exactly one pass > re-synchronises a setup-mutated entry node before deciding that it wrapped  312ms
+@wcag-bot/a11y-verify:test:  ✓ test/g6-shadow.test.ts (4 tests) 1998ms
+@wcag-bot/a11y-verify:test:    ✓ the tab walk sees inside a shadow root > walks a composite whose tab stops live in a shadow root  559ms
+@wcag-bot/a11y-verify:test:  ✓ test/cdp-subset-guard.test.ts (10 tests) 1639ms
+@wcag-bot/a11y-verify:test:  ✓ test/round3-regressions.test.ts (26 tests) 1189ms
+@wcag-bot/inference:test: 
+@wcag-bot/inference:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/inference
+@wcag-bot/inference:test: 
+@wcag-bot/a11y-verify:test:  ✓ test/adversarial-round10.test.ts (17 tests) 11235ms
+@wcag-bot/a11y-verify:test:    ✓ defect 1 — whole-page comparison does not exempt the intended scope > detects a regression when the intended scope is the whole document  1633ms
+@wcag-bot/a11y-verify:test:    ✓ defect 1 — whole-page comparison does not exempt the intended scope > GUARD — the same patch is still caught when the scope names what was edited  955ms
+@wcag-bot/a11y-verify:test:    ✓ defect 1 — whole-page comparison does not exempt the intended scope > ABSTAINS rather than defaulting the intended scope to the spec target  438ms
+@wcag-bot/a11y-verify:test:    ✓ defect 1 — whole-page comparison does not exempt the intended scope > ABSTAINS on the same omission when the target is `body` — the vacuous PASS in its executed form  425ms
+@wcag-bot/a11y-verify:test:    ✓ defect 1 — whole-page comparison does not exempt the intended scope > GUARD — a clean page with a real outside still PASSes; abstention is not a blanket refusal  836ms
+@wcag-bot/a11y-verify:test:    ✓ defect 1 — whole-page comparison does not exempt the intended scope > reports the SIZE of the outside, so a reader can judge whether the comparison meant anything  841ms
+@wcag-bot/a11y-verify:test:    ✓ defect 1 — whole-page comparison does not exempt the intended scope > ABSTAINS when the baseline and the after-scan partitioned the page differently  814ms
+@wcag-bot/a11y-verify:test:    ✓ defect 1 — whole-page comparison does not exempt the intended scope > ABSTAINS when the intended scope matches no element — the false-FAIL twin  963ms
+@wcag-bot/a11y-verify:test:    ✓ defect 1 — whole-page comparison does not exempt the intended scope > treats an explicit null scope as "nothing is exempt" — `?? target` swallowed it  1008ms
+@wcag-bot/a11y-verify:test:    ✓ defect 2 — G5 ran, and the verdict never heard about it > carries a node-level G5 failure into VerifyResult.regression  943ms
+@wcag-bot/a11y-verify:test:    ✓ defect 2 — G5 ran, and the verdict never heard about it > keeps a stable new node when unrelated page findings lack identity  872ms
+@wcag-bot/a11y-verify:test:  ✓ test/contrast-simulator.test.ts (11 tests) 1976ms
+@wcag-bot/a11y-verify:test:    ✓ G3 — screen reader simulator > fails when an expected phrase is never announced  336ms
+@wcag-bot/inference:test:  ✓ test/validate.test.ts (30 tests) 27ms
+@wcag-bot/inference:test:  ✓ test/baseline.test.ts (40 tests) 117ms
+@wcag-bot/a11y-verify:test:  ✓ test/substrate-auth.test.ts (16 tests) 12340ms
+@wcag-bot/a11y-verify:test:    ✓ D7 — a page behind a login > cannot be reached without a session: the hard-gated route refuses to open  1211ms
+@wcag-bot/a11y-verify:test:    ✓ D7 — a page behind a login > opens with a supplied session, from a PATH  1393ms
+@wcag-bot/a11y-verify:test:    ✓ D7 — a page behind a login > opens with a supplied session, from an already-parsed object  1015ms
+@wcag-bot/a11y-verify:test:    ✓ D7 — a page behind a login > actually sends the cookie — the wire, not the option object  787ms
+@wcag-bot/a11y-verify:test:    ✓ D7 — what the oracle measures without a session > VERIFIES the app when a session is supplied  825ms
+@wcag-bot/a11y-verify:test:    ✓ D7 — what the oracle measures without a session > measures the LOGIN page and reports a confident FAIL without one  732ms
+@wcag-bot/a11y-verify:test:    ✓ D7 — the stored session is a credential > does not influence the specId: the same spec hashes the same signed in or out  1675ms
+@wcag-bot/a11y-verify:test:    ✓ D7 — the stored session is a credential > appears in no verification output  865ms
+@wcag-bot/a11y-verify:test:    ✓ D7 — the stored session is a credential > appears in no thrown error when the substrate will not load  612ms
+@wcag-bot/a11y-verify:test:    ✓ D7 — the context options, resolved > applies the viewport to the real context, not just to the option object  555ms
+@wcag-bot/a11y-verify:test:    ✓ D7 — the context options, resolved > honours `viewport: null` as "no fixed viewport"  601ms
+@wcag-bot/a11y-verify:test:    ✓ D7 — a substrate behind a self-signed certificate > refuses an untrusted certificate by default — the option is opt-in, not ambient  840ms
+@wcag-bot/a11y-verify:test:    ✓ D7 — a substrate behind a self-signed certificate > loads it, and verifies against it, when the caller says so  744ms
+@wcag-bot/inference:test:  ✓ test/prompt.test.ts (14 tests) 19ms
+@wcag-bot/inference:test:  ✓ test/runner.test.ts (4 tests) 149ms
+@wcag-bot/a11y-verify:test:  ✓ test/defect-d4-g3.test.ts (8 tests) 1482ms
+@wcag-bot/inference:test:  ✓ test/labels-vocabulary.test.ts (10 tests) 21ms
+@wcag-bot/inference:test:  ✓ test/catalogue.test.ts (28 tests) 92ms
+@wcag-bot/inference:test: 
+@wcag-bot/inference:test:  Test Files  6 passed (6)
+@wcag-bot/inference:test:       Tests  126 passed (126)
+@wcag-bot/inference:test:    Start at  00:35:42
+@wcag-bot/inference:test:    Duration  2.65s (transform 1.00s, setup 0ms, collect 3.14s, tests 426ms, environment 1ms, prepare 3.18s)
+@wcag-bot/inference:test: 
+@wcag-bot/a11y-verify:test:  ✓ test/engine-rules.test.ts (17 tests) 1028ms
+@wcag-bot/mcp-server:typecheck: cache bypass, force executing 9671988dd36ff885
+@wcag-bot/a11y-verify:test:  ✓ test/regression-g5.test.ts (25 tests) 13882ms
+@wcag-bot/a11y-verify:test:    ✓ identity survives the attack that blocked this gate > gives ONE key for an unchanged element across sibling insertion  1897ms
+@wcag-bot/a11y-verify:test:    ✓ identity survives the attack that blocked this gate > does not report a pre-existing violation as new when a sibling is added  899ms
+@wcag-bot/a11y-verify:test:    ✓ identity survives the attack that blocked this gate > reports a genuinely new violation outside the intended change, naming the node  842ms
+@wcag-bot/a11y-verify:test:    ✓ identity survives the attack that blocked this gate > keeps stable node evidence even when an unrelated finding is not identifiable  734ms
+@wcag-bot/a11y-verify:test:    ✓ identity survives the attack that blocked this gate > reports violations introduced inside the intended change  841ms
+@wcag-bot/a11y-verify:test:    ✓ M0 whole-page regression contract through the compiled name spec > blocks a name fix that introduces bad contrast on the same target  873ms
+@wcag-bot/a11y-verify:test:    ✓ M0 whole-page regression contract through the compiled name spec > allows the same name fix when it introduces no new finding  934ms
+@wcag-bot/a11y-verify:test:    ✓ M0 whole-page regression contract through the compiled name spec > catches a same-rule sibling regression inside the intended subtree  1049ms
+@wcag-bot/a11y-verify:test:    ✓ M0 whole-page regression contract through the compiled name spec > compares a full-document intended scope because findings are no longer exempted  818ms
+@wcag-bot/a11y-verify:test:    ✓ M0 whole-page regression contract through the compiled name spec > carries a newly introduced gradient incomplete into the regression result  975ms
+@wcag-bot/a11y-verify:test:    ✓ M0 whole-page regression contract through the compiled name spec > keeps a definite new violation as FAIL when incomplete evidence also exists  903ms
+@wcag-bot/a11y-verify:test:    ✓ M0 whole-page regression contract through the compiled name spec > keeps unchanged outside incomplete visible as a baseline limitation  832ms
+@wcag-bot/a11y-verify:test:    ✓ G5 abstains rather than passing when it cannot answer > preserves invalid baseline evidence as unresolved, never as a synthetic violation  802ms
+@wcag-bot/a11y-verify:test:  ✓ test/landed-origin.test.ts (7 tests) 7ms
+@wcag-bot/a11y-verify:test:  ✓ test/aria-at.test.ts (11 tests) 801ms
+@wcag-bot/a11y-verify:test:  ✓ test/standard-gates.test.ts (7 tests) 70ms
+@wcag-bot/a11y-verify:test:  ✓ test/dom-gate.test.ts (12 tests) 1096ms
+@wcag-bot/a11y-verify:test:  ✓ test/behavior.test.ts (24 tests) 14296ms
+@wcag-bot/a11y-verify:test:    ✓ tab order > passes when tab order follows DOM and visual order  849ms
+@wcag-bot/a11y-verify:test:    ✓ tab order > fails when a positive tabindex jumps ahead of DOM order  329ms
+@wcag-bot/a11y-verify:test:    ✓ tab order > abstains when the walk ends by stall instead of a genuine ring closure  305ms
+@wcag-bot/a11y-verify:test:    ✓ focus visibility > passes when every stop changes appearance on focus  461ms
+@wcag-bot/a11y-verify:test:    ✓ dialog behaviour > confirms focus enters the dialog and returns to the invoker  430ms
+@wcag-bot/a11y-verify:test:    ✓ expanded state > confirms aria-expanded flips on activation  319ms
+@wcag-bot/a11y-verify:test:    ✓ keyboard trap > passes a region focus can leave  557ms
+@wcag-bot/a11y-verify:test:    ✓ keyboard trap > fails a region focus provably cannot leave  473ms
+@wcag-bot/a11y-verify:test:    ✓ review regressions > does not report "can leave" when it could not focus anything (hidden input trap)  724ms
+@wcag-bot/a11y-verify:test:    ✓ review regressions > produces the same verdict regardless of assertion order  1562ms
+@wcag-bot/a11y-verify:test:    ✓ D11 residual — an async trap that reasserts itself > reports FAIL, and reports it on every run  4404ms
+@wcag-bot/a11y-verify:test:    ✓ D11 residual — an async trap that reasserts itself > still lets focus out of a region that does not trap  577ms
+@wcag-bot/a11y-verify:test:  ✓ test/defects-d1-d5.test.ts (13 tests) 1792ms
+@wcag-bot/a11y-verify:test:  ✓ test/run-declaration.test.ts (14 tests) 55ms
+@wcag-bot/a11y-verify:test:  ✓ test/calibration-report.test.ts (7 tests) 5ms
+@wcag-bot/a11y-verify:test:  ✓ test/verifier-version.test.ts (14 tests) 484ms
+@wcag-bot/a11y-verify:test:  ✓ test/mutates-page-declaration.test.ts (18 tests) 21ms
+@wcag-bot/mcp-server:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/a11y-verify:test:  ✓ test/regressions.test.ts (10 tests) 1163ms
+@wcag-bot/a11y-verify:test:  ✓ test/expanded-state.test.ts (17 tests) 14844ms
+@wcag-bot/a11y-verify:test:    ✓ expanded-state-flips region correlation > abstains when a phantom aria-expanded flip names no region  603ms
+@wcag-bot/a11y-verify:test:    ✓ expanded-state-flips region correlation > passes a correct disclosure identified by an explicit region selector  333ms
+@wcag-bot/a11y-verify:test:    ✓ expanded-state-flips region correlation > fails when an explicit region stays hidden after aria-expanded becomes true  1798ms
+@wcag-bot/a11y-verify:test:    ✓ expanded-state-flips region correlation > keeps controls-backed disclosures correlated  329ms
+@wcag-bot/a11y-verify:test:    ✓ expanded-state-flips region correlation > passes a correct collapse  313ms
+@wcag-bot/a11y-verify:test:    ✓ expanded-state-flips region correlation > fails when only one of multiple controlled regions follows the state  2025ms
+@wcag-bot/a11y-verify:test:    ✓ expanded-state-flips region correlation > passes when every controlled region follows the state  442ms
+@wcag-bot/a11y-verify:test:    ✓ expanded-state-flips region correlation > does not let an explicit fallback override a declared relationship  1971ms
+@wcag-bot/a11y-verify:test:    ✓ expanded-state-flips region correlation > waits for a valid delayed region update  618ms
+@wcag-bot/a11y-verify:test:    ✓ expanded-state-flips region correlation > resolves aria-controls within the trigger shadow root  490ms
+@wcag-bot/a11y-verify:test:    ✓ expanded-state-flips region correlation > fails an invalid final boolean state  1918ms
+@wcag-bot/a11y-verify:test:    ✓ expanded-state-flips region correlation > fails when the boolean state does not change  1963ms
+@wcag-bot/a11y-verify:test:  ✓ test/verdict.test.ts (22 tests) 16ms
+@wcag-bot/a11y-verify:test:  ✓ test/adversarial-round12.test.ts (11 tests) 15154ms
+@wcag-bot/a11y-verify:test:    ✓ gate order is what the declarations imply — by observation, not by reading them > runs every read-only gate before every mutating one, whatever order it is given  923ms
+@wcag-bot/a11y-verify:test:    ✓ gate order is what the declarations imply — by observation, not by reading them > a gate that declares read-only leaves the page byte-identical  899ms
+@wcag-bot/a11y-verify:test:    ✓ the substrate runs the engine it says it ran > does not hand back a firefox-labelled session running on chromium  11180ms
+@wcag-bot/a11y-verify:test:  ✓ test/defect-ax-empty-state.test.ts (4 tests) 3ms
+@wcag-bot/codemod:typecheck: cache bypass, force executing 77447435f43dfb07
+@wcag-bot/codemod:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/scm-adapter:typecheck: cache bypass, force executing 1852378013c5bb31
+@wcag-bot/scm-adapter:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/scm-adapter:build: cache bypass, force executing bff06f65aa7da0a6
+@wcag-bot/scm-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/jira-adapter:build: cache bypass, force executing d5f9729f731b1b0b
+@wcag-bot/jira-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/runner:test: cache bypass, force executing f45ad7ba6fa5e57d
+@wcag-bot/runner:test: $ vitest run
+@wcag-bot/runner:test: 
+@wcag-bot/runner:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/runner
+@wcag-bot/runner:test: 
+@wcag-bot/runner:test:  ✓ test/resolution-metrics.test.ts (7 tests) 3ms
+@wcag-bot/a11y-verify:test:  ✓ test/engine-tab-delivery.test.ts (57 tests) 20677ms
+@wcag-bot/a11y-verify:test:    ✓ chromium > launches  1321ms
+@wcag-bot/a11y-verify:test:    ✓ chromium > measures clean/mid exactly as recorded  1004ms
+@wcag-bot/a11y-verify:test:    ✓ chromium > measures clean/last exactly as recorded  524ms
+@wcag-bot/a11y-verify:test:    ✓ chromium > measures clean/body exactly as recorded  859ms
+@wcag-bot/a11y-verify:test:    ✓ chromium > never reports a trap in correct markup: clean/mid  431ms
+@wcag-bot/a11y-verify:test:    ✓ chromium > never reports a trap in correct markup: clean/last  380ms
+@wcag-bot/a11y-verify:test:    ✓ chromium > never reports a trap in correct markup: clean/body  719ms
+@wcag-bot/a11y-verify:test:    ✓ chromium > still catches a real keyboard trap: trap/body  411ms
+@wcag-bot/a11y-verify:test:    ✓ chromium > names the engine when it abstains on a stalled Tab  419ms
+@wcag-bot/a11y-verify:test:    ✓ firefox > launches  7372ms
+@wcag-bot/a11y-verify:test:    ✓ firefox > measures clean/mid exactly as recorded  361ms
+@wcag-bot/a11y-verify:test:    ✓ webkit > launches  660ms
+@wcag-bot/runner:test:  ✓ test/telemetry.test.ts (29 tests) 8ms
+@wcag-bot/runner:test:  ✓ test/ledger.test.ts (7 tests) 56ms
+@wcag-bot/runner:test:  ✓ test/resolve.test.ts (24 tests) 858ms
+@wcag-bot/runner:test:  ✓ test/disposition.test.ts (3 tests) 874ms
+@wcag-bot/runner:test:    ✓ computing the disposition needs nothing built and nothing on disk > classifies both namespaces in a process where fix-agent cannot be resolved at all  866ms
+@wcag-bot/runner:test:  ✓ test/harness-trust.test.ts (2 tests) 1470ms
+@wcag-bot/runner:test:    ✓ harnessPath trust boundary at the runner > verifies the patched override while specId stays identical to baseline compile  921ms
+@wcag-bot/runner:test:  ✓ test/runner-fault.test.ts (9 tests) 4624ms
+@wcag-bot/runner:test:    ✓ RUNNER-FAULT — an exception no step handles > returns a typed escalation instead of throwing out of runTicket  663ms
+@wcag-bot/runner:test:    ✓ RUNNER-FAULT — an exception no step handles > says it is a bot defect, not a verdict on the ticket  375ms
+@wcag-bot/runner:test:    ✓ RUNNER-FAULT — an exception no step handles > reports a clean tree when the fault happened before anything was written  360ms
+@wcag-bot/runner:test:    ✓ RUNNER-FAULT — an exception no step handles > records the fault on the step that was in flight, not on step 1  300ms
+@wcag-bot/runner:test:    ✓ RUNNER-FAULT — an exception no step handles > does NOT fire when nothing throws — the neighbouring run still completes  710ms
+@wcag-bot/runner:test:    ✓ RUNNER-FAULT — the tree it leaves behind > reverts its own write when it faults after step 8, and says so  610ms
+@wcag-bot/runner:test:    ✓ RUNNER-FAULT — the tree it leaves behind > SHOUTS when it wrote and cannot revert — the state a human must know first  524ms
+@wcag-bot/runner:test:    ✓ RUNNER-FAULT — the tree it leaves behind > says UNKNOWN rather than guessing when the revert itself throws  538ms
+@wcag-bot/runner:test:    ✓ RUNNER-FAULT — the tree it leaves behind > admits it cannot clean up when no reverter was supplied  542ms
+@wcag-bot/runner:test:  ✓ test/defect-d6.test.ts (16 tests) 7023ms
+@wcag-bot/runner:test:    ✓ D6 — a patch nobody was asked to write > reports the missing applier, NOT that the transform failed  570ms
+@wcag-bot/runner:test:    ✓ D6 — a patch nobody was asked to write > escalates at step 8 and never runs step 9 at all  351ms
+@wcag-bot/runner:test:    ✓ D6 — a patch nobody was asked to write > carries the patch and the URL step 9 would have read  320ms
+@wcag-bot/runner:test:    ✓ D6 — a patch nobody was asked to write > fires even when the fixer names a patched URL, if nobody produced it  313ms
+@wcag-bot/runner:test:    ✓ D6 — a declaration is an answer; an empty one is not > accepts `{ alreadyApplied }` and says so in the trace  592ms
+@wcag-bot/runner:test:    ✓ D6 — a declaration is an answer; an empty one is not > prints the declaration in the PR-READY warnings rather than keeping it  575ms
+@wcag-bot/runner:test:    ✓ D6 — a declaration is an answer; an empty one is not > refuses a malformed declaration rather than downgrading it to silence  1064ms
+@wcag-bot/runner:test:    ✓ D6 — the guard does not fire on the cases it must not > does not fire when an applier is injected  537ms
+@wcag-bot/runner:test:    ✓ round 12 — an applier that reports success and writes nothing > names the files it wrote, instead of asserting that it wrote  476ms
+@wcag-bot/a11y-verify:test:  ✓ test/adversarial-round7.test.ts (24 tests) 31607ms
+@wcag-bot/a11y-verify:test:    ✓ G1 does not launder an unscannable frame into a PASS > abstains when part of the page was never scanned  28810ms
+@wcag-bot/a11y-verify:test: 
+@wcag-bot/a11y-verify:test:  Test Files  38 passed (38)
+@wcag-bot/a11y-verify:test:       Tests  537 passed (537)
+@wcag-bot/a11y-verify:test:    Start at  00:35:30
+@wcag-bot/a11y-verify:test:    Duration  33.36s (transform 1.41s, setup 0ms, collect 57.00s, tests 209.31s, environment 9ms, prepare 13.94s)
+@wcag-bot/a11y-verify:test: 
+@wcag-bot/jira-adapter:typecheck: cache bypass, force executing a797a4918510ef7f
+@wcag-bot/jira-adapter:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/codemod:build: cache bypass, force executing 50ff2f4737855947
+@wcag-bot/codemod:build: $ tsc -p tsconfig.json
+@wcag-bot/eval-mosaic:test: cache bypass, force executing 6bb77850eeb3247e
+@wcag-bot/eval-mosaic:test: $ vitest run
+@wcag-bot/runner:test:  ✓ test/defect-d9.test.ts (13 tests) 13013ms
+@wcag-bot/runner:test:    ✓ D9 — one substrate, and the guard has nothing left to read > still refuses without a reverter, but names the D9 reading it cannot rule out  632ms
+@wcag-bot/runner:test:    ✓ D9 — one substrate, and the guard has nothing left to read > reverts, reproduces the defect, re-applies, and lets the run continue  762ms
+@wcag-bot/runner:test:    ✓ D9 — one substrate, and the guard has nothing left to read > reports REVERT-FAILED, and says the substrate is still patched  383ms
+@wcag-bot/runner:test:    ✓ D9 — one substrate, and the guard has nothing left to read > treats "reverted ok, restored nothing" as a failed revert  343ms
+@wcag-bot/runner:test:    ✓ D9 — one substrate, and the guard has nothing left to read > still catches a genuinely vacuous PASS once the fix is physically removed  1755ms
+@wcag-bot/runner:test:    ✓ D9 — one substrate, and the guard has nothing left to read > turns a THROWING reverter into REVERT-FAILED, not an exception  335ms
+@wcag-bot/runner:test:    ✓ D9 — one substrate, and the guard has nothing left to read > turns a THROWING re-apply into SUBSTRATE-LEFT-REVERTED, not an exception  330ms
+@wcag-bot/runner:test:    ✓ D9 — one substrate, and the guard has nothing left to read > names the not-caught-up reading before blaming the spec  1692ms
+@wcag-bot/runner:test:    ✓ D9 — one substrate, and the guard has nothing left to read > reports SUBSTRATE-LEFT-REVERTED when the guard passed and the re-apply failed  316ms
+@wcag-bot/runner:test:    ✓ D9 residual — waiting for the app, not for the write > waits for the reverted app to catch up instead of blaming the fix  1901ms
+@wcag-bot/runner:test:    ✓ D9 residual — waiting for the app, not for the write > refuses to let step 11 measure a page the re-applied fix never reached  1741ms
+@wcag-bot/runner:test:    ✓ D9 residual — waiting for the app, not for the write > continues once a slow re-apply becomes observable  1934ms
+@wcag-bot/runner:test:    ✓ D9 — a reverter with no applier to undo it > escalates SUBSTRATE-LEFT-REVERTED, and names what it cannot put back  359ms
+@wcag-bot/eval-mosaic:test: 
+@wcag-bot/eval-mosaic:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/eval/mosaic
+@wcag-bot/eval-mosaic:test: 
+@wcag-bot/runner:test:  ✓ test/escalations.test.ts (76 tests) 14946ms
+@wcag-bot/runner:test:    ✓ the happy path — what every escalation is measured against > reaches PR-READY with all twelve steps and evidence from each  955ms
+@wcag-bot/runner:test:    ✓ the happy path — what every escalation is measured against > counts the `count` param off the substrate and says so  660ms
+@wcag-bot/runner:test:    ✓ the happy path — what every escalation is measured against > records that nobody checked for test hooks when no scanner is injected  596ms
+@wcag-bot/runner:test:    ✓ the happy path — what every escalation is measured against > reports the hooks a scanner finds, without refusing the patch  561ms
+@wcag-bot/runner:test:    ✓ NO-KEY — step 1 > does not fire when the classifier answers  533ms
+@wcag-bot/runner:test:    ✓ UNRESOLVABLE-SELECTOR — step 2 > does not fire when the caller supplies the selector for the same phrase  498ms
+@wcag-bot/runner:test:    ✓ GATE0-REFUSED and CRITERION-MISMATCH — step 3 > does not fire when the ticket states no criterion at all  553ms
+@wcag-bot/runner:test:    ✓ SUBSTRATE-UNAVAILABLE — step 4 > does NOT fire when the injected opener landed where it was asked to  482ms
+@wcag-bot/runner:test:    ✓ OUT-OF-SCOPE and PATCH-NOT-APPLIED — step 8, the write boundary > applies the patch only after the boundary passes, and verifies what it applied  484ms
+@wcag-bot/runner:test:    ✓ FIX-DID-NOT-VERIFY — step 9 > does not fire when the patch does satisfy the spec  478ms
+@wcag-bot/runner:test:    ✓ VACUOUS-PASS — step 10 > does not fire when the patch is a separate file  483ms
+@wcag-bot/runner:test:    ✓ REGRESSION-DETECTED and REGRESSION-NOT-MEASURED — step 11 > fires when the patch adds a violation outside the intended change  467ms
+@wcag-bot/runner:test:    ✓ REGRESSION-DETECTED and REGRESSION-NOT-MEASURED — step 11 > does not fire for the same patch without the collateral  484ms
+@wcag-bot/runner:test:    ✓ REGRESSION-DETECTED and REGRESSION-NOT-MEASURED — step 11 > compares a full-document intended scope and detects the regression  482ms
+@wcag-bot/runner:test:    ✓ REGRESSION-DETECTED and REGRESSION-NOT-MEASURED — step 11 > classifies a gradient-only result as unresolved coverage, not an introduced violation  510ms
+@wcag-bot/runner:test:    ✓ run telemetry — every result carries it, and none of it is guessed > refuses to total a fixer that published nothing, on a run that SUCCEEDED  493ms
+@wcag-bot/runner:test:    ✓ run telemetry — every result carries it, and none of it is guessed > compiles the SNAPSHOT key, so a key that changes after the check cannot be compiled  486ms
+@wcag-bot/runner:test:    ✓ run telemetry — every result carries it, and none of it is guessed > totals a fixer that DID publish, and says the run is complete  475ms
+@wcag-bot/runner:test: 
+@wcag-bot/runner:test:  Test Files  10 passed (10)
+@wcag-bot/runner:test:       Tests  186 passed (186)
+@wcag-bot/runner:test:    Start at  00:35:52
+@wcag-bot/runner:test:    Duration  16.11s (transform 544ms, setup 0ms, collect 7.25s, tests 42.88s, environment 1ms, prepare 851ms)
+@wcag-bot/runner:test: 
+@wcag-bot/eval-mosaic:test:  ✓ test/acceptance.test.mjs (79 tests) 1590ms
+@wcag-bot/eval-mosaic:test:    ✓ runAcceptance (end-to-end over fakes) > SUCCESS: baseline FAIL, fix PASS, using the same spec for both arms  368ms
+@wcag-bot/eval-mosaic:test:    ✓ cross-arm regression scans from a real browser > rejects the recorded name-fix plus same-target contrast regression  441ms
+@wcag-bot/eval-mosaic:test:    ✓ cross-arm regression scans from a real browser > does not turn a newly introduced gradient incomplete into measured-clean  361ms
+@wcag-bot/eval-mosaic:test: 
+@wcag-bot/eval-mosaic:test:  Test Files  1 passed (1)
+@wcag-bot/eval-mosaic:test:       Tests  79 passed (79)
+@wcag-bot/eval-mosaic:test:    Start at  00:36:06
+@wcag-bot/eval-mosaic:test:    Duration  2.04s (transform 190ms, setup 0ms, collect 183ms, tests 1.59s, environment 0ms, prepare 82ms)
+@wcag-bot/eval-mosaic:test: 
+@wcag-bot/skills:test: cache bypass, force executing 0daa700d39b98fc6
+@wcag-bot/mcp-server:test: cache bypass, force executing 6148aedf2c8be7ae
+@wcag-bot/skills:test: $ vitest run
+@wcag-bot/mcp-server:test: $ vitest run
+@wcag-bot/skills:test: 
+@wcag-bot/skills:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/skills
+@wcag-bot/skills:test: 
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/mcp-server
+@wcag-bot/mcp-server:test: 
+@wcag-bot/skills:test:  ✓ test/format-loader.test.ts (16 tests) 45ms
+@wcag-bot/skills:test:  ✓ test/render.test.ts (19 tests) 12ms
+@wcag-bot/mcp-server:test:  ✓ test/server.test.ts (6 tests) 3ms
+@wcag-bot/mcp-server:test:  ✓ test/protocol.test.ts (17 tests) 18ms
+@wcag-bot/mcp-server:test:  ✓ test/server-process.test.ts (3 tests) 1529ms
+@wcag-bot/mcp-server:test:    ✓ the built server, spawned > completes a full session: initialize → tools/list → classify → abstain accepted  951ms
+@wcag-bot/mcp-server:test:    ✓ the built server, spawned > survives garbage on stdin without taking the connection down  575ms
+@wcag-bot/mcp-server:test:  ✓ test/ledger-tools.test.ts (3 tests) 175ms
+@wcag-bot/mcp-server:test:  ✓ test/operations.test.ts (32 tests) 519ms
+@wcag-bot/mcp-server:test:    ✓ the pipeline binding > reports a missing runner as unavailable rather than inventing an outcome  483ms
+@wcag-bot/skills:test:  ✓ test/calibrate-dialog.test.ts (6 tests) 1274ms
+@wcag-bot/skills:test: 
+@wcag-bot/skills:test:  Test Files  3 passed (3)
+@wcag-bot/skills:test:       Tests  41 passed (41)
+@wcag-bot/skills:test:    Start at  00:36:09
+@wcag-bot/skills:test:    Duration  3.06s (transform 902ms, setup 0ms, collect 2.00s, tests 1.33s, environment 0ms, prepare 532ms)
+@wcag-bot/skills:test: 
+@wcag-bot/eval-e2e:typecheck: cache bypass, force executing 36f18dbe3bf4b22a
+@wcag-bot/eval-e2e:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/mcp-server:test:  ✓ test/verify.test.ts (5 tests) 1859ms
+@wcag-bot/mcp-server:test:    ✓ wcag_verify_spec, against a real page > FAILs the unnamed button and PASSes the named one  749ms
+@wcag-bot/mcp-server:test:    ✓ wcag_verify_spec, against a real page > reports a spec whose hash no longer matches, rather than verifying it silently  561ms
+@wcag-bot/mcp-server:test:    ✓ wcag_verify_spec, against a real page > runs end to end through the tool surface: compile → verify  332ms
+@wcag-bot/scm-adapter:test: cache bypass, force executing d57dd845da4cda9a
+@wcag-bot/mcp-server:test:  ❯ test/resolve-fixer-real-codemod.test.ts (1 test | 1 failed) 2544ms
+@wcag-bot/mcp-server:test:    × resolveFixer, against the real built @wcag-bot/codemod module > drives DMSMVR-4569 (name-card-icon-buttons) to PR-READY end to end 2543ms
+@wcag-bot/mcp-server:test:      → {"step":"regression","stepIndex":11,"summary":"6 regression result(s) remain unresolved: identity-ambiguous/button-name, identity-ambiguous/button-name, identity-ambiguous/region, identity-ambiguous/region, identity-ambiguous/region","action":"Not shipped. The scan found incomplete or missing coverage, not a proven violation. Resolve the uncertainty or record an explicit reviewed waiver, then re-run.","kind":"REGRESSION-NOT-MEASURED","patch":{"codemod":"name-card-icon-buttons","specId":"aff3f41d99a6e65c2598bf931c68ebc4","files":[{"path":"containers/react/src/fixtures/tickets.html","before":"<!doctype html>\n<meta charset=\"utf-8\">\n<title>Baseline markup reproduced from 10 closed Apex accessibility tickets</title>\n<style>\n  :focus-visible { outline: 3px solid #0a0; }\n  .hidden { display: none; }\n  ul { list-style: none; padding: 0; margin: 0; }\n  .icon { font-style: normal; }\n</style>\n\n<!-- Each block reproduces the DEFECT as reported, before the human fix. The\n     oracle must FAIL every one of these at baseline; a baseline that passes\n     means the spec does not reproduce the ticket and must be escalated, never\n     fixed. -->\n\n<!-- DMSMVR-4569 — summary card \"+\" buttons with no accessible name.\n     In apex these are ConfigCardEJSON entries rendering to icon-only buttons;\n     the human added `tooltip:` to four separate module definitions. -->\n<section id=\"t4569\">\n  <div class=\"card\" data-card=\"Notes\" data-adds=\"Note\">\n    <h2>Notes</h2>\n    <button class=\"add\" data-icon=\"Add\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>\n  </div>\n  <div class=\"card\" data-card=\"Tasks\" data-adds=\"Task\">\n    <h2>Tasks</h2>\n    <button class=\"add\" data-icon=\"Add\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>\n  </div>\n  <div class=\"card\" data-card=\"Activities\" data-adds=\"Activity\">\n    <h2>Activities</h2>\n    <button class=\"add\" data-icon=\"Add\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>\n  </div>\n  <div class=\"card\" data-card=\"Approvals\" data-adds=\"Activity\">\n    <h2>Approvals</h2>\n    <button class=\"add\" data-icon=\"Add\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>\n  </div>\n</section>\n\n<!-- DMSMVR-4913 — summary toolbar icon actions; Restore had no label while\n     its peers did. The human added label+tooltip across 10 button defs. -->\n<section id=\"t4913\">\n  <div class=\"toolbar\">\n    <button class=\"action\" data-action=\"Edit\">Edit</button>\n    <button class=\"action\" data-action=\"Approve\">Approve</button>\n    <button class=\"action\" data-action=\"Restore\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M13 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7z\"/></svg></button>\n    <button class=\"action\" data-action=\"Archive\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M3 3h18v4H3zM5 9h14v12H5z\"/></svg></button>\n  </div>\n</section>\n\n<!-- DMSMVR-4209 — aria-label used as a Playwright hook on generic wrappers.\n     Screen readers announce \"record-title\" verbatim instead of the real title,\n     and the <span> carries a date with no machine-readable value. -->\n<section id=\"t4209\">\n  <div class=\"nutshell\">\n    <div aria-label=\"record-title\">Quarterly Review</div>\n    <div aria-label=\"record-sub-info\">Published by A. Patel</div>\n    <span data-testid=\"date-chip\" title=\"14 May 2026\">14 May 2026</span>\n  </div>\n</section>\n\n<!-- DMSMVR-4196 — no skip link, and the main region cannot take focus. -->\n<section id=\"t4196\">\n  <nav id=\"t4196-nav\"><a href=\"#n1\">Home</a><a href=\"#n2\">Accounts</a><a href=\"#n3\">Offers</a></nav>\n  <div id=\"t4196-main\" class=\"mainContentRegion\"><p><a href=\"#c\">content link</a></p></div>\n</section>\n\n<!-- DMSMVR-4195 — search overlay opens but focus stays on the input, so a\n     keyboard user cannot reach or dismiss it. -->\n<section id=\"t4195\">\n  <input type=\"text\" id=\"t4195-input\" aria-label=\"Search\">\n  <button id=\"t4195-go\">Search</button>\n  <div id=\"t4195-overlay\" class=\"hidden\" role=\"dialog\">\n    <a href=\"#r1\" id=\"t4195-first\">First result</a>\n    <a href=\"#r2\">Second result</a>\n  </div>\n</section>\n\n<!-- DMSMVR-5055 — global search results do not respond to Arrow keys. -->\n<section id=\"t5055\">\n  <ul id=\"t5055-results\">\n    <li><a href=\"#r1\">Result one</a></li>\n    <li><a href=\"#r2\">Result two</a></li>\n    <li><a href=\"#r3\">Result three</a></li>\n  </ul>\n</section>\n\n<!-- DMSMVR-5110 — main nav does not respond to Arrow keys. -->\n<section id=\"t5110\">\n  <ul id=\"t5110-nav\">\n    <li><a href=\"#n1\">Home</a></li>\n    <li><a href=\"#n2\">Accounts</a></li>\n    <li><a href=\"#n3\">Menu Display</a></li>\n  </ul>\n</section>\n\n<!-- DMSMVR-5192 — ArrowDown on the last nav item escapes into page content.\n     This is the regression 5110's own fix introduced. -->\n<section id=\"t5192\">\n  <ul id=\"t5192-nav\">\n    <li><a href=\"#n1\" tabindex=\"0\">Home</a></li>\n    <li><a href=\"#n2\" tabindex=\"-1\">Menu Display</a></li>\n  </ul>\n  <div id=\"t5192-content\" tabindex=\"-1\">home page content</div>\n</section>\n\n<!-- DMSMVR-5071 — clicking a result closes the overlay before the click lands. -->\n<section id=\"t5071\">\n  <div id=\"t5071-overlay\"><a href=\"#r1\" id=\"t5071-result\">Result link</a></div>\n</section>\n\n<!-- DMSMVR-4584 — native confirm() cannot be focus-managed. Reproduced as a\n     dialog that opens without trapping focus and ignores Escape. -->\n<section id=\"t4584\">\n  <button id=\"t4584-open\">Close bulletin</button>\n  <div id=\"t4584-dialog\" class=\"hidden\" role=\"dialog\" aria-label=\"Unsaved changes\">\n    <button id=\"t4584-stay\">Stay</button>\n    <button id=\"t4584-leave\">Leave</button>\n  </div>\n</section>\n\n<script>\n  // ---- baseline behaviours, all deliberately defective -------------------\n\n  // 4195: overlay opens, focus does not move into it.\n  document.getElementById('t4195-go').addEventListener('click', () => {\n    document.getElementById('t4195-overlay').classList.remove('hidden');\n  });\n\n  // 5192: roving nav that leaks past its last item.\n  (function () {\n    const root = document.getElementById('t5192-nav');\n    const items = Array.from(root.querySelectorAll('a'));\n    root.addEventListener('keydown', (e) => {\n      const i = items.indexOf(document.activeElement);\n      if (i < 0 || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;\n      e.preventDefault();\n      const next = e.key === 'ArrowDown' ? i + 1 : i - 1;\n      if (next >= items.length) { document.getElementById('t5192-content').focus(); return; }\n      if (next < 0) return;\n      items.forEach((el) => el.setAttribute('tabindex', '-1'));\n      items[next].setAttribute('tabindex', '0');\n      items[next].focus();\n    });\n  })();\n\n  // 5071: mousedown tears the overlay down, so mouseup lands on nothing.\n  document.getElementById('t5071-result').addEventListener('mousedown', () => {\n    document.getElementById('t5071-overlay').innerHTML = '';\n  });\n\n  // 4584: dialog opens, does not take focus, ignores Escape.\n  document.getElementById('t4584-open').addEventListener('click', () => {\n    document.getElementById('t4584-dialog').classList.remove('hidden');\n  });\n\n  // 5055 and 5110 have no key handling at all — that is the defect.\n</script>\n","after":"<!doctype html>\n<meta charset=\"utf-8\">\n<title>Baseline markup reproduced from 10 closed Apex accessibility tickets</title>\n<style>\n  :focus-visible { outline: 3px solid #0a0; }\n  .hidden { display: none; }\n  ul { list-style: none; padding: 0; margin: 0; }\n  .icon { font-style: normal; }\n</style>\n\n<!-- Each block reproduces the DEFECT as reported, before the human fix. The\n     oracle must FAIL every one of these at baseline; a baseline that passes\n     means the spec does not reproduce the ticket and must be escalated, never\n     fixed. -->\n\n<!-- DMSMVR-4569 — summary card \"+\" buttons with no accessible name.\n     In apex these are ConfigCardEJSON entries rendering to icon-only buttons;\n     the human added `tooltip:` to four separate module definitions. -->\n<section id=\"t4569\">\n  <div class=\"card\" data-card=\"Notes\" data-adds=\"Note\">\n    <h2>Notes</h2>\n    <button class=\"add\" data-icon=\"Add\" aria-label=\"Add Note\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>\n  </div>\n  <div class=\"card\" data-card=\"Tasks\" data-adds=\"Task\">\n    <h2>Tasks</h2>\n    <button class=\"add\" data-icon=\"Add\" aria-label=\"Add Task\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>\n  </div>\n  <div class=\"card\" data-card=\"Activities\" data-adds=\"Activity\">\n    <h2>Activities</h2>\n    <button class=\"add\" data-icon=\"Add\" aria-label=\"Add Activity\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>\n  </div>\n  <div class=\"card\" data-card=\"Approvals\" data-adds=\"Activity\">\n    <h2>Approvals</h2>\n    <button class=\"add\" data-icon=\"Add\" aria-label=\"Add Activity\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>\n  </div>\n</section>\n\n<!-- DMSMVR-4913 — summary toolbar icon actions; Restore had no label while\n     its peers did. The human added label+tooltip across 10 button defs. -->\n<section id=\"t4913\">\n  <div class=\"toolbar\">\n    <button class=\"action\" data-action=\"Edit\">Edit</button>\n    <button class=\"action\" data-action=\"Approve\">Approve</button>\n    <button class=\"action\" data-action=\"Restore\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M13 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7z\"/></svg></button>\n    <button class=\"action\" data-action=\"Archive\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M3 3h18v4H3zM5 9h14v12H5z\"/></svg></button>\n  </div>\n</section>\n\n<!-- DMSMVR-4209 — aria-label used as a Playwright hook on generic wrappers.\n     Screen readers announce \"record-title\" verbatim instead of the real title,\n     and the <span> carries a date with no machine-readable value. -->\n<section id=\"t4209\">\n  <div class=\"nutshell\">\n    <div aria-label=\"record-title\">Quarterly Review</div>\n    <div aria-label=\"record-sub-info\">Published by A. Patel</div>\n    <span data-testid=\"date-chip\" title=\"14 May 2026\">14 May 2026</span>\n  </div>\n</section>\n\n<!-- DMSMVR-4196 — no skip link, and the main region cannot take focus. -->\n<section id=\"t4196\">\n  <nav id=\"t4196-nav\"><a href=\"#n1\">Home</a><a href=\"#n2\">Accounts</a><a href=\"#n3\">Offers</a></nav>\n  <div id=\"t4196-main\" class=\"mainContentRegion\"><p><a href=\"#c\">content link</a></p></div>\n</section>\n\n<!-- DMSMVR-4195 — search overlay opens but focus stays on the input, so a\n     keyboard user cannot reach or dismiss it. -->\n<section id=\"t4195\">\n  <input type=\"text\" id=\"t4195-input\" aria-label=\"Search\">\n  <button id=\"t4195-go\">Search</button>\n  <div id=\"t4195-overlay\" class=\"hidden\" role=\"dialog\">\n    <a href=\"#r1\" id=\"t4195-first\">First result</a>\n    <a href=\"#r2\">Second result</a>\n  </div>\n</section>\n\n<!-- DMSMVR-5055 — global search results do not respond to Arrow keys. -->\n<section id=\"t5055\">\n  <ul id=\"t5055-results\">\n    <li><a href=\"#r1\">Result one</a></li>\n    <li><a href=\"#r2\">Result two</a></li>\n    <li><a href=\"#r3\">Result three</a></li>\n  </ul>\n</section>\n\n<!-- DMSMVR-5110 — main nav does not respond to Arrow keys. -->\n<section id=\"t5110\">\n  <ul id=\"t5110-nav\">\n    <li><a href=\"#n1\">Home</a></li>\n    <li><a href=\"#n2\">Accounts</a></li>\n    <li><a href=\"#n3\">Menu Display</a></li>\n  </ul>\n</section>\n\n<!-- DMSMVR-5192 — ArrowDown on the last nav item escapes into page content.\n     This is the regression 5110's own fix introduced. -->\n<section id=\"t5192\">\n  <ul id=\"t5192-nav\">\n    <li><a href=\"#n1\" tabindex=\"0\">Home</a></li>\n    <li><a href=\"#n2\" tabindex=\"-1\">Menu Display</a></li>\n  </ul>\n  <div id=\"t5192-content\" tabindex=\"-1\">home page content</div>\n</section>\n\n<!-- DMSMVR-5071 — clicking a result closes the overlay before the click lands. -->\n<section id=\"t5071\">\n  <div id=\"t5071-overlay\"><a href=\"#r1\" id=\"t5071-result\">Result link</a></div>\n</section>\n\n<!-- DMSMVR-4584 — native confirm() cannot be focus-managed. Reproduced as a\n     dialog that opens without trapping focus and ignores Escape. -->\n<section id=\"t4584\">\n  <button id=\"t4584-open\">Close bulletin</button>\n  <div id=\"t4584-dialog\" class=\"hidden\" role=\"dialog\" aria-label=\"Unsaved changes\">\n    <button id=\"t4584-stay\">Stay</button>\n    <button id=\"t4584-leave\">Leave</button>\n  </div>\n</section>\n\n<script>\n  // ---- baseline behaviours, all deliberately defective -------------------\n\n  // 4195: overlay opens, focus does not move into it.\n  document.getElementById('t4195-go').addEventListener('click', () => {\n    document.getElementById('t4195-overlay').classList.remove('hidden');\n  });\n\n  // 5192: roving nav that leaks past its last item.\n  (function () {\n    const root = document.getElementById('t5192-nav');\n    const items = Array.from(root.querySelectorAll('a'));\n    root.addEventListener('keydown', (e) => {\n      const i = items.indexOf(document.activeElement);\n      if (i < 0 || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;\n      e.preventDefault();\n      const next = e.key === 'ArrowDown' ? i + 1 : i - 1;\n      if (next >= items.length) { document.getElementById('t5192-content').focus(); return; }\n      if (next < 0) return;\n      items.forEach((el) => el.setAttribute('tabindex', '-1'));\n      items[next].setAttribute('tabindex', '0');\n      items[next].focus();\n    });\n  })();\n\n  // 5071: mousedown tears the overlay down, so mouseup lands on nothing.\n  document.getElementById('t5071-result').addEventListener('mousedown', () => {\n    document.getElementById('t5071-overlay').innerHTML = '';\n  });\n\n  // 4584: dialog opens, does not take focus, ignores Escape.\n  document.getElementById('t4584-open').addEventListener('click', () => {\n    document.getElementById('t4584-dialog').classList.remove('hidden');\n  });\n\n  // 5055 and 5110 have no key handling at all — that is the defect.\n</script>\n","linesAdded":4,"linesRemoved":4,"linesChanged":8,"hunks":[{"beforeStart":22,"beforeLines":["    <button class=\"add\" data-icon=\"Add\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>"],"afterStart":22,"afterLines":["    <button class=\"add\" data-icon=\"Add\" aria-label=\"Add Note\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>"]},{"beforeStart":26,"beforeLines":["    <button class=\"add\" data-icon=\"Add\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>"],"afterStart":26,"afterLines":["    <button class=\"add\" data-icon=\"Add\" aria-label=\"Add Task\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>"]},{"beforeStart":30,"beforeLines":["    <button class=\"add\" data-icon=\"Add\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>"],"afterStart":30,"afterLines":["    <button class=\"add\" data-icon=\"Add\" aria-label=\"Add Activity\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>"]},{"beforeStart":34,"beforeLines":["    <button class=\"add\" data-icon=\"Add\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>"],"afterStart":34,"afterLines":["    <button class=\"add\" data-icon=\"Add\" aria-label=\"Add Activity\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>"]}]}],"changes":["Notes: named its \"+\" button \"Add Note\" (derived from what it creates, not from the heading)","Tasks: named its \"+\" button \"Add Task\" (derived from what it creates, not from the heading)","Activities: named its \"+\" button \"Add Activity\" (derived from what it creates, not from the heading)","Approvals: named its \"+\" button \"Add Activity\" (derived from what it creates, not from the heading)"],"attributeChanges":[{"path":"containers/react/src/fixtures/tickets.html","op":"add","name":"aria-label","value":"Add Note","element":"<button class=\"add\" data-icon=\"Add\">"},{"path":"containers/react/src/fixtures/tickets.html","op":"add","name":"aria-label","value":"Add Task","element":"<button class=\"add\" data-icon=\"Add\">"},{"path":"containers/react/src/fixtures/tickets.html","op":"add","name":"aria-label","value":"Add Activity","element":"<button class=\"add\" data-icon=\"Add\">"},{"path":"containers/react/src/fixtures/tickets.html","op":"add","name":"aria-label","value":"Add Activity","element":"<button class=\"add\" data-icon=\"Add\">"}],"houseStyle":{"counts":{"ariaLabel":4,"visuallyHidden":0},"filesScanned":1,"mechanism":"aria-label","measured":true,"note":"house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned."},"testHookUsages":[],"notes":["house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.","no test files were scanned, so this patch's effect on the test suite is UNKNOWN, not clear."],"provenance":"codemod:name-card-icon-buttons"},"regression":{"measured":false,"status":"inconclusive","intendedScope":"#t4569","assertions":[{"id":"g5-whole-page-regression","status":"inconclusive","expected":"complete regression evidence across the evaluated page","actual":"identity-ambiguous: button-name at button (button-name), identity-ambiguous: button-name at button (button-name), identity-ambiguous: region at h2 (region), identity-ambiguous: region at h2 (region), identity-ambiguous: region at h2 (region), identity-ambiguous: region at h2 (region)","reason":"the regression scan found unresolved incomplete or coverage evidence; this is uncertainty, not a proven accessibility violation"}],"detail":{"granularity":"node","intendedScope":"#t4569","before":20,"after":16,"outsideElements":67,"totalElements":88,"findingsBefore":20,"findingsAfter":16,"g5Violations":[],"g5Incomplete":[{"engine":"axe","ruleId":"button-name","fingerprint":"button (button-name)","reason":"identity-ambiguous","inTargetScope":true},{"engine":"axe","ruleId":"button-name","fingerprint":"button (button-name)","reason":"identity-ambiguous","inTargetScope":true},{"engine":"axe","ruleId":"region","fingerprint":"h2 (region)","reason":"identity-ambiguous","inTargetScope":true},{"engine":"axe","ruleId":"region","fingerprint":"h2 (region)","reason":"identity-ambiguous","inTargetScope":true},{"engine":"axe","ruleId":"region","fingerprint":"h2 (region)","reason":"identity-ambiguous","inTargetScope":true},{"engine":"axe","ruleId":"region","fingerprint":"h2 (region)","reason":"identity-ambiguous","inTargetScope":true}],"g5BaselineLimitations":[{"engine":"axe","ruleId":"aria-prohibited-attr","fingerprint":"div \"record-title\" (aria-prohibited-attr)","reason":"axe-incomplete","inTargetScope":false},{"engine":"axe","ruleId":"aria-prohibited-attr","fingerprint":"div \"record-sub-info\" (aria-prohibited-attr)","reason":"axe-incomplete","inTargetScope":false},{"engine":"axe","ruleId":"html-has-lang","fingerprint":"html (html-has-lang)","reason":"identity-ambiguous","inTargetScope":false},{"engine":"axe","ruleId":"landmark-one-main","fingerprint":"html (landmark-one-main)","reason":"identity-ambiguous","inTargetScope":false},{"engine":"axe","ruleId":"page-has-heading-one","fingerprint":"html (page-has-heading-one)","reason":"identity-ambiguous","inTargetScope":false}],"error":"6 unresolved incomplete/coverage result(s)"},"regression":{"measured":false,"newViolations":[],"axTreeDiff":[],"visualDiff":[],"unitTests":"skipped","unresolvedIncomplete":[{"engine":"axe","ruleId":"button-name","fingerprint":"button (button-name)","reason":"identity-ambiguous","inTargetScope":true},{"engine":"axe","ruleId":"button-name","fingerprint":"button (button-name)","reason":"identity-ambiguous","inTargetScope":true},{"engine":"axe","ruleId":"region","fingerprint":"h2 (region)","reason":"identity-ambiguous","inTargetScope":true},{"engine":"axe","ruleId":"region","fingerprint":"h2 (region)","reason":"identity-ambiguous","inTargetScope":true},{"engine":"axe","ruleId":"region","fingerprint":"h2 (region)","reason":"identity-ambiguous","inTargetScope":true},{"engine":"axe","ruleId":"region","fingerprint":"h2 (region)","reason":"identity-ambiguous","inTargetScope":true}],"baselineLimitations":[{"engine":"axe","ruleId":"aria-prohibited-attr","fingerprint":"div \"record-title\" (aria-prohibited-attr)","reason":"axe-incomplete","inTargetScope":false},{"engine":"axe","ruleId":"aria-prohibited-attr","fingerprint":"div \"record-sub-info\" (aria-prohibited-attr)","reason":"axe-incomplete","inTargetScope":false},{"engine":"axe","ruleId":"html-has-lang","fingerprint":"html (html-has-lang)","reason":"identity-ambiguous","inTargetScope":false},{"engine":"axe","ruleId":"landmark-one-main","fingerprint":"html (landmark-one-main)","reason":"identity-ambiguous","inTargetScope":false},{"engine":"axe","ruleId":"page-has-heading-one","fingerprint":"html (page-has-heading-one)","reason":"identity-ambiguous","inTargetScope":false}]}},"fixed":{"verdict":"PASS","specId":"aff3f41d99a6e65c2598bf931c68ebc4","url":"file:///tmp/wcag-bot-resolvefixer-Pk7lO1/containers/react/src/fixtures/tickets.html","assertions":[{"id":"hasAccessibleName","status":"pass","expected":{"namePattern":".+"},"actual":{"role":"button","name":"Add Note"}}],"reasons":["1 assertion(s) passed; regression was NOT measured on this run — explicitly waived by the caller: G5 runs as pipeline step 11 (measureRegression) with the step-6 before-scan"],"gates":{"G1":"skipped","G2a":"pass","G2b":"skipped","G8":"skipped","G7":"skipped","G4":"skipped","G6":"skipped","G3":"skipped"},"durationMs":37}}: expected 'REGRESSION-NOT-MEASURED' to be 'PR-READY' // Object.is equality
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test:  FAIL  test/resolve-fixer-real-codemod.test.ts > resolveFixer, against the real built @wcag-bot/codemod module > drives DMSMVR-4569 (name-card-icon-buttons) to PR-READY end to end
+@wcag-bot/mcp-server:test: AssertionError: {"step":"regression","stepIndex":11,"summary":"6 regression result(s) remain unresolved: identity-ambiguous/button-name, identity-ambiguous/button-name, identity-ambiguous/region, identity-ambiguous/region, identity-ambiguous/region","action":"Not shipped. The scan found incomplete or missing coverage, not a proven violation. Resolve the uncertainty or record an explicit reviewed waiver, then re-run.","kind":"REGRESSION-NOT-MEASURED","patch":{"codemod":"name-card-icon-buttons","specId":"aff3f41d99a6e65c2598bf931c68ebc4","files":[{"path":"containers/react/src/fixtures/tickets.html","before":"<!doctype html>\n<meta charset=\"utf-8\">\n<title>Baseline markup reproduced from 10 closed Apex accessibility tickets</title>\n<style>\n  :focus-visible { outline: 3px solid #0a0; }\n  .hidden { display: none; }\n  ul { list-style: none; padding: 0; margin: 0; }\n  .icon { font-style: normal; }\n</style>\n\n<!-- Each block reproduces the DEFECT as reported, before the human fix. The\n     oracle must FAIL every one of these at baseline; a baseline that passes\n     means the spec does not reproduce the ticket and must be escalated, never\n     fixed. -->\n\n<!-- DMSMVR-4569 — summary card \"+\" buttons with no accessible name.\n     In apex these are ConfigCardEJSON entries rendering to icon-only buttons;\n     the human added `tooltip:` to four separate module definitions. -->\n<section id=\"t4569\">\n  <div class=\"card\" data-card=\"Notes\" data-adds=\"Note\">\n    <h2>Notes</h2>\n    <button class=\"add\" data-icon=\"Add\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>\n  </div>\n  <div class=\"card\" data-card=\"Tasks\" data-adds=\"Task\">\n    <h2>Tasks</h2>\n    <button class=\"add\" data-icon=\"Add\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>\n  </div>\n  <div class=\"card\" data-card=\"Activities\" data-adds=\"Activity\">\n    <h2>Activities</h2>\n    <button class=\"add\" data-icon=\"Add\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>\n  </div>\n  <div class=\"card\" data-card=\"Approvals\" data-adds=\"Activity\">\n    <h2>Approvals</h2>\n    <button class=\"add\" data-icon=\"Add\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>\n  </div>\n</section>\n\n<!-- DMSMVR-4913 — summary toolbar icon actions; Restore had no label while\n     its peers did. The human added label+tooltip across 10 button defs. -->\n<section id=\"t4913\">\n  <div class=\"toolbar\">\n    <button class=\"action\" data-action=\"Edit\">Edit</button>\n    <button class=\"action\" data-action=\"Approve\">Approve</button>\n    <button class=\"action\" data-action=\"Restore\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M13 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7z\"/></svg></button>\n    <button class=\"action\" data-action=\"Archive\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M3 3h18v4H3zM5 9h14v12H5z\"/></svg></button>\n  </div>\n</section>\n\n<!-- DMSMVR-4209 — aria-label used as a Playwright hook on generic wrappers.\n     Screen readers announce \"record-title\" verbatim instead of the real title,\n     and the <span> carries a date with no machine-readable value. -->\n<section id=\"t4209\">\n  <div class=\"nutshell\">\n    <div aria-label=\"record-title\">Quarterly Review</div>\n    <div aria-label=\"record-sub-info\">Published by A. Patel</div>\n    <span data-testid=\"date-chip\" title=\"14 May 2026\">14 May 2026</span>\n  </div>\n</section>\n\n<!-- DMSMVR-4196 — no skip link, and the main region cannot take focus. -->\n<section id=\"t4196\">\n  <nav id=\"t4196-nav\"><a href=\"#n1\">Home</a><a href=\"#n2\">Accounts</a><a href=\"#n3\">Offers</a></nav>\n  <div id=\"t4196-main\" class=\"mainContentRegion\"><p><a href=\"#c\">content link</a></p></div>\n</section>\n\n<!-- DMSMVR-4195 — search overlay opens but focus stays on the input, so a\n     keyboard user cannot reach or dismiss it. -->\n<section id=\"t4195\">\n  <input type=\"text\" id=\"t4195-input\" aria-label=\"Search\">\n  <button id=\"t4195-go\">Search</button>\n  <div id=\"t4195-overlay\" class=\"hidden\" role=\"dialog\">\n    <a href=\"#r1\" id=\"t4195-first\">First result</a>\n    <a href=\"#r2\">Second result</a>\n  </div>\n</section>\n\n<!-- DMSMVR-5055 — global search results do not respond to Arrow keys. -->\n<section id=\"t5055\">\n  <ul id=\"t5055-results\">\n    <li><a href=\"#r1\">Result one</a></li>\n    <li><a href=\"#r2\">Result two</a></li>\n    <li><a href=\"#r3\">Result three</a></li>\n  </ul>\n</section>\n\n<!-- DMSMVR-5110 — main nav does not respond to Arrow keys. -->\n<section id=\"t5110\">\n  <ul id=\"t5110-nav\">\n    <li><a href=\"#n1\">Home</a></li>\n    <li><a href=\"#n2\">Accounts</a></li>\n    <li><a href=\"#n3\">Menu Display</a></li>\n  </ul>\n</section>\n\n<!-- DMSMVR-5192 — ArrowDown on the last nav item escapes into page content.\n     This is the regression 5110's own fix introduced. -->\n<section id=\"t5192\">\n  <ul id=\"t5192-nav\">\n    <li><a href=\"#n1\" tabindex=\"0\">Home</a></li>\n    <li><a href=\"#n2\" tabindex=\"-1\">Menu Display</a></li>\n  </ul>\n  <div id=\"t5192-content\" tabindex=\"-1\">home page content</div>\n</section>\n\n<!-- DMSMVR-5071 — clicking a result closes the overlay before the click lands. -->\n<section id=\"t5071\">\n  <div id=\"t5071-overlay\"><a href=\"#r1\" id=\"t5071-result\">Result link</a></div>\n</section>\n\n<!-- DMSMVR-4584 — native confirm() cannot be focus-managed. Reproduced as a\n     dialog that opens without trapping focus and ignores Escape. -->\n<section id=\"t4584\">\n  <button id=\"t4584-open\">Close bulletin</button>\n  <div id=\"t4584-dialog\" class=\"hidden\" role=\"dialog\" aria-label=\"Unsaved changes\">\n    <button id=\"t4584-stay\">Stay</button>\n    <button id=\"t4584-leave\">Leave</button>\n  </div>\n</section>\n\n<script>\n  // ---- baseline behaviours, all deliberately defective -------------------\n\n  // 4195: overlay opens, focus does not move into it.\n  document.getElementById('t4195-go').addEventListener('click', () => {\n    document.getElementById('t4195-overlay').classList.remove('hidden');\n  });\n\n  // 5192: roving nav that leaks past its last item.\n  (function () {\n    const root = document.getElementById('t5192-nav');\n    const items = Array.from(root.querySelectorAll('a'));\n    root.addEventListener('keydown', (e) => {\n      const i = items.indexOf(document.activeElement);\n      if (i < 0 || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;\n      e.preventDefault();\n      const next = e.key === 'ArrowDown' ? i + 1 : i - 1;\n      if (next >= items.length) { document.getElementById('t5192-content').focus(); return; }\n      if (next < 0) return;\n      items.forEach((el) => el.setAttribute('tabindex', '-1'));\n      items[next].setAttribute('tabindex', '0');\n      items[next].focus();\n    });\n  })();\n\n  // 5071: mousedown tears the overlay down, so mouseup lands on nothing.\n  document.getElementById('t5071-result').addEventListener('mousedown', () => {\n    document.getElementById('t5071-overlay').innerHTML = '';\n  });\n\n  // 4584: dialog opens, does not take focus, ignores Escape.\n  document.getElementById('t4584-open').addEventListener('click', () => {\n    document.getElementById('t4584-dialog').classList.remove('hidden');\n  });\n\n  // 5055 and 5110 have no key handling at all — that is the defect.\n</script>\n","after":"<!doctype html>\n<meta charset=\"utf-8\">\n<title>Baseline markup reproduced from 10 closed Apex accessibility tickets</title>\n<style>\n  :focus-visible { outline: 3px solid #0a0; }\n  .hidden { display: none; }\n  ul { list-style: none; padding: 0; margin: 0; }\n  .icon { font-style: normal; }\n</style>\n\n<!-- Each block reproduces the DEFECT as reported, before the human fix. The\n     oracle must FAIL every one of these at baseline; a baseline that passes\n     means the spec does not reproduce the ticket and must be escalated, never\n     fixed. -->\n\n<!-- DMSMVR-4569 — summary card \"+\" buttons with no accessible name.\n     In apex these are ConfigCardEJSON entries rendering to icon-only buttons;\n     the human added `tooltip:` to four separate module definitions. -->\n<section id=\"t4569\">\n  <div class=\"card\" data-card=\"Notes\" data-adds=\"Note\">\n    <h2>Notes</h2>\n    <button class=\"add\" data-icon=\"Add\" aria-label=\"Add Note\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>\n  </div>\n  <div class=\"card\" data-card=\"Tasks\" data-adds=\"Task\">\n    <h2>Tasks</h2>\n    <button class=\"add\" data-icon=\"Add\" aria-label=\"Add Task\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>\n  </div>\n  <div class=\"card\" data-card=\"Activities\" data-adds=\"Activity\">\n    <h2>Activities</h2>\n    <button class=\"add\" data-icon=\"Add\" aria-label=\"Add Activity\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>\n  </div>\n  <div class=\"card\" data-card=\"Approvals\" data-adds=\"Activity\">\n    <h2>Approvals</h2>\n    <button class=\"add\" data-icon=\"Add\" aria-label=\"Add Activity\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>\n  </div>\n</section>\n\n<!-- DMSMVR-4913 — summary toolbar icon actions; Restore had no label while\n     its peers did. The human added label+tooltip across 10 button defs. -->\n<section id=\"t4913\">\n  <div class=\"toolbar\">\n    <button class=\"action\" data-action=\"Edit\">Edit</button>\n    <button class=\"action\" data-action=\"Approve\">Approve</button>\n    <button class=\"action\" data-action=\"Restore\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M13 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7z\"/></svg></button>\n    <button class=\"action\" data-action=\"Archive\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M3 3h18v4H3zM5 9h14v12H5z\"/></svg></button>\n  </div>\n</section>\n\n<!-- DMSMVR-4209 — aria-label used as a Playwright hook on generic wrappers.\n     Screen readers announce \"record-title\" verbatim instead of the real title,\n     and the <span> carries a date with no machine-readable value. -->\n<section id=\"t4209\">\n  <div class=\"nutshell\">\n    <div aria-label=\"record-title\">Quarterly Review</div>\n    <div aria-label=\"record-sub-info\">Published by A. Patel</div>\n    <span data-testid=\"date-chip\" title=\"14 May 2026\">14 May 2026</span>\n  </div>\n</section>\n\n<!-- DMSMVR-4196 — no skip link, and the main region cannot take focus. -->\n<section id=\"t4196\">\n  <nav id=\"t4196-nav\"><a href=\"#n1\">Home</a><a href=\"#n2\">Accounts</a><a href=\"#n3\">Offers</a></nav>\n  <div id=\"t4196-main\" class=\"mainContentRegion\"><p><a href=\"#c\">content link</a></p></div>\n</section>\n\n<!-- DMSMVR-4195 — search overlay opens but focus stays on the input, so a\n     keyboard user cannot reach or dismiss it. -->\n<section id=\"t4195\">\n  <input type=\"text\" id=\"t4195-input\" aria-label=\"Search\">\n  <button id=\"t4195-go\">Search</button>\n  <div id=\"t4195-overlay\" class=\"hidden\" role=\"dialog\">\n    <a href=\"#r1\" id=\"t4195-first\">First result</a>\n    <a href=\"#r2\">Second result</a>\n  </div>\n</section>\n\n<!-- DMSMVR-5055 — global search results do not respond to Arrow keys. -->\n<section id=\"t5055\">\n  <ul id=\"t5055-results\">\n    <li><a href=\"#r1\">Result one</a></li>\n    <li><a href=\"#r2\">Result two</a></li>\n    <li><a href=\"#r3\">Result three</a></li>\n  </ul>\n</section>\n\n<!-- DMSMVR-5110 — main nav does not respond to Arrow keys. -->\n<section id=\"t5110\">\n  <ul id=\"t5110-nav\">\n    <li><a href=\"#n1\">Home</a></li>\n    <li><a href=\"#n2\">Accounts</a></li>\n    <li><a href=\"#n3\">Menu Display</a></li>\n  </ul>\n</section>\n\n<!-- DMSMVR-5192 — ArrowDown on the last nav item escapes into page content.\n     This is the regression 5110's own fix introduced. -->\n<section id=\"t5192\">\n  <ul id=\"t5192-nav\">\n    <li><a href=\"#n1\" tabindex=\"0\">Home</a></li>\n    <li><a href=\"#n2\" tabindex=\"-1\">Menu Display</a></li>\n  </ul>\n  <div id=\"t5192-content\" tabindex=\"-1\">home page content</div>\n</section>\n\n<!-- DMSMVR-5071 — clicking a result closes the overlay before the click lands. -->\n<section id=\"t5071\">\n  <div id=\"t5071-overlay\"><a href=\"#r1\" id=\"t5071-result\">Result link</a></div>\n</section>\n\n<!-- DMSMVR-4584 — native confirm() cannot be focus-managed. Reproduced as a\n     dialog that opens without trapping focus and ignores Escape. -->\n<section id=\"t4584\">\n  <button id=\"t4584-open\">Close bulletin</button>\n  <div id=\"t4584-dialog\" class=\"hidden\" role=\"dialog\" aria-label=\"Unsaved changes\">\n    <button id=\"t4584-stay\">Stay</button>\n    <button id=\"t4584-leave\">Leave</button>\n  </div>\n</section>\n\n<script>\n  // ---- baseline behaviours, all deliberately defective -------------------\n\n  // 4195: overlay opens, focus does not move into it.\n  document.getElementById('t4195-go').addEventListener('click', () => {\n    document.getElementById('t4195-overlay').classList.remove('hidden');\n  });\n\n  // 5192: roving nav that leaks past its last item.\n  (function () {\n    const root = document.getElementById('t5192-nav');\n    const items = Array.from(root.querySelectorAll('a'));\n    root.addEventListener('keydown', (e) => {\n      const i = items.indexOf(document.activeElement);\n      if (i < 0 || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;\n      e.preventDefault();\n      const next = e.key === 'ArrowDown' ? i + 1 : i - 1;\n      if (next >= items.length) { document.getElementById('t5192-content').focus(); return; }\n      if (next < 0) return;\n      items.forEach((el) => el.setAttribute('tabindex', '-1'));\n      items[next].setAttribute('tabindex', '0');\n      items[next].focus();\n    });\n  })();\n\n  // 5071: mousedown tears the overlay down, so mouseup lands on nothing.\n  document.getElementById('t5071-result').addEventListener('mousedown', () => {\n    document.getElementById('t5071-overlay').innerHTML = '';\n  });\n\n  // 4584: dialog opens, does not take focus, ignores Escape.\n  document.getElementById('t4584-open').addEventListener('click', () => {\n    document.getElementById('t4584-dialog').classList.remove('hidden');\n  });\n\n  // 5055 and 5110 have no key handling at all — that is the defect.\n</script>\n","linesAdded":4,"linesRemoved":4,"linesChanged":8,"hunks":[{"beforeStart":22,"beforeLines":["    <button class=\"add\" data-icon=\"Add\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>"],"afterStart":22,"afterLines":["    <button class=\"add\" data-icon=\"Add\" aria-label=\"Add Note\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>"]},{"beforeStart":26,"beforeLines":["    <button class=\"add\" data-icon=\"Add\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>"],"afterStart":26,"afterLines":["    <button class=\"add\" data-icon=\"Add\" aria-label=\"Add Task\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>"]},{"beforeStart":30,"beforeLines":["    <button class=\"add\" data-icon=\"Add\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>"],"afterStart":30,"afterLines":["    <button class=\"add\" data-icon=\"Add\" aria-label=\"Add Activity\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>"]},{"beforeStart":34,"beforeLines":["    <button class=\"add\" data-icon=\"Add\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>"],"afterStart":34,"afterLines":["    <button class=\"add\" data-icon=\"Add\" aria-label=\"Add Activity\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg></button>"]}]}],"changes":["Notes: named its \"+\" button \"Add Note\" (derived from what it creates, not from the heading)","Tasks: named its \"+\" button \"Add Task\" (derived from what it creates, not from the heading)","Activities: named its \"+\" button \"Add Activity\" (derived from what it creates, not from the heading)","Approvals: named its \"+\" button \"Add Activity\" (derived from what it creates, not from the heading)"],"attributeChanges":[{"path":"containers/react/src/fixtures/tickets.html","op":"add","name":"aria-label","value":"Add Note","element":"<button class=\"add\" data-icon=\"Add\">"},{"path":"containers/react/src/fixtures/tickets.html","op":"add","name":"aria-label","value":"Add Task","element":"<button class=\"add\" data-icon=\"Add\">"},{"path":"containers/react/src/fixtures/tickets.html","op":"add","name":"aria-label","value":"Add Activity","element":"<button class=\"add\" data-icon=\"Add\">"},{"path":"containers/react/src/fixtures/tickets.html","op":"add","name":"aria-label","value":"Add Activity","element":"<button class=\"add\" data-icon=\"Add\">"}],"houseStyle":{"counts":{"ariaLabel":4,"visuallyHidden":0},"filesScanned":1,"mechanism":"aria-label","measured":true,"note":"house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned."},"testHookUsages":[],"notes":["house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.","no test files were scanned, so this patch's effect on the test suite is UNKNOWN, not clear."],"provenance":"codemod:name-card-icon-buttons"},"regression":{"measured":false,"status":"inconclusive","intendedScope":"#t4569","assertions":[{"id":"g5-whole-page-regression","status":"inconclusive","expected":"complete regression evidence across the evaluated page","actual":"identity-ambiguous: button-name at button (button-name), identity-ambiguous: button-name at button (button-name), identity-ambiguous: region at h2 (region), identity-ambiguous: region at h2 (region), identity-ambiguous: region at h2 (region), identity-ambiguous: region at h2 (region)","reason":"the regression scan found unresolved incomplete or coverage evidence; this is uncertainty, not a proven accessibility violation"}],"detail":{"granularity":"node","intendedScope":"#t4569","before":20,"after":16,"outsideElements":67,"totalElements":88,"findingsBefore":20,"findingsAfter":16,"g5Violations":[],"g5Incomplete":[{"engine":"axe","ruleId":"button-name","fingerprint":"button (button-name)","reason":"identity-ambiguous","inTargetScope":true},{"engine":"axe","ruleId":"button-name","fingerprint":"button (button-name)","reason":"identity-ambiguous","inTargetScope":true},{"engine":"axe","ruleId":"region","fingerprint":"h2 (region)","reason":"identity-ambiguous","inTargetScope":true},{"engine":"axe","ruleId":"region","fingerprint":"h2 (region)","reason":"identity-ambiguous","inTargetScope":true},{"engine":"axe","ruleId":"region","fingerprint":"h2 (region)","reason":"identity-ambiguous","inTargetScope":true},{"engine":"axe","ruleId":"region","fingerprint":"h2 (region)","reason":"identity-ambiguous","inTargetScope":true}],"g5BaselineLimitations":[{"engine":"axe","ruleId":"aria-prohibited-attr","fingerprint":"div \"record-title\" (aria-prohibited-attr)","reason":"axe-incomplete","inTargetScope":false},{"engine":"axe","ruleId":"aria-prohibited-attr","fingerprint":"div \"record-sub-info\" (aria-prohibited-attr)","reason":"axe-incomplete","inTargetScope":false},{"engine":"axe","ruleId":"html-has-lang","fingerprint":"html (html-has-lang)","reason":"identity-ambiguous","inTargetScope":false},{"engine":"axe","ruleId":"landmark-one-main","fingerprint":"html (landmark-one-main)","reason":"identity-ambiguous","inTargetScope":false},{"engine":"axe","ruleId":"page-has-heading-one","fingerprint":"html (page-has-heading-one)","reason":"identity-ambiguous","inTargetScope":false}],"error":"6 unresolved incomplete/coverage result(s)"},"regression":{"measured":false,"newViolations":[],"axTreeDiff":[],"visualDiff":[],"unitTests":"skipped","unresolvedIncomplete":[{"engine":"axe","ruleId":"button-name","fingerprint":"button (button-name)","reason":"identity-ambiguous","inTargetScope":true},{"engine":"axe","ruleId":"button-name","fingerprint":"button (button-name)","reason":"identity-ambiguous","inTargetScope":true},{"engine":"axe","ruleId":"region","fingerprint":"h2 (region)","reason":"identity-ambiguous","inTargetScope":true},{"engine":"axe","ruleId":"region","fingerprint":"h2 (region)","reason":"identity-ambiguous","inTargetScope":true},{"engine":"axe","ruleId":"region","fingerprint":"h2 (region)","reason":"identity-ambiguous","inTargetScope":true},{"engine":"axe","ruleId":"region","fingerprint":"h2 (region)","reason":"identity-ambiguous","inTargetScope":true}],"baselineLimitations":[{"engine":"axe","ruleId":"aria-prohibited-attr","fingerprint":"div \"record-title\" (aria-prohibited-attr)","reason":"axe-incomplete","inTargetScope":false},{"engine":"axe","ruleId":"aria-prohibited-attr","fingerprint":"div \"record-sub-info\" (aria-prohibited-attr)","reason":"axe-incomplete","inTargetScope":false},{"engine":"axe","ruleId":"html-has-lang","fingerprint":"html (html-has-lang)","reason":"identity-ambiguous","inTargetScope":false},{"engine":"axe","ruleId":"landmark-one-main","fingerprint":"html (landmark-one-main)","reason":"identity-ambiguous","inTargetScope":false},{"engine":"axe","ruleId":"page-has-heading-one","fingerprint":"html (page-has-heading-one)","reason":"identity-ambiguous","inTargetScope":false}]}},"fixed":{"verdict":"PASS","specId":"aff3f41d99a6e65c2598bf931c68ebc4","url":"file:///tmp/wcag-bot-resolvefixer-Pk7lO1/containers/react/src/fixtures/tickets.html","assertions":[{"id":"hasAccessibleName","status":"pass","expected":{"namePattern":".+"},"actual":{"role":"button","name":"Add Note"}}],"reasons":["1 assertion(s) passed; regression was NOT measured on this run — explicitly waived by the caller: G5 runs as pipeline step 11 (measureRegression) with the step-6 before-scan"],"gates":{"G1":"skipped","G2a":"pass","G2b":"skipped","G8":"skipped","G7":"skipped","G4":"skipped","G6":"skipped","G3":"skipped"},"durationMs":37}}: expected 'REGRESSION-NOT-MEASURED' to be 'PR-READY' // Object.is equality
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test: Expected: "PR-READY"
+@wcag-bot/mcp-server:test: Received: "REGRESSION-NOT-MEASURED"
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test:  ❯ test/resolve-fixer-real-codemod.test.ts:126:69
+@wcag-bot/mcp-server:test:     124|     // inside `checkPatchScope`. Print the reason on failure rather th…
+@wcag-bot/mcp-server:test:     125|     // the kind, so a real regression here does not have to be re-diag…
+@wcag-bot/mcp-server:test:     126|     expect(outcome.kind, outcome.reason ?? JSON.stringify(outcome)).to…
+@wcag-bot/mcp-server:test:        |                                                                     ^
+@wcag-bot/mcp-server:test:     127|   }, 120_000);
+@wcag-bot/mcp-server:test:     128| });
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test:  Test Files  1 failed | 6 passed (7)
+@wcag-bot/mcp-server:test:       Tests  1 failed | 66 passed (67)
+@wcag-bot/mcp-server:test:    Start at  00:36:09
+@wcag-bot/mcp-server:test:    Duration  4.59s (transform 1.35s, setup 0ms, collect 6.52s, tests 6.65s, environment 1ms, prepare 2.05s)
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test: [ELIFECYCLE] Test failed. See above for more details.
+@wcag-bot/jira-adapter:test: cache bypass, force executing 7fb704422bbdab60
+@wcag-bot/codemod:test: cache bypass, force executing 9f383b4bc27f8618
+@wcag-bot/fix-agent:typecheck: cache bypass, force executing 2a68b044e3b2f89d
+@wcag-bot/fix-agent:build: cache bypass, force executing 50e2eea2201aaf5c
+@wcag-bot/mcp-server#test:  ERROR  command (/Users/shrinivas.shah/goat/packages/mcp-server) /Users/shrinivas.shah/.nvm/versions/node/v24.16.0/bin/pnpm run test exited (1)
+
+ Tasks:    59 successful, 65 total
+Cached:    0 cached, 65 total
+  Time:    1m11.557s 
+Failed:    @wcag-bot/mcp-server#test
+
+ ERROR  run failed: command  exited (1)
+END_UTC=2026-09-09T19:06:14Z
+EXIT_CODE=1

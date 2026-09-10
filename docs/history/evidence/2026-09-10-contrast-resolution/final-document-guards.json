@@ -1,0 +1,23 @@
+{
+  "capturedAt": "2026-09-10T03:44:18.926Z",
+  "results": [
+    {
+      "name": "doc-links",
+      "command": "node scripts/check-doc-links.mjs",
+      "code": 0,
+      "output": "2 known-failing link(s), allowlisted (Phase 2 owns these):\n  docs/history/sessions/2026-08-14-e2e-walk.md:37  `file`\n  eval/mosaic/README.md:81  `../../REPORT.md`\n\nchecked 235 markdown files — 0 dead relative links (excluding 2 allowlisted)"
+    },
+    {
+      "name": "repo-shape",
+      "command": "node scripts/check-repo-shape.mjs",
+      "code": 0,
+      "output": "repo shape OK — root has exactly 2 markdown file(s) (CLAUDE.md, README.md), and all 210 docs/**/*.md files are indexed in docs/INDEX.md"
+    },
+    {
+      "name": "diff-check",
+      "command": "git diff --check",
+      "code": 0,
+      "output": ""
+    }
+  ]
+}

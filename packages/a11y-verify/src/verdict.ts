@@ -99,7 +99,7 @@ export interface VerdictDecision {
  * `'(observed before the gate failure) '` ("this was measured before an
  * unrelated gate crashed, and is still true").
  */
-function regressionReasons(r: Regression, prefix: string): string[] {
+function regressionFailureReasons(r: Regression, prefix: string): string[] {
   const out: string[] = [];
   if (r.newViolations.length > 0) {
     out.push(
@@ -120,16 +120,17 @@ function regressionReasons(r: Regression, prefix: string): string[] {
   if (r.unitTests === 'fail') {
     out.push(`${prefix}unit tests failed on the touched packages`);
   }
-  if (r.unresolvedIncomplete.length > 0) {
-    // Gradient/background-image contrast never *fails* in axe — it lands here.
-    out.push(
-      `${prefix}${r.unresolvedIncomplete.length} unresolved incomplete result(s): ${r.unresolvedIncomplete
-        .map((v) => v.ruleId)
-        .slice(0, 5)
-        .join(', ')} — resolve or waive explicitly`,
-    );
-  }
   return out;
+}
+
+function regressionUncertaintyReasons(r: Regression, prefix: string): string[] {
+  if (r.unresolvedIncomplete.length === 0) return [];
+  return [
+    `${prefix}${r.unresolvedIncomplete.length} unresolved incomplete result(s): ${r.unresolvedIncomplete
+      .map((v) => v.ruleId)
+      .slice(0, 5)
+      .join(', ')} — resolve or waive explicitly`,
+  ];
 }
 
 /**
@@ -210,9 +211,20 @@ export function computeVerdict(input: VerdictInput): VerdictDecision {
   const brokenGates = Object.values(input.gates).filter((g) => g.status === 'inconclusive');
   if (brokenGates.length > 0) {
     for (const g of brokenGates) {
-      reasons.push(`gate ${g.gate} could not run${detailSuffix(g)}`);
+      reasons.push(
+        g.gate === 'G5' && input.regression.unresolvedIncomplete.length > 0
+          ? `gate G5 could not complete its regression decision${detailSuffix(g)}`
+          : `gate ${g.gate} could not run${detailSuffix(g)}`,
+      );
     }
-    reasons.push('infrastructure failure — escalate rather than retry');
+    const onlyRegressionUncertainty = brokenGates.every(
+      (g) => g.gate === 'G5' && input.regression.unresolvedIncomplete.length > 0,
+    );
+    reasons.push(
+      onlyRegressionUncertainty
+        ? 'regression evidence is incomplete — resolve the uncertainty or waive it explicitly'
+        : 'infrastructure failure — escalate rather than retry',
+    );
 
     // The precedence is right — a harness that failed to load says nothing
     // about the code — but discarding what the OTHER gates measured is not.
@@ -226,7 +238,8 @@ export function computeVerdict(input: VerdictInput): VerdictDecision {
           `expected ${fmt(a.expected)}, got ${fmt(a.actual)}`,
       );
     }
-    reasons.push(...regressionReasons(input.regression, '(observed before the gate failure) '));
+    reasons.push(...regressionFailureReasons(input.regression, '(observed before the gate failure) '));
+    reasons.push(...regressionUncertaintyReasons(input.regression, '(observed before the gate failure) '));
     return { verdict: 'INCONCLUSIVE', reasons };
   }
 
@@ -259,9 +272,17 @@ export function computeVerdict(input: VerdictInput): VerdictDecision {
 
   // 2b. Regression — independent of whether the target assertions passed.
   const r = input.regression;
-  reasons.push(...regressionReasons(r, ''));
+  reasons.push(...regressionFailureReasons(r, ''));
 
   if (reasons.length > 0) return { verdict: 'FAIL', reasons };
+
+  // Incomplete or missing coverage is not proof of a page defect. It still
+  // blocks PASS, but the honest outer result is INCONCLUSIVE. This sits after
+  // definite failures so a known violation plus uncertainty remains FAIL.
+  const regressionUncertainty = regressionUncertaintyReasons(r, '');
+  if (regressionUncertainty.length > 0) {
+    return { verdict: 'INCONCLUSIVE', reasons: regressionUncertainty };
+  }
 
   // 3. A regression check that was expected and did not happen.
   //
@@ -357,7 +378,10 @@ export function computeVerdict(input: VerdictInput): VerdictDecision {
   // the line also says WHICH claim licensed it.
   reasons.push(
     r.measured
-      ? `${passed.length} assertion(s) passed, and the regression check found nothing new`
+      ? `${passed.length} assertion(s) passed, and the regression check found nothing new` +
+        (r.baselineLimitations.length > 0
+          ? `; ${r.baselineLimitations.length} unchanged baseline limitation(s) remain explicit`
+          : '')
       : typeof expectation === 'object'
         ? `${passed.length} assertion(s) passed; regression was NOT measured on this run — ` +
           `explicitly waived by the caller: ${expectation.waived}`

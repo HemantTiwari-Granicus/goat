@@ -1,0 +1,10 @@
+{
+  "command": "pnpm --filter @simpleview/sv-mosaic test",
+  "cwd": "/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-project-test-candidate-QJ8KbT",
+  "startedAt": "2026-09-10T03:24:32.425Z",
+  "completedAt": "2026-09-10T03:25:15.429Z",
+  "durationMs": 43004,
+  "status": 0,
+  "signal": null,
+  "error": null
+}

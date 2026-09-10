@@ -411,10 +411,10 @@ export interface RunTicketInput {
   /** The spec's target subtree. Defaults to the pattern's own `targetParam`. */
   readonly targetSelector?: string;
   /**
-   * The subtree the patch is allowed to change — G5's exemption.
+   * The subtree the patch is allowed to change — G5's attribution boundary.
    *
-   * **Required, and `null` is a real value** meaning "nothing is exempt; every
-   * new violation anywhere counts". G5 removed its own `spec.target.selector`
+   * **Required, and `null` is a real value** meaning no narrower changed surface
+   * is known. Every new violation anywhere counts either way. G5 removed its own `spec.target.selector`
    * default because that guess produced an executed vacuous PASS, and a default
    * here would reintroduce it one layer up. The caller has to answer.
    */
@@ -1253,7 +1253,7 @@ export type Escalation =
        */
       readonly substrateLeft: 'patched';
     })
-  /** Step 11. G5 found a violation the patch introduced outside its scope. */
+  /** Step 11. G5 found a violation the patch introduced on the evaluated page. */
   | (EscalationBase & {
       readonly kind: 'REGRESSION-DETECTED';
       readonly patch: Patch;

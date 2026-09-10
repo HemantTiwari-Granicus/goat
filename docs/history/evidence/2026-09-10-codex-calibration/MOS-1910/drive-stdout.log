@@ -1,0 +1,2 @@
+provider: codex-cli, model gpt-5.6-sol, binary /opt/homebrew/Caskroom/codex/0.153.4/bin/codex
+baseline project tests: exit 0; evidence /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-10-codex-calibration/MOS-1910/drive-run/baseline-project-tests.log

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Expanded state behavior</title>
+  <style>
+    [hidden] { display: none; }
+    section { border: 1px solid #999; padding: 8px; }
+  </style>
+</head>
+<body>
+  <button id="phantom" aria-expanded="false" type="button">Phantom</button>
+
+  <button id="explicit" aria-expanded="false" type="button">Explicit region</button>
+  <section id="explicit-panel" hidden>Explicit panel</section>
+
+  <button id="contradiction" aria-expanded="false" type="button">Contradiction</button>
+  <section id="contradiction-panel" hidden>Contradictory panel</section>
+
+  <button id="controlled" aria-expanded="false" aria-controls="controlled-panel" type="button">
+    Controlled
+  </button>
+  <section id="controlled-panel" hidden>Controlled panel</section>
+
+  <button id="collapse" aria-expanded="true" aria-controls="collapse-panel" type="button">
+    Collapse
+  </button>
+  <section id="collapse-panel">Collapse panel</section>
+
+  <button id="multi-partial" aria-expanded="false" aria-controls="partial-first partial-second" type="button">
+    Partial multiple controls
+  </button>
+  <section id="partial-first" hidden>First partial panel</section>
+  <section id="partial-second" hidden>Second partial panel</section>
+
+  <button id="multi-all" aria-expanded="false" aria-controls="all-first all-second" type="button">
+    Complete multiple controls
+  </button>
+  <section id="all-first" hidden>First complete panel</section>
+  <section id="all-second" hidden>Second complete panel</section>
+
+  <button id="missing-reference" aria-expanded="false" aria-controls="does-not-exist" type="button">
+    Missing controlled region
+  </button>
+
+  <button id="duplicate-reference" aria-expanded="false" aria-controls="duplicate-panel" type="button">
+    Ambiguous controlled region
+  </button>
+  <section id="duplicate-panel" hidden>First duplicate panel</section>
+  <section id="duplicate-panel" hidden>Second duplicate panel</section>
+
+  <button id="precedence" aria-expanded="false" aria-controls="declared-bad" type="button">
+    Declared relationship wins
+  </button>
+  <section id="declared-bad" hidden>Declared panel that stays hidden</section>
+  <section id="explicit-good" hidden>Unrelated explicit panel</section>
+
+  <button id="ambiguous" aria-expanded="false" type="button">Ambiguous fallback</button>
+  <section class="ambiguous-panel" hidden>First ambiguous panel</section>
+  <section class="ambiguous-panel" hidden>Second ambiguous panel</section>
+
+  <button id="late" aria-expanded="false" aria-controls="late-panel" type="button">Late render</button>
+  <section id="late-panel" hidden>Late panel</section>
+
+  <button id="invalid-initial" aria-expanded="mixed" aria-controls="invalid-initial-panel" type="button">
+    Invalid initial state
+  </button>
+  <section id="invalid-initial-panel" hidden>Invalid initial panel</section>
+
+  <button id="invalid-final" aria-expanded="false" aria-controls="invalid-final-panel" type="button">
+    Invalid final state
+  </button>
+  <section id="invalid-final-panel" hidden>Invalid final panel</section>
+
+  <button id="unchanged" aria-expanded="false" aria-controls="unchanged-panel" type="button">
+    Unchanged state
+  </button>
+  <section id="unchanged-panel" hidden>Unchanged panel</section>
+
+  <x-disclosure></x-disclosure>
+  <x-decoy></x-decoy>
+  <x-missing-disclosure></x-missing-disclosure>
+  <x-cross-decoy></x-cross-decoy>
+
+  <script>
+    document.getElementById('phantom').addEventListener('click', (event) => {
+      event.currentTarget.setAttribute('aria-expanded', 'true');
+    });
+    document.getElementById('explicit').addEventListener('click', (event) => {
+      const button = event.currentTarget;
+      const open = button.getAttribute('aria-expanded') === 'true';
+      button.setAttribute('aria-expanded', String(!open));
+      document.getElementById('explicit-panel').hidden = open;
+    });
+    document.getElementById('contradiction').addEventListener('click', (event) => {
+      event.currentTarget.setAttribute('aria-expanded', 'true');
+    });
+    document.getElementById('controlled').addEventListener('click', (event) => {
+      const button = event.currentTarget;
+      const open = button.getAttribute('aria-expanded') === 'true';
+      button.setAttribute('aria-expanded', String(!open));
+      document.getElementById('controlled-panel').hidden = open;
+    });
+    document.getElementById('collapse').addEventListener('click', (event) => {
+      event.currentTarget.setAttribute('aria-expanded', 'false');
+      document.getElementById('collapse-panel').hidden = true;
+    });
+    document.getElementById('multi-partial').addEventListener('click', (event) => {
+      event.currentTarget.setAttribute('aria-expanded', 'true');
+      document.getElementById('partial-first').hidden = false;
+    });
+    document.getElementById('multi-all').addEventListener('click', (event) => {
+      event.currentTarget.setAttribute('aria-expanded', 'true');
+      document.getElementById('all-first').hidden = false;
+      document.getElementById('all-second').hidden = false;
+    });
+    document.getElementById('missing-reference').addEventListener('click', (event) => {
+      event.currentTarget.setAttribute('aria-expanded', 'true');
+    });
+    document.getElementById('duplicate-reference').addEventListener('click', (event) => {
+      event.currentTarget.setAttribute('aria-expanded', 'true');
+      document.querySelectorAll('#duplicate-panel').forEach((panel) => { panel.hidden = false; });
+    });
+    document.getElementById('precedence').addEventListener('click', (event) => {
+      event.currentTarget.setAttribute('aria-expanded', 'true');
+      document.getElementById('explicit-good').hidden = false;
+    });
+    document.getElementById('ambiguous').addEventListener('click', (event) => {
+      event.currentTarget.setAttribute('aria-expanded', 'true');
+      document.querySelector('.ambiguous-panel').hidden = false;
+    });
+    document.getElementById('late').addEventListener('click', (event) => {
+      event.currentTarget.setAttribute('aria-expanded', 'true');
+      setTimeout(() => { document.getElementById('late-panel').hidden = false; }, 300);
+    });
+    document.getElementById('invalid-final').addEventListener('click', (event) => {
+      event.currentTarget.setAttribute('aria-expanded', 'mixed');
+    });
+
+    class Disclosure extends HTMLElement {
+      connectedCallback() {
+        const root = this.attachShadow({ mode: 'open' });
+        root.innerHTML = `
+          <button id="shadow-trigger" aria-expanded="false" aria-controls="shadow-panel" type="button">Shadow disclosure</button>
+          <section id="shadow-panel" hidden>Correct shadow panel</section>
+        `;
+        const trigger = root.getElementById('shadow-trigger');
+        trigger.addEventListener('click', () => {
+          trigger.setAttribute('aria-expanded', 'true');
+          root.getElementById('shadow-panel').hidden = false;
+        });
+      }
+    }
+    customElements.define('x-disclosure', Disclosure);
+
+    class Decoy extends HTMLElement {
+      connectedCallback() {
+        const root = this.attachShadow({ mode: 'open' });
+        root.innerHTML = '<section id="shadow-panel">Visible panel in the wrong shadow root</section>';
+      }
+    }
+    customElements.define('x-decoy', Decoy);
+
+    class MissingDisclosure extends HTMLElement {
+      connectedCallback() {
+        const root = this.attachShadow({ mode: 'open' });
+        root.innerHTML = '<button id="cross-root-trigger" aria-expanded="false" aria-controls="cross-root-panel" type="button">Missing same-root panel</button>';
+        const trigger = root.getElementById('cross-root-trigger');
+        trigger.addEventListener('click', () => {
+          trigger.setAttribute('aria-expanded', 'true');
+          document.querySelector('x-cross-decoy').shadowRoot.getElementById('cross-root-panel').hidden = false;
+        });
+      }
+    }
+    customElements.define('x-missing-disclosure', MissingDisclosure);
+
+    class CrossDecoy extends HTMLElement {
+      connectedCallback() {
+        const root = this.attachShadow({ mode: 'open' });
+        root.innerHTML = '<section id="cross-root-panel" hidden>Panel in another shadow root</section>';
+      }
+    }
+    customElements.define('x-cross-decoy', CrossDecoy);
+  </script>
+</body>
+</html>

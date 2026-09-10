@@ -1,0 +1,35 @@
+{
+  "schema": "wcag.codex-live-drive-preflight/v1",
+  "generatedAt": "2026-09-09T23:50:56.437Z",
+  "fullDependencyClosureBuildExitCode": 0,
+  "importedVerifierVersion": "oracle-08b6ee6a20cb",
+  "maxFixCalls": 2,
+  "priorCampaignFixCallsStarted": 1,
+  "campaignFixCallCeiling": 3,
+  "files": {
+    "packages/a11y-verify/src/gates/behavior.ts": {
+      "sha256": "5d7817457651ae1b167870d6b03879949b4e70985fcba9f60a6cef9f6e66cf69"
+    },
+    "packages/a11y-verify/dist/gates/behavior.js": {
+      "sha256": "2a78d13555e4be27945ebd7ab4353b2c88bdfb60b822bd1daf67dffb7313b64f"
+    },
+    "packages/a11y-verify/dist/standard-gates.js": {
+      "sha256": "c0005a1844c4c5d2f1da35af85e862bdd4f2ae71935e943ed83a895455ae2252"
+    },
+    "packages/driver/dist/driver.js": {
+      "sha256": "fa4ec60bff8ad98df72e6d4e7c9a27242d0a1dd7d029b10ab49754203b046746"
+    },
+    "packages/driver/dist/checkpoint.js": {
+      "sha256": "ff678d4fea45375d6001e5aa353accac9dc3876a585f8b15549021a295946862"
+    },
+    "packages/cli/dist/drive.js": {
+      "sha256": "18bb32782c37553a0d2bf965701c5356ebbfee02f522ccde6b0c8e883f75cc17"
+    },
+    "docs/history/evidence/2026-09-10-codex-calibration/MOS-1910/spec.json": {
+      "sha256": "fa965e8c6fb33cb3ccc5fea189f6ca3b3400af89c4a1c9c1bbc88c185da7d737"
+    },
+    "docs/history/evidence/2026-09-10-codex-calibration/MOS-1910/accepted-drive-input.json": {
+      "sha256": "d130713c18e84a4f231ac4666f5405bec1f9d1feb99932922d92b4630c9b9bea"
+    }
+  }
+}

@@ -36,6 +36,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const BROKEN = join(HERE, 'fixtures/broken.html');
 const FIXED = join(HERE, 'fixtures/fixed.html');
 const REGRESSED = join(HERE, 'fixtures/fixed-with-regression.html');
+const INCOMPLETE = join(HERE, 'fixtures/fixed-with-gradient.html');
 
 const url = (path: string): string => pathToFileURL(path).href;
 
@@ -779,14 +780,30 @@ describe('REGRESSION-DETECTED and REGRESSION-NOT-MEASURED — step 11', () => {
     expect(result.outcome.regression.regression?.newViolations).toHaveLength(0);
   }, 120_000);
 
-  it('refuses to ship an unmeasured regression as a clean one', async () => {
-    // `intendedScope: 'body'` exempts the whole document, so there is no
-    // "outside" left to compare — G5 abstains, and an abstention is not a pass.
+  it('compares a full-document intended scope and detects the regression', async () => {
+    // R1 compares all findings, so a body-sized changed surface remains a real
+    // comparison rather than an empty outside-only partition.
     const result = await run(baseInput({ intendedScope: 'body' }), { fix: fixerServing(REGRESSED) });
-    if (result.outcome.kind !== 'REGRESSION-NOT-MEASURED') throw new Error(`expected REGRESSION-NOT-MEASURED, got ${result.outcome.kind}`);
-    expect(result.outcome.regression.measured).toBe(false);
+    if (result.outcome.kind !== 'REGRESSION-DETECTED') throw new Error(`expected REGRESSION-DETECTED, got ${result.outcome.kind}`);
+    expect(result.outcome.regression.measured).toBe(true);
     expect(result.outcome.fixed.verdict).toBe('PASS');
-    expect(String(result.outcome.regression.detail['error'])).toContain('entire scanned document');
+  }, 120_000);
+
+  it('classifies a gradient-only result as unresolved coverage, not an introduced violation', async () => {
+    const result = await run(baseInput(), { fix: fixerServing(INCOMPLETE) });
+    if (result.outcome.kind !== 'REGRESSION-NOT-MEASURED') {
+      throw new Error(
+        `expected REGRESSION-NOT-MEASURED, got ${result.outcome.kind}: ${JSON.stringify(result.outcome)}`,
+      );
+    }
+    expect(result.outcome.regression.status).toBe('inconclusive');
+    expect(result.outcome.regression.regression?.newViolations).toHaveLength(0);
+    expect(result.outcome.regression.regression?.unresolvedIncomplete).toMatchObject([
+      { reason: 'axe-incomplete', ruleId: 'color-contrast' },
+    ]);
+    expect(result.outcome.summary).toMatch(/remain unresolved/);
+    expect(result.outcome.summary).not.toMatch(/introduced .* violation/);
+    expect(result.outcome.action).toMatch(/not a proven violation/i);
   }, 120_000);
 });
 

@@ -160,18 +160,24 @@ describe('verdict precedence', () => {
     expect(d.verdict).toBe('FAIL');
   });
 
-  it('FAILs on unresolved incomplete results', () => {
+  it('is INCONCLUSIVE on unresolved incomplete results', () => {
     // Gradient contrast never lands in violations. Ignoring incomplete ships it green.
     const d = computeVerdict({
       gates: {},
       target: [outcome({ assertionId: 'a1', status: 'pass' })],
       regression: regression({
-        unresolvedIncomplete: [{ engine: 'axe', ruleId: 'color-contrast', fingerprint: '.hero h1' }],
+        unresolvedIncomplete: [{
+          engine: 'axe',
+          ruleId: 'color-contrast',
+          fingerprint: '.hero h1',
+          reason: 'axe-incomplete',
+          inTargetScope: false,
+        }],
       }),
       expectedAssertionIds: ['a1'],
       regressionExpectation: 'not-expected',
     });
-    expect(d.verdict).toBe('FAIL');
+    expect(d.verdict).toBe('INCONCLUSIVE');
     expect(d.reasons.join(' ')).toMatch(/resolve or waive/);
   });
 

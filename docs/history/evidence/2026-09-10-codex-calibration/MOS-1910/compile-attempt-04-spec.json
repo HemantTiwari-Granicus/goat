@@ -1,0 +1,70 @@
+{
+  "specVersion": 1,
+  "specId": "df432e360f7235191690d59115cdafa3",
+  "ticket": {
+    "key": "MOS-1910",
+    "url": "https://jira.granicus.com/browse/MOS-1910",
+    "title": "Form: focus first errored field (inputRef) when moveToError fires on submit failure",
+    "body": "Title: Form: focus first errored field (inputRef) when moveToError fires on submit failure\n\nDescription:\nWhen a user submits a form with validation errors, the Form component scrolls the first errored field into view but does not move keyboard focus to it. Screen reader users never hear the error announced, and keyboard users must Tab backwards from the Submit button to find the problem.\n\nThis breaks WCAG SC 3.3.1 Error Identification (Level A). The supporting technique (SCR32) requires programmatic focus movement to the errored field or an error summary so assistive technology can announce it immediately.\n\nThe fix is a one-line addition to the moveToError useEffect in Form.tsx. After the existing scrollTo call, call mount.inputRef?.focus(). A window.requestAnimationFrame wrapper (matching the pattern already used in the autoFocus effect) should be used to ensure the scroll animation does not race with the focus call.\n\nFile to change:\n  containers/mosaic/src/components/Form/Form.tsx\n  Inside the useEffect that checks moveToError (around line 104–132), after scrollTo({ target: mount.fieldRef }), add:\n    window.requestAnimationFrame(() => { mount.inputRef?.focus(); });\n\nThis change benefits every Form consumer automatically. No Apex-side changes are needed if this is implemented in Mosaic.\n\nReference: DMSMVR-4203\n\nLatest Jira comment (2026-08-31T08:41:23.376+0000; Shri GOPAL SHAH):\n*Backlog refinement — 2026-08-31 — Apex WCAG blocker batch*\n\n*Sequence position:* 4 of 7 — Form bundle with MOS-1911 (4 pts combined).\n\n*Unblocks:* Contributes to DMSMVR-4203 (Ready, 1 pt). That Apex ticket needs BOTH this and MOS-1911 — finishing either one alone releases nothing.\n\n*Sequencing / conflicts:* Linked as relates to MOS-1911. Different files (Form.tsx effect vs. SideNav types/props), so they can run in parallel, but ship them in the same sv-mosaic release or DMSMVR-4203 stays blocked.\n\n*Acceptance criteria*\n# In the {{moveToError}} useEffect in Form/Form.tsx (around lines 104-132), after {{scrollTo({ target: mount.fieldRef })}}, focus moves programmatically: {{window.requestAnimationFrame(() => { mount.inputRef?.focus(); });}}\n# The requestAnimationFrame wrapper matches the existing autoFocus effect so the focus call does not race the scroll animation.\n# On a failed submit, a screen reader announces the first errored field; a keyboard user does not have to Tab backwards from Submit.\n# Satisfies WCAG technique SCR32. No Apex-side change required.\n\nBatch context: this ticket is one of 12 sv-mosaic tickets that block a [High] severity Apex (DMSMVR) accessibility ticket. None can be worked around on the Apex side; the fix reaches Apex only through a version bump of @simpleview/sv-mosaic (Apex currently pins 46.1.0).\nQuery the whole batch with: {{project = MOS AND labels = apex-wcag-blocker}}\nPriority raised Medium -> High to reflect the blocked Apex work. Epic: MOS-1721.\n"
+  },
+  "criterion": {
+    "wcagSc": "3.3.1",
+    "level": "A"
+  },
+  "substrate": {
+    "kind": "component",
+    "harnessUrl": "http://localhost:10021/iframe.html?id=components-form--validators&viewMode=story",
+    "component": "components-form--validators",
+    "fixture": "default",
+    "setup": [
+      {
+        "do": "fill",
+        "selector": "#required-input",
+        "value": "ok"
+      },
+      {
+        "do": "fill",
+        "selector": "#email-input",
+        "value": "bad"
+      },
+      {
+        "do": "focus",
+        "selector": "form button[aria-label=\"Save\"]"
+      }
+    ]
+  },
+  "target": {
+    "selector": "#email-input"
+  },
+  "assertions": [
+    {
+      "kind": "behavior",
+      "id": "failed-submit-focus",
+      "scenario": "failed-submit-focuses-first-error",
+      "params": {
+        "form": "form",
+        "submit": "form button[aria-label=\"Save\"]",
+        "errorTarget": "#email-input",
+        "orderedFields": "form input:not([aria-hidden=\"true\"])"
+      }
+    }
+  ],
+  "scope": {
+    "allowedWritePaths": [
+      "**/src/**",
+      "src/**"
+    ],
+    "deniedWritePaths": [
+      "**/node_modules/**",
+      "packages/*/src/**",
+      "packages/*/test/**",
+      "eval/**",
+      "**/.github/**",
+      "**/*.lock",
+      "**/pnpm-lock.yaml",
+      "**/package-lock.json"
+    ],
+    "maxFilesChanged": 20,
+    "maxLinesChanged": 400
+  }
+}

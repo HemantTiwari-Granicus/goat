@@ -1,0 +1,16 @@
+{
+  "commandFile": "classify-command.txt",
+  "stdoutFile": "classify-stdout.json",
+  "stderrFile": "classify-stderr.log",
+  "exitCodeFile": "classify-exit-code.txt",
+  "exitCode": 1,
+  "operator": "ticket-history worker",
+  "provider": "codex-cli",
+  "model": "gpt-5.6-sol",
+  "attempts": 1,
+  "modelResult": "model-failed",
+  "failure": "Codex CLI refused the empty scratch cwd because it was not trusted and the adapter did not pass --skip-git-repo-check.",
+  "modelSpend": "none observed; Codex emitted no JSONL usage event",
+  "acceptedClassifierArtifact": null,
+  "retry": "not performed; one authorized public invocation only"
+}

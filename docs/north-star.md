@@ -1,5 +1,14 @@
 # docs/north-star.md — the mission contract
 
+**Current campaign amendment — Shri, 2026-09-10:** the new
+[Codex ticket calibration campaign](./plans/2026-09-10-codex-ticket-calibration.md) uses Codex CLI
+for actual ticket execution. Astra plans; capability-routed Sol/Terra/Luna agents implement and
+review, with different-model reviews labelled `intra-family`. These explicit user instructions
+supersede the older engine and builder assignments in §§5 and 9 for this campaign. Real
+VoiceOver calibration is deferred until Shri has the required permission; this changes the
+available evidence, not the meaning of a reader PASS or QE acceptance. The mission, fail-closed
+verification, local publication boundary, and QE ground-truth requirements remain in force.
+
 **Calibrated 2026-08-15 in a two-round Q&A with Shri**, prompted by his own concern that the
 project had drifted. This document is the contract. When any plan, doc, eval, or roadmap item
 conflicts with it, the conflict is the finding — judge every workstream by one test: **does it
@@ -14,6 +23,22 @@ that work: it pulls accessibility tickets from Jira, fixes them in whichever rep
 defect, verifies the fix the way QE would, and opens a PR carrying the evidence. Management's
 goal is **automation of both halves — solving AND verification**: keyboard, functionality,
 VoiceOver, ARIA — everything that comes under an accessibility fix.
+
+**Screen-reader automation goal — Shri, 2026-09-10:** eliminate the need for routine manual
+screen-reader verification of supported browser interactions. Understand and reconstruct how
+**NVDA, JAWS, and Safari/VoiceOver** navigate browser content and produce speech, using NVDA's
+source, locally available JAWS artifacts, WebKit and macOS accessibility resources, and controlled
+reader observations. Model navigation commands, modes, prior state, events, speech order,
+suppression and timing as well as vocabulary. The end goal includes retiring routine manual QE
+reader checks for qualified scenarios, not only removing manual work inside the bot's fix loop.
+
+Qualification is per **scenario × reader × browser × version × configuration**, with independent
+held-out good/broken controls, measured false passes, false failures, abstentions and coverage.
+Automated real-reader replay provides calibration and drift detection; unsupported or uncalibrated
+combinations remain explicit unknowns. Source reconstruction is a prediction until independently
+validated. This goal extends the autonomy ladder in §7; it does not declare today's model equivalent
+to a reader. The [implementation and evidence record](./research/2026-09-10-reader-behavior.md)
+connects this goal to the existing M2/M3 reliability work.
 
 **The origin fact that sets the architecture:** the only version of this project that has fixed
 real tickets QE accepted is Shri's *manual* loop — paste the Jira description, prompt an AI,
@@ -76,12 +101,13 @@ Per-fix verification stays virtual — that is what makes the loop fast. Fidelit
 not assumed**: an offline harness replays fix samples under real VoiceOver (guidepup) and
 back-tests the verifier against QE-decided tickets, automating exactly what Shri did by hand.
 
-**The VoiceOver question, stated so it stops being ambiguous.** The goal is that nobody hand-drives
-VoiceOver *inside the bot's loop* — that is what the plane above is for, and it is the right
-target. It is **not** the claim that QE stops verifying with VoiceOver. QE is the ground truth
-(§2), QE runs VoiceOver, and no internal plane going green is a QE verdict. The only mechanism that
-ever lightens a human gate is the ladder in §7: per class, from ledger rows, demoted automatically
-by one false pass.
+**The VoiceOver goal includes QE's routine manual work.** Nobody should need to hand-drive
+VoiceOver for each qualified fix, inside or outside the bot's loop. Today QE still verifies with
+VoiceOver and supplies independent ground truth (§2). We retire a manual check only after its
+specific scenario/profile has earned that promotion through §7, independently measured reader
+agreement and automated real-reader replay. An internal green result alone is not qualification.
+Exploratory usability work and unsupported scenarios remain distinct from repeatable checks the
+bot has demonstrated it can perform.
 
 **What modelling VoiceOver actually bought — and it was not more confidence.** The first version of
 the model covered NVDA and JAWS only, and it was wrong in a way that would have shipped: those two
@@ -92,12 +118,13 @@ QE verdict**, and the failures would have read as page defects. Adding the third
 set of phrases the verifier is allowed to assert. That is the correct direction, and it is the
 argument for the model: it makes the disagreement visible before a PR does.
 
-Two limits stay, stated rather than buried. VoiceOver's *words* are extracted from shipped
-resources; the *order* it assembles them in lives in a compiled binary and is unknown, so VoiceOver
-projections are a word set with no sequence until a calibration run pins it — about an hour on a
-Mac, since VoiceOver exposes the rendered utterance over AppleScript. And every citation in the
-package still awaits a re-read from inside this repo's own refutation loop, which is why the model
-can describe and abstain but not yet accuse.
+Two limits stay explicit. VoiceOver's *words* are extracted from shipped resources; its assembly
+behavior is not yet calibrated, so projections remain unordered. AppleScript can expose speech,
+but qualification needs controlled command/state traces and complete capture, not one sampled
+phrase. NVDA and JAWS vocabulary citations now have mechanical rechecks; browser-bridge gaps and
+uncalibrated behavior remain unknown. Narrow source-backed failure evidence does not grant a
+reader PASS. The [2026-09-10 record](./research/2026-09-10-reader-behavior.md) distinguishes source,
+resource and recorded evidence and notes the installed macOS/model-version mismatch.
 
 Two invariants, both load-bearing:
 
@@ -166,6 +193,11 @@ products.
   engineer gate for that class.
 - **Stage 2:** QE samples instead of testing every PR in the class, once verifier-agreement is
   measured and high.
+- **Stage 3 — target:** routine manual reader checks are retired for qualified scenario/profile
+  combinations. Automated reader replay, held-out controls and version-drift checks maintain the
+  evidence; novel interactions, uncovered configurations and disagreements abstain or escalate.
+  Promotion requires a frozen, reviewed calibration protocol with explicit coverage and error
+  bounds; the ticket first-pass target alone does not establish reader equivalence.
 - **Demotion is automatic:** one false pass demotes the class to stage 0.
 
 Promotion is always per class, always from ledger rows — never from a feeling of maturity. The

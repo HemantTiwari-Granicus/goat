@@ -1,0 +1,66 @@
+START_UTC=2026-09-09T19:17:57Z
+COMMAND=node eval/phase2/run.mjs
+==================================================================================================================================================
+SOLVING 10 REAL CLOSED APEX ACCESSIBILITY TICKETS — every spec compiled from a key
+==================================================================================================================================================
+TICKET         COMPILE KEY                               BASELINE  FIXED   OUTCOME                   TITLE
+--------------------------------------------------------------------------------------------------------------------------------------------------
+DMSMVR-4569    act:97a4e1                                FAIL      PASS    SOLVED                    Notes "+" button has no label
+DMSMVR-4913    act:97a4e1                                FAIL      PASS    SOLVED                    Summary toolbar actions lack labels
+DMSMVR-4209    pattern:generic-wrapper-has-no-aria-label FAIL      PASS    SOLVED                    aria-label used as a test hook on wrappers
+DMSMVR-4196    pattern:bypass-block-skip-link            FAIL      PASS    SOLVED                    No skip to main content link
+DMSMVR-4195    pattern:focus-moves-into-region-on-open   FAIL      PASS    SOLVED                    Focus does not move into the search overlay
+DMSMVR-5055    pattern:composite-arrow-traversal         FAIL      PASS    SOLVED                    Arrow keys do not navigate search results
+DMSMVR-5110    pattern:composite-arrow-traversal         FAIL      PASS    SOLVED                    Arrow keys do not navigate main nav
+DMSMVR-5192    pattern:composite-arrow-boundary          FAIL      -       FIX-REFUSED               ArrowDown on last nav item escapes the nav
+DMSMVR-5071    pattern:pointer-activation-reaches-target FAIL      -       REFUSED                   Mouse click on result closes overlay first
+DMSMVR-4584    pattern:dialog-focus-management           FAIL      -       REFUSED                   Native browser dialog cannot be focus-managed
+
+==================================================================================================================================================
+SOLVED   7/10  — baseline FAIL → fix → PASS, vacuity-guarded
+REFUSED  2/10  — no PR, escalated with evidence
+OTHER    1/10
+
+What the fixer changed (files written by the codemod layer, then verified from disk):
+  DMSMVR-4569  containers/react/src/fixtures/tickets.html (+4 -4)
+    - Notes: named its "+" button "Add Note" (derived from what it creates, not from the heading)
+    - Tasks: named its "+" button "Add Task" (derived from what it creates, not from the heading)
+    - Activities: named its "+" button "Add Activity" (derived from what it creates, not from the heading)
+    - Approvals: named its "+" button "Add Activity" (derived from what it creates, not from the heading)
+  DMSMVR-4913  containers/react/src/fixtures/tickets.html (+2 -2)
+    - Restore: named its icon-only toolbar button "Restore"
+    - Archive: named its icon-only toolbar button "Archive"
+  DMSMVR-4209  containers/react/src/fixtures/tickets.html (+2 -2)
+    - removed aria-label="record-title" from a generic <div> wrapper
+    - removed aria-label="record-sub-info" from a generic <div> wrapper
+  DMSMVR-4196  containers/react/src/fixtures/tickets.html (+2 -1)
+    - inserted a skip link immediately before the bypassed block "t4196-nav", so its target follows it
+    - made #t4196-main focusable with tabindex="-1" and role="main"
+  DMSMVR-4195  containers/react/src/fixtures/tickets.html (+26 -0)
+    - focus moves into #t4195-overlay when #t4195-go opens it
+  DMSMVR-5055  containers/react/src/fixtures/tickets.html (+38 -0)
+    - applied the APG roving-tabindex recipe to #t5055-results, with the boundary held at both ends
+  DMSMVR-5110  containers/react/src/fixtures/tickets.html (+38 -0)
+    - applied the APG roving-tabindex recipe to #t5110-nav, with the boundary held at both ends
+
+Test-selector co-changes REQUIRED (COMPLETENESS §4 — CI goes red without them):
+  DMSMVR-4209  containers/test-ui/src/pages/NutshellContent.ts:25  aria-label="record-title" via [aria-label=…] [breaks-selector]
+  DMSMVR-4209  containers/test-ui/src/pages/NutshellContent.ts:29  aria-label="record-sub-info" via getByLabel [breaks-selector]
+
+House style, measured per patch (ROADMAP §5 — the gates cannot see this):
+  DMSMVR-4569  house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.
+  DMSMVR-4913  house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.
+  DMSMVR-4209  house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.
+  DMSMVR-4196  house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.
+  DMSMVR-4195  house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.
+  DMSMVR-5055  house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.
+  DMSMVR-5110  house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.
+
+Refusals (each hands the ticket back rather than opening a PR):
+  DMSMVR-5071: The fix is app-specific overlay state management — deciding *when* the overlay may tear down relative to the pointer sequence. No bounded pattern covers it, and a transform that guessed would be authoring logic, not applying a recipe.
+  DMSMVR-4584: The human fix replaces window.confirm with a new ConfirmDialog component across 14 files. That is a component being written, not a pattern being applied.
+
+Neither solved nor cleanly refused:
+  DMSMVR-5192 [FIX-REFUSED]: existing-behaviour: #t5192-nav already binds keydown. This transform only ADDS behaviour, and a second listener cannot undo what the first one does — both run. The defect here is wrong logic, not missing logic, and repairing it means rewriting a handler of unknown shape. Measured on DMSMVR-5192: injecting alongside the existing handler left focus escaping exactly as before while reporting success.
+END_UTC=2026-09-09T19:18:04Z
+EXIT_CODE=0

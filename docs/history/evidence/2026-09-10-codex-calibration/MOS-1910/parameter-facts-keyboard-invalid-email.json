@@ -1,0 +1,16 @@
+{
+  "ticketKey": "MOS-1910",
+  "candidateKey": "pattern:failed-submit-focuses-first-error",
+  "params": [
+    {"name": "form", "kind": "selector", "value": "form"},
+    {"name": "submit", "kind": "selector", "value": "form button[aria-label=\"Save\"]"},
+    {"name": "errorTarget", "kind": "selector", "value": "#email-input"},
+    {"name": "orderedFields", "kind": "selector", "value": "form input:not([aria-hidden=\"true\"])"}
+  ],
+  "provenance": {
+    "source": "d088069214f0b70e2fdd34b506132b81d180d401 @ components-form--validators",
+    "probe": "probe-selector-contract.mjs --port 10004; selector-probe-replay.json",
+    "observedAt": "2026-09-09T21:15:15.510Z",
+    "evidenceSha256": "fab92f6cee63cc3736a5c226684a9a287883a3f0f8d98f6fc692be64f22b330c"
+  }
+}

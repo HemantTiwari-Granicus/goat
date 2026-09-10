@@ -1,0 +1,37 @@
+issue:
+  key: MOS-1910
+  title: "Form: focus first errored field (inputRef) when moveToError fires on submit failure"
+  status: Ready
+  type: Story
+  project: MOS
+  assignee: unassigned
+  reporter: Anthony Glazebrook
+  priority: High
+  updated: 2026-08-31
+  comments: 1
+  labels: apex-wcag-blocker
+  description: "When a user submits a form with validation errors, the Form component scrolls the first errored field into view but does not move keyboard focus to it. Screen reader users never hear the error announced, and keyboard users must Tab backwards from the Submit button to find the problem.\n\nThis breaks WCAG SC 3.3.1 Error Identification (Level A). The supporting technique (SCR32) requires programmatic focus movement to the errored field or an error summary so assistive technology can announce it immediately.\n\nThe fix is a one-line addition to the moveToError useEffect in Form.tsx. After the existing scrollTo call, call mount.inputRef?.focus(). A window.requestAnimationFrame wrapper (matching the pattern already used in the autoFocus effect) should be used to ensure the scroll animation does not race with the focus call.\n\nFile to change:\n  containers/mosaic/src/components/Form/Form.tsx\n  Inside the useEffect that checks moveToError (around line 104–132), after scrollTo({ target: mount.fieldRef }), add:\n    window.requestAnimationFrame(() => { mount.inputRef?.focus(); });\n\nThis change benefits every Form consumer automatically. No Apex-side changes are needed if this is implemented in Mosaic.\n\nReference: DMSMVR-4203"
+recent_comments[1]{author,created,body}:
+  Shri GOPAL SHAH,2026-08-31,"*Backlog refinement — 2026-08-31 — Apex WCAG blocker batch*\n\n*Sequence position:* 4 of 7 — Form bundle with MOS-1911 (4 pts combined).\n\n*Unblocks:* Contributes to DMSMVR-4203 (Ready, 1 pt). That Apex ticket needs BOTH this and MOS-1911 — finishing either one alone releases nothing.\n\n*Sequencing / conflicts:* Linked as relates to MOS-1911. Different files (Form.tsx effect vs. SideNav types/props), "
+links[4]{id,type,direction,key,summary,status}:
+  "1870660",blocks,outward,DMSMVR-4203,"[High] Screen Reader - Accounts > Create New > Account Details",Ready
+  "1870658",mentions,outward,DMSMVR-4203,"[High] Screen Reader - Accounts > Create New > Account Details",Ready
+  "1878834",is mentioned by,inward,MOS-1721,Improve Accessibility of Mosaic UI components,DEFINITION
+  "2119105",relates to,inward,MOS-1911,"SideNav: add aria-label prop so the <nav> landmark has an accessible name",Ready
+fields:
+  resolution: null
+  assignee: null
+  status:
+    self: "https://jira.granicus.com/rest/api/2/status/10015"
+    description: "The work item's scope, requirements and UACs is/are defined and the work item is ready to be picked up for work in an active sprint or from the backlog."
+    iconUrl: "https://jira.granicus.com/images/icons/statuses/generic.png"
+    name: Ready
+    id: "10015"
+    statusCategory:
+      self: "https://jira.granicus.com/rest/api/2/statuscategory/2"
+      id: 2
+      key: new
+      colorName: default
+      name: To Do
+  updated: "2026-08-31T09:12:33.459+0000"
+help[3]: "Run `atl-axi issue update MOS-1910 --summary \"...\"`","Run `atl-axi issue comment MOS-1910 --text \"...\"`",Run `atl-axi issue transitions MOS-1910`

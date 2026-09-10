@@ -1,0 +1,819 @@
+{
+  "artifact": "final-source-verifier-branch-manifest-post-cr003-2026-09-10",
+  "generatedAtUtc": "2026-09-10T03:00:40.652495Z",
+  "bot": {
+    "root": "/Users/shrinivas.shah/goat",
+    "branch": "work/codex-calibration-2026-09-10",
+    "head": "46a021ee970278477d62091505fe0e6244f0cdb8",
+    "status": "dirty; preserve all pre-existing and campaign files"
+  },
+  "mosaic": {
+    "worktree": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10",
+    "branch": "MOS-1910-codex-calibration-2026-09-10",
+    "head": "e10c23e44689e1bc4ca47f35518df485ec8df584",
+    "upstream": "origin/develop",
+    "upstreamHead": "d088069214f0b70e2fdd34b506132b81d180d401",
+    "status": "clean"
+  },
+  "engine": {
+    "name": "axe-core",
+    "version": "4.13.0",
+    "sourceSha256": "21f1c9ce363ff394c7064446c787b99d21a7bb5332422cb6a5fda6bbfaff5be5",
+    "wrapper": "@axe-core/playwright 4.12.1"
+  },
+  "verifier": {
+    "version": "oracle-46092af7fabe",
+    "import": "packages/a11y-verify/dist/index.js"
+  },
+  "runtimeSourceFiles": [
+    {
+      "path": "eval/fix-agent/phase5-fallback.mjs",
+      "sha256": "bb115c85b55f2237514332b240e40dabb6477ad6869a9fcbb078a97e7536dfd4",
+      "bytes": 19231
+    },
+    {
+      "path": "eval/mosaic/lib.mjs",
+      "sha256": "60ae668fc4adf5a4ea73f5ae09ea89d6ad7a182cec0ca853ba850ca1ef2789ce",
+      "bytes": 36385
+    },
+    {
+      "path": "eval/mosaic/test/acceptance.test.mjs",
+      "sha256": "91b17f3ae0c38a2deb0b1b82ab1a4091a60219462d9989635af000d99fdc5919",
+      "bytes": 43532
+    },
+    {
+      "path": "packages/a11y-verify/src/axe-engine.ts",
+      "sha256": "83baf5e13f15f2a0504baa87c652b063de715a3ab1139d6ab327157e4455b872",
+      "bytes": 1914
+    },
+    {
+      "path": "packages/a11y-verify/src/feedback.ts",
+      "sha256": "da9ad94e84219dbe3b6e57004304f994b13a00ed136864d2446ef683354f9a48",
+      "bytes": 6356
+    },
+    {
+      "path": "packages/a11y-verify/src/gates/behavior.ts",
+      "sha256": "5d7817457651ae1b167870d6b03879949b4e70985fcba9f60a6cef9f6e66cf69",
+      "bytes": 113428
+    },
+    {
+      "path": "packages/a11y-verify/src/gates/contrast.ts",
+      "sha256": "1c8eb3a6a224e5e62bd85805acc05e250432f464957ea2658a1528c1ccf896f7",
+      "bytes": 21488
+    },
+    {
+      "path": "packages/a11y-verify/src/gates/regression.ts",
+      "sha256": "ca2a0a70c468abee94e8d8c9f42b0873bb647099482537b8eab4475ce9fef3aa",
+      "bytes": 33905
+    },
+    {
+      "path": "packages/a11y-verify/src/gates/rules.ts",
+      "sha256": "993a293e2bdeaa965bafbc72136b032716b9b780ec1b3f113f10b3bdfb623f47",
+      "bytes": 8874
+    },
+    {
+      "path": "packages/a11y-verify/src/gates/simulator.ts",
+      "sha256": "07985960c9f626a91870d92954d1a17cee8a18ecf566cb56039e5d11c6c3ec0d",
+      "bytes": 28206
+    },
+    {
+      "path": "packages/a11y-verify/src/index.ts",
+      "sha256": "83a294b23783a39b77ab5943c05fccfdd9617d9c33fa79d48f7ba47e11c9c49d",
+      "bytes": 17180
+    },
+    {
+      "path": "packages/a11y-verify/src/standard-gates.ts",
+      "sha256": "4fcb75b9073a42b3208713ef86860d7ae97bb91c11a76ccbd1aa83aff29f9b83",
+      "bytes": 6487
+    },
+    {
+      "path": "packages/a11y-verify/src/substrate/playwright.ts",
+      "sha256": "e99a39d362df1743d6ed209a8d7fe4912caad0ef73bbabc3692934b24151acab",
+      "bytes": 13383
+    },
+    {
+      "path": "packages/a11y-verify/src/types.ts",
+      "sha256": "ba48b8040f5fa59ed22135b879e00277ee18888084f483c9a1a730b9220a7177",
+      "bytes": 8118
+    },
+    {
+      "path": "packages/a11y-verify/src/verdict.ts",
+      "sha256": "c1b4c505d6d9405dfc51aa2450c8bbced779e112406aaf1fc97334b1714c59f8",
+      "bytes": 19371
+    },
+    {
+      "path": "packages/a11y-verify/src/verifier-version.ts",
+      "sha256": "7a17708144bf95db57dd7be8df023f8a7e7493071699133c2f163d26434ca3be",
+      "bytes": 4006
+    },
+    {
+      "path": "packages/assertion-spec/src/behavior-params.ts",
+      "sha256": "9d0afc2d9d1bf9dacc0da3885f0bdf01a1d56382ea51f5c06a9ad1ed93c6527a",
+      "bytes": 11046
+    },
+    {
+      "path": "packages/assertion-spec/src/schema.ts",
+      "sha256": "1d2386aa3a40eb6594354684db0247b216672e6f27e8b29c58b3f0ba439e0646",
+      "bytes": 23216
+    },
+    {
+      "path": "packages/cli/src/commands.ts",
+      "sha256": "548606a31916554df85a747b5ecb874a699b67fd1a0e494fcbae4abf5205a3ea",
+      "bytes": 41705
+    },
+    {
+      "path": "packages/cli/src/drive.ts",
+      "sha256": "d2c35a13fa1b493e54c86c405063d619f97ce33562f41686e70c977970f69a39",
+      "bytes": 84738
+    },
+    {
+      "path": "packages/driver/src/checkpoint.ts",
+      "sha256": "30fd241467f009d716f681bb9000a17cdd6692d6123724040dd8d45e127cc125",
+      "bytes": 16117
+    },
+    {
+      "path": "packages/driver/src/config.ts",
+      "sha256": "55f8d9e529b6fad7230db3aede0db88abedcd9180c268c6f5ed091f23dd36211",
+      "bytes": 8235
+    },
+    {
+      "path": "packages/driver/src/driver.ts",
+      "sha256": "b4e978a4b5b8018ac71a54054c0010b81d469575ac43d3b45c5a6106d19ee63b",
+      "bytes": 44589
+    },
+    {
+      "path": "packages/driver/src/states.ts",
+      "sha256": "8efa17ee657891f1d2643839ab04c320eda6ffab002d96eddde812f15013c9dd",
+      "bytes": 11260
+    },
+    {
+      "path": "packages/fix-agent/src/classify.ts",
+      "sha256": "002417b304d081549c63106387dd4e280ef9601ede4bf2a4538ed69e97c7e7e6",
+      "bytes": 14151
+    },
+    {
+      "path": "packages/fix-agent/src/claude.ts",
+      "sha256": "e86e0cd9cd7c7c4ac8ff39b96e40f1837b885f6a4e4aa78482558d907a0e92ce",
+      "bytes": 24006
+    },
+    {
+      "path": "packages/fix-agent/src/codex.ts",
+      "sha256": "953fd98baad2248e8a657958851d3a2184e0d258eefdae3338116323795b1e5d",
+      "bytes": 8712
+    },
+    {
+      "path": "packages/fix-agent/src/fix-brief.ts",
+      "sha256": "c7f9b5499d0c605ea2425697cc9373d14a791403e298b8409fda0a3ad92f9312",
+      "bytes": 23780
+    },
+    {
+      "path": "packages/fix-agent/src/index.ts",
+      "sha256": "888bb616f50e5065bfcf75e6934d05e83adc703480e2f05b5bfdb4c2207a5123",
+      "bytes": 4358
+    },
+    {
+      "path": "packages/fix-agent/src/provider-probe.ts",
+      "sha256": "9726adbfc3e1e20e1affda6ac4d1b36a6d182663e6eda1cf027d7eeb0b7e6800",
+      "bytes": 21937
+    },
+    {
+      "path": "packages/fix-agent/src/provider-select.ts",
+      "sha256": "2fdda15ca81cfe1694086f55892535feeb1b86c7374ae89bba231d9530c795ef",
+      "bytes": 21941
+    },
+    {
+      "path": "packages/fix-agent/src/provider.ts",
+      "sha256": "cb0bef79aee56bd127d7da241b38240ddd5ad3639a85e93da5be4cffbf220257",
+      "bytes": 36105
+    },
+    {
+      "path": "packages/fix-agent/src/spawn-invoker.ts",
+      "sha256": "0b9e7689b604663d41c65726d418202a4b9315226d481093535ac72e26a20236",
+      "bytes": 11278
+    },
+    {
+      "path": "packages/fix-agent/src/types.ts",
+      "sha256": "3a6fc07a8e46345be38ab68354af8c6f62226ba99c9326a0c2212ee256d79e58",
+      "bytes": 16273
+    },
+    {
+      "path": "packages/gate0/src/patterns.ts",
+      "sha256": "1ec20a691f5c3a10e7c64f1d550d3156e68d45106bf1ea9c76b6e6d469700f47",
+      "bytes": 17837
+    },
+    {
+      "path": "packages/gate0/src/templates.ts",
+      "sha256": "d49c00f5667311fb8c0796f593142740cb8203ddfe28e50ce905df3d53a509ac",
+      "bytes": 10926
+    },
+    {
+      "path": "packages/inference/src/catalogue.ts",
+      "sha256": "6f1a30a01d59e8990ac6f1dd9c89876ed367f3a40a36bae40ca8b5820cc6b8ea",
+      "bytes": 71887
+    },
+    {
+      "path": "packages/inference/src/index.ts",
+      "sha256": "249563a5f02a45f19ff66febcf6df4bb8498e6fd5d76643bde9315799d1d429b",
+      "bytes": 1190
+    },
+    {
+      "path": "packages/inference/src/parameter-facts.ts",
+      "sha256": "9f74314d1ef2c022d449f8140be5d93e2153a5e4722d08a755d103b5ec56f013",
+      "bytes": 8000
+    },
+    {
+      "path": "packages/inference/src/prompt.ts",
+      "sha256": "30c84f28dfd7510663acddd6a4b56260b3989406caf723e54d81756cf0ab75e7",
+      "bytes": 12131
+    },
+    {
+      "path": "packages/inference/src/validate.ts",
+      "sha256": "85a4a4b9a7d2d7a1afa327315da1a9feda50c34c925baa1ef37deb6ebe064467",
+      "bytes": 23696
+    },
+    {
+      "path": "packages/runner/src/run.ts",
+      "sha256": "7ec8973040c01d6172d08be5c1fb04ae95b87d0ddde3066366c8353398c0a068",
+      "bytes": 95156
+    },
+    {
+      "path": "packages/runner/src/types.ts",
+      "sha256": "6842f76116217aa630b985065a1eabb8ee428d07eeb0a0a3f6f324c5d5ec0075",
+      "bytes": 53675
+    }
+  ],
+  "combined": {
+    "command": "pnpm exec turbo run build typecheck test --concurrency=2 --force",
+    "exitCode": 0,
+    "tasks": "72/72",
+    "cached": "0/72",
+    "vitestTests": 3317,
+    "vitestFiles": 171,
+    "turboSeconds": 86.336,
+    "rawLog": "combined.raw.log",
+    "rawSha256": "7a846bb629834ace42ebd871b64790a5d0be3d0c17c751207fe41099982bb038"
+  },
+  "instruments": {
+    "phase2": {
+      "command": "node eval/phase2/run.mjs",
+      "exitCode": 0,
+      "counts": {
+        "FIX-REFUSED": 1,
+        "REFUSED": 2,
+        "SOLVED": 7
+      },
+      "rawLog": "phase2.raw.log",
+      "rawSha256": "3a2347764442003e4127e4e4d292a732cba09314d85491c7f6f44e42b1269661",
+      "movedCases": [
+        {
+          "ticket": "DMSMVR-4569",
+          "from": "FAIL",
+          "to": "PASS",
+          "outcome": "SOLVED"
+        },
+        {
+          "ticket": "DMSMVR-4913",
+          "from": "FAIL",
+          "to": "PASS",
+          "outcome": "SOLVED"
+        },
+        {
+          "ticket": "DMSMVR-4209",
+          "from": "FAIL",
+          "to": "PASS",
+          "outcome": "SOLVED"
+        },
+        {
+          "ticket": "DMSMVR-4196",
+          "from": "FAIL",
+          "to": "PASS",
+          "outcome": "SOLVED"
+        },
+        {
+          "ticket": "DMSMVR-4195",
+          "from": "FAIL",
+          "to": "PASS",
+          "outcome": "SOLVED"
+        },
+        {
+          "ticket": "DMSMVR-5055",
+          "from": "FAIL",
+          "to": "PASS",
+          "outcome": "SOLVED"
+        },
+        {
+          "ticket": "DMSMVR-5110",
+          "from": "FAIL",
+          "to": "PASS",
+          "outcome": "SOLVED"
+        },
+        {
+          "ticket": "DMSMVR-5192",
+          "from": "FAIL",
+          "to": null,
+          "outcome": "FIX-REFUSED"
+        },
+        {
+          "ticket": "DMSMVR-5071",
+          "from": "FAIL",
+          "to": null,
+          "outcome": "REFUSED"
+        },
+        {
+          "ticket": "DMSMVR-4584",
+          "from": "FAIL",
+          "to": null,
+          "outcome": "REFUSED"
+        }
+      ],
+      "candidateResults": {
+        "path": "phase2.candidate-results.json",
+        "sha256": "a764f1a812cd4edd71a14b2f48bdd6155d9c7b7025420fc9b54d74020998a630",
+        "bytes": 7317
+      }
+    },
+    "phase5": {
+      "command": "node eval/phase5/run.mjs",
+      "exitCode": 0,
+      "counts": {
+        "FIX-REFUSED": 3,
+        "PR-READY": 6,
+        "REGRESSION-NOT-MEASURED": 1
+      },
+      "rawLog": "phase5.raw.log",
+      "rawSha256": "e5a821dff8a1dd88be7896388e1d6440d84f17b5a84161a9c89f7a1da527bc1a",
+      "movedCases": [
+        {
+          "ticket": "DMSMVR-4569",
+          "outcome": "REGRESSION-NOT-MEASURED",
+          "step": 11
+        },
+        {
+          "ticket": "DMSMVR-4913",
+          "outcome": "PR-READY",
+          "step": 12
+        },
+        {
+          "ticket": "DMSMVR-4209",
+          "outcome": "PR-READY",
+          "step": 12
+        },
+        {
+          "ticket": "DMSMVR-4196",
+          "outcome": "PR-READY",
+          "step": 12
+        },
+        {
+          "ticket": "DMSMVR-4195",
+          "outcome": "PR-READY",
+          "step": 12
+        },
+        {
+          "ticket": "DMSMVR-5055",
+          "outcome": "PR-READY",
+          "step": 12
+        },
+        {
+          "ticket": "DMSMVR-5110",
+          "outcome": "PR-READY",
+          "step": 12
+        },
+        {
+          "ticket": "DMSMVR-5192",
+          "outcome": "FIX-REFUSED",
+          "step": 7
+        },
+        {
+          "ticket": "DMSMVR-5071",
+          "outcome": "FIX-REFUSED",
+          "step": 7
+        },
+        {
+          "ticket": "DMSMVR-4584",
+          "outcome": "FIX-REFUSED",
+          "step": 7
+        }
+      ],
+      "candidateResults": {
+        "path": "phase5.candidate-results.json",
+        "sha256": "00a365b07ee335cc88cfe2647de1834acc03f5ebc15b4ef7a70a1db964df13ec",
+        "bytes": 5793
+      }
+    },
+    "phase4": {
+      "command": "node eval/phase4/verify-transforms.mjs",
+      "exitCode": 0,
+      "counts": {
+        "CORRECTLY-REFUSED": 4,
+        "FIXED": 26,
+        "FIXED-RULE-INAPPLICABLE": 8,
+        "ORACLE-ABSTAINS": 10
+      },
+      "rawLog": "phase4.raw.log",
+      "rawSha256": "61c874777d1295317a8aed0e0852d5b64b145c3c3bef1331e53215757c8c4ca1",
+      "movedCases": [
+        {
+          "id": "31f334557a025bf43ca166fc34a28fdcfcae5aab",
+          "codemod": "allow-viewport-zoom",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "c5f798530233fd0eebd7cf6b5261b84dba732204",
+          "codemod": "allow-viewport-zoom",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "52463746d10d2bf67ea6f0e579a2f76bde9346ca",
+          "codemod": "allow-viewport-zoom",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "94bfda6abb6966e3681e234b88daf04c095ff3be",
+          "codemod": "allow-viewport-zoom",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "2f3f2c774ba3e0ac44c37bdb43a34c85bf73e484",
+          "codemod": "set-html-lang",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "71b6d84f72e6a65150e8bf82a6b3f8ad090dea39",
+          "codemod": "set-html-lang",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "1b7bd1aaf28209779a14e227ed6b04602f3988b4",
+          "codemod": "set-html-lang",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "474d1225bab283228455fbee4f7df67f1ec21ace",
+          "codemod": "set-html-lang",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "8028b91449bd3f9f607dcc91be3b559035bf719c",
+          "codemod": "hide-focusable-from-aria-hidden",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "8e728d4484e9a796f142c6edb4545a3b8c15f88b",
+          "codemod": "hide-focusable-from-aria-hidden",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "2749b82af024c1f878272013d7bb8a961e662d7a",
+          "codemod": "hide-focusable-from-aria-hidden",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "c7b59d766471afb67d9d5e5dc6492b1a0f3421c1",
+          "codemod": "hide-focusable-from-aria-hidden",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "1d19581eebfa0f92c17dd772ca67623cb3ad3bdb",
+          "codemod": "hide-focusable-from-aria-hidden",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "237081473ffc97a08ded45307d2b2c99660c1380",
+          "codemod": "hide-focusable-from-aria-hidden",
+          "before": "INCONCLUSIVE",
+          "after": null,
+          "outcome": "ORACLE-ABSTAINS"
+        },
+        {
+          "id": "e13183529116f26df6f6b3904d4b38db148752f3",
+          "codemod": "strip-invalid-role",
+          "before": "FAIL",
+          "after": "INCONCLUSIVE",
+          "outcome": "FIXED-RULE-INAPPLICABLE"
+        },
+        {
+          "id": "158817a3dd84625f5c228b4b818b3a2ef10837db",
+          "codemod": "strip-invalid-role",
+          "before": "FAIL",
+          "after": "INCONCLUSIVE",
+          "outcome": "FIXED-RULE-INAPPLICABLE"
+        },
+        {
+          "id": "5552a82ba7fd830b212b4e858205521f1b52d5ee",
+          "codemod": "strip-undefined-aria-attrs",
+          "before": "FAIL",
+          "after": "INCONCLUSIVE",
+          "outcome": "FIXED-RULE-INAPPLICABLE"
+        },
+        {
+          "id": "8a920a0a51a6eecba025b59d037e46f6a1d775ea",
+          "codemod": "strip-undefined-aria-attrs",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "95f01f2edc22df2794ea7f606f7fb855f1e2dc67",
+          "codemod": "remove-meta-refresh",
+          "before": "FAIL",
+          "after": "INCONCLUSIVE",
+          "outcome": "FIXED-RULE-INAPPLICABLE"
+        },
+        {
+          "id": "bcf969320f87281ac6e996b1725e5633f1255863",
+          "codemod": "remove-meta-refresh",
+          "before": "FAIL",
+          "after": "INCONCLUSIVE",
+          "outcome": "FIXED-RULE-INAPPLICABLE"
+        },
+        {
+          "id": "f2a48cafddd30c8b9a918fe0fe664c44db253b0d",
+          "codemod": "remove-meta-refresh",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "af2a6e7b7e607d0cfeff0f70a1f9ab6330ba50a4",
+          "codemod": "remove-meta-refresh",
+          "before": "FAIL",
+          "after": "INCONCLUSIVE",
+          "outcome": "FIXED-RULE-INAPPLICABLE"
+        },
+        {
+          "id": "de7be114aef0050e7e9b0eb5cc114c2dead9a2ed",
+          "codemod": "drop-broken-headers-attr",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "5299339c3196acea1ca2091e1ecefc8678ab8e50",
+          "codemod": "drop-broken-headers-attr",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "a376cd9a2dab75096ea41cf3178cfce91e803cea",
+          "codemod": "drop-broken-headers-attr",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "48a474d8339827ca31a341e784a6ebbc2b52ab10",
+          "codemod": "drop-broken-headers-attr",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "a0e1c0cf69971fb9faf31a5a1180cf9124aa8db9",
+          "codemod": "set-html-lang",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "e806126ba40cc2ee3da9d01afb217bded3b816bc",
+          "codemod": "set-html-lang",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "6b30e5fdcfd916ef0f745359c8130cc53c46006c",
+          "codemod": "set-html-lang",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "ead0da7af1ba13e4006e7fc024555a6f08d77592",
+          "codemod": "set-html-lang",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "9fe60b403371e0e5d057f4f6c871dfed42f7ac4c",
+          "codemod": "strip-aria-not-permitted",
+          "before": "FAIL",
+          "after": "INCONCLUSIVE",
+          "outcome": "FIXED-RULE-INAPPLICABLE"
+        },
+        {
+          "id": "46a07f5e7ad1db02e255f3d6c7d7b0e1ecf3b1fd",
+          "codemod": "strip-aria-not-permitted",
+          "before": "FAIL",
+          "after": "INCONCLUSIVE",
+          "outcome": "FIXED-RULE-INAPPLICABLE"
+        },
+        {
+          "id": "a4cd21db636880a4f6f074307bf8307a07edf51e",
+          "codemod": "restore-focus-indicator",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "2531f5fa4a4c2f8f357de91cc8a54e244fd1e3d1",
+          "codemod": "wire-existing-label",
+          "before": null,
+          "after": null,
+          "outcome": "CORRECTLY-REFUSED"
+        },
+        {
+          "id": "41595c4b33d1b0f57d8acddf80fcdb3f45e50259",
+          "codemod": "wire-existing-label",
+          "before": null,
+          "after": null,
+          "outcome": "CORRECTLY-REFUSED"
+        },
+        {
+          "id": "84e492b81cec73eb4b9996290cc34fb01a911d0c",
+          "codemod": "wire-existing-label",
+          "before": null,
+          "after": null,
+          "outcome": "CORRECTLY-REFUSED"
+        },
+        {
+          "id": "ac208d5116efc2a0fb06d2a414cd8a600a5b3723",
+          "codemod": "wire-existing-label",
+          "before": null,
+          "after": null,
+          "outcome": "CORRECTLY-REFUSED"
+        },
+        {
+          "id": "1547b7ef694cffb1d6c097c593fedcc5c4a9a18a",
+          "codemod": "wire-existing-label",
+          "before": "INCONCLUSIVE",
+          "after": null,
+          "outcome": "ORACLE-ABSTAINS"
+        },
+        {
+          "id": "5891d23a51ac07d7b85d2b469f970637d45a6382",
+          "codemod": "wire-existing-label",
+          "before": "INCONCLUSIVE",
+          "after": null,
+          "outcome": "ORACLE-ABSTAINS"
+        },
+        {
+          "id": "a9ff16fec8b977eb20b51b2150574b06bb81a177",
+          "codemod": "wire-existing-label",
+          "before": "INCONCLUSIVE",
+          "after": null,
+          "outcome": "ORACLE-ABSTAINS"
+        },
+        {
+          "id": "25998b8737470e28b6a3de8bb775f1d7acc81008",
+          "codemod": "strengthen-text-contrast",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        },
+        {
+          "id": "76cfbf9680b3ecc83029d8eefc6e037bd5075fab",
+          "codemod": "strengthen-text-contrast",
+          "before": "INCONCLUSIVE",
+          "after": null,
+          "outcome": "ORACLE-ABSTAINS"
+        },
+        {
+          "id": "11ec274fc1fdac1792436368e7ad1b25bfa50370",
+          "codemod": "strengthen-text-contrast",
+          "before": "INCONCLUSIVE",
+          "after": null,
+          "outcome": "ORACLE-ABSTAINS"
+        },
+        {
+          "id": "732a994857350f2e945ddd88e8767819a29e720f",
+          "codemod": "strengthen-text-contrast",
+          "before": "INCONCLUSIVE",
+          "after": null,
+          "outcome": "ORACLE-ABSTAINS"
+        },
+        {
+          "id": "71886cad36622fb466cf3177a341ade74322f0fe",
+          "codemod": "strengthen-text-contrast",
+          "before": "INCONCLUSIVE",
+          "after": null,
+          "outcome": "ORACLE-ABSTAINS"
+        },
+        {
+          "id": "6f8fa71c663ca8e52324a3dddbd4a2d60140dba1",
+          "codemod": "strengthen-text-contrast",
+          "before": "INCONCLUSIVE",
+          "after": null,
+          "outcome": "ORACLE-ABSTAINS"
+        },
+        {
+          "id": "e1094dcd0697b11e6228556c7c4da9703786e3d2",
+          "codemod": "strengthen-text-contrast",
+          "before": "INCONCLUSIVE",
+          "after": null,
+          "outcome": "ORACLE-ABSTAINS"
+        },
+        {
+          "id": "8edb54199f19f6b983aafe6dfd04a4710f23c3ea",
+          "codemod": "strengthen-text-contrast",
+          "before": "FAIL",
+          "after": "PASS",
+          "outcome": "FIXED"
+        }
+      ],
+      "candidateResults": {
+        "path": "phase4.candidate-results.json",
+        "sha256": "9364336cc0f84098bfc6732e3b4bad27f64ea583c1b06c43c05d0adeed0fbb32",
+        "bytes": 8302
+      }
+    },
+    "actCalibrateFull": {
+      "command": "cd packages/a11y-verify && node scripts/calibrate-full.mjs",
+      "exitCode": 0,
+      "corpus": 1134,
+      "compiled": 319,
+      "scored": 319,
+      "failed": 106,
+      "passed": 123,
+      "inapplicable": 90,
+      "unscoreable": 0,
+      "falsePass": "0/106",
+      "falseFail": "9/123",
+      "rawLog": "act-calibrate-full.raw.log",
+      "rawSha256": "f94d666351721183d08731b657c506850e5db8e3f935e76e44e0651befcaa157",
+      "candidateResults": {
+        "path": "act-calibrate-full.candidate-results.json",
+        "sha256": "b090e7942a90063c6a30dede90e3ced5c338d53a8b1a5e04c13021d5ff48fc92",
+        "bytes": 127070
+      }
+    }
+  },
+  "generatedOutputs": "generated-restored.tsv",
+  "processAudits": [
+    {
+      "path": "post-combined-process-audit.raw.log",
+      "sha256": "5582cd0736d61200d044aaaa8519f68109dcc7f895dc60e0ff53f2ee660fefdc"
+    },
+    {
+      "path": "post-instruments-process-audit.raw.log",
+      "sha256": "c7d246e472d1dbd15e82baf18080bc0b516f0148ea717c8dbd0104351d67d2b4"
+    }
+  ],
+  "priorFailedCombined": "../post-freeze-2026-09-10/combined.raw.log preserved separately; pre-DR010/nonhermetic evidence retained",
+  "guards": {
+    "docLinks": {
+      "command": "node scripts/check-doc-links.mjs",
+      "exitCode": 0,
+      "log": "guard-doc-links.log",
+      "observed": "228 markdown files; 0 dead relative links; 2 allowlisted"
+    },
+    "repoShape": {
+      "command": "node scripts/check-repo-shape.mjs",
+      "exitCode": 1,
+      "log": "guard-repo-shape.log",
+      "observed": "one new validation report missing from root-owned docs/INDEX.md"
+    },
+    "whitespace": {
+      "command": "git diff --check",
+      "exitCode": 0,
+      "log": "guard-whitespace.log"
+    }
+  },
+  "generatedOutputAudit": {
+    "before": "generated-before.tsv",
+    "restored": "generated-restored.tsv",
+    "allRestored": true
+  },
+  "movementSemantics": {
+    "crossRunSemanticMoves": "none claimed",
+    "instrumentLists": "within-run baseline-to-fix or verdict transitions only"
+  }
+}

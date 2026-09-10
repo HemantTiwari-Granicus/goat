@@ -1,0 +1,116 @@
+{
+  "status": "model-failed",
+  "attemptsUsed": 0,
+  "accounting": {
+    "kind": "model-calls",
+    "model": "codex",
+    "invocations": 1,
+    "telemetry": {
+      "rawTokens": {
+        "status": "unavailable",
+        "value": {
+          "inputTokens": "unmeasured",
+          "outputTokens": "unmeasured",
+          "cacheReadTokens": "unmeasured",
+          "cacheWriteTokens": "unmeasured"
+        },
+        "measuredValue": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "unmeasuredSegments": 1,
+        "reasons": [
+          "codex emitted no JSONL usage event"
+        ]
+      },
+      "costUsd": {
+        "status": "unavailable",
+        "value": "unmeasured",
+        "measuredValue": 0,
+        "unmeasuredSegments": 1,
+        "reasons": [
+          "codex emitted no JSONL usage event"
+        ]
+      }
+    }
+  },
+  "providerIdentity": {
+    "binary": "codex",
+    "absolutePath": "/opt/homebrew/Caskroom/codex/0.153.4/bin/codex",
+    "version": "codex-cli 0.153.4",
+    "capturedAt": "2026-09-09T21:35:10.153Z"
+  },
+  "ok": false,
+  "kind": "invoke-failed",
+  "result": {
+    "ok": false,
+    "kind": "nonzero-exit",
+    "code": 1,
+    "signal": null,
+    "stdout": "",
+    "stderr": "Not inside a trusted directory and --skip-git-repo-check was not specified.\n",
+    "reply": "",
+    "telemetry": {
+      "rawTokens": {
+        "status": "unavailable",
+        "value": {
+          "inputTokens": "unmeasured",
+          "outputTokens": "unmeasured",
+          "cacheReadTokens": "unmeasured",
+          "cacheWriteTokens": "unmeasured"
+        },
+        "measuredValue": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0
+        },
+        "unmeasuredSegments": 1,
+        "reasons": [
+          "codex emitted no JSONL usage event"
+        ]
+      },
+      "costUsd": {
+        "status": "unavailable",
+        "value": "unmeasured",
+        "measuredValue": 0,
+        "unmeasuredSegments": 1,
+        "reasons": [
+          "codex emitted no JSONL usage event"
+        ]
+      }
+    }
+  },
+  "telemetry": {
+    "rawTokens": {
+      "status": "unavailable",
+      "value": {
+        "inputTokens": "unmeasured",
+        "outputTokens": "unmeasured",
+        "cacheReadTokens": "unmeasured",
+        "cacheWriteTokens": "unmeasured"
+      },
+      "measuredValue": {
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0
+      },
+      "unmeasuredSegments": 1,
+      "reasons": [
+        "codex emitted no JSONL usage event"
+      ]
+    },
+    "costUsd": {
+      "status": "unavailable",
+      "value": "unmeasured",
+      "measuredValue": 0,
+      "unmeasuredSegments": 1,
+      "reasons": [
+        "codex emitted no JSONL usage event"
+      ]
+    }
+  }
+}

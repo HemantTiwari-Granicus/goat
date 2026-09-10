@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-09-10",
+  "task": "R1/R2 MCP real-codemod integration diagnosis",
+  "builder": "gpt-5.6-sol",
+  "reviewer": "gpt-5.6-terra",
+  "reviewLabel": "intra-family",
+  "status": "ready-for-independent-review",
+  "diagnosis": {
+    "classification": "positive fixture under-specification",
+    "adapterMetadataLost": false,
+    "comparatorPolicyChanged": false,
+    "detail": "The original #t4569 fixture has four plain h2 region findings and four unnamed buttons with no node-level stable attribute. Two unnamed buttons outside #t4569 have the same button-name identity. After the codemod removes the four target button-name violations, the before/after multiset cannot prove which same-shaped buttons survived; the four unchanged h2 findings inside the required surface are also node-ambiguous. Sticky baseline-or-candidate required attribution therefore correctly abstains."
+  },
+  "change": {
+    "files": [
+      "packages/mcp-server/test/resolve-fixer-real-codemod.test.ts"
+    ],
+    "positiveControl": "Separate temporary baseline and candidate copies receive semantic IDs on the four target headings and four target buttons. The real built codemod and runner reach PR-READY with regression measured=true, G5 pass, and no unresolved required evidence.",
+    "negativeControl": "The unmodified production-shaped fixture runs through the same real codemod path and remains REGRESSION-NOT-MEASURED with no new violations and required identity-ambiguous evidence.",
+    "productionSourceChangesForDiagnosis": []
+  },
+  "red": {
+    "command": "pnpm --filter @wcag-bot/mcp-server exec vitest run test/resolve-fixer-real-codemod.test.ts",
+    "result": "FAIL: 1 test; expected PR-READY, received REGRESSION-NOT-MEASURED with six required identity-ambiguous findings"
+  },
+  "green": [
+    {
+      "command": "pnpm --filter @wcag-bot/mcp-server exec vitest run test/resolve-fixer-real-codemod.test.ts",
+      "result": "PASS: 1 file, 2 tests; stable positive PR-READY and ambiguous negative REGRESSION-NOT-MEASURED"
+    },
+    {
+      "command": "pnpm --filter @wcag-bot/mcp-server typecheck",
+      "result": "PASS"
+    },
+    {
+      "command": "git diff --check -- packages/mcp-server/test/resolve-fixer-real-codemod.test.ts",
+      "result": "PASS"
+    }
+  ],
+  "hashesSha256": {
+    "packages/mcp-server/test/resolve-fixer-real-codemod.test.ts": "8d4053d8152424605a53d3818c2d17eada22602bc1f9e2be84f4cfcf5169aba6",
+    "eval/phase2/fixtures/tickets.html": "a2ceade92a96e07b0500043d4dcee02335af327a3c8eb87046333d7ca6ecaa8a",
+    "packages/a11y-verify/src/gates/regression.ts": "8530556eabd3c08a49556e48691520afff0fc43703e6ed86f8881373b5864dfa",
+    "packages/runner/src/run.ts": "7ec8973040c01d6172d08be5c1fb04ae95b87d0ddde3066366c8353398c0a068"
+  }
+}

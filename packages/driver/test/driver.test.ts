@@ -15,6 +15,7 @@ import {
   governanceDeniedPublication,
   type AdjudicationPacket,
   type DriverConfig,
+  type Checkpoint,
   type HumanAuthorization,
   type JudgmentVerdict,
   type PublicationPort,
@@ -260,6 +261,88 @@ describe('the iteration cap and monotonic progress', () => {
     // outcome is the person who has to tell those apart.
     expect(outcome.reason).toBe('iteration-cap-hit: iteration cap 3 reached');
     expect(ports.fixer.calls).toBeLessThan(4);
+  });
+
+  it('counts a cancelled fixer before invocation and persists the configured ceiling', async () => {
+    const ports = makeFakePorts();
+    ports.fixer.throwOnCall = 1;
+    const checkpoints = new InMemoryCheckpointStore();
+    let writesWhenFixerEntered = -1;
+    ports.fixer.onCall = () => { writesWhenFixerEntered = checkpoints.writes.length; };
+    const { driver } = await makeRig({ ports, checkpoints, config: { maxFixCalls: 2 } });
+
+    await expect(driver.run()).rejects.toThrow(FakeKillSignal);
+    expect(writesWhenFixerEntered).toBeGreaterThan(0);
+    const checkpoint = await checkpoints.read('MOS-1917') as Record<string, unknown>;
+    expect(checkpoint['fixCallsStarted']).toBe(1);
+    expect(checkpoint['maxFixCalls']).toBe(2);
+  });
+
+  it('does not invoke the fixer when persisting the started call fails', async () => {
+    class RefuseFixReservationStore extends InMemoryCheckpointStore {
+      writesAttempted = 0;
+      override async write(ticketKey: string, checkpoint: Checkpoint): Promise<void> {
+        this.writesAttempted += 1;
+        // Initial seed, triage call+transition, cluster transition, compile
+        // transition, baseline transition, brief call: the next write is the
+        // fix-call reservation and must complete before the fixer can run.
+        if (checkpoint.fixCallsStarted === 1) throw new Error('checkpoint disk unavailable');
+        return super.write(ticketKey, checkpoint);
+      }
+    }
+    const checkpoints = new RefuseFixReservationStore();
+    const { driver, ports } = await makeRig({ checkpoints });
+
+    await expect(driver.run()).rejects.toThrow(/checkpoint disk unavailable/);
+    expect(ports.fixer.calls).toBe(0);
+  });
+
+  it('refuses another fixer after the configured started-call ceiling', async () => {
+    const { driver, ports } = await makeRig({ config: { maxFixCalls: 1 } });
+    ports.oracle.baselineResult = { verdict: 'FAIL', failing: [1, 2, 3] };
+    ports.oracle.checkResults.push({ verdict: 'FAIL', failing: [1, 2] });
+
+    const outcome = await driver.run();
+
+    expect(ports.fixer.calls).toBe(1);
+    expect(outcome.reason).toMatch(/fix-call-cap-hit: configured fixer-call cap reached/);
+  });
+
+  it('refuses to widen or reset the persisted fixer-call ceiling on resume', async () => {
+    const ports = makeFakePorts();
+    ports.fixer.throwOnCall = 1;
+    const checkpoints = new InMemoryCheckpointStore();
+    const first = await makeRig({ ports, checkpoints, config: { maxFixCalls: 1 } });
+    await expect(first.driver.run()).rejects.toThrow(FakeKillSignal);
+
+    const resumed = await makeRig({ ports, checkpoints, campaign: first.campaign });
+    await expect(resumed.driver.run()).rejects.toThrow(/persisted fixer-call ceiling cannot change/);
+    expect(ports.fixer.calls).toBe(1);
+  });
+
+  it('keeps a cancelled fixer spent when resuming with the same ceiling', async () => {
+    const ports = makeFakePorts();
+    ports.fixer.throwOnCall = 1;
+    const checkpoints = new InMemoryCheckpointStore();
+    const first = await makeRig({ ports, checkpoints, config: { maxFixCalls: 1 } });
+    await expect(first.driver.run()).rejects.toThrow(FakeKillSignal);
+
+    ports.fixer.throwOnCall = null;
+    const resumed = await makeRig({
+      ports,
+      checkpoints,
+      campaign: first.campaign,
+      config: { maxFixCalls: 1 },
+    });
+    const outcome = await resumed.driver.run();
+    expect(ports.fixer.calls).toBe(1);
+    expect(outcome.reason).toMatch(/fix-call-cap-hit/);
+  });
+
+  it('rejects invalid fixer-call ceilings', async () => {
+    await expect(makeRig({ config: { maxFixCalls: 0 } })).rejects.toThrow(InvalidConfigError);
+    await expect(makeRig({ config: { maxFixCalls: 4 } })).rejects.toThrow(InvalidConfigError);
+    await expect(makeRig({ config: { maxFixCalls: 1.5 } })).rejects.toThrow(InvalidConfigError);
   });
 
   it('does not burn an iteration on an INCONCLUSIVE check', async () => {
@@ -697,8 +780,8 @@ describe('checkpointing and resume', () => {
     ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
     await driver.run();
     // 6 transitions + the initial seed + one save per model call (4) + the
-    // review-clean save.
-    expect(checkpoints.writes.length).toBe(12);
+    // pre-invocation fixer-call reservation + review-clean save.
+    expect(checkpoints.writes.length).toBe(13);
     expect(new Set(checkpoints.writes)).toEqual(new Set(['MOS-1917']));
   });
 

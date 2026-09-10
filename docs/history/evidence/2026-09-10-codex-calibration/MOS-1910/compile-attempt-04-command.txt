@@ -1,0 +1,4 @@
+pnpm exec wcag compile \
+  --input docs/history/evidence/2026-09-10-codex-calibration/MOS-1910/compile-input.json \
+  --out docs/history/evidence/2026-09-10-codex-calibration/MOS-1910/compile-attempt-04-spec.json \
+  --json

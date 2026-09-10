@@ -1,0 +1,1 @@
+WCAG_BOT_PROVIDER=codex-cli WCAG_BOT_CODEX_MODEL=gpt-5.6-sol pnpm exec wcag classify --live --ticket-key MOS-1910 --ticket docs/history/evidence/2026-09-10-codex-calibration/MOS-1910/classify-ticket.txt --json

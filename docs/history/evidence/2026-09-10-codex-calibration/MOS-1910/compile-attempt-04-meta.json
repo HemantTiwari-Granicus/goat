@@ -1,0 +1,54 @@
+{
+  "compileAttempt": 4,
+  "commandFile": "compile-attempt-04-command.txt",
+  "inputFile": "compile-input.json",
+  "stdoutFile": "compile-attempt-04-stdout.json",
+  "stderrFile": "compile-attempt-04-stderr.log",
+  "exitCodeFile": "compile-attempt-04-exit-code.txt",
+  "specFile": "compile-attempt-04-spec.json",
+  "exitCode": 0,
+  "specId": "df432e360f7235191690d59115cdafa3",
+  "specSha256": "fa965e8c6fb33cb3ccc5fea189f6ca3b3400af89c4a1c9c1bbc88c185da7d737",
+  "inputSha256": "03799d3bd9b7f00422dcecae648b80eed9e783ab98b0cb4f07885b669891e9a9",
+  "acceptedResultSha256": "29885e99e29abf865e157a7455d2f600f34613b863f169e2facac8186af42f4c",
+  "factsSha256": "2d42e32e71facabdb394aa6c7fb6040d6b8ef4b8f8bab87e12da98e88413d20c",
+  "ticketSha256": "adccc8febd50b8d809e45b082edf8fb915ec0bd72ca2b5bcb86ce306bc9c0db9",
+  "paramsMatchAccepted": true,
+  "params": {
+    "form": "form",
+    "submit": "form button[aria-label=\"Save\"]",
+    "errorTarget": "#email-input",
+    "orderedFields": "form input:not([aria-hidden=\"true\"])"
+  },
+  "setup": [
+    {
+      "do": "fill",
+      "selector": "#required-input",
+      "value": "ok"
+    },
+    {
+      "do": "fill",
+      "selector": "#email-input",
+      "value": "bad"
+    },
+    {
+      "do": "focus",
+      "selector": "form button[aria-label=\"Save\"]"
+    }
+  ],
+  "target": {
+    "selector": "#email-input"
+  },
+  "assertion": {
+    "kind": "behavior",
+    "id": "failed-submit-focus",
+    "scenario": "failed-submit-focuses-first-error",
+    "params": {
+      "form": "form",
+      "submit": "form button[aria-label=\"Save\"]",
+      "errorTarget": "#email-input",
+      "orderedFields": "form input:not([aria-hidden=\"true\"])"
+    }
+  },
+  "modelCall": false
+}

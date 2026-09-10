@@ -4,6 +4,11 @@ import type { Gate, GateContext, GateResult, AssertionOutcome } from '../types.j
 import type { PageSession } from '../substrate/playwright.js';
 import { collapseNodes } from './collapse.js';
 
+// WCAG defines large bold text as at least 14pt. CSS absolute lengths resolve
+// at 96px per inch, so the boundary is 14 * 96 / 72 CSS px. Keep the exact
+// conversion instead of rounding to 18.66px: 18.66px is still below 14pt.
+const LARGE_BOLD_TEXT_PX = (14 * 96) / 72;
+
 /**
  * G7 — colour contrast.
  *
@@ -92,7 +97,7 @@ export function createContrastGate(session: PageSession): Gate {
           }
           // The threshold in the spec is authoritative, but report the WCAG
           // large-text allowance so a FAIL is actionable rather than cryptic.
-          const large = s.fontPx >= 24 || (s.bold && s.fontPx >= 18.66);
+          const large = s.fontPx >= 24 || (s.bold && s.fontPx >= LARGE_BOLD_TEXT_PX);
           // The spec's minRatio may only TIGHTEN the WCAG floor, never relax it.
           // Taking it as authoritative let a spec set minRatio 3 on 12px text and
           // collect a PASS that 1.4.3 fails — the gate has the font metrics in

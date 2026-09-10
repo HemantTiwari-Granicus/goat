@@ -1,0 +1,36 @@
+{
+  "capturedAt": "2026-09-09T21:44:54.205Z",
+  "buildCommand": "pnpm --filter @wcag-bot/cli... build",
+  "buildLog": "../../docs/history/evidence/2026-09-10-codex-calibration/MOS-1910/dependency-closure-build.log",
+  "buildExitCode": 0,
+  "sourceCatalogue": {
+    "path": "packages/inference/src/catalogue.ts",
+    "sha256": "6f1a30a01d59e8990ac6f1dd9c89876ed367f3a40a36bae40ca8b5820cc6b8ea",
+    "keyPresent": true
+  },
+  "builtCatalogue": {
+    "path": "packages/inference/dist/catalogue.js",
+    "sha256": "977cff9bbf7d4b4e71307576c10a91f37b8dab329dd724208de50503e0d76438",
+    "keyPresent": true
+  },
+  "builtIndex": {
+    "path": "packages/inference/dist/index.js",
+    "sha256": "c1f1acc62bbe356e04bb7f3507637810c5f70bd251766482792b63382abf69b9"
+  },
+  "publicPrompt": {
+    "path": "docs/history/evidence/2026-09-10-codex-calibration/MOS-1910/classify-prompt-pre-attempt-03.txt",
+    "bytes": 45183,
+    "sha256": "d34900beae33b3646cae9131411a32cd7bc1113caffe532420d41e35fae09fae",
+    "keyIndex": 8583,
+    "keyPresent": true,
+    "keyCount": 38
+  },
+  "importedWorkspacePrompt": {
+    "keyIndex": 8583,
+    "keyPresent": true,
+    "keyCount": 38
+  },
+  "attempt03Authorized": "after independent Terra review of CL-001 and fresh build/prompt proof",
+  "attempt03Status": "completed: accepted abstain:too-vague",
+  "attempt03Result": "classify-attempt-03-result.json"
+}

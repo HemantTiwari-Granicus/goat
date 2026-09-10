@@ -82,6 +82,7 @@ const DIRTY: Regression = {
   visualDiff: [],
   unitTests: 'skipped',
   unresolvedIncomplete: [],
+  baselineLimitations: [],
 };
 
 describe('silence cannot approve', () => {

@@ -3,7 +3,7 @@
  * launder away by overwriting its own artifact on every run.
  */
 import { spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -79,6 +79,14 @@ function runPhase5Fallback(
       resolve({ code: code ?? 1, stdout, stderr });
     });
   });
+}
+
+function poisonCursorExecutable(dir: string): { executable: string; marker: string } {
+  const executable = join(dir, 'cursor-agent-poison');
+  const marker = join(dir, 'cursor-agent-was-invoked');
+  writeFileSync(executable, `#!/bin/sh\n: > '${marker}'\nexit 91\n`, 'utf8');
+  chmodSync(executable, 0o755);
+  return { executable, marker };
 }
 
 describe('resolveBaselinePath', () => {
@@ -322,6 +330,34 @@ describe('phase5-fallback.mjs entrypoint', () => {
     expect(result.stderr).toContain('0');
   });
 
+  it('refuses live provider execution without explicit integration opt-in', async () => {
+    const dir = tmpDir();
+    const poison = poisonCursorExecutable(dir);
+    const result = await runPhase5Fallback([], {
+      RUN_CURSOR_INTEGRATION: '',
+      WCAG_BOT_CURSOR_BIN: poison.executable,
+    });
+
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain('RUN_CURSOR_INTEGRATION=1');
+    expect(existsSync(poison.marker)).toBe(false);
+  });
+
+  it.each(['--offline=true', '--offline=0'])('rejects malformed %s without invoking a live provider', async (flag) => {
+    const dir = tmpDir();
+    const poison = poisonCursorExecutable(dir);
+    const result = await runPhase5Fallback([flag], {
+      RUN_CURSOR_INTEGRATION: '1',
+      WCAG_BOT_PROVIDER: 'cursor-agent',
+      WCAG_BOT_CURSOR_BIN: poison.executable,
+    });
+
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain('usage error');
+    expect(result.stderr).toContain(flag);
+    expect(existsSync(poison.marker)).toBe(false);
+  });
+
   it('exits 1 on drift without rewriting the baseline file', async () => {
     const dir = tmpDir();
     const baselinePath = join(dir, 'baseline.json');
@@ -332,12 +368,21 @@ describe('phase5-fallback.mjs entrypoint', () => {
     const beforeBytes = readFileSync(baselinePath);
     const canonicalBefore = readFileSync(CANONICAL_BASELINE, 'utf8');
 
-    const result = await runPhase5Fallback([], { GATE_PARITY_OUT: baselinePath });
+    const poison = poisonCursorExecutable(dir);
+    const result = await runPhase5Fallback(['--offline'], {
+      GATE_PARITY_OUT: baselinePath,
+      RUN_CURSOR_INTEGRATION: '1',
+      WCAG_BOT_PROVIDER: 'cursor-agent',
+      WCAG_BOT_CURSOR_BIN: poison.executable,
+    });
 
     expect(result.code).toBe(1);
     expect(readFileSync(baselinePath)).toEqual(beforeBytes);
     expect(result.stdout).toContain('baseline drift detected');
     expect(result.stdout).toContain('baseline file on disk is not modified on drift');
+    expect(result.stdout).toContain('deterministic offline refusal; no model provider invoked');
     expect(readFileSync(CANONICAL_BASELINE, 'utf8')).toBe(canonicalBefore);
+    expect(result.stdout).toContain('[offline-provider-disabled]');
+    expect(existsSync(poison.marker)).toBe(false);
   }, 600_000);
 });

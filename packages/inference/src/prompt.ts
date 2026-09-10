@@ -29,6 +29,7 @@ import {
   NO_KEY_DEFECTS,
   type CatalogueEntry,
 } from './catalogue.js';
+import type { ParameterFacts } from './parameter-facts.js';
 
 const HEADER = `# Classify one accessibility ticket into a compile key
 
@@ -222,9 +223,10 @@ export const CLASSIFIER_PROMPT: string = buildClassifierPrompt();
  * The ticket is fenced and explicitly labelled as data. It is untrusted input:
  * a ticket body can contain anything, including text shaped like instructions.
  */
-export function buildClassificationRequest(ticketText: string): string {
+export function buildClassificationRequest(ticketText: string, parameterFacts?: ParameterFacts): string {
   return [
     CLASSIFIER_PROMPT,
+    ...(parameterFacts ? ['', '---', '', renderParameterFacts(parameterFacts)] : []),
     '',
     '---',
     '',
@@ -239,6 +241,28 @@ export function buildClassificationRequest(ticketText: string): string {
     'TICKET',
     '',
     'Return the single JSON object now.',
+  ].join('\n');
+}
+
+function renderParameterFacts(facts: ParameterFacts): string {
+  return [
+    '## Separately supplied parameter facts for one candidate',
+    '',
+    'The caller supplied the following typed compile parameters with declared observation provenance.',
+    'The host validated their schema, names, and Gate 0 kinds; this digest does not prove the page',
+    'observation or its provenance. They are context for the named candidate only. They do NOT',
+    'assert that the candidate applies,',
+    'do NOT override an abstention, and do NOT establish any property outside that key (including',
+    'error wording, live-region output, or screen-reader speech). Independently decide whether one',
+    'catalogue key states the full reported defect. Choose another key or abstain when appropriate.',
+    '',
+    `If and only if you choose \`${facts.candidateKey}\`, return \`"params": {}\`. The host will bind`,
+    'the exact separately supplied values after validating your independently chosen key. Do not repeat, alter,',
+    'or invent selectors. For every other key, follow the ordinary params rules above.',
+    '',
+    '<<<CALLER_PARAMETER_FACTS',
+    JSON.stringify(facts, null, 2),
+    'CALLER_PARAMETER_FACTS',
   ].join('\n');
 }
 

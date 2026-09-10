@@ -1,0 +1,99 @@
+{
+  "schema": "wcag.classify.parameter-facts/v1",
+  "ticketKey": "MOS-1910",
+  "candidateKey": "pattern:failed-submit-focuses-first-error",
+  "kind": "measured-substrate-facts",
+  "provenance": {
+    "sourceSha": "d088069214f0b70e2fdd34b506132b81d180d401",
+    "worktree": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10",
+    "branch": "MOS-1910-codex-calibration-2026-09-10",
+    "story": "components-form--validators",
+    "storyUrl": "http://127.0.0.1:10002/iframe.html?id=components-form--validators&viewMode=story",
+    "observedAt": "2026-09-09T21:15:15.510Z",
+    "sourceEvidence": [
+      "../mosaic-baseline-fresh-observation.json",
+      "../mosaic-baseline-selector-contract.json",
+      "selector-probe-replay.json",
+      "../setup-fill-replay-observation.json"
+    ],
+    "selectorProbe": {
+      "script": "probe-selector-contract.mjs",
+      "replayOutput": "selector-probe-replay.json",
+      "replayPort": 10004,
+      "serverStopped": true
+    }
+  },
+  "parameters": {
+    "form": {
+      "type": "css-selector",
+      "value": "form",
+      "matches": 1,
+      "evidence": "selector-probe-replay.json"
+    },
+    "submit": {
+      "type": "css-selector",
+      "value": "form button[aria-label=\"Save\"]",
+      "matches": 1,
+      "evidence": "selector-probe-replay.json"
+    },
+    "orderedFields": {
+      "type": "css-selector",
+      "value": "form input:not([aria-hidden=\"true\"])",
+      "matches": 5,
+      "orderedIds": [
+        "required-input",
+        "email-input",
+        "slow-input",
+        "number-input",
+        "url-input"
+      ],
+      "allFormInputCount": 14,
+      "evidence": "selector-probe-replay.json"
+    },
+    "requiredField": {
+      "type": "css-selector",
+      "value": "#required-input",
+      "matches": 1,
+      "evidence": "selector-probe-replay.json"
+    },
+    "emailField": {
+      "type": "css-selector",
+      "value": "#email-input",
+      "matches": 1,
+      "evidence": "selector-probe-replay.json"
+    }
+  },
+  "controls": [
+    {
+      "id": "mouse-empty-required",
+      "errorTarget": "#required-input",
+      "setup": [],
+      "action": "click form button[aria-label=\"Save\"]",
+      "expectedInvalid": "#required-input",
+      "expectedFocus": "#required-input",
+      "baselineActiveElement": "Save button",
+      "baselineObservedInvalid": "#required-input"
+    },
+    {
+      "id": "keyboard-invalid-email",
+      "errorTarget": "#email-input",
+      "setup": [
+        { "do": "fill", "selector": "#required-input", "value": "ok" },
+        { "do": "fill", "selector": "#email-input", "value": "bad" },
+        { "do": "focus", "selector": "form button[aria-label=\"Save\"]" }
+      ],
+      "action": "press Enter while form button[aria-label=\"Save\"] is focused",
+      "expectedInvalid": "#email-input",
+      "expectedFocus": "#email-input",
+      "baselineActiveElement": "Save button",
+      "baselineObservedInvalid": "#email-input"
+    }
+  ],
+  "bindingRules": {
+    "source": "measured evidence only; never model-generated selectors",
+    "candidateKeyOnly": true,
+    "doesNotChangeClassifierResult": true,
+    "doesNotAuthorizeCompileOrDrive": true,
+    "setupOrdering": "fill Required=ok, fill Email=bad, then focus Save before the gate submits"
+  }
+}

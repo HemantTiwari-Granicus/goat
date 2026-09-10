@@ -52,6 +52,34 @@ describe('validation', () => {
     expect(() => parseSpec(withSpecId(base))).not.toThrow();
   });
 
+  it('accepts deterministic fill setup for a later-field validation state', () => {
+    const spec = withSpecId({
+      ...base,
+      substrate: {
+        kind: 'component' as const,
+        harnessUrl: 'http://localhost:6006/iframe.html?id=ribbon--default',
+        component: 'RibbonButton',
+        fixture: 'default',
+        setup: [{ do: 'fill' as const, selector: '#required', value: 'ok' }],
+      },
+    });
+    expect(() => parseSpec(spec)).not.toThrow();
+  });
+
+  it('binds a fill value into the frozen spec identity', () => {
+    const build = (value: string) => withSpecId({
+      ...base,
+      substrate: {
+        kind: 'component' as const,
+        harnessUrl: 'http://localhost:6006/iframe.html?id=ribbon--default',
+        component: 'RibbonButton',
+        fixture: 'default',
+        setup: [{ do: 'fill' as const, selector: '#required', value }],
+      },
+    });
+    expect(build('ok').specId).not.toBe(build('bad').specId);
+  });
+
   it('rejects an empty assertion set — a spec that asserts nothing cannot fail', () => {
     expect(() => parseSpec(withSpecId({ ...base, assertions: [] }))).toThrow(SpecValidationError);
   });

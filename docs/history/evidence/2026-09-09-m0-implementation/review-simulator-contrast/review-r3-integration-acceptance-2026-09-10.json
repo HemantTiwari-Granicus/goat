@@ -1,0 +1,77 @@
+{
+  "date": "2026-09-10",
+  "reviewType": "intra-family",
+  "reviewer": "gpt-5-sol",
+  "builder": "gpt-5.6-terra",
+  "subject": "R3 simulator integration correction: multi-container controls and bounded budget seam",
+  "verdict": "ACCEPTED",
+  "historicalPacketsPreserved": [
+    "review.json",
+    "review-rerun-2026-09-10.json",
+    "review-final-r3-2026-09-10.json",
+    "review-final-r3-acceptance-2026-09-10.json"
+  ],
+  "reviewedSourceHashesSha256": {
+    "packages/a11y-verify/src/gates/simulator.ts": "07985960c9f626a91870d92954d1a17cee8a18ecf566cb56039e5d11c6c3ec0d",
+    "packages/a11y-verify/test/simulator-wrap.test.ts": "03714b589cf0fc0d602a3fa2a4855dc0644e822692a682665b99ec9d40d4adf1",
+    "packages/a11y-verify/test/fixtures/simulator-wrap.html": "01d34166afef8a830098b4297d1c2295650724d6762ec063ca2f7a7c3d329b87",
+    "packages/a11y-verify/test/adversarial-round12.test.ts": "906cad6fc19e69a0ea73d19b077f6757c709b30f507965e634c172f83e3a025d",
+    "packages/a11y-verify/test/fixtures/round12.html": "a67b993b03d99d70af1fb8945dd1be63edff77ef0731c2fe1070c8ca58ac0eee"
+  },
+  "optionReview": {
+    "declaration": "SimulatorGateOptions.maxWalkSteps is optional and is passed from createSimulatorGate through runAnnouncement into the browser evaluation tuple.",
+    "default": "undefined retains 500 advances.",
+    "validOverride": "Only positive safe integers override the default.",
+    "invalidValues": "0, negative, fractional, NaN, and Infinity do not cross the serialization boundary and fall back to 500. A runtime probe on the two-link positive control returned PASS for each fallback case.",
+    "serialization": "A valid value is serialized beside the ElementHandle and used directly as the for-loop bound; build, tests, and runtime probes exercised this path.",
+    "completionSafety": "Exhausting the loop leaves completed=false and returns INCONCLUSIVE. Lowering the bound cannot itself set completed=true; only a stable null-node or repeated-event completion can do that through completeIfSurfaceStable.",
+    "runtimeProbe": {
+      "path": "/tmp/probe-simulator-budget-options.mjs",
+      "results": {
+        "default": "PASS",
+        "maxWalkSteps=1": "INCONCLUSIVE: budget exhausted",
+        "maxWalkSteps=2": "PASS after observing the two-event traversal and wrap",
+        "invalid numeric values": "production-default traversal; PASS on the two-link control",
+        "Number.MAX_SAFE_INTEGER": "PASS by early real completion"
+      }
+    }
+  },
+  "multiContainerReview": {
+    "decisiveFailure": "Two named nav landmarks, Primary and Secondary, each expose structural entry and exit events. The assertion for navigation, Primary fails on the second matched region and its evidence contains nth=1.",
+    "originalAmbiguity": "The original unnamed section containing one link is retained under .ambiguous-region and returns INCONCLUSIVE because the cursor repeats the entry event before an observable departure.",
+    "positiveControl": "Two matching item lists both announce listitem and the conjunctive result remains PASS."
+  },
+  "checks": [
+    {
+      "command": "pnpm --filter @wcag-bot/a11y-verify build",
+      "result": "passed"
+    },
+    {
+      "command": "pnpm --filter @wcag-bot/a11y-verify typecheck",
+      "result": "passed"
+    },
+    {
+      "command": "pnpm --filter @wcag-bot/a11y-verify exec vitest run test/simulator-wrap.test.ts test/contrast-simulator.test.ts test/defect-d4-g3.test.ts test/adversarial-round12.test.ts",
+      "result": "4 files passed; 41 tests passed"
+    },
+    {
+      "command": "node /tmp/probe-simulator-seed-gate.mjs",
+      "result": "PASS with Tail in the completed transcript"
+    },
+    {
+      "command": "node /tmp/probe-simulator-post-departure-gate.mjs",
+      "result": "INCONCLUSIVE after the observed delayed reorder"
+    },
+    {
+      "command": "node docs/history/evidence/2026-09-09-m0-implementation/review-simulator-contrast/probe-simulator-final-drain-gate.mjs",
+      "result": "INCONCLUSIVE after mutation during the final phrase read"
+    }
+  ],
+  "acceptedContract": "Every decisively traversed matched container must satisfy the ordered announcement assertion. A walk that reaches its configured positive-integer advance budget without proving wrap remains inconclusive; the default remains 500.",
+  "limits": [
+    "Invalid maxWalkSteps values select the production default rather than producing a configuration error; this does not create traversal completion because the default walk must still independently prove completion.",
+    "R4 subject identity, live-event, and count semantics remain outside this acceptance.",
+    "Closed shadow roots, future mutations after observation completion, and real assistive-technology behavior remain outside the claim."
+  ],
+  "productionEditsByReviewer": false
+}

@@ -475,16 +475,15 @@ export function decideOutcome({ baseline, fix }) {
 }
 
 /**
- * Cross-arm accessibility regression: did the FIX arm introduce a violation
- * OUTSIDE the target subtree that the BASELINE arm did not have?
+ * Cross-arm accessibility regression: did the FIX arm introduce a violation or
+ * unresolved coverage result anywhere on the evaluated page?
  *
  * This is the acceptance-harness analogue of G5. G5 compares a before-scan and
  * an after-scan of ONE page across a patch; here the "before" and "after" are
  * two separate git checkouts — the baseline arm and the fix arm — each scanned
  * by `runGateReal` with `scanForRegression`, which keys every finding by content
- * via `identifyFinding` (ADR 0002) and marks whether it lies inside the target
- * subtree. Findings inside the target are the ticket's own subject — the fix is
- * allowed to change them — so only NEW findings OUTSIDE it count as a regression.
+ * via `identifyFinding` (ADR 0002) and marks whether it lies inside the changed
+ * surface. The mark attributes uncertainty; it never exempts a finding.
  *
  * The diff itself reuses G5's own `newFindings` / `rulesThatGrew` — imported
  * dynamically so the browser-free parts of this module (arg parsing, the
@@ -494,8 +493,8 @@ export function decideOutcome({ baseline, fix }) {
  * Returns one of, and never a bare boolean — "we did not look" must be its own
  * state, distinct from "we looked and it was clean":
  *   - { measured: false, regressed: false, reason }  — the two arms could not be
- *     compared (a scan errored, the scopes differ, the scope covers the whole
- *     document, or the target matched nothing). Fail closed: the caller must NOT
+ *     compared (a scan errored, the typed coverage channel is absent, the scopes
+ *     differ, or the target matched nothing). Fail closed: the caller must NOT
  *     turn this into a PASS.
  *   - { measured: true, regressed: false, ... }      — measured and clean.
  *   - { measured: true, regressed: true, granularity, newFindings } — regression.
@@ -503,85 +502,27 @@ export function decideOutcome({ baseline, fix }) {
 export async function decideRegression({ baseline, fix }) {
   const before = baseline?.regressionScan;
   const after = fix?.regressionScan;
-
-  const unmeasurable = (reason) => ({ measured: false, regressed: false, reason });
-
-  if (!before || !Array.isArray(before.findings)) {
-    return unmeasurable(
-      `the baseline arm produced no comparable regression scan${before?.scanError ? `: ${before.scanError}` : ''}`,
-    );
-  }
-  if (!after || !Array.isArray(after.findings)) {
-    return unmeasurable(
-      `the fix arm produced no comparable regression scan${after?.scanError ? `: ${after.scanError}` : ''}`,
-    );
-  }
-
-  // Two scans that partitioned the page differently are not comparable — the
-  // same guard G5 makes. A different exemption in the two arms makes anything
-  // newly exempt read as "removed" and hides anything genuinely new inside it.
-  if (before.intendedScope !== after.intendedScope) {
-    return unmeasurable(
-      `the two arms were scanned with different intended scopes ` +
-        `(baseline ${JSON.stringify(before.intendedScope)}, fix ${JSON.stringify(after.intendedScope)})`,
-    );
-  }
-
-  // A scope covering the whole document leaves no "outside" to compare, so a
-  // clean result would mean nothing. This is G5's own shipped-with defect; the
-  // component specs this harness runs scope to a specific selector, but fail
-  // closed if one ever does not.
-  if (before.coversDocument || after.coversDocument) {
-    return unmeasurable(
-      `the target subtree ${JSON.stringify(after.intendedScope)} covers the whole scanned ` +
-        `document, so there is no region outside it in which to detect a regression`,
-    );
-  }
-
-  // A target selector that matched nothing marks nothing, so the fix's own
-  // intended change would land in the "outside" set and be blamed as collateral
-  // — the false-FAIL twin of the vacuous PASS.
-  if (after.intendedScope !== null && (before.scopeMatched === 0 || after.scopeMatched === 0)) {
-    return unmeasurable(
-      `the target subtree ${JSON.stringify(after.intendedScope)} matched no element ` +
-        `(baseline ${before.scopeMatched}, fix ${after.scopeMatched})`,
-    );
-  }
-
-  const outsideBefore = before.findings.filter((f) => !f.inTargetScope);
-  const outsideAfter = after.findings.filter((f) => !f.inTargetScope);
-  const identifiable = before.allIdentifiable && after.allIdentifiable;
-
-  // Reuse G5's diff helpers rather than restate them: the node-level multiset
-  // difference and the rule-level count-growth backstop are exactly ADR 0002's
-  // options 1 and 4, and re-deriving axe's own delta here is the "restated axe
-  // data" trap this repo has paid for before.
-  const { newFindings, rulesThatGrew } = await import('@wcag-bot/a11y-verify');
-
-  if (identifiable) {
-    const added = newFindings(outsideBefore, outsideAfter);
-    return added.length === 0
-      ? { measured: true, regressed: false, granularity: 'node', newFindings: [] }
-      : {
-          measured: true,
-          regressed: true,
-          granularity: 'node',
-          newFindings: added.map((f) => f.identity.descriptor),
-        };
-  }
-
-  // At least one finding could not be told apart from a same-shaped sibling, so
-  // node-level diffing would be guesswork; per-rule count growth cannot name the
-  // node but cannot be fooled by renumbering either.
-  const grew = rulesThatGrew(outsideBefore, outsideAfter);
-  return grew.length === 0
-    ? { measured: true, regressed: false, granularity: 'rule', newFindings: [] }
-    : {
-        measured: true,
-        regressed: true,
-        granularity: 'rule',
-        newFindings: grew.map((g) => `${g.ruleId}: ${g.before} -> ${g.after}`),
-      };
+  const { compareRegressionScans } = await import('@wcag-bot/a11y-verify');
+  const comparison = compareRegressionScans(before, after);
+  return {
+    ...comparison,
+    newFindings: comparison.newFindings.map((f) => f.identity.descriptor),
+    newOrChangedIncomplete: comparison.newOrChangedIncomplete.map(
+      (f) => `${f.reason}: ${f.ruleId} at ${f.fingerprint}`,
+    ),
+    persistentRequiredUncertainty: comparison.persistentRequiredUncertainty.map(
+      (f) => `${f.reason}: ${f.ruleId} at ${f.fingerprint}`,
+    ),
+    ambiguousPersistentUncertainty: comparison.ambiguousPersistentUncertainty.map(
+      (f) => `${f.reason}: ${f.ruleId} at ${f.fingerprint}`,
+    ),
+    newIncomplete: comparison.newIncomplete.map(
+      (f) => `${f.reason}: ${f.ruleId} at ${f.fingerprint}`,
+    ),
+    baselineLimitations: comparison.baselineLimitations.map(
+      (f) => `${f.reason}: ${f.ruleId} at ${f.fingerprint}`,
+    ),
+  };
 }
 
 // ---- process / network plumbing (the fakeable seam) -----------------------
@@ -975,9 +916,25 @@ export async function runAcceptance(opts, deps) {
         code = EXIT_CODES.REGRESSED;
         message =
           `REGRESSION — baseline FAILed and the fix arm PASSed, but the fix introduced ` +
-          `${regression.newFindings.length} new accessibility violation(s) outside the target ` +
-          `subtree (${regression.granularity}-level): ${regression.newFindings.join('; ')}. ` +
-          `A fix that resolves its target but breaks something else on the page is not a PASS.`;
+          `${regression.newFindings.length} new accessibility violation(s) on the evaluated ` +
+          `page (${regression.granularity}-level): ${regression.newFindings.join('; ')}. ` +
+          `The intended target does not exempt other properties of that subtree; this is not a PASS.`;
+      } else if (regression.newIncomplete.length > 0) {
+        code = EXIT_CODES.INCONCLUSIVE;
+        const uncertaintyKinds = [
+          regression.newOrChangedIncomplete.length > 0
+            ? `${regression.newOrChangedIncomplete.length} new or changed incomplete/coverage result(s)`
+            : null,
+          regression.persistentRequiredUncertainty.length > 0
+            ? `${regression.persistentRequiredUncertainty.length} persistent required-scope uncertainty result(s)`
+            : null,
+          regression.ambiguousPersistentUncertainty.length > 0
+            ? `${regression.ambiguousPersistentUncertainty.length} persistent result(s) with ambiguous identity`
+            : null,
+        ].filter(Boolean).join(' and ');
+        message =
+          `INCONCLUSIVE — baseline FAILed and the fix arm PASSed, but ${uncertaintyKinds} remain: ` +
+          regression.newIncomplete.join('; ');
       } else if (!regression.measured) {
         // An unmeasured regression can never accompany a PASS — the same rule
         // `verdict.ts` enforces for a single `verify()`. Abstain, do not ship.
@@ -988,7 +945,11 @@ export async function runAcceptance(opts, deps) {
       } else {
         message =
           'PASS — baseline FAILed, the fix arm PASSed, and the cross-arm regression check found ' +
-          'no new accessibility violations outside the target subtree';
+          'no new accessibility violations or unresolved coverage anywhere on the evaluated page' +
+          (regression.baselineLimitations.length > 0
+            ? `; ${regression.baselineLimitations.length} unchanged baseline limitation(s) remain: ` +
+              regression.baselineLimitations.join('; ')
+            : '');
       }
     }
 

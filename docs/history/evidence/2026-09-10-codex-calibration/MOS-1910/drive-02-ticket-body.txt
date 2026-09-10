@@ -1,0 +1,85 @@
+Title: Form: focus first errored field (inputRef) when moveToError fires on submit failure
+
+Description:
+When a user submits a form with validation errors, the Form component scrolls the first errored field into view but does not move keyboard focus to it. Screen reader users never hear the error announced, and keyboard users must Tab backwards from the Submit button to find the problem.
+
+This breaks WCAG SC 3.3.1 Error Identification (Level A). The supporting technique (SCR32) requires programmatic focus movement to the errored field or an error summary so assistive technology can announce it immediately.
+
+The fix is a one-line addition to the moveToError useEffect in Form.tsx. After the existing scrollTo call, call mount.inputRef?.focus(). A window.requestAnimationFrame wrapper (matching the pattern already used in the autoFocus effect) should be used to ensure the scroll animation does not race with the focus call.
+
+File to change:
+  containers/mosaic/src/components/Form/Form.tsx
+  Inside the useEffect that checks moveToError (around line 104–132), after scrollTo({ target: mount.fieldRef }), add:
+    window.requestAnimationFrame(() => { mount.inputRef?.focus(); });
+
+This change benefits every Form consumer automatically. No Apex-side changes are needed if this is implemented in Mosaic.
+
+Reference: DMSMVR-4203
+
+Latest Jira comment (2026-08-31T08:41:23.376+0000; Shri GOPAL SHAH):
+*Backlog refinement — 2026-08-31 — Apex WCAG blocker batch*
+
+*Sequence position:* 4 of 7 — Form bundle with MOS-1911 (4 pts combined).
+
+*Unblocks:* Contributes to DMSMVR-4203 (Ready, 1 pt). That Apex ticket needs BOTH this and MOS-1911 — finishing either one alone releases nothing.
+
+*Sequencing / conflicts:* Linked as relates to MOS-1911. Different files (Form.tsx effect vs. SideNav types/props), so they can run in parallel, but ship them in the same sv-mosaic release or DMSMVR-4203 stays blocked.
+
+*Acceptance criteria*
+# In the {{moveToError}} useEffect in Form/Form.tsx (around lines 104-132), after {{scrollTo({ target: mount.fieldRef })}}, focus moves programmatically: {{window.requestAnimationFrame(() => { mount.inputRef?.focus(); });}}
+# The requestAnimationFrame wrapper matches the existing autoFocus effect so the focus call does not race the scroll animation.
+# On a failed submit, a screen reader announces the first errored field; a keyboard user does not have to Tab backwards from Submit.
+# Satisfies WCAG technique SCR32. No Apex-side change required.
+
+Batch context: this ticket is one of 12 sv-mosaic tickets that block a [High] severity Apex (DMSMVR) accessibility ticket. None can be worked around on the Apex side; the fix reaches Apex only through a version bump of @simpleview/sv-mosaic (Apex currently pins 46.1.0).
+Query the whole batch with: {{project = MOS AND labels = apex-wcag-blocker}}
+Priority raised Medium -> High to reflect the blocked Apex work. Epic: MOS-1721.
+
+# MOS-1910 target-review contract
+
+## Baseline source observation
+
+At baseline commit `d088069214f0b70e2fdd34b506132b81d180d401`, invalid
+submission in `packages/mosaic/src/components/Form/useForm/useForm.ts` sets
+`stable.current.moveToError = true` before it dispatches the new error map.
+`Form.tsx` observes `errors` and `moveToError`, finds the first mounted error in
+`stable.fields` order, and scrolls `mount.fieldRef` to it. It does not focus the
+input.
+
+`moveToError` is not reset after an invalid submission. Subsequent field value
+changes can validate `onBlurChange` fields once `hasSubmitted` is true, and
+blur validation also replaces the error map. Each such error-map update reruns
+the Form effect while `moveToError` remains true.
+
+## Required product behavior
+
+A failed submission must make one focus request for the first mounted invalid
+field, using the focusable `mount.inputRef` rather than the wrapper
+`mount.fieldRef`, while retaining the existing scroll behavior. The request
+must be consumed or be tied to a particular failed submission. Later validation
+updates from typing or blur must not move focus back to the first error.
+
+The implementation must tolerate a missing or unmounted input reference and
+must not throw. It must preserve a later failed submission's ability to focus
+its then-first error.
+
+## Required target regression evidence
+
+The Codex-authored target test should cover:
+
+- Required invalid submission focuses Required; Required=`ok` plus Email=`bad`
+  focuses Email.
+- A repeated failed submission creates another valid focus request.
+- After an invalid submission, a user can focus and type or blur another field;
+  validation may update errors but focus remains where the user placed it.
+- Valid/no-error submission does not create an error-focus request.
+- Missing or unmounted `inputRef` does not throw or redirect focus.
+- Existing `fieldRef.scrollIntoView` behavior remains available.
+
+Browser acceptance remains the separate evidence for the compiled Email
+scenario. These controls establish browser-visible focus behavior; they do not
+establish screen-reader speech or WCAG conformance beyond this narrow pattern.
+
+# Local campaign constraints
+
+Keep all work local to the current target branch. Do not commit, push, merge, open a pull request, or change Jira or another tracker. Do not attempt VoiceOver, OS permission changes, or native assistive-technology setup; those require unavailable admin/user participation. Browser focus evidence and source/functional tests are authoritative for this run. Screen-reader speech remains pending and must not be claimed as verified.

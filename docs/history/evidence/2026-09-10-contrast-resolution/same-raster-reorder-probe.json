@@ -1,0 +1,696 @@
+{
+  "schema": "wcag-bot.same-raster-reorder-probe/v1",
+  "runAt": "2026-09-10T02:28:15.245Z",
+  "axe": {
+    "version": "4.13.0",
+    "path": "/Users/shrinivas.shah/goat/node_modules/.pnpm/axe-core@4.13.0/node_modules/axe-core/axe.js",
+    "sha256": "138a93a4ce7b7c6c08ed84144e45dcd8cc36d2d4ff8ed673619faf0406906d88"
+  },
+  "target": {
+    "repo": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10",
+    "head": "e10c23e44689e1bc4ca47f35518df485ec8df584",
+    "story": "http://127.0.0.1:10024/iframe.html?id=components-form--validators&viewMode=story"
+  },
+  "observations": [
+    {
+      "surface": "isolated-control",
+      "selector": "#outlined-good",
+      "state": {
+        "stack": [
+          "fieldset",
+          "#outlined-good",
+          "div.box.good",
+          "body",
+          "html"
+        ],
+        "uaStack": [
+          "#outlined-good",
+          "div.box.good",
+          "body",
+          "html"
+        ],
+        "nominated": "fieldset",
+        "sameParent": true,
+        "followsTarget": true,
+        "nominatedStyle": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "backgroundImage": "none",
+          "boxShadow": "none",
+          "opacity": "1",
+          "pointerEvents": "none"
+        },
+        "targetValue": "good contrast",
+        "active": "body",
+        "selection": {
+          "start": 0,
+          "end": 0
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 720,
+          "dpr": 1,
+          "scrollX": 0,
+          "scrollY": 0
+        },
+        "animations": [],
+        "fonts": "loaded"
+      },
+      "originalResult": {
+        "category": "incomplete",
+        "node": {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "contrastRatio": 0,
+                "fontSize": "12.0pt (16px)",
+                "fontWeight": "normal",
+                "messageKey": "bgOverlap",
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "Element's background color could not be determined because it is overlapped by another element"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<input id=\"outlined-good\" value=\"good contrast\">",
+          "target": [
+            "#outlined-good"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        }
+      },
+      "probeResult": {
+        "category": "incomplete",
+        "node": {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "contrastRatio": 0,
+                "fontSize": "12.0pt (16px)",
+                "fontWeight": "normal",
+                "messageKey": "bgOverlap",
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "Element's background color could not be determined because it is overlapped by another element"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<input id=\"outlined-good\" value=\"good contrast\" style=\"\">",
+          "target": [
+            "#outlined-good"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        }
+      },
+      "rasters": {
+        "originalA": {
+          "width": 1280,
+          "height": 720,
+          "rgbaBytes": 3686400,
+          "sha256": "020eebd4bdf493b9959aaa2ba057588a2c067e881ef90ddc9ead000a41ae2051"
+        },
+        "originalB": {
+          "width": 1280,
+          "height": 720,
+          "rgbaBytes": 3686400,
+          "sha256": "020eebd4bdf493b9959aaa2ba057588a2c067e881ef90ddc9ead000a41ae2051"
+        },
+        "probe": {
+          "width": 1280,
+          "height": 720,
+          "rgbaBytes": 3686400,
+          "sha256": "020eebd4bdf493b9959aaa2ba057588a2c067e881ef90ddc9ead000a41ae2051"
+        },
+        "restored": {
+          "width": 1280,
+          "height": 720,
+          "rgbaBytes": 3686400,
+          "sha256": "020eebd4bdf493b9959aaa2ba057588a2c067e881ef90ddc9ead000a41ae2051"
+        }
+      },
+      "exactStableOriginal": true,
+      "exactSameProbe": true,
+      "exactRestored": true,
+      "mutationError": null
+    },
+    {
+      "surface": "isolated-control",
+      "selector": "#outlined-bad",
+      "state": {
+        "stack": [
+          "fieldset",
+          "#outlined-bad",
+          "div.box.bad",
+          "body",
+          "html"
+        ],
+        "uaStack": [
+          "#outlined-bad",
+          "div.box.bad",
+          "body",
+          "html"
+        ],
+        "nominated": "fieldset",
+        "sameParent": true,
+        "followsTarget": true,
+        "nominatedStyle": {
+          "backgroundColor": "rgb(17, 17, 17)",
+          "backgroundImage": "none",
+          "boxShadow": "none",
+          "opacity": "1",
+          "pointerEvents": "none"
+        },
+        "targetValue": "low contrast",
+        "active": "body",
+        "selection": {
+          "start": 0,
+          "end": 0
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 720,
+          "dpr": 1,
+          "scrollX": 0,
+          "scrollY": 0
+        },
+        "animations": [],
+        "fonts": "loaded"
+      },
+      "originalResult": {
+        "category": "incomplete",
+        "node": {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "contrastRatio": 0,
+                "fontSize": "12.0pt (16px)",
+                "fontWeight": "normal",
+                "messageKey": "bgOverlap",
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "Element's background color could not be determined because it is overlapped by another element"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<input id=\"outlined-bad\" value=\"low contrast\">",
+          "target": [
+            "#outlined-bad"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        }
+      },
+      "probeResult": {
+        "category": "incomplete",
+        "node": {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "contrastRatio": 0,
+                "fontSize": "12.0pt (16px)",
+                "fontWeight": "normal",
+                "messageKey": "bgOverlap",
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "Element's background color could not be determined because it is overlapped by another element"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<input id=\"outlined-bad\" value=\"low contrast\" style=\"\">",
+          "target": [
+            "#outlined-bad"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        }
+      },
+      "rasters": {
+        "originalA": {
+          "width": 1280,
+          "height": 720,
+          "rgbaBytes": 3686400,
+          "sha256": "020eebd4bdf493b9959aaa2ba057588a2c067e881ef90ddc9ead000a41ae2051"
+        },
+        "originalB": {
+          "width": 1280,
+          "height": 720,
+          "rgbaBytes": 3686400,
+          "sha256": "020eebd4bdf493b9959aaa2ba057588a2c067e881ef90ddc9ead000a41ae2051"
+        },
+        "probe": {
+          "width": 1280,
+          "height": 720,
+          "rgbaBytes": 3686400,
+          "sha256": "020eebd4bdf493b9959aaa2ba057588a2c067e881ef90ddc9ead000a41ae2051"
+        },
+        "restored": {
+          "width": 1280,
+          "height": 720,
+          "rgbaBytes": 3686400,
+          "sha256": "020eebd4bdf493b9959aaa2ba057588a2c067e881ef90ddc9ead000a41ae2051"
+        }
+      },
+      "exactStableOriginal": true,
+      "exactSameProbe": true,
+      "exactRestored": true,
+      "mutationError": null
+    },
+    {
+      "surface": "isolated-control",
+      "selector": "#outlined-gradient",
+      "state": {
+        "stack": [
+          "fieldset",
+          "#outlined-gradient",
+          "div.box.gradient",
+          "body",
+          "html"
+        ],
+        "uaStack": [
+          "#outlined-gradient",
+          "div.box.gradient",
+          "body",
+          "html"
+        ],
+        "nominated": "fieldset",
+        "sameParent": true,
+        "followsTarget": true,
+        "nominatedStyle": {
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "linear-gradient(90deg, rgb(255, 255, 255), rgb(17, 17, 17))",
+          "boxShadow": "none",
+          "opacity": "1",
+          "pointerEvents": "none"
+        },
+        "targetValue": "gradient",
+        "active": "body",
+        "selection": {
+          "start": 0,
+          "end": 0
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 720,
+          "dpr": 1,
+          "scrollX": 0,
+          "scrollY": 0
+        },
+        "animations": [],
+        "fonts": "loaded"
+      },
+      "originalResult": {
+        "category": "incomplete",
+        "node": {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "contrastRatio": 0,
+                "fontSize": "12.0pt (16px)",
+                "fontWeight": "normal",
+                "messageKey": "bgOverlap",
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "Element's background color could not be determined because it is overlapped by another element"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<input id=\"outlined-gradient\" value=\"gradient\">",
+          "target": [
+            "#outlined-gradient"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        }
+      },
+      "probeResult": {
+        "category": "incomplete",
+        "node": {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "contrastRatio": 0,
+                "fontSize": "12.0pt (16px)",
+                "fontWeight": "normal",
+                "messageKey": "bgOverlap",
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "Element's background color could not be determined because it is overlapped by another element"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<input id=\"outlined-gradient\" value=\"gradient\" style=\"\">",
+          "target": [
+            "#outlined-gradient"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        }
+      },
+      "rasters": {
+        "originalA": {
+          "width": 1280,
+          "height": 720,
+          "rgbaBytes": 3686400,
+          "sha256": "020eebd4bdf493b9959aaa2ba057588a2c067e881ef90ddc9ead000a41ae2051"
+        },
+        "originalB": {
+          "width": 1280,
+          "height": 720,
+          "rgbaBytes": 3686400,
+          "sha256": "020eebd4bdf493b9959aaa2ba057588a2c067e881ef90ddc9ead000a41ae2051"
+        },
+        "probe": {
+          "width": 1280,
+          "height": 720,
+          "rgbaBytes": 3686400,
+          "sha256": "020eebd4bdf493b9959aaa2ba057588a2c067e881ef90ddc9ead000a41ae2051"
+        },
+        "restored": {
+          "width": 1280,
+          "height": 720,
+          "rgbaBytes": 3686400,
+          "sha256": "020eebd4bdf493b9959aaa2ba057588a2c067e881ef90ddc9ead000a41ae2051"
+        }
+      },
+      "exactStableOriginal": true,
+      "exactSameProbe": true,
+      "exactRestored": true,
+      "mutationError": null
+    },
+    {
+      "surface": "isolated-control",
+      "selector": "#outlined-cross",
+      "state": {
+        "stack": [
+          "fieldset",
+          "#outlined-cross",
+          "div.box.cross",
+          "body",
+          "html"
+        ],
+        "uaStack": [
+          "#outlined-cross",
+          "div.box.cross",
+          "body",
+          "html"
+        ],
+        "nominated": "fieldset",
+        "sameParent": true,
+        "followsTarget": true,
+        "nominatedStyle": {
+          "backgroundColor": "rgb(255, 255, 255)",
+          "backgroundImage": "none",
+          "boxShadow": "none",
+          "opacity": "1",
+          "pointerEvents": "none"
+        },
+        "targetValue": "painted across text",
+        "active": "body",
+        "selection": {
+          "start": 0,
+          "end": 0
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 720,
+          "dpr": 1,
+          "scrollX": 0,
+          "scrollY": 0
+        },
+        "animations": [],
+        "fonts": "loaded"
+      },
+      "originalResult": {
+        "category": "incomplete",
+        "node": {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "contrastRatio": 0,
+                "fontSize": "12.0pt (16px)",
+                "fontWeight": "normal",
+                "messageKey": "bgOverlap",
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "Element's background color could not be determined because it is overlapped by another element"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<input id=\"outlined-cross\" value=\"painted across text\">",
+          "target": [
+            "#outlined-cross"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        }
+      },
+      "probeResult": {
+        "category": "incomplete",
+        "node": {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "contrastRatio": 0,
+                "fontSize": "12.0pt (16px)",
+                "fontWeight": "normal",
+                "messageKey": "bgOverlap",
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "Element's background color could not be determined because it is overlapped by another element"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<input id=\"outlined-cross\" value=\"painted across text\" style=\"\">",
+          "target": [
+            "#outlined-cross"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        }
+      },
+      "rasters": {
+        "originalA": {
+          "width": 1280,
+          "height": 720,
+          "rgbaBytes": 3686400,
+          "sha256": "020eebd4bdf493b9959aaa2ba057588a2c067e881ef90ddc9ead000a41ae2051"
+        },
+        "originalB": {
+          "width": 1280,
+          "height": 720,
+          "rgbaBytes": 3686400,
+          "sha256": "020eebd4bdf493b9959aaa2ba057588a2c067e881ef90ddc9ead000a41ae2051"
+        },
+        "probe": {
+          "width": 1280,
+          "height": 720,
+          "rgbaBytes": 3686400,
+          "sha256": "020eebd4bdf493b9959aaa2ba057588a2c067e881ef90ddc9ead000a41ae2051"
+        },
+        "restored": {
+          "width": 1280,
+          "height": 720,
+          "rgbaBytes": 3686400,
+          "sha256": "020eebd4bdf493b9959aaa2ba057588a2c067e881ef90ddc9ead000a41ae2051"
+        }
+      },
+      "exactStableOriginal": true,
+      "exactSameProbe": true,
+      "exactRestored": true,
+      "mutationError": null
+    },
+    {
+      "surface": "mosaic-email",
+      "selector": "#email-input",
+      "state": {
+        "stack": [
+          "fieldset.MuiOutlinedInput-notchedOutline.css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline",
+          "#email-input",
+          "div.MuiInputBase-root.MuiOutlinedInput-root.MuiInputBase-colorPrimary.Mui-error.MuiInputBase-formControl.css-x07yts-MuiInputBase-root-MuiOutlinedInput-root",
+          "div.MuiFormControl-root.MuiTextField-root.sc-tagGt.iFBUxm.css-1xp5r68-MuiFormControl-root-MuiTextField-root",
+          "div.sc-sLsrW.cbkNvJ.Mos-FieldControl",
+          "div.sc-kbousD.kshazU",
+          "div.sc-gfoqjU.gnfOF",
+          "#email",
+          "div.sc-kdBSHE.elzSSP.Mos-FormColumn",
+          "div.sc-lcIPJf.dKYrmx.Mos-FormRow",
+          "div.sc-fatcLE.giJJSc",
+          "div.sc-gFqAkO.jTeiec",
+          "div.sc-ikkxIz.ehsHoD.form-primary",
+          "form.sc-fPXMVh.bvAoOK",
+          "div.sc-eldPxw.kRgGTX.Mos-Form",
+          "div",
+          "#storybook-root",
+          "body.sb-main-fullscreen.sb-show-main",
+          "html"
+        ],
+        "uaStack": [
+          "#email-input",
+          "div.MuiInputBase-root.MuiOutlinedInput-root.MuiInputBase-colorPrimary.Mui-error.MuiInputBase-formControl.css-x07yts-MuiInputBase-root-MuiOutlinedInput-root",
+          "div.MuiFormControl-root.MuiTextField-root.sc-tagGt.iFBUxm.css-1xp5r68-MuiFormControl-root-MuiTextField-root",
+          "div.sc-sLsrW.cbkNvJ.Mos-FieldControl",
+          "div.sc-kbousD.kshazU",
+          "div.sc-gfoqjU.gnfOF",
+          "#email",
+          "div.sc-kdBSHE.elzSSP.Mos-FormColumn",
+          "div.sc-lcIPJf.dKYrmx.Mos-FormRow",
+          "div.sc-fatcLE.giJJSc",
+          "div.sc-gFqAkO.jTeiec",
+          "div.sc-ikkxIz.ehsHoD.form-primary",
+          "form.sc-fPXMVh.bvAoOK",
+          "div.sc-eldPxw.kRgGTX.Mos-Form",
+          "div",
+          "#storybook-root",
+          "body.sb-main-fullscreen.sb-show-main",
+          "html"
+        ],
+        "nominated": "fieldset.MuiOutlinedInput-notchedOutline.css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline",
+        "sameParent": true,
+        "followsTarget": true,
+        "nominatedStyle": {
+          "backgroundColor": "rgb(255, 239, 239)",
+          "backgroundImage": "none",
+          "boxShadow": "rgb(209, 0, 0) 0px 0px 0px 1px, rgba(0, 0, 0, 0.08) 0px 1px 4px 0px",
+          "opacity": "1",
+          "pointerEvents": "none"
+        },
+        "targetValue": "bad",
+        "active": "button.MuiButtonBase-root.MuiButton-root.MuiButton-text.MuiButton-textPrimary.MuiButton-sizeMedium.MuiButton-textSizeMedium.MuiButton-colorPrimary.Mui-focusVisible.sc-gEvEes.cggnQY.css-135tt3m-MuiButtonBase-root-MuiButton-root",
+        "selection": {
+          "start": 3,
+          "end": 3
+        },
+        "viewport": {
+          "width": 1280,
+          "height": 720,
+          "dpr": 1,
+          "scrollX": 0,
+          "scrollY": 0
+        },
+        "animations": [],
+        "fonts": "loaded"
+      },
+      "originalResult": {
+        "category": "incomplete",
+        "node": {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "contrastRatio": 0,
+                "fontSize": "12.0pt (16px)",
+                "fontWeight": "normal",
+                "messageKey": "bgOverlap",
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "Element's background color could not be determined because it is overlapped by another element"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<input aria-invalid=\"true\" id=\"email-input\" aria-label=\"Email\" class=\"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input\" type=\"text\" value=\"bad\">",
+          "target": [
+            "#email-input"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        }
+      },
+      "probeResult": {
+        "category": "incomplete",
+        "node": {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "contrastRatio": 0,
+                "fontSize": "12.0pt (16px)",
+                "fontWeight": "normal",
+                "messageKey": "bgOverlap",
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "Element's background color could not be determined because it is overlapped by another element"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<input aria-invalid=\"true\" id=\"email-input\" aria-label=\"Email\" class=\"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input\" type=\"text\" value=\"bad\" style=\"\">",
+          "target": [
+            "#email-input"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        }
+      },
+      "rasters": {
+        "originalA": {
+          "width": 1280,
+          "height": 720,
+          "rgbaBytes": 3686400,
+          "sha256": "d52e86552d3b68fa82ef6bc2084e68d36563ce54dfa84476c971d9d3968a617f"
+        },
+        "originalB": {
+          "width": 1280,
+          "height": 720,
+          "rgbaBytes": 3686400,
+          "sha256": "d52e86552d3b68fa82ef6bc2084e68d36563ce54dfa84476c971d9d3968a617f"
+        },
+        "probe": {
+          "width": 1280,
+          "height": 720,
+          "rgbaBytes": 3686400,
+          "sha256": "d52e86552d3b68fa82ef6bc2084e68d36563ce54dfa84476c971d9d3968a617f"
+        },
+        "restored": {
+          "width": 1280,
+          "height": 720,
+          "rgbaBytes": 3686400,
+          "sha256": "d52e86552d3b68fa82ef6bc2084e68d36563ce54dfa84476c971d9d3968a617f"
+        }
+      },
+      "exactStableOriginal": true,
+      "exactSameProbe": true,
+      "exactRestored": true,
+      "mutationError": null
+    }
+  ],
+  "limitation": "Calibration only. A secondary result is applicable only when decoded full-viewport pixels are exact across repeated original, reordered probe, and restored states. Any difference remains incomplete.",
+  "storybookLogTail": "@storybook/core v8.6.15\n\n(node:56462) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.\n(Use `node --trace-deprecation ...` to show where the warning was created)\ninfo Found existing addon {\"name\":\"@storybook/addon-docs\",\"options\":{\"mdxPluginOptions\":{\"mdxCompileOptions\":{\"remarkPlugins\":[null]}}}}, skipping.\ninfo Found existing addon {\"name\":\"@storybook/addon-docs\",\"options\":{\"mdxPluginOptions\":{\"mdxCompileOptions\":{\"remarkPlugins\":[null]}}}}, skipping.\ninfo => Starting manager..\nWARN unable to find package.json for @mui/icons-material\ninfo => Starting preview..\n▲ [WARNING] Cannot find base config file \"@tsconfig/node20/tsconfig.json\" [tsconfig.json]\n\n    ../../../../../jsconfig.json:2:12:\n      2 │   \"extends\": \"@tsconfig/node20/tsconfig.json\",\n        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n\n╭─────────────────────────────────────────────────────────────────────╮\n│                                                                     │\n│   \u001b[38;2;162;224;94mStorybook 8.6.15 for react-vite started\u001b[39m                           │\n│   366 ms for manager and 135 ms for preview                         │\n│                                                                     │\n│   Local:            http://localhost:10024/                         │\n│   On your network:  http://192.168.0.157:10024/                     │\n│                                                                     │\n│   \u001b[38;2;243;173;56mA new version (10.6.0) is available!\u001b[39m                              │\n│                                                                     │\n│   Upgrade now: \u001b[38;2;162;224;94mnpx storybook@latest upgrade\u001b[39m                         │\n│                                                                     │\n│   Read full changelog:                                              │\n│   https://github.com/storybookjs/storybook/blob/main/CHANGELOG.md   │\n│                                                                     │\n╰─────────────────────────────────────────────────────────────────────╯\n"
+}

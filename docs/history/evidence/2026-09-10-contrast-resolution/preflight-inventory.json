@@ -1,0 +1,521 @@
+{
+  "schema": "wcag.mosaic.contrast-resolution.preflight-inventory/v1",
+  "generatedAt": "2026-09-10T02:17:36.213Z",
+  "mode": "read-only filesystem/source/evidence audit; no browser, model, network, or tracker calls",
+  "ticketKey": "MOS-1910",
+  "targetIdentity": {
+    "worktree": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10",
+    "branch": "MOS-1910-codex-calibration-2026-09-10",
+    "candidateCommit": "e10c23e44689e1bc4ca47f35518df485ec8df584",
+    "clean": true,
+    "statusPorcelain": "",
+    "baselineRef": "d088069214f0b70e2fdd34b506132b81d180d401",
+    "baselineResolved": "d088069214f0b70e2fdd34b506132b81d180d401",
+    "baselineTree": "00a7cf75004c34a3e6eec4b87c2f6f1659faee29",
+    "candidateTree": "567943b5890ab85512818f6a22cdc45341cdde7e",
+    "candidateParent": "d088069214f0b70e2fdd34b506132b81d180d401",
+    "originDefault": "refs/remotes/origin/develop",
+    "originDevelopResolved": "d088069214f0b70e2fdd34b506132b81d180d401",
+    "formSource": "packages/mosaic/src/components/Form/Form.tsx",
+    "candidateFormSourceSha256": "0bfba86536a15ff8c8300cb3d60f48bd9d15dd3d878756651ed773945c463ee5",
+    "baselineFormSourceSha256": "dea2512de7925f015accb6f4848182411c2d7bc01380dea31b3460eb1c426c23",
+    "expectedChangedFile": "packages/mosaic/src/components/Form/Form.tsx",
+    "candidateDiffStat": "packages/mosaic/src/components/Form/Form.tsx | 6 ++++++\n 1 file changed, 6 insertions(+)"
+  },
+  "spec": {
+    "path": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-10-codex-calibration/MOS-1910/spec.json",
+    "specId": "df432e360f7235191690d59115cdafa3",
+    "sha256": "fa965e8c6fb33cb3ccc5fea189f6ca3b3400af89c4a1c9c1bbc88c185da7d737",
+    "story": "components-form--validators",
+    "fixture": "default",
+    "targetSelector": "#email-input",
+    "assertion": {
+      "kind": "behavior",
+      "id": "failed-submit-focus",
+      "scenario": "failed-submit-focuses-first-error",
+      "params": {
+        "form": "form",
+        "submit": "form button[aria-label=\"Save\"]",
+        "errorTarget": "#email-input",
+        "orderedFields": "form input:not([aria-hidden=\"true\"])"
+      }
+    }
+  },
+  "retainedTwoArmPacket": {
+    "baseline": {
+      "commit": "d088069214f0b70e2fdd34b506132b81d180d401",
+      "formSourceSha256": "dea2512de7925f015accb6f4848182411c2d7bc01380dea31b3460eb1c426c23",
+      "expected": "FAIL",
+      "observed": "failed-submit-focus[fail]: #email-input was invalid after activation, but exact focus did not remain on it"
+    },
+    "candidate": {
+      "commit": "e10c23e44689e1bc4ca47f35518df485ec8df584",
+      "clean": true,
+      "formSourceSha256": "0bfba86536a15ff8c8300cb3d60f48bd9d15dd3d878756651ed773945c463ee5",
+      "expected": "PASS",
+      "observed": "failed-submit-focus[pass]: #email-input was already marked invalid before activation; Enter produced a trusted activation on form button[aria-label=\"Save\"] and kept exact focus on the first visible invalid field #email-input"
+    },
+    "hostAcceptance": {
+      "code": 5,
+      "status": "INCONCLUSIVE",
+      "reason": "persistent required-scope axe color-contrast uncertainty on #email-input; no observed cross-arm contrast delta",
+      "oracleRunsUsed": 3,
+      "oracleRunsMax": 3,
+      "raw": [
+        "host-oracle-after-e10c23e4/oracle-01.log",
+        "host-oracle-after-e10c23e4/oracle-02-raw.json",
+        "host-oracle-after-e10c23e4/oracle-03-axe-detail.json",
+        "host-oracle-after-e10c23e4/oracle-03-email-contrast-summary.json"
+      ]
+    },
+    "oracleRuns": {
+      "attempt": 3,
+      "maxRuns": 3,
+      "startedAt": "2026-09-10T00:19:41.380Z",
+      "completedAt": "2026-09-10T00:20:38.014Z",
+      "code": 5,
+      "message": "INCONCLUSIVE — baseline FAILed and the fix arm PASSed, but 1 new or changed incomplete/coverage result(s) remain: axe-incomplete: color-contrast at input[id=email-input][type=text] (color-contrast)",
+      "raw": [
+        "host-oracle-after-e10c23e4/oracle-01.log",
+        "host-oracle-after-e10c23e4/oracle-02-raw.json",
+        "host-oracle-after-e10c23e4/oracle-03-axe-detail.json",
+        "host-oracle-after-e10c23e4/oracle-03-email-contrast-summary.json",
+        "host-oracle-after-e10c23e4/oracle-runs.jsonl"
+      ]
+    }
+  },
+  "requiredScopeUncertainties": [
+    {
+      "ruleId": "color-contrast",
+      "reason": "axe-incomplete",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "occurrences": {
+        "baseline": 2,
+        "fix": 2
+      },
+      "scopeStatus": "blocking-anonymous-identity-due-dr007",
+      "note": "paired anonymous incomplete remains blocking outside target under DR-007; two occurrences per arm"
+    },
+    {
+      "ruleId": "color-contrast",
+      "reason": "axe-incomplete",
+      "identity": {
+        "key": "fc6073b9fc6f7933",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=email-input][type=text] (color-contrast)"
+      },
+      "occurrences": {
+        "baseline": 1,
+        "fix": 1
+      },
+      "scopeStatus": "blocking-target-scope",
+      "note": "stable content identity"
+    },
+    {
+      "ruleId": "color-contrast",
+      "reason": "axe-incomplete",
+      "identity": {
+        "key": "b34002fa9613dbf6",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=number-input][type=text] (color-contrast)"
+      },
+      "occurrences": {
+        "baseline": 1,
+        "fix": 1
+      },
+      "scopeStatus": "persistent-outside-target-scope",
+      "note": "stable content identity"
+    },
+    {
+      "ruleId": "color-contrast",
+      "reason": "axe-incomplete",
+      "identity": {
+        "key": "3fb158c85ea50a72",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=required-input][type=text] (color-contrast)"
+      },
+      "occurrences": {
+        "baseline": 1,
+        "fix": 1
+      },
+      "scopeStatus": "persistent-outside-target-scope",
+      "note": "stable content identity"
+    },
+    {
+      "ruleId": "color-contrast",
+      "reason": "axe-incomplete",
+      "identity": {
+        "key": "139905d652e8acc8",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=slow-input][type=text] (color-contrast)"
+      },
+      "occurrences": {
+        "baseline": 1,
+        "fix": 1
+      },
+      "scopeStatus": "persistent-outside-target-scope",
+      "note": "stable content identity"
+    },
+    {
+      "ruleId": "color-contrast",
+      "reason": "axe-incomplete",
+      "identity": {
+        "key": "dbd74c8310b5ae39",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=url-input][type=text] (color-contrast)"
+      },
+      "occurrences": {
+        "baseline": 1,
+        "fix": 1
+      },
+      "scopeStatus": "persistent-outside-target-scope",
+      "note": "stable content identity"
+    }
+  ],
+  "nonBlockingRegressionLimitations": {
+    "allIdentifiable": {
+      "baseline": false,
+      "fix": false
+    },
+    "baselineLimitations": [
+      "axe-incomplete: color-contrast at div (color-contrast)",
+      "axe-incomplete: color-contrast at div (color-contrast)",
+      "axe-incomplete: color-contrast at input[id=required-input][type=text] (color-contrast)",
+      "axe-incomplete: color-contrast at input[id=slow-input][type=text] (color-contrast)",
+      "axe-incomplete: color-contrast at input[id=number-input][type=text] (color-contrast)",
+      "axe-incomplete: color-contrast at input[id=url-input][type=text] (color-contrast)",
+      "identity-ambiguous: landmark-one-main at html (landmark-one-main)"
+    ],
+    "note": "Under current DR-007 semantics, the two paired anonymous div incompletes are blocking ambiguousPersistentUncertainty even outside target. The identifiable off-target incompletes and landmark ambiguity remain baseline limitations. Email remains the persistent required-scope blocker."
+  },
+  "acceptance": {
+    "status": "INCONCLUSIVE",
+    "exitCode": 5,
+    "blockingIdentity": "fc6073b9fc6f7933",
+    "blockingDescriptor": "input[id=email-input][type=text] (color-contrast)",
+    "ruleId": "color-contrast",
+    "axeMessage": "Element background color could not be determined because it is overlapped by another element",
+    "crossArm": "same incomplete target identity in baseline and candidate; no observed cross-arm contrast delta",
+    "engine": "axe-core 4.12.1 in retained host packet",
+    "scope": "#email-input",
+    "noClaim": "This does not establish a contrast failure or a full SC 3.3.1/screen-reader result.",
+    "currentComparatorStatus": "Current DR-007 pure replay is measured/non-regressed but still blocking: 1 persistent required-scope uncertainty plus 2 ambiguous persistent anonymous incomplete occurrences. This replay is explicitly pre-engine-provenance-schema; it does not certify comparability with future 4.13/source-SHA scans."
+  },
+  "harnessAssembly": {
+    "sourceReview": {
+      "runArm": "eval/mosaic/lib.mjs:runArm",
+      "runArmLines": "eval/mosaic/lib.mjs:703-747, 780-875",
+      "substrate": "packages/a11y-verify/src/substrate/playwright.ts:220-278",
+      "setup": "packages/a11y-verify/src/substrate/playwright.ts:139-217",
+      "axeTarget": "packages/a11y-verify/src/gates/rules.ts:47-75",
+      "regression": "packages/a11y-verify/src/gates/regression.ts:123-205",
+      "behaviorReset": "packages/a11y-verify/src/gates/behavior.ts:83-107",
+      "gateOrdering": "packages/a11y-verify/src/index.ts:296-342"
+    },
+    "arms": "baseline uses a temporary detached worktree at the baseline ref; candidate builds/serves the clean target worktree in place.",
+    "storyUrl": "http://localhost:10021/iframe.html?id=components-form--validators&viewMode=story",
+    "iframe": "The Storybook iframe.html route is navigated as the Playwright page URL (top-level harness page). Regression scan traverses axe results; no frame-tested incomplete identity occurred.",
+    "setupReplay": [
+      "goto the canonical story URL",
+      "fill #required-input with ok",
+      "fill #email-input with bad",
+      "focus form button[aria-label=\"Save\"]",
+      "move pointer to (0,0)"
+    ],
+    "restoration": "Every behavior assertion calls reset(), which reloads the same URL and replays setup. runArm resets again after verify before cross-arm scan, so scan is post-setup. Setup fills/focus are strict Playwright locators; no DOM restoration after axe is needed.",
+    "scan": "The G1 rule scan would include #email-input when a rule assertion applies. This MOS spec has only a behavior assertion, so the retained cross-arm scan marks #email-input and descendants with data-g5-scope, then runs axe over the full document and attributes findings by that marker.",
+    "injectedState": "Harness adds/removes data-g5-scope attributes for regression attribution; axe injects/evaluates its own scanner script. No acceptance-path addStyleTag, stylesheet, or visual overlay injection was found in static source review.",
+    "productStyles": "Retained diagnostics show #email-input transparent background rgba(0,0,0,0), color rgba(0,0,0,.87), while the Save button has a gradient and Mui-focusVisible. The raw axe result reports bgOverlap but no related node; center inspection lists only the input and ancestor divs. This leaves the actual paint/stacking cause unresolved.",
+    "overlayCaveat": "The harness does not add an overlay, but product CSS/pseudo-elements/stacking contexts can still make axe unable to resolve a transparent input background. data-g5-scope is a temporary attribute and could affect an app that styles that attribute; no such selector was found in the target source.",
+    "versionEvidence": "Existing contrast-resolution calibration tested axe 4.12.1 and 4.13.0: the isolated 4.13.0 stacking case improved, but the Mosaic #email-input remained incomplete in both versions. See axe-version-calibration.json and reader-axe-4.12.1-bg-overlap-probe-result.json."
+  },
+  "engineResolution": {
+    "packageSpec": {
+      "directAxe": "^4.13.0",
+      "wrapper": "@axe-core/playwright ^4.12.1"
+    },
+    "lockResolution": {
+      "wrapper": "@axe-core/playwright@4.12.1",
+      "wrapperDependency": "axe-core 4.12.1",
+      "direct": "axe-core@4.13.0"
+    },
+    "currentFilesystem": {
+      "wrapperPackageVersion": "4.12.1",
+      "directAxePackageVersion": "4.13.0",
+      "directAxeResolvedPath": "/Users/shrinivas.shah/goat/node_modules/.pnpm/axe-core@4.13.0/node_modules/axe-core/axe.js"
+    },
+    "retainedHostEngine": "axe-core 4.12.1 (reported by oracle-03 axe detail)",
+    "lockIntegrity": {
+      "@axe-core/playwright@4.12.1": "sha512-rMd7xriptqKpP+w5265i4Hdkv2X5kbu6uiBi/B2I7uf3hieRBM3qDCfaKPtxfiYb2mKXfF+yLODJwIx+Jv1GDw==",
+      "axe-core@4.12.1": "sha512-s7iGf5GaVMxEG0ENN9x+xTr7GFZCb1ZP/1uATUpCEK2X78nDB3RwbtFCo9pGAf9ru+VwoQ464DkaLEeRM08wJA==",
+      "axe-core@4.13.0": "sha512-UzGt8zg7Ny8djbYMhxl2zuEevVa7r2gJjYY5Lwr1xM7+XU2nd6CkIWFTVcCIbAP63vSz71NaVyyuSk9lHKcy0A=="
+    },
+    "packageFileSha256": {
+      "@axe-core/playwright package.json": {
+        "path": "/Users/shrinivas.shah/goat/node_modules/.pnpm/@axe-core+playwright@4.12.1_playwright-core@1.62.1/node_modules/@axe-core/playwright/package.json",
+        "sha256": "c3e69bcde1800e1e748023ce6ed68018b1ce48714160441b7ffb7e1a6f2bd2a2"
+      },
+      "axe-core 4.12.1 axe.js": {
+        "path": "/Users/shrinivas.shah/goat/node_modules/.pnpm/axe-core@4.12.1/node_modules/axe-core/axe.js",
+        "sha256": "15197c63ff683f76f7e544a266b239c7bb003fa8e2c904c32434d0e9ff6575de"
+      },
+      "axe-core 4.13.0 axe.js": {
+        "path": "/Users/shrinivas.shah/goat/node_modules/.pnpm/axe-core@4.13.0/node_modules/axe-core/axe.js",
+        "sha256": "138a93a4ce7b7c6c08ed84144e45dcd8cc36d2d4ff8ed673619faf0406906d88"
+      }
+    },
+    "sourceIntegrityCaveat": "The retained packet and current workspace resolve different axe versions; do not compare their engine results without recording the resolved package bytes.",
+    "schemaBoundary": {
+      "preSchemaReplay": "Retained oracle-03 scans and the 02:22 pure comparator replay carry engine version 4.12.1 but no injected-source SHA; preserve as immutable legacy evidence.",
+      "postSchemaRequirement": "New host observations require explicit axe-core 4.13.0 plus exact injected-source SHA-256 per arm; do not retrofit the old packet or relabel it.",
+      "futureComparison": "Only compare arms when engine version and source SHA provenance are explicit and compatible."
+    }
+  },
+  "currentImports": {
+    "currentGoatVerifierVersion": "oracle-cf8d94ef5525",
+    "retainedHostVerifierVersion": "oracle-08b6ee6a20cb",
+    "retainedHostSpecId": "df432e360f7235191690d59115cdafa3",
+    "retainedHostSpecSha256": "fa965e8c6fb33cb3ccc5fea189f6ca3b3400af89c4a1c9c1bbc88c185da7d737"
+  },
+  "evidenceSha256": {
+    "target-arm-provenance.json": "29600506dcac9c3f66611004174667d589b392caf0e0d2ff8d71b842124abfc7",
+    "spec.json": "fa965e8c6fb33cb3ccc5fea189f6ca3b3400af89c4a1c9c1bbc88c185da7d737",
+    "parameter-facts.json": "fab92f6cee63cc3736a5c226684a9a287883a3f0f8d98f6fc692be64f22b330c",
+    "parameter-facts-keyboard-invalid-email.json": "2d42e32e71facabdb394aa6c7fb6040d6b8ef4b8f8bab87e12da98e88413d20c",
+    "independent-browser-focus-review.json": "74af1372adbf91ec12f2535ef60159c4840b2a88c2658da1b59bdadda42739aa",
+    "host-oracle-after-e10c23e4/oracle-01.log": "61cf5492ac981edc28a0d9db88039374b07359413d20914395b1fccca400504f",
+    "host-oracle-after-e10c23e4/oracle-02-raw.json": "1326b408817f2131ad6ce35c7224e97fe45bbbaac1de90e0f787ccf264c6efa4",
+    "host-oracle-after-e10c23e4/oracle-03-axe-detail.json": "5afe033237f7178bf0a0d41f30220343369d9b927094efc1237797c6f24f903c",
+    "host-oracle-after-e10c23e4/oracle-03-email-contrast-summary.json": "81238635719627b937b61a31a90a6eb048cd5bfb4a5afb8770baad9cb58dcefd",
+    "host-oracle-after-e10c23e4/oracle-runs.jsonl": "491259f2a79f48c6cef2b7d203800e0b61ee0a05d0a95078c0c53009b766131a"
+  },
+  "limitations": [
+    "Read-only audit; no new browser/model run was made.",
+    "DOM focus review is positive, but VoiceOver/real screen-reader speech remains pending.",
+    "No fourth oracle run; retained host cap was 3/3.",
+    "Acceptance remains blocked under current semantics by the Email target incomplete plus the two paired anonymous div incompletes classified as ambiguousPersistentUncertainty by DR-007.",
+    "The retained 4.12.1 oracle scans lack injected axe source SHA; they remain immutable pre-engine-schema evidence and are not retrofitted as 4.13-comparable."
+  ],
+  "currentComparatorReplay": {
+    "performedAt": "2026-09-10T02:22:30.145Z",
+    "mode": "pure comparator replay; no browser/model/network call",
+    "implementation": {
+      "import": "./packages/a11y-verify/dist/index.js",
+      "verifierVersion": "oracle-cf8d94ef5525",
+      "source": "packages/a11y-verify/src/gates/regression.ts:435-520",
+      "dist": "packages/a11y-verify/dist/gates/regression.js",
+      "distSha256": "1d9c74f23537fb7cfd8a5b43e3826c2a57df26ebffc17184a545a76f53c61fd9"
+    },
+    "inputs": {
+      "rawScan": "../2026-09-10-codex-calibration/MOS-1910/host-oracle-after-e10c23e4/oracle-03-axe-detail.json",
+      "rawScanSha256": "5afe033237f7178bf0a0d41f30220343369d9b927094efc1237797c6f24f903c",
+      "baselineScanShape": {
+        "incomplete": 7,
+        "findings": 28
+      },
+      "fixScanShape": {
+        "incomplete": 7,
+        "findings": 28
+      }
+    },
+    "oldRetainedPacket": {
+      "semantics": "serialized pre-DR-007 live result",
+      "measured": true,
+      "regressed": false,
+      "persistentRequiredUncertainty": "field absent in retained packet",
+      "ambiguousPersistentUncertainty": "field absent in retained packet",
+      "newIncomplete": [
+        "axe-incomplete: color-contrast at input[id=email-input][type=text] (color-contrast)"
+      ],
+      "baselineLimitations": [
+        "axe-incomplete: color-contrast at div (color-contrast)",
+        "axe-incomplete: color-contrast at div (color-contrast)",
+        "axe-incomplete: color-contrast at input[id=required-input][type=text] (color-contrast)",
+        "axe-incomplete: color-contrast at input[id=slow-input][type=text] (color-contrast)",
+        "axe-incomplete: color-contrast at input[id=number-input][type=text] (color-contrast)",
+        "axe-incomplete: color-contrast at input[id=url-input][type=text] (color-contrast)",
+        "identity-ambiguous: landmark-one-main at html (landmark-one-main)"
+      ]
+    },
+    "current": {
+      "measured": true,
+      "regressed": false,
+      "granularity": "node",
+      "newFindings": [],
+      "newOrChangedIncomplete": [],
+      "persistentRequiredUncertainty": [
+        {
+          "engine": "axe",
+          "ruleId": "color-contrast",
+          "fingerprint": "input[id=email-input][type=text] (color-contrast)",
+          "reason": "axe-incomplete",
+          "inTargetScope": true
+        }
+      ],
+      "ambiguousPersistentUncertainty": [
+        {
+          "engine": "axe",
+          "ruleId": "color-contrast",
+          "fingerprint": "div (color-contrast)",
+          "reason": "identity-ambiguous",
+          "inTargetScope": false
+        },
+        {
+          "engine": "axe",
+          "ruleId": "color-contrast",
+          "fingerprint": "div (color-contrast)",
+          "reason": "identity-ambiguous",
+          "inTargetScope": false
+        }
+      ],
+      "newIncomplete": [
+        {
+          "engine": "axe",
+          "ruleId": "color-contrast",
+          "fingerprint": "input[id=email-input][type=text] (color-contrast)",
+          "reason": "axe-incomplete",
+          "inTargetScope": true
+        },
+        {
+          "engine": "axe",
+          "ruleId": "color-contrast",
+          "fingerprint": "div (color-contrast)",
+          "reason": "identity-ambiguous",
+          "inTargetScope": false
+        },
+        {
+          "engine": "axe",
+          "ruleId": "color-contrast",
+          "fingerprint": "div (color-contrast)",
+          "reason": "identity-ambiguous",
+          "inTargetScope": false
+        }
+      ],
+      "baselineLimitations": [
+        {
+          "engine": "axe",
+          "ruleId": "color-contrast",
+          "fingerprint": "input[id=required-input][type=text] (color-contrast)",
+          "reason": "axe-incomplete",
+          "inTargetScope": false
+        },
+        {
+          "engine": "axe",
+          "ruleId": "color-contrast",
+          "fingerprint": "input[id=slow-input][type=text] (color-contrast)",
+          "reason": "axe-incomplete",
+          "inTargetScope": false
+        },
+        {
+          "engine": "axe",
+          "ruleId": "color-contrast",
+          "fingerprint": "input[id=number-input][type=text] (color-contrast)",
+          "reason": "axe-incomplete",
+          "inTargetScope": false
+        },
+        {
+          "engine": "axe",
+          "ruleId": "color-contrast",
+          "fingerprint": "input[id=url-input][type=text] (color-contrast)",
+          "reason": "axe-incomplete",
+          "inTargetScope": false
+        },
+        {
+          "engine": "axe",
+          "ruleId": "landmark-one-main",
+          "fingerprint": "html (landmark-one-main)",
+          "reason": "identity-ambiguous",
+          "inTargetScope": false
+        }
+      ]
+    },
+    "interpretation": {
+      "blockingCategories": [
+        {
+          "category": "persistent-required-scope",
+          "identities": [
+            {
+              "key": "fc6073b9fc6f7933",
+              "descriptor": "input[id=email-input][type=text] (color-contrast)",
+              "reason": "axe-incomplete",
+              "inTargetScope": true
+            }
+          ],
+          "count": 1
+        },
+        {
+          "category": "ambiguous-persistent-any-scope",
+          "identities": [
+            {
+              "key": "59dfcdcd58476f2d",
+              "descriptor": "div (color-contrast)",
+              "reason": "identity-ambiguous",
+              "inTargetScope": false
+            },
+            {
+              "key": "59dfcdcd58476f2d",
+              "descriptor": "div (color-contrast)",
+              "reason": "identity-ambiguous",
+              "inTargetScope": false
+            }
+          ],
+          "count": 2,
+          "note": "DR-007 explicitly keeps paired anonymous incompletes blocking even outside target scope; the two entries remain separate occurrences."
+        }
+      ],
+      "nonBlockingBaselineLimitations": [
+        {
+          "engine": "axe",
+          "ruleId": "color-contrast",
+          "fingerprint": "input[id=required-input][type=text] (color-contrast)",
+          "reason": "axe-incomplete",
+          "inTargetScope": false
+        },
+        {
+          "engine": "axe",
+          "ruleId": "color-contrast",
+          "fingerprint": "input[id=slow-input][type=text] (color-contrast)",
+          "reason": "axe-incomplete",
+          "inTargetScope": false
+        },
+        {
+          "engine": "axe",
+          "ruleId": "color-contrast",
+          "fingerprint": "input[id=number-input][type=text] (color-contrast)",
+          "reason": "axe-incomplete",
+          "inTargetScope": false
+        },
+        {
+          "engine": "axe",
+          "ruleId": "color-contrast",
+          "fingerprint": "input[id=url-input][type=text] (color-contrast)",
+          "reason": "axe-incomplete",
+          "inTargetScope": false
+        },
+        {
+          "engine": "axe",
+          "ruleId": "landmark-one-main",
+          "fingerprint": "html (landmark-one-main)",
+          "reason": "identity-ambiguous",
+          "inTargetScope": false
+        }
+      ],
+      "semanticChange": "The retained live result reported only the target Email incomplete as newIncomplete and treated the anonymous div incompletes as baseline limitations. Current DR-007 comparator output moves both paired anonymous div occurrences into ambiguousPersistentUncertainty/newIncomplete; they are blockers despite being outside #email-input."
+    },
+    "engineSchemaBoundary": {
+      "semanticEra": "pre-engine-provenance-schema",
+      "replayTimestamp": "2026-09-10T02:22:30.145Z",
+      "mandatorySchemaStatus": "not yet applied at replay time",
+      "legacyScansImmutable": true,
+      "legacyHostEngine": "axe-core 4.12.1",
+      "legacyHostScanSourceSha256": "absent from retained oracle scan packet",
+      "comparability": "The replay is valid for DR-007 classification of the retained raw scans, but it is not a certification that those scans are comparable to future engine-provenanced observations.",
+      "futureObservationRequirement": "Future host observations must explicitly pin axe-core 4.13.0 and record the exact injected axe source SHA-256 in each arm packet before comparison."
+    }
+  },
+  "updatedAt": "2026-09-10T02:38:04.298Z"
+}

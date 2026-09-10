@@ -1,0 +1,86 @@
+DMSMVR-4569   REGRESSION-NOT-MEASURED
+DMSMVR-4913   PR-READY
+DMSMVR-4209   PR-READY
+DMSMVR-4196   PR-READY
+DMSMVR-4195   PR-READY
+DMSMVR-5055   PR-READY
+DMSMVR-5110   PR-READY
+DMSMVR-5192   FIX-REFUSED
+DMSMVR-5071   FIX-REFUSED
+DMSMVR-4584   FIX-REFUSED
+======================================================================================================================================================
+TEN REAL CLOSED APEX TICKETS THROUGH runTicket — all 12 steps
+======================================================================================================================================================
+TICKET        COMPILE KEY                               BASELINE  FIXED   G5      OUTCOME                   TOOK      TITLE
+------------------------------------------------------------------------------------------------------------------------------------------------------
+DMSMVR-4569   act:97a4e1                                -         PASS    inconclusiveREGRESSION-NOT-MEASURED   638ms     Notes "+" button has no label
+DMSMVR-4913   act:97a4e1                                FAIL      PASS    pass    PR-READY                  595ms     Summary toolbar actions lack labels
+DMSMVR-4209   pattern:generic-wrapper-has-no-aria-label FAIL      PASS    pass    PR-READY                  557ms     aria-label used as a test hook on wrappers
+DMSMVR-4196   pattern:bypass-block-skip-link            FAIL      PASS    pass    PR-READY                  963ms     No skip to main content link
+DMSMVR-4195   pattern:focus-moves-into-region-on-open   FAIL      PASS    pass    PR-READY                  1174ms    Focus does not move into the search overlay
+DMSMVR-5055   pattern:composite-arrow-traversal         FAIL      PASS    pass    PR-READY                  1261ms    Arrow keys do not navigate search results
+DMSMVR-5110   pattern:composite-arrow-traversal         FAIL      PASS    pass    PR-READY                  1295ms    Arrow keys do not navigate main nav
+DMSMVR-5192   pattern:composite-arrow-boundary          FAIL      -       -       FIX-REFUSED               704ms     ArrowDown on last nav item escapes the nav
+DMSMVR-5071   pattern:pointer-activation-reaches-target FAIL      -       -       FIX-REFUSED               885ms     Mouse click on result closes overlay first
+DMSMVR-4584   pattern:dialog-focus-management           FAIL      -       -       FIX-REFUSED               2458ms    Native browser dialog cannot be focus-managed
+
+======================================================================================================================================================
+PR-READY   6/10  — baseline FAIL → patch → PASS, vacuity-guarded, G5 clean
+ESCALATED  4/10  — no PR, handed back with evidence
+
+What the fixer changed:
+  DMSMVR-4913
+    - Restore: named its icon-only toolbar button "Restore"
+    - Archive: named its icon-only toolbar button "Archive"
+    - note: house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.
+    - note: no test selector in the 1 test file(s) scanned uses a value this patch changes.
+  DMSMVR-4209
+    - removed aria-label="record-title" from a generic <div> wrapper
+    - removed aria-label="record-sub-info" from a generic <div> wrapper
+    - note: house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.
+    - note: 2 test selector(s) use a value this patch removes or rewrites and MUST be updated in the same commit or CI goes red: containers/test-ui/src/pages/NutshellContent.ts:25 (aria-label="record-title", [aria-label=…]), containers/test-ui/src/pages/NutshellContent.ts:29 (aria-label="record-sub-info", getByLabel)
+  DMSMVR-4196
+    - inserted a skip link immediately before the bypassed block "t4196-nav", so its target follows it
+    - made #t4196-main focusable with tabindex="-1" and role="main"
+    - note: house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.
+    - note: no test selector in the 1 test file(s) scanned uses a value this patch changes.
+  DMSMVR-4195
+    - focus moves into #t4195-overlay when #t4195-go opens it
+    - note: house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.
+    - note: no test selector in the 1 test file(s) scanned uses a value this patch changes.
+  DMSMVR-5055
+    - applied the APG roving-tabindex recipe to #t5055-results, with the boundary held at both ends
+    - note: house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.
+    - note: no test selector in the 1 test file(s) scanned uses a value this patch changes.
+  DMSMVR-5110
+    - applied the APG roving-tabindex recipe to #t5110-nav, with the boundary held at both ends
+    - note: house style: aria-label, by 4 usage(s) to 0 across 1 file(s) scanned.
+    - note: no test selector in the 1 test file(s) scanned uses a value this patch changes.
+
+Escalations — cause, evidence, and what a triager does with it:
+  DMSMVR-4569 [REGRESSION-NOT-MEASURED] at step 11 (regression)
+    what : 6 regression result(s) remain unresolved: identity-ambiguous/button-name, identity-ambiguous/button-name, identity-ambiguous/region, identity-ambiguous/region, identity-ambiguous/region
+    do   : Not shipped. The scan found incomplete or missing coverage, not a proven violation. Resolve the uncertainty or record an explicit reviewed waiver, then re-run.
+  DMSMVR-5192 [FIX-REFUSED] at step 7 (fix)
+    what : the fixer refused: existing-behaviour: #t5192-nav already binds keydown. This transform only ADDS behaviour, and a second listener cannot undo what the first one does — both run. The defect here is wrong logic, not missing logic, and repairing it means rewriting a handler of unknown shape. Measured on DMSMVR-5192: injecting alongside the existing handler left focus escaping exactly as before while reporting success. [containers/react/src/fixtures/tickets.html: const root = document.getElementById('t5192-nav') … root.addEventListener('keydown' (variable)]
+    do   : A refusal is the product working. The baseline reproduced, so this ticket comes back with a verified defect and a stated reason no bounded transform covers it — that is a human fix, not a retry.
+    disp : ticket
+    why  : existing-behaviour: #t5192-nav already binds keydown. This transform only ADDS behaviour, and a second listener cannot undo what the first one does — both run. The defect here is wrong logic, not missing logic, and repairing it means rewriting a handler of unknown shape. Measured on DMSMVR-5192: injecting alongside the existing handler left focus escaping exactly as before while reporting success. [containers/react/src/fixtures/tickets.html: const root = document.getElementById('t5192-nav') … root.addEventListener('keydown' (variable)]
+    seen : baseline FAIL — boundary:fail
+  DMSMVR-5071 [FIX-REFUSED] at step 7 (fix)
+    what : the fixer refused: the fix is app-specific overlay state management — deciding *when* the overlay may tear down relative to the pointer sequence. No bounded pattern covers it, and a transform that guessed would be authoring logic, not applying a recipe.
+    do   : The refusal reason names no cause this build can classify, so who owns it is unknown: it may be an environment problem that never reached the code, or a considered no about this ticket. Read the reason below before routing it — and if it came from a fixer you own, render its cause as a leading [cause] so the next run classifies itself.
+    disp : null (unclassified)
+    why  : the fix is app-specific overlay state management — deciding *when* the overlay may tear down relative to the pointer sequence. No bounded pattern covers it, and a transform that guessed would be authoring logic, not applying a recipe.
+    seen : baseline FAIL — pointer:fail
+  DMSMVR-4584 [FIX-REFUSED] at step 7 (fix)
+    what : the fixer refused: a browser-supplied confirm() is not an element in the page, so there is nothing to focus-manage. The human fix replaces window.confirm with a new ConfirmDialog component across 14 files — that is a component being written, not a pattern being applied.
+    do   : The refusal reason names no cause this build can classify, so who owns it is unknown: it may be an environment problem that never reached the code, or a considered no about this ticket. Read the reason below before routing it — and if it came from a fixer you own, render its cause as a leading [cause] so the next run classifies itself.
+    disp : null (unclassified)
+    why  : a browser-supplied confirm() is not an element in the page, so there is nothing to focus-manage. The human fix replaces window.confirm with a new ConfirmDialog component across 14 files — that is a component being written, not a pattern being applied.
+    seen : baseline FAIL — trap:fail, esc:fail, restore:fail
+
+Params resolved against the live substrate (not caller-supplied):
+  DMSMVR-4209 count = 2 — counted 2 element(s) matching #t4209 .nutshell > div on the unpatched substrate
+
+6 PR-READY / 4 escalated / 0 false PASSes — expected 7 / 3 / 0 per eval/phase2/RESULTS.md

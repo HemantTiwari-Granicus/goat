@@ -1,0 +1,52 @@
+$ turbo run build
+• turbo 2.10.10
+
+   • Packages in scope: @wcag-bot/a11y-verify, @wcag-bot/aria-at-data, @wcag-bot/assertion-spec, @wcag-bot/at-vocab, @wcag-bot/cli, @wcag-bot/codemod, @wcag-bot/dossier, @wcag-bot/driver, @wcag-bot/eval-brief-lint, @wcag-bot/eval-diff-hygiene, @wcag-bot/eval-e2e, @wcag-bot/eval-fix-agent, @wcag-bot/eval-fix-round, @wcag-bot/eval-mosaic, @wcag-bot/eval-phase2, @wcag-bot/eval-phase3, @wcag-bot/eval-phase4, @wcag-bot/eval-phase5, @wcag-bot/eval-resolve-live, @wcag-bot/eval-review-ledger, @wcag-bot/eval-skills, @wcag-bot/eval-variance, @wcag-bot/fix-agent, @wcag-bot/gate0, @wcag-bot/inference, @wcag-bot/jira-adapter, @wcag-bot/job-report, @wcag-bot/ledger, @wcag-bot/mcp-server, @wcag-bot/project-profile, @wcag-bot/runner, @wcag-bot/scm-adapter, @wcag-bot/skills
+   • Running build in 33 packages
+   • Remote caching disabled
+
+@wcag-bot/job-report:build: cache hit, replaying logs 61aa8cc4f3f664f5
+@wcag-bot/job-report:build: $ tsc -p tsconfig.json
+@wcag-bot/at-vocab:build: cache hit, replaying logs cf83d78154ef8280
+@wcag-bot/ledger:build: cache hit, replaying logs a6fb102ffd836632
+@wcag-bot/at-vocab:build: $ tsc -p tsconfig.json
+@wcag-bot/ledger:build: $ tsc -p tsconfig.json
+@wcag-bot/dossier:build: cache hit, replaying logs 3b39a6aa67833831
+@wcag-bot/dossier:build: $ tsc -p tsconfig.json
+@wcag-bot/eval-review-ledger:build: cache hit, replaying logs eef76fff4fad2078
+@wcag-bot/aria-at-data:build: cache hit, replaying logs 38cd41e187a0f4dc
+@wcag-bot/assertion-spec:build: cache hit, replaying logs 7fb2833143d4f1cf
+@wcag-bot/project-profile:build: cache hit, replaying logs c7da8b24cac952fd
+@wcag-bot/eval-review-ledger:build: $ tsc -p tsconfig.json
+@wcag-bot/driver:build: cache hit, replaying logs 9401a55c174a22b0
+@wcag-bot/assertion-spec:build: $ tsc -p tsconfig.json
+@wcag-bot/aria-at-data:build: $ tsc -p tsconfig.json
+@wcag-bot/project-profile:build: $ tsc -p tsconfig.json
+@wcag-bot/driver:build: $ tsc -p tsconfig.json
+@wcag-bot/gate0:build: cache hit, replaying logs dd4834c5a8f432e1
+@wcag-bot/gate0:build: $ tsc -p tsconfig.json
+@wcag-bot/inference:build: cache hit, replaying logs 8f198a70ac246751
+@wcag-bot/inference:build: $ tsc -p tsconfig.json
+@wcag-bot/a11y-verify:build: cache hit, replaying logs b232abbe2fbcb852
+@wcag-bot/a11y-verify:build: $ tsc -p tsconfig.json
+@wcag-bot/runner:build: cache hit, replaying logs bc46ca5c156a6e22
+@wcag-bot/skills:build: cache hit, replaying logs 3fa1e48a78e150e6
+@wcag-bot/runner:build: $ tsc -p tsconfig.json
+@wcag-bot/mcp-server:build: cache hit, replaying logs 12fbd202d5edf659
+@wcag-bot/skills:build: $ tsc -p tsconfig.json
+@wcag-bot/mcp-server:build: $ tsc -p tsconfig.json
+@wcag-bot/scm-adapter:build: cache hit, replaying logs a6320f1c41e37f1e
+@wcag-bot/jira-adapter:build: cache hit, replaying logs d699eca352de4fca
+@wcag-bot/scm-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/jira-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/codemod:build: cache hit, replaying logs d968049f6545212a
+@wcag-bot/codemod:build: $ tsc -p tsconfig.json
+@wcag-bot/fix-agent:build: cache hit, replaying logs 5a49d83e3f70c650
+@wcag-bot/fix-agent:build: $ tsc -p tsconfig.json
+@wcag-bot/cli:build: cache hit, replaying logs 446bfe6652b34bfe
+@wcag-bot/cli:build: $ tsc -p tsconfig.json
+
+ Tasks:    20 successful, 20 total
+Cached:    20 cached, 20 total
+  Time:    19ms >>> FULL TURBO
+

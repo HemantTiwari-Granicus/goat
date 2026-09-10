@@ -9,14 +9,82 @@ says so at its top. Rewritten 2026-08-15 by merging the four queues that had acc
 stage of the loop, or strengthen the verifier/ledger? Anything else is drift.* The operational
 plan is the ten-ticket ladder in [ticket-calibration.md](./ticket-calibration.md).
 
-**The headline that still has not changed: the bot has fixed zero real open tickets.** Five
-sv-mosaic fixes were built and verified in the STABLE-5 run, but they are unreviewed, unpushed
-and un-QE'd, so the ledger denominator is zero. Every sequencing decision below is provisional
-until there is one.
+**The QE denominator remains zero.** Local bot-authored fixes and source/browser review are
+recorded in the dated sessions, including MOS-1910 below. They do not establish a human QE
+acceptance rate. Every sequencing decision below remains provisional until that evidence exists.
 
 ---
 
 ## Now
+
+**Screen-reader goal amendment — Shri, 2026-09-10:** explicitly target eliminating routine
+manual screen-reader verification, including QE checks for qualified scenarios, through
+source/artifact reconstruction plus independent automated reader calibration. This extends
+[North Star §§1, 4, 7](./north-star.md); today's vocabulary predictions do not acquire PASS
+authority. The [behavior work record](./research/2026-09-10-reader-behavior.md) records the first
+implementation: an offline, version- and command-scoped comparison of captured NVDA/JAWS/VoiceOver
+output, fresh JAWS payload extraction, and NVDA/WebKit/macOS resource inspection. Continue this
+within **M2/M3**, alongside M1's acceptance contract: command/state-aware scenarios → automated
+reader workers → held-out qualification → retire routine manual checks per supported profile.
+The existing native VoiceOver permission deferral remains in effect; source analysis and public
+recordings can proceed now.
+
+**Resumed resolution — Shri, 2026-09-10:** the
+[contrast resolution work](./history/sessions/2026-09-10-contrast-resolution.md) repaired
+implicit axe engine selection, missing engine bytes in verifier identity, and lost operational
+scan-error diagnostics. Independently reviewed source passed 72 uncached tasks and 3,317 tests
+across 171 files; all four instrument outcomes are preserved. A fresh host replay of the existing
+Mosaic fix proved baseline focus FAIL → candidate PASS, with no measured regression, under
+exact engine/source/spec identity. Aggregate readiness remains INCONCLUSIVE: one required
+Email contrast uncertainty and two anonymous contrast findings remain blocking. Fresh isolated
+project suites passed 725 baseline / 729 candidate tests; two earlier reused-worktree type-test
+timeouts remain recorded with unproven cause. No screenshot or target-specific exception was added.
+Native AT setup and publication remain deferred.
+
+**Initial calibration outcome — Shri, 2026-09-10, overnight:** the
+[Codex calibration campaign](./plans/2026-09-10-codex-ticket-calibration.md) produced local
+MOS-1910 commit `e10c23e4` through the actual bot. The focus assertion changes FAIL → PASS;
+host tests and independent interaction review pass. Required-scope axe contrast uncertainty
+persists identically on baseline and candidate, so overall readiness remains INCONCLUSIVE.
+The final combined validation passed 72 uncached tasks and 3,295 tests after the baseline test
+was made explicitly offline (DR-010). All four instrument results preserve the prior M0 outcome;
+the [session report](./history/sessions/2026-09-10-codex-calibration.md) retains failed runs,
+unknown test-triggered Cursor usage and final evidence. Local branches are preserved for
+review; no PR is authorized. Next measurement work is to resolve that baseline
+contrast limitation with independently calibrated evidence; it must not become a target
+exemption. Native VoiceOver capture remains deferred by the user. Versioned NVDA/JAWS source
+inspection is advisory and cannot replace actual speech evidence. M1–M5 below remains the
+broader reliability plan.
+
+**Current reliability work, 2026-09-10:** Shri requested a codebase review, stronger accessibility
+and screen reader gates, and capability-based model routing. Execute the
+[accessibility reliability plan](./plans/2026-09-09-accessibility-reliability-review.md) in this order:
+
+1. **M0, first repair batch locally validated:** regression accounting, simulator traversal,
+   adaptive contrast, and disclosure state/visibility corrections passed different-model review
+   and 72 fresh combined tasks. The [session record](./history/sessions/2026-09-10-capability-routed-m0.md)
+   retains the failed attempts and final evidence. Phase5 readiness moved from 7/10 to 6/10 because
+   one fixture lacks sufficient identity evidence; calibration false failures improved from 11/123
+   to 9/123, with false passes still 0/106. This is not completion of the entire reliability plan.
+2. **M1, next:** strengthen regression identity evidence, require complete ticket coverage, and
+   establish one acceptance service before expanding what the bot can declare verified.
+3. **M2–M5, planned:** structured screen reader scenarios, offline calibration, bounded issue
+   discovery, and operational completion, with the dependencies and completion conditions in the plan.
+
+Shri's question about removing a human from the loop is addressed in the plan's
+[unattended-operation clarification](./plans/2026-09-09-accessibility-reliability-review.md#unattended-operation--planning-clarification-2026-09-10).
+Implement M1's complete requirement contracts and shared acceptance entry point first, then
+bring queue/recovery work forward. Supported tickets may complete automatically; unresolved
+evidence must produce a durable parked outcome. Native-reader claims require actual worker
+observations. This planning direction does not change the current local-branch-only instruction
+or authorize removal of QE/publication policy.
+
+Astra plans and coordinates. Sol handles the verifier contract and escalated semantic work;
+Terra handles browser/state implementation; Luna handles bounded changes and routine checks.
+Use a different model for review and record the result as `intra-family`. This routing supersedes
+the older builder assignments below for this reliability campaign. Current work is local; the
+existing QE and publication gates still apply. Older dated queue statements below have not been
+revalidated by this review.
 
 **Rewritten 2026-08-16.** This queue is now the build list of
 [plans/2026-08-15-batch-two-headless.md](./plans/2026-08-15-batch-two-headless.md) §4 — the live plan

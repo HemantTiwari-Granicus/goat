@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
 import { pathToFileURL } from 'node:url';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +8,7 @@ import {
   createAriaSnapshotGate,
   createCdpAxTreeGate,
   createRulesGate,
+  createPinnedAxeBuilder,
   verify,
   formatFeedback,
   type PageSession,
@@ -214,12 +215,58 @@ describe('G2b — CDP accessibility tree', () => {
 });
 
 describe('G1 — axe', () => {
+  afterEach(async () => {
+    // The nested-stack calibration replaces the whole document. Restore the
+    // shared fixture so this production-path control cannot contaminate the
+    // pre-existing G1 and composed-gate cases below it.
+    await session.page.goto(FIXTURE);
+  });
+
+  const nestedStack = (effect: 'transform' | 'opacity', color: string, background: string) => `
+    <!doctype html><html lang="en"><head><title>axe stack</title></head><body>
+      <div style="position:relative;z-index:1;width:200px;height:100px">
+        <div style="position:absolute"><div style="${effect === 'transform' ? 'transform:translate3d(0,0,0)' : 'opacity:.99'}">
+          <span id="stack-target" style="background:${background};color:${color}">contrast text</span>
+        </div></div>
+      </div>
+    </body></html>`;
+
+  it('injects the direct engine bytes into the browser', async () => {
+    await session.page.setContent(nestedStack('transform', '#000', '#fff'));
+    const results = await createPinnedAxeBuilder(session.page).analyze();
+    expect(results.testEngine).toEqual({ name: 'axe-core', version: '4.13.0' });
+  });
+
+  it.each(['transform', 'opacity'] as const)(
+    'decides the upstream nested-%s high and low controls through G1',
+    async (effect) => {
+    const contrastSpec = specFor(
+      [{ kind: 'rule', id: 'contrast', engine: 'axe', ruleId: 'color-contrast' }],
+      '#stack-target',
+    );
+    await session.page.setContent(nestedStack(effect, '#000', '#fff'));
+    const high = await verify({ spec: contrastSpec, run: 'unpatched', gates: [createRulesGate(session)] });
+    expect(high.target.find((outcome) => outcome.assertionId === 'contrast')?.status).toBe('pass');
+    expect(high.gates.G1?.detail?.['axeEngine']).toMatchObject({ version: '4.13.0' });
+
+    await session.page.setContent(nestedStack(effect, '#000', '#111'));
+    const low = await verify({ spec: contrastSpec, run: 'unpatched', gates: [createRulesGate(session)] });
+    expect(low.target.find((outcome) => outcome.assertionId === 'contrast')?.status).toBe('fail');
+    expect(low.gates.G1?.detail?.['axeEngine']).toMatchObject({ version: '4.13.0' });
+    },
+  );
+
   it('detects the missing button name', async () => {
     const spec = specFor(
       [{ kind: 'rule', id: 'buttonName', engine: 'axe', ruleId: 'button-name' }],
       '.ribbon',
     );
     const result = await verify({ spec, run: 'unpatched', gates: [createRulesGate(session)] });
+    expect(result.gates.G1?.detail?.['axeEngine']).toMatchObject({
+      name: 'axe-core',
+      version: '4.13.0',
+      sourceSha256: expect.stringMatching(/^[0-9a-f]{64}$/),
+    });
     expect(result.verdict).toBe('FAIL');
     expect(result.gates.G1?.detail?.['violations']).toBeGreaterThan(0);
   });

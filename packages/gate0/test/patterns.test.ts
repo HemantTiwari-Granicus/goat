@@ -18,7 +18,7 @@ import {
 } from '../src/index.js';
 
 /**
- * The seven `pattern:` keys, attacked in the three directions
+ * The nine `pattern:` keys, attacked in the three directions
  * `a11y-verify/test/composites.test.ts` established for the gates:
  *
  *   compiles — a valid key + params produces exactly the assertion shape the
@@ -137,6 +137,28 @@ const EVAL_SET: readonly {
       },
     ],
   },
+  {
+    key: 'pattern:failed-submit-focuses-first-error',
+    params: {
+      form: '#form',
+      submit: '#save',
+      errorTarget: '#required-input',
+      orderedFields: '#form input',
+    },
+    expected: [
+      {
+        kind: 'behavior',
+        id: 'failed-submit-focus',
+        scenario: 'failed-submit-focuses-first-error',
+        params: {
+          form: '#form',
+          submit: '#save',
+          errorTarget: '#required-input',
+          orderedFields: '#form input',
+        },
+      },
+    ],
+  },
 ];
 
 /** Valid params for a template, synthesised from its declared param list. */
@@ -149,11 +171,11 @@ function validParams(name: string): PatternParams {
 }
 
 describe('the key space', () => {
-  it('carries exactly 23 act keys and 8 pattern keys', () => {
+  it('carries exactly 23 act keys and 9 pattern keys', () => {
     const keys = listKeys();
     expect(keys.filter((k) => k.key.startsWith('act:'))).toHaveLength(23);
-    expect(keys.filter((k) => k.key.startsWith('pattern:'))).toHaveLength(8);
-    expect(keys).toHaveLength(31);
+    expect(keys.filter((k) => k.key.startsWith('pattern:'))).toHaveLength(9);
+    expect(keys).toHaveLength(32);
   });
 
   it('names every pattern, and nothing else', () => {
@@ -162,6 +184,7 @@ describe('the key space', () => {
       'composite-arrow-boundary',
       'composite-arrow-traversal',
       'dialog-focus-management',
+      'failed-submit-focuses-first-error',
       'focus-moves-into-region-on-open',
       'generic-wrapper-has-no-aria-label',
       'keyboard-focus-exposes-tooltip',
@@ -241,9 +264,9 @@ describe('compiles — the eval set, verbatim', () => {
     expect(assertionsOf(key, params)).toEqual(expected);
   });
 
-  it('covers all eight patterns, so none is silently untested', () => {
-    expect(new Set(EVAL_SET.map((e) => e.key)).size).toBe(8);
-    expect(EVAL_SET).toHaveLength(8);
+  it('covers all nine patterns, so none is silently untested', () => {
+    expect(new Set(EVAL_SET.map((e) => e.key)).size).toBe(9);
+    expect(EVAL_SET).toHaveLength(9);
     expect(EVAL_SET.map((e) => e.key).sort()).toEqual(
       listPatterns().map((p) => `pattern:${p.name}`).sort(),
     );
@@ -264,6 +287,7 @@ describe('compiles — the eval set, verbatim', () => {
       'composite-arrow-traversal': '2.1.1',
       'composite-arrow-boundary': '2.4.3',
       'focus-moves-into-region-on-open': '2.4.3',
+      'failed-submit-focuses-first-error': '3.3.1',
       'dialog-focus-management': '2.4.3',
       'bypass-block-skip-link': '2.4.1',
       'generic-wrapper-has-no-aria-label': '1.3.1',
@@ -315,7 +339,7 @@ describe('compiles — the eval set, verbatim', () => {
 
   it('never claims ACT provenance for a pattern', () => {
     // An actRuleId on a pattern spec would make it look ACT-calibrated. None of
-    // these eight shapes appears in the 1,134-case corpus.
+    // these nine shapes appear in the 1,134-case corpus.
     for (const { key, params } of EVAL_SET) {
       const r = compile(key, params);
       expect(r.ok && r.spec.criterion.actRuleId, key).toBeUndefined();

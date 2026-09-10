@@ -1,0 +1,1912 @@
+{
+  "schema": "wcag.reader.mosaic-axe-stack-probe/v1",
+  "storyUrl": "http://127.0.0.1:10022/iframe.html?id=components-form--validators&viewMode=story",
+  "engines": {
+    "axe412": {
+      "version": "4.12.1",
+      "axe": {
+        "passes": [],
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": [
+              {
+                "target": [
+                  "#email-input"
+                ],
+                "any": [
+                  {
+                    "contrastRatio": 0,
+                    "fontSize": "12.0pt (16px)",
+                    "fontWeight": "normal",
+                    "messageKey": "bgOverlap",
+                    "expectedContrastRatio": "4.5:1"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "node": {
+        "value": "bad",
+        "ariaInvalid": "true",
+        "rect": {
+          "x": 24,
+          "y": 227,
+          "width": 450,
+          "height": 44,
+          "top": 227,
+          "right": 474,
+          "bottom": 271,
+          "left": 24
+        },
+        "active": true
+      },
+      "center": {
+        "x": 249,
+        "y": 249
+      },
+      "nativeStack": [
+        {
+          "id": "email-input",
+          "tag": "input",
+          "className": "MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input",
+          "ariaLabel": "Email"
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary Mui-error Mui-focused MuiInputBase-formControl css-x07yts-MuiInputBase-root-MuiOutlinedInput-root",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "MuiFormControl-root MuiTextField-root sc-tagGt iFBUxm css-1xp5r68-MuiFormControl-root-MuiTextField-root",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-sLsrW cbkNvJ Mos-FieldControl",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-kbousD kshazU",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-gfoqjU gnfOF",
+          "ariaLabel": null
+        },
+        {
+          "id": "email",
+          "tag": "div",
+          "className": "sc-eyvILF bXdWVk Mos-Field Mos-Field--text",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-kdBSHE elzSSP Mos-FormColumn",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-lcIPJf dKYrmx Mos-FormRow",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-fatcLE giJJSc",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-gFqAkO jTeiec",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-ikkxIz ehsHoD form-primary",
+          "ariaLabel": null
+        }
+      ],
+      "textStacks": [
+        [
+          {
+            "id": null,
+            "tag": "fieldset",
+            "className": "MuiOutlinedInput-notchedOutline css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline",
+            "ariaLabel": null
+          },
+          {
+            "id": "email-input",
+            "tag": "input",
+            "className": "MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input",
+            "ariaLabel": "Email"
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary Mui-error Mui-focused MuiInputBase-formControl css-x07yts-MuiInputBase-root-MuiOutlinedInput-root",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "MuiFormControl-root MuiTextField-root sc-tagGt iFBUxm css-1xp5r68-MuiFormControl-root-MuiTextField-root",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "sc-sLsrW cbkNvJ Mos-FieldControl",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "sc-kbousD kshazU",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "sc-gfoqjU gnfOF",
+            "ariaLabel": null
+          },
+          {
+            "id": "email",
+            "tag": "div",
+            "className": "sc-eyvILF bXdWVk Mos-Field Mos-Field--text",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "sc-kdBSHE elzSSP Mos-FormColumn",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "sc-lcIPJf dKYrmx Mos-FormRow",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "sc-fatcLE giJJSc",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "sc-gFqAkO jTeiec",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "sc-ikkxIz ehsHoD form-primary",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "form",
+            "className": "sc-fPXMVh bvAoOK",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "sc-eldPxw kRgGTX Mos-Form",
+            "ariaLabel": "Validators story"
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "",
+            "ariaLabel": null
+          },
+          {
+            "id": "storybook-root",
+            "tag": "div",
+            "className": "",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "body",
+            "className": "sb-main-fullscreen sb-show-main",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "html",
+            "className": "",
+            "ariaLabel": null
+          }
+        ]
+      ],
+      "elementStack": [
+        {
+          "id": null,
+          "tag": "fieldset",
+          "className": "MuiOutlinedInput-notchedOutline css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline",
+          "ariaLabel": null
+        },
+        {
+          "id": "email-input",
+          "tag": "input",
+          "className": "MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input",
+          "ariaLabel": "Email"
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary Mui-error Mui-focused MuiInputBase-formControl css-x07yts-MuiInputBase-root-MuiOutlinedInput-root",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "MuiFormControl-root MuiTextField-root sc-tagGt iFBUxm css-1xp5r68-MuiFormControl-root-MuiTextField-root",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-sLsrW cbkNvJ Mos-FieldControl",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-kbousD kshazU",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-gfoqjU gnfOF",
+          "ariaLabel": null
+        },
+        {
+          "id": "email",
+          "tag": "div",
+          "className": "sc-eyvILF bXdWVk Mos-Field Mos-Field--text",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-kdBSHE elzSSP Mos-FormColumn",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-lcIPJf dKYrmx Mos-FormRow",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-fatcLE giJJSc",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-gFqAkO jTeiec",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-ikkxIz ehsHoD form-primary",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "form",
+          "className": "sc-fPXMVh bvAoOK",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-eldPxw kRgGTX Mos-Form",
+          "ariaLabel": "Validators story"
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "",
+          "ariaLabel": null
+        },
+        {
+          "id": "storybook-root",
+          "tag": "div",
+          "className": "",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "body",
+          "className": "sb-main-fullscreen sb-show-main",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "html",
+          "className": "",
+          "ariaLabel": null
+        }
+      ],
+      "backgroundStack": null,
+      "bgReason": "bgOverlap",
+      "ancestors": [
+        {
+          "node": {
+            "id": "email-input",
+            "tag": "input",
+            "className": "MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input",
+            "ariaLabel": "Email"
+          },
+          "style": {
+            "display": "block",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary Mui-error Mui-focused MuiInputBase-formControl css-x07yts-MuiInputBase-root-MuiOutlinedInput-root",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "flex",
+            "position": "relative",
+            "zIndex": "2",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "MuiFormControl-root MuiTextField-root sc-tagGt iFBUxm css-1xp5r68-MuiFormControl-root-MuiTextField-root",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "flex",
+            "position": "relative",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "sc-sLsrW cbkNvJ Mos-FieldControl",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "flex",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "sc-kbousD kshazU",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "block",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "sc-gfoqjU gnfOF",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "flex",
+            "position": "relative",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": "email",
+            "tag": "div",
+            "className": "sc-eyvILF bXdWVk Mos-Field Mos-Field--text",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "flex",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "sc-kdBSHE elzSSP Mos-FormColumn",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "flex",
+            "position": "relative",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "sc-lcIPJf dKYrmx Mos-FormRow",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "grid",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "sc-fatcLE giJJSc",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "grid",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "sc-gFqAkO jTeiec",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "block",
+            "position": "relative",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgb(252, 252, 253)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "sc-ikkxIz ehsHoD form-primary",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "flex",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "form",
+            "className": "sc-fPXMVh bvAoOK",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "flex",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "sc-eldPxw kRgGTX Mos-Form",
+            "ariaLabel": "Validators story"
+          },
+          "style": {
+            "display": "flex",
+            "position": "relative",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "block",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": "storybook-root",
+            "tag": "div",
+            "className": "",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "block",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "body",
+            "className": "sb-main-fullscreen sb-show-main",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "block",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "html",
+            "className": "",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "block",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        }
+      ]
+    },
+    "axe413": {
+      "version": "4.13.0",
+      "axe": {
+        "passes": [],
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "nodes": [
+              {
+                "target": [
+                  "#email-input"
+                ],
+                "any": [
+                  {
+                    "contrastRatio": 0,
+                    "fontSize": "12.0pt (16px)",
+                    "fontWeight": "normal",
+                    "messageKey": "bgOverlap",
+                    "expectedContrastRatio": "4.5:1"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "node": {
+        "value": "bad",
+        "ariaInvalid": "true",
+        "rect": {
+          "x": 24,
+          "y": 227,
+          "width": 450,
+          "height": 44,
+          "top": 227,
+          "right": 474,
+          "bottom": 271,
+          "left": 24
+        },
+        "active": true
+      },
+      "center": {
+        "x": 249,
+        "y": 249
+      },
+      "nativeStack": [
+        {
+          "id": "email-input",
+          "tag": "input",
+          "className": "MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input",
+          "ariaLabel": "Email"
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary Mui-error Mui-focused MuiInputBase-formControl css-x07yts-MuiInputBase-root-MuiOutlinedInput-root",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "MuiFormControl-root MuiTextField-root sc-tagGt iFBUxm css-1xp5r68-MuiFormControl-root-MuiTextField-root",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-sLsrW cbkNvJ Mos-FieldControl",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-kbousD kshazU",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-gfoqjU gnfOF",
+          "ariaLabel": null
+        },
+        {
+          "id": "email",
+          "tag": "div",
+          "className": "sc-eyvILF bXdWVk Mos-Field Mos-Field--text",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-kdBSHE elzSSP Mos-FormColumn",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-lcIPJf dKYrmx Mos-FormRow",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-fatcLE giJJSc",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-gFqAkO jTeiec",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-ikkxIz ehsHoD form-primary",
+          "ariaLabel": null
+        }
+      ],
+      "textStacks": [
+        [
+          {
+            "id": null,
+            "tag": "fieldset",
+            "className": "MuiOutlinedInput-notchedOutline css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline",
+            "ariaLabel": null
+          },
+          {
+            "id": "email-input",
+            "tag": "input",
+            "className": "MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input",
+            "ariaLabel": "Email"
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary Mui-error Mui-focused MuiInputBase-formControl css-x07yts-MuiInputBase-root-MuiOutlinedInput-root",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "MuiFormControl-root MuiTextField-root sc-tagGt iFBUxm css-1xp5r68-MuiFormControl-root-MuiTextField-root",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "sc-sLsrW cbkNvJ Mos-FieldControl",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "sc-kbousD kshazU",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "sc-gfoqjU gnfOF",
+            "ariaLabel": null
+          },
+          {
+            "id": "email",
+            "tag": "div",
+            "className": "sc-eyvILF bXdWVk Mos-Field Mos-Field--text",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "sc-kdBSHE elzSSP Mos-FormColumn",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "sc-lcIPJf dKYrmx Mos-FormRow",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "sc-fatcLE giJJSc",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "sc-gFqAkO jTeiec",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "sc-ikkxIz ehsHoD form-primary",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "form",
+            "className": "sc-fPXMVh bvAoOK",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "sc-eldPxw kRgGTX Mos-Form",
+            "ariaLabel": "Validators story"
+          },
+          {
+            "id": null,
+            "tag": "div",
+            "className": "",
+            "ariaLabel": null
+          },
+          {
+            "id": "storybook-root",
+            "tag": "div",
+            "className": "",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "body",
+            "className": "sb-main-fullscreen sb-show-main",
+            "ariaLabel": null
+          },
+          {
+            "id": null,
+            "tag": "html",
+            "className": "",
+            "ariaLabel": null
+          }
+        ]
+      ],
+      "elementStack": [
+        {
+          "id": null,
+          "tag": "fieldset",
+          "className": "MuiOutlinedInput-notchedOutline css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline",
+          "ariaLabel": null
+        },
+        {
+          "id": "email-input",
+          "tag": "input",
+          "className": "MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input",
+          "ariaLabel": "Email"
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary Mui-error Mui-focused MuiInputBase-formControl css-x07yts-MuiInputBase-root-MuiOutlinedInput-root",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "MuiFormControl-root MuiTextField-root sc-tagGt iFBUxm css-1xp5r68-MuiFormControl-root-MuiTextField-root",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-sLsrW cbkNvJ Mos-FieldControl",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-kbousD kshazU",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-gfoqjU gnfOF",
+          "ariaLabel": null
+        },
+        {
+          "id": "email",
+          "tag": "div",
+          "className": "sc-eyvILF bXdWVk Mos-Field Mos-Field--text",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-kdBSHE elzSSP Mos-FormColumn",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-lcIPJf dKYrmx Mos-FormRow",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-fatcLE giJJSc",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-gFqAkO jTeiec",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-ikkxIz ehsHoD form-primary",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "form",
+          "className": "sc-fPXMVh bvAoOK",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "sc-eldPxw kRgGTX Mos-Form",
+          "ariaLabel": "Validators story"
+        },
+        {
+          "id": null,
+          "tag": "div",
+          "className": "",
+          "ariaLabel": null
+        },
+        {
+          "id": "storybook-root",
+          "tag": "div",
+          "className": "",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "body",
+          "className": "sb-main-fullscreen sb-show-main",
+          "ariaLabel": null
+        },
+        {
+          "id": null,
+          "tag": "html",
+          "className": "",
+          "ariaLabel": null
+        }
+      ],
+      "backgroundStack": null,
+      "bgReason": "bgOverlap",
+      "ancestors": [
+        {
+          "node": {
+            "id": "email-input",
+            "tag": "input",
+            "className": "MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input",
+            "ariaLabel": "Email"
+          },
+          "style": {
+            "display": "block",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary Mui-error Mui-focused MuiInputBase-formControl css-x07yts-MuiInputBase-root-MuiOutlinedInput-root",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "flex",
+            "position": "relative",
+            "zIndex": "2",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "MuiFormControl-root MuiTextField-root sc-tagGt iFBUxm css-1xp5r68-MuiFormControl-root-MuiTextField-root",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "flex",
+            "position": "relative",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "sc-sLsrW cbkNvJ Mos-FieldControl",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "flex",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "sc-kbousD kshazU",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "block",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "sc-gfoqjU gnfOF",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "flex",
+            "position": "relative",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": "email",
+            "tag": "div",
+            "className": "sc-eyvILF bXdWVk Mos-Field Mos-Field--text",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "flex",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "sc-kdBSHE elzSSP Mos-FormColumn",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "flex",
+            "position": "relative",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "sc-lcIPJf dKYrmx Mos-FormRow",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "grid",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "sc-fatcLE giJJSc",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "grid",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "sc-gFqAkO jTeiec",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "block",
+            "position": "relative",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgb(252, 252, 253)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "sc-ikkxIz ehsHoD form-primary",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "flex",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "form",
+            "className": "sc-fPXMVh bvAoOK",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "flex",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "sc-eldPxw kRgGTX Mos-Form",
+            "ariaLabel": "Validators story"
+          },
+          "style": {
+            "display": "flex",
+            "position": "relative",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "block",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "div",
+            "className": "",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "block",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": "storybook-root",
+            "tag": "div",
+            "className": "",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "block",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "body",
+            "className": "sb-main-fullscreen sb-show-main",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "block",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        },
+        {
+          "node": {
+            "id": null,
+            "tag": "html",
+            "className": "",
+            "ariaLabel": null
+          },
+          "style": {
+            "display": "block",
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "backgroundColor": "rgba(0, 0, 0, 0)",
+            "backgroundImage": "none"
+          },
+          "pseudo": [
+            {
+              "name": ":before",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            },
+            {
+              "name": ":after",
+              "content": "none",
+              "display": "inline",
+              "position": "static",
+              "backgroundColor": "rgba(0, 0, 0, 0)"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

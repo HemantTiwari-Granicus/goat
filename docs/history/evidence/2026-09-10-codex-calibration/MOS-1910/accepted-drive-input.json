@@ -1,0 +1,15 @@
+{
+  "key": "pattern:failed-submit-focuses-first-error",
+  "target": "#email-input",
+  "asserts": "After the named form fails validation on submit, the first invalid field in the named ordered field set receives programmatic focus.",
+  "derivedFrom": "classify-attempt-04-result.json",
+  "classifierResultSha256": "29885e99e29abf865e157a7455d2f600f34613b863f169e2facac8186af42f4c",
+  "parameterOrigin": "parameter-facts",
+  "parameterFactsSha256": "2d42e32e71facabdb394aa6c7fb6040d6b8ef4b8f8bab87e12da98e88413d20c",
+  "derivation": {
+    "key": "prediction.key",
+    "target": "prediction.params.errorTarget",
+    "asserts": "catalogue entry for prediction.key"
+  },
+  "acceptanceBoundary": "Focus behavior only. Error wording, live-region output, and real screen-reader speech remain unverified."
+}

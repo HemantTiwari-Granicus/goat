@@ -1,0 +1,100 @@
+{
+  "capturedAt": "2026-09-10",
+  "ticket": {
+    "key": "MOS-1910",
+    "title": "Form: focus first errored field (inputRef) when moveToError fires on submit failure",
+    "project": "MOS",
+    "type": "Story",
+    "status": "Ready",
+    "statusCategory": "To Do",
+    "assignee": null,
+    "reporter": "Anthony Glazebrook",
+    "priority": "High",
+    "labels": ["apex-wcag-blocker"],
+    "resolution": null,
+    "resolutionDate": null,
+    "created": "2026-04-16T22:16:41.983+0000",
+    "updated": "2026-08-31T09:12:33.459+0000",
+    "component": "Form",
+    "description": "When a user submits a form with validation errors, the Form component scrolls the first errored field into view but does not move keyboard focus to it. Screen reader users never hear the error announced, and keyboard users must Tab backwards from the Submit button to find the problem.\n\nThis breaks WCAG SC 3.3.1 Error Identification (Level A). The supporting technique (SCR32) requires programmatic focus movement to the errored field or an error summary so assistive technology can announce it immediately.\n\nThe fix is a one-line addition to the moveToError useEffect in Form.tsx. After the existing scrollTo call, call mount.inputRef?.focus(). A window.requestAnimationFrame wrapper (matching the pattern already used in the autoFocus effect) should be used to ensure the scroll animation does not race with the focus call.\n\nFile to change:\n  containers/mosaic/src/components/Form/Form.tsx\n  Inside the useEffect that checks moveToError (around line 104–132), after scrollTo({ target: mount.fieldRef }), add:\n    window.requestAnimationFrame(() => { mount.inputRef?.focus(); });\n\nThis change benefits every Form consumer automatically. No Apex-side changes are needed if this is implemented in Mosaic.\n\nReference: DMSMVR-4203"
+  },
+  "comments": [
+    {
+      "id": "3293189",
+      "author": "Shri GOPAL SHAH",
+      "created": "2026-08-31T08:41:23.376+0000",
+      "body": "*Backlog refinement — 2026-08-31 — Apex WCAG blocker batch*\n\n*Sequence position:* 4 of 7 — Form bundle with MOS-1911 (4 pts combined).\n\n*Unblocks:* Contributes to DMSMVR-4203 (Ready, 1 pt). That Apex ticket needs BOTH this and MOS-1911 — finishing either one alone releases nothing.\n\n*Sequencing / conflicts:* Linked as relates to MOS-1911. Different files (Form.tsx effect vs. SideNav types/props), so they can run in parallel, but ship them in the same sv-mosaic release or DMSMVR-4203 stays blocked.\n\n*Acceptance criteria*\n# In the {{moveToError}} useEffect in Form/Form.tsx (around lines 104-132), after {{scrollTo({ target: mount.fieldRef })}}, focus moves programmatically: {{window.requestAnimationFrame(() => { mount.inputRef?.focus(); });}}\n# The requestAnimationFrame wrapper matches the existing autoFocus effect so the focus call does not race the scroll animation.\n# On a failed submit, a screen reader announces the first errored field; a keyboard user does not have to Tab backwards from Submit.\n# Satisfies WCAG technique SCR32. No Apex-side change required.\n\nBatch context: this ticket is one of 12 sv-mosaic tickets that block a [High] severity Apex (DMSMVR) accessibility ticket. None can be worked around on the Apex side; the fix reaches Apex only through a version bump of @simpleview/sv-mosaic (Apex currently pins 46.1.0).\nQuery the whole batch with: {{project = MOS AND labels = apex-wcag-blocker}}\nPriority raised Medium -> High to reflect the blocked Apex work. Epic: MOS-1721."
+    }
+  ],
+  "links": [
+    {"id": "1870660", "type": "Blocks", "direction": "outward", "key": "DMSMVR-4203", "summary": "[High] Screen Reader - Accounts > Create New > Account Details", "status": "Ready"},
+    {"id": "1870658", "type": "Mentions", "direction": "outward", "key": "DMSMVR-4203", "summary": "[High] Screen Reader - Accounts > Create New > Account Details", "status": "Ready"},
+    {"id": "1878834", "type": "Mentions", "direction": "inward", "key": "MOS-1721", "summary": "Improve Accessibility of Mosaic UI components", "status": "DEFINITION"},
+    {"id": "2119105", "type": "Relates", "direction": "inward", "key": "MOS-1911", "summary": "SideNav: add aria-label prop so the <nav> landmark has an accessible name", "status": "Ready"}
+  ],
+  "changelog": {
+    "total": 14,
+    "events": [
+      {"id": "17854507", "created": "2026-04-16T22:16:42.146+0000", "changes": [{"field": "Link", "from": null, "to": "DMSMVR-4203", "toString": "This issue mentions DMSMVR-4203"}]},
+      {"id": "17854509", "created": "2026-04-16T22:16:43.733+0000", "changes": [{"field": "status", "from": "Open", "to": "DEFINITION"}]},
+      {"id": "17854513", "created": "2026-04-16T22:16:57.739+0000", "changes": [{"field": "Link", "from": null, "to": "DMSMVR-4203", "toString": "This issue blocks DMSMVR-4203"}]},
+      {"id": "17856992", "created": "2026-04-17T07:50:56.111+0000", "changes": [{"field": "Epic Link", "from": null, "to": "MOS-1721"}]},
+      {"id": "17857042", "created": "2026-04-17T07:52:58.991+0000", "changes": [{"field": "Granicus Products", "from": null, "to": "CRM APEX"}]},
+      {"id": "17906078", "created": "2026-04-22T09:00:37.884+0000", "changes": [{"field": "Component", "from": null, "to": "Form"}]},
+      {"id": "17931519", "created": "2026-04-24T09:41:02.702+0000", "changes": [{"field": "Story Points", "from": null, "to": "2"}]},
+      {"id": "17931522", "created": "2026-04-24T09:41:05.966+0000", "changes": [{"field": "Link", "from": null, "to": "MOS-1721", "toString": "This issue is mentioned by MOS-1721"}]},
+      {"id": "17931796", "created": "2026-04-24T10:51:41.779+0000", "changes": [{"field": "issuetype", "from": "Task", "to": "Story"}, {"field": "Test Execution Defects", "from": "", "to": ""}, {"field": "Test Plan", "from": "", "to": ""}, {"field": "Test Plan Root Folders Custom Field", "from": "", "to": ""}, {"field": "Test Plans associated with a Test", "from": "", "to": ""}, {"field": "Tests associated with a Test Plan", "from": "", "to": ""}, {"field": "Tests association with a Pre-Condition", "from": "", "to": ""}, {"field": "Test Sets association with a Test", "from": "", "to": ""}]},
+      {"id": "20177765", "created": "2026-08-31T08:36:03.001+0000", "changes": [{"field": "labels", "from": "", "to": "apex-wcag-blocker"}, {"field": "priority", "from": "Medium", "to": "High"}]},
+      {"id": "20176946", "created": "2026-08-31T08:37:07.835+0000", "changes": [{"field": "Link", "from": null, "to": "MOS-1911", "toString": "This issue relates to MOS-1911"}]},
+      {"id": "20177310", "created": "2026-08-31T08:37:31.602+0000", "changes": [{"field": "status", "from": "DEFINITION", "to": "Planning"}]},
+      {"id": "20178668", "created": "2026-08-31T09:06:24.276+0000", "changes": [{"field": "Rank", "from": "", "to": "Ranked lower"}]},
+      {"id": "20179273", "created": "2026-08-31T09:12:33.459+0000", "changes": [{"field": "status", "from": "Planning", "to": "Ready"}]}
+    ]
+  },
+  "developmentStatus": {
+    "pullRequests": {"open": 0, "merged": 0, "declined": 0, "total": 0},
+    "reviews": {"count": 0},
+    "builds": {"count": 0, "failed": 0, "successful": 0},
+    "repositoryCommits": {"count": 0},
+    "branches": {"count": 0},
+    "isStale": true
+  },
+  "repoChecks": {
+    "githubSearch": {"query": "repo:simpleviewinc/sv-mosaic MOS-1910 type:pr", "totalCount": 0},
+    "targetBranchesMatchingMOS1910": [],
+    "targetWorktreesMatchingMOS1910": [],
+    "targetRemote": "git@github.com:simpleviewinc/sv-mosaic.git",
+    "targetDefaultBranch": "develop",
+    "targetDevelopSha": "d088069214f0b70e2fdd34b506132b81d180d401",
+    "targetDevelopRefVerifiedBy": "gh-axi api /repos/simpleviewinc/sv-mosaic/git/ref/heads/develop",
+    "targetCheckout": {"branch": "MOS-1914-instructiontext-aria-describedby", "head": "e821ba23e0d72ad61ac88fd4632573a08f3d5c50", "dirty": false},
+    "freshTargetBranch": {"branch": "MOS-1910-codex-calibration-2026-09-10", "base": "origin/develop", "baseSha": "d088069214f0b70e2fdd34b506132b81d180d401", "worktree": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10"},
+    "botCheckout": {"branch": "work/codex-calibration-2026-09-10", "startingHead": "46a021ee970278477d62091505fe0e6244f0cdb8", "startingStatus": "dirty pre-existing workspace preserved"}
+  },
+  "acceptanceAssessment": {
+    "story": "components-form--validators",
+    "sourceWorktree": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10",
+    "sourceSha": "d088069214f0b70e2fdd34b506132b81d180d401",
+    "buildCommand": "pnpm --filter @simpleview/sv-mosaic build:esm",
+    "storybookCommand": "pnpm --filter @simpleview/sv-mosaic-storybook exec storybook dev -p 10002 --ci --no-open",
+    "storybookPid": 82717,
+    "rawObservation": "docs/history/evidence/2026-09-10-codex-calibration/mosaic-baseline-fresh-observation.json",
+    "selectorContract": "docs/history/evidence/2026-09-10-codex-calibration/mosaic-baseline-selector-contract.json",
+    "setupReplay": "docs/history/evidence/2026-09-10-codex-calibration/setup-fill-replay-observation.json",
+    "provenanceNote": "Earlier preliminary run at port 10001 served the original MOS-1914 checkout; fresh MOS-1910 d088 rerun is the authoritative current-develop baseline.",
+    "selectors": {"form": "form", "required": "#required-input", "email": "#email-input", "submit": "form button[aria-label=\"Save\"]", "orderedFields": "form input:not([aria-hidden=\"true\"])"},
+    "emptySubmit": {"setup": [], "action": "mouse click form button[aria-label=\"Save\"]", "expectedFirstError": "#required-input", "expectedFocus": "#required-input"},
+    "invalidFieldSubmit": {"setup": ["fill #required-input with ok", "fill #email-input with bad", "focus form button[aria-label=\"Save\"]"], "action": "keyboard Enter on focused Save", "expectedFirstError": "#email-input", "expectedFocus": "#email-input"},
+    "baselineObservation": "Both cases leave Save as document.activeElement on origin/develop; the relevant moveToError effect only scrolls fieldRef.",
+    "positiveControl": "components-form--quick-submit focuses First Name via existing autoFocus behavior.",
+    "criterionBoundary": "Focus and aria-invalid exposure are browser-measurable. Full SC 3.3.1/SCR32 error identification and speech announcement require text/error and independent screen-reader verification; focus PASS alone is insufficient.",
+    "driverBlocker": "The catalogue key and behavior gate now exist. AssertionSpec setup has a bounded fill step for the differing invalid-field case; the compiled spec must carry Required=ok, Email=bad, then focus Save before the gate submits, because G6 rejects stale target focus. The gate provides submit and exact activeElement checking. No static selector should be invented."
+  },
+  "sourceCommands": [
+    "docs/history/evidence/2026-09-10-codex-calibration/intake/MOS-1910-live-jira-raw.txt (fresh raw Jira API response captured by root)",
+    "atl-axi issue view MOS-1910 --full --comments 100",
+    "atl-axi api jira GET /rest/api/2/issue/MOS-1910 --query {expand:changelog,fields:summary,status,assignee,resolution,resolutiondate,labels,description,comment,issuelinks,created,updated,components,customfield_15450}",
+    "gh-axi api /search/issues --field q='repo:simpleviewinc/sv-mosaic MOS-1910 type:pr'",
+    "gh-axi api /repos/simpleviewinc/sv-mosaic/git/ref/heads/develop"
+  ]
+}

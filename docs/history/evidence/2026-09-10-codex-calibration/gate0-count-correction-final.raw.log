@@ -1,0 +1,11 @@
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/gate0
+
+ ✓ test/dead-assistive-tech-lane.test.ts (2 tests) 11ms
+ ✓ test/patterns.test.ts (77 tests) 15ms
+
+ Test Files  2 passed (2)
+      Tests  79 passed (79)
+   Start at  06:08:36
+   Duration  704ms (transform 106ms, setup 0ms, collect 246ms, tests 26ms, environment 0ms, prepare 154ms)
+

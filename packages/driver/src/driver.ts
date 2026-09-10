@@ -164,6 +164,7 @@ export class TicketDriver {
   #slots: SlotStore = {};
   #completed = new Set<StageName>();
   #iteration = 0;
+  #fixCallsStarted = 0;
   #prReworkRounds = 0;
   #qeCycles = 0;
   #lastFailingCount: number | null = null;
@@ -264,6 +265,14 @@ export class TicketDriver {
     // never made — the throw propagates and the driver escalates.
     const reservation = this.#ledger.reserve(kind, estimate);
 
+    // A fixer call is spent once it starts, even if the process is cancelled,
+    // killed, or throws before producing telemetry. Persist that fact before
+    // invocation so resume cannot grant it again.
+    if (kind === 'fix') {
+      this.#fixCallsStarted += 1;
+      await this.#save();
+    }
+
     let result: T | undefined;
     let threw = false;
     let thrown: unknown;
@@ -324,6 +333,13 @@ export class TicketDriver {
     this.#state = cp.state;
     this.#completed = new Set(cp.completedStages);
     this.#iteration = cp.iteration;
+    this.#fixCallsStarted = cp.fixCallsStarted;
+    if (cp.maxFixCalls !== this.#config.maxFixCalls) {
+      throw new InvalidConfigError(
+        `checkpoint maxFixCalls ${cp.maxFixCalls} does not match configured maxFixCalls ${this.#config.maxFixCalls}; ` +
+          'the persisted fixer-call ceiling cannot change on resume',
+      );
+    }
     this.#prReworkRounds = cp.prReworkRounds;
     this.#qeCycles = cp.qeCycles;
     this.#lastFailingCount = cp.lastFailingCount;
@@ -346,6 +362,8 @@ export class TicketDriver {
       state: this.#state,
       completedStages: [...this.#completed],
       iteration: this.#iteration,
+      fixCallsStarted: this.#fixCallsStarted,
+      maxFixCalls: this.#config.maxFixCalls,
       lastFailingCount: this.#lastFailingCount,
       prReworkRounds: this.#prReworkRounds,
       qeCycles: this.#qeCycles,
@@ -582,9 +600,14 @@ export class TicketDriver {
   // --- FIXING -------------------------------------------------------------
 
   async #stepFix(): Promise<void> {
-    // Iteration cap, enforced by the driver, never by the model.
+    // Completed iterations and started fixer calls are separate bounds. A
+    // cancelled fixer never completes an iteration, but still consumes a call.
     if (this.#iteration >= ITERATION_CAP) {
       await this.#transition('iteration-cap-hit');
+      return;
+    }
+    if (this.#fixCallsStarted >= this.#config.maxFixCalls) {
+      await this.#transition('fix-call-cap-hit');
       return;
     }
 

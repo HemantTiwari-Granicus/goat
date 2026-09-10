@@ -1,0 +1,54 @@
+{
+  "attempt": 2,
+  "commandFile": "classify-attempt-02-command.txt",
+  "stdoutFile": "classify-attempt-02-stdout.json",
+  "canonicalResultFile": "classify-result.json",
+  "stderrFile": "classify-attempt-02-stderr.log",
+  "exitCodeFile": "classify-attempt-02-exit-code.txt",
+  "exitCode": 0,
+  "status": "accepted",
+  "accepted": true,
+  "prediction": {
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "no-key: The ticket reports that focus does not move programmatically to the first errored form field after failed submission, preventing immediate error identification and announcement. No catalogue key expresses focus movement to an errored field or form-error identification.",
+    "abstainKey": "abstain:no-key",
+    "abstentionCode": "no-key"
+  },
+  "provider": "codex-cli",
+  "requestedModel": "gpt-5.6-sol",
+  "providerIdentity": {
+    "binary": "codex",
+    "absolutePath": "/opt/homebrew/Caskroom/codex/0.153.4/bin/codex",
+    "version": "codex-cli 0.153.4",
+    "capturedAt": "2026-09-09T21:40:30.993Z"
+  },
+  "accounting": {
+    "kind": "model-calls",
+    "model": "codex",
+    "invocations": 1,
+    "telemetry": {
+      "rawTokens": {
+        "status": "measured",
+        "value": {
+          "inputTokens": 14999,
+          "outputTokens": 79,
+          "cacheReadTokens": 10624,
+          "cacheWriteTokens": 0
+        }
+      },
+      "costUsd": {
+        "status": "unavailable",
+        "value": "unmeasured",
+        "measuredValue": 0,
+        "unmeasuredSegments": 1,
+        "reasons": [
+          "codex CLI JSONL does not publish USD cost"
+        ]
+      }
+    }
+  },
+  "rawProviderTranscript": "not exposed by public wcag classify; stdout is the parsed public result; no non-public bypass used",
+  "retryAuthorization": "single final retry; no further classifier retries authorized"
+}

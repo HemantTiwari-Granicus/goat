@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-09-10",
+  "task": "bounded read-only G5 frame propagation observation",
+  "replay": "g5-sandboxed-srcdoc-frame-20260910.mjs",
+  "candidateObservationBoundMs": 45000,
+  "result": "completed",
+  "baseline": {
+    "elapsedMs": 227,
+    "findings": ["page-has-heading-one at html"],
+    "incomplete": [],
+    "scanError": null,
+    "scopeMatched": 1,
+    "outsideElements": 4,
+    "totalElements": 6
+  },
+  "candidate": {
+    "elapsedMs": 29994,
+    "findings": ["page-has-heading-one at html"],
+    "incomplete": [
+      {
+        "ruleId": "frame-tested",
+        "reason": "coverage-gap",
+        "fingerprint": "iframe \"unscannable\" (frame-tested)",
+        "inTargetScope": true
+      }
+    ],
+    "scanError": null,
+    "scopeMatched": 1,
+    "outsideElements": 4,
+    "totalElements": 7
+  },
+  "g5": {
+    "elapsedMs": 8686,
+    "status": "inconclusive",
+    "regression": {
+      "measured": false,
+      "newViolations": [],
+      "unresolvedIncomplete": ["coverage-gap: frame-tested at iframe \"unscannable\" (frame-tested)"],
+      "baselineLimitations": ["identity-ambiguous: page-has-heading-one at html"]
+    }
+  },
+  "mosaic": {
+    "measured": true,
+    "regressed": false,
+    "newFindings": [],
+    "newIncomplete": ["coverage-gap: frame-tested at iframe \"unscannable\" (frame-tested)"],
+    "baselineLimitations": ["identity-ambiguous: page-has-heading-one at html"]
+  },
+  "interpretation": "The sandboxed srcdoc candidate did not time out at 45 seconds; it completed in about 30 seconds. G5 correctly keeps the required frame coverage gap as unmeasured uncertainty and creates no synthetic violation. Mosaic comparison exposes the same unresolved coverage result. This observation does not establish a general iframe completion bound."
+}

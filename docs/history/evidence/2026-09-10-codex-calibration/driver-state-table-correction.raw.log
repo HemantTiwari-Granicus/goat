@@ -1,0 +1,10 @@
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/driver
+
+ ✓ test/states.test.ts (14 tests) 2ms
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  06:05:20
+   Duration  283ms (transform 79ms, setup 0ms, collect 97ms, tests 2ms, environment 0ms, prepare 67ms)
+

@@ -16,12 +16,12 @@ import {
  * namespace is a key the prompt advertises and the validator accepts.
  */
 describe('the namespace', () => {
-  it('is 23 act + 8 pattern + 3 abstain = 34', () => {
+  it('is 23 act + 9 pattern + 3 abstain = 35', () => {
     const by = (f: string) => CATALOGUE.filter((e) => e.family === f).length;
     expect(by('act')).toBe(23);
-    expect(by('pattern')).toBe(8);
+    expect(by('pattern')).toBe(9);
     expect(by('abstain')).toBe(3);
-    expect(CATALOGUE).toHaveLength(34);
+    expect(CATALOGUE).toHaveLength(35);
   });
 
   it('has no duplicate keys', () => {
@@ -61,7 +61,7 @@ describe('the namespace', () => {
     expect(disagreements).toEqual([]);
   });
 
-  it('carries exactly the eight pattern keys (PHASE3 §1 seven plus keyboard-focus-exposes-tooltip)', () => {
+  it('carries exactly the nine pattern keys (PHASE3 §1 plus tooltip and failed-submit focus)', () => {
     expect(CATALOGUE.filter((e) => e.family === 'pattern').map((e) => e.key).sort()).toEqual(
       [
         'pattern:bypass-block-skip-link',
@@ -69,6 +69,7 @@ describe('the namespace', () => {
         'pattern:composite-arrow-traversal',
         'pattern:dialog-focus-management',
         'pattern:focus-moves-into-region-on-open',
+        'pattern:failed-submit-focuses-first-error',
         'pattern:generic-wrapper-has-no-aria-label',
         'pattern:keyboard-focus-exposes-tooltip',
         'pattern:pointer-activation-reaches-target',
@@ -88,7 +89,7 @@ describe('the namespace', () => {
     // that seam is unbuilt. Names and requiredness are pinned here so the seam
     // stays exactly one conversion wide.
     const patterns = listPatterns();
-    expect(patterns).toHaveLength(8);
+    expect(patterns).toHaveLength(9);
     for (const p of patterns) {
       const entry = getEntry(`pattern:${p.name}`);
       expect(entry, `pattern:${p.name} missing from the catalogue`).toBeDefined();
@@ -110,6 +111,7 @@ describe('the namespace', () => {
     expect(slots('pattern:composite-arrow-traversal')).toEqual(['composite']);
     expect(slots('pattern:composite-arrow-boundary')).toEqual(['composite']);
     expect(slots('pattern:focus-moves-into-region-on-open')).toEqual(['region', 'trigger']);
+    expect(slots('pattern:failed-submit-focuses-first-error')).toEqual(['errorTarget', 'form', 'orderedFields', 'submit']);
     expect(slots('pattern:bypass-block-skip-link')).toEqual(['bypasses', 'link']);
     expect(slots('pattern:generic-wrapper-has-no-aria-label')).toEqual(['count', 'selector']);
     expect(slots('pattern:pointer-activation-reaches-target')).toEqual(['item']);

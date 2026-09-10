@@ -82,6 +82,17 @@ describe('renderFixBrief — what it carries by construction', () => {
     expect(text).toContain('**4 runs this');
   });
 
+  it('keeps a sandbox-incompatible browser oracle host-owned without claiming a pass', () => {
+    const text = renderFixBrief({
+      ...base,
+      oracle: { ...base.oracle, hostOwned: true },
+    });
+    expect(text).toContain('host runs the browser oracle after you return');
+    expect(text).toContain('report `oracle-exit: NOTRUN`');
+    expect(text).toContain('do not claim a browser PASS');
+    expect(text).not.toContain('node /goat/scripts/fix-oracle.mjs --story');
+  });
+
   it('carries the hygiene command and says why git diff --check is not enough (G2)', () => {
     expect(text).toContain('node /goat/scripts/check-diff-hygiene.mjs --repo /t --base 5a5bad07');
     expect(text).toMatch(/`git diff --check` reads trailing whitespace, \*\*not line endings\*\*/);

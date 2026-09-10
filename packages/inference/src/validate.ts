@@ -48,6 +48,7 @@ import {
   type AbstentionCode,
   type CompileKey,
 } from './catalogue.js';
+import type { ParameterFacts } from './parameter-facts.js';
 
 /**
  * What a classifier produced, in the shape the Phase 3 scorer consumes:
@@ -72,6 +73,9 @@ export interface Prediction {
   readonly abstentionCode?: AbstentionCode | 'refused';
   /** Anything the harness dropped or could not fill. Never load-bearing. */
   readonly notes?: string;
+  /** Present only when separately supplied parameter facts replaced model prose. */
+  readonly parameterOrigin?: 'parameter-facts';
+  readonly parameterFactsSha256?: string;
 }
 
 export type AnswerRefusal =
@@ -87,6 +91,8 @@ export type AnswerRefusal =
   | { kind: 'unknown-param'; key: string; slot: string; known: readonly string[] }
   /** A CSS selector where a prose phrase belongs. */
   | { kind: 'selector-shaped-param'; key: string; slot: string; value: string }
+  /** The model tried to supply or change slots owned by caller-supplied facts. */
+  | { kind: 'measured-param-conflict'; key: string; slots: readonly string[] }
   /** The budget ran out. Terminal — never accepts a late answer. */
   | { kind: 'retry-budget-exhausted'; attempts: number; lastDetail: string };
 
@@ -200,7 +206,7 @@ const CONTRACT_FIELDS = ['key', 'params', 'abstained', 'reason'] as const;
  *
  * `raw` is whatever came back: a JSON string, or an already-parsed object.
  */
-export function validateAnswer(raw: unknown): ValidateResult {
+export function validateAnswer(raw: unknown, parameterFacts?: ParameterFacts): ValidateResult {
   const parsed = coerceToObject(raw);
   if (!parsed.ok) return malformed(parsed.detail);
 
@@ -312,7 +318,24 @@ export function validateAnswer(raw: unknown): ValidateResult {
   const known = knownParams(key);
   const params: Record<string, string> = {};
 
-  for (const [slot, raw] of paramEntries) {
+  const factsApply = parameterFacts?.candidateKey === key;
+  if (factsApply && paramEntries.some(([, raw]) => raw !== null && raw !== undefined && String(raw).trim() !== '')) {
+    const slots = paramEntries
+      .filter(([, raw]) => raw !== null && raw !== undefined && String(raw).trim() !== '')
+      .map(([slot]) => slot);
+    return {
+      ok: false,
+      refusal: { kind: 'measured-param-conflict', key, slots },
+      reason:
+        `${key} was selected with separately caller-supplied parameter facts, but the model also ` +
+        `supplied ${slots.join(', ')}. Values with declared provenance are bound exactly and ` +
+        `cannot be repeated, changed, or invented by the model.`,
+      retryable: false,
+      classified: { key, params: {} },
+    };
+  }
+
+  for (const [slot, raw] of factsApply ? [] : paramEntries) {
     const value = typeof raw === 'number' ? String(raw) : raw;
     if (typeof value !== 'string' || value.trim() === '') continue; // unfilled, not an error
     if (!known.includes(slot)) {
@@ -343,6 +366,10 @@ export function validateAnswer(raw: unknown): ValidateResult {
     params[slot] = value.trim();
   }
 
+  if (factsApply) {
+    for (const fact of parameterFacts.params) params[fact.name] = String(fact.value);
+  }
+
   for (const slot of requiredParams(key)) {
     if (!(slot in params)) {
       const wants = entry.params.find((p) => p.name === slot)?.names ?? slot;
@@ -360,7 +387,20 @@ export function validateAnswer(raw: unknown): ValidateResult {
     }
   }
 
-  const prediction: Prediction = { key, params, abstained: false, reason: null, abstainKey: null };
+  const prediction: Prediction = {
+    key,
+    params,
+    abstained: false,
+    reason: null,
+    abstainKey: null,
+    ...(factsApply
+      ? {
+          notes: `params bound exactly from separately supplied parameter facts sha256:${parameterFacts.factsSha256}`,
+          parameterOrigin: 'parameter-facts' as const,
+          parameterFactsSha256: parameterFacts.factsSha256,
+        }
+      : {}),
+  };
   return { ok: true, prediction };
 }
 
@@ -429,7 +469,7 @@ export class ClassificationSession {
   #closed = false;
   #lastDetail = '';
 
-  constructor(readonly ticketKey: string) {}
+  constructor(readonly ticketKey: string, readonly parameterFacts?: ParameterFacts) {}
 
   get attempts(): number {
     return this.#attempts;
@@ -448,7 +488,7 @@ export class ClassificationSession {
       };
     }
     this.#attempts += 1;
-    const result = validateAnswer(raw);
+    const result = validateAnswer(raw, this.parameterFacts);
 
     if (result.ok) {
       this.#closed = true;

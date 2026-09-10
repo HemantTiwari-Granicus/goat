@@ -1,6 +1,6 @@
 # `@wcag-bot/at-vocab`
 
-How NVDA and JAWS turn an accessibility tree into speech — as pinned,
+How NVDA, JAWS and VoiceOver turn an accessibility tree into speech — as pinned,
 provenance-carrying reference data with pure lookups over it.
 
 Derived from [`docs/research/screen-reader-ground-truth.md`](../../docs/research/screen-reader-ground-truth.md),
@@ -206,6 +206,27 @@ only what it covers. The absence of a row is never evidence that a reader was
 silent. And the bulk of it sits on reader versions this package does not pin.
 
 ## What is missing, and what it would unlock
+
+### Command-aware behavior investigation (2026-09-10)
+
+The North Star now explicitly targets retiring routine manual reader verification for qualified
+scenario/profile combinations. Vocabulary is only one input: command, mode, prior state and
+browser events can change the output. Run the offline comparison instrument with:
+
+```sh
+node packages/at-vocab/scripts/analyze-command-effects.mjs > /tmp/reader-command-effects.json
+```
+
+It groups automated recordings by report, reader/browser versions, plan version and test title,
+then compares exact outputs for each ordered command sequence. It preserves mode annotations,
+raw delimiters, conflicting outputs and source row indexes; human transcriptions are excluded.
+The report hashes the input corpus. Counts describe investigation candidates, not reader accuracy:
+the harvested rows lack subject/setup identity, configuration and event timing. Neither this
+instrument nor its results enter runtime verdicts. See the
+[behavior work record](../../docs/research/2026-09-10-reader-behavior.md) for findings and the
+next controlled experiments.
+
+### Remaining vocabulary and calibration gaps
 
 | Missing | Currently | Unlocked by having it |
 |---|---|---|

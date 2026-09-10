@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-09-10",
+  "review": "R1/R2 corrected regression-evidence contract",
+  "reviewer": {
+    "model": "gpt-5.6-terra",
+    "relationship": "independent review of gpt-5.6-sol correction",
+    "separation": "intra-family"
+  },
+  "verdict": "ACCEPTED",
+  "originalRefutation": "r1-r2-terra.json",
+  "builderCorrection": {
+    "path": "r1-r2-sol-correction.json",
+    "sha256": "fc0db922fbb166612280ee55dca5a1852ef16602bb8759796acb16f068ec6d8f"
+  },
+  "hashReconciliation": {
+    "result": "all independently captured hashes match the builder correction packet",
+    "sourceHashesSha256": {
+      "packages/a11y-verify/src/gates/regression.ts": "8530556eabd3c08a49556e48691520afff0fc43703e6ed86f8881373b5864dfa",
+      "packages/a11y-verify/src/types.ts": "ba48b8040f5fa59ed22135b879e00277ee18888084f483c9a1a730b9220a7177",
+      "packages/a11y-verify/src/verdict.ts": "c1b4c505d6d9405dfc51aa2450c8bbced779e112406aaf1fc97334b1714c59f8",
+      "packages/a11y-verify/src/feedback.ts": "da9ad94e84219dbe3b6e57004304f994b13a00ed136864d2446ef683354f9a48",
+      "packages/a11y-verify/src/index.ts": "8a59c750c4d5440d998c596dc157c681d3ce667dc0a850021429bb9dca8f8b6b",
+      "eval/mosaic/lib.mjs": "11350f9c2a5efab8da888b96c2051f24765107baab968fe5eb7e8cd63510d422",
+      "eval/mosaic/test/acceptance.test.mjs": "59d58e94187c477b419adf9ec1920f338ace81672e00939f0a41df60d18b943b",
+      "packages/runner/src/run.ts": "7ec8973040c01d6172d08be5c1fb04ae95b87d0ddde3066366c8353398c0a068",
+      "packages/runner/src/types.ts": "6842f76116217aa630b985065a1eabb8ee428d07eeb0a0a3f6f324c5d5ec0075",
+      "packages/runner/test/escalations.test.ts": "09babb0518c2131f77dc08a3d75f5f297ef83036149aeed617b60835268f281c"
+    }
+  },
+  "contractReview": [
+    {
+      "case": "same-key uncertainty reason change",
+      "result": "axe-incomplete to coverage-gap is new unresolved evidence and blocks a clean decision"
+    },
+    {
+      "case": "baseline required surface becomes candidate outside",
+      "result": "the uncertainty remains in target scope and unresolved"
+    },
+    {
+      "case": "NaN coverage metadata",
+      "result": "scan-invalid, unmeasured, and inconclusive"
+    },
+    {
+      "case": "gradient-only coverage deficit",
+      "result": "G5 INCONCLUSIVE with unresolved color-contrast evidence and no fabricated violation; runner escalates REGRESSION-NOT-MEASURED"
+    },
+    {
+      "case": "known violation plus incomplete evidence",
+      "result": "G5 and outer verdict remain FAIL; runner retains a detected regression"
+    },
+    {
+      "case": "whole-page and target controls",
+      "result": "real browser tests retain whole-page new-finding detection, clean name-only repair, same-target contrast failure, stable identity through outside ambiguity, valid body scope, and baseline-limitation propagation"
+    }
+  ],
+  "independentChecks": [
+    {
+      "command": "pnpm --filter @wcag-bot/a11y-verify typecheck && pnpm --filter @wcag-bot/runner typecheck && pnpm --filter @wcag-bot/a11y-verify build && pnpm --filter @wcag-bot/runner build",
+      "result": "PASS"
+    },
+    {
+      "command": "node docs/history/evidence/2026-09-09-m0-implementation/review-regression/r1-r2-terra-cases.mjs",
+      "result": "PASS; all four repaired synthetic cases and both browser gate controls produced the required classifications"
+    },
+    {
+      "command": "pnpm --dir packages/a11y-verify exec vitest run test/regression-g5.test.ts test/adversarial-round10.test.ts test/run-declaration.test.ts test/verdict.test.ts test/regressions.test.ts",
+      "result": "PASS: 5 files, 88 tests"
+    },
+    {
+      "command": "pnpm --dir eval/mosaic exec vitest run test/acceptance.test.mjs",
+      "result": "PASS: 1 file, 79 tests"
+    },
+    {
+      "command": "pnpm --dir packages/runner exec vitest run test/escalations.test.ts",
+      "result": "PASS: 1 file, 76 tests"
+    },
+    {
+      "command": "git diff --check -- reviewed R1/R2 paths",
+      "result": "PASS"
+    }
+  ],
+  "limitation": "The known iframe browser scan can hang beyond 15 seconds. It was deliberately not rerun; end-to-end frame completion remains unvalidated and this acceptance does not claim frame coverage."
+}

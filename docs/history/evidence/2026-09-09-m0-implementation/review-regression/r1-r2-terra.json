@@ -1,0 +1,93 @@
+{
+  "review": "R1/R2 whole-page regression and incomplete-evidence adversarial refutation",
+  "reviewer": {
+    "model": "gpt-5.6-terra",
+    "relationship": "different-model review of Sol implementation",
+    "independence": "intra-family"
+  },
+  "verdict": "REFUTED",
+  "reviewed_paths": [
+    "packages/a11y-verify/src/gates/regression.ts",
+    "packages/a11y-verify/src/types.ts",
+    "packages/a11y-verify/src/index.ts",
+    "packages/a11y-verify/src/verdict.ts",
+    "packages/a11y-verify/src/feedback.ts",
+    "eval/mosaic/lib.mjs",
+    "eval/mosaic/test/acceptance.test.mjs",
+    "packages/runner/src/run.ts",
+    "packages/runner/src/types.ts",
+    "packages/runner/test/escalations.test.ts"
+  ],
+  "findings": [
+    {
+      "id": "R1R2-REVIEW-1",
+      "severity": "false-pass",
+      "location": "packages/a11y-verify/src/gates/regression.ts:409-424",
+      "finding": "Incomplete results are compared only by identity key. A same-key change from axe-incomplete to coverage-gap is treated as a persistent baseline limitation, so the comparator reports measured clean instead of blocking a changed uncertainty.",
+      "reproduction": {
+        "baseline": "typed scan with one outside incomplete {key: incomplete, reason: axe-incomplete}",
+        "fix": "same typed entry and key, reason: coverage-gap",
+        "observed": "measured:true, regressed:false, newIncomplete:[], baselineLimitations:[coverage-gap]",
+        "expected": "newIncomplete must contain the changed result; outer verdict must not PASS"
+      }
+    },
+    {
+      "id": "R1R2-REVIEW-2",
+      "severity": "false-pass",
+      "location": "packages/a11y-verify/src/gates/regression.ts:413-424",
+      "finding": "A persistent incomplete can move from baseline inTargetScope:true to fix inTargetScope:false and become a non-blocking baseline limitation. The target was unresolved at baseline, yet the comparison becomes measured clean.",
+      "reproduction": {
+        "baseline": "typed scan with one incomplete {key: incomplete, inTargetScope:true}",
+        "fix": "same typed entry and key, inTargetScope:false",
+        "observed": "measured:true, regressed:false, newIncomplete:[], baselineLimitations:[axe-incomplete]",
+        "expected": "block the changed attribution or reject the changed scope partition"
+      }
+    },
+    {
+      "id": "R1R2-REVIEW-3",
+      "severity": "validation false-pass",
+      "location": "packages/a11y-verify/src/gates/regression.ts:337-346",
+      "finding": "validateScan accepts NaN for scopeMatched, outsideElements and totalElements because typeof NaN is number. Its unknown input can therefore forge measured-clean coverage metadata.",
+      "reproduction": {
+        "baseline_and_fix": "otherwise valid typed empty scans with all three numeric coverage fields Number.NaN",
+        "observed": "measured:true, regressed:false",
+        "expected": "invalid scan, therefore measured:false and G5/outer consumer INCONCLUSIVE"
+      }
+    },
+    {
+      "id": "R1R2-REVIEW-4",
+      "severity": "misclassified blocking result",
+      "location": "packages/a11y-verify/src/gates/regression.ts:596-612; packages/runner/src/run.ts:1826-1835",
+      "finding": "An uncertainty-only G5 failure is converted into a synthetic g5 violation, then the runner labels it REGRESSION-DETECTED and says an accessibility property regressed. The actual result is unresolved coverage, not a known violation.",
+      "reproduction": {
+        "browser": "baseline is a clean named button; fix adds only color:#ccc over a linear-gradient, yielding axe color-contrast incomplete",
+        "observed": "G5 fail; toRegression.newViolations includes synthetic {ruleId:g5}; unresolvedIncomplete contains color-contrast; runner takes REGRESSION-DETECTED path",
+        "expected": "retain uncertainty as uncertainty and use a coverage/inconclusive escalation. A known violation plus an incomplete must still be FAIL."
+      }
+    }
+  ],
+  "verified_contracts": [
+    {
+      "case": "legacy scan without incomplete channel",
+      "observed": "compareRegressionScans returns measured:false; G5 is INCONCLUSIVE",
+      "required": "unknown/legacy evidence never becomes measured clean"
+    },
+    {
+      "case": "known new violation plus new incomplete",
+      "observed": "comparison has regressed:true and nonempty newIncomplete",
+      "required": "must remain FAIL because a definite new violation exists"
+    },
+    {
+      "case": "focused source tests",
+      "command": "pnpm exec vitest run test/regression-g5.test.ts test/adversarial-round10.test.ts test/run-declaration.test.ts",
+      "observed": "3 files, 48 tests passed"
+    }
+  ],
+  "scope_limit": {
+    "frame_probe": "Not run after the parent requested bounded completion following decisive comparator and consumer refutations. Existing known sandboxed/srcdoc axe hang remains a material untested scan-completion limit; any timeout or failure must remain unmeasured, never clean."
+  },
+  "artifacts": {
+    "runnable_cases": "docs/history/evidence/2026-09-09-m0-implementation/review-regression/r1-r2-terra-cases.mjs",
+    "command": "node docs/history/evidence/2026-09-09-m0-implementation/review-regression/r1-r2-terra-cases.mjs"
+  }
+}

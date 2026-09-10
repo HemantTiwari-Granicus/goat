@@ -1,0 +1,10 @@
+{
+  "command": "pnpm install --frozen-lockfile",
+  "cwd": "/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/wcag-mosaic-project-test-candidate-QJ8KbT",
+  "startedAt": "2026-09-10T03:24:13.426Z",
+  "completedAt": "2026-09-10T03:24:32.424Z",
+  "durationMs": 18999,
+  "status": 0,
+  "signal": null,
+  "error": null
+}

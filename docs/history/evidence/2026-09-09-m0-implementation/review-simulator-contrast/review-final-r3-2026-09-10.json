@@ -1,0 +1,78 @@
+{
+  "date": "2026-09-10",
+  "reviewType": "intra-family",
+  "reviewer": "gpt-5-sol",
+  "builder": "gpt-5.6-terra",
+  "subject": "R3 simulator traversal completion correction",
+  "verdict": "REFUTED",
+  "historicalEvidencePreserved": [
+    "review.json",
+    "review-rerun-2026-09-10.json"
+  ],
+  "fixedEvidence": [
+    {
+      "command": "node /tmp/probe-simulator-seed-gate.mjs",
+      "result": "PASS; actual includes button entry, child text, closing boundary, and link Tail"
+    },
+    {
+      "command": "node /tmp/probe-simulator-post-departure-gate.mjs",
+      "result": "INCONCLUSIVE after the delayed Alpha/Beta reorder; final DOM order is Beta, Alpha"
+    },
+    {
+      "command": "pnpm --filter @wcag-bot/a11y-verify exec vitest run test/simulator-wrap.test.ts test/contrast-simulator.test.ts test/defect-d4-g3.test.ts",
+      "result": "3 files passed; 29 tests passed",
+      "coverage": [
+        "plain and landmark positive controls",
+        "reversed-order failures",
+        "nested opening and closing boundary events",
+        "one allowed setup-entry resynchronisation",
+        "second pre-departure repeat is inconclusive",
+        "500-step budget exhaustion is inconclusive",
+        "delayed post-departure root mutation is inconclusive"
+      ]
+    },
+    {
+      "command": "pnpm --filter @wcag-bot/a11y-verify build",
+      "result": "passed"
+    }
+  ],
+  "blockingFinding": {
+    "id": "observer-not-drained-at-wrap-decision",
+    "severity": "P0 false pass",
+    "location": "packages/a11y-verify/src/gates/simulator.ts:415-456",
+    "summary": "The gate drains MutationObserver records immediately after next(), then awaits lastSpokenPhrase() and may declare a repeated event to be completed wrap without checking the observer again. A readable-surface change during that await is therefore recorded too late and a stale partial/order claim can PASS.",
+    "mechanism": [
+      "changedDuringWalk() drains at lines 418-421.",
+      "lastSpokenPhrase() is awaited at line 423, creating another asynchronous boundary.",
+      "hasSeen() sets completed=true at lines 445-456 without a second changedDuringWalk() call.",
+      "The finally block disconnects the observer and discards the pending changed state."
+    ],
+    "replay": {
+      "fixture": "simulator-final-drain-regression.html",
+      "probe": "probe-simulator-final-drain-gate.mjs",
+      "command": "node docs/history/evidence/2026-09-09-m0-implementation/review-simulator-contrast/probe-simulator-final-drain-gate.mjs",
+      "observed": {
+        "verdict": "PASS",
+        "actual": [
+          "link, Alpha",
+          "link, Beta"
+        ],
+        "surfaceMutated": true,
+        "finalDomOrder": [
+          "Beta",
+          "Alpha"
+        ]
+      },
+      "expected": "INCONCLUSIVE because the observed readable surface changed before traversal completion was decided",
+      "instrumentationNote": "The fixture wraps the injected simulator's asynchronous phrase read only to place an ordinary DOM reorder deterministically in the unchecked interval. The gate itself still runs through the public verify/createSimulatorGate seam."
+    },
+    "requiredDirection": "Drain/check the observed mutation state after lastSpokenPhrase() and immediately before every completion decision. Keep observer cleanup in finally."
+  },
+  "reviewedLimits": [
+    "This review is only about completeness of one traversal over a stable observed readable surface.",
+    "R4 subject identity, live-event, and count semantics are outside this verdict.",
+    "Closed shadow roots and mutations after observation ends remain outside the declared scope.",
+    "Existing and newly reachable open-shadow observation was source-inspected, but the P0 completion-window counterexample makes further acceptance claims unnecessary."
+  ],
+  "productionEdits": false
+}

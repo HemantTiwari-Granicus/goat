@@ -1,0 +1,301 @@
+{
+  "metadata": {
+    "revision": "46a021ee970278477d62091505fe0e6244f0cdb8",
+    "verifierVersion": "oracle-5b23c68cd4b5",
+    "browser": "151.0.7922.34",
+    "node": "v24.16.0",
+    "measuredAt": "2026-09-09T18:02:49.601Z",
+    "scope": "Synthetic browser fixtures through shipped compiler/gates and acceptance decision helpers; no live ticket, real assistive technology, or model call."
+  },
+  "crossNode": {
+    "verdict": "PASS",
+    "target": [
+      {
+        "assertionId": "speech",
+        "status": "pass",
+        "expected": [
+          "Lettuce",
+          "checked"
+        ],
+        "actual": [
+          "checkbox, Lettuce, not checked",
+          "Lettuce",
+          "checkbox, Tomato, checked",
+          "Tomato",
+          "checkbox, Lettuce, not checked"
+        ],
+        "nodes": [
+          {
+            "selector": "#target"
+          }
+        ]
+      }
+    ]
+  },
+  "wrapOrder": {
+    "verdict": "PASS",
+    "target": [
+      {
+        "assertionId": "speech",
+        "status": "pass",
+        "expected": [
+          "Beta",
+          "Alpha"
+        ],
+        "actual": [
+          "link, Alpha",
+          "link, Beta",
+          "link, Alpha"
+        ],
+        "nodes": [
+          {
+            "selector": "#target"
+          }
+        ]
+      }
+    ]
+  },
+  "correctOrder": {
+    "verdict": "PASS",
+    "target": [
+      {
+        "assertionId": "speech",
+        "status": "pass",
+        "expected": [
+          "Alpha",
+          "Beta"
+        ],
+        "actual": [
+          "link, Alpha",
+          "link, Beta",
+          "link, Alpha"
+        ],
+        "nodes": [
+          {
+            "selector": "#target"
+          }
+        ]
+      }
+    ]
+  },
+  "duplicateSpeech": {
+    "verdict": "PASS",
+    "target": [
+      {
+        "assertionId": "speech",
+        "status": "pass",
+        "expected": [
+          "Saved"
+        ],
+        "actual": [
+          "paragraph",
+          "Saved",
+          "end of paragraph",
+          "paragraph",
+          "Saved",
+          "end of paragraph",
+          "paragraph"
+        ],
+        "nodes": [
+          {
+            "selector": "#target"
+          }
+        ]
+      }
+    ]
+  },
+  "noLiveRegion": {
+    "verdict": "PASS",
+    "target": [
+      {
+        "assertionId": "speech",
+        "status": "pass",
+        "expected": [
+          "Saved"
+        ],
+        "actual": [
+          "button, Save",
+          "Saved",
+          "button, Save"
+        ],
+        "nodes": [
+          {
+            "selector": "#target"
+          }
+        ]
+      }
+    ]
+  },
+  "phantomExpansion": {
+    "verdict": "PASS",
+    "target": [
+      {
+        "assertionId": "expand",
+        "status": "pass",
+        "actual": "aria-expanded flipped false → true; #target has no aria-controls, so whether anything actually expanded was NOT checked"
+      }
+    ]
+  },
+  "inTargetRegression": {
+    "before": {
+      "verdict": "FAIL",
+      "regressionScan": {
+        "findings": [
+          {
+            "ruleId": "button-name",
+            "identity": {
+              "key": "fe05245ad3948156",
+              "nodeIdentifiable": true,
+              "descriptor": "button[id=target] (button-name)"
+            },
+            "inTargetScope": true
+          },
+          {
+            "ruleId": "region",
+            "identity": {
+              "key": "bb84f131b86da58f",
+              "nodeIdentifiable": false,
+              "descriptor": "h1 (region)"
+            },
+            "inTargetScope": false
+          }
+        ],
+        "allIdentifiable": false,
+        "intendedScope": "#target",
+        "coversDocument": false,
+        "scopeMatched": 1,
+        "outsideElements": 6,
+        "totalElements": 8
+      }
+    },
+    "after": {
+      "verdict": "PASS",
+      "regressionScan": {
+        "findings": [
+          {
+            "ruleId": "color-contrast",
+            "identity": {
+              "key": "06cbad23628c3644",
+              "nodeIdentifiable": true,
+              "descriptor": "button[id=target] (color-contrast)"
+            },
+            "inTargetScope": true
+          },
+          {
+            "ruleId": "region",
+            "identity": {
+              "key": "bb84f131b86da58f",
+              "nodeIdentifiable": false,
+              "descriptor": "h1 (region)"
+            },
+            "inTargetScope": false
+          }
+        ],
+        "allIdentifiable": false,
+        "intendedScope": "#target",
+        "coversDocument": false,
+        "scopeMatched": 1,
+        "outsideElements": 6,
+        "totalElements": 7
+      }
+    },
+    "decision": {
+      "measured": true,
+      "regressed": false,
+      "granularity": "rule",
+      "newFindings": []
+    },
+    "outcome": {
+      "code": 0,
+      "message": "PASS — baseline FAILed and the fix arm PASSed"
+    }
+  },
+  "incompleteDropped": {
+    "rawIncomplete": [
+      "color-contrast"
+    ],
+    "scan": {
+      "findings": [
+        {
+          "ruleId": "region",
+          "identity": {
+            "key": "bb84f131b86da58f",
+            "nodeIdentifiable": false,
+            "descriptor": "h1 (region)"
+          },
+          "inTargetScope": false
+        }
+      ],
+      "allIdentifiable": false,
+      "intendedScope": null,
+      "coversDocument": false,
+      "scopeMatched": 0,
+      "outsideElements": 8,
+      "totalElements": 8
+    }
+  },
+  "incompleteAcceptance": {
+    "verdict": "PASS",
+    "decision": {
+      "measured": true,
+      "regressed": false,
+      "granularity": "rule",
+      "newFindings": []
+    }
+  },
+  "largeTextFalseFail": {
+    "verdict": "FAIL",
+    "target": [
+      {
+        "assertionId": "minimumContrast",
+        "status": "fail",
+        "expected": "contrast ratio >= 4.5",
+        "actual": "3.54:1 (rgb(136, 136, 136) on rgb(255, 255, 255), 24px, large text)",
+        "nodes": [
+          {
+            "selector": "p#large"
+          }
+        ]
+      }
+    ],
+    "axeViolations": [],
+    "axePassed": [
+      "color-contrast"
+    ]
+  },
+  "regressionControls": {
+    "clean": {
+      "measured": true,
+      "regressed": false,
+      "granularity": "rule",
+      "newFindings": []
+    },
+    "outside": {
+      "measured": true,
+      "regressed": true,
+      "granularity": "rule",
+      "newFindings": [
+        "button-name: 0 -> 1"
+      ]
+    }
+  },
+  "coverage": {
+    "templates": 23,
+    "patterns": 8,
+    "emittedKinds": {
+      "ax-node": 8,
+      "rule": 13,
+      "contrast": 1,
+      "behavior": 11,
+      "dom": 1
+    },
+    "priority1": 395,
+    "derivable": 296,
+    "buckets": {
+      "AX_STATIC": 351,
+      "AX_DELTA": 25,
+      "VSR": 17,
+      "UNSAT": 2
+    }
+  }
+}

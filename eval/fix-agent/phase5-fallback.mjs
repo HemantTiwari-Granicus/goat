@@ -1,7 +1,8 @@
 /**
  * The phase-5 ten tickets, with the model wired in **behind** the codemods.
  *
- *     node eval/fix-agent/phase5-fallback.mjs          # spawns cursor-agent for the refusals
+ *     RUN_CURSOR_INTEGRATION=1 node eval/fix-agent/phase5-fallback.mjs
+ *     node eval/fix-agent/phase5-fallback.mjs --offline # deterministic provider refusal
  *
  * `eval/phase5/run.mjs` is untouched and still reports **7 PR-READY / 3
  * escalated**. This is that run with one line changed at step 7: `deps.fix` is
@@ -55,7 +56,19 @@ import {
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_BASELINE = join(HERE, 'phase5-fallback-results.json');
 
-const cli = parseUpdateBaselineFlag(process.argv.slice(2));
+const rawArgs = process.argv.slice(2);
+const malformedOffline = rawArgs.find((arg) => arg.startsWith('--offline='));
+if (malformedOffline !== undefined) {
+  console.error(`usage error: ${malformedOffline} is invalid; use bare --offline`);
+  process.exit(2);
+}
+const offlineCount = rawArgs.filter((arg) => arg === '--offline').length;
+if (offlineCount > 1) {
+  console.error('usage error: --offline may be specified only once');
+  process.exit(2);
+}
+const offline = offlineCount === 1;
+const cli = parseUpdateBaselineFlag(rawArgs.filter((arg) => arg !== '--offline'));
 if (!cli.ok) {
   console.error(cli.message);
   process.exit(2);
@@ -66,6 +79,13 @@ if (!baselinePathResolved.ok) {
   process.exit(2);
 }
 const BASELINE_PATH = baselinePathResolved.path;
+if (!offline && process.env.RUN_CURSOR_INTEGRATION !== '1') {
+  console.error(
+    'refused: phase5-fallback live provider execution requires RUN_CURSOR_INTEGRATION=1; ' +
+      'use --offline for deterministic baseline-drift/no-rewrite verification',
+  );
+  process.exit(2);
+}
 const BASELINE = join(HERE, '../phase2/fixtures/tickets.html');
 const NUTSHELL = join(HERE, '../phase2/fixtures/NutshellContent.ts');
 const WORK = join(HERE, '.work');
@@ -205,7 +225,12 @@ const stageForModel = (key) => {
   return root;
 };
 
-const cursorFixer = createCursorFixProvider({
+const offlineFixer = async () => ({
+  ok: false,
+  reason: '[offline-provider-disabled] phase5-fallback ran with --offline; no model provider was invoked',
+});
+
+const secondaryFixer = offline ? offlineFixer : createCursorFixProvider({
   // Only the one source file. The Playwright page object is staged so the
   // test-hook path is exercised, but showing a model a file it must not edit is
   // an invitation, and the prompt budget is finite.
@@ -222,6 +247,7 @@ const cursorFixer = createCursorFixProvider({
   // delta (see `eval/skills/ab.mjs`, which renders both sides explicitly).
   skills: 'off',
 });
+const secondaryName = offline ? 'model:offline-refusal' : `model:${selectProvider().id}`;
 
 const isModelPatch = (patch) => (patch.provenance ?? '').startsWith('model:');
 
@@ -264,14 +290,14 @@ for (const t of TICKETS) {
           (req) => codemodFixer.fix(req),
           (req) => req.hint?.codemod,
         ),
-        cursorFixer,
+        secondaryFixer,
         // D1 round 2, finding 3: `createFallbackFixer` no longer defaults this.
         // It used to hardcode `'model:cursor-agent'`, which would silently
         // mislabel the attempt trail if `cursorFixer` (built above with no
         // `providerId`, so it takes the real `resolveInvoker` selection path,
         // same as `loadable.ts`) ever resolved to a different provider. Derived
         // the same way `loadable.ts` does, so the two do not drift apart.
-        { secondary: `model:${selectProvider().id}` },
+        { secondary: secondaryName },
       ),
       applyPatch: async (patch, req) => {
         if (!isModelPatch(patch)) return codemodFixer.applyPatch(patch, req);
@@ -310,7 +336,11 @@ for (const t of TICKETS) {
 const w = (s, n) => String(s).padEnd(n);
 const RULE = 160;
 console.log('='.repeat(RULE));
-console.log('TEN REAL CLOSED APEX TICKETS — codemod first, cursor-agent on every codemod refusal');
+console.log(
+  offline
+    ? 'TEN REAL CLOSED APEX TICKETS — codemod first, deterministic offline refusal; no model provider invoked'
+    : 'TEN REAL CLOSED APEX TICKETS — codemod first, cursor-agent on every codemod refusal',
+);
 console.log('='.repeat(RULE));
 console.log(
   `${w('TICKET', 14)}${w('COMPILE KEY', 42)}${w('BASELINE', 10)}${w('FIXED', 8)}${w('G5', 8)}${w('OUTCOME', 26)}${w('AUTHOR', 22)}TOOK`,

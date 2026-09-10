@@ -1,0 +1,164 @@
+{
+  "revision": "46a021ee970278477d62091505fe0e6244f0cdb8",
+  "build": {
+    "command": "pnpm build",
+    "status": "passed",
+    "tasks": 20,
+    "cached": 20
+  },
+  "typecheck": {
+    "command": "pnpm typecheck",
+    "status": "passed",
+    "tasks": 41,
+    "cached": 16
+  },
+  "initialTests": {
+    "command": "pnpm test",
+    "status": "blocked-by-sandbox",
+    "reason": "Chromium bootstrap_check_in Permission denied"
+  },
+  "unrestrictedTests": {
+    "command": "pnpm test",
+    "status": "failed",
+    "reason": "eval/mosaic acceptance SUCCESS test timed out at 5000ms under default parallel execution; remaining tasks aborted"
+  },
+  "reducedConcurrencyTests": {
+    "command": "pnpm exec turbo run test --concurrency=2",
+    "status": "passed",
+    "tasks": 47,
+    "cachedTasks": 33,
+    "reportedPassedTests": 3137,
+    "packages": [
+      {
+        "package": "@wcag-bot/eval-diff-hygiene",
+        "passed": 96
+      },
+      {
+        "package": "@wcag-bot/eval-review-ledger",
+        "passed": 45
+      },
+      {
+        "package": "@wcag-bot/assertion-spec",
+        "passed": 81
+      },
+      {
+        "package": "@wcag-bot/at-vocab",
+        "passed": 293
+      },
+      {
+        "package": "@wcag-bot/ledger",
+        "passed": 33
+      },
+      {
+        "package": "@wcag-bot/driver",
+        "passed": 152
+      },
+      {
+        "package": "@wcag-bot/job-report",
+        "passed": 109
+      },
+      {
+        "package": "@wcag-bot/eval-fix-round",
+        "passed": 39
+      },
+      {
+        "package": "@wcag-bot/aria-at-data",
+        "passed": 17
+      },
+      {
+        "package": "@wcag-bot/project-profile",
+        "passed": 75
+      },
+      {
+        "package": "@wcag-bot/eval-brief-lint",
+        "passed": 70
+      },
+      {
+        "package": "@wcag-bot/gate0",
+        "passed": 84
+      },
+      {
+        "package": "@wcag-bot/dossier",
+        "passed": 78
+      },
+      {
+        "package": "@wcag-bot/inference",
+        "passed": 126
+      },
+      {
+        "package": "@wcag-bot/skills",
+        "passed": 41
+      },
+      {
+        "package": "@wcag-bot/eval-mosaic",
+        "passed": 69
+      },
+      {
+        "package": "@wcag-bot/a11y-verify",
+        "passed": 494
+      },
+      {
+        "package": "@wcag-bot/runner",
+        "passed": 185
+      },
+      {
+        "package": "@wcag-bot/mcp-server",
+        "passed": 67
+      },
+      {
+        "package": "@wcag-bot/codemod",
+        "passed": 253
+      },
+      {
+        "package": "@wcag-bot/jira-adapter",
+        "passed": 166
+      },
+      {
+        "package": "@wcag-bot/eval-e2e",
+        "passed": 12
+      },
+      {
+        "package": "@wcag-bot/scm-adapter",
+        "passed": 150
+      },
+      {
+        "package": "@wcag-bot/fix-agent",
+        "passed": 295
+      },
+      {
+        "package": "@wcag-bot/cli",
+        "passed": 86
+      },
+      {
+        "package": "@wcag-bot/eval-fix-agent",
+        "passed": 21
+      }
+    ],
+    "note": "Reported counts include replayed cache logs. The oracle suite ran freshly and passed 494 tests; this was not a forced uncached execution of every suite."
+  },
+  "probes": {
+    "command": "node docs/history/evidence/2026-09-09-accessibility-review/reproduce.mjs",
+    "status": "completed",
+    "results": "results.json",
+    "note": "Synthetic local Chromium measurements, not live ticket or real screen reader verification."
+  },
+  "scope": "Review and planning only; no production source edits, model calls, ticket writes, pushes, or publication.",
+  "documentation": {
+    "links": {
+      "status": "passed",
+      "markdownFilesChecked": 172,
+      "deadNewLinks": 0,
+      "existingAllowlistedFailures": 2
+    },
+    "repoShape": {
+      "status": "passed",
+      "indexedDocuments": 147
+    },
+    "diffWhitespace": {
+      "status": "passed"
+    },
+    "probeSyntax": {
+      "status": "passed"
+    }
+  }
+}

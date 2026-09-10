@@ -1,0 +1,1 @@
+The shared contract is centralized: `Form` selects the first mounted errored field from ordered `stable.fields`, scrolls its `fieldRef`, and already receives the corresponding focusable `inputRef`. The Validators baseline story exposes `#email-input`; its preceding required field can be satisfied so an invalid email becomes the first error.

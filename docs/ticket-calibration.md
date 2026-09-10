@@ -1,5 +1,13 @@
 # docs/ticket-calibration.md — calibration by ticket-solving: the ten-ticket ladder
 
+**Current campaign amendment — Shri, 2026-09-10:** execute the
+[Codex ticket calibration plan](./plans/2026-09-10-codex-ticket-calibration.md) on one fresh,
+eligible Mosaic ticket. Codex CLI replaces the historical Claude engine for this campaign;
+Astra plans and other models implement/review by capability. The user deferred VoiceOver
+permission work. Record virtual/browser evidence and any source-based reader predictions
+accurately, leave real-reader and QE outcomes pending, and keep the result local. A fixture
+calibration or one successful ticket cannot establish the ten-ticket or 90% claim below.
+
 **Written 2026-08-15.** Operationalizes docs/north-star.md §8: capability is claimed from solved
 tickets, never from fixture numbers. Baseline binary: **generation 4** (docs/history/generations/GENERATION-4.md).
 This extends the five-ticket campaign into a ten-ticket **learning ladder**.

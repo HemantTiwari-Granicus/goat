@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Contrast threshold fixture</title>
+    <style>
+      body { background: #fff; }
+      p { margin: 0; }
+      #large, #normal, #bold-below, #bold-exact, #bold-above { color: #888; background: #fff; }
+      #large { font-size: 24px; }
+      #normal { font-size: 16px; }
+      #bold-below { font-size: 18.66px; font-weight: 700; }
+      #bold-exact { font-size: 14pt; font-weight: 700; }
+      #bold-above { font-size: 18.67px; font-weight: 700; }
+      #high-contrast { color: #767676; background: #fff; font-size: 16px; }
+    </style>
+  </head>
+  <body>
+    <p id="large">Large text at the standard large-text threshold.</p>
+    <p id="normal">Normal text at the same ratio.</p>
+    <p id="bold-below">Bold text just below the 14pt large-text boundary.</p>
+    <p id="bold-exact">Bold text at the exact 14pt large-text boundary.</p>
+    <p id="bold-above">Bold text just above the 14pt large-text boundary.</p>
+    <p id="high-contrast">Normal text with a ratio above 4.5:1.</p>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+{
+  "schema": "wcag.mosaic.arm-provenance/v1",
+  "capturedAt": "2026-09-10T00:29:05.160Z",
+  "ticketKey": "MOS-1910",
+  "story": "components-form--validators",
+  "baseline": {
+    "commit": "d088069214f0b70e2fdd34b506132b81d180d401",
+    "formSourceSha256": "dea2512de7925f015accb6f4848182411c2d7bc01380dea31b3460eb1c426c23",
+    "expectedBehavior": "FAIL",
+    "observed": "failed-submit-focus[fail]: #email-input was invalid after activation, but exact focus did not remain on it"
+  },
+  "candidate": {
+    "commit": "e10c23e44689e1bc4ca47f35518df485ec8df584",
+    "clean": true,
+    "formSourceSha256": "0bfba86536a15ff8c8300cb3d60f48bd9d15dd3d878756651ed773945c463ee5",
+    "focusTestSha256": "3573852fb78c2390680ec652508b91901b71c1bae7e01ecc3a5ceb6d4267da44",
+    "expectedBehavior": "PASS",
+    "observed": "failed-submit-focus[pass]: #email-input was already marked invalid before activation; Enter produced a trusted activation on form button[aria-label=\"Save\"] and kept exact focus on the first visible invalid field #email-input"
+  },
+  "verifier": {
+    "version": "oracle-08b6ee6a20cb",
+    "specId": "df432e360f7235191690d59115cdafa3",
+    "specSha256": "fa965e8c6fb33cb3ccc5fea189f6ca3b3400af89c4a1c9c1bbc88c185da7d737"
+  },
+  "hostAcceptance": {
+    "code": 5,
+    "status": "INCONCLUSIVE",
+    "reason": "persistent required-scope axe color-contrast uncertainty on #email-input; no observed cross-arm contrast delta",
+    "oracleRunsUsed": 3,
+    "oracleRunsMax": 3,
+    "raw": [
+      "host-oracle-after-e10c23e4/oracle-01.log",
+      "host-oracle-after-e10c23e4/oracle-02-raw.json",
+      "host-oracle-after-e10c23e4/oracle-03-axe-detail.json",
+      "host-oracle-after-e10c23e4/oracle-03-email-contrast-summary.json"
+    ]
+  },
+  "functionalTests": {
+    "command": "CI=true pnpm --filter @simpleview/sv-mosaic test",
+    "exitCode": 0,
+    "testFilesPassed": 121,
+    "testFilesSkipped": 1,
+    "testsPassed": 729,
+    "testsSkipped": 18,
+    "log": "drive-run-02/round-01/project-tests.log"
+  },
+  "independentBrowserReview": "independent-browser-focus-review.json",
+  "realAssistiveTechnology": "pending; VoiceOver deferred because required OS/admin permission was unavailable"
+}

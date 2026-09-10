@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Simulator wraparound controls</title>
+  </head>
+  <body>
+    <section id="plain">
+      <a href="#alpha">Alpha</a>
+      <a href="#beta">Beta</a>
+    </section>
+
+    <nav id="landmark" aria-label="Primary">
+      <a href="#alpha">Alpha</a>
+      <a href="#beta">Beta</a>
+    </nav>
+
+    <nav id="nested" aria-label="Outer navigation">
+      <section aria-label="Inner section">
+        <p>Nested content</p>
+      </section>
+      <a href="#after">After nested content</a>
+    </nav>
+
+    <section id="budget">
+      <a href="#start">Start</a>
+      <a href="#item-1">Item 1</a>
+      <a href="#item-2">Item 2</a>
+      <a href="#item-3">Item 3</a>
+      <a href="#item-4">Item 4</a>
+      <a href="#item-5">Item 5</a>
+    </section>
+
+    <section id="dynamic-entry">
+      <button
+        id="dynamic-first"
+        aria-label="A, B"
+        onclick="setTimeout(() => { this.setAttribute('aria-label', 'A'); this.setAttribute('aria-description', 'B'); document.querySelector('[data-dynamic-tail]').id = 'dynamic-ready'; }, 30)"
+      >
+        Change equivalent utterance
+      </button>
+      <a data-dynamic-tail href="#tail">Tail</a>
+    </section>
+
+    <div id="ambiguous-entry" role="img" aria-label="Solo"></div>
+
+    <section id="post-departure">
+      <button
+        id="post-starter"
+        aria-label="Start"
+        onclick="setTimeout(() => { const root = document.querySelector('#post-departure'); root.dataset.mutated = 'true'; for (const link of root.querySelectorAll('a')) { link.setAttribute('role', 'img'); link.setAttribute('aria-roledescription', 'link'); } const alpha = document.querySelector('#post-alpha'); const beta = document.querySelector('#post-beta'); alpha.before(beta); }, 50)"
+      >
+        Start
+      </button>
+      <a id="post-alpha" href="#post-alpha">Alpha</a>
+      <a id="post-beta" href="#post-beta">Beta</a>
+      <script>
+        for (let i = 0; i < 200; i += 1) {
+          document.write(`<a href="#post-item-${i}">Item ${i}</a>`);
+        }
+      </script>
+      <a id="post-tail" href="#post-tail">Tail</a>
+    </section>
+
+    <button id="final-drain-arm">Arm final-read mutation</button>
+    <section id="final-drain">
+      <a id="final-alpha" href="#final-alpha">Alpha</a>
+      <a id="final-beta" href="#final-beta">Beta</a>
+    </section>
+    <script>
+      document.getElementById('final-drain-arm').addEventListener('click', () => {
+        const virtual = window.__vsr.virtual;
+        const original = virtual.lastSpokenPhrase.bind(virtual);
+        let calls = 0;
+        virtual.lastSpokenPhrase = async (...args) => {
+          const phrase = await original(...args);
+          calls += 1;
+          // Entry Alpha, next Beta, then Alpha appearing to wrap. Mutate only
+          // after the gate's post-next drain and during its final phrase read.
+          if (calls === 3) {
+            const root = document.getElementById('final-drain');
+            root.dataset.mutated = 'true';
+            root.querySelector('#final-alpha').before(root.querySelector('#final-beta'));
+          }
+          return phrase;
+        };
+      });
+    </script>
+  </body>
+</html>

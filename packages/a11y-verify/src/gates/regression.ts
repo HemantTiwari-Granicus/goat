@@ -5,17 +5,17 @@ import type {
   GateResult,
   AssertionOutcome,
   Regression,
+  RegressionUncertainty,
   Violation,
 } from '../types.js';
 import { UNMEASURED_REGRESSION } from '../types.js';
 import type { PageSession } from '../substrate/playwright.js';
-// Named import, not default — see the note in rules.ts.
-import { AxeBuilder } from '@axe-core/playwright';
 import type { RunOptions } from 'axe-core';
+import type { AxeEngineIdentity } from '../axe-engine.js';
+import { AXE_ENGINE, assertPinnedAxeResult, createPinnedAxeBuilder } from '../axe-engine.js';
 import {
   identifyFinding,
   newFindings,
-  rulesThatGrew,
   type FindingIdentity,
 } from '../ax/identity.js';
 
@@ -50,9 +50,9 @@ export interface RegressionGateOptions {
    */
   readonly baseline?: RegressionScan | undefined;
   /**
-   * The subtree the patch was allowed to change. Findings inside it are the
-   * ticket's own subject and belong to the target assertions; G5 asks only about
-   * what happened *outside* it.
+   * The subtree the patch was allowed to change. This is attribution metadata,
+   * never an exemption: target assertions cover specific requirements, so G5
+   * compares new violations and uncertainty both inside and outside this scope.
    *
    * **No default.** It used to fall back to `spec.target.selector`, which
    * silently turned "the caller did not say what was edited" into "assume the
@@ -62,9 +62,9 @@ export interface RegressionGateOptions {
    * returns a PASS from a diff that compared nothing. Too narrow blames the fix
    * for its own intended change. Omitting it now abstains.
    *
-   * Pass `null` to say *"nothing is exempt — every new violation anywhere counts"*.
-   * That is a different statement from "I did not say", and the gate treats it
-   * as one: `null` is an answer, `undefined` is a missing answer.
+   * Pass `null` when no narrower changed surface is known. `null` is an answer;
+   * `undefined` is a missing answer. Both non-null and null scans still compare
+   * every finding on the evaluated page.
    */
   readonly intendedScope?: string | null | undefined;
 }
@@ -75,15 +75,24 @@ export interface ScannedFinding {
   readonly inTargetScope: boolean;
 }
 
+export interface ScannedIncomplete extends ScannedFinding {
+  readonly reason: 'axe-incomplete' | 'coverage-gap';
+}
+
 export interface RegressionScan {
+  /** Exact injected engine bytes. Required for a comparable before/after scan. */
+  readonly engine: AxeEngineIdentity;
   readonly findings: readonly ScannedFinding[];
+  /** Every axe result that could not be decided, including frame coverage. */
+  readonly incomplete: readonly ScannedIncomplete[];
+  /** `null` proves the scan completed. A string means it did not. */
+  readonly scanError: string | null;
   /** False when any finding lacked a stable attribute AND an accessible name. */
   readonly allIdentifiable: boolean;
   /**
-   * The exemption this scan was taken under, recorded so the gate can refuse to
-   * diff two scans that partitioned the page differently. A baseline taken with
-   * no exemption against an after-scan that exempts `#edit` makes everything in
-   * `#edit` look "removed" and hides anything new there.
+   * Changed-surface attribution used for both scans. It must remain equal so an
+   * unresolved result cannot move between "changed surface" and "baseline
+   * limitation" merely because the selector changed between arms.
    */
   readonly intendedScope: string | null;
   /**
@@ -91,19 +100,15 @@ export interface RegressionScan {
    * `body`, `html`, `:root`, an ancestor of `body`, or a set of elements that
    * between them cover every element in the document.
    *
-   * This is the structural test for *"is there an outside at all?"*, and it is
-   * structural on purpose. A count-based rule ("too few findings outside") would
-   * reject the legitimate case this gate exists to confirm: a genuinely clean
-   * page with zero findings outside the change is a real PASS.
+   * Retained as evidence about the changed surface. It does not make comparison
+   * vacuous because R1 compares all findings rather than filtering to outside.
    */
   readonly coversDocument: boolean;
   /** How many elements the scope selector resolved to. 0 means it matched nothing. */
   readonly scopeMatched: number;
   /**
-   * How many elements of the document lie OUTSIDE the intended scope — the size
-   * of the region this gate is actually watching. Reported in `detail` so a
-   * reader can judge whether the comparison was meaningful rather than taking
-   * "no new violations" on trust.
+   * How many elements lie outside the intended scope. Attribution evidence only;
+   * the watched region is the whole evaluated page.
    */
   readonly outsideElements: number;
   /** Total elements in the scanned document, for context on `outsideElements`. */
@@ -120,14 +125,13 @@ export interface RegressionScan {
 export async function scanForRegression(
   session: PageSession,
   /**
-   * Required, and `null` is a real value meaning "nothing is exempt". An
+   * Required, and `null` is a real value meaning "no narrower changed surface". An
    * optional parameter here is how the caller's silence became an assumption.
    */
   intendedScope: string | null,
 ): Promise<RegressionScan> {
   // Clear marks from any earlier scan of this same live DOM first. Otherwise a
-  // second scan under a narrower scope inherits the first one's exemptions, and
-  // an exemption that outlives its scan is a regression this gate cannot see.
+  // second scan under a narrower scope inherits the first one's attribution.
   await session.page
     .evaluate(() =>
       document
@@ -181,15 +185,36 @@ export async function scanForRegression(
   // which is exactly the stable, author-controlled evidence identity needs —
   // and reading it avoids re-querying the DOM by a fingerprint that is an
   // ancestry path, not a selector.
-  const results = await new AxeBuilder({ page: session.page })
-    .options({ ancestry: true } as RunOptions)
-    .analyze();
+  let results: Awaited<ReturnType<ReturnType<typeof createPinnedAxeBuilder>['analyze']>>;
+  try {
+    results = await createPinnedAxeBuilder(session.page)
+      .options({ ancestry: true } as RunOptions)
+      .analyze();
+    assertPinnedAxeResult(results);
+  } catch (err) {
+    return {
+      engine: AXE_ENGINE,
+      findings: [],
+      incomplete: [],
+      scanError: err instanceof Error ? err.message : String(err),
+      allIdentifiable: false,
+      intendedScope,
+      coversDocument:
+        intendedScope !== null && (containsBody || (partition.total > 0 && outsideElements === 0)),
+      scopeMatched,
+      outsideElements,
+      totalElements: partition.total,
+    };
+  }
 
   const findings: ScannedFinding[] = [];
+  const incomplete: ScannedIncomplete[] = [];
   let allIdentifiable = true;
 
-  for (const rule of results.violations) {
-    for (const node of rule.nodes) {
+  const collect = (rules: typeof results.violations): ScannedFinding[] => {
+    const collected: ScannedFinding[] = [];
+    for (const rule of rules) {
+      for (const node of rule.nodes) {
       const html = String(node.html ?? '');
       const info = parseOpeningTag(html);
       // Author-controlled labelling only — never the element's text.
@@ -208,7 +233,7 @@ export async function scanForRegression(
         attrs: info.attrs,
       });
       if (!identity.nodeIdentifiable) allIdentifiable = false;
-      findings.push({
+      collected.push({
         ruleId: rule.id,
         identity,
         // The element's OWN opening tag, not its subtree. Testing the whole
@@ -217,11 +242,23 @@ export async function scanForRegression(
         // ticket and silently excluded from the regression check.
         inTargetScope: info.attrs['data-g5-scope'] !== undefined,
       });
+      }
     }
-  }
+    return collected;
+  };
+  findings.push(...collect(results.violations));
+  incomplete.push(
+    ...collect(results.incomplete).map((f) => ({
+      ...f,
+      reason: f.ruleId === 'frame-tested' ? 'coverage-gap' as const : 'axe-incomplete' as const,
+    })),
+  );
 
   return {
+    engine: AXE_ENGINE,
     findings,
+    incomplete,
+    scanError: null,
     allIdentifiable,
     intendedScope,
     coversDocument:
@@ -254,6 +291,271 @@ function parseOpeningTag(html: string): {
   const inner = /^<[^>]*>([\s\S]*?)<\/[^>]+>\s*$/.exec(html.trim());
   const text = inner?.[1]?.replace(/<[^>]*>/g, '').trim();
   return { tag: open[1] ?? 'unknown', attrs, text: text || undefined };
+}
+
+export interface RegressionScanComparison {
+  readonly measured: boolean;
+  readonly regressed: boolean;
+  readonly granularity?: 'node' | 'rule';
+  readonly newFindings: readonly ScannedFinding[];
+  /** Incomplete evidence introduced by, or changed in, the fix arm. */
+  readonly newOrChangedIncomplete: readonly RegressionUncertainty[];
+  /**
+   * Evidence present in both arms that still intersects the required surface.
+   * It blocks readiness, but it is not evidence that the candidate introduced
+   * a regression.
+   */
+  readonly persistentRequiredUncertainty: readonly RegressionUncertainty[];
+  /**
+   * Evidence present in both arms whose anonymous identity cannot prove it is
+   * the same node. It stays blocking even when attributed outside the target.
+   */
+  readonly ambiguousPersistentUncertainty: readonly RegressionUncertainty[];
+  /** Union retained for callers that only need the fail-closed decision. */
+  readonly newIncomplete: readonly RegressionUncertainty[];
+  readonly baselineLimitations: readonly RegressionUncertainty[];
+  readonly reason?: string;
+}
+
+function validFinding(value: unknown, incomplete: boolean): boolean {
+  if (value === null || typeof value !== 'object') return false;
+  const v = value as Record<string, unknown>;
+  const identity = v['identity'];
+  if (
+    typeof v['ruleId'] !== 'string' ||
+    v['ruleId'].trim() === '' ||
+    typeof v['inTargetScope'] !== 'boolean'
+  ) return false;
+  if (identity === null || typeof identity !== 'object') return false;
+  const i = identity as Record<string, unknown>;
+  if (
+    typeof i['key'] !== 'string' ||
+    i['key'].trim() === '' ||
+    typeof i['nodeIdentifiable'] !== 'boolean' ||
+    typeof i['descriptor'] !== 'string' ||
+    i['descriptor'].trim() === ''
+  ) return false;
+  return !incomplete || v['reason'] === 'axe-incomplete' || v['reason'] === 'coverage-gap';
+}
+
+function validateScan(value: unknown, arm: 'baseline' | 'fix'): RegressionScan | string {
+  if (value === null || typeof value !== 'object') {
+    return `the ${arm} arm produced no comparable regression scan`;
+  }
+  const v = value as Record<string, unknown>;
+  // A scan that threw has no completed engine/result envelope to validate.
+  // Preserve that operational cause before checking completed-scan metadata;
+  // it remains fail-closed because compareRegressionScans turns this string
+  // into an unmeasured scan-invalid uncertainty. Only a nonempty string is the
+  // explicit failure shape. `null` means the scan claims completion and must
+  // satisfy the full schema below.
+  if (!Object.prototype.hasOwnProperty.call(v, 'scanError')) {
+    return `the ${arm} arm regression scan has no scanError status; this legacy/untyped shape ` +
+      `cannot prove that axe completed`;
+  }
+  if (typeof v['scanError'] === 'string') {
+    if (v['scanError'].trim() === '') {
+      return `the ${arm} arm regression scan has an invalid scanError status`;
+    }
+    return `the ${arm} arm regression scan failed: ${v['scanError'].trim()}`;
+  }
+  if (v['scanError'] !== null) {
+    return `the ${arm} arm regression scan has an invalid scanError status`;
+  }
+  const engine = v['engine'];
+  if (engine === null || typeof engine !== 'object') {
+    return `the ${arm} arm regression scan has no axe engine identity`;
+  }
+  const e = engine as Record<string, unknown>;
+  if (
+    e['name'] !== 'axe-core' ||
+    typeof e['version'] !== 'string' ||
+    e['version'].trim() === '' ||
+    typeof e['sourceSha256'] !== 'string' ||
+    !/^[0-9a-f]{64}$/.test(e['sourceSha256'])
+  ) {
+    return `the ${arm} arm regression scan has an invalid axe engine identity`;
+  }
+  if (!Array.isArray(v['findings']) || !v['findings'].every((f) => validFinding(f, false))) {
+    return `the ${arm} arm regression scan has no typed findings channel`;
+  }
+  if (!Array.isArray(v['incomplete']) || !v['incomplete'].every((f) => validFinding(f, true))) {
+    return `the ${arm} arm regression scan has no typed incomplete/coverage channel`;
+  }
+  const validCount = (count: unknown): count is number =>
+    typeof count === 'number' && Number.isSafeInteger(count) && count >= 0;
+  if (
+    typeof v['allIdentifiable'] !== 'boolean' ||
+    !('intendedScope' in v) ||
+    (v['intendedScope'] !== null && typeof v['intendedScope'] !== 'string') ||
+    typeof v['coversDocument'] !== 'boolean' ||
+    !validCount(v['scopeMatched']) ||
+    !validCount(v['outsideElements']) ||
+    !validCount(v['totalElements'])
+  ) {
+    return `the ${arm} arm regression scan has incomplete scope/coverage metadata`;
+  }
+  return v as unknown as RegressionScan;
+}
+
+function pairPersisting<T>(
+  before: readonly T[],
+  after: readonly T[],
+  keyOf: (value: T) => string,
+): { readonly pairs: readonly { readonly before: T; readonly after: T }[]; readonly added: readonly T[] } {
+  const available = new Map<string, T[]>();
+  for (const f of before) {
+    const key = keyOf(f);
+    const bucket = available.get(key);
+    if (bucket) bucket.push(f);
+    else available.set(key, [f]);
+  }
+  const pairs: { before: T; after: T }[] = [];
+  const added: T[] = [];
+  for (const f of after) {
+    const bucket = available.get(keyOf(f));
+    const previous = bucket?.shift();
+    if (previous) pairs.push({ before: previous, after: f });
+    else added.push(f);
+  }
+  return { pairs, added };
+}
+
+function uncertainty(
+  finding: ScannedFinding,
+  reason: RegressionUncertainty['reason'],
+  inTargetScope = finding.inTargetScope,
+): RegressionUncertainty {
+  return {
+    engine: 'axe',
+    ruleId: finding.ruleId,
+    fingerprint: finding.identity.descriptor,
+    reason,
+    inTargetScope,
+  };
+}
+
+function invalidScanUncertainty(reason: string): RegressionUncertainty {
+  return {
+    engine: 'axe',
+    ruleId: 'scan-completion',
+    fingerprint: reason,
+    reason: 'scan-invalid',
+    inTargetScope: true,
+  };
+}
+
+function invalidComparison(reason: string): RegressionScanComparison {
+  const invalid = invalidScanUncertainty(reason);
+  return {
+    measured: false,
+    regressed: false,
+    newFindings: [],
+    newOrChangedIncomplete: [invalid],
+    persistentRequiredUncertainty: [],
+    ambiguousPersistentUncertainty: [],
+    newIncomplete: [invalid],
+    baselineLimitations: [],
+    reason,
+  };
+}
+
+/** Compare every result on the page; intendedScope attributes, but never exempts. */
+export function compareRegressionScans(beforeValue: unknown, afterValue: unknown): RegressionScanComparison {
+  const before = validateScan(beforeValue, 'baseline');
+  if (typeof before === 'string') {
+    return invalidComparison(before);
+  }
+  const after = validateScan(afterValue, 'fix');
+  if (typeof after === 'string') {
+    return invalidComparison(after);
+  }
+  if (
+    before.engine.name !== after.engine.name ||
+    before.engine.version !== after.engine.version ||
+    before.engine.sourceSha256 !== after.engine.sourceSha256
+  ) {
+    return invalidComparison(
+      `the two scans used different axe engines ` +
+        `(baseline ${before.engine.name} ${before.engine.version} ${before.engine.sourceSha256}, ` +
+        `fix ${after.engine.name} ${after.engine.version} ${after.engine.sourceSha256})`,
+    );
+  }
+  if (before.intendedScope !== after.intendedScope) {
+    return invalidComparison(
+      `the two scans used different intended scopes (baseline ${JSON.stringify(before.intendedScope)}, fix ${JSON.stringify(after.intendedScope)})`,
+    );
+  }
+  if (after.intendedScope !== null && (before.scopeMatched === 0 || after.scopeMatched === 0)) {
+    return invalidComparison(
+      `the intended scope ${JSON.stringify(after.intendedScope)} matched no element ` +
+        `(baseline ${before.scopeMatched}, fix ${after.scopeMatched})`,
+    );
+  }
+
+  // Exact multiset identity remains useful even when some other result is
+  // ambiguous. The old all-or-nothing fallback discarded stable identities and
+  // missed a fixed named target being replaced by a broken unnamed sibling of
+  // the same rule and count.
+  const added = newFindings(before.findings, after.findings);
+  // An incomplete result's kind is part of its meaning. `axe-incomplete` says
+  // axe could not decide a rule; `coverage-gap` says part of the page was not
+  // examined. Matching only the node key launders a change between those facts
+  // into an unchanged baseline limitation.
+  const comparedIncomplete = pairPersisting(
+    before.incomplete,
+    after.incomplete,
+    (f) => `${f.identity.key}\u0000${f.reason}`,
+  );
+  const addedIncomplete = comparedIncomplete.added.map((f) => uncertainty(f, f.reason));
+  const persistingAmbiguous = pairPersisting(
+    before.findings,
+    after.findings,
+    (f) => f.identity.key,
+  ).pairs.filter(
+    ({ after: f }) => !f.identity.nodeIdentifiable,
+  );
+
+  // Existing uncertainty inside the changed/required surface cannot license a
+  // PASS for that surface. Outside it, it remains an explicit baseline limit.
+  const persistentRequiredUncertainty: RegressionUncertainty[] = [];
+  const ambiguousPersistentUncertainty: RegressionUncertainty[] = [];
+  const baselineLimitations: RegressionUncertainty[] = [];
+  for (const pair of comparedIncomplete.pairs) {
+    // Required-surface attribution is sticky across arms. A changed selector or
+    // render must not move unresolved baseline evidence outside the target and
+    // thereby convert it into a harmless limitation.
+    const required = pair.before.inTargetScope || pair.after.inTargetScope;
+    if (!pair.before.identity.nodeIdentifiable || !pair.after.identity.nodeIdentifiable) {
+      ambiguousPersistentUncertainty.push(
+        uncertainty(pair.after, 'identity-ambiguous', required),
+      );
+    } else {
+      const u = uncertainty(pair.after, pair.after.reason, required);
+      (required ? persistentRequiredUncertainty : baselineLimitations).push(u);
+    }
+  }
+  for (const pair of persistingAmbiguous) {
+    const required = pair.before.inTargetScope || pair.after.inTargetScope;
+    const u = uncertainty(pair.after, 'identity-ambiguous', required);
+    (required ? persistentRequiredUncertainty : baselineLimitations).push(u);
+  }
+
+  return {
+    measured: true,
+    regressed: added.length > 0,
+    granularity: added.every((f) => f.identity.nodeIdentifiable) ? 'node' : 'rule',
+    newFindings: added,
+    newOrChangedIncomplete: addedIncomplete,
+    persistentRequiredUncertainty,
+    ambiguousPersistentUncertainty,
+    newIncomplete: [
+      ...addedIncomplete,
+      ...persistentRequiredUncertainty,
+      ...ambiguousPersistentUncertainty,
+    ],
+    baselineLimitations,
+  };
 }
 
 export function createRegressionGate(
@@ -304,148 +606,94 @@ export function createRegressionGate(
       // outside body" having compared two empty sets.
       if (opts.intendedScope === undefined) {
         return abstain(
-          'no intendedScope supplied — G5 reports on what changed OUTSIDE the patch, so it ' +
-            'cannot run until the caller says which subtree the patch was allowed to touch. ' +
-            'Pass the edited selector, or null to declare that nothing is exempt.',
+          'no intendedScope supplied — G5 needs changed-surface attribution for unresolved ' +
+            'coverage and identity limitations. Pass the edited selector, or null when no ' +
+            'narrower changed surface is known.',
         );
       }
 
       const after = await scanForRegression(session, opts.intendedScope);
       const before = opts.baseline;
-
-      // Two scans that partitioned the page differently are not comparable: with
-      // a wider exemption after than before, everything newly exempt reads as
-      // "removed" and anything genuinely new inside it is invisible.
-      if (before.intendedScope !== after.intendedScope) {
-        return abstain(
-          `the baseline was scanned with intendedScope ${JSON.stringify(before.intendedScope)} ` +
-            `but this scan used ${JSON.stringify(after.intendedScope)} — the two scans partition ` +
-            `the page differently, so their difference is not a regression`,
-        );
+      const comparison = compareRegressionScans(before, after);
+      if (!comparison.measured) {
+        return abstain(comparison.reason ?? 'the scans were not comparable', {
+          axeEngines: { baseline: before.engine, candidate: after.engine },
+          [G5_INCOMPLETE]: comparison.newIncomplete,
+          [G5_BASELINE_LIMITATIONS]: comparison.baselineLimitations,
+        });
       }
 
-      // THE DEFECT THIS GATE SHIPPED WITH. A scope covering the whole document
-      // leaves no outside, so `outsideBefore` and `outsideAfter` are both empty
-      // and every diff is trivially clean. Executed: with `target: 'body'` and
-      // no `intendedScope`, a patch that adds an alt-less `<img>` outside the
-      // edit returned "no new violations outside body (0 pre-existing,
-      // unchanged)". Structural test, not a count of findings — a clean page
-      // with a real outside and zero findings in it is a legitimate PASS.
-      if (after.coversDocument || before.coversDocument) {
-        return abstain(
-          `the intended scope ${JSON.stringify(after.intendedScope)} contains the entire scanned ` +
-            `document (${after.totalElements} element(s), ${after.outsideElements} outside it), so ` +
-            `there is no "outside" left to compare and a PASS here would mean nothing. Scope the ` +
-            `intended change to the subtree the patch edited.`,
-          { coversDocument: true, outsideElements: after.outsideElements, totalElements: after.totalElements },
-        );
-      }
-
-      // A selector that resolves to nothing marks nothing, so the patch's own
-      // edit lands in the "outside" and the gate blames the fix for the change
-      // it was asked to make — the false-FAIL twin of the vacuous PASS.
-      if (after.intendedScope !== null && (after.scopeMatched === 0 || before.scopeMatched === 0)) {
-        return abstain(
-          `the intended scope ${JSON.stringify(after.intendedScope)} matched no element ` +
-            `(baseline ${before.scopeMatched}, after ${after.scopeMatched}) — with nothing marked as ` +
-            `the intended change, the patch's own edit would be reported as collateral`,
-        );
-      }
-
-      // Findings inside the intended change are the ticket's own subject: the
-      // target assertions decide those. G5 asks only about collateral.
-      const outsideBefore = before.findings.filter((f) => !f.inTargetScope);
-      const outsideAfter = after.findings.filter((f) => !f.inTargetScope);
-
-      const identifiable = before.allIdentifiable && after.allIdentifiable;
       const outcomes: AssertionOutcome[] = [];
       // The structured evidence `toRegression` turns into `Regression`. Built
       // here, where the rule ids and identity keys still exist — the old shim
       // reconstructed violations from the assertion's `nodes`, which the
       // rule-level branch does not populate, so a rule-level FAIL produced an
       // EMPTY regression: a measured, dirty page reported as measured and clean.
-      const violations: Violation[] = [];
-      const scopeLabel = after.intendedScope === null ? 'the whole page (nothing exempt)' : after.intendedScope;
-
-      if (identifiable) {
-        const added = newFindings(outsideBefore, outsideAfter);
-        for (const f of added) {
-          violations.push({ engine: 'axe', ruleId: f.ruleId, fingerprint: f.identity.descriptor });
-        }
-        outcomes.push(
-          added.length === 0
+      const violations: Violation[] = comparison.newFindings.map((f) => ({
+        engine: 'axe', ruleId: f.ruleId, fingerprint: f.identity.descriptor,
+      }));
+      const hasViolations = violations.length > 0;
+      const hasUncertainty = comparison.newIncomplete.length > 0;
+      outcomes.push(
+        hasViolations
+          ? {
+              assertionId: 'g5-whole-page-regression',
+              status: 'fail',
+              expected: 'no new violations or unresolved coverage anywhere on the evaluated page',
+              actual: [
+                ...violations.map((v) => `violation: ${v.fingerprint}`),
+                ...comparison.newIncomplete.map((v) => `${v.reason}: ${v.fingerprint}`),
+              ].slice(0, 10).join(', '),
+              nodes: [...violations, ...comparison.newIncomplete].map((v) => ({ selector: v.fingerprint })),
+            }
+          : hasUncertainty
             ? {
-                assertionId: 'g5-no-new-violations',
-                status: 'pass',
-                actual: `no new violations outside ${scopeLabel} (${outsideAfter.length} pre-existing, unchanged; ${after.outsideElements} of ${after.totalElements} element(s) were outside the intended change)`,
-              }
-            : {
-                assertionId: 'g5-no-new-violations',
-                status: 'fail',
-                expected: 'no new accessibility violations outside the intended change',
-                actual: `${added.length} introduced: ${added
-                  .map((f) => f.identity.descriptor)
-                  .slice(0, 5)
-                  .join(', ')}`,
-                nodes: added.map((f) => ({ selector: f.identity.descriptor })),
-              },
-        );
-      } else {
-        // At least one finding could not be told apart from a sibling of the
-        // same shape, so node-level diffing would be guesswork. Per-rule counts
-        // cannot say WHICH node regressed and cannot be fooled by renumbering
-        // either — ADR 0002's option 4, used exactly where option 1 runs out.
-        const grew = rulesThatGrew(outsideBefore, outsideAfter);
-        for (const g of grew) {
-          // No node can be named, so the fingerprint says so rather than
-          // inventing a selector. Claiming a node from a key that cannot tell
-          // two of them apart is the manufactured precision ADR 0002 refuses.
-          violations.push({
-            engine: 'axe',
-            ruleId: g.ruleId,
-            fingerprint: `rule-level count outside ${scopeLabel}: ${g.before} → ${g.after}`,
-          });
-        }
-        outcomes.push(
-          grew.length === 0
-            ? {
-                assertionId: 'g5-no-rule-grew',
-                status: 'pass',
-                actual:
-                  `no rule's violation count increased outside the intended change ` +
-                  `(${after.outsideElements} of ${after.totalElements} element(s) were outside it; ` +
-                  `node-level identity unavailable: some findings carry no stable attribute ` +
-                  `or accessible name, so this is a rule-level result)`,
-              }
-            : {
-                assertionId: 'g5-no-rule-grew',
-                status: 'fail',
-                expected: 'no rule increases its violation count outside the intended change',
-                actual: grew
-                  .map((g) => `${g.ruleId}: ${g.before} → ${g.after}`)
+                assertionId: 'g5-whole-page-regression',
+                status: 'inconclusive',
+                expected: 'complete regression evidence across the evaluated page',
+                actual: comparison.newIncomplete
+                  .map((v) => `${v.reason}: ${v.ruleId} at ${v.fingerprint}`)
+                  .slice(0, 10)
                   .join(', '),
-              },
-        );
-      }
+                reason:
+                  'the regression scan found unresolved incomplete or coverage evidence; ' +
+                  'this is uncertainty, not a proven accessibility violation',
+                nodes: comparison.newIncomplete.map((v) => ({ selector: v.fingerprint })),
+              }
+            : {
+              assertionId: 'g5-whole-page-regression',
+              status: 'pass',
+              actual:
+                `no new violations or unresolved coverage across ${after.totalElements} element(s)` +
+                (comparison.baselineLimitations.length > 0
+                  ? `; ${comparison.baselineLimitations.length} unchanged baseline limitation(s) remain explicit`
+                  : ''),
+            },
+      );
 
       return {
         gate: 'G5',
-        status: outcomes.some((o) => o.status === 'fail') ? 'fail' : 'pass',
+        status: hasViolations ? 'fail' : hasUncertainty ? 'inconclusive' : 'pass',
         assertions: outcomes,
         durationMs: Date.now() - started,
         detail: {
-          granularity: identifiable ? 'node' : 'rule',
+          // compareRegressionScans has already required byte-for-byte engine
+          // identity equality, so this single identity describes both arms.
+          axeEngine: after.engine,
+          granularity: comparison.granularity,
           intendedScope: after.intendedScope,
-          before: outsideBefore.length,
-          after: outsideAfter.length,
-          // How big the watched region was. Without this a reader cannot tell a
-          // meaningful "no new violations" from a comparison over nothing, which
-          // is precisely the failure this gate shipped with.
+          before: before.findings.length,
+          after: after.findings.length,
           outsideElements: after.outsideElements,
           totalElements: after.totalElements,
           findingsBefore: before.findings.length,
           findingsAfter: after.findings.length,
           [G5_VIOLATIONS]: violations,
+          [G5_INCOMPLETE]: comparison.newIncomplete,
+          [G5_BASELINE_LIMITATIONS]: comparison.baselineLimitations,
+          ...(hasUncertainty
+            ? { error: `${comparison.newIncomplete.length} unresolved incomplete/coverage result(s)` }
+            : {}),
         },
       };
     },
@@ -461,6 +709,8 @@ export function createRegressionGate(
  * the rule-level branch producing no violations at all.
  */
 export const G5_VIOLATIONS = 'g5Violations';
+export const G5_INCOMPLETE = 'g5Incomplete';
+export const G5_BASELINE_LIMITATIONS = 'g5BaselineLimitations';
 
 /**
  * Shape G5's result into the `Regression` the verdict path consumes.
@@ -475,35 +725,47 @@ export const G5_VIOLATIONS = 'g5Violations';
  *     become "measured and clean" one layer up, which is the same laundering
  *     the gate itself refuses.
  *   - gate `pass` → measured, no violations.
- *   - gate `fail` → measured, with violations — and never zero of them.
+ *   - gate `fail` → measured only when typed violations are present. A malformed
+ *     or uncertainty-only failure stays unmeasured and never invents a rule.
  */
 export function toRegression(result: GateResult): Regression {
-  if (result.status === 'inconclusive' || result.status === 'skipped') {
+  if (result.status === 'skipped') {
     return UNMEASURED_REGRESSION;
   }
 
   const newViolations = readPublishedViolations(result.detail);
+  const unresolvedIncomplete = readPublishedUncertainty(result.detail, G5_INCOMPLETE);
+  const baselineLimitations = readPublishedUncertainty(result.detail, G5_BASELINE_LIMITATIONS);
 
-  // Fall back to per-node evidence for a foreign or older G5 result, then to a
-  // synthetic entry. A failing gate that yields an empty `newViolations` is the
-  // exact "measured clean" lie this whole change exists to remove, so the
-  // failure survives even when the evidence channel does not.
+  if (result.status === 'inconclusive') {
+    return {
+      ...UNMEASURED_REGRESSION,
+      unresolvedIncomplete:
+        unresolvedIncomplete.length > 0
+          ? unresolvedIncomplete
+          : [invalidScanUncertainty(String(result.detail?.['error'] ?? 'G5 was inconclusive'))],
+      baselineLimitations,
+    };
+  }
+
+  // A FAIL without published violations is malformed or uncertainty-only. Do
+  // not manufacture a `g5` rule violation: downstream consumers would call it
+  // an introduced accessibility defect that axe never reported. Preserve the
+  // failure as unresolved evidence and mark the comparison unmeasured.
   if (result.status === 'fail' && newViolations.length === 0) {
-    const failed = result.assertions.filter((a) => a.status === 'fail');
-    for (const a of failed) {
-      for (const n of a.nodes ?? []) {
-        newViolations.push({ engine: 'axe', ruleId: 'g5', fingerprint: n.selector });
-      }
-    }
-    if (newViolations.length === 0) {
-      newViolations.push({
-        engine: 'axe',
-        ruleId: 'g5-regression',
-        fingerprint:
-          failed.map((a) => String(a.actual ?? a.reason ?? '')).join('; ') ||
-          'G5 reported a regression without per-node evidence',
-      });
-    }
+    const detail = result.assertions
+      .filter((a) => a.status === 'fail')
+      .map((a) => String(a.actual ?? a.reason ?? ''))
+      .filter(Boolean)
+      .join('; ');
+    return {
+      ...UNMEASURED_REGRESSION,
+      unresolvedIncomplete:
+        unresolvedIncomplete.length > 0
+          ? unresolvedIncomplete
+          : [invalidScanUncertainty(detail || 'G5 reported failure without typed violation evidence')],
+      baselineLimitations,
+    };
   }
 
   return {
@@ -511,7 +773,8 @@ export function toRegression(result: GateResult): Regression {
     newViolations,
     axTreeDiff: [],
     visualDiff: [],
-    unresolvedIncomplete: [],
+    unresolvedIncomplete,
+    baselineLimitations,
     unitTests: 'skipped' as const,
   };
 }
@@ -528,6 +791,33 @@ function readPublishedViolations(
     const { ruleId, fingerprint } = v as { ruleId?: unknown; fingerprint?: unknown };
     if (typeof ruleId === 'string' && typeof fingerprint === 'string') {
       out.push({ engine: 'axe', ruleId, fingerprint });
+    }
+  }
+  return out;
+}
+
+/** Untyped GateResult.detail must prove every uncertainty field; malformed entries are dropped. */
+function readPublishedUncertainty(
+  detail: Readonly<Record<string, unknown>> | undefined,
+  key: typeof G5_INCOMPLETE | typeof G5_BASELINE_LIMITATIONS,
+): RegressionUncertainty[] {
+  const raw = detail?.[key];
+  if (!Array.isArray(raw)) return [];
+  const out: RegressionUncertainty[] = [];
+  for (const v of raw) {
+    if (v === null || typeof v !== 'object') continue;
+    const item = v as Record<string, unknown>;
+    if (
+      item['engine'] === 'axe' &&
+      typeof item['ruleId'] === 'string' &&
+      typeof item['fingerprint'] === 'string' &&
+      (item['reason'] === 'axe-incomplete' ||
+        item['reason'] === 'coverage-gap' ||
+        item['reason'] === 'identity-ambiguous' ||
+        item['reason'] === 'scan-invalid') &&
+      typeof item['inTargetScope'] === 'boolean'
+    ) {
+      out.push(item as unknown as RegressionUncertainty);
     }
   }
   return out;

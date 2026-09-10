@@ -1,0 +1,5 @@
+2 known-failing link(s), allowlisted (Phase 2 owns these):
+  docs/history/sessions/2026-08-14-e2e-walk.md:37  `file`
+  eval/mosaic/README.md:81  `../../REPORT.md`
+
+checked 235 markdown files — 0 dead relative links (excluding 2 allowlisted)

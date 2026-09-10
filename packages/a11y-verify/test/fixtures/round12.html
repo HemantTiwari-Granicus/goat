@@ -18,13 +18,23 @@
     <div id="panel" hidden>Panel body</div>
 
     <!-- TWO regions matching one selector, where only the FIRST announces its
-         name. G3 used to read `elementHandles()[0]` and report the assertion's
-         verdict from it, certifying the second having never entered it. -->
+         name. Both have a structural entry boundary, so a completed public
+         cursor pass can decisively distinguish them. G3 used to read
+         `elementHandles()[0]` and report the assertion's verdict from it,
+         certifying the second having never entered it. -->
     <nav class="region" aria-label="Primary">
       <a href="#one">First link</a>
     </nav>
-    <section class="region">
+    <nav class="region" aria-label="Secondary">
       <a href="#panel">Second link</a>
+    </nav>
+
+    <!-- The old unnamed-section shape has no public entry boundary: VSR starts
+         on its only link and repeats that event before a departure is observed.
+         It is retained as an explicit UNKNOWN control, rather than claiming a
+         missing phrase is a decisive failure. -->
+    <section class="ambiguous-region">
+      <a href="#panel">Ambiguous second link</a>
     </section>
 
     <!-- Two containers that DO both announce the same thing, so the conjunctive

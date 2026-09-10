@@ -5,6 +5,7 @@
  * fix path uses, so what is measured is the classify path's own contracts.
  */
 import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -37,6 +38,26 @@ function acceptAnswer(key = 'abstain:no-key'): string {
     reason: 'no catalogue key states the reported property',
   });
 }
+
+const parameterFacts = (): { raw: string } => ({
+  raw: JSON.stringify({
+    ticketKey: 'MOS-1910',
+    candidateKey: 'pattern:failed-submit-focuses-first-error',
+    params: [
+      { name: 'form', kind: 'selector', value: 'form' },
+      { name: 'submit', kind: 'selector', value: 'form button[aria-label="Save"]' },
+      { name: 'errorTarget', kind: 'selector', value: '#email-input' },
+      { name: 'orderedFields', kind: 'selector', value: 'form input:not([aria-hidden="true"])' },
+    ],
+    provenance: {
+      source: 'MOS-1910/parameter-facts.json',
+      probe: 'keyboard-invalid-email: fill Required=ok, Email=bad, then focus Save',
+      observedAt: '2026-09-09T21:15:15.510Z',
+      evidenceSha256: 'b'.repeat(64),
+    },
+  }),
+});
+const FACTS_SHA = createHash('sha256').update(parameterFacts().raw).digest('hex');
 
 describe('CURSOR_ARGS (shared with the fix path)', () => {
   it('includes --mode ask — read-only is non-negotiable', () => {
@@ -322,5 +343,137 @@ describe('classifyLive — semantics unchanged', () => {
 
     expect(calls).toBe(1);
     expect(result.status).toBe('escalate');
+  });
+});
+
+describe('classifyLive — measured parameter facts', () => {
+  it('refuses invalid facts before provider invocation', async () => {
+    let calls = 0;
+    const invoke: ModelInvoker = async () => {
+      calls += 1;
+      return { ok: true, stdout: acceptAnswer(), stderr: '' };
+    };
+    const invalid = parameterFacts();
+    const parsed = JSON.parse(invalid.raw) as Record<string, unknown>;
+    parsed['candidateKey'] = 'pattern:not-real';
+
+    const result = await classifyLive(
+      {
+        ticketKey: 'T-FACTS-BAD',
+        ticketText: 'submit does not focus the first invalid field',
+        parameterFacts: { raw: JSON.stringify(parsed) },
+      },
+      { invoke, scratchRoot, timeoutMs: 5_000 },
+    );
+
+    expect(calls).toBe(0);
+    expect(result.status).toBe('escalate');
+    expect(result.accounting).toEqual({ kind: 'no-model-call' });
+    if (result.status === 'escalate') expect(result.reason).toContain('refused before model invocation');
+  });
+
+  it('binds exact host facts only after the model independently chooses the candidate', async () => {
+    let prompt = '';
+    const invoke: ModelInvoker = async (inv) => {
+      prompt = inv.prompt;
+      return {
+        ok: true,
+        stdout: JSON.stringify({
+          key: 'pattern:failed-submit-focuses-first-error',
+          params: {},
+          abstained: false,
+          reason: null,
+        }),
+        stderr: '',
+      };
+    };
+
+    const result = await classifyLive(
+      {
+        ticketKey: 'MOS-1910',
+        ticketText: 'submit does not focus the first invalid field',
+        parameterFacts: parameterFacts(),
+      },
+      { invoke, scratchRoot, timeoutMs: 5_000 },
+    );
+
+    expect(result.status).toBe('accepted');
+    if (result.status !== 'accepted') return;
+    expect(result.parameterFactsApplied).toBe(true);
+    expect(result.prediction.params).toEqual({
+      form: 'form',
+      submit: 'form button[aria-label="Save"]',
+      errorTarget: '#email-input',
+      orderedFields: 'form input:not([aria-hidden="true"])',
+    });
+    expect(result.prediction.parameterOrigin).toBe('parameter-facts');
+    expect(result.prediction.parameterFactsSha256).toBe(FACTS_SHA);
+    expect(result.parameterFacts?.provenance.probe).toContain('focus Save');
+    expect(prompt).toContain('does not prove the page');
+    expect(prompt).toContain('do NOT');
+    expect(prompt).toContain('Independently decide');
+    expect(prompt).toContain('do NOT establish any property outside that key');
+    expect(prompt).toContain('<<<CALLER_PARAMETER_FACTS');
+    expect(prompt).toContain(FACTS_SHA);
+  });
+
+  it('terminally refuses model-supplied params for the measured candidate', async () => {
+    let calls = 0;
+    const invoke: ModelInvoker = async () => {
+      calls += 1;
+      return {
+        ok: true,
+        stdout: JSON.stringify({
+          key: 'pattern:failed-submit-focuses-first-error',
+          params: { errorTarget: '#different' },
+          abstained: false,
+          reason: null,
+        }),
+        stderr: '',
+      };
+    };
+    const result = await classifyLive(
+      { ticketKey: 'MOS-1910', ticketText: 'first error focus', parameterFacts: parameterFacts() },
+      { invoke, scratchRoot, timeoutMs: 5_000 },
+    );
+    expect(calls).toBe(1);
+    expect(result.status).toBe('escalate');
+    if (result.status === 'escalate') expect(result.refusal?.kind).toBe('measured-param-conflict');
+  });
+
+  it('does not bind one candidate’s facts to an abstention', async () => {
+    const invoke: ModelInvoker = async () => ({
+      ok: true,
+      stdout: acceptAnswer('abstain:too-vague'),
+      stderr: '',
+    });
+    const result = await classifyLive(
+      { ticketKey: 'MOS-1910', ticketText: 'unclear focus report', parameterFacts: parameterFacts() },
+      { invoke, scratchRoot, timeoutMs: 5_000 },
+    );
+    expect(result.status).toBe('accepted');
+    if (result.status === 'accepted') {
+      expect(result.prediction.abstained).toBe(true);
+      expect(result.parameterFactsApplied).toBe(false);
+      expect(result.parameterFacts?.factsSha256).toBe(FACTS_SHA);
+    }
+  });
+
+  it('retains measured context on the one formatting retry', async () => {
+    const prompts: string[] = [];
+    const invoke: ModelInvoker = async (inv) => {
+      prompts.push(inv.prompt);
+      if (prompts.length === 1) return { ok: true, stdout: 'not json', stderr: '' };
+      return { ok: true, stdout: acceptAnswer('abstain:too-vague'), stderr: '' };
+    };
+    const result = await classifyLive(
+      { ticketKey: 'MOS-1910', ticketText: 'unclear focus report', parameterFacts: parameterFacts() },
+      { invoke, scratchRoot, timeoutMs: 5_000 },
+    );
+    expect(result.status).toBe('accepted');
+    expect(prompts).toHaveLength(2);
+    expect(prompts[0]).toContain(FACTS_SHA);
+    expect(prompts[1]).toContain(FACTS_SHA);
+    expect(prompts[1]).toContain('Do not reconsider the classification');
   });
 });

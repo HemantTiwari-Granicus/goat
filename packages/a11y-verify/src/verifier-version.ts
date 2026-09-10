@@ -78,3 +78,13 @@ export function hashModuleTree(dir: string): string {
   }
   return digest.digest('hex');
 }
+
+export function verifierVersionFromInputs(input: {
+  readonly composition: unknown;
+  readonly atVocabVersion: string;
+  readonly moduleHash: string;
+  readonly axeEngine: { readonly name: string; readonly version: string; readonly sourceSha256: string };
+}): string {
+  const hash = createHash('sha256').update(JSON.stringify(input)).digest('hex').slice(0, 12);
+  return `oracle-${hash}`;
+}

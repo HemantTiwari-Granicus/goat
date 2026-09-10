@@ -42,7 +42,7 @@
  * are "provided". Only actually writing the patch and re-verifying the
  * result tells them apart.
  */
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -60,27 +60,65 @@ const RUNNER_DIST = new URL('../../runner/dist/index.js', import.meta.url).href;
 const PRISTINE_FIXTURE = join(REPO_ROOT, 'eval', 'phase2', 'fixtures', 'tickets.html');
 const SOURCE_REL = join('containers', 'react', 'src', 'fixtures', 'tickets.html');
 
+/**
+ * Give every existing axe finding in the changed surface an author-controlled
+ * identity. The production-shaped fixture deliberately has none: its headings
+ * are plain `<h2>` elements and its icon buttons share the same markup as two
+ * broken buttons outside `#t4569`. That is a useful negative control, but it
+ * cannot prove which same-shaped nodes survived a before/after render.
+ */
+function withStableTargetIdentity(source: string): string {
+  const sectionPattern = /<section id="t4569">[\s\S]*?<\/section>/;
+  const section = sectionPattern.exec(source)?.[0];
+  if (!section) throw new Error('DMSMVR-4569 fixture section is missing');
+
+  let cards = 0;
+  const stable = section.replace(
+    /<div class="card" data-card="([^"]+)" data-adds="[^"]+">([\s\S]*?)<\/div>/g,
+    (card, cardName: string, content: string) => {
+      cards += 1;
+      const slug = cardName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      return card.replace(
+        content,
+        content
+          .replace('<h2>', `<h2 id="t4569-${slug}-heading">`)
+          .replace('<button ', `<button id="t4569-${slug}-add" `),
+      );
+    },
+  );
+  if (cards !== 4) throw new Error(`expected four DMSMVR-4569 cards, found ${cards}`);
+  return source.replace(sectionPattern, stable);
+}
+
 describe('resolveFixer, against the real built @wcag-bot/codemod module', () => {
   let stagedRoot: string | undefined;
+  let baselineRoot: string | undefined;
 
   afterEach(() => {
     if (stagedRoot) rmSync(stagedRoot, { recursive: true, force: true });
+    if (baselineRoot) rmSync(baselineRoot, { recursive: true, force: true });
     stagedRoot = undefined;
+    baselineRoot = undefined;
   });
 
-  it('drives DMSMVR-4569 (name-card-icon-buttons) to PR-READY end to end', async () => {
+  async function runRealCodemod(stableIdentity: boolean) {
     // Two distinct files stand in for "more than one Apex": `harnessUrl`
-    // below is the pristine, never-written fixture the baseline reads, and
-    // the codemod writes into a separate staged copy. `fixHint.substratePath`
+    // below is a never-written baseline copy, and the codemod writes into a
+    // separate staged copy. `fixHint.substratePath`
     // is what makes `createRunnerPatchApplier` report a distinct
     // `patchedSubstrateUrl`, so step 9/10's vacuity guard never needs
     // `deps.revertPatch` at all — the same trick `eval/fix-agent/phase5-fallback.mjs`
     // uses for the same ticket.
     stagedRoot = mkdtempSync(join(tmpdir(), 'wcag-bot-resolvefixer-'));
+    baselineRoot = mkdtempSync(join(tmpdir(), 'wcag-bot-resolvefixer-baseline-'));
     mkdirSync(join(stagedRoot, dirname(SOURCE_REL)), { recursive: true });
-    copyFileSync(PRISTINE_FIXTURE, join(stagedRoot, SOURCE_REL));
+    mkdirSync(join(baselineRoot, dirname(SOURCE_REL)), { recursive: true });
+    const original = readFileSync(PRISTINE_FIXTURE, 'utf8');
+    const fixture = stableIdentity ? withStableTargetIdentity(original) : original;
+    writeFileSync(join(stagedRoot, SOURCE_REL), fixture);
+    writeFileSync(join(baselineRoot, SOURCE_REL), fixture);
 
-    const result = await runTicket(
+    return runTicket(
       {
         ticket: {
           key: 'DMSMVR-4569',
@@ -91,7 +129,7 @@ describe('resolveFixer, against the real built @wcag-bot/codemod module', () => 
         },
         substrate: {
           kind: 'component',
-          harnessUrl: pathToFileURL(PRISTINE_FIXTURE).href,
+          harnessUrl: pathToFileURL(join(baselineRoot, SOURCE_REL)).href,
           component: 'DMSMVR-4569',
           fixture: 'default',
         },
@@ -109,6 +147,10 @@ describe('resolveFixer, against the real built @wcag-bot/codemod module', () => 
       },
       { fixerModule: CODEMOD_DIST, env: { WCAG_BOT_RUNNER: RUNNER_DIST } },
     );
+  }
+
+  it('drives a stably identified DMSMVR-4569 fixture to PR-READY end to end', async () => {
+    const result = await runRealCodemod(true);
 
     expect(result.status).toBe('ran');
     if (result.status !== 'ran') throw new Error(`unreachable: ${JSON.stringify(result)}`);
@@ -118,11 +160,47 @@ describe('resolveFixer, against the real built @wcag-bot/codemod module', () => 
     // throws. The outcome kind below is what actually distinguishes them.
     expect(result.fixerProvides).toEqual(['fix', 'applyPatch', 'findTestReferences']);
 
-    const outcome = (result.result as { outcome: { kind: string; reason?: string } }).outcome;
+    const outcome = (result.result as {
+      outcome: {
+        kind: string;
+        reason?: string;
+        regression?: { measured: boolean; status: string; regression?: { unresolvedIncomplete?: unknown[] } | null };
+      };
+    }).outcome;
     // Before the fix this was 'PATCH-NOT-APPLIED' — the raw `applyPatch`
     // receiving a `FixRequest` in place of `{repoRoot, scope}` and throwing
     // inside `checkPatchScope`. Print the reason on failure rather than just
     // the kind, so a real regression here does not have to be re-diagnosed.
     expect(outcome.kind, outcome.reason ?? JSON.stringify(outcome)).toBe('PR-READY');
+    expect(outcome.regression?.measured).toBe(true);
+    expect(outcome.regression?.status).toBe('pass');
+    expect(outcome.regression?.regression?.unresolvedIncomplete).toEqual([]);
+  }, 120_000);
+
+  it('does not claim readiness when required findings have no stable identity', async () => {
+    const result = await runRealCodemod(false);
+
+    expect(result.status).toBe('ran');
+    if (result.status !== 'ran') throw new Error(`unreachable: ${JSON.stringify(result)}`);
+
+    const outcome = (result.result as {
+      outcome: {
+        kind: string;
+        summary?: string;
+        regression?: {
+          regression?: {
+            newViolations?: unknown[];
+            unresolvedIncomplete?: Array<{ reason?: string; inTargetScope?: boolean }>;
+          } | null;
+        };
+      };
+    }).outcome;
+    const unresolved = outcome.regression?.regression?.unresolvedIncomplete ?? [];
+    expect(outcome.kind).toBe('REGRESSION-NOT-MEASURED');
+    expect(outcome.regression?.regression?.newViolations).toEqual([]);
+    expect(unresolved.length).toBeGreaterThan(0);
+    expect(unresolved.every((finding) => finding.reason === 'identity-ambiguous')).toBe(true);
+    expect(unresolved.every((finding) => finding.inTargetScope === true)).toBe(true);
+    expect(outcome.summary).toMatch(/remain unresolved/);
   }, 120_000);
 });

@@ -1,0 +1,82 @@
+{
+  "date": "2026-09-10",
+  "reviewType": "intra-family",
+  "reviewer": "gpt-5-sol",
+  "builder": "gpt-5.6-terra",
+  "subject": "R3 simulator traversal completion final-drain correction",
+  "verdict": "ACCEPTED",
+  "supersedesVerdictOnly": "review-final-r3-2026-09-10.json",
+  "historicalPacketsPreserved": [
+    "review.json",
+    "review-rerun-2026-09-10.json",
+    "review-final-r3-2026-09-10.json"
+  ],
+  "reviewedSourceHashesSha256": {
+    "packages/a11y-verify/src/gates/simulator.ts": "5231d69ca23a70b868d42732346d73bba9a83942a813f17b3a8585e1f44db18a",
+    "packages/a11y-verify/test/simulator-wrap.test.ts": "1ccec3f42c726d6b1f8a5eba5b66c5243e3456e82bdd6a977439f320abc7bcc6",
+    "packages/a11y-verify/test/fixtures/simulator-wrap.html": "36a42d6e8ebf1c80e5c2da7167b2b4d36937ca533b7dfd4d96f947cbf96186ca"
+  },
+  "completionPathInspection": {
+    "productionFile": "packages/a11y-verify/src/gates/simulator.ts",
+    "successfulAssignments": [
+      "completeIfSurfaceStable at lines 395-401 is the only completed=true assignment",
+      "null active-node completion calls completeIfSurfaceStable at lines 423-426",
+      "repeated-event wrap completion calls completeIfSurfaceStable at lines 457-468"
+    ],
+    "ordering": "After the final awaited next() or lastSpokenPhrase() reader call, stopForSurfaceChange synchronously scans newly reachable open roots, drains observer.takeRecords(), and checks the sticky surfaceChanged flag before completed=true. There is no intervening await between the final drain and completion assignment.",
+    "lifecycle": "Observation begins after setup, covers the traversal container and reachable open shadow roots, discovers later open roots during each drain, and disconnects in finally. Budget and ambiguous pre-departure exits leave completed=false."
+  },
+  "replays": [
+    {
+      "name": "setup entry resynchronisation",
+      "fixture": "/tmp/simulator-seed-regression.html",
+      "probe": "/tmp/probe-simulator-seed-gate.mjs",
+      "command": "node /tmp/probe-simulator-seed-gate.mjs",
+      "result": "PASS",
+      "evidence": "actual includes button A/B entry, child text, closing boundary, and link Tail"
+    },
+    {
+      "name": "post-departure delayed rebuild",
+      "fixture": "/tmp/simulator-post-departure-regression.html",
+      "probe": "/tmp/probe-simulator-post-departure-gate.mjs",
+      "command": "node /tmp/probe-simulator-post-departure-gate.mjs",
+      "result": "INCONCLUSIVE",
+      "evidence": "readable DOM changed; final Alpha/Beta DOM order is Beta, Alpha"
+    },
+    {
+      "name": "mutation during final phrase read",
+      "fixture": "simulator-final-drain-regression.html",
+      "probe": "probe-simulator-final-drain-gate.mjs",
+      "command": "node docs/history/evidence/2026-09-09-m0-implementation/review-simulator-contrast/probe-simulator-final-drain-gate.mjs",
+      "result": "INCONCLUSIVE",
+      "evidence": "readable DOM changed; transcript is Alpha/Beta while final DOM is Beta/Alpha",
+      "replayHashesSha256": {
+        "probe": "ae417738ee107d68f1e7c0696d11e484d00fdd9e3a2d5237462e926971844b77",
+        "fixture": "fd16cb7daa608607e2e47a5a51d960af2738a80404b0a99fcc304d8b09904da3"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "command": "pnpm --filter @wcag-bot/a11y-verify build",
+      "result": "passed"
+    },
+    {
+      "command": "pnpm --filter @wcag-bot/a11y-verify typecheck",
+      "result": "passed"
+    },
+    {
+      "command": "pnpm --filter @wcag-bot/a11y-verify exec vitest run test/simulator-wrap.test.ts test/contrast-simulator.test.ts test/defect-d4-g3.test.ts",
+      "result": "3 files passed; 30 tests passed",
+      "coverage": "static positive and reversed controls, structural boundary events, setup resynchronisation, second ambiguous repeat, budget exhaustion, post-departure mutation, and final-read mutation"
+    }
+  ],
+  "acceptedContract": "One bounded simulator traversal may complete only when the observed container and its reachable open-shadow readable surface stayed unchanged from the post-setup observer start through the synchronous final drain immediately before completion.",
+  "limits": [
+    "R4 subject identity, live-event, and count semantics are outside this acceptance.",
+    "Closed shadow roots cannot be observed by page JavaScript and are outside the claim.",
+    "Changes after the synchronous completion observation are future rendering and outside the traversal claim.",
+    "This is simulator evidence, not behavior from a real assistive technology."
+  ],
+  "productionEditsByReviewer": false
+}

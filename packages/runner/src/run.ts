@@ -1823,14 +1823,17 @@ async function runTicketBody(
       spec: patchedSpec,
       goto: () => goto(patchedUrl, patchedSpec),
     });
-    if (regression.status === 'fail') {
+    if (
+      regression.status === 'fail' &&
+      (regression.regression?.newViolations.length ?? 0) > 0
+    ) {
       return escalate(
         {
           ...base(
             'regression',
-            `the patch introduced ${regression.regression?.newViolations.length ?? 0} violation(s) outside the intended change`,
-            'Not shipped. The fix is correct about its own subtree and broke something else — the ' +
-              'exact class G5 exists to catch (an a11y fix breaking another a11y feature, both axe-clean).',
+            `the patch introduced ${regression.regression?.newViolations.length ?? 0} violation(s) on the evaluated page`,
+            'Not shipped. The target requirement passed, but another accessibility property regressed — ' +
+              'including properties inside the intended change that the target assertion did not cover.',
           ),
           kind: 'REGRESSION-DETECTED',
           patch,
@@ -1840,14 +1843,28 @@ async function runTicketBody(
         t,
       );
     }
-    if (!regression.measured) {
+    if (
+      regression.status === 'fail' ||
+      regression.status === 'inconclusive' ||
+      !regression.measured
+    ) {
+      const unresolved = regression.regression?.unresolvedIncomplete ?? [];
+      const hasUnresolved = unresolved.length > 0;
       return escalate(
         {
           ...base(
             'regression',
-            `no regression check ran: ${String(regression.detail['error'] ?? 'G5 abstained')}`,
-            'Not shipped. "Nothing broke" and "nobody looked" are different facts and this run has ' +
-              'the second. Supply an intendedScope that is narrower than the document and re-run.',
+            hasUnresolved
+              ? `${unresolved.length} regression result(s) remain unresolved: ${unresolved
+                  .map((v) => `${v.reason}/${v.ruleId}`)
+                  .slice(0, 5)
+                  .join(', ')}`
+              : `no regression check ran: ${String(regression.detail['error'] ?? 'G5 abstained')}`,
+            hasUnresolved
+              ? 'Not shipped. The scan found incomplete or missing coverage, not a proven violation. ' +
+                'Resolve the uncertainty or record an explicit reviewed waiver, then re-run.'
+              : 'Not shipped. "Nothing broke" and "nobody looked" are different facts and this run has ' +
+                'the second. Resolve the scan error or missing target and re-run.',
           ),
           kind: 'REGRESSION-NOT-MEASURED',
           patch,

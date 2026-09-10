@@ -1,0 +1,32 @@
+{
+  "url": "http://127.0.0.1:10004/iframe.html?id=components-form--validators&viewMode=story",
+  "selectors": {
+    "form": {
+      "selector": "form",
+      "matches": 1
+    },
+    "submit": {
+      "selector": "form button[aria-label=\"Save\"]",
+      "matches": 1
+    },
+    "orderedFields": {
+      "selector": "form input:not([aria-hidden=\"true\"])",
+      "matches": 5,
+      "ids": [
+        "required-input",
+        "email-input",
+        "slow-input",
+        "number-input",
+        "url-input"
+      ]
+    },
+    "required": {
+      "selector": "#required-input",
+      "matches": 1
+    },
+    "email": {
+      "selector": "#email-input",
+      "matches": 1
+    }
+  }
+}

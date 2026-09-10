@@ -1,0 +1,67 @@
+{
+  "attempt": 4,
+  "commandFile": "classify-attempt-04-command.txt",
+  "stdoutFile": "classify-attempt-04-stdout.json",
+  "resultFile": "classify-attempt-04-result.json",
+  "stderrFile": "classify-attempt-04-stderr.log",
+  "exitCodeFile": "classify-attempt-04-exit-code.txt",
+  "exitCode": 0,
+  "status": "accepted",
+  "accepted": true,
+  "prediction": {
+    "key": "pattern:failed-submit-focuses-first-error",
+    "params": {
+      "form": "form",
+      "submit": "form button[aria-label=\"Save\"]",
+      "errorTarget": "#email-input",
+      "orderedFields": "form input:not([aria-hidden=\"true\"])"
+    },
+    "abstained": false,
+    "reason": null,
+    "abstainKey": null,
+    "notes": "params bound exactly from separately supplied parameter facts sha256:2d42e32e71facabdb394aa6c7fb6040d6b8ef4b8f8bab87e12da98e88413d20c",
+    "parameterOrigin": "parameter-facts",
+    "parameterFactsSha256": "2d42e32e71facabdb394aa6c7fb6040d6b8ef4b8f8bab87e12da98e88413d20c"
+  },
+  "provider": "codex-cli",
+  "requestedModel": "gpt-5.6-sol",
+  "providerIdentity": {
+    "binary": "codex",
+    "absolutePath": "/opt/homebrew/Caskroom/codex/0.153.4/bin/codex",
+    "version": "codex-cli 0.153.4",
+    "capturedAt": "2026-09-09T22:08:37.929Z"
+  },
+  "accounting": {
+    "kind": "model-calls",
+    "model": "codex",
+    "invocations": 1,
+    "telemetry": {
+      "rawTokens": {
+        "status": "measured",
+        "value": {
+          "inputTokens": 15832,
+          "outputTokens": 39,
+          "cacheReadTokens": 10624,
+          "cacheWriteTokens": 0
+        }
+      },
+      "costUsd": {
+        "status": "unavailable",
+        "value": "unmeasured",
+        "measuredValue": 0,
+        "unmeasuredSegments": 1,
+        "reasons": [
+          "codex CLI JSONL does not publish USD cost"
+        ]
+      }
+    }
+  },
+  "ticketSha256": "adccc8febd50b8d809e45b082edf8fb915ec0bd72ca2b5bcb86ce306bc9c0db9",
+  "parameterFactsSha256": "2d42e32e71facabdb394aa6c7fb6040d6b8ef4b8f8bab87e12da98e88413d20c",
+  "parameterFactsApplied": true,
+  "preflightFile": "pre-attempt-04-preflight-final.json",
+  "rawProviderTranscript": "not exposed by public wcag classify; stdout is the parsed public result",
+  "compileArtifact": "compile-attempt-04-spec.json",
+  "driveOperator": "Sol",
+  "noDrive": true
+}

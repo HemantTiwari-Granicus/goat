@@ -26,6 +26,8 @@ import {
   ClassificationSession,
   MAX_ATTEMPTS,
   buildClassificationRequest,
+  parseParameterFacts,
+  type ParameterFacts,
   type Prediction,
   type SessionOutcome,
 } from '@wcag-bot/inference';
@@ -60,6 +62,10 @@ export interface LiveClassifyInput {
   readonly ticketKey: string;
   /** Verbatim ticket text. Fenced as data before it reaches the model. */
   readonly ticketText: string;
+  /** Exact bytes of a separately supplied facts file; its digest is computed here. */
+  readonly parameterFacts?: {
+    readonly raw: string;
+  };
 }
 
 export interface LiveClassifyConfig {
@@ -102,6 +108,8 @@ export type LiveClassifyAccepted = {
   readonly attemptsUsed: number;
   readonly accounting: ClassifierAccounting;
   readonly providerIdentity?: ProviderIdentity;
+  readonly parameterFacts?: ParameterFacts;
+  readonly parameterFactsApplied?: boolean;
 };
 
 export type LiveClassifyEscalated = {
@@ -112,6 +120,8 @@ export type LiveClassifyEscalated = {
   readonly accounting: ClassifierAccounting;
   readonly refusal?: SessionOutcome['refusal'];
   readonly providerIdentity?: ProviderIdentity;
+  readonly parameterFacts?: ParameterFacts;
+  readonly parameterFactsApplied?: false;
 };
 
 export type LiveClassifyModelFailed = ScratchInvokeFailure & {
@@ -119,6 +129,8 @@ export type LiveClassifyModelFailed = ScratchInvokeFailure & {
   readonly attemptsUsed: number;
   readonly accounting: ClassifierAccounting;
   readonly providerIdentity?: ProviderIdentity;
+  readonly parameterFacts?: ParameterFacts;
+  readonly parameterFactsApplied?: false;
   /** Set when the failure is a blocked provider-probe preflight. */
   readonly probe?: ProviderProbeResult;
 };
@@ -157,6 +169,20 @@ export async function classifyLive(
     };
   }
 
+  let parameterFacts: ParameterFacts | undefined;
+  if (input.parameterFacts) {
+    const parsedFacts = parseParameterFacts(input.parameterFacts.raw, ticketKey);
+    if (!parsedFacts.ok) {
+      return {
+        status: 'escalate',
+        reason: `parameter facts refused before model invocation: ${parsedFacts.reason}`,
+        attemptsUsed: 0,
+        accounting: NO_MODEL_CALL,
+      };
+    }
+    parameterFacts = parsedFacts.facts;
+  }
+
   // Same selection point as the fix path, so `wcag classify --live` and
   // `wcag run` can never disagree about which provider they are talking to. An
   // injected `invoke` bypasses it: that is the test seam.
@@ -184,6 +210,7 @@ export async function classifyLive(
           `[provider-unresolved] ${resolution.reason} ` +
           `(missing: ${resolution.missing.join('; ')})`,
       },
+      ...(parameterFacts ? { parameterFacts, parameterFactsApplied: false as const } : {}),
     };
   }
 
@@ -255,6 +282,7 @@ export async function classifyLive(
         },
         providerIdentity,
         probe,
+        ...(parameterFacts ? { parameterFacts, parameterFactsApplied: false as const } : {}),
       };
     }
     if (probe.verdict === 'unknown' && !allowUnknownProbe()) {
@@ -275,12 +303,13 @@ export async function classifyLive(
         },
         providerIdentity,
         probe,
+        ...(parameterFacts ? { parameterFacts, parameterFactsApplied: false as const } : {}),
       };
     }
   }
 
-  const session = new ClassificationSession(ticketKey);
-  let prompt = buildClassificationRequest(input.ticketText);
+  const session = new ClassificationSession(ticketKey, parameterFacts);
+  let prompt = buildClassificationRequest(input.ticketText, parameterFacts);
 
   // Bounded by MAX_ATTEMPTS inside ClassificationSession: only an unreadable
   // envelope buys a second turn, then escalate. The loop cannot run forever.
@@ -299,6 +328,7 @@ export async function classifyLive(
         attemptsUsed: session.attempts,
         accounting: accounting(),
         providerIdentity,
+        ...(parameterFacts ? { parameterFacts, parameterFactsApplied: false as const } : {}),
         ...invoked,
       };
     }
@@ -311,11 +341,17 @@ export async function classifyLive(
         attemptsUsed: session.attempts,
         accounting: accounting(),
         providerIdentity,
+        ...(parameterFacts
+          ? {
+              parameterFacts,
+              parameterFactsApplied: outcome.prediction?.key === parameterFacts.candidateKey,
+            }
+          : {}),
       };
     }
     if (outcome.status === 'retry') {
       prompt =
-        `${outcome.retryInstruction ?? ''}\n\n---\n\n${buildClassificationRequest(input.ticketText)}`;
+        `${outcome.retryInstruction ?? ''}\n\n---\n\n${buildClassificationRequest(input.ticketText, parameterFacts)}`;
       continue;
     }
     return {
@@ -326,6 +362,7 @@ export async function classifyLive(
       providerIdentity,
       ...(outcome.prediction ? { prediction: outcome.prediction } : {}),
       ...(outcome.refusal ? { refusal: outcome.refusal } : {}),
+      ...(parameterFacts ? { parameterFacts, parameterFactsApplied: false as const } : {}),
     };
   }
 
@@ -335,6 +372,7 @@ export async function classifyLive(
     accounting: accounting(),
     reason: `classification of ${ticketKey} exhausted the attempt budget without a terminal outcome`,
     providerIdentity,
+    ...(parameterFacts ? { parameterFacts, parameterFactsApplied: false as const } : {}),
   };
 }
 

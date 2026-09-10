@@ -1,0 +1,1 @@
+{"attempt":2,"code":5,"message":"INCONCLUSIVE — baseline FAILed and the fix arm PASSed, but 1 new or changed incomplete/coverage result(s) remain: axe-incomplete: color-contrast at input[id=email-input][type=text] (color-contrast)","out":"/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-10-codex-calibration/MOS-1910/host-oracle-after-e10c23e4/oracle-02-raw.json"}

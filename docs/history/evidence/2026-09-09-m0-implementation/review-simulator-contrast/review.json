@@ -1,0 +1,73 @@
+{
+  "date": "2026-09-09",
+  "reviewType": "intra-family",
+  "reviewer": "gpt-5.6-sol",
+  "builders": {
+    "simulator": "gpt-5.6-terra",
+    "contrastTemplate": "gpt-5.6-luna"
+  },
+  "verdicts": {
+    "simulator": "REFUTED",
+    "contrastTemplate": "REFUTED"
+  },
+  "reviewedFiles": [
+    "packages/a11y-verify/src/gates/simulator.ts",
+    "packages/a11y-verify/test/simulator-wrap.test.ts",
+    "packages/a11y-verify/test/fixtures/simulator-wrap.html",
+    "packages/gate0/src/templates.ts",
+    "packages/gate0/test/contrast-threshold.test.ts",
+    "packages/gate0/test/fixtures/contrast-threshold.html"
+  ],
+  "findings": [
+    {
+      "id": "simulator-entry-seed-equivalent-utterance",
+      "severity": "P0",
+      "location": "packages/a11y-verify/src/gates/simulator.ts:354",
+      "summary": "The patch uses DOM node plus utterance as event identity. A setup mutation can change the virtual cursor's accessibility identity while preserving both values. The first next() is then mistaken for wraparound, and the partial traversal is reported complete.",
+      "reproduction": {
+        "fixture": "/tmp/simulator-seed-regression.html",
+        "gateProbe": "/tmp/probe-simulator-seed-gate.mjs",
+        "command": "node /tmp/probe-simulator-seed-gate.mjs",
+        "observed": "PASS; actual is only [\"button, A, B\"], while the later Tail link was never visited",
+        "mechanism": "Setup clicks the first button, then waits for a delayed mutation that changes aria-label=\"A, B\" to name A plus description B. Guidepup's full accessibility identity changes, but its utterance remains \"button, A, B\". The seeded WeakMap entry matches the first next() and stops the loop at simulator.ts:385."
+      }
+    },
+    {
+      "id": "contrast-bold-boundary-false-pass",
+      "severity": "P0",
+      "location": "packages/gate0/src/templates.ts:180",
+      "summary": "Lowering afw4f7's emitted minimum to 3 exposes G7's pre-existing rounded 18.66px bold cutoff as a new compiled false PASS. WCAG's 14pt boundary is 18.666666666666668 CSS px, so 18.66px remains below the large-text threshold and requires 4.5:1.",
+      "reproduction": {
+        "fixture": "/tmp/contrast-exact-boundary.html",
+        "probe": "/tmp/probe-contrast-boundary.mjs",
+        "command": "node /tmp/probe-contrast-boundary.mjs",
+        "observed": "compileFromKey emitted minRatio 3; real Chromium computed 18.66px; G7 returned PASS at 3.54:1 and labelled it large text. Exact 14pt computed as 18.6667px and passed, as did 18.67px.",
+        "testOverclaim": "packages/gate0/test/contrast-threshold.test.ts:95 and its fixture at line 12 call 18.66px the standard boundary, codifying the approximation rather than the normative 14pt cutoff."
+      }
+    }
+  ],
+  "focusedChecks": [
+    {
+      "command": "cd packages/a11y-verify && pnpm exec vitest run test/simulator-wrap.test.ts test/contrast-simulator.test.ts test/defect-d4-g3.test.ts",
+      "result": "26 passed"
+    },
+    {
+      "command": "cd packages/gate0 && pnpm exec vitest run test/contrast-threshold.test.ts",
+      "result": "5 passed"
+    },
+    {
+      "command": "node /tmp/probe-vsr-events.mjs",
+      "result": "Plain, landmark, nested, list, table, figure, details, fieldset and dialog static traversals showed opening/closing phrases remain distinct and wrap after a full pass."
+    }
+  ],
+  "redDirection": {
+    "simulator": "On the old unseeded algorithm, the plain Alpha/Beta sequence becomes Alpha, Beta, Alpha before wrap, so the new reverse-order tests correctly target the old defect. The new dynamic-identity case is a regression introduced by entry seeding.",
+    "contrastTemplate": "At HEAD the afw4f7 template emits 4.5, so the new test expecting 3 and the 3.54:1 large-text pass are red before this template patch."
+  },
+  "residualGaps": [
+    "The simulator's static reverse-order, nested-boundary and exhausted-budget cases passed; the counterexample is setup-driven cursor invalidation.",
+    "R4 same-subject, live-event and cardinality semantics were not treated as claims of this patch.",
+    "The R5 plan's disabled-control applicability remains an existing G7 gap; it was not fixed by this template-only patch.",
+    "No full build or integration suite was run because regression.ts had an explicitly unsettled concurrent TypeScript error outside this review's files."
+  ]
+}

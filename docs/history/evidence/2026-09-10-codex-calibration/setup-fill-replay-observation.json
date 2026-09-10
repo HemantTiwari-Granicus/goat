@@ -1,0 +1,13 @@
+{
+  "capturedAt": "2026-09-10",
+  "command": "pnpm exec tsx -e '... applySetup(fill Required=ok, fill Email=bad, focus Save; page.goto; page.reload; replay ...)'",
+  "fixture": "packages/a11y-verify/test/fixtures/failed-submit-focus.html",
+  "setup": [
+    {"do": "fill", "selector": "#second-error-first", "value": "ok"},
+    {"do": "fill", "selector": "#second-error-second", "value": "bad"},
+    {"do": "focus", "selector": "#second-error-submit"}
+  ],
+  "beforeReload": {"first": "ok", "second": "bad", "active": "second-error-submit"},
+  "afterReload": {"first": "ok", "second": "bad", "active": "second-error-submit"},
+  "conclusion": "fill and focus setup replay identically after reload; no state leaked across navigation"
+}

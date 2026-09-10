@@ -71,6 +71,13 @@ export interface Violation {
   readonly html?: string;
 }
 
+/** An accessibility result that the regression scan could not decide. */
+export interface RegressionUncertainty extends Violation {
+  readonly reason: 'axe-incomplete' | 'coverage-gap' | 'identity-ambiguous' | 'scan-invalid';
+  /** Attribution only. `true` never exempts a new or changed result. */
+  readonly inTargetScope: boolean;
+}
+
 export interface Regression {
   /**
    * Whether a regression check actually ran.
@@ -95,10 +102,16 @@ export interface Regression {
   readonly unitTests: 'pass' | 'fail' | 'skipped';
   /**
    * axe results that could neither pass nor fail — gradient and background-image
-   * contrast lands here rather than in violations. An unexamined entry is a FAIL,
-   * or contrast fixes ship green having never been checked.
+   * contrast lands here rather than in violations. It blocks PASS as
+   * INCONCLUSIVE; only a proven violation is a FAIL.
    */
-  readonly unresolvedIncomplete: readonly Violation[];
+  readonly unresolvedIncomplete: readonly RegressionUncertainty[];
+  /**
+   * Uncertainty already present on the baseline and still present outside the
+   * changed surface. It is not evidence of a new regression, but it must remain
+   * visible so a measured comparison is never described as completely clean.
+   */
+  readonly baselineLimitations: readonly RegressionUncertainty[];
 }
 
 export type Verdict = 'PASS' | 'FAIL' | 'INCONCLUSIVE';
@@ -177,6 +190,7 @@ export const UNMEASURED_REGRESSION: Regression = {
   visualDiff: [],
   unitTests: 'skipped',
   unresolvedIncomplete: [],
+  baselineLimitations: [],
 };
 
 /** Somebody looked and found nothing. Only a gate that actually ran may claim this. */

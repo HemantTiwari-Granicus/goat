@@ -130,6 +130,7 @@ export const BEHAVIOR_SCENARIO_PARAMS: Readonly<
   'expanded-state-flips': [
     within,
     sel('trigger', 'The control carrying aria-expanded. Defaults to the scope.'),
+    sel('region', 'The region whose visibility must track aria-expanded when aria-controls is absent.'),
   ],
   'single-tabbable-in-composite': [
     within,
@@ -158,6 +159,18 @@ export const BEHAVIOR_SCENARIO_PARAMS: Readonly<
   'pointer-activation-reaches-target': [
     within,
     sel('item', 'The element the pointer must actually activate. Defaults to the scope.'),
+  ],
+  // All four are required. There is no safe default for a form's first error:
+  // an omitted selector could turn a ticket-specific focus assertion into a
+  // whole-page scan or borrow an invalid field from an adjacent form.
+  'failed-submit-focuses-first-error': [
+    req('form', 'The native form whose failed submit is being observed'),
+    req('submit', 'The unique submit control that receives keyboard focus before Enter'),
+    req('errorTarget', 'The exact first invalid field that must receive focus after the failed submit'),
+    req(
+      'orderedFields',
+      'A selector matching this form’s eligible fields in frozen first-error order; the target must be its first visible invalid match',
+    ),
   ],
   // Names its group outright — no `within` fallback. Same shape as
   // `focus-moves-into-region-on-open`: an under-specified group would otherwise

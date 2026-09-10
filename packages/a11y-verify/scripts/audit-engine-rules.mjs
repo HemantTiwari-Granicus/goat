@@ -22,8 +22,12 @@ import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { chromium } from 'playwright';
-import { AxeBuilder } from '@axe-core/playwright';
 import { listTemplates } from '@wcag-bot/gate0';
+import {
+  AXE_ENGINE,
+  assertPinnedAxeResult,
+  createPinnedAxeBuilder,
+} from '../dist/axe-engine.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const corpus = join(here, '../../act-corpus/data');
@@ -80,7 +84,8 @@ async function worker() {
     try {
       await page.goto(url, { waitUntil: 'load', timeout: 15_000 })
         .catch(() => page.goto(url, { waitUntil: 'commit', timeout: 15_000 }));
-      const r = await new AxeBuilder({ page }).options({ ancestry: true }).analyze();
+      const r = await createPinnedAxeBuilder(page).options({ ancestry: true }).analyze();
+      assertPinnedAxeResult(r);
       if (r.violations.some((v) => v.id === axeRuleId)) verdict = 'violation';
       else if (r.incomplete.some((v) => v.id === axeRuleId)) verdict = 'incomplete';
       else if (r.passes.some((v) => v.id === axeRuleId)) verdict = 'pass';
@@ -111,7 +116,7 @@ const summary = MAP.map(({ actRuleId, axeRuleId }) => {
 });
 writeFileSync(
   join(corpus, 'derived/engine-rule-audit.json'),
-  JSON.stringify({ axeRuntime: '4.12.1', summary, cases: out }, null, 1),
+  JSON.stringify({ axeEngine: AXE_ENGINE, summary, cases: out }, null, 1),
 );
 
 console.log('actRule  axeRule                      failed-cases                passed-cases');

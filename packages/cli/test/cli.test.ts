@@ -52,7 +52,7 @@ describe('wcag keys', () => {
     expect(text).toContain('act:97a4e1');
     expect(text).toContain('pattern:bypass-block-skip-link');
     expect(text).toContain('abstain:no-key');
-    expect(text).toContain('34 keys');
+    expect(text).toContain('35 keys');
   });
 });
 
@@ -124,6 +124,40 @@ describe('wcag classify', () => {
     const { io: sink, err } = io();
     expect(await run(['classify', '--live', '--ticket-key', 'T-6'], sink)).toBe(2);
     expect(err.join('')).toContain('--ticket');
+  });
+
+  it('rejects --param-facts outside --live instead of silently ignoring it', async () => {
+    const facts = await tmpFile('facts.json', '{}');
+    const { io: sink, err } = io();
+    expect(await run(['classify', '--ticket-key', 'T-7', '--param-facts', facts], sink)).toBe(2);
+    expect(err.join('')).toContain('only with --live');
+  });
+
+  it('rejects --param-facts without a path as a usage error', async () => {
+    const ticket = await tmpFile('ticket.txt', 'Submit leaves focus on Save.');
+    const { io: sink, err } = io();
+    expect(
+      await run(['classify', '--live', '--ticket-key', 'T-8', '--ticket', ticket, '--param-facts'], sink),
+    ).toBe(2);
+    expect(err.join('')).toContain('requires a file path');
+  });
+
+  it('refuses invalid facts before resolving or invoking a provider', async () => {
+    const ticket = await tmpFile('ticket.txt', 'Submit leaves focus on Save.');
+    const facts = await tmpFile('facts.json', JSON.stringify({
+      ticketKey: 'T-9',
+      candidateKey: 'pattern:not-real',
+      params: [],
+      provenance: { source: 'observation.json', probe: 'browser probe', observedAt: '2026-09-10T00:00:00Z' },
+    }));
+    const { io: sink, err } = io();
+    expect(
+      await run(
+        ['classify', '--live', '--ticket-key', 'T-9', '--ticket', ticket, '--param-facts', facts],
+        sink,
+      ),
+    ).toBe(1);
+    expect(err.join('')).toContain('parameter facts refused before model invocation');
   });
 });
 
@@ -319,6 +353,64 @@ describe('wcag drive', () => {
         else process.env[key] = prior;
       }
     }
+  });
+
+  it('requires an explicit Codex model and does not require Claude permission mode', async () => {
+    const saved = { ...process.env };
+    Object.assign(process.env, {
+      WCAG_DRIVE_SPEC_PATH: '/does/not/matter-before-model-validation.json',
+      WCAG_DRIVE_TARGET_REPO: '/does/not/matter-before-model-validation',
+      WCAG_DRIVE_STORY: 'components-x--story',
+      WCAG_DRIVE_BASELINE_REF: 'HEAD',
+      WCAG_DRIVE_ACCEPTED_PATH: '/does/not/matter-before-model-validation.accepted.json',
+    });
+    delete process.env['WCAG_DRIVE_PERMISSION_MODE'];
+    delete process.env['WCAG_BOT_CODEX_MODEL'];
+    try {
+      const { io: sink, err } = io();
+      expect(
+        await run(
+          [
+            'drive', '--ticket', 'MOS-1910', '--ledger', '/tmp/ledger', '--profile', 'sv-mosaic',
+            '--provider', 'codex-cli',
+          ],
+          sink,
+        ),
+      ).toBe(2);
+      expect(err.join('')).toContain('requires --model');
+      expect(err.join('')).not.toContain('WCAG_DRIVE_PERMISSION_MODE');
+    } finally {
+      for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k];
+      Object.assign(process.env, saved);
+    }
+  });
+
+  it('rejects a valueless drive control before starting any work', async () => {
+    const { io: sink, err } = io();
+    expect(
+      await run(
+        [
+          'drive', '--ticket', 'MOS-1910', '--ledger', '/tmp/ledger', '--profile', 'sv-mosaic',
+          '--provider', 'codex-cli', '--model',
+        ],
+        sink,
+      ),
+    ).toBe(2);
+    expect(err.join('')).toContain('--model requires a value');
+  });
+
+  it('rejects a valueless fixer-call ceiling before starting any work', async () => {
+    const { io: sink, err } = io();
+    expect(
+      await run(
+        [
+          'drive', '--ticket', 'MOS-1910', '--ledger', '/tmp/ledger', '--profile', 'sv-mosaic',
+          '--max-fix-calls',
+        ],
+        sink,
+      ),
+    ).toBe(2);
+    expect(err.join('')).toContain('--max-fix-calls requires a value');
   });
 
   /**

@@ -27,7 +27,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import ts from 'typescript';
-import { hashModuleTree, walkModuleFiles } from '../src/verifier-version.js';
+import { hashModuleTree, verifierVersionFromInputs, walkModuleFiles } from '../src/verifier-version.js';
 import { VERIFIER_VERSION } from '../src/index.js';
 
 const tempDirs: string[] = [];
@@ -218,5 +218,22 @@ describe('removeComments makes a comment-only source edit invisible to the hash'
 describe('VERIFIER_VERSION — format is a property, never a pinned literal', () => {
   it('matches oracle-<12 hex chars>, whatever the current hash happens to be', () => {
     expect(VERIFIER_VERSION).toMatch(/^oracle-[0-9a-f]{12}$/);
+  });
+});
+
+describe('VERIFIER_VERSION — external engine bytes are part of the identity', () => {
+  it('moves when axe source bytes change while local module bytes stay fixed', () => {
+    const input = {
+      composition: { gates: ['G1', 'G5'] },
+      atVocabVersion: 'at-v1',
+      moduleHash: 'same-local-module-tree',
+      axeEngine: { name: 'axe-core', version: '4.13.0', sourceSha256: 'a'.repeat(64) },
+    };
+    expect(verifierVersionFromInputs(input)).not.toBe(
+      verifierVersionFromInputs({
+        ...input,
+        axeEngine: { ...input.axeEngine, sourceSha256: 'b'.repeat(64) },
+      }),
+    );
   });
 });

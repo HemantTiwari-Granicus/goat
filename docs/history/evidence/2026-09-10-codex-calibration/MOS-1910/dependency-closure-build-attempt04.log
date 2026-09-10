@@ -1,0 +1,35 @@
+Scope: 17 of 34 workspace projects
+packages/assertion-spec build$ tsc -p tsconfig.json
+packages/driver build$ tsc -p tsconfig.json
+packages/at-vocab build$ tsc -p tsconfig.json
+packages/aria-at-data build$ tsc -p tsconfig.json
+packages/aria-at-data build: Done
+packages/ledger build$ tsc -p tsconfig.json
+packages/driver build: Done
+packages/project-profile build$ tsc -p tsconfig.json
+packages/at-vocab build: Done
+packages/assertion-spec build: Done
+packages/project-profile build: Done
+packages/ledger build: Done
+packages/gate0 build$ tsc -p tsconfig.json
+packages/gate0 build: Done
+packages/inference build$ tsc -p tsconfig.json
+packages/a11y-verify build$ tsc -p tsconfig.json
+packages/inference build: Done
+packages/a11y-verify build: Done
+packages/runner build$ tsc -p tsconfig.json
+packages/skills build$ tsc -p tsconfig.json
+packages/mcp-server build$ tsc -p tsconfig.json
+packages/skills build: Done
+packages/runner build: Done
+packages/mcp-server build: Done
+packages/codemod build$ tsc -p tsconfig.json
+packages/jira-adapter build$ tsc -p tsconfig.json
+packages/scm-adapter build$ tsc -p tsconfig.json
+packages/jira-adapter build: Done
+packages/scm-adapter build: Done
+packages/codemod build: Done
+packages/fix-agent build$ tsc -p tsconfig.json
+packages/fix-agent build: Done
+packages/cli build$ tsc -p tsconfig.json
+packages/cli build: Done

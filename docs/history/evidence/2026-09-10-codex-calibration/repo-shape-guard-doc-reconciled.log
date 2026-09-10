@@ -1,0 +1,5 @@
+4 doc(s) under docs/ missing from docs/INDEX.md:
+  docs/history/evidence/2026-09-10-codex-calibration/MOS-1910/axe-4.12.1-bg-overlap-interpretation.md
+  docs/history/evidence/2026-09-10-codex-calibration/bot-issues/DR-005-persistent-required-uncertainty-was-labelled-new.md
+  docs/history/evidence/2026-09-10-codex-calibration/bot-issues/DR-006-empty-regression-identity-could-pair-as-baseline-limitation.md
+  docs/history/evidence/2026-09-10-codex-calibration/bot-issues/DR-007-anonymous-incomplete-could-pair-as-baseline-limitation.md

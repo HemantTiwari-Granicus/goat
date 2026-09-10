@@ -12,6 +12,7 @@ export const CALL_KINDS: readonly CallKind[] = ['triage', 'brief', 'fix', 'refut
  * knob is exactly how it stops being enforced.
  */
 export const ITERATION_CAP = 3;
+export const DEFAULT_MAX_FIX_CALLS = 3;
 
 /**
  * TICKET-CALIBRATION §3b step 5: *"at most 2 QE cycles per ticket; past the cap,
@@ -65,6 +66,8 @@ export interface DriverConfig {
   readonly budgetCapTokens: number;
   /** Per-ticket dollar cap (D-budget): aborts work, does not bound spend. */
   readonly maxBudgetUsd?: number;
+  /** Started fixer invocations, including cancelled or failed calls. Capped at 3. */
+  readonly maxFixCalls?: number;
   readonly callEstimates?: Partial<Record<CallKind, number>>;
   /**
    * TICKET-CALIBRATION §3a: at most 2 PR-comment rework rounds, "a config, not a
@@ -90,6 +93,7 @@ export interface ResolvedDriverConfig {
   readonly ticketKey: string;
   readonly budgetCapTokens: number;
   readonly maxBudgetUsd: number;
+  readonly maxFixCalls: number;
   readonly callEstimates: Readonly<Record<CallKind, number>>;
   readonly prReworkRoundCap: number;
   readonly gates: readonly GateName[];
@@ -103,6 +107,7 @@ const KNOWN_KEYS: ReadonlySet<string> = new Set([
   'ticketKey',
   'budgetCapTokens',
   'maxBudgetUsd',
+  'maxFixCalls',
   'callEstimates',
   'prReworkRoundCap',
   'gates',
@@ -136,6 +141,12 @@ export function resolveDriverConfig(config: DriverConfig): ResolvedDriverConfig 
   if (!Number.isFinite(maxBudgetUsd) || maxBudgetUsd <= 0) {
     throw new InvalidConfigError(`maxBudgetUsd must be a positive finite number, got ${String(config.maxBudgetUsd)}`);
   }
+  const maxFixCalls = config.maxFixCalls ?? DEFAULT_MAX_FIX_CALLS;
+  if (!Number.isInteger(maxFixCalls) || maxFixCalls < 1 || maxFixCalls > ITERATION_CAP) {
+    throw new InvalidConfigError(
+      `maxFixCalls must be an integer from 1 through ${ITERATION_CAP}, got ${String(config.maxFixCalls)}`,
+    );
+  }
 
   // A cap of 0 is legal and means "no rework round at all — the first comment
   // escalates". A fractional or negative one is not: the counter it bounds is a
@@ -168,6 +179,7 @@ export function resolveDriverConfig(config: DriverConfig): ResolvedDriverConfig 
     ticketKey: config.ticketKey,
     budgetCapTokens: config.budgetCapTokens,
     maxBudgetUsd,
+    maxFixCalls,
     callEstimates: estimates,
     prReworkRoundCap: prCap,
     gates: config.gates ?? ['build', 'typecheck', 'test'],

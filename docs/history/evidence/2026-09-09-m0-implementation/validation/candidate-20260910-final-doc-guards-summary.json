@@ -1,0 +1,43 @@
+{
+  "date": "2026-09-09T19:23:56Z",
+  "purpose": "Final document and repository guards after the session, plan, roadmap, and index edits.",
+  "guards": {
+    "docLinks": {
+      "command": "node scripts/check-doc-links.mjs",
+      "exitCode": 0,
+      "headline": "173 markdown files checked; 0 dead relative links; 2 known allowlisted links",
+      "log": "candidate-20260910-final-doc-guards-doc-links.log"
+    },
+    "repoShape": {
+      "command": "node scripts/check-repo-shape.mjs",
+      "exitCode": 0,
+      "headline": "repo shape OK; 148 docs/**/*.md files indexed",
+      "log": "candidate-20260910-final-doc-guards-repo-shape.log"
+    },
+    "diffCheck": {
+      "command": "git diff --check",
+      "exitCode": 0,
+      "log": "candidate-20260910-final-doc-guards-diff-check.log"
+    }
+  },
+  "sourceTestHash": {
+    "current": "d39891bf13b5a128507c6b3dc81ce6290e158539ff6898da91c185c7ec8fb43a",
+    "attempt3Final": "d39891bf13b5a128507c6b3dc81ce6290e158539ff6898da91c185c7ec8fb43a",
+    "match": true,
+    "scope": "same 521-file production/source/test/config scope as attempt 3"
+  },
+  "generatedTrackedFiles": {
+    "eval/phase5/results.json": {
+      "worktreeHash": "582aa3a56da7b3d1c42e6ebf6bc86c3550974549",
+      "headHash": "582aa3a56da7b3d1c42e6ebf6bc86c3550974549",
+      "clean": true
+    },
+    "packages/act-corpus/data/derived/calibration-full.json": {
+      "worktreeHash": "8a66dd79357ad18c4950f2b485b56f561ac6b78d",
+      "headHash": "8a66dd79357ad18c4950f2b485b56f561ac6b78d",
+      "clean": true
+    }
+  },
+  "testsOrInstrumentsRerun": false,
+  "result": "Final document guards passed; generated tracked files remain restored; source/test hash still matches attempt 3."
+}
