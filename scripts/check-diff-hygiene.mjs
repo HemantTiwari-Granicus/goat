@@ -8,10 +8,12 @@
  *
  * Usage:
  *   node scripts/check-diff-hygiene.mjs --repo <abs path> --base <ref> [--head <ref>]
- *     [--comment-warn-at <n>] [--json <out path>]
+ *     [--worktree] [--comment-warn-at <n>] [--json <out path>]
  *
  * `--head` defaults to HEAD. Omit nothing else: the base ref is the whole
  * question and is never inferred.
+ * `--worktree` compares that base with tracked, staged, and untracked
+ * working-tree content and is mutually exclusive with an explicit `--head`.
  *
  * Exit codes:
  *   0  no failures (warnings may still be printed — read them)
@@ -38,14 +40,19 @@ import {
 
 const USAGE = `Usage:
   node scripts/check-diff-hygiene.mjs --repo <abs path> --base <ref> [--head <ref>]
-    [--comment-warn-at <n>] [--json <out path>]`;
+    [--worktree] [--comment-warn-at <n>] [--json <out path>]`;
 
 class UsageError extends Error {}
 
 export function parseArgs(argv) {
   const out = { head: 'HEAD', commentWarnAt: 8 };
-  for (let i = 0; i < argv.length; i += 2) {
+  for (let i = 0; i < argv.length;) {
     const flag = argv[i];
+    if (flag === '--worktree') {
+      out.worktree = true;
+      i += 1;
+      continue;
+    }
     const value = argv[i + 1];
     if (value === undefined) throw new UsageError(`${flag} needs a value`);
     switch (flag) {
@@ -61,11 +68,15 @@ export function parseArgs(argv) {
       }
       default: throw new UsageError(`unknown flag ${flag}`);
     }
+    i += 2;
   }
   for (const required of ['repo', 'base']) {
     if (out[required] === undefined || out[required] === '') {
       throw new UsageError(`--${required} is required`);
     }
+  }
+  if (out.worktree && out.head !== 'HEAD') {
+    throw new UsageError('--worktree cannot be combined with --head');
   }
   return out;
 }
@@ -82,11 +93,26 @@ function git(repo, args, { binary = false } = {}) {
   return r.stdout;
 }
 
-function changedFiles(repo, base, head) {
-  return git(repo, ['diff', '--name-only', `${base}...${head}`]).split('\n').filter((l) => l.length > 0);
+function untrackedFiles(repo, worktree) {
+  if (!worktree) return [];
+  return git(repo, ['ls-files', '--others', '--exclude-standard']).split('\n').filter((l) => l.length > 0);
 }
 
-function blobBytes(repo, ref, path) {
+function diffTarget(base, head, worktree) {
+  return worktree ? base : `${base}...${head}`;
+}
+
+function changedFiles(repo, base, head, worktree) {
+  return [...new Set([
+    ...git(repo, ['diff', '--name-only', diffTarget(base, head, worktree)]).split('\n').filter((l) => l.length > 0),
+    ...untrackedFiles(repo, worktree),
+  ])];
+}
+
+function blobBytes(repo, ref, path, worktree = false) {
+  if (worktree) {
+    try { return readFileSync(join(repo, path)); } catch { return null; }
+  }
   const r = spawnSync('git', ['-C', repo, 'show', `${ref}:${path}`], { encoding: 'buffer', maxBuffer: 256 * 1024 * 1024 });
   return r.status === 0 ? r.stdout : null;
 }
@@ -106,8 +132,8 @@ export function isSourceFile(path) {
   return SOURCE_EXTENSIONS.has(base.slice(dot + 1).toLowerCase());
 }
 
-function addedLines(repo, base, head) {
-  const diff = git(repo, ['diff', '-w', `${base}...${head}`, '--unified=0']);
+function addedLines(repo, base, head, worktree) {
+  const diff = git(repo, ['diff', '-w', diffTarget(base, head, worktree), '--unified=0']);
   const out = [];
   let path = '';
   for (const line of diff.split('\n')) {
@@ -116,11 +142,17 @@ function addedLines(repo, base, head) {
       out.push({ path, line: line.slice(1) });
     }
   }
+  for (const untracked of untrackedFiles(repo, worktree)) {
+    if (!isSourceFile(untracked)) continue;
+    const bytes = blobBytes(repo, '', untracked, true);
+    if (bytes === null || bytes.includes(0)) continue;
+    for (const line of bytes.toString('utf8').split(/\r?\n/)) out.push({ path: untracked, line });
+  }
   return out;
 }
 
-function diffSize(repo, base, head, ignoreWhitespace) {
-  const args = ['diff', '--numstat', ...(ignoreWhitespace ? ['-w'] : []), `${base}...${head}`];
+function diffSize(repo, base, head, ignoreWhitespace, worktree) {
+  const args = ['diff', '--numstat', ...(ignoreWhitespace ? ['-w'] : []), diffTarget(base, head, worktree)];
   let added = 0;
   let removed = 0;
   for (const row of git(repo, args).split('\n')) {
@@ -129,6 +161,12 @@ function diffSize(repo, base, head, ignoreWhitespace) {
     if (a === '-' || r === '-') continue; // binary
     added += Number(a);
     removed += Number(r);
+  }
+  for (const untracked of untrackedFiles(repo, worktree)) {
+    const bytes = blobBytes(repo, '', untracked, true);
+    if (bytes === null || bytes.includes(0)) continue;
+    const text = bytes.toString('utf8');
+    added += text === '' ? 0 : text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
   }
   return { added, removed, total: added + removed };
 }
@@ -196,19 +234,19 @@ export function main(argv) {
 
   let report;
   try {
-    const files = changedFiles(args.repo, args.base, args.head);
+    const files = changedFiles(args.repo, args.base, args.head, args.worktree);
     const endings = files.map((path) => ({
       path,
       base: (() => { const b = blobBytes(args.repo, args.base, path); return b === null ? 'none' : classifyEndings(b); })(),
-      head: (() => { const h = blobBytes(args.repo, args.head, path); return h === null ? 'none' : classifyEndings(h); })(),
+      head: (() => { const h = blobBytes(args.repo, args.head, path, args.worktree); return h === null ? 'none' : classifyEndings(h); })(),
     }));
     const churn = findLineEndingChurn(endings);
-    const withWs = diffSize(args.repo, args.base, args.head, false);
-    const withoutWs = diffSize(args.repo, args.base, args.head, true);
-    const added = addedLines(args.repo, args.base, args.head);
+    const withWs = diffSize(args.repo, args.base, args.head, false, args.worktree);
+    const withoutWs = diffSize(args.repo, args.base, args.head, true, args.worktree);
+    const added = addedLines(args.repo, args.base, args.head, args.worktree);
     const comments = scanComments(added, { commentWarnAt: args.commentWarnAt });
     const headText = (file) => {
-      const b = blobBytes(args.repo, args.head, file);
+      const b = blobBytes(args.repo, args.head, file, args.worktree);
       return b === null ? null : b.toString('utf8');
     };
     const built = buildDeprecationIndex(args.repo, files, headText);
@@ -228,7 +266,8 @@ export function main(argv) {
   const log = (m) => process.stdout.write(`${m}\n`);
 
   const sourceCount = report.files.filter(isSourceFile).length;
-  log(`diff hygiene — ${report.files.length} file(s) changed (${sourceCount} source), ${args.base}...${args.head}`);
+  const compared = args.worktree ? `${args.base} -> worktree` : `${args.base}...${args.head}`;
+  log(`diff hygiene — ${report.files.length} file(s) changed (${sourceCount} source), ${compared}`);
   log('');
 
   if (churn.findings.length > 0) {
