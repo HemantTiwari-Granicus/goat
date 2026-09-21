@@ -25,6 +25,10 @@ import { cloneJson, deepFreeze, type JsonValue } from './json.js';
  *     smuggling a live object into one.
  */
 export interface RunSlots {
+  /** Frozen before authoring, checked against config on every resume. */
+  acceptanceContract: JsonValue;
+  /** Preserved independent observation reports; absence is explicit unmeasured data. */
+  readerEvidence: JsonValue;
   /** The ticket record: key, url, title, body. */
   ticket: JsonValue;
   /** The rule/pattern catalogue triage classifies against. */

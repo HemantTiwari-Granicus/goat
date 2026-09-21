@@ -1,0 +1,47 @@
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat
+
+ ❯ eval/mosaic/test/native-voiceover.test.mjs (12 tests | 1 failed) 6ms
+   ✓ native VoiceOver receipt hardening > accepts only correlated natural action evidence and remains narrow 1ms
+   ✓ native VoiceOver receipt hardening > fails closed on selected-fixture identity mismatch 0ms
+   ✓ native VoiceOver receipt hardening > treats native errors and empty phrases as unavailable, never silence 0ms
+   ✓ native VoiceOver receipt hardening > rejects a repeated last phrase as ambiguous stale output 0ms
+   ✓ native VoiceOver receipt hardening > rejects a changed phrase when the actual VoiceOver cursor is the wrong control 0ms
+   ✓ native VoiceOver receipt hardening > binds the receipt cursor contract to the selected control contract 0ms
+   ✓ native VoiceOver receipt hardening > does not let explicit readback substitute for natural action speech 0ms
+   ✓ native VoiceOver receipt hardening > requires raw-artifact provenance and positive sequence 0ms
+   ✓ native VoiceOver receipt hardening > authenticates the persisted artifact and rejects tampering or absence 0ms
+   × native VoiceOver receipt hardening > does not treat unrelated changed speech as action evidence 3ms
+     → expected false to be true // Object.is equality
+   ✓ native VoiceOver receipt hardening > accepts the real Escape action as a natural action phase 0ms
+   ✓ native VoiceOver receipt hardening > validates the intentionally small CLI surface 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  eval/mosaic/test/native-voiceover.test.mjs > native VoiceOver receipt hardening > does not treat unrelated changed speech as action evidence
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ eval/mosaic/test/native-voiceover.test.mjs:90:72
+     88|     const result = assessNativeVoiceOverReceipt(receipt({ capture: { a…
+     89|     expect(result.disposition).toBe('unmeasured');
+     90|     expect(result.reasons.some(r => r.code === 'uncorrelated-phrase'))…
+       |                                                                        ^
+     91|   });
+     92|   it('accepts the real Escape action as a natural action phase', () =>…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  14:14:43
+   Duration  482ms (transform 17ms, setup 0ms, collect 18ms, tests 6ms, environment 0ms, prepare 73ms)
+
+vitest_exit_code=1
+osacompile_exit_code=0

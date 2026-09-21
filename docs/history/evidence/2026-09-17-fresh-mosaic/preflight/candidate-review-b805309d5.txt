@@ -1,0 +1,38 @@
+MOS-1940 final candidate source review: b805309d5
+Base bf402e0e7; reviewed 2026-09-17, read-only.
+
+VERDICT: SOURCE APPROVE; automated/browser matrix still required before all-gates approval.
+
+The v5 document-global name lookup defect is corrected. MainMenuItems.tsx now derives positional item IDs from the scoped root paths (`top`/`bottom`) plus indices and propagates the path through nested groups/flyouts. MainMenuPrimary.tsx stores each stack entry's `parentId`, scopes the post-transition query to its own `menu` ref, and focuses the exact matching `data-main-menu-item-id`. This handles duplicate sibling names and duplicate names across separate MainMenu instances. The stack pop/clear behavior at MainMenuPrimary.tsx:76-96 and Escape branches at lines 116-129 preserve one-level desktop pop, depth-one close, mobile clear, and repeat-key no-op. MainMenuFlyout delegates Back and receives the same path identity.
+
+Tests in MainMenuPrimary.test.tsx now cover seven cases: desktop depth 2, depth 1, mobile Escape, three-level two-step pop, multiple instances, duplicate sibling names, and Back alignment. Correct package command passed:
+`pnpm --dir packages/mosaic test -- src/__tests__/components/MainMenu/MainMenuPrimary.test.tsx`
+Exit 0; 1 file / 7 tests passed. Warning only: missing @tsconfig/node20 base config.
+
+Remaining validation requirements from the frozen manifest: immutable fingerprinted browser runs for depth 1/2/3, repeat-key, full/icons_only/hidden, mobile 600x800 Back/Close/Escape, backdrop, leaf navigation, and reopen. Source review found no additional defect in those caller paths. No native action performed.
+
+Provisional served candidate spot check (10043; identity was not independently fingerprinted)
+- Port 10043 exposed positional IDs (`top-0`, `top-1`, etc.) and no legacy name attribute; the served page was not "No Preview" in the captured check. This was behaviorally consistent with b805 but lacked independent bundle identity.
+- Chrome UI sequence on the served candidate: closed -> Sitemap (`top-1`) -> Primary (`top-1-0`) -> Escape yielded one Sitemap flyout and focus `top-1-0`; second Escape yielded zero flyouts and focus `top-1`. This passed desktop depth 1/2.
+- A prior candidate session established depth 3 one-level pop and repeated Escape no-op, but that capture predates b805 and is not attributed to this final candidate.
+- Mobile, variants, pointer/backdrop, leaf, reopen, and WebKit remained unmeasured in that provisional capture. No native action performed.
+
+Final static candidate matrix (b805309d5, static server port 10044; intake supplied commit and static file-list SHA)
+- Desktop depth 1/2: PASS. Sitemap -> Primary -> Escape retained Sitemap flyout and focused `top-1-0`; second Escape closed flyout and focused `top-1`.
+- Mobile 600x800: PASS for tiering. Open Navigation produced modal drawer; nested Primary showed Back and Close. Back cleared the mobile flyout to the root drawer; Escape cleared the nested stack without applying desktop pop; Close closed the drawer and restored Open Navigation.
+- Full: PASS (root nav rendered at 1200x800 after clearing persisted variant).
+- Icons only: PASS. Selecting Icons Only returned to root with nav present and 11 item IDs; visible button count reduced to 8.
+- Hidden: PASS. Selecting Hidden removed nav and exposed the Open Navigation control; no flyout remained.
+- Backdrop: PASS. With desktop Sitemap flyout open, clicking the full-area first child backdrop removed the flyout.
+- Leaf/reopen: INCONCLUSIVE. Story items such as Dutch and Main Navigation open additional panels in this fixture; no terminal leaf was reached before the bounded run ended. Reopen after backdrop was not separately established.
+- WebKit: PASS, exit 0. Command used a derived copy of the compiled spec with only harness URL changed to port 10044; verifier reported G6 escape-parent pass in 1446ms. It also warned the copied specId no longer matched contents, so this is a scoped browser result, not a replacement frozen-spec artifact.
+- No native VoiceOver/Safari action performed. Matrix is terminal except leaf/reopen, which are explicitly INCONCLUSIVE due fixture reachability/time bound.
+
+Corrected public compiler verification (static b805 candidate, port 10044)
+- Compiled exact supplemental spec through `wcag compile` with the 10044 URL and unchanged gate key/parameters; compile exit 0, specId `8993e2a9c248168f7e5a1a789e1f55b8`.
+- Chromium verify exit 0: G6 escape-parent PASS in 1354ms, 1 assertion passed; all other gates skipped by narrow spec.
+- WebKit verify exit 0: G6 escape-parent PASS in 1458ms, 1 assertion passed; all other gates skipped by narrow spec.
+- These corrected runs have no specId mismatch warning. They are scoped verification; regression was not measured because the spec declares the caller unpatched.
+
+Native result classification
+- The native press-Escape receipt is correctly bound to its raw sibling SHA/content but assesses `unmeasured`: System Events AppleEvent timed out, measured Safari URL and OS/Safari/VoiceOver versions are empty, and cursor/phrase observations are empty. It provides no native VoiceOver success evidence and does not support a supported-native claim.

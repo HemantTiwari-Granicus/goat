@@ -1,0 +1,31 @@
+@storybook/core v8.6.15
+
+(node:26279) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+info Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+info Found existing addon {"name":"@storybook/addon-docs","options":{"mdxPluginOptions":{"mdxCompileOptions":{"remarkPlugins":[null]}}}}, skipping.
+info => Starting manager..
+WARN unable to find package.json for @mui/icons-material
+info => Starting preview..
+▲ [WARNING] Cannot find base config file "@tsconfig/node20/tsconfig.json" [tsconfig.json]
+
+    ../../../../../jsconfig.json:2:12:
+      2 │   "extends": "@tsconfig/node20/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+╭─────────────────────────────────────────────────────────────────────╮
+│                                                                     │
+│   [38;2;162;224;94mStorybook 8.6.15 for react-vite started[39m                           │
+│   391 ms for manager and 435 ms for preview                         │
+│                                                                     │
+│   Local:            http://localhost:10052/                         │
+│   On your network:  http://192.168.0.157:10052/                     │
+│                                                                     │
+│   [38;2;243;173;56mA new version (10.6.0) is available![39m                              │
+│                                                                     │
+│   Upgrade now: [38;2;162;224;94mnpx storybook@latest upgrade[39m                         │
+│                                                                     │
+│   Read full changelog:                                              │
+│   https://github.com/storybookjs/storybook/blob/main/CHANGELOG.md   │
+│                                                                     │
+╰─────────────────────────────────────────────────────────────────────╯

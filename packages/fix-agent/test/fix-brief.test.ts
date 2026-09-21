@@ -39,7 +39,7 @@ const base: FixBriefInput = {
   accepted: {
     key: 'act:e086e5',
     target: 'the checkboxes',
-    asserts: 'Every form field exposes a non-empty accessible name.',
+    requirements: [{ quote: "fixture ticket outcome", covered: true }], asserts: 'Every form field exposes a non-empty accessible name.',
   },
   profile,
   baselineRef: 'develop @ 5a5bad07',
@@ -295,6 +295,13 @@ describe('the report contract round-trips through parseReport', () => {
     ]);
   });
 
+  it('requires the author to preserve complete coverage and records missing manifest evidence as partial', () => {
+    expect(text).toMatch(/No frozen acceptance manifest was supplied/);
+    expect(text).toMatch(/partial gate evidence[\s\S]*cannot[\s\S]*certify this task/i);
+    expect(text).toMatch(/required outcomes:/);
+    expect(text).toContain('[covered] fixture ticket outcome');
+  });
+
   it('reads an abstention written to the same template as an abstention', () => {
     const abstained = [
       REPORT_OPEN,
@@ -353,5 +360,27 @@ describe('the brief tells the seat that a green oracle is one instance, not the 
 
   it('sends the seat to the framework primitive before a hand-rolled id', () => {
     expect(text).toMatch(/Use the framework's primitive before you hand-roll one/);
+  });
+});
+
+describe('the brief carries the review-specific authoring checks', () => {
+  const text = renderFixBrief(base);
+
+  it('calls for ancestor composition, collapsed-state and keyboard progression checks', () => {
+    expect(text).toMatch(/focus target and every ancestor/);
+    expect(text).toMatch(/expanded and collapsed/);
+    expect(text).toMatch(/keyboard progression/);
+    expect(text).toMatch(/first eligible field/);
+  });
+
+  it('calls for production caller inventory and safe cancellation adaptation', () => {
+    expect(text).toMatch(/every production caller/);
+    expect(text).toMatch(/never pass a boolean handler directly/);
+    expect(text).toMatch(/truthy event object/);
+  });
+
+  it('keeps story evidence narrower than reader and caller coverage', () => {
+    expect(text).toMatch(/one story and one passing assertion do not certify/);
+    expect(text).toMatch(/real reader cursor/);
   });
 });

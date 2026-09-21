@@ -1,0 +1,19 @@
+issue:
+  key: MOS-1908
+  title: "Drawers: move focus into drawer panel on open to fix WCAG SC 2.4.3 (Focus Order)"
+  status: Ready
+  type: Story
+  project: MOS
+  assignee: unassigned
+  reporter: Anthony Glazebrook
+  priority: High
+  updated: 2026-08-31
+  comments: 1
+  labels: apex-wcag-blocker
+  description: "Screen reader and keyboard focus does not move into the drawer panel when it opens, leaving users stranded on background content with no means to interact with the newly opened drawer without manually navigating the entire page.\n\nWhen a drawer opens, the Drawers component intentionally hides its content during the slide-in animation (showContent = false while className === \"opening\"). MUI's Drawer (Modal) attempts to auto-focus the first focusable element at open time, but since the content is null at that moment there is nothing to focus. After onEntered fires and the content renders, no re-focus is triggered — so the drawer permanently has no focused element from the screen reader's perspective.\n\nFix in containers/mosaic/src/components/Drawers/Drawers.tsx:\n1. Add tabIndex={-1} to PaperDiv so the container can always receive programmatic focus.\n2. After onEntered fires, use a ref on the Paper element and requestAnimationFrame to yield to React's render cycle, then focus the first heading (h1, h2) or first focusable element inside the drawer. If none is present yet (async content still loading), focus the PaperDiv itself so the screen reader at minimum announces entry into the panel.\n3. Confirm the Paper exposes role=\"dialog\" and aria-modal=\"true\" to give the ARIA structure unambiguous modal semantics.\n\nThis is a systemic issue affecting all drawer consumers across all sv-mosaic users, not just the Bulletin use-case that surfaced it.\n\nReference: DMSMVR-4197"
+links[4]{id,type,direction,key,summary,status}:
+  "1870655",blocks,outward,DMSMVR-4197,"[High] Screen Reader - Home>Bulletin - Reader Focus",DEFINITION
+  "1870654",mentions,outward,DMSMVR-4197,"[High] Screen Reader - Home>Bulletin - Reader Focus",DEFINITION
+  "1878839",is mentioned by,inward,MOS-1721,Improve Accessibility of Mosaic UI components,DEFINITION
+  "2119210",relates to,outward,MOS-1905,Add onClose/Escape key support to Drawers component to fix WCAG SC 2.1.1,Ready
+help[3]: "Run `atl-axi issue update MOS-1908 --summary \"...\"`","Run `atl-axi issue comment MOS-1908 --text \"...\"`",Run `atl-axi issue transitions MOS-1908`

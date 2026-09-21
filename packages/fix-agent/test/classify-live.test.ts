@@ -34,7 +34,7 @@ function acceptAnswer(key = 'abstain:no-key'): string {
   return JSON.stringify({
     key,
     params: {},
-    abstained: true,
+    requirements: [], abstained: true,
     reason: 'no catalogue key states the reported property',
   });
 }
@@ -302,7 +302,7 @@ describe('classifyLive — semantics unchanged', () => {
       stdout: JSON.stringify({
         key: 'pattern:bypass-block-skip-link',
         params: { link: 'the skip link', bypasses: 'the header' },
-        abstained: false,
+        requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false,
         reason: null,
       }),
       stderr: '',
@@ -329,7 +329,7 @@ describe('classifyLive — semantics unchanged', () => {
         stdout: JSON.stringify({
           key: 'act:deadbeef',
           params: {},
-          abstained: false,
+          requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false,
           reason: null,
         }),
         stderr: '',
@@ -381,7 +381,7 @@ describe('classifyLive — measured parameter facts', () => {
         stdout: JSON.stringify({
           key: 'pattern:failed-submit-focuses-first-error',
           params: {},
-          abstained: false,
+          requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false,
           reason: null,
         }),
         stderr: '',
@@ -426,7 +426,7 @@ describe('classifyLive — measured parameter facts', () => {
         stdout: JSON.stringify({
           key: 'pattern:failed-submit-focuses-first-error',
           params: { errorTarget: '#different' },
-          abstained: false,
+          requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false,
           reason: null,
         }),
         stderr: '',

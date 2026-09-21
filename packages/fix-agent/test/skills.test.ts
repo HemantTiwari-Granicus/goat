@@ -108,7 +108,7 @@ describe('skills in the fix prompt', () => {
    *   discarded for exactly the runs that used a skill.
    *
    * Only a non-default provider id WITH skills on distinguishes them, so that
-   * is what this asserts: `withSkillIds(<resolved provenance>, ids)`, both
+   * is what this requirements: [{ quote: "fixture ticket outcome", covered: true }], asserts: `withSkillIds(<resolved provenance>, ids)`, both
    * facts present in one string.
    */
   it('composes with the resolved provider id — the skill suffix rides the real provider, not a cursor-agent literal', async () => {

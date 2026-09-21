@@ -245,14 +245,14 @@ describe('the act: family has one slot and one name for it', () => {
           spec.kind === 'count' ? Number(spec.phrase) : spec.phrase,
         ]),
       );
-      const r = validateAnswer({ key: label.key, params, abstained: false, reason: null });
+      const r = validateAnswer({ key: label.key, params, requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false, reason: null });
       expect(r.ok, `${ticket} (${label.key}): ${r.ok ? '' : r.reason}`).toBe(true);
     }
 
     const stale = validateAnswer({
       key: 'act:97a4e1',
       params: { element: 'the Add button' },
-      abstained: false,
+      requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false,
       reason: null,
     });
     expect(stale.ok).toBe(false);

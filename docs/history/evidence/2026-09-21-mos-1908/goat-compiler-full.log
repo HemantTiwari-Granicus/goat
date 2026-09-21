@@ -1,0 +1,17 @@
+$ vitest run
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/gate0
+
+ ✓ test/unreachable-capabilities.test.ts (4 tests) 2ms
+ ✓ test/compile.test.ts (8 tests) 10ms
+ ✓ test/dead-assistive-tech-lane.test.ts (2 tests) 11ms
+ ✓ test/patterns.test.ts (148 tests) 27ms
+ ✓ test/no-codemod-tooltip.test.ts (2 tests) 633ms
+   ✓ keyboard-focus-exposes-tooltip has no codemod > compiles, and the real codemod fixer refuses with a typed unknown-codemod reason  632ms
+ ✓ test/contrast-threshold.test.ts (5 tests) 390ms
+
+ Test Files  6 passed (6)
+      Tests  169 passed (169)
+   Start at  16:26:08
+   Duration  1.33s (transform 533ms, setup 0ms, collect 1.51s, tests 1.07s, environment 1ms, prepare 541ms)
+

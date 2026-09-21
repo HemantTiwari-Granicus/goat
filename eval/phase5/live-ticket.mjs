@@ -12,6 +12,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { runTicket } from '@wcag-bot/runner';
 import { assertLandedOnRequestedOrigin } from '@wcag-bot/a11y-verify';
+import { resolveApexBase } from './live-ticket-config.mjs';
 
 /**
  * `APEX_STATE` and `APEX` used to be "optional" env vars with a hard-coded
@@ -34,7 +35,7 @@ function requireEnv(name, why) {
   return value;
 }
 
-const BASE = 'https://dms-test.local.granicuscrm.com';
+const BASE = resolveApexBase(process.env.APEX_URL);
 const STATE = requireEnv(
   'APEX_STATE',
   'This run needs a live, authenticated Apex session — capture one with ' +

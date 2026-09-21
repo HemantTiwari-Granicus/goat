@@ -12,6 +12,8 @@
  * goes to stderr.
  */
 import { pathToFileURL } from 'node:url';
+import { readFileSync } from 'node:fs';
+import { freezeAcceptanceTrust, type AcceptanceTrust } from '@wcag-bot/assertion-spec';
 import { McpProtocol, serveStdio } from './jsonrpc.js';
 import { SessionStore } from './sessions.js';
 import { createTools } from './tools.js';
@@ -20,12 +22,14 @@ export const SERVER_NAME = 'wcag-bot';
 export const SERVER_VERSION = '0.0.1';
 
 /** Build a server with its own session store. Exported so tests can drive it in-process. */
-export function createProtocol(store: SessionStore = new SessionStore()): McpProtocol {
-  return new McpProtocol({ name: SERVER_NAME, version: SERVER_VERSION }, createTools(store));
+export function createProtocol(store: SessionStore = new SessionStore(), options: { acceptanceTrust?: AcceptanceTrust } = {}): McpProtocol {
+  return new McpProtocol({ name: SERVER_NAME, version: SERVER_VERSION }, createTools(store, options));
 }
 
 export async function main(): Promise<void> {
-  const protocol = createProtocol();
+  const trustPath = process.env['WCAG_ACCEPTANCE_TRUST_PATH']?.trim();
+  const acceptanceTrust = trustPath ? freezeAcceptanceTrust(JSON.parse(readFileSync(trustPath, 'utf8'))) : undefined;
+  const protocol = createProtocol(undefined, acceptanceTrust ? { acceptanceTrust } : {});
   process.stderr.write(
     `${SERVER_NAME} ${SERVER_VERSION} — stdio MCP server, ${protocol.tools.length} tools, no API key\n`,
   );

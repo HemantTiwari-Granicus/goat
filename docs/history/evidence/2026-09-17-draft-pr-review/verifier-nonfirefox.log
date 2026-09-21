@@ -1,0 +1,123 @@
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/a11y-verify
+
+ ✓ test/adversarial-round12.test.ts (11 tests | 1 skipped) 1228ms
+   ✓ gate order is what the declarations imply — by observation, not by reading them > a gate that declares read-only leaves the page byte-identical  322ms
+ ✓ test/engine-tab-delivery.test.ts (57 tests | 19 skipped) 4984ms
+   ✓ chromium > measures clean/body exactly as recorded  355ms
+   ✓ chromium > never reports a trap in correct markup: clean/body  355ms
+   ✓ webkit > launches  739ms
+ ✓ test/failed-submit-focus.test.ts (15 tests) 13829ms
+   ✓ failed-submit-focuses-first-error > fails when validation exposes errors but focus stays on Save  1542ms
+   ✓ failed-submit-focuses-first-error > fails when focus lands on a later invalid field  1533ms
+   ✓ failed-submit-focuses-first-error > fails when a wrapper rather than the exact invalid field receives focus  1525ms
+   ✓ failed-submit-focuses-first-error > waits for delayed validation and focus instead of sampling once  412ms
+   ✓ failed-submit-focuses-first-error > fails when focus only visits the first error briefly and escapes  1546ms
+   ✓ failed-submit-focuses-first-error > fails rather than passing a no-error submit arm  1531ms
+   ✓ failed-submit-focuses-first-error > fails when the nominated target is hidden and therefore not eligible  1527ms
+   ✓ failed-submit-focuses-first-error > is inconclusive when orderedFields omits an earlier visible invalid field  1518ms
+   ✓ failed-submit-focuses-first-error > fails when Enter moves focus over stale invalid state without activating Save  1538ms
+ ✓ test/expanded-state.test.ts (17 tests) 10409ms
+   ✓ expanded-state-flips region correlation > fails when an explicit region stays hidden after aria-expanded becomes true  1723ms
+   ✓ expanded-state-flips region correlation > fails when only one of multiple controlled regions follows the state  1733ms
+   ✓ expanded-state-flips region correlation > does not let an explicit fallback override a declared relationship  1718ms
+   ✓ expanded-state-flips region correlation > waits for a valid delayed region update  356ms
+   ✓ expanded-state-flips region correlation > fails an invalid final boolean state  1708ms
+   ✓ expanded-state-flips region correlation > fails when the boolean state does not change  1717ms
+ ✓ test/behavior.test.ts (24 tests) 5421ms
+   ✓ dialog behaviour > confirms focus enters the dialog and returns to the invoker  336ms
+   ✓ review regressions > produces the same verdict regardless of assertion order  477ms
+   ✓ D11 residual — an async trap that reasserts itself > reports FAIL, and reports it on every run  2191ms
+ ✓ test/section-navigation.test.ts (34 tests) 19815ms
+   ✓ chromium complete section navigation > passes collapsed navigation with the collapse button as destination  495ms
+   ✓ chromium complete section navigation > passes expanded navigation with an independent heading destination  340ms
+   ✓ chromium complete section navigation > fails when navigation reaches the other Form instance  1593ms
+   ✓ chromium complete section navigation > fails a collapsed target when navigation leaves its panel closed  1591ms
+   ✓ chromium complete section navigation > fails a custom navigation control that implements click but not keyboard activation  1667ms
+   ✓ chromium complete section navigation > waits for an asynchronously rendered section destination  2525ms
+   ✓ chromium complete section navigation > allows a sibling collapse button after an independent heading before panel fields  303ms
+   ✓ webkit complete section navigation > passes collapsed navigation with the collapse button as destination  399ms
+   ✓ webkit complete section navigation > passes expanded navigation with an independent heading destination  352ms
+   ✓ webkit complete section navigation > fails when navigation reaches the other Form instance  1616ms
+   ✓ webkit complete section navigation > fails a collapsed target when navigation leaves its panel closed  1620ms
+   ✓ webkit complete section navigation > fails a custom navigation control that implements click but not keyboard activation  1711ms
+   ✓ webkit complete section navigation > allows non-field help controls before the declared first field  388ms
+   ✓ webkit complete section navigation > waits for an asynchronously rendered section destination  2573ms
+   ✓ webkit complete section navigation > allows a sibling collapse button after an independent heading before panel fields  445ms
+ ✓ test/regression-g5.test.ts (39 tests) 4693ms
+   ✓ identity survives the attack that blocked this gate > gives ONE key for an unchanged element across sibling insertion  448ms
+   ✓ M0 whole-page regression contract through the compiled name spec > blocks a name fix that introduces bad contrast on the same target  304ms
+   ✓ G5 abstains rather than passing when it cannot answer > preserves invalid baseline evidence as unresolved, never as a synthetic violation  332ms
+ ✓ test/substrate-auth.test.ts (16 tests) 2362ms
+   ✓ D7 — the stored session is a credential > does not influence the specId: the same spec hashes the same signed in or out  343ms
+ ✓ test/shadow-focus.test.ts (7 tests) 5411ms
+   ✓ focus-moves-into-region-on-open distinguishes a failed click from a failed component > abstains when the trigger cannot be clicked, rather than blaming the page  5016ms
+ ✓ test/composites.test.ts (23 tests) 5827ms
+   ✓ arrow-keys-traverse-composite (DMSMVR-5055, -5110) > confirms a roving-tabindex composite  317ms
+   ✓ arrow-keys-traverse-composite (DMSMVR-5055, -5110) > confirms an aria-activedescendant composite, where DOM focus never moves  313ms
+   ✓ arrow-keys-traverse-composite (DMSMVR-5055, -5110) > detects one-way traversal — forward works, back does not  316ms
+   ✓ arrow-key-stays-within-composite (DMSMVR-5192) > detects focus escaping at the boundary  312ms
+   ✓ arrow-key-stays-within-composite (DMSMVR-5192) > confirms a boundary that holds  312ms
+   ✓ arrow-key-stays-within-composite (DMSMVR-5192) > confirms a boundary that wraps — wrapping also keeps the user inside  313ms
+   ✓ arrow-key-stays-within-composite (DMSMVR-5192) > is not satisfied by the composite that traverses but leaks  626ms
+   ✓ activation-moves-focus-to-target (DMSMVR-4196) > confirms a correct skip link  326ms
+   ✓ activation-moves-focus-to-target (DMSMVR-4196) > detects the wrapper bug that actually shipped, which focus-moved alone passes  498ms
+   ✓ pointer-activation-reaches-target (DMSMVR-5071) > confirms a link a real pointer sequence reaches  493ms
+   ✓ pointer-activation-reaches-target (DMSMVR-5071) > detects an item torn down between mousedown and mouseup  492ms
+ ✓ test/adversarial-round10.test.ts (17 tests) 3030ms
+   ✓ defect 1 — whole-page comparison does not exempt the intended scope > detects a regression when the intended scope is the whole document  386ms
+ ✓ test/real-tickets.test.ts (8 tests) 3953ms
+   ✓ DMSMVR-4585 — drawer cannot be dismissed with Escape > reproduces the defect: Escape leaves the drawer open  1715ms
+   ✓ the fix closes the ticket > turns DMSMVR-4585 into a PASS once Escape closes the drawer  1897ms
+ ✓ test/adversarial-round8.test.ts (9 tests) 3993ms
+   ✓ expanded-state-flips correlates the attribute with what expanded > fails a control whose attribute flips the wrong way  1741ms
+   ✓ expanded-state-flips correlates the attribute with what expanded > fails a control that flips the attribute and expands nothing  1736ms
+ ✓ test/adversarial-round7.test.ts (24 tests) 30706ms
+   ✓ G1 does not launder an unscannable frame into a PASS > abstains when part of the page was never scanned  29893ms
+ ✓ test/gates.integration.test.ts (20 tests) 1923ms
+   ✓ G1 — axe > decides the upstream nested-opacity high and low controls through G1  303ms
+ ✓ test/adversarial-round9.test.ts (32 tests) 2962ms
+   ✓ the executed false-PASS: escape-closes retargeting to the spec target > still decides the same page correctly when the param the scenario reads is used  1685ms
+   ✓ the reverse key follows the axis actually being driven > passes a correct ArrowRight/ArrowLeft toolbar  330ms
+ ✓ test/focus-return-gap.test.ts (3 tests) 1716ms
+   ✓ focus-return gap — before/after fixture proof > AFTER: the compiled dialog template FAILs the same strand-focus dialog  622ms
+   ✓ focus-return gap — before/after fixture proof > AFTER: a correct dialog that restores focus to its invoker PASSes (false-positive guard)  605ms
+ ✓ test/dialog-cancellation.test.ts (22 tests) 2708ms
+ ✓ test/adversarial-round6.test.ts (9 tests) 1598ms
+   ✓ currentItem: aria-activedescendant is meaningless once focus leaves > detects an escape from an activedescendant composite  361ms
+   ✓ currentItem: aria-activedescendant is meaningless once focus leaves > does not report traversal as sound when focus left the composite  323ms
+   ✓ pointer-activation aims at an element it has scrolled into view > reaches a button below the fold rather than blaming the page  498ms
+ ✓ test/focus-description.test.ts (8 tests) 1463ms
+   ✓ focus-exposes-description > PASSes when every action exposes a resolved description on keyboard focus  373ms
+   ✓ focus-exposes-description > decides a group whose actions have no DOM id  333ms
+ ✓ test/simulator-wrap.test.ts (11 tests) 906ms
+ ✓ test/live-apex-findings.test.ts (4 tests) 1736ms
+   ✓ applySetup waitFor — a readiness probe asks "has this rendered", not "is this unique" > still times out when the selector matches NOTHING  753ms
+   ✓ applySetup waitFor — a readiness probe asks "has this rendered", not "is this unique" > waits for content that arrives LATE, which is the whole point  783ms
+ ✓ test/setup-fill.test.ts (5 tests) 831ms
+ ✓ test/pointer-reset.test.ts (4 tests) 815ms
+ ✓ test/defects-d1-d5.test.ts (13 tests) 327ms
+ ✓ test/g6-shadow.test.ts (4 tests) 642ms
+ ✓ test/engine-rules.test.ts (17 tests) 364ms
+ ✓ test/regressions.test.ts (10 tests) 284ms
+ ✓ test/cdp-subset-guard.test.ts (10 tests) 391ms
+ ✓ test/defect-d4-g3.test.ts (8 tests) 382ms
+ ✓ test/aria-at.test.ts (11 tests) 253ms
+ ✓ test/dom-gate.test.ts (12 tests) 316ms
+ ✓ test/contrast-simulator.test.ts (11 tests) 439ms
+ ✓ test/round3-regressions.test.ts (26 tests) 242ms
+ ✓ test/verdict.test.ts (22 tests) 5ms
+ ✓ test/standard-gates.test.ts (7 tests) 8ms
+ ✓ test/verifier-version.test.ts (15 tests) 67ms
+ ✓ test/axe-engine.test.ts (8 tests) 4ms
+ ✓ test/landed-origin.test.ts (7 tests) 2ms
+ ✓ test/calibration-report.test.ts (7 tests) 2ms
+ ✓ test/mutates-page-declaration.test.ts (18 tests) 6ms
+ ✓ test/run-declaration.test.ts (14 tests) 7ms
+ ✓ test/defect-ax-empty-state.test.ts (4 tests) 1ms
+
+ Test Files  43 passed (43)
+      Tests  623 passed | 20 skipped (643)
+   Start at  13:34:52
+   Duration  39.10s (transform 491ms, setup 0ms, collect 11.81s, tests 136.06s, environment 3ms, prepare 1.94s)
+

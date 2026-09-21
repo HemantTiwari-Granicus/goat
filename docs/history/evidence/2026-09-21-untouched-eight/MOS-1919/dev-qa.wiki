@@ -1,0 +1,31 @@
+h3. Setup
+* Draft PR: https://github.com/simpleviewinc/sv-mosaic/pull/1014
+* Branch: {{MOS-1919-form-bottom-actions}}
+{code:bash}
+git fetch fork MOS-1919-form-bottom-actions
+git checkout MOS-1919-form-bottom-actions
+pnpm install --frozen-lockfile
+pnpm host:dev
+{code}
+
+h3. Steps
+# Open Storybook > Components > Form > Playground.
+# Tab through the form to its final field.
+# Confirm the next forward Tab reaches the bottom Save/Cancel actions.
+# Activate the bottom Save action and confirm submission occurs once.
+# At a narrow viewport, confirm visual order agrees with keyboard order.
+
+h3. Regression
+* Existing consumers that omit {{bottomActions}} render only the header actions.
+* Existing {{bottomSlot}} content still renders before the new action bar.
+* Disabled and skeleton states apply to both action bars.
+
+h3. Tests
+* 7 focused Form tests passed.
+* Focused Form Playground E2E suite passed (5 passed, 1 skipped).
+* Mosaic ESM/CJS and Storybook builds passed.
+* Browser check verified two Save actions, final-field-before-bottom-action DOM order, and CSS order 0.
+* AppleScript VoiceOver launch was attempted; the unattended host returned error -1728 before cursor capture.
+
+h3. Highest risk
+* Applications must opt into {{bottomActions}}; verify the intended consuming form supplies them.

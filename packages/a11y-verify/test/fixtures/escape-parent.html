@@ -1,0 +1,13 @@
+<!doctype html><html><body>
+<button id="open-good">Open good</button><button id="open-dismiss">Open dismiss</button><button id="open-noop">Open noop</button><button id="open-wrong">Open wrong</button>
+<script>
+let mode='good';
+function flyout(){ return document.querySelector('#panel'); }
+function mount(){
+  flyout()?.remove(); document.querySelector('#other-panel')?.remove();
+  document.body.insertAdjacentHTML('beforeend', '<section id="panel"><h2 id="parent-marker">Sitemap</h2><button id="child">Primary</button><button id="child-marker" hidden>Main Navigation</button><button id="other-parent" hidden>Unrelated parent</button></section><section id="other-panel"><button id="outside-parent">Outside parent</button></section>');
+}
+for(const b of document.querySelectorAll('[id^="open-"]')) b.onclick=()=>{mode=b.id.slice(5);mount();document.querySelector('#child').focus()};
+document.addEventListener('click', e=>{ if(e.target?.id==='child'){const parent=document.querySelector('#parent-marker'), leaf=document.querySelector('#child-marker'); parent.textContent='Primary'; leaf.hidden=false; e.target.focus();} });
+document.addEventListener('keydown',e=>{const panel=flyout(),parent=document.querySelector('#parent-marker'),child=document.querySelector('#child'),leaf=document.querySelector('#child-marker'),other=document.querySelector('#other-parent');if(e.key!=='Escape'||!panel||leaf.hidden)return;if(mode==='dismiss'){panel.remove();document.querySelector('#open-dismiss').focus()}else if(mode==='noop'){}else if(mode==='wrong'){leaf.hidden=true;parent.textContent='Wrong';other.hidden=false;other.focus()}else{leaf.hidden=true;parent.textContent='Sitemap';child.focus()}});
+</script></body></html>

@@ -1,0 +1,1214 @@
+• turbo 2.10.10
+
+   • Packages in scope: @wcag-bot/aria-at-data, @wcag-bot/assertion-spec, @wcag-bot/at-vocab, @wcag-bot/cli, @wcag-bot/codemod, @wcag-bot/dossier, @wcag-bot/driver, @wcag-bot/eval-brief-lint, @wcag-bot/eval-diff-hygiene, @wcag-bot/eval-e2e, @wcag-bot/eval-fix-agent, @wcag-bot/eval-fix-round, @wcag-bot/eval-mosaic, @wcag-bot/eval-phase2, @wcag-bot/eval-phase3, @wcag-bot/eval-phase4, @wcag-bot/eval-phase5, @wcag-bot/eval-resolve-live, @wcag-bot/eval-review-ledger, @wcag-bot/eval-skills, @wcag-bot/eval-variance, @wcag-bot/fix-agent, @wcag-bot/gate0, @wcag-bot/inference, @wcag-bot/jira-adapter, @wcag-bot/job-report, @wcag-bot/ledger, @wcag-bot/mcp-server, @wcag-bot/project-profile, @wcag-bot/runner, @wcag-bot/scm-adapter, @wcag-bot/skills
+   • Running test in 32 packages
+   • Remote caching disabled
+
+@wcag-bot/job-report:build: cache hit, replaying logs f354761b7494dce4
+@wcag-bot/assertion-spec:build: cache hit, replaying logs e773694b80d547fe
+@wcag-bot/aria-at-data:build: cache hit, replaying logs b3810a068360a872
+@wcag-bot/eval-phase3:test: cache miss, executing c49a64cbca99af72
+@wcag-bot/job-report:build: $ tsc -p tsconfig.json
+@wcag-bot/aria-at-data:build: $ tsc -p tsconfig.json
+@wcag-bot/assertion-spec:build: $ tsc -p tsconfig.json
+@wcag-bot/eval-brief-lint:test: cache miss, executing e8355e4b73ed4790
+@wcag-bot/ledger:build: cache hit, replaying logs 45dd24246a9f3825
+@wcag-bot/eval-review-ledger:build: cache hit, replaying logs 500ba6afc6633e99
+@wcag-bot/eval-fix-round:test: cache miss, executing 30f246a968e8b8aa
+@wcag-bot/eval-diff-hygiene:test: cache miss, executing a525547ba1c2e599
+@wcag-bot/job-report:test: cache miss, executing dbcda29f427420b3
+@wcag-bot/eval-review-ledger:build: $ tsc -p tsconfig.json
+@wcag-bot/ledger:build: $ tsc -p tsconfig.json
+@wcag-bot/project-profile:build: cache hit, replaying logs 561bc95b09c1239f
+@wcag-bot/assertion-spec:test: cache miss, executing 370cca7ad69aad9a
+@wcag-bot/dossier:build: cache hit, replaying logs c6085e6324cf1e6c
+@wcag-bot/at-vocab:build: cache hit, replaying logs 4e3991a20d691b8b
+@wcag-bot/project-profile:build: $ tsc -p tsconfig.json
+@wcag-bot/dossier:build: $ tsc -p tsconfig.json
+@wcag-bot/at-vocab:build: $ tsc -p tsconfig.json
+@wcag-bot/aria-at-data:test: cache miss, executing 3965ac77d70d9eff
+@wcag-bot/eval-review-ledger:test: cache miss, executing 31e3f825d638141f
+@wcag-bot/gate0:build: cache hit, replaying logs 720f5e2c27c5dd1d
+@wcag-bot/driver:build: cache hit, replaying logs 3ded7f156b6e6804
+@wcag-bot/gate0:build: $ tsc -p tsconfig.json
+@wcag-bot/driver:build: $ tsc -p tsconfig.json
+@wcag-bot/ledger:test: cache miss, executing 0cb19624c15b1f0d
+@wcag-bot/project-profile:test: cache miss, executing 7f7b5d78e36b4ac3
+@wcag-bot/eval-phase3:test: $ node score.mjs --self-test
+@wcag-bot/job-report:test: $ vitest run
+@wcag-bot/eval-brief-lint:test: $ vitest run
+@wcag-bot/eval-diff-hygiene:test: $ vitest run
+@wcag-bot/eval-fix-round:test: $ vitest run
+@wcag-bot/project-profile:test: $ vitest run
+@wcag-bot/assertion-spec:test: $ vitest run
+@wcag-bot/eval-review-ledger:test: $ vitest run
+@wcag-bot/aria-at-data:test: $ vitest run
+@wcag-bot/ledger:test: $ vitest run
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: SELF-TEST - synthetic predictions written to eval/phase3/.selftest/ and scored through the CLI path
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test:   PASS  n is 10 in-scope tickets                                                       n=10
+@wcag-bot/eval-phase3:test:   PASS  perfect: precision 1.000                                                       100.0%
+@wcag-bot/eval-phase3:test:   PASS  perfect: recall 1.000                                                          100.0%
+@wcag-bot/eval-phase3:test:   PASS  perfect: abstention 0.000                                                        0.0%
+@wcag-bot/eval-phase3:test:   PASS  perfect: every param slot agrees                                               15/15
+@wcag-bot/eval-phase3:test:   PASS  perfect: mean param F1 is 1.000                                                1
+@wcag-bot/eval-phase3:test:   PASS  all-wrong: precision 0.000                                                       0.0%
+@wcag-bot/eval-phase3:test:   PASS  all-wrong: recall 0.000                                                          0.0%
+@wcag-bot/eval-phase3:test:   PASS  all-wrong: abstention 0.000                                                      0.0%
+@wcag-bot/eval-phase3:test:   PASS  all-wrong: no params scored (no correct keys)                                  0
+@wcag-bot/eval-phase3:test:   PASS  all-abstain: precision is n/a, NOT 0 and NOT 1                                 null
+@wcag-bot/eval-phase3:test:   PASS  all-abstain: recall 0.000                                                        0.0%
+@wcag-bot/eval-phase3:test:   PASS  all-abstain: abstention 1.000                                                  100.0%
+@wcag-bot/eval-phase3:test:   PASS  all-abstain: every abstention carries a reason                                 ok
+@wcag-bot/eval-phase3:test:   PASS  4-correct/6-abstain: precision 1.000                                           100.0%
+@wcag-bot/eval-phase3:test:   PASS  4-correct/6-abstain: recall 0.400                                               40.0%
+@wcag-bot/eval-phase3:test:   PASS  4-correct/6-abstain: abstention 0.600                                           60.0%
+@wcag-bot/eval-phase3:test:   PASS  7-correct/3-wrong: precision 0.700                                              70.0%
+@wcag-bot/eval-phase3:test:   PASS  7-correct/3-wrong: recall 0.700                                                 70.0%
+@wcag-bot/eval-phase3:test:   PASS  docs/plans/phase3.md section 4 ordering: 4-correct/6-abstain OUTRANKS 7-correct/3-wrong on precision 100.0% >  70.0%
+@wcag-bot/eval-phase3:test:   PASS  half-missing: 5 counted as MISSING, not silently dropped                       5
+@wcag-bot/eval-phase3:test:   PASS  half-missing: precision still 1.000 (missing does not fake a wrong)            100.0%
+@wcag-bot/eval-phase3:test:   PASS  half-missing: recall 0.500 (missing costs recall)                               50.0%
+@wcag-bot/eval-phase3:test:   PASS  all-wrong: none of the 10 lands on an acknowledged alternate                   other=10
+@wcag-bot/eval-phase3:test:   PASS  right-key/wrong-params: precision and recall untouched at 1.000                unmoved
+@wcag-bot/eval-phase3:test:   PASS  right-key/wrong-params: every slot FILLED                                      15/15
+@wcag-bot/eval-phase3:test:   PASS  right-key/wrong-params: zero slots AGREE - the param metric can fail           agreed=0
+@wcag-bot/eval-phase3:test:   PASS  right-key/wrong-params: mean param F1 below 0.2                                0.000
+@wcag-bot/eval-phase3:test:   PASS  pathological: a key outside the key space is WRONG, not ignored                1
+@wcag-bot/eval-phase3:test:   PASS  pathological: abstain-with-no-reason is flagged malformed                      flagged
+@wcag-bot/eval-phase3:test:   PASS  pathological: entry with neither key nor abstained is flagged                  flagged
+@wcag-bot/eval-phase3:test:   PASS  pathological: abstained:true WITH a key counts as abstention and is flagged    flagged
+@wcag-bot/eval-phase3:test:   PASS  pathological: a key emitted for the out-of-scope ticket moves no number        isolated
+@wcag-bot/eval-phase3:test:   PASS  pathological: an unknown ticket key in the file is reported, not scored        reported
+@wcag-bot/eval-phase3:test:   PASS  every ticket lands in exactly one bucket, in every fixture                     disjoint
+@wcag-bot/eval-phase3:test: --------------------------------------------------------------------------------------------------------
+@wcag-bot/eval-phase3:test: 35/35 checks passed.
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: And the same three fixtures rendered the way a real run would print them:
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: PHASE 3 - ticket prose -> compile key. Precision is the gate (docs/plans/phase3.md section 4).
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: In scope: 10 tickets. Out of scope: DMSMVR-3227.
+@wcag-bot/eval-phase3:test: A run with 4 correct and 6 abstentions beats one with 7 correct and 3 wrong.
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: SIDE BY SIDE - every number carries its arm AND its condition
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: ARM           CONDITION  EMIT  CORR  WRONG  ABST  MISS  PRECISION  RECALL   ABSTAIN
+@wcag-bot/eval-phase3:test: --------------------------------------------------------------------------------------------------------
+@wcag-bot/eval-phase3:test: perfect       full       10    10    0      0     0     100.0%     100.0%     0.0%
+@wcag-bot/eval-phase3:test: all-wrong     full       10    0     10     0     0       0.0%       0.0%     0.0%
+@wcag-bot/eval-phase3:test: all-abstain   full       0     0     0      10    0       n/a        0.0%   100.0%
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: PERFECT / FULL
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: TICKET         ACTUAL                                    PREDICTED                                 VERDICT
+@wcag-bot/eval-phase3:test: --------------------------------------------------------------------------------------------------------
+@wcag-bot/eval-phase3:test: DMSMVR-4195    pattern:focus-moves-into-region-on-open   pattern:focus-moves-into-region-on-open   CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-4196    pattern:bypass-block-skip-link            pattern:bypass-block-skip-link            CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-4209    pattern:generic-wrapper-has-no-aria-label pattern:generic-wrapper-has-no-aria-label CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-4569    act:97a4e1                                act:97a4e1                                CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-4584    pattern:dialog-focus-management           pattern:dialog-focus-management           CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-4913    act:97a4e1                                act:97a4e1                                CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-5055    pattern:composite-arrow-traversal         pattern:composite-arrow-traversal         CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-5071    pattern:pointer-activation-reaches-target pattern:pointer-activation-reaches-target CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-5110    pattern:composite-arrow-traversal         pattern:composite-arrow-traversal         CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-5192    pattern:composite-arrow-boundary          pattern:composite-arrow-boundary          CORRECT
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   precision 100.0%  (10/10 keys emitted)   recall 100.0%  (10/10)   abstention   0.0%  (0/10)
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   PARAM SLOTS (scored separately - never summed into the key number)
+@wcag-bot/eval-phase3:test:     slots required 15   filled 15   agreed 15   mean token-F1 1.000   (agreement threshold 0.5)
+@wcag-bot/eval-phase3:test:       DMSMVR-4195   trigger     f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the global search input (Enter) or the search button"
+@wcag-bot/eval-phase3:test:         pred : "the global search input (Enter) or the search button"
+@wcag-bot/eval-phase3:test:       DMSMVR-4195   region      f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the search results overlay"
+@wcag-bot/eval-phase3:test:         pred : "the search results overlay"
+@wcag-bot/eval-phase3:test:       DMSMVR-4196   link        f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the skip to main content link"
+@wcag-bot/eval-phase3:test:         pred : "the skip to main content link"
+@wcag-bot/eval-phase3:test:       DMSMVR-4196   bypasses    f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the repeated navigation block at the top of every page"
+@wcag-bot/eval-phase3:test:         pred : "the repeated navigation block at the top of every page"
+@wcag-bot/eval-phase3:test:       DMSMVR-4209   selector    f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the title and subtitle wrapper divs inside each Bulletins card"
+@wcag-bot/eval-phase3:test:         pred : "the title and subtitle wrapper divs inside each Bulletins card"
+@wcag-bot/eval-phase3:test:       DMSMVR-4209   count       f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "2"
+@wcag-bot/eval-phase3:test:         pred : "2"
+@wcag-bot/eval-phase3:test:       DMSMVR-4569   target      f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the icon-only Add (\"+\") button in the summary card header"
+@wcag-bot/eval-phase3:test:         pred : "the icon-only Add (\"+\") button in the summary card header"
+@wcag-bot/eval-phase3:test:       DMSMVR-4584   within      f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the unsaved changes confirmation dialog"
+@wcag-bot/eval-phase3:test:         pred : "the unsaved changes confirmation dialog"
+@wcag-bot/eval-phase3:test:       DMSMVR-4584   dialog      f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the unsaved changes confirmation dialog"
+@wcag-bot/eval-phase3:test:         pred : "the unsaved changes confirmation dialog"
+@wcag-bot/eval-phase3:test:       DMSMVR-4584   invoker     f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the Close bulletin button"
+@wcag-bot/eval-phase3:test:         pred : "the Close bulletin button"
+@wcag-bot/eval-phase3:test:       DMSMVR-4913   target      f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the summary page toolbar action buttons (Restore, Edit, Delete, Approve)"
+@wcag-bot/eval-phase3:test:         pred : "the summary page toolbar action buttons (Restore, Edit, Delete, Approve)"
+@wcag-bot/eval-phase3:test:       DMSMVR-5055   composite   f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the global search overlay's result rows"
+@wcag-bot/eval-phase3:test:         pred : "the global search overlay's result rows"
+@wcag-bot/eval-phase3:test:       DMSMVR-5071   item        f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "a search result link in the global search overlay"
+@wcag-bot/eval-phase3:test:         pred : "a search result link in the global search overlay"
+@wcag-bot/eval-phase3:test:       DMSMVR-5110   composite   f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the main navigation item list"
+@wcag-bot/eval-phase3:test:         pred : "the main navigation item list"
+@wcag-bot/eval-phase3:test:       DMSMVR-5192   composite   f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the main navigation"
+@wcag-bot/eval-phase3:test:         pred : "the main navigation"
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: ALL-WRONG / FULL
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: TICKET         ACTUAL                                    PREDICTED                                 VERDICT
+@wcag-bot/eval-phase3:test: --------------------------------------------------------------------------------------------------------
+@wcag-bot/eval-phase3:test: DMSMVR-4195    pattern:focus-moves-into-region-on-open   act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-4196    pattern:bypass-block-skip-link            act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-4209    pattern:generic-wrapper-has-no-aria-label act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-4569    act:97a4e1                                pattern:bypass-block-skip-link            WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-4584    pattern:dialog-focus-management           act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-4913    act:97a4e1                                pattern:bypass-block-skip-link            WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-5055    pattern:composite-arrow-traversal         act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-5071    pattern:pointer-activation-reaches-target act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-5110    pattern:composite-arrow-traversal         act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-5192    pattern:composite-arrow-boundary          act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   precision   0.0%  (0/10 keys emitted)   recall   0.0%  (0/10)   abstention   0.0%  (0/10)
+@wcag-bot/eval-phase3:test:   wrong keys: 10 plain, 0 acknowledged-alternate, 0 outside the key space
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   PARAM SLOTS (scored separately - never summed into the key number)
+@wcag-bot/eval-phase3:test:     no correctly-keyed tickets, so no slots are defined to score
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: ALL-ABSTAIN / FULL
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: TICKET         ACTUAL                                    PREDICTED                                 VERDICT
+@wcag-bot/eval-phase3:test: --------------------------------------------------------------------------------------------------------
+@wcag-bot/eval-phase3:test: DMSMVR-4195    pattern:focus-moves-into-region-on-open   -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-4196    pattern:bypass-block-skip-link            -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-4209    pattern:generic-wrapper-has-no-aria-label -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-4569    act:97a4e1                                -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-4584    pattern:dialog-focus-management           -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-4913    act:97a4e1                                -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-5055    pattern:composite-arrow-traversal         -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-5071    pattern:pointer-activation-reaches-target -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-5110    pattern:composite-arrow-traversal         -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-5192    pattern:composite-arrow-boundary          -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   precision   n/a   (0/0 keys emitted)   recall   0.0%  (0/10)   abstention 100.0%  (10/10)
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   Abstentions, with reasons:
+@wcag-bot/eval-phase3:test:     DMSMVR-4195    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-4196    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-4209    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-4569    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-4584    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-4913    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-5055    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-5071    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-5110    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-5192    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   PARAM SLOTS (scored separately - never summed into the key number)
+@wcag-bot/eval-phase3:test:     no correctly-keyed tickets, so no slots are defined to score
+@wcag-bot/dossier:test: cache miss, executing 976ecbecda997a8c
+@wcag-bot/dossier:test: $ vitest run
+@wcag-bot/job-report:test: 
+@wcag-bot/job-report:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/job-report
+@wcag-bot/job-report:test: 
+@wcag-bot/eval-diff-hygiene:test: 
+@wcag-bot/eval-diff-hygiene:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/eval/diff-hygiene
+@wcag-bot/eval-diff-hygiene:test: 
+@wcag-bot/project-profile:test: 
+@wcag-bot/project-profile:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/project-profile
+@wcag-bot/project-profile:test: 
+@wcag-bot/eval-review-ledger:test: 
+@wcag-bot/eval-review-ledger:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/eval/review-ledger
+@wcag-bot/eval-review-ledger:test: 
+@wcag-bot/eval-fix-round:test: 
+@wcag-bot/eval-fix-round:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/eval/fix-round
+@wcag-bot/eval-fix-round:test: 
+@wcag-bot/assertion-spec:test: 
+@wcag-bot/assertion-spec:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/assertion-spec
+@wcag-bot/assertion-spec:test: 
+@wcag-bot/ledger:test: 
+@wcag-bot/ledger:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/ledger
+@wcag-bot/ledger:test: 
+@wcag-bot/eval-brief-lint:test: 
+@wcag-bot/eval-brief-lint:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/eval/brief-lint
+@wcag-bot/eval-brief-lint:test: 
+@wcag-bot/aria-at-data:test: 
+@wcag-bot/aria-at-data:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/aria-at-data
+@wcag-bot/aria-at-data:test: 
+@wcag-bot/dossier:test: 
+@wcag-bot/dossier:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/dossier
+@wcag-bot/dossier:test: 
+@wcag-bot/job-report:test:  ✓ test/job-report.test.ts (70 tests) 83ms
+@wcag-bot/job-report:test:  ✓ test/verdict.test.ts (27 tests) 90ms
+@wcag-bot/job-report:test:  ✓ test/refute-report.test.ts (21 tests) 6ms
+@wcag-bot/job-report:test: 
+@wcag-bot/job-report:test:  Test Files  3 passed (3)
+@wcag-bot/job-report:test:       Tests  118 passed (118)
+@wcag-bot/job-report:test:    Start at  14:29:48
+@wcag-bot/job-report:test:    Duration  1.41s (transform 491ms, setup 0ms, collect 2.21s, tests 179ms, environment 3ms, prepare 766ms)
+@wcag-bot/job-report:test: 
+@wcag-bot/assertion-spec:test:  ✓ test/scope.test.ts (9 tests) 6ms
+@wcag-bot/assertion-spec:test:  ✓ test/readiness.test.ts (6 tests) 3ms
+@wcag-bot/assertion-spec:test:  ✓ test/refusal.test.ts (17 tests) 5ms
+@wcag-bot/eval-fix-round:test: oracle said 4
+@wcag-bot/aria-at-data:test:  ✓ test/corpus.test.ts (17 tests) 5ms
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 4
+@wcag-bot/eval-fix-round:test: oracle said 4
+@wcag-bot/eval-fix-round:test: oracle could not be spawned: killed
+@wcag-bot/aria-at-data:test: 
+@wcag-bot/aria-at-data:test:  Test Files  1 passed (1)
+@wcag-bot/aria-at-data:test:       Tests  17 passed (17)
+@wcag-bot/aria-at-data:test:    Start at  14:29:48
+@wcag-bot/aria-at-data:test:    Duration  1.87s (transform 148ms, setup 0ms, collect 168ms, tests 5ms, environment 0ms, prepare 724ms)
+@wcag-bot/aria-at-data:test: 
+@wcag-bot/eval-fix-round:test: oracle said 4
+@wcag-bot/eval-fix-round:test: oracle said 4
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: spawn failedoracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test:  ✓ test/fix-oracle.test.mjs (26 tests) 201ms
+@wcag-bot/project-profile:test:  ✓ test/csf.test.ts (32 tests) 4ms
+@wcag-bot/eval-diff-hygiene:test:  ✓ test/artifacts.test.mjs (31 tests) 3ms
+@wcag-bot/eval-diff-hygiene:test:  ✓ test/deprecations.test.mjs (26 tests) 7ms
+@wcag-bot/eval-diff-hygiene:test:  ✓ test/hop.test.mjs (6 tests) 2ms
+@wcag-bot/dossier:test:  ✓ test/render.test.ts (12 tests) 11ms
+@wcag-bot/eval-diff-hygiene:test:  ✓ test/comments.test.mjs (21 tests) 3ms
+@wcag-bot/assertion-spec:test:  ✓ test/defect-ax-empty-state.test.ts (6 tests) 8ms
+@wcag-bot/assertion-spec:test:  ✓ test/spec.test.ts (34 tests) 27ms
+@wcag-bot/project-profile:test:  ✓ test/profile.test.ts (29 tests) 11ms
+@wcag-bot/project-profile:test:  ✓ test/story-index.test.ts (14 tests) 602ms
+@wcag-bot/project-profile:test: 
+@wcag-bot/project-profile:test:  Test Files  3 passed (3)
+@wcag-bot/project-profile:test:       Tests  75 passed (75)
+@wcag-bot/project-profile:test:    Start at  14:29:48
+@wcag-bot/project-profile:test:    Duration  2.70s (transform 120ms, setup 0ms, collect 429ms, tests 618ms, environment 0ms, prepare 708ms)
+@wcag-bot/project-profile:test: 
+@wcag-bot/assertion-spec:test:  ✓ test/provenance-skills.test.ts (5 tests) 2ms
+@wcag-bot/eval-brief-lint:test: /Users/shrinivas.shah/goat/eval/brief-lint/fixtures/good-brief.md: ok
+@wcag-bot/eval-brief-lint:test:  ✓ test/check-brief.test.mjs (12 tests) 17ms
+@wcag-bot/dossier:test:  ✓ test/parse.test.ts (29 tests) 4ms
+@wcag-bot/at-vocab:test: cache miss, executing d37a18a9b986050f
+@wcag-bot/inference:build: cache hit, replaying logs 1921ca74afa4fbe4
+@wcag-bot/inference:build: $ tsc -p tsconfig.json
+@wcag-bot/a11y-verify:build: cache hit, replaying logs 95be6aa54115c1d0
+@wcag-bot/a11y-verify:build: $ tsc -p tsconfig.json
+@wcag-bot/gate0:test: cache miss, executing dcfca88ddb2f299a
+@wcag-bot/eval-diff-hygiene:test:  ✓ test/line-endings.test.mjs (12 tests) 3ms
+@wcag-bot/assertion-spec:test:  ✓ test/coverage.test.ts (8 tests) 16ms
+@wcag-bot/eval-diff-hygiene:test: 
+@wcag-bot/eval-diff-hygiene:test:  Test Files  5 passed (5)
+@wcag-bot/eval-diff-hygiene:test:       Tests  96 passed (96)
+@wcag-bot/eval-diff-hygiene:test:    Start at  14:29:48
+@wcag-bot/eval-diff-hygiene:test:    Duration  3.13s (transform 82ms, setup 0ms, collect 203ms, tests 18ms, environment 0ms, prepare 903ms)
+@wcag-bot/eval-diff-hygiene:test: 
+@wcag-bot/eval-brief-lint:test:  ✓ test/lint-redesign.test.mjs (58 tests) 125ms
+@wcag-bot/assertion-spec:test:  ✓ test/defect-d4.test.ts (6 tests) 8ms
+@wcag-bot/eval-brief-lint:test: 
+@wcag-bot/eval-brief-lint:test:  Test Files  2 passed (2)
+@wcag-bot/eval-brief-lint:test:       Tests  70 passed (70)
+@wcag-bot/eval-brief-lint:test:    Start at  14:29:48
+@wcag-bot/eval-brief-lint:test:    Duration  3.12s (transform 100ms, setup 0ms, collect 408ms, tests 142ms, environment 0ms, prepare 403ms)
+@wcag-bot/eval-brief-lint:test: 
+@wcag-bot/assertion-spec:test: 
+@wcag-bot/assertion-spec:test:  Test Files  8 passed (8)
+@wcag-bot/assertion-spec:test:       Tests  91 passed (91)
+@wcag-bot/assertion-spec:test:    Start at  14:29:48
+@wcag-bot/assertion-spec:test:    Duration  3.16s (transform 296ms, setup 0ms, collect 2.38s, tests 73ms, environment 6ms, prepare 2.48s)
+@wcag-bot/assertion-spec:test: 
+@wcag-bot/driver:test: cache miss, executing 462ada9db54afbdf
+@wcag-bot/dossier:test:  ✓ test/import-graph.test.ts (15 tests) 9ms
+@wcag-bot/ledger:test:  ✓ test/ledger.test.ts (33 tests) 53ms
+@wcag-bot/inference:test: cache miss, executing 22c56138ef88b48e
+@wcag-bot/ledger:test: 
+@wcag-bot/ledger:test:  Test Files  1 passed (1)
+@wcag-bot/ledger:test:       Tests  33 passed (33)
+@wcag-bot/ledger:test:    Start at  14:29:48
+@wcag-bot/ledger:test:    Duration  3.32s (transform 129ms, setup 0ms, collect 229ms, tests 53ms, environment 0ms, prepare 228ms)
+@wcag-bot/ledger:test: 
+@wcag-bot/skills:build: cache hit, replaying logs f1a5ec830bc88969
+@wcag-bot/skills:build: $ tsc -p tsconfig.json
+@wcag-bot/runner:build: cache hit, replaying logs f298b069cc5462e6
+@wcag-bot/runner:build: $ tsc -p tsconfig.json
+@wcag-bot/mcp-server:build: cache hit, replaying logs e3f2410c519a5d6f
+@wcag-bot/mcp-server:build: $ tsc -p tsconfig.json
+@wcag-bot/skills:test: cache miss, executing 24560a0f572c0683
+@wcag-bot/runner:test: cache miss, executing 9064ec05e342c1fe
+@wcag-bot/eval-review-ledger:test:  ✓ test/review-ledger.test.ts (45 tests) 74ms
+@wcag-bot/eval-review-ledger:test: 
+@wcag-bot/eval-review-ledger:test:  Test Files  1 passed (1)
+@wcag-bot/eval-review-ledger:test:       Tests  45 passed (45)
+@wcag-bot/eval-review-ledger:test:    Start at  14:29:48
+@wcag-bot/eval-review-ledger:test:    Duration  3.44s (transform 112ms, setup 0ms, collect 193ms, tests 74ms, environment 0ms, prepare 147ms)
+@wcag-bot/eval-review-ledger:test: 
+@wcag-bot/gate0:test: $ vitest run
+@wcag-bot/at-vocab:test: $ vitest run
+@wcag-bot/driver:test: $ vitest run
+@wcag-bot/jira-adapter:build: cache hit, replaying logs 044ddb57a972b783
+@wcag-bot/jira-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/scm-adapter:build: cache hit, replaying logs 23436cfcd70bca57
+@wcag-bot/scm-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/codemod:build: cache hit, replaying logs 676bb8725725c7a9
+@wcag-bot/codemod:build: $ tsc -p tsconfig.json
+@wcag-bot/mcp-server:test: cache miss, executing caf21745e827a7db
+@wcag-bot/eval-mosaic:test: cache miss, executing 180bc92dda19fb44
+@wcag-bot/inference:test: $ vitest run
+@wcag-bot/skills:test: $ vitest run
+@wcag-bot/runner:test: $ vitest run
+@wcag-bot/gate0:test: 
+@wcag-bot/gate0:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/gate0
+@wcag-bot/gate0:test: 
+@wcag-bot/at-vocab:test: 
+@wcag-bot/at-vocab:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/at-vocab
+@wcag-bot/at-vocab:test: 
+@wcag-bot/mcp-server:test: $ vitest run
+@wcag-bot/driver:test: 
+@wcag-bot/driver:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/driver
+@wcag-bot/driver:test: 
+@wcag-bot/eval-mosaic:test: $ vitest run
+@wcag-bot/dossier:test:  ✓ test/authoring-only-guard.test.ts (7 tests) 774ms
+@wcag-bot/inference:test: 
+@wcag-bot/inference:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/inference
+@wcag-bot/inference:test: 
+@wcag-bot/skills:test: 
+@wcag-bot/skills:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/skills
+@wcag-bot/skills:test: 
+@wcag-bot/runner:test: 
+@wcag-bot/runner:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/runner
+@wcag-bot/runner:test: 
+@wcag-bot/eval-fix-round:test:  ✓ test/fix-round.test.mjs (13 tests) 4ms
+@wcag-bot/eval-fix-round:test: 
+@wcag-bot/eval-fix-round:test:  Test Files  2 passed (2)
+@wcag-bot/eval-fix-round:test:       Tests  39 passed (39)
+@wcag-bot/eval-fix-round:test:    Start at  14:29:48
+@wcag-bot/eval-fix-round:test:    Duration  4.71s (transform 1.41s, setup 0ms, collect 3.85s, tests 205ms, environment 0ms, prepare 636ms)
+@wcag-bot/eval-fix-round:test: 
+@wcag-bot/at-vocab:test:  ✓ test/nvda-source.test.ts (32 tests) 5ms
+@wcag-bot/gate0:test:  ✓ test/unreachable-capabilities.test.ts (4 tests) 2ms
+@wcag-bot/gate0:test:  ✓ test/compile.test.ts (8 tests) 9ms
+@wcag-bot/at-vocab:test:  ✓ test/command-effects.test.ts (13 tests) 49ms
+@wcag-bot/gate0:test:  ✓ test/dead-assistive-tech-lane.test.ts (2 tests) 14ms
+@wcag-bot/at-vocab:test:  ✓ test/utterance.test.ts (28 tests) 5ms
+@wcag-bot/at-vocab:test:  ✓ test/fail-closed.test.ts (70 tests) 13ms
+@wcag-bot/driver:test:  ✓ test/publication-unreachable.test.ts (7 tests) 19ms
+@wcag-bot/eval-mosaic:test: 
+@wcag-bot/eval-mosaic:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/eval/mosaic
+@wcag-bot/eval-mosaic:test: 
+@wcag-bot/at-vocab:test:  ✓ test/export-graph.test.ts (3 tests) 72ms
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/mcp-server
+@wcag-bot/mcp-server:test: 
+@wcag-bot/driver:test:  ✓ test/context-contract.test.ts (11 tests) 4ms
+@wcag-bot/driver:test:  ✓ test/judgment.test.ts (14 tests) 4ms
+@wcag-bot/driver:test:  ✓ test/states.test.ts (14 tests) 4ms
+@wcag-bot/at-vocab:test:  ✓ test/jaws-artifacts.test.ts (145 tests) 10ms
+@wcag-bot/at-vocab:test:  ✓ test/aria-at-recordings.test.ts (15 tests) 38ms
+@wcag-bot/at-vocab:test: 
+@wcag-bot/at-vocab:test:  Test Files  7 passed (7)
+@wcag-bot/at-vocab:test:       Tests  306 passed (306)
+@wcag-bot/at-vocab:test:    Start at  14:29:52
+@wcag-bot/at-vocab:test:    Duration  1.73s (transform 589ms, setup 0ms, collect 1.83s, tests 193ms, environment 1ms, prepare 1.72s)
+@wcag-bot/at-vocab:test: 
+@wcag-bot/driver:test:  ✓ test/budget.test.ts (14 tests) 4ms
+@wcag-bot/inference:test:  ✓ test/validate.test.ts (33 tests) 29ms
+@wcag-bot/inference:test:  ✓ test/baseline.test.ts (40 tests) 62ms
+@wcag-bot/jira-adapter:test: cache miss, executing 2ef6d36b7c7aa241
+@wcag-bot/inference:test:  ✓ test/runner.test.ts (4 tests) 159ms
+@wcag-bot/gate0:test:  ✓ test/patterns.test.ts (139 tests) 84ms
+@wcag-bot/inference:test:  ✓ test/parameter-facts.test.ts (11 tests) 3ms
+@wcag-bot/driver:test:  ✓ test/stop-the-line.test.ts (10 tests) 5ms
+@wcag-bot/inference:test:  ❯ test/prompt.test.ts (14 tests | 1 failed) 22ms
+@wcag-bot/inference:test:    ✓ the prompt is self-contained > advertises every key in the namespace and nothing else 2ms
+@wcag-bot/inference:test:    × the prompt is self-contained > states the key count so the reader can tell if the list was truncated 5ms
+@wcag-bot/inference:test:      → expected '# Classify one accessibility ticket i…' to contain '39 keys'
+@wcag-bot/inference:test:    ✓ the prompt is self-contained > assumes no conversation context and points at no file the host cannot open 1ms
+@wcag-bot/inference:test:    ✓ abstention reads as a correct answer > says so in as many words, before the catalogue 0ms
+@wcag-bot/inference:test:    ✓ abstention reads as a correct answer > never tells the model to pick the closest or best-matching key 0ms
+@wcag-bot/inference:test:    ✓ abstention reads as a correct answer > lists the defect classes that legitimately have no key 0ms
+@wcag-bot/inference:test:    ✓ abstention reads as a correct answer > distinguishes the three abstentions by who they escalate to 0ms
+@wcag-bot/inference:test:    ✓ it stays a classifier > never asks for an assertion, a verdict, or a fix 0ms
+@wcag-bot/inference:test:    ✓ it stays a classifier > forbids selectors in params and shows what a phrase looks like 0ms
+@wcag-bot/inference:test:    ✓ it stays a classifier > marks a page-supplied slot as such, and exempts it from the abstain rule 0ms
+@wcag-bot/inference:test:    ✓ it stays a classifier > specifies one JSON object with the four contract fields 0ms
+@wcag-bot/inference:test:    ✓ it stays a classifier > carries the direction warnings from the schema into the prompt text 0ms
+@wcag-bot/inference:test:    ✓ the ticket-bearing form > fences the ticket and marks it as data, not instructions 12ms
+@wcag-bot/inference:test:    ✓ the ticket-bearing form > contains the whole prompt, so one string is enough for an isolated agent 0ms
+@wcag-bot/inference:test:  ✓ test/labels-vocabulary.test.ts (10 tests) 5ms
+@wcag-bot/inference:test:  ✓ test/catalogue.test.ts (28 tests) 12ms
+@wcag-bot/driver:test:  ✓ test/checkpoint.test.ts (23 tests) 30ms
+@wcag-bot/inference:test: 
+@wcag-bot/inference:test: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+@wcag-bot/inference:test: 
+@wcag-bot/inference:test:  FAIL  test/prompt.test.ts > the prompt is self-contained > states the key count so the reader can tell if the list was truncated
+@wcag-bot/inference:test: AssertionError: expected '# Classify one accessibility ticket i…' to contain '39 keys'
+@wcag-bot/inference:test: 
+@wcag-bot/inference:test: - Expected
+@wcag-bot/inference:test: + Received
+@wcag-bot/inference:test: 
+@wcag-bot/inference:test: - 39 keys
+@wcag-bot/inference:test: + # Classify one accessibility ticket into a compile key
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + You are the classification step of an accessibility fix bot. You are given the text of one
+@wcag-bot/inference:test: + accessibility ticket. Your ONLY job is to say which key from the catalogue below states the
+@wcag-bot/inference:test: + property the ticket reports, and to name the elements it talks about in the ticket's own words.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + You are not asked to fix anything, to write an assertion, to judge whether the page passes, or
+@wcag-bot/inference:test: + to say how the code should change. A later deterministic step turns the key into checks. If you
+@wcag-bot/inference:test: + find yourself reasoning about what the fix would be, you have left the task.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ## Abstaining is a correct answer
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + Three of the keys below begin with `abstain:`. They are ordinary members of the catalogue, not
+@wcag-bot/inference:test: + an error path, and returning one is a complete and correct answer to this task.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + This is not politeness. A wrong key produces a confident fix to the wrong problem, which is the
+@wcag-bot/inference:test: + worst thing this system can do — worse than doing nothing, because it looks like it worked. A
+@wcag-bot/inference:test: + run of 4 correct keys and 6 abstentions is better than one with 7 correct and 3 wrong, and any
+@wcag-bot/inference:test: + trade of precision for coverage is a regression however the totals look.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + So: **emit a key only when the ticket states the property that key asserts.** Not when it is the
+@wcag-bot/inference:test: + closest available, not when it is probably what they meant, not when the ticket mentions the same
+@wcag-bot/inference:test: + element. If the evidence that separates two keys is not in the text, the evidence is not in the
+@wcag-bot/inference:test: + text — say so with `abstain:ambiguous` and name both candidates.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + The three abstentions go to three different people, so choose between them carefully:
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + | Key | Use when | Goes to |
+@wcag-bot/inference:test: + |---|---|---|
+@wcag-bot/inference:test: + | `abstain:no-key` | The ticket describes a specific, real accessibility defect, and this namespace has no key that states it. Nothing is wrong with the ticket. | the team that owns the key space — it is a request for a new template, and the reason text should name the property that could not be stated. |
+@wcag-bot/inference:test: + | `abstain:too-vague` | The ticket does not identify a specific defect at all — no element, no observable behaviour, or only a criterion number with no symptom. Nothing can be keyed from it. | the ticket reporter — it needs more information before anyone, human or machine, can act. |
+@wcag-bot/inference:test: + | `abstain:ambiguous` | The ticket identifies a real defect, two or more keys could state it, and the text does not contain the evidence that decides between them. | an accessibility reviewer with the page in front of them — the missing fact is usually one observation away. The reason text MUST name the candidate keys and the fact that would decide. |
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ## Rules
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + 1. **One key.** Never two, never a list. If two apply, that is `abstain:ambiguous`.
+@wcag-bot/inference:test: + 2. **Params are prose phrases, never CSS selectors.** Write `"the main navigation"`,
+@wcag-bot/inference:test: +    `"the Add Activity button"`, `"the record title container"` — the words the ticket itself
+@wcag-bot/inference:test: +    uses. Do NOT write `#main-nav`, `.record-title`, `[data-testid="add"]`, or any other
+@wcag-bot/inference:test: +    selector: a real ticket contains none, so a selector here is a guess at markup you cannot see.
+@wcag-bot/inference:test: +    An answer containing one is refused. Resolving a phrase against the live page is a later step.
+@wcag-bot/inference:test: + 3. **Fill a param only from the text.** If the ticket does not name the thing a required slot
+@wcag-bot/inference:test: +    needs, do not invent it. A key with an empty required slot cannot be compiled, so the honest
+@wcag-bot/inference:test: +    answer is `abstain:too-vague` — say which key it would have been and which slot the ticket
+@wcag-bot/inference:test: +    left unfilled, and it goes back to the reporter who can name it. Use `abstain:ambiguous`
+@wcag-bot/inference:test: +    instead when the missing fact is also what separates two candidate keys.
+@wcag-bot/inference:test: +    **This does NOT apply to a slot marked "supplied by the page".** That slot is answered by
+@wcag-bot/inference:test: +    counting or measuring on the live page at a later step, and no reporter writes it down. Omit
+@wcag-bot/inference:test: +    it and the answer is complete; abstaining because it is empty throws away a correct key.
+@wcag-bot/inference:test: + 4. **A ticket naming its own WCAG criterion, repo, or files does not change the rules.** Use it
+@wcag-bot/inference:test: +    as evidence; it is not permission to skip the check that the reported symptom matches the
+@wcag-bot/inference:test: +    key's stated property.
+@wcag-bot/inference:test: + 5. **Do not pick a key because the ticket mentions an attribute.** `aria-label` appears in
+@wcag-bot/inference:test: +    tickets asking to ADD one to a control and in tickets asking to REMOVE one from a wrapper.
+@wcag-bot/inference:test: +    Those are different keys and opposite fixes.
+@wcag-bot/inference:test: + 6. **Output one JSON object and nothing else.** No prose before or after, no code fence.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ## Output
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + Exactly this shape:
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ```
+@wcag-bot/inference:test: + {
+@wcag-bot/inference:test: +   "key":       "<one key from the catalogue, including an abstain:* key>",
+@wcag-bot/inference:test: +   "params":    { "<slot>": "<prose phrase from the ticket>" },
+@wcag-bot/inference:test: +   "abstained": <true if and only if the key starts with "abstain:">,
+@wcag-bot/inference:test: +   "reason":    "<required when abstaining: what is broken, and why no single key states it. null otherwise>",
+@wcag-bot/inference:test: +   "requirements": [{ "quote": "<verbatim ticket outcome>", "covered": true }]
+@wcag-bot/inference:test: + }
+@wcag-bot/inference:test: + ```
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + - List every outcome the ticket requests in `requirements`. Mark outcomes outside the chosen key covered:false; never omit them. Abstentions may use []. This assessment cannot replace scenario evidence.
+@wcag-bot/inference:test: + - `params` is `{}` for every `abstain:*` key and for keys with no slots.
+@wcag-bot/inference:test: + - Use only the slot names listed for the key you chose. An unknown slot is refused.
+@wcag-bot/inference:test: + - Slot values are prose phrases. The one exception is `count`, which is a whole number —
+@wcag-bot/inference:test: +   `4` or `"4"` are both read — and which you supply only when the ticket states it.
+@wcag-bot/inference:test: + - `reason` for `abstain:ambiguous` MUST name the candidate keys and the one fact that would
+@wcag-bot/inference:test: +   decide between them.
+@wcag-bot/inference:test: + - `reason` for `abstain:no-key` MUST state the property that no key can express, so it can be
+@wcag-bot/inference:test: +   read as a request for a new template.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ## The catalogue
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + 40 keys: 23 `act:*`, 14 `pattern:*`, and the 3
+@wcag-bot/inference:test: + `abstain:*` keys above. Nothing outside this list is a valid answer, and an answer outside it
+@wcag-bot/inference:test: + is refused rather than re-asked — so if none of these states the ticket, the answer was one of
+@wcag-bot/inference:test: + the abstentions.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### Keys at a glance
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + | Key | Asserts |
+@wcag-bot/inference:test: + |---|---|
+@wcag-bot/inference:test: + | `act:97a4e1` | Every element with a button role exposes a non-empty accessible name. |
+@wcag-bot/inference:test: + | `act:c487ae` | Every link exposes a non-empty accessible name. |
+@wcag-bot/inference:test: + | `act:e086e5` | Every form field (textbox, checkbox, radio, combobox, listbox, searchbox, slider, spinbutton, switch, menuitemcheckbox, menuitemradio) exposes a non-empty accessible name. |
+@wcag-bot/inference:test: + | `act:23a2a8` | Every content image exposes a non-empty accessible name. |
+@wcag-bot/inference:test: + | `act:59796f` | Every `input[type="image"]` exposes an accessible name that is neither empty nor the browser default ("Submit Query"). |
+@wcag-bot/inference:test: + | `act:cae760` | Every focusable iframe exposes a non-empty accessible name. |
+@wcag-bot/inference:test: + | `act:m6b1q3` | Every menuitem exposes a non-empty accessible name. |
+@wcag-bot/inference:test: + | `act:ffd0e9` | Every heading exposes a non-empty accessible name. |
+@wcag-bot/inference:test: + | `act:5f99a7` | Every `aria-*` attribute in scope is one that WAI-ARIA actually defines. |
+@wcag-bot/inference:test: + | `act:5c01ea` | Every ARIA state or property present is global, or supported by the element's role, or allowed on that HTML element. |
+@wcag-bot/inference:test: + | `act:674b10` | Every `role` attribute contains at least one valid non-abstract WAI-ARIA role. |
+@wcag-bot/inference:test: + | `act:4e8ab6` | Every element with an explicit role sets the states and properties that role requires. |
+@wcag-bot/inference:test: + | `act:bc4a75` | Every element with a role that requires owned elements owns only elements of the required roles. |
+@wcag-bot/inference:test: + | `act:6cfa84` | No element with `aria-hidden="true"` contains anything reachable by sequential focus navigation. |
+@wcag-bot/inference:test: + | `act:a25f45` | Every `headers` attribute on a cell refers only to cells in the same table. |
+@wcag-bot/inference:test: + | `act:afw4f7` | Every visible text node meets the WCAG contrast floor against its background (4.5:1, or 3:1 for large text). |
+@wcag-bot/inference:test: + | `act:oj04fd` | Every element in the sequential focus order changes what is painted when it receives focus. |
+@wcag-bot/inference:test: + | `act:80af7b` | Focus can leave the region by keyboard — a proven focus cycle is a trap. |
+@wcag-bot/inference:test: + | `act:b5c3f8` | The document element has a non-empty `lang` attribute. |
+@wcag-bot/inference:test: + | `act:bf051a` | The document element's `lang` attribute is a known primary language tag. |
+@wcag-bot/inference:test: + | `act:2779a5` | The document has a `<title>` element whose text is not only whitespace. |
+@wcag-bot/inference:test: + | `act:b4f0c3` | The viewport meta tag does not set `user-scalable=no` or a `maximum-scale` below 2. |
+@wcag-bot/inference:test: + | `act:bc659a` | Any `<meta http-equiv="refresh">` has a delay of 0 or more than 20 hours — no timed auto-refresh. |
+@wcag-bot/inference:test: + | `pattern:composite-arrow-traversal` | Inside the composite, the traversal key moves focus to a DIFFERENT item that is still inside the composite, and the reverse key returns focus to where it started. |
+@wcag-bot/inference:test: + | `pattern:composite-arrow-boundary` | At the composite's last or first item, the traversal key does not carry focus out of the composite — holding at the boundary and wrapping both satisfy it. |
+@wcag-bot/inference:test: + | `pattern:focus-moves-into-region-on-open` | Activating the trigger makes the region visible AND leaves focus inside that region. |
+@wcag-bot/inference:test: + | `pattern:failed-submit-focuses-first-error` | After the named form fails validation on submit, the first invalid field in the named ordered field set receives programmatic focus. |
+@wcag-bot/inference:test: + | `pattern:bypass-block-skip-link` | A skip link exists in the accessibility tree, activating it moves focus to its target, and the next tab stop after that is past the block being bypassed. |
+@wcag-bot/inference:test: + | `pattern:generic-wrapper-has-no-aria-label` | The named non-interactive wrappers carry no `aria-label`/`aria-labelledby`, so a screen reader announces their content rather than a machine string, and the expected number of such wrappers is present. |
+@wcag-bot/inference:test: + | `pattern:pointer-activation-reaches-target` | A full mousedown/mouseup sequence aimed at the item produces a click event ON the item — nothing tears it down or swallows the pointer in between. |
+@wcag-bot/inference:test: + | `pattern:keyboard-focus-exposes-tooltip` | Keyboard focus on each action in the named group exposes a non-empty accessible description (a tooltip that resolves in the accessibility tree). |
+@wcag-bot/inference:test: + | `pattern:dialog-cancellation-preserves-state` | Escape cancels the named dialog without changing the declared edited data or navigation state, returns focus to its invoker, and permits reopening. |
+@wcag-bot/inference:test: + | `pattern:section-navigation-collapsed` | Pointer and keyboard section navigation opens an initially collapsed form section, focuses its declared collapse button or independent heading, and Tabs to its first eligible field. |
+@wcag-bot/inference:test: + | `pattern:section-navigation-expanded` | Pointer and keyboard section navigation reaches an initially expanded collapsible form section, preserves its declared focus destination, and Tabs to its first eligible field. |
+@wcag-bot/inference:test: + | `pattern:section-navigation-static` | Pointer and keyboard section navigation reaches a non-collapsible form section’s independent heading and first eligible field. |
+@wcag-bot/inference:test: + | `pattern:escape-navigates-parent` | At a child navigation level, Escape keeps the flyout open, returns to the immediate parent panel, removes child-only content, and focuses the declared parent destination. |
+@wcag-bot/inference:test: + | `pattern:dialog-focus-management` | While the dialog is open focus cycles within it and never escapes, Escape dismisses it in place, AND focus returns to the invoker that opened it. |
+@wcag-bot/inference:test: + | `abstain:no-key` | The ticket describes a specific, real accessibility defect, and this namespace has no key that states it. Nothing is wrong with the ticket. |
+@wcag-bot/inference:test: + | `abstain:too-vague` | The ticket does not identify a specific defect at all — no element, no observable behaviour, or only a criterion number with no symptom. Nothing can be keyed from it. |
+@wcag-bot/inference:test: + | `abstain:ambiguous` | The ticket identifies a real defect, two or more keys could state it, and the text does not contain the evidence that decides between them. |
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ---
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ## ACT rule keys
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:97a4e1` — WCAG 4.1.2 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Every element with a button role exposes a non-empty accessible name.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `target` (optional) — the button or control the ticket says is unnamed
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:c487ae` — What the element DOES. A button performs an action in place; a link navigates (`<a href>`). "Go to", "takes you to", "opens the page" is a link.
+@wcag-bot/inference:test: + - `act:59796f` — An `input[type="image"]` is an image BUTTON and routes to 59796f, because Chromium supplies a default name ("Submit") for it — a namePattern of `.+` matches even when the author provided nothing, so the assertion could never fail.
+@wcag-bot/inference:test: + - `act:23a2a8` — Which node needs the name. If the thing the user activates is unnamed, it is 97a4e1 even when the missing name is on an icon inside it; 23a2a8 is for an image that conveys content in its own right.
+@wcag-bot/inference:test: + - `act:e086e5` — A `<button>` is not a form field for these rules. 97a4e1 covers button, [role=button] and input type button/submit/reset; e086e5 covers the data-entry roles (textbox, checkbox, radio, combobox, listbox, slider, spinbutton, switch).
+@wcag-bot/inference:test: + - `pattern:generic-wrapper-has-no-aria-label` — The DIRECTION of the fix. 97a4e1 asserts a name is PRESENT on an interactive control; the pattern asserts a name is ABSENT from a non-interactive wrapper. Both tickets say "aria-label" and they want opposite changes.
+@wcag-bot/inference:test: + - `no-key:name-is-not-descriptive` — This key only decides empty vs non-empty. "The label says Add but should say Add Activity" is a judgment about meaning; `namePattern: ".+"` verifies a name exists, never that it describes the control. Abstain with no-key.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:c487ae` — WCAG 4.1.2 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Every link exposes a non-empty accessible name.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `target` (optional) — the link the ticket says is unnamed
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:97a4e1` — A link navigates; a button acts in place. The ticket usually says which.
+@wcag-bot/inference:test: + - `pattern:bypass-block-skip-link` — Existence versus naming. c487ae asserts an EXISTING link has a name; the pattern asserts a skip link EXISTS at all and that activating it works. "There is no way to skip the navigation" is the pattern.
+@wcag-bot/inference:test: + - `no-key:link-purpose-in-context` — SC 2.4.4 ("Read more" x12) is about whether the name is USEFUL, which no gate decides. c487ae only decides whether a name exists at all.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:e086e5` — WCAG 4.1.2 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Every form field (textbox, checkbox, radio, combobox, listbox, searchbox, slider, spinbutton, switch, menuitemcheckbox, menuitemradio) exposes a non-empty accessible name.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `target` (optional) — the field the ticket says is unlabelled
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:97a4e1` — Data entry versus action. A submit button is 97a4e1, the inputs above it are e086e5.
+@wcag-bot/inference:test: + - `act:4e8ab6` — Name versus state. e086e5 is about the accessible NAME being empty; 4e8ab6 is about a role's REQUIRED states and properties being absent (e.g. a slider with no `aria-valuenow`). "It has no label" versus "it exposes no value".
+@wcag-bot/inference:test: + - `no-key:error-identification` — SC 3.3.1/3.3.2 ("the validation error is not announced", "no instructions") is a different criterion with no key. e086e5 only decides the field's name.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:23a2a8` — WCAG 1.1.1 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Every content image exposes a non-empty accessible name.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `target` (optional) — the image the ticket says has no alt text
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:97a4e1` — An icon inside a button is the button's name problem, not the image's. Route to 97a4e1 whenever the unnamed thing is activatable.
+@wcag-bot/inference:test: + - `act:59796f` — An `input[type="image"]` submits a form; it is a control, not a picture.
+@wcag-bot/inference:test: + - `no-key:decorative-or-content` — Whether an image is decorative is a judgment about PIXELS, and this project keeps it with a human: a wrong "decorative" call silently hides real content. If the ticket asks whether the image should be hidden or described, abstain with no-key.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:59796f` — WCAG 4.1.2 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Every `input[type="image"]` exposes an accessible name that is neither empty nor the browser default ("Submit Query").
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `target` (optional) — the image button
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:97a4e1` — The tag. `input[type="image"]` gets a browser-supplied default name, so it needs the engine rule; every other button shape routes to 97a4e1.
+@wcag-bot/inference:test: + - `act:23a2a8` — An `<img>` is not a submit control.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:cae760` — WCAG 4.1.2 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Every focusable iframe exposes a non-empty accessible name.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `target` (optional) — the iframe or embedded frame
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:97a4e1` — The element is an embedded document, not a control on this page.
+@wcag-bot/inference:test: + - `no-key:frame-content-not-reachable` — "I cannot tab into the embedded widget" is about the frame's CONTENTS, which this key says nothing about and G6 abstains on anyway.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Known limitation:** Measured: this template DETECTS but cannot CONFIRM — it flags 4 of 4 broken iframes and then false-FAILs all 3 correct ones. In a loop that means the bot re-fixes correct code until the budget runs out. Correct key, unusable loop.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:m6b1q3` — WCAG 4.1.2 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Every menuitem exposes a non-empty accessible name.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `target` (optional) — the menu item
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:97a4e1` — A menuitem lives inside a menu; a standalone control is 97a4e1.
+@wcag-bot/inference:test: + - `pattern:composite-arrow-traversal` — A menu is a composite. If the complaint is that arrow keys do not move between the items, it is the keyboard pattern; m6b1q3 is only about the items' names.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:ffd0e9` — WCAG 1.3.1 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Every heading exposes a non-empty accessible name.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `target` (optional) — the heading
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:2779a5` — A heading in the page body versus the document `<title>` shown in the browser tab.
+@wcag-bot/inference:test: + - `no-key:heading-level-or-order` — "The levels skip from h1 to h4" and "there is no h1" are structural complaints with no key. ffd0e9 only decides whether an existing heading is empty.
+@wcag-bot/inference:test: + - `no-key:heading-not-descriptive` — SC 2.4.6 is a judgment about meaning that no gate decides.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:5f99a7` — WCAG 4.1.2 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Every `aria-*` attribute in scope is one that WAI-ARIA actually defines.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `target` (optional) — the element carrying the bad attribute
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:5c01ea` — Defined versus permitted. 5f99a7 is the attribute NOT EXISTING in the spec (`aria-labelledy`, `aria-describes`); 5c01ea is a real attribute used where the element's role does not allow it.
+@wcag-bot/inference:test: + - `no-key:act-6a7281` — A defined attribute with an INVALID VALUE is ACT 6a7281, which is in KNOWN_ENGINE_GAPS — axe accepts `aria-errormessage="a b"` where the attribute takes one id reference. There is no key; abstain.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:5c01ea` — WCAG 4.1.2 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Every ARIA state or property present is global, or supported by the element's role, or allowed on that HTML element.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `target` (optional) — the element carrying the attribute
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:5f99a7` — Whether the attribute exists in ARIA at all.
+@wcag-bot/inference:test: + - `act:4e8ab6` — OPPOSITE directions. 5c01ea = an attribute is present that should not be; 4e8ab6 = a required attribute is missing. Emitting one for the other produces a fix that removes what should be added.
+@wcag-bot/inference:test: + - `pattern:generic-wrapper-has-no-aria-label` — `aria-label` on a roleless wrapper LOOKS like 5c01ea, but 5c01ea delegates to axe's `aria-allowed-attr`, which does not decide it — that is precisely why the pattern key exists, with a `dom` assertion instead.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:674b10` — WCAG 1.3.1 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Every `role` attribute contains at least one valid non-abstract WAI-ARIA role.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `target` (optional) — the element carrying the bad role
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:5f99a7` — The `role` attribute itself, not an `aria-*` attribute.
+@wcag-bot/inference:test: + - `act:bc4a75` — A valid role with the wrong children is bc4a75. 674b10 is the role token itself being unspellable (`role="buton"`, `role="widget"`).
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:4e8ab6` — WCAG 4.1.2 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Every element with an explicit role sets the states and properties that role requires.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `target` (optional) — the element with the incomplete role
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:5c01ea` — Missing-and-required versus present-and-not-allowed. Opposite fixes.
+@wcag-bot/inference:test: + - `act:e086e5` — A missing NAME is e086e5; a missing required STATE (`aria-checked`, `aria-valuenow`) is 4e8ab6.
+@wcag-bot/inference:test: + - `no-key:live-region-not-announced` — "The toast/status is never announced" is SC 4.1.3 and needs `aria-live`, which is not a required property of any role and has no key. Abstain.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:bc4a75` — WCAG 1.3.1 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Every element with a role that requires owned elements owns only elements of the required roles.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `target` (optional) — the container with the wrong children
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:4e8ab6` — Children versus attributes.
+@wcag-bot/inference:test: + - `pattern:composite-arrow-traversal` — Structure versus behaviour. bc4a75 is about what the container OWNS in the accessibility tree; the pattern is about what the arrow keys DO. A list can be structurally perfect and keyboard-dead, and vice versa.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Known limitation:** Measured in calibration: flags all 7 ACT `failed` cases and also one the corpus labels `passed` — a known false-FAIL, kept because over-firing costs reviewer friction and under-firing costs a shipped defect.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:6cfa84` — WCAG 4.1.2 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** No element with `aria-hidden="true"` contains anything reachable by sequential focus navigation.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `target` (optional) — the aria-hidden container
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:80af7b` — Reachable-but-invisible-to-AT versus unable-to-leave. 6cfa84 is a control a sighted keyboard user can Tab to while a screen reader user is told nothing is there; 80af7b is focus that cannot get out of a region.
+@wcag-bot/inference:test: + - `pattern:dialog-focus-management` — "I can still tab to the page behind the open modal" reads like 6cfa84 if the background is `aria-hidden`, but the assertion the ticket wants is containment inside the dialog. Route on what must become true: background hidden from AT (6cfa84) versus focus stays in the dialog (the pattern).
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:a25f45` — WCAG 1.3.1 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Every `headers` attribute on a cell refers only to cells in the same table.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `target` (optional) — the table whose header associations are wrong
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `no-key:table-headers-missing` — "The table has no header cells" / "the scope attribute is wrong" is ACT d0f69e, which is in KNOWN_ENGINE_GAPS (axe only ever returns `incomplete`). No key.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:afw4f7` — WCAG 1.4.3 (AA)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Every visible text node meets the WCAG contrast floor against its background (4.5:1, or 3:1 for large text).
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `target` (optional) — the text the ticket says is too faint
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `no-key:non-text-contrast` — SC 1.4.11 — icon fills, borders, focus rings, chart colours — is a different criterion with no key. afw4f7 applies only to TEXT nodes.
+@wcag-bot/inference:test: + - `act:oj04fd` — A focus indicator that is hard to see is about the indicator, not about text. oj04fd asks whether anything perceptibly changes on focus; neither key measures the indicator's ratio.
+@wcag-bot/inference:test: + - `no-key:reflow-or-text-spacing` — "Text is cut off at 200% zoom" is SC 1.4.10/1.4.12, not contrast.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Known limitation:** G7 ABSTAINS on any paint mechanism it cannot model — gradients, background images, opacity, filter, mix-blend-mode, pseudo-element backgrounds, descendant text colour. Each of those previously reported 21.00:1 on text whose true ratio was ~1:1. A correct key over a gradient still produces an INCONCLUSIVE baseline, i.e. an escalation.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:oj04fd` — WCAG 2.4.7 (AA)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Every element in the sequential focus order changes what is painted when it receives focus.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `target` (optional) — the area whose tab stops lack a focus indicator
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `pattern:composite-arrow-traversal` — Whether focus MOVES or is merely invisible. "I cannot see where I am" is oj04fd; "the arrow keys do nothing" is the pattern. A composite can do both.
+@wcag-bot/inference:test: + - `no-key:focus-indicator-contrast` — This key asserts a PERCEPTIBLE CHANGE, decided by pixels; it says nothing about the indicator's contrast ratio, which is SC 1.4.11 and has no key. "The ring is there but too faint" abstains.
+@wcag-bot/inference:test: + - `act:afw4f7` — Focus state versus resting text colour.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:80af7b` — WCAG 2.1.2 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Focus can leave the region by keyboard — a proven focus cycle is a trap.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `target` (optional) — the region focus cannot escape
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `pattern:dialog-focus-management` — THE MOST DANGEROUS PAIR IN THIS CATALOGUE. The two return OPPOSITE verdicts on a correct APG modal: 80af7b asserts focus CAN leave, the pattern asserts focus is CONTAINED. A modal is supposed to cycle. If the region is a dialog/modal/overlay, it is never 80af7b — a "stuck in the modal" complaint is really "Escape does not close it", which the pattern covers.
+@wcag-bot/inference:test: + - `pattern:composite-arrow-boundary` — The KEY pressed. 80af7b is about Tab; the boundary pattern is about arrow keys. Focus leaking out of a menu on ArrowDown is not a Tab trap.
+@wcag-bot/inference:test: + - `act:6cfa84` — Cannot leave versus should not have been reachable.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:b5c3f8` — WCAG 3.1.1 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** The document element has a non-empty `lang` attribute.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:** none.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:bf051a` — Absent versus present-but-invalid.
+@wcag-bot/inference:test: + - `no-key:language-of-parts` — SC 3.1.2 (a passage in another language) is a different criterion with no key.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Known limitation:** Page-scoped: detectable, but outside the fix loop (ARCHITECTURE §1).
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:bf051a` — WCAG 3.1.1 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** The document element's `lang` attribute is a known primary language tag.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:** none.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:b5c3f8` — Present-but-invalid versus absent.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Known limitation:** Page-scoped: detectable, but outside the fix loop.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:2779a5` — WCAG 2.4.2 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** The document has a `<title>` element whose text is not only whitespace.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:** none.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:ffd0e9` — The browser-tab title versus a heading in the page.
+@wcag-bot/inference:test: + - `no-key:title-not-descriptive` — Only emptiness is decidable; "the title is the same on every page" abstains.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Known limitation:** Page-scoped: detectable, but outside the fix loop.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:b4f0c3` — WCAG 1.4.4 (AA)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** The viewport meta tag does not set `user-scalable=no` or a `maximum-scale` below 2.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:** none.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `no-key:reflow` — "The layout breaks at 400% zoom" is SC 1.4.10 and has no key; this key is only the meta tag.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Known limitation:** Page-scoped: detectable, but outside the fix loop.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `act:bc659a` — WCAG 2.2.1 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Any `<meta http-equiv="refresh">` has a delay of 0 or more than 20 hours — no timed auto-refresh.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:** none.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `no-key:session-timeout` — SC 2.2.1 also covers session timeouts and carousels, which have no key. This key requires an actual `<meta http-equiv="refresh">`.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Known limitation:** Page-scoped: detectable, but outside the fix loop.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ## Pattern keys
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `pattern:composite-arrow-traversal` — WCAG 2.1.1 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Inside the composite, the traversal key moves focus to a DIFFERENT item that is still inside the composite, and the reverse key returns focus to where it started.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `composite` (required) — the composite widget — the menu, tab list, listbox, tree, toolbar, radio group or navigation whose items the arrows should move between
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `pattern:composite-arrow-boundary` — ABSENCE versus OVER-REACH, and getting it backwards produces a spec that PASSES on the reported bug. Traversal = the arrow does nothing, focus never moves. Boundary = the arrow works and carries focus out of the composite. The schema says it plainly: for the boundary defect, "every 'does the arrow move focus' assertion passes on the broken version".
+@wcag-bot/inference:test: + - `no-key:single-tabbable-in-composite` — Counting tab stops is a DIFFERENT property, and the schema warns it is not a substitute: "a composite with one tab stop and completely dead arrow keys satisfies it". A ticket that only says "I have to tab through all 40 items" or "the whole nav should be one tab stop" describes roving tabindex, which G6 can check but no key compiles. Abstain unless the text also puts the arrow keys in evidence, or names a composite role whose APG pattern is arrow-driven.
+@wcag-bot/inference:test: + - `act:80af7b` — Tab versus arrows, and cannot-leave versus does-not-move. A keyboard trap is about escaping a region; traversal is about moving inside one.
+@wcag-bot/inference:test: + - `act:oj04fd` — Focus moves but is invisible (oj04fd) versus focus does not move at all.
+@wcag-bot/inference:test: + - `pattern:focus-moves-into-region-on-open` — Crossing INTO a region on activation versus moving between items already inside one.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `pattern:composite-arrow-boundary` — WCAG 2.4.3 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** At the composite's last or first item, the traversal key does not carry focus out of the composite — holding at the boundary and wrapping both satisfy it.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `composite` (required) — the composite widget focus is escaping from
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `pattern:composite-arrow-traversal` — The defect is OVER-REACH, not absence. This key requires evidence that the arrows DO work and go too far. G6 enforces the distinction itself: if the arrow never moves focus, this scenario returns INCONCLUSIVE by design, because "a composite that ignores the key is indistinguishable from one whose boundary holds".
+@wcag-bot/inference:test: + - `act:80af7b` — Directly contradictory goals. 80af7b wants focus to be ABLE to leave (by Tab); this key wants it NOT to leave (by arrow). Asserting both on one navigation gives the fixer two incompatible targets.
+@wcag-bot/inference:test: + - `pattern:dialog-focus-management` — Containment inside a composite on ARROWS versus inside a modal on TAB.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `pattern:focus-moves-into-region-on-open` — WCAG 2.4.3 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Activating the trigger makes the region visible AND leaves focus inside that region.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `trigger` (required) — the control that opens the region
+@wcag-bot/inference:test: + - `region` (required) — the panel, dialog, drawer, menu or section that opens
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `pattern:dialog-focus-management` — ENTRY versus CONTAINMENT+ESCAPE+RETURN. This key is the opening transition only. "I can tab out behind the open modal", "Escape does not close it", or "focus is lost after the dialog closes" is the dialog key (which emits focus-returns-to-invoker).
+@wcag-bot/inference:test: + - `pattern:bypass-block-skip-link` — Both move focus on activation. The skip link is an in-page link to an EXISTING region whose point is bypassing a repeated block; this key is a trigger that OPENS something.
+@wcag-bot/inference:test: + - `no-key:expanded-state-flips` — "The button never says expanded/collapsed" is an ARIA state complaint, not a focus complaint. G6 implements `expanded-state-flips`; no key compiles it.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `pattern:failed-submit-focuses-first-error` — WCAG 3.3.1 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** After the named form fails validation on submit, the first invalid field in the named ordered field set receives programmatic focus.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `form` (required) — the form container whose failed submit is under test
+@wcag-bot/inference:test: + - `submit` (required) — the unique control that submits the form
+@wcag-bot/inference:test: + - `errorTarget` (required) — the field expected to be the first invalid field after submit
+@wcag-bot/inference:test: + - `orderedFields` (required) — the ordered set of fields used to determine which invalid field is first
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `no-key:sc-3.3.1-3.3.3-error-identification` — The known pattern is the narrow failed-submit focus behavior: it names a form, a submit control, an ordered field set, and the expected first invalid field. General error identification, labels, instructions, suggestions, error wording, or announcement without this focus transition remains the no-key family.
+@wcag-bot/inference:test: + - `pattern:focus-moves-into-region-on-open` — A failed form submission that moves focus to an invalid field versus activation that opens a region and moves focus inside it.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `pattern:bypass-block-skip-link` — WCAG 2.4.1 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** A skip link exists in the accessibility tree, activating it moves focus to its target, and the next tab stop after that is past the block being bypassed.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `link` (required) — the skip link (e.g. "the skip to main content link")
+@wcag-bot/inference:test: + - `bypasses` (required) — the repeated block it must skip past — usually the navigation or the site header
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:c487ae` — This key opts into `mustExist`, so ABSENCE is the defect. Ordinary missing-element abstention is untouched everywhere else: every other gate calls a missing element `inapplicable`, which is why "there is no skip link" escalated forever before this existed. Use c487ae when a skip link exists and has no name.
+@wcag-bot/inference:test: + - `no-key:landmarks-or-headings` — SC 2.4.1 is also satisfiable by landmarks or headings. "There is no `<main>`" or "the page has no landmarks" has no key. This key requires a skip LINK.
+@wcag-bot/inference:test: + - `pattern:focus-moves-into-region-on-open` — An in-page link to a static target versus a trigger that opens something.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Known limitation:** The first skip-link fix of this shape shipped as a false-PASS (`id="main-content"` landed on a wrapper that still contained the navigation). The `bypasses` param is what closes that hole: without it G6 says the block being skipped was NOT checked, and the assertion passes on the broken fix.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `pattern:generic-wrapper-has-no-aria-label` — WCAG 1.3.1 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** The named non-interactive wrappers carry no `aria-label`/`aria-labelledby`, so a screen reader announces their content rather than a machine string, and the expected number of such wrappers is present.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `selector` (required) — the wrapper element, in prose ("the record title container") — NOT a CSS selector
+@wcag-bot/inference:test: + - `count` (supplied by the page — omit it unless the ticket states a number) — how many such wrappers must match, as digits. Gate 0 requires it: without a count the assertion also passes when nothing matches at all, which is indistinguishable from "the wrappers are gone". Give it ONLY if the ticket states a number — otherwise leave it out entirely and the runner counts it on the page. Leaving it out is a correct answer here, never an abstention
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:97a4e1` — THE DIRECTION, and this is the pair a keyword classifier gets wrong. The naming rules assert a name is PRESENT on an interactive control; this key asserts a name is ABSENT from a wrapper. Both tickets contain the word "aria-label" and they want opposite edits. Decide on whether the element is something the user operates.
+@wcag-bot/inference:test: + - `act:5c01ea` — ARIA does prohibit `aria-label` on a generic role, which sounds like 5c01ea — but 5c01ea delegates to axe's `aria-allowed-attr`, which does not decide this case. The pattern exists because the ax-node route cannot state it either: an element with no name and no role is not a node in the accessibility tree, so `expect: { name: "" }` is schema-valid and unsatisfiable. That is what G8 is for.
+@wcag-bot/inference:test: + - `act:6cfa84` — `aria-hidden` on focusable content, not `aria-label` on a wrapper.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Known limitation:** The compiled assertion is `dom attributeAbsent` plus `count`. The count matters because of a measured trap: the ticket names one instance and the fix touches N (measured on 2 of 2 naming tickets). A count the prose does not state must be left unfilled, not guessed — step 2 counts it on the live baseline page and asserts it against the patched one, which is the only non-tautological source for it. An answer that names this key with `selector` alone is COMPLETE; DMSMVR-4996 was lost because that answer used to be refused for the empty slot.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `pattern:pointer-activation-reaches-target` — WCAG 2.1.1 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** A full mousedown/mouseup sequence aimed at the item produces a click event ON the item — nothing tears it down or swallows the pointer in between.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `item` (required) — the thing the user is trying to click
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `pattern:focus-moves-into-region-on-open` — Both involve clicking. This key asserts the click REACHED the item; the other asserts where FOCUS ended up. "The menu closes before I can click the option" is this key; "the panel opens but focus stays on the button" is the other.
+@wcag-bot/inference:test: + - `no-key:target-size` — "The hit area is too small" is SC 2.5.5 and has no key. This key is about a pointer sequence being consumed, not about geometry.
+@wcag-bot/inference:test: + - `pattern:composite-arrow-traversal` — This is the POINTER path and asserts nothing about the keyboard. A keyboard-only complaint never routes here.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `pattern:keyboard-focus-exposes-tooltip` — WCAG 1.4.13 (AA)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Keyboard focus on each action in the named group exposes a non-empty accessible description (a tooltip that resolves in the accessibility tree).
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `actions` (required) — the group of page actions / toolbar controls the ticket says to tab through
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:oj04fd` — oj04fd asserts a PERCEPTIBLE FOCUS INDICATOR paint change. This key asserts that tooltip / description CONTENT is exposed on focus. A control can have a visible ring and still expose no tooltip.
+@wcag-bot/inference:test: + - `act:97a4e1` — 97a4e1 asserts an accessible NAME is present on a control. This key asserts an accessible DESCRIPTION appears on focus. An icon button can be named and still fail to expose its tooltip description when focused.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Known limitation:** Detect and verify only — the fix side is HUMAN. Authoring tooltip text is content authoring (same line that keeps alt text out of the fixer); wiring a hover-only tooltip to focus is repairing existing interactive logic (the DMSMVR-5192 class the fixer refuses). No codemod covers this key; a run escalates as FIX-REFUSED with a typed reason. SC alternative readings: Understanding 1.4.13 Additional Notes points hover/focus *trigger* parity at 2.1.1 Keyboard; if the tooltip is the control's only name, that is 4.1.2 and act:97a4e1 already owns it.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `pattern:dialog-cancellation-preserves-state` — WCAG 2.4.3 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Escape cancels the named dialog without changing the declared edited data or navigation state, returns focus to its invoker, and permits reopening.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `invoker` (required) — the control that opens the confirmation dialog
+@wcag-bot/inference:test: + - `dialog` (required) — the confirmation dialog cancelled by Escape
+@wcag-bot/inference:test: + - `data` (required) — the edited field or observable value cancellation must retain
+@wcag-bot/inference:test: + - `navigation` (required) — the current navigation state or route cancellation must retain
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `pattern:dialog-focus-management` — Both prove dialog focus/close behaviour. Choose this key when the defect is that cancel takes the affirmative path, loses edits, or changes route; choose dialog-focus-management when containment, Escape dismissal, or focus return itself is broken.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Known limitation:** This key is for an observable cancellation effect. It requires one data selector and one navigation selector because a dialog merely disappearing does not prove that the caller did not take its affirmative action.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `pattern:section-navigation-collapsed` — WCAG 2.4.3 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Pointer and keyboard section navigation opens an initially collapsed form section, focuses its declared collapse button or independent heading, and Tabs to its first eligible field.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `navControl` (required) — the explicit control that navigates to the section
+@wcag-bot/inference:test: + - `section` (required) — the target form section
+@wcag-bot/inference:test: + - `panel` (required) — the target section panel
+@wcag-bot/inference:test: + - `destination` (required) — the declared focus destination in the target section
+@wcag-bot/inference:test: + - `firstField` (required) — the target section’s first eligible field
+@wcag-bot/inference:test: + - `collapse` (required) — the button that expands and collapses the target panel
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `pattern:section-navigation-expanded` — Choose this key only when the target panel starts collapsed. The expanded key is a separate observable state, not a retry of the same assertion.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `pattern:section-navigation-expanded` — WCAG 2.4.3 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Pointer and keyboard section navigation reaches an initially expanded collapsible form section, preserves its declared focus destination, and Tabs to its first eligible field.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `navControl` (required) — the explicit control that navigates to the section
+@wcag-bot/inference:test: + - `section` (required) — the target form section
+@wcag-bot/inference:test: + - `panel` (required) — the target section panel
+@wcag-bot/inference:test: + - `destination` (required) — the declared focus destination in the target section
+@wcag-bot/inference:test: + - `firstField` (required) — the target section’s first eligible field
+@wcag-bot/inference:test: + - `collapse` (required) — the button that expands and collapses the target panel
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `pattern:section-navigation-collapsed` — Choose this key only when the target panel starts expanded; collapsed targets use the companion key.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `pattern:section-navigation-static` — WCAG 2.4.3 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** Pointer and keyboard section navigation reaches a non-collapsible form section’s independent heading and first eligible field.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `navControl` (required) — the explicit control that navigates to the section
+@wcag-bot/inference:test: + - `section` (required) — the target non-collapsible form section
+@wcag-bot/inference:test: + - `panel` (required) — the visible panel in that target section
+@wcag-bot/inference:test: + - `destination` (required) — the independent heading that receives focus
+@wcag-bot/inference:test: + - `firstField` (required) — the target section’s first eligible field
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `pattern:section-navigation-collapsed` — Use this key when the target has no collapse control at all; collapsed sections require aria-expanded and aria-controls checks.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `pattern:escape-navigates-parent` — WCAG 2.4.3 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** At a child navigation level, Escape keeps the flyout open, returns to the immediate parent panel, removes child-only content, and focuses the declared parent destination.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `invoker` (required) — the root control that opens the closed flyout
+@wcag-bot/inference:test: + - `childInvoker` (required) — the parent-panel control that opens the child level
+@wcag-bot/inference:test: + - `panel` (required) — the flyout that must remain open
+@wcag-bot/inference:test: + - `parentMarker` (required) — a unique visible control proving the immediate parent panel
+@wcag-bot/inference:test: + - `childMarker` (required) — a unique child-only control that must disappear
+@wcag-bot/inference:test: + - `destination` (required) — the exact parent control that receives focus
+@wcag-bot/inference:test: + - `parentText` (required) — the visible parent-panel title or marker text
+@wcag-bot/inference:test: + - `childText` (required) — the visible child-panel title or marker text
+@wcag-bot/inference:test: + - `destinationText` (required) — the text on the exact focused destination
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `pattern:composite-arrow-boundary` — Choose this key when Escape must pop a visible child panel. Arrow-boundary is for arrow keys that leave a composite.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Known limitation:** Use only for the depth-two return path. Depth-one dismissal, mobile dismissal, pointer, and leaf-navigation behaviour need separate ticket evidence.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ### `pattern:dialog-focus-management` — WCAG 2.4.3 (A)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Asserts:** While the dialog is open focus cycles within it and never escapes, Escape dismisses it in place, AND focus returns to the invoker that opened it.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Params:**
+@wcag-bot/inference:test: + - `within` (required) — the region focus must stay inside while the dialog is open. Normally the same element as `dialog`, and it is correct to give both the same phrase
+@wcag-bot/inference:test: + - `dialog` (required) — the thing Escape must dismiss
+@wcag-bot/inference:test: + - `invoker` (required) — the control that opens the dialog and must receive focus back when it closes
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Not to be confused with:**
+@wcag-bot/inference:test: + - `act:80af7b` — THE MOST DANGEROUS PAIR IN THIS CATALOGUE — the two return OPPOSITE verdicts on the same correct modal, and G6 says so in its own source. A modal is SUPPOSED to cycle. If the element is a dialog/modal/overlay, this key; if the trapping region is not a modal, 80af7b. A spec asserting both on one element is an authoring error.
+@wcag-bot/inference:test: + - `pattern:focus-moves-into-region-on-open` — Containment+Escape+return versus the ENTRY transition alone. "Focus does not go into the dialog when it opens" is the other key. "Focus is lost after the dialog closes" stays HERE — this key emits focus-returns-to-invoker.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + **Known limitation:** One thing a consumer has to know: this key asserts BOTH halves, so a ticket that only reports "Escape does not close it" still routes here — it is the only key covering modal dialog behaviour — but containment and focus-return are asserted too, and the baseline may FAIL for a reason the ticket never reported. A true finding, not a false one, but it surprises a triager. (The MEASURED HAZARD this caveat used to carry — the Escape half silently evaluating the spec target because `escape-closes` reads `params.target` and never read `dialog` — was fixed in adversarial round 9. The compiler maps the key's `dialog` slot onto the param the gate reads, and G6 abstains on any param name a scenario does not read. The return leg is now a first-class assertion on this key via `invoker`.)
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ## Defect classes with no key
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + These are real accessibility defects that this catalogue deliberately cannot state. A ticket
+@wcag-bot/inference:test: + about one of them is `abstain:no-key` — that is the right answer and it is not a failure.
+@wcag-bot/inference:test: + Reaching for a nearby key instead is exactly the mistake this list exists to prevent.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + - **tab-order-matches-dom** — Tab order versus DOM and visual order. G6 implements it; no key compiles it.
+@wcag-bot/inference:test: + - **expanded-state-flips** — `aria-expanded` not flipping, or not matching what is shown. G6 implements it; no key compiles it.
+@wcag-bot/inference:test: + - **single-tabbable-in-composite** — Roving tabindex — the number of tab stops in a composite. G6 implements it; no key compiles it, and it is NOT a substitute for arrow traversal.
+@wcag-bot/inference:test: + - **escape-closes-standalone** — Escape dismissing something that is not a dialog (a popover, a combobox listbox). G6 implements the scenario, but the only key carrying it also asserts dialog focus containment.
+@wcag-bot/inference:test: + - **act-6a7281-aria-value-valid** — ARIA state or property has a valid value. In KNOWN_ENGINE_GAPS — axe accepts `aria-errormessage="a b"`, a measured false-PASS.
+@wcag-bot/inference:test: + - **act-ff89c9-required-context-role** — ARIA required context role. In KNOWN_ENGINE_GAPS — axe misses a generic element between `role="list"` and `role="listitem"`.
+@wcag-bot/inference:test: + - **act-e6952f-duplicate-attribute** — In KNOWN_ENGINE_GAPS — delegated to axe `duplicate-id`, which axe ships DISABLED.
+@wcag-bot/inference:test: + - **act-3ea0c8-unique-id** — In KNOWN_ENGINE_GAPS — same disabled axe rule; WCAG 2.2 removed SC 4.1.1.
+@wcag-bot/inference:test: + - **act-307n5z-presentational-children** — In KNOWN_ENGINE_GAPS — axe's `presentation-role-conflict` reports every ACT failed case inapplicable.
+@wcag-bot/inference:test: + - **act-d0f69e-table-header-cells** — In KNOWN_ENGINE_GAPS — axe's `th-has-data-cells` only ever returns `incomplete`, which is an abstention.
+@wcag-bot/inference:test: + - **sc-1.4.11-non-text-contrast** — Icon, border, focus-ring and control contrast. No template.
+@wcag-bot/inference:test: + - **sc-2.5.5-target-size** — Hit area geometry. No template.
+@wcag-bot/inference:test: + - **sc-1.4.10-reflow** — Layout at 320px / 400% zoom. No template.
+@wcag-bot/inference:test: + - **sc-1.4.12-text-spacing** — Text spacing overrides. No template.
+@wcag-bot/inference:test: + - **sc-3.1.2-language-of-parts** — `lang` on a passage rather than the document. No template.
+@wcag-bot/inference:test: + - **sc-2.4.6-descriptive-headings-labels** — Whether a name is USEFUL. A judgment about meaning; deliberately never templated.
+@wcag-bot/inference:test: + - **sc-2.4.4-link-purpose** — Whether a link name conveys its destination. Same judgment class.
+@wcag-bot/inference:test: + - **sc-4.1.3-status-messages** — Live regions — toasts, validation summaries, results counts. No template.
+@wcag-bot/inference:test: + - **sc-3.3.1-3.3.3-error-identification** — Form error identification, labels/instructions, suggestions. No template.
+@wcag-bot/inference:test: + - **sc-1.1.1-decorative-judgment** — Whether an image is decorative. Ground truth is in pixels, so this project keeps it with a human.
+@wcag-bot/inference:test: + - **sc-1.2.x-captions-audio-description** — Media alternatives. Judgment tier, and the corpus fixtures are deliberately not vendored.
+@wcag-bot/inference:test: + - **sc-2.2.1-session-timeout** — Timeouts and carousels. The only 2.2.1 key requires a `<meta http-equiv="refresh">`.
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + ---
+@wcag-bot/inference:test: +
+@wcag-bot/inference:test: + Return the single JSON object now. Nothing else.
+@wcag-bot/inference:test: 
+@wcag-bot/inference:test:  ❯ test/prompt.test.ts:21:31
+@wcag-bot/driver:test:  ✓ test/driver.test.ts (78 tests) 53ms
+@wcag-bot/inference:test:      19| 
+@wcag-bot/inference:test:      20|   it('states the key count so the reader can tell if the list was trun…
+@wcag-bot/inference:test:      21|     expect(CLASSIFIER_PROMPT).toContain('39 keys');
+@wcag-bot/inference:test:        |                               ^
+@wcag-bot/inference:test:      22|   });
+@wcag-bot/inference:test:      23| 
+@wcag-bot/inference:test: 
+@wcag-bot/inference:test: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+@wcag-bot/inference:test: 
+@wcag-bot/inference:test: 
+@wcag-bot/inference:test:  Test Files  1 failed | 6 passed (7)
+@wcag-bot/inference:test:       Tests  1 failed | 139 passed (140)
+@wcag-bot/inference:test:    Start at  14:29:52
+@wcag-bot/inference:test:    Duration  1.67s (transform 483ms, setup 0ms, collect 3.33s, tests 292ms, environment 1ms, prepare 1.90s)
+@wcag-bot/inference:test: 
+@wcag-bot/driver:test: 
+@wcag-bot/driver:test:  Test Files  8 passed (8)
+@wcag-bot/driver:test:       Tests  171 passed (171)
+@wcag-bot/driver:test:    Start at  14:29:52
+@wcag-bot/driver:test:    Duration  2.12s (transform 670ms, setup 0ms, collect 4.82s, tests 123ms, environment 1ms, prepare 1.72s)
+@wcag-bot/driver:test: 
+@wcag-bot/runner:test:  ✓ test/resolution-metrics.test.ts (7 tests) 5ms
+@wcag-bot/jira-adapter:test: $ vitest run
+@wcag-bot/skills:test:  ✓ test/format-loader.test.ts (16 tests) 72ms
+@wcag-bot/scm-adapter:test: cache miss, executing fd84abf9aa63b72b
+@wcag-bot/eval-mosaic:test:  ✓ test/native-voiceover.test.mjs (4 tests) 29ms
+@wcag-bot/skills:test:  ✓ test/render.test.ts (19 tests) 7ms
+@wcag-bot/codemod:test: cache miss, executing 5d157171010fe271
+@wcag-bot/scm-adapter:test: $ vitest run
+@wcag-bot/inference:test: [ELIFECYCLE] Test failed. See above for more details.
+@wcag-bot/gate0:test:  ✓ test/no-codemod-tooltip.test.ts (2 tests) 2806ms
+@wcag-bot/gate0:test:    ✓ keyboard-focus-exposes-tooltip has no codemod > compiles, and the real codemod fixer refuses with a typed unknown-codemod reason  2805ms
+@wcag-bot/gate0:test:  ✓ test/contrast-threshold.test.ts (5 tests) 1071ms
+@wcag-bot/fix-agent:build: cache hit, replaying logs 71742f8e5b2601fd
+@wcag-bot/fix-agent:build: $ tsc -p tsconfig.json
+@wcag-bot/eval-e2e:test: cache miss, executing d75faf8b8ab0d593
+@wcag-bot/gate0:test: 
+@wcag-bot/gate0:test:  Test Files  6 passed (6)
+@wcag-bot/gate0:test:       Tests  160 passed (160)
+@wcag-bot/gate0:test:    Start at  14:29:52
+@wcag-bot/gate0:test:    Duration  3.98s (transform 1.18s, setup 0ms, collect 3.58s, tests 3.99s, environment 1ms, prepare 1.62s)
+@wcag-bot/gate0:test: 
+@wcag-bot/runner:test:  ✓ test/telemetry.test.ts (29 tests) 6ms
+@wcag-bot/runner:test:  ✓ test/ledger.test.ts (7 tests) 56ms
+@wcag-bot/gate0:test: node:events:998
+@wcag-bot/gate0:test:       emitter.removeListener(name, resolver);
+@wcag-bot/gate0:test:               ^
+@wcag-bot/gate0:test: 
+@wcag-bot/gate0:test: TypeError: emitter.removeListener is not a function
+@wcag-bot/gate0:test:     at ChildProcess.errorListener (node:events:998:15)
+@wcag-bot/gate0:test:     at Object.onceWrapper (node:events:631:26)
+@wcag-bot/gate0:test:     at ChildProcess.emit (node:events:521:24)
+@wcag-bot/gate0:test:     at ChildProcess.onUnexpectedExit (file:///Users/shrinivas.shah/goat/node_modules/.pnpm/tinypool@1.1.1/node_modules/tinypool/dist/index.js:118:16)
+@wcag-bot/gate0:test:     at ChildProcess.emit (node:events:521:24)
+@wcag-bot/gate0:test:     at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+@wcag-bot/gate0:test: 
+@wcag-bot/gate0:test: Node.js v24.16.0
+@wcag-bot/jira-adapter:test: [ELIFECYCLE] Test failed. See above for more details.
+@wcag-bot/scm-adapter:test: [ELIFECYCLE] Test failed. See above for more details.
+@wcag-bot/runner:test: 
+@wcag-bot/runner:test: ⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+@wcag-bot/runner:test: Error: Worker exited unexpectedly
+@wcag-bot/runner:test:  ❯ ChildProcess.onUnexpectedExit ../../node_modules/.pnpm/tinypool@1.1.1/node_modules/tinypool/dist/index.js:118:30
+@wcag-bot/runner:test:  ❯ ChildProcess.emit node:events:521:24
+@wcag-bot/runner:test:  ❯ ChildProcess._handle.onexit node:internal/child_process:295:12
+@wcag-bot/runner:test: 
+@wcag-bot/runner:test: 
+@wcag-bot/runner:test: 
+@wcag-bot/runner:test: 
+@wcag-bot/gate0:test: [ELIFECYCLE] Test failed. See above for more details.
+@wcag-bot/skills:test: [ELIFECYCLE] Test failed. See above for more details.
+@wcag-bot/dossier:test: [ELIFECYCLE] Test failed. See above for more details.
+@wcag-bot/mcp-server:test: [ELIFECYCLE] Test failed. See above for more details.
+@wcag-bot/runner:test: [ELIFECYCLE] Test failed. See above for more details.
+@wcag-bot/eval-mosaic:test: [ELIFECYCLE] Test failed. See above for more details.
+@wcag-bot/inference#test:  ERROR  command (/Users/shrinivas.shah/goat/packages/inference) /Users/shrinivas.shah/.nvm/versions/node/v24.16.0/bin/pnpm run test exited (1)
+
+ Tasks:    31 successful, 42 total
+Cached:    19 cached, 42 total
+  Time:    9.257s 
+Failed:    @wcag-bot/inference#test
+
+ ERROR  run failed: command  exited (1)

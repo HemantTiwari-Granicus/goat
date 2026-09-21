@@ -1,0 +1,3 @@
+edited:
+  number: 1006
+  status: ok

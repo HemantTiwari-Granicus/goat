@@ -1,3 +1,5 @@
+import { FAKE_ACCEPTANCE_MANIFEST } from '../src/testing.js';
+import { FIXTURE_POLICY, FIXTURE_TRUST } from './acceptance-fixture.js';
 import { describe, expect, it } from 'vitest';
 import {
   Campaign,
@@ -86,7 +88,7 @@ describe('stop-the-line is a latch, not a flag', () => {
 });
 
 describe('stop-the-line cannot be configured off', () => {
-  const base: DriverConfig = { ticketKey: 'MOS-1917', budgetCapTokens: 1_000_000 };
+  const base: DriverConfig = { acceptanceTrust: FIXTURE_TRUST, acceptanceVerifierVersion: 'fixture-verifier', acceptanceHarnessIdentity: FIXTURE_POLICY, acceptanceManifest: FAKE_ACCEPTANCE_MANIFEST, ticketKey: 'MOS-1917', budgetCapTokens: 1_000_000 };
 
   it('rejects the flag a caller would reach for, rather than ignoring it', () => {
     expect(() =>
@@ -112,6 +114,7 @@ describe('stop-the-line cannot be configured off', () => {
 
   it('accepts only the documented keys', () => {
     const resolved = resolveDriverConfig({
+      acceptanceTrust: FIXTURE_TRUST, acceptanceVerifierVersion: 'fixture-verifier', acceptanceHarnessIdentity: FIXTURE_POLICY, acceptanceManifest: FAKE_ACCEPTANCE_MANIFEST,
       ticketKey: 'MOS-1917',
       budgetCapTokens: 1_000_000,
       maxBudgetUsd: 7,

@@ -1,0 +1,30 @@
+{
+  "baselineCommit": "1bf262b4e76cee171abcbda5a193a970cc7b599e",
+  "node": "v24.16.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "playwright": "1.62.1",
+  "browsers": [
+    {
+      "name": "chromium",
+      "revision": "1234",
+      "installByDefault": true,
+      "browserVersion": "151.0.7922.34",
+      "title": "Chrome for Testing"
+    },
+    {
+      "name": "webkit",
+      "revision": "2336",
+      "installByDefault": true,
+      "revisionOverrides": {
+        "mac14": "2251",
+        "mac14-arm64": "2251",
+        "ubuntu20.04-x64": "2092",
+        "ubuntu20.04-arm64": "2092"
+      },
+      "browserVersion": "26.5",
+      "title": "WebKit"
+    }
+  ],
+  "nativeVoiceOver": "not run; review supplied by user"
+}

@@ -1,0 +1,52 @@
+{
+  "ticket": "MOS-1940",
+  "base": "bf402e0e7c023d0a5e1a820635d3337e3c7c5f96",
+  "story": "components-mainmenu--playground",
+  "storyUrl": "http://127.0.0.1:10041/iframe.html?id=components-mainmenu--playground&viewMode=story",
+  "automatedRequirements": [
+    {"id":"desktop-depth-2","method":"browser behavior gate","setup":"closed -> Sitemap -> Primary","assert":"one Escape retains flyout, restores Sitemap panel, removes Primary leaf panel, and focuses declared destination Primary"},
+    {"id":"desktop-depth-1","method":"browser behavior gate","setup":"closed -> Sitemap","assert":"one Escape closes flyout and focuses Sitemap root trigger"},
+    {"id":"desktop-repeat","method":"browser behavior gate","setup":"three nested levels when fixture/caller can expose them","assert":"each non-repeat Escape removes exactly one level; reset between repetitions"},
+    {"id":"repeat-key-guard","method":"source plus focused component test","assert":"KeyboardEvent.repeat preserves current no-op behavior"},
+    {"id":"desktop-variants","method":"browser plus caller review","assert":"full and icons_only behavior retained; hidden behavior is Drawer-specific and must be measured separately"},
+    {"id":"mobile","method":"browser behavior gate","setup":"600x800, Open Navigation -> nested panel if obtainable","assert":"existing mobile Back/Close/Escape Drawer tiering remains; desktop pop is not applied"},
+    {"id":"pointer-regressions","method":"browser behavior gate","assert":"Back, Close, backdrop, leaf navigation and re-open behavior retain their separate clearStack/onClose contracts"},
+    {"id":"host","method":"host build/typecheck/test and diff hygiene","assert":"all relevant host validation passes"}
+  ],
+  "nativeReaderRequirement": {
+    "id":"native-voiceover",
+    "method":"native Safari/VoiceOver AppleScript after automated gates",
+    "requiredEvidence":"cursor readback and raw speech per action, separate from DOM focus and AX",
+    "currentStatus":"PARTIAL: helper capability is move-right only; public reader transport and capture qualification remain review-required",
+    "prohibition":"browser/modelled-reader/source evidence cannot be labelled native VoiceOver evidence"
+  },
+  "selectors": {
+    "flyout":"[data-testid=\"mos:MainMenu:flyout\"]",
+    "flyoutTitle":"[data-testid=\"mos:MainMenu:flyoutTitle\"]",
+    "rootInvokerCandidate":"nav > div > div > ul > li:nth-child(2) > button (count=1 in the measured Storybook state; observed text Sitemap)",
+    "childInvokerCandidate":"[data-testid=\"mos:MainMenu:flyout\"] > div > ul > li:first-child > button (count=1 in the measured depth-1 state; observed text Primary)",
+    "destinationCandidate":"[data-testid=\"mos:MainMenu:flyout\"] > div > ul > li:first-child > button (count=1 after a parent return; observed text Primary)",
+    "unresolved":"CSS has no text predicate: the flyout first-item selector is reused by Main Navigation at depth 2. No current CSS-only parentMarker/childMarker pair proves the named parent/child state. Do not submit the browser gate recipe until the gate's identity contract or a separately verified resolver makes that distinction explicit."
+  },
+  "callers": [
+    "packages/mosaic/src/components/MainMenu/MainMenu.tsx",
+    "packages/mosaic/src/components/LeftNav/LeftNav.tsx",
+    "packages/storybook/stories/components/MainMenu/MainMenuNavWrapper.tsx"
+  ],
+  "authoringBoundary": {
+    "targetWorktree":"/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-fix",
+    "targetBranch":"MOS-1940-escape-parent",
+    "provider":"codex-cli",
+    "model":"gpt-5.6-terra",
+    "maxStartedFixCalls":3,
+    "rule":"no hand-authored target patch; retain per-call transcript and usage receipt"
+  },
+  "classification": {
+    "provider":"codex-cli",
+    "requestedModel":"gpt-5.6-terra",
+    "result":"accepted abstain:no-key",
+    "reason":"Escape in the non-dialog MainMenu flyout must pop one nested sub-navigation level when Back is available, rather than dismissing the full stack. The catalogue has no key for Escape behavior in a standalone nested navigation/flyout.",
+    "receipt":"codex-classify-live.raw.txt",
+    "nextBoundary":"Do not author the target patch until pattern:escape-navigates-parent is implemented, focused-tested, and independently reviewed."
+  }
+}

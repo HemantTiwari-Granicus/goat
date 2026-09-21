@@ -1,0 +1,15 @@
+{
+  "sessionId": "REPLACE_WITH_TARGET_RUN_SESSION_ID",
+  "captureId": "REPLACE_WITH_UNIQUE_CAPTURE_ID",
+  "sequence": 1,
+  "action": "press-escape",
+  "cursorToken": "Primary",
+  "identity": {
+    "url": "REPLACE_WITH_EXACT_SERVED_TARGET_URL",
+    "fixture": "REPLACE_WITH_TARGET_FIXTURE_ID",
+    "candidateCommit": "REPLACE_WITH_TARGET_CANDIDATE_COMMIT",
+    "buildFingerprint": "REPLACE_WITH_SERVED_BUILD_MANIFEST_OR_HASH",
+    "requirementHash": "REPLACE_WITH_FROZEN_MOS1940_REQUIREMENT_HASH",
+    "inputSource": "REPLACE_WITH_OPERATOR_DECLARED_INPUT_SOURCE"
+  }
+}

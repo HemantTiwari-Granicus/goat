@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "kind": "native-voiceover-capture",
+  "session": {
+    "id": "mos1940-final-20260917"
+  },
+  "identity": {
+    "supplied": {
+      "url": "http://127.0.0.1:10044/iframe.html?id=components-mainmenu--playground&viewMode=story",
+      "fixture": "components-mainmenu--playground",
+      "candidateCommit": "b805309d590b3acffeef70b9b8d7d443411771ac",
+      "buildFingerprint": "7f40bb2f90239de59e6599c63c1b354ff8f40cd2c8f438f182df928735a8dbd9",
+      "requirementHash": "b30b7382f9681d4325934ad4b23fcb044633f49fa1fefc4f55e9b3e833a6b433",
+      "inputSource": "keyboard"
+    },
+    "measured": {
+      "safariUrl": ""
+    }
+  },
+  "environment": {
+    "measured": {
+      "os": "",
+      "safari": "",
+      "voiceOver": ""
+    }
+  },
+  "capture": {
+    "id": "final-candidate-escape-1",
+    "sequence": 1,
+    "capturedAt": "2026-09-17T09:53:52Z",
+    "phase": "natural-action",
+    "action": "press-escape",
+    "expectedCursorToken": "Primary",
+    "before": {
+      "phrase": "",
+      "cursorText": "",
+      "cursorBounds": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "after": {
+      "phrase": "",
+      "cursorText": "",
+      "cursorBounds": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "error": "System Events got an error: AppleEvent timed out."
+}

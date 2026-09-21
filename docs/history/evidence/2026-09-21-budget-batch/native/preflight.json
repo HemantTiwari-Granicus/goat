@@ -1,0 +1,15 @@
+{
+  "systemEventsAccessibility": true,
+  "initialVoiceOverProcessRunning": false,
+  "afterLaunchVoiceOverVersion": "10",
+  "voiceOverSettingsToggle": 1,
+  "allowAppleScriptControl": 1,
+  "showCaptionPanel": 1,
+  "changedPreferences": false,
+  "errors": [
+    "get content of last phrase: -1728",
+    "perform command read current item: -1708",
+    "set enabled of caption window: -10006"
+  ],
+  "action": "Restart VoiceOver using its System Settings switch because enabled preferences coexist with no accessible VoiceOver windows or script objects."
+}

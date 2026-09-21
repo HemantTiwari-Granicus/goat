@@ -1,0 +1,17 @@
+story:   components-form--playground
+args:    showSections:3
+ref:     bf402e0e7c023d0a5e1a820635d3337e3c7c5f96 (both arms — this run asks only whether the defect reproduces)
+
+acceptance exit 4
+
+FIX-STILL-FAILS — baseline FAILed as expected, but the fix arm FAILs too
+
+baseline arm:
+  ok:       true
+  verdict:  FAIL
+  evidence: navigation-name[fail]: [object Object] | one-navigation[pass]: 1 element(s) matched nav and satisfied every asserted attribute
+
+fix arm:
+  ok:       true
+  verdict:  FAIL
+  evidence: navigation-name[fail]: [object Object] | one-navigation[pass]: 1 element(s) matched nav and satisfied every asserted attribute

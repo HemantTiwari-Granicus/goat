@@ -23,7 +23,15 @@
  * adjudicates; a human authorizes anything that pushes) — not to a boolean
  * this module can compute alone.
  */
-import { SEVERITY_ORDER, type Finding, type GateResult, type JobReport, type RefuteReport, type Severity } from './schema.js';
+import {
+  SEVERITY_ORDER,
+  type Finding,
+  type GateResult,
+  type JobReport,
+  type RefuteReport,
+  type Severity,
+  type EvidenceReport,
+} from './schema.js';
 
 /**
  * The severity at/above which a single refuter finding forces a judgment
@@ -125,6 +133,8 @@ export interface AdjudicationPacket {
   readonly claims: readonly string[];
   readonly couldNotVerify: readonly string[];
   readonly leftOpen: readonly string[];
+  /** Reader/browser handoffs, when this job carried them; absence is not a pass. */
+  readonly readerEvidence?: readonly EvidenceReport[];
   readonly refutation: {
     readonly reviewer: string;
     readonly decision: RefuteReport['decision'];
@@ -233,6 +243,7 @@ export function buildAdjudicationPacket(job: JobReport, refute: RefuteReport): A
     claims: job.claims,
     couldNotVerify: job.couldNotVerify,
     leftOpen: job.leftOpen,
+    ...(job.readerEvidence === undefined ? {} : { readerEvidence: job.readerEvidence }),
     refutation: {
       reviewer: refute.reviewer,
       decision: refute.decision,

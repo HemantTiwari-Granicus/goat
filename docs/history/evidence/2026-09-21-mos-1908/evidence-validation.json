@@ -1,0 +1,198 @@
+{
+  "checks": [
+    {
+      "check": "pointer-open baseline fails heading",
+      "pass": true
+    },
+    {
+      "check": "pointer-open candidate focuses heading",
+      "pass": true
+    },
+    {
+      "check": "keyboard-reopen baseline fails heading",
+      "pass": true
+    },
+    {
+      "check": "keyboard-reopen candidate focuses heading",
+      "pass": true
+    },
+    {
+      "check": "nested-open baseline fails heading",
+      "pass": true
+    },
+    {
+      "check": "nested-open candidate focuses heading",
+      "pass": true
+    },
+    {
+      "check": "outer-close restores exact invoker",
+      "pass": true
+    },
+    {
+      "check": "final-close restores exact invoker",
+      "pass": true
+    },
+    {
+      "check": "typing retains field focus",
+      "pass": true
+    },
+    {
+      "check": "nested close restores child invoker",
+      "pass": true
+    },
+    {
+      "check": "tab progresses inside dialog",
+      "pass": true
+    },
+    {
+      "check": "matrix pointer-open baseline fails heading",
+      "pass": true
+    },
+    {
+      "check": "matrix pointer-open candidate focuses heading",
+      "pass": true
+    },
+    {
+      "check": "matrix keyboard-open baseline fails heading",
+      "pass": true
+    },
+    {
+      "check": "matrix keyboard-open candidate focuses heading",
+      "pass": true
+    },
+    {
+      "check": "matrix cancel-returns-to-add restores Add",
+      "pass": true
+    },
+    {
+      "check": "matrix final-close restores Add",
+      "pass": true
+    },
+    {
+      "check": "control build did not change",
+      "pass": true
+    },
+    {
+      "check": "control heading",
+      "pass": true
+    },
+    {
+      "check": "control heading semantics",
+      "pass": true
+    },
+    {
+      "check": "control control",
+      "pass": true
+    },
+    {
+      "check": "control control semantics",
+      "pass": true
+    },
+    {
+      "check": "control empty",
+      "pass": true
+    },
+    {
+      "check": "control empty semantics",
+      "pass": true
+    },
+    {
+      "check": "control hidden-heading",
+      "pass": true
+    },
+    {
+      "check": "control hidden-heading semantics",
+      "pass": true
+    },
+    {
+      "check": "control disabled-fieldset",
+      "pass": true
+    },
+    {
+      "check": "control disabled-fieldset semantics",
+      "pass": true
+    },
+    {
+      "check": "control disabled-tabindex",
+      "pass": true
+    },
+    {
+      "check": "control disabled-tabindex semantics",
+      "pass": true
+    },
+    {
+      "check": "control deliberate-autofocus",
+      "pass": true
+    },
+    {
+      "check": "control deliberate-autofocus semantics",
+      "pass": true
+    },
+    {
+      "check": "control async",
+      "pass": true
+    },
+    {
+      "check": "control async semantics",
+      "pass": true
+    },
+    {
+      "check": "baseline primary immutable source/build",
+      "pass": true
+    },
+    {
+      "check": "baseline primary gate verdict",
+      "pass": true
+    },
+    {
+      "check": "baseline open immutable source/build",
+      "pass": true
+    },
+    {
+      "check": "baseline open gate verdict",
+      "pass": true
+    },
+    {
+      "check": "baseline WebKit exact heading",
+      "pass": true
+    },
+    {
+      "check": "candidate primary immutable source/build",
+      "pass": true
+    },
+    {
+      "check": "candidate primary gate verdict",
+      "pass": true
+    },
+    {
+      "check": "candidate open immutable source/build",
+      "pass": true
+    },
+    {
+      "check": "candidate open gate verdict",
+      "pass": true
+    },
+    {
+      "check": "candidate WebKit exact heading",
+      "pass": true
+    },
+    {
+      "check": "primary compared scans",
+      "pass": true
+    },
+    {
+      "check": "primary retained uncertainty",
+      "pass": true
+    },
+    {
+      "check": "open compared scans",
+      "pass": true
+    },
+    {
+      "check": "open retained uncertainty",
+      "pass": true
+    }
+  ],
+  "passed": 48,
+  "readiness": "PARTIAL: regression uncertainty, formal acceptance and native reader remain unresolved"
+}

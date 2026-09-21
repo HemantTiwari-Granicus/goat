@@ -1,0 +1,303 @@
+[
+  {
+    "args": [
+      "open",
+      "http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  url: \"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  refs: 1\nsnapshot:\nuid=g222:7_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,1200)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "snapshot"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 5\nsnapshot:\nuid=g223:7_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g223:8_0 heading \"Drawer Demo\" level=\"1\"\n  uid=g223:8_1 StaticText \"From Form:\"\n  uid=g223:8_2 StaticText \"{}\"\n  uid=g223:8_3 button \"Add Form\"\nhelp[2]:\n  Run `chrome-devtools-axi click @g223:8_3` to click the \"Add Form\" button\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "click",
+      "@g223:8_3"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 4\nsnapshot:\nuid=g224:7_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g224:9_0 generic\n  uid=g224:9_1 dialog focusable focused modal\n  uid=g224:9_2 generic\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open'); const a=document.activeElement; return {heading:p?.querySelector('h1,h2')?.textContent??null,activeTag:a?.tagName,activeText:a?.textContent?.trim().slice(0,70),activeLabel:a?.getAttribute('aria-label'),activeId:a?.id,headingFocused:!!p && a===p.querySelector('h1,h2'),inside:!!p && p.contains(a),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal'),count:document.querySelectorAll('.MuiDrawer-paper').length,triggerFocused:a===document.querySelector('#storybook-root > .App > button')}; }"
+    ],
+    "stdout": "result: \"{\\\"heading\\\":\\\"New Form\\\",\\\"activeTag\\\":\\\"DIV\\\",\\\"activeText\\\":\\\"New FormCancelSaveOpen new formFoo\u200bBar\u200bBaz\u200bFrom Parent\u200bData:{}\\\",\\\"activeLabel\\\":null,\\\"activeId\\\":\\\"\\\",\\\"headingFocused\\\":false,\\\"inside\\\":true,\\\"role\\\":\\\"dialog\\\",\\\"modal\\\":\\\"true\\\",\\\"count\\\":1,\\\"triggerFocused\\\":false}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "press",
+      "Tab"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 21\nsnapshot:\nuid=g225:7_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g225:9_0 generic\n  uid=g225:9_1 dialog modal\n    uid=g225:10_0 form \"New Form\"\n      uid=g225:10_1 form\n        uid=g225:10_2 button \"Go back\" focusable focused\n        uid=g225:10_3 heading \"New Form\" level=\"1\"\n        uid=g225:10_4 button \"Cancel\"\n        uid=g225:10_5 button \"Save\"\n        uid=g225:10_6 button \"Open new form\"\n        uid=g225:10_7 StaticText \"Foo\"\n        uid=g225:10_8 textbox \"Foo\"\n        uid=g225:10_9 StaticText \"Bar\"\n        uid=g225:10_10 textbox \"Bar\"\n        uid=g225:10_11 StaticText \"Baz\"\n        uid=g225:10_12 textbox \"Baz\"\n        uid=g225:10_13 StaticText \"From Parent\"\n        uid=g225:10_14 textbox \"From Parent\"\n    uid=g225:10_15 StaticText \"Data:\"\n    uid=g225:10_16 StaticText \"{}\"\n  uid=g225:9_2 generic\nhelp[4]:\n  Run `chrome-devtools-axi fill @g225:10_8 \"text\"` to fill the \"Foo\" field\n  Run `chrome-devtools-axi click @g225:10_2` to click the \"Go back\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open'); const a=document.activeElement; return {heading:p?.querySelector('h1,h2')?.textContent??null,activeTag:a?.tagName,activeText:a?.textContent?.trim().slice(0,70),activeLabel:a?.getAttribute('aria-label'),activeId:a?.id,headingFocused:!!p && a===p.querySelector('h1,h2'),inside:!!p && p.contains(a),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal'),count:document.querySelectorAll('.MuiDrawer-paper').length,triggerFocused:a===document.querySelector('#storybook-root > .App > button')}; }"
+    ],
+    "stdout": "result: \"{\\\"heading\\\":\\\"New Form\\\",\\\"activeTag\\\":\\\"BUTTON\\\",\\\"activeText\\\":\\\"\\\",\\\"activeLabel\\\":\\\"Go back\\\",\\\"activeId\\\":\\\"\\\",\\\"headingFocused\\\":false,\\\"inside\\\":true,\\\"role\\\":\\\"dialog\\\",\\\"modal\\\":\\\"true\\\",\\\"count\\\":1,\\\"triggerFocused\\\":false}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { document.querySelector(\"#foo-input\").focus(); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "type",
+      "keep-focus"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 21\nsnapshot:\nuid=g226:7_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g226:9_0 generic\n  uid=g226:9_1 dialog modal\n    uid=g226:10_0 form \"New Form\"\n      uid=g226:10_1 form\n        uid=g226:10_2 button \"Go back\"\n        uid=g226:10_3 heading \"New Form\" level=\"1\"\n        uid=g226:10_4 button \"Cancel\"\n        uid=g226:10_5 button \"Save\"\n        uid=g226:10_6 button \"Open new form\"\n        uid=g226:10_7 StaticText \"Foo\"\n        uid=g226:10_8 textbox \"Foo\" focusable focused value=\"keep-focus\"\n        uid=g226:10_9 StaticText \"Bar\"\n        uid=g226:10_10 textbox \"Bar\"\n        uid=g226:10_11 StaticText \"Baz\"\n        uid=g226:10_12 textbox \"Baz\"\n        uid=g226:10_13 StaticText \"From Parent\"\n        uid=g226:10_14 textbox \"From Parent\"\n    uid=g226:10_15 StaticText \"Data:\"\n    uid=g226:10_16 StaticText \"{\"foo\":\"keep-focus\"}\"\n  uid=g226:9_2 generic\nhelp[4]:\n  Run `chrome-devtools-axi fill @g226:10_8 \"text\"` to fill the \"Foo\" field\n  Run `chrome-devtools-axi click @g226:10_2` to click the \"Go back\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open'); const a=document.activeElement; return {heading:p?.querySelector('h1,h2')?.textContent??null,activeTag:a?.tagName,activeText:a?.textContent?.trim().slice(0,70),activeLabel:a?.getAttribute('aria-label'),activeId:a?.id,headingFocused:!!p && a===p.querySelector('h1,h2'),inside:!!p && p.contains(a),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal'),count:document.querySelectorAll('.MuiDrawer-paper').length,triggerFocused:a===document.querySelector('#storybook-root > .App > button')}; }"
+    ],
+    "stdout": "result: \"{\\\"heading\\\":\\\"New Form\\\",\\\"activeTag\\\":\\\"INPUT\\\",\\\"activeText\\\":\\\"\\\",\\\"activeLabel\\\":\\\"Foo\\\",\\\"activeId\\\":\\\"foo-input\\\",\\\"headingFocused\\\":false,\\\"inside\\\":true,\\\"role\\\":\\\"dialog\\\",\\\"modal\\\":\\\"true\\\",\\\"count\\\":1,\\\"triggerFocused\\\":false}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "snapshot"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 21\nsnapshot:\nuid=g227:7_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g227:9_0 generic\n  uid=g227:9_1 dialog modal\n    uid=g227:10_0 form \"New Form\"\n      uid=g227:10_1 form\n        uid=g227:10_2 button \"Go back\"\n        uid=g227:10_3 heading \"New Form\" level=\"1\"\n        uid=g227:10_4 button \"Cancel\"\n        uid=g227:10_5 button \"Save\"\n        uid=g227:10_6 button \"Open new form\"\n        uid=g227:10_7 StaticText \"Foo\"\n        uid=g227:10_8 textbox \"Foo\" focusable focused value=\"keep-focus\"\n        uid=g227:10_9 StaticText \"Bar\"\n        uid=g227:10_10 textbox \"Bar\"\n        uid=g227:10_11 StaticText \"Baz\"\n        uid=g227:10_12 textbox \"Baz\"\n        uid=g227:10_13 StaticText \"From Parent\"\n        uid=g227:10_14 textbox \"From Parent\"\n    uid=g227:10_15 StaticText \"Data:\"\n    uid=g227:10_16 StaticText \"{\"foo\":\"keep-focus\"}\"\n  uid=g227:9_2 generic\nhelp[4]:\n  Run `chrome-devtools-axi fill @g227:10_8 \"text\"` to fill the \"Foo\" field\n  Run `chrome-devtools-axi click @g227:10_2` to click the \"Go back\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "click",
+      "@g227:10_6"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 4\nsnapshot:\nuid=g228:7_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g228:13_0 generic\n  uid=g228:13_1 dialog focusable focused modal\n  uid=g228:13_2 generic\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open'); const a=document.activeElement; return {heading:p?.querySelector('h1,h2')?.textContent??null,activeTag:a?.tagName,activeText:a?.textContent?.trim().slice(0,70),activeLabel:a?.getAttribute('aria-label'),activeId:a?.id,headingFocused:!!p && a===p.querySelector('h1,h2'),inside:!!p && p.contains(a),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal'),count:document.querySelectorAll('.MuiDrawer-paper').length,triggerFocused:a===document.querySelector('#storybook-root > .App > button')}; }"
+    ],
+    "stdout": "result: \"{\\\"heading\\\":\\\"Sub-Form\\\",\\\"activeTag\\\":\\\"DIV\\\",\\\"activeText\\\":\\\"Sub-FormCancelSaveOpen new formWut\u200bIs\u200bThis\u200bFrom Parent\u200bData:{}\\\",\\\"activeLabel\\\":null,\\\"activeId\\\":\\\"\\\",\\\"headingFocused\\\":false,\\\"inside\\\":true,\\\"role\\\":\\\"dialog\\\",\\\"modal\\\":\\\"true\\\",\\\"count\\\":2,\\\"triggerFocused\\\":false}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "snapshot"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 21\nsnapshot:\nuid=g229:7_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g229:13_0 generic\n  uid=g229:13_1 dialog focusable focused modal\n    uid=g229:14_0 form \"Sub-Form\"\n      uid=g229:14_1 form\n        uid=g229:14_2 button \"Go back\"\n        uid=g229:14_3 heading \"Sub-Form\" level=\"1\"\n        uid=g229:14_4 button \"Cancel\"\n        uid=g229:14_5 button \"Save\"\n        uid=g229:14_6 button \"Open new form\"\n        uid=g229:14_7 StaticText \"Wut\"\n        uid=g229:14_8 textbox \"Wut\"\n        uid=g229:14_9 StaticText \"Is\"\n        uid=g229:14_10 textbox \"Is\"\n        uid=g229:14_11 StaticText \"This\"\n        uid=g229:14_12 textbox \"This\"\n        uid=g229:14_13 StaticText \"From Parent\"\n        uid=g229:14_14 textbox \"From Parent\"\n    uid=g229:14_15 StaticText \"Data:\"\n    uid=g229:14_16 StaticText \"{}\"\n  uid=g229:13_2 generic\nhelp[4]:\n  Run `chrome-devtools-axi fill @g229:14_8 \"text\"` to fill the \"Wut\" field\n  Run `chrome-devtools-axi click @g229:14_2` to click the \"Go back\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "click",
+      "@g229:14_4"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 24\nsnapshot:\nuid=g230:7_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g230:15_0 generic\n  uid=g230:15_1 dialog modal\n    uid=g230:15_2 form \"New Form\"\n      uid=g230:15_3 form\n        uid=g230:15_4 button \"Go back\"\n        uid=g230:15_5 heading \"New Form\" level=\"1\"\n        uid=g230:15_6 button \"Cancel\"\n        uid=g230:15_7 button \"Save\"\n        uid=g230:15_8 button \"Open new form\" focusable focused\n        uid=g230:15_9 StaticText \"Foo\"\n        uid=g230:15_10 textbox \"Foo\" value=\"keep-focus\"\n        uid=g230:15_11 StaticText \"Bar\"\n        uid=g230:15_12 textbox \"Bar\"\n        uid=g230:15_13 StaticText \"Baz\"\n        uid=g230:15_14 textbox \"Baz\"\n        uid=g230:15_15 StaticText \"From Parent\"\n        uid=g230:15_16 textbox \"From Parent\"\n    uid=g230:15_17 StaticText \"Data:\"\n    uid=g230:15_18 StaticText \"{\"foo\":\"keep-focus\"}\"\n  uid=g230:15_19 generic\n  uid=g230:13_0 generic\n  uid=g230:13_1 dialog modal\n  uid=g230:13_2 generic\nhelp[4]:\n  Run `chrome-devtools-axi fill @g230:15_10 \"text\"` to fill the \"Foo\" field\n  Run `chrome-devtools-axi click @g230:15_4` to click the \"Go back\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open'); const a=document.activeElement; return {heading:p?.querySelector('h1,h2')?.textContent??null,activeTag:a?.tagName,activeText:a?.textContent?.trim().slice(0,70),activeLabel:a?.getAttribute('aria-label'),activeId:a?.id,headingFocused:!!p && a===p.querySelector('h1,h2'),inside:!!p && p.contains(a),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal'),count:document.querySelectorAll('.MuiDrawer-paper').length,triggerFocused:a===document.querySelector('#storybook-root > .App > button')}; }"
+    ],
+    "stdout": "result: \"{\\\"heading\\\":\\\"New Form\\\",\\\"activeTag\\\":\\\"BUTTON\\\",\\\"activeText\\\":\\\"Open new form\\\",\\\"activeLabel\\\":\\\"Open new form\\\",\\\"activeId\\\":\\\"\\\",\\\"headingFocused\\\":false,\\\"inside\\\":true,\\\"role\\\":\\\"dialog\\\",\\\"modal\\\":\\\"true\\\",\\\"count\\\":1,\\\"triggerFocused\\\":false}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "snapshot"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 21\nsnapshot:\nuid=g231:7_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g231:15_0 generic\n  uid=g231:15_1 dialog modal\n    uid=g231:15_2 form \"New Form\"\n      uid=g231:15_3 form\n        uid=g231:15_4 button \"Go back\"\n        uid=g231:15_5 heading \"New Form\" level=\"1\"\n        uid=g231:15_6 button \"Cancel\"\n        uid=g231:15_7 button \"Save\"\n        uid=g231:15_8 button \"Open new form\" focusable focused\n        uid=g231:15_9 StaticText \"Foo\"\n        uid=g231:15_10 textbox \"Foo\" value=\"keep-focus\"\n        uid=g231:15_11 StaticText \"Bar\"\n        uid=g231:15_12 textbox \"Bar\"\n        uid=g231:15_13 StaticText \"Baz\"\n        uid=g231:15_14 textbox \"Baz\"\n        uid=g231:15_15 StaticText \"From Parent\"\n        uid=g231:15_16 textbox \"From Parent\"\n    uid=g231:15_17 StaticText \"Data:\"\n    uid=g231:15_18 StaticText \"{\"foo\":\"keep-focus\"}\"\n  uid=g231:15_19 generic\nhelp[4]:\n  Run `chrome-devtools-axi fill @g231:15_10 \"text\"` to fill the \"Foo\" field\n  Run `chrome-devtools-axi click @g231:15_4` to click the \"Go back\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "click",
+      "@g231:15_6"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 5\nsnapshot:\nuid=g232:7_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g232:17_0 heading \"Drawer Demo\" level=\"1\"\n  uid=g232:17_1 StaticText \"From Form:\"\n  uid=g232:17_2 StaticText \"{}\"\n  uid=g232:17_3 button \"Add Form\" focusable focused\nhelp[2]:\n  Run `chrome-devtools-axi click @g232:17_3` to click the \"Add Form\" button\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open'); const a=document.activeElement; return {heading:p?.querySelector('h1,h2')?.textContent??null,activeTag:a?.tagName,activeText:a?.textContent?.trim().slice(0,70),activeLabel:a?.getAttribute('aria-label'),activeId:a?.id,headingFocused:!!p && a===p.querySelector('h1,h2'),inside:!!p && p.contains(a),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal'),count:document.querySelectorAll('.MuiDrawer-paper').length,triggerFocused:a===document.querySelector('#storybook-root > .App > button')}; }"
+    ],
+    "stdout": "result: \"{\\\"heading\\\":null,\\\"activeTag\\\":\\\"BUTTON\\\",\\\"activeText\\\":\\\"Add Form\\\",\\\"activeLabel\\\":null,\\\"activeId\\\":\\\"\\\",\\\"headingFocused\\\":false,\\\"inside\\\":false,\\\"count\\\":0,\\\"triggerFocused\\\":true}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "press",
+      "Enter"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 4\nsnapshot:\nuid=g233:7_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g233:18_0 generic\n  uid=g233:18_1 dialog focusable focused modal\n  uid=g233:18_2 generic\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open'); const a=document.activeElement; return {heading:p?.querySelector('h1,h2')?.textContent??null,activeTag:a?.tagName,activeText:a?.textContent?.trim().slice(0,70),activeLabel:a?.getAttribute('aria-label'),activeId:a?.id,headingFocused:!!p && a===p.querySelector('h1,h2'),inside:!!p && p.contains(a),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal'),count:document.querySelectorAll('.MuiDrawer-paper').length,triggerFocused:a===document.querySelector('#storybook-root > .App > button')}; }"
+    ],
+    "stdout": "result: \"{\\\"heading\\\":\\\"New Form\\\",\\\"activeTag\\\":\\\"DIV\\\",\\\"activeText\\\":\\\"New FormCancelSaveOpen new formFoo\u200bBar\u200bBaz\u200bFrom Parent\u200bData:{}\\\",\\\"activeLabel\\\":null,\\\"activeId\\\":\\\"\\\",\\\"headingFocused\\\":false,\\\"inside\\\":true,\\\"role\\\":\\\"dialog\\\",\\\"modal\\\":\\\"true\\\",\\\"count\\\":1,\\\"triggerFocused\\\":false}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "press",
+      "Escape"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 21\nsnapshot:\nuid=g234:7_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g234:18_0 generic\n  uid=g234:18_1 dialog focusable focused modal\n    uid=g234:19_0 form \"New Form\"\n      uid=g234:19_1 form\n        uid=g234:19_2 button \"Go back\"\n        uid=g234:19_3 heading \"New Form\" level=\"1\"\n        uid=g234:19_4 button \"Cancel\"\n        uid=g234:19_5 button \"Save\"\n        uid=g234:19_6 button \"Open new form\"\n        uid=g234:19_7 StaticText \"Foo\"\n        uid=g234:19_8 textbox \"Foo\"\n        uid=g234:19_9 StaticText \"Bar\"\n        uid=g234:19_10 textbox \"Bar\"\n        uid=g234:19_11 StaticText \"Baz\"\n        uid=g234:19_12 textbox \"Baz\"\n        uid=g234:19_13 StaticText \"From Parent\"\n        uid=g234:19_14 textbox \"From Parent\"\n    uid=g234:19_15 StaticText \"Data:\"\n    uid=g234:19_16 StaticText \"{}\"\n  uid=g234:18_2 generic\nhelp[4]:\n  Run `chrome-devtools-axi fill @g234:19_8 \"text\"` to fill the \"Foo\" field\n  Run `chrome-devtools-axi click @g234:19_2` to click the \"Go back\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open'); const a=document.activeElement; return {heading:p?.querySelector('h1,h2')?.textContent??null,activeTag:a?.tagName,activeText:a?.textContent?.trim().slice(0,70),activeLabel:a?.getAttribute('aria-label'),activeId:a?.id,headingFocused:!!p && a===p.querySelector('h1,h2'),inside:!!p && p.contains(a),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal'),count:document.querySelectorAll('.MuiDrawer-paper').length,triggerFocused:a===document.querySelector('#storybook-root > .App > button')}; }"
+    ],
+    "stdout": "result: \"{\\\"heading\\\":\\\"New Form\\\",\\\"activeTag\\\":\\\"DIV\\\",\\\"activeText\\\":\\\"New FormCancelSaveOpen new formFoo\u200bBar\u200bBaz\u200bFrom Parent\u200bData:{}\\\",\\\"activeLabel\\\":null,\\\"activeId\\\":\\\"\\\",\\\"headingFocused\\\":false,\\\"inside\\\":true,\\\"role\\\":\\\"dialog\\\",\\\"modal\\\":\\\"true\\\",\\\"count\\\":1,\\\"triggerFocused\\\":false}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "snapshot"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 21\nsnapshot:\nuid=g235:7_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g235:18_0 generic\n  uid=g235:18_1 dialog focusable focused modal\n    uid=g235:19_0 form \"New Form\"\n      uid=g235:19_1 form\n        uid=g235:19_2 button \"Go back\"\n        uid=g235:19_3 heading \"New Form\" level=\"1\"\n        uid=g235:19_4 button \"Cancel\"\n        uid=g235:19_5 button \"Save\"\n        uid=g235:19_6 button \"Open new form\"\n        uid=g235:19_7 StaticText \"Foo\"\n        uid=g235:19_8 textbox \"Foo\"\n        uid=g235:19_9 StaticText \"Bar\"\n        uid=g235:19_10 textbox \"Bar\"\n        uid=g235:19_11 StaticText \"Baz\"\n        uid=g235:19_12 textbox \"Baz\"\n        uid=g235:19_13 StaticText \"From Parent\"\n        uid=g235:19_14 textbox \"From Parent\"\n    uid=g235:19_15 StaticText \"Data:\"\n    uid=g235:19_16 StaticText \"{}\"\n  uid=g235:18_2 generic\nhelp[4]:\n  Run `chrome-devtools-axi fill @g235:19_8 \"text\"` to fill the \"Foo\" field\n  Run `chrome-devtools-axi click @g235:19_2` to click the \"Go back\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "click",
+      "@g235:19_4"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 5\nsnapshot:\nuid=g236:7_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g236:21_0 heading \"Drawer Demo\" level=\"1\"\n  uid=g236:21_1 StaticText \"From Form:\"\n  uid=g236:21_2 StaticText \"{}\"\n  uid=g236:21_3 button \"Add Form\" focusable focused\nhelp[2]:\n  Run `chrome-devtools-axi click @g236:21_3` to click the \"Add Form\" button\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open'); const a=document.activeElement; return {heading:p?.querySelector('h1,h2')?.textContent??null,activeTag:a?.tagName,activeText:a?.textContent?.trim().slice(0,70),activeLabel:a?.getAttribute('aria-label'),activeId:a?.id,headingFocused:!!p && a===p.querySelector('h1,h2'),inside:!!p && p.contains(a),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal'),count:document.querySelectorAll('.MuiDrawer-paper').length,triggerFocused:a===document.querySelector('#storybook-root > .App > button')}; }"
+    ],
+    "stdout": "result: \"{\\\"heading\\\":null,\\\"activeTag\\\":\\\"BUTTON\\\",\\\"activeText\\\":\\\"Add Form\\\",\\\"activeLabel\\\":null,\\\"activeId\\\":\\\"\\\",\\\"headingFocused\\\":false,\\\"inside\\\":false,\\\"count\\\":0,\\\"triggerFocused\\\":true}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  }
+]

@@ -1,0 +1,60 @@
+{
+  "specVersion": 1,
+  "specId": "c48eb7993c8ae1bb529523a1fdf6d0b0",
+  "ticket": {
+    "key": "MOS-1908",
+    "url": "https://jira.granicus.com/browse/MOS-1908",
+    "title": "Drawers: move focus into drawer panel on open",
+    "body": "Screen reader and keyboard focus does not move into the drawer panel when it opens, leaving users stranded on background content with no means to interact with the newly opened drawer without manually navigating the entire page.\n\nWhen a drawer opens, the Drawers component intentionally hides its content during the slide-in animation (showContent = false while className === \"opening\"). MUI's Drawer (Modal) attempts to auto-focus the first focusable element at open time, but since the content is null at that moment there is nothing to focus. After onEntered fires and the content renders, no re-focus is triggered — so the drawer permanently has no focused element from the screen reader's perspective.\n\nFix in containers/mosaic/src/components/Drawers/Drawers.tsx:\n1. Add tabIndex={-1} to PaperDiv so the container can always receive programmatic focus.\n2. After onEntered fires, use a ref on the Paper element and requestAnimationFrame to yield to React's render cycle, then focus the first heading (h1, h2) or first focusable element inside the drawer. If none is present yet (async content still loading), focus the PaperDiv itself so the screen reader at minimum announces entry into the panel.\n3. Confirm the Paper exposes role=\"dialog\" and aria-modal=\"true\" to give the ARIA structure unambiguous modal semantics.\n\nThis is a systemic issue affecting all drawer consumers across all sv-mosaic users, not just the Bulletin use-case that surfaced it.\n\nReference: DMSMVR-4197"
+  },
+  "criterion": {
+    "wcagSc": "2.4.3",
+    "level": "A"
+  },
+  "substrate": {
+    "kind": "component",
+    "harnessUrl": "http://localhost:10021/iframe.html?id=components-drawers--playground&viewMode=story",
+    "component": "components-drawers--playground",
+    "fixture": "default",
+    "setup": [
+      {
+        "do": "waitFor",
+        "selector": "#storybook-root > .App > button"
+      }
+    ]
+  },
+  "target": {
+    "selector": "body"
+  },
+  "assertions": [
+    {
+      "kind": "behavior",
+      "id": "opens",
+      "scenario": "focus-moves-into-region-on-open",
+      "params": {
+        "trigger": "#storybook-root > .App > button",
+        "region": ".MuiDrawer-paper",
+        "ready": ".MuiDrawer-paper.open h1",
+        "destination": ".MuiDrawer-paper h1"
+      }
+    }
+  ],
+  "scope": {
+    "allowedWritePaths": [
+      "**/src/**",
+      "src/**"
+    ],
+    "deniedWritePaths": [
+      "**/node_modules/**",
+      "packages/*/src/**",
+      "packages/*/test/**",
+      "eval/**",
+      "**/.github/**",
+      "**/*.lock",
+      "**/pnpm-lock.yaml",
+      "**/package-lock.json"
+    ],
+    "maxFilesChanged": 20,
+    "maxLinesChanged": 400
+  }
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "name": "phase2",
+    "baselineCases": 10,
+    "candidateCases": 10,
+    "changed": []
+  },
+  {
+    "name": "phase5",
+    "baselineCases": 10,
+    "candidateCases": 10,
+    "changed": []
+  },
+  {
+    "name": "phase4",
+    "baselineCases": 48,
+    "candidateCases": 48,
+    "changed": []
+  },
+  {
+    "name": "act",
+    "baselineCases": 319,
+    "candidateCases": 319,
+    "changed": []
+  }
+]

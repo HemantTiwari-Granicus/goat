@@ -1,0 +1,65 @@
+{
+  "specVersion": 1,
+  "specId": "4a44686e4cdb119e70d0b75f81e23d16",
+  "ticket": {
+    "key": "MOS-1940",
+    "url": "https://jira.granicus.com/browse/MOS-1940",
+    "title": "MainMenu: Escape should navigate back one sub-nav level when Back is available",
+    "body": ""
+  },
+  "criterion": {
+    "wcagSc": "2.4.3",
+    "level": "A"
+  },
+  "substrate": {
+    "kind": "component",
+    "harnessUrl": "http://127.0.0.1:10044/iframe.html?id=components-mainmenu--playground&viewMode=story",
+    "component": "MainMenu",
+    "fixture": "components-mainmenu--playground",
+    "setup": [
+      {
+        "do": "waitFor",
+        "selector": "nav > div"
+      }
+    ]
+  },
+  "target": {
+    "selector": "nav > div"
+  },
+  "assertions": [
+    {
+      "kind": "behavior",
+      "id": "escape-parent",
+      "scenario": "escape-navigates-parent",
+      "params": {
+        "invoker": "nav > div > div > ul > li:nth-child(2) > button",
+        "childInvoker": "[data-testid=\"mos:MainMenu:flyout\"] > div > ul > li:first-child > button",
+        "panel": "[data-testid=\"mos:MainMenu:flyout\"]",
+        "parentMarker": "[data-testid=\"mos:MainMenu:flyoutTitle\"]",
+        "childMarker": "[data-testid=\"mos:MainMenu:flyoutTitle\"]",
+        "destination": "[data-testid=\"mos:MainMenu:flyout\"] > div > ul > li:first-child > button",
+        "parentText": "Sitemap",
+        "childText": "Primary",
+        "destinationText": "Primary"
+      }
+    }
+  ],
+  "scope": {
+    "allowedWritePaths": [
+      "**/src/**",
+      "src/**"
+    ],
+    "deniedWritePaths": [
+      "**/node_modules/**",
+      "packages/*/src/**",
+      "packages/*/test/**",
+      "eval/**",
+      "**/.github/**",
+      "**/*.lock",
+      "**/pnpm-lock.yaml",
+      "**/package-lock.json"
+    ],
+    "maxFilesChanged": 20,
+    "maxLinesChanged": 400
+  }
+}

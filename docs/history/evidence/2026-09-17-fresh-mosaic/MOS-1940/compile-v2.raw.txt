@@ -1,0 +1,5 @@
+captured_at_utc=2026-09-17T09:03:39Z
+scope-correction=nav width 0; nav > div unique 200x680 StyledMenuFloat owns root and conditional flyout
+command=wcag compile same accepted parameters with stable visible component target nav > div
+COMPILED — specId c054aa928c29f5804277512426b39468 → /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/compiled-spec-v2.json
+exit_code=0

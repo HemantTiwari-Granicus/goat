@@ -1,3 +1,4 @@
+import { scriptedAcceptanceEvidence } from './scripted-acceptance.mjs';
 /**
  * A stand-in for Track A's runner that calls `deps.ledger` once with the
  * completed result, the way `packages/runner/src/run.ts` does — so these
@@ -10,6 +11,7 @@ const empty = { assertions: [], reasons: [], gates: {}, durationMs: 1 };
 
 export async function runTicket(input, deps) {
   const result = {
+    ...(input.acceptanceManifest ? { acceptanceEvidence: scriptedAcceptanceEvidence(input.acceptanceManifest) } : {}),
     ticket: input?.ticket?.key ?? null,
     compileKey: input?.classification?.key ?? null,
     specId: 'stub-spec-id',

@@ -1,0 +1,14 @@
+[
+  {
+    "port": 10051,
+    "pid": 19905,
+    "command": "node ./node_modules/.bin/../storybook/bin/index.cjs dev -p 10051 --ci --no-open",
+    "action": "SIGTERM to task-owned Storybook"
+  },
+  {
+    "port": 10052,
+    "pid": 26279,
+    "command": "node ./node_modules/.bin/../storybook/bin/index.cjs dev -p 10052 --ci --no-open",
+    "action": "SIGTERM to task-owned Storybook"
+  }
+]

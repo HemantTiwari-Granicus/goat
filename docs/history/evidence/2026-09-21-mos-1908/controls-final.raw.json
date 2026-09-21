@@ -1,0 +1,597 @@
+[
+  {
+    "args": [
+      "open",
+      "http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  url: \"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  refs: 1\nsnapshot:\nuid=g35:35_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,1200)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => {\n  const resources = performance.getEntriesByType('resource').map(r => r.name);\n  const reactUrl = resources.find(u => /\\/deps\\/react\\.js/.test(u));\n  const base = reactUrl.slice(0, reactUrl.lastIndexOf('/') + 1);\n  const React = (await import(reactUrl)).default;\n  const client = await import(base + 'react-dom_client.js');\n  const {createRoot} = client.default ?? client;\n  const moduleUrl = resources.find(u => /\\/components\\/Drawers\\/Drawers\\.js/.test(u));\n  const Drawers = (await import(moduleUrl)).default;\n  const h = React.createElement;\n  window.__drawerControlRoot?.unmount();\n  document.getElementById('drawer-controls')?.remove();\n  const host = document.createElement('div'); host.id = 'drawer-controls'; document.body.append(host);\n  const root = createRoot(host); window.__drawerControlRoot = root;\n  function Controls() {\n    const [drawers,setDrawers] = React.useState([]);\n    const [mode,setMode] = React.useState('heading');\n    const [tick,setTick] = React.useState(0);\n    window.__drawerControls = { mode: value => setMode(value), close: () => setDrawers([]), update: () => setTick(v=>v+1), unmount: () => root.unmount() };\n    const body = () => {\n      switch(mode) {\n        case 'heading': return h('div',null,h('h1',{'data-control':'heading'},'Control heading'),h('input',{'data-control':'input','aria-label':'Input'}));\n        case 'control': return h('button',{'data-control':'button'},'First control');\n        case 'empty': return null;\n        case 'hidden-heading': return h('div',null,h('div',{style:{display:'none'}},h('h1',null,'Hidden title')),h('button',{'data-control':'button'},'Visible control'));\n        case 'disabled-fieldset': return h('div',null,h('fieldset',{disabled:true},h('input',{'aria-label':'Disabled by fieldset'})),h('button',{'data-control':'button'},'Enabled control'));\n        case 'disabled-tabindex': return h('div',null,h('button',{disabled:true,tabIndex:0},'Disabled control'),h('button',{'data-control':'button'},'Enabled control'));\n        case 'negative-tabindex': return h('div',null,h('span',{tabIndex:-2},'Not a tab stop'),h('button',{'data-control':'button'},'Enabled control'));\n        case 'deliberate-autofocus': return h('div',null,h('h1',null,'Heading'),h('input',{autoFocus:true,'data-control':'input','aria-label':'Autofocused input'}));\n        case 'async': return tick ? h('h1',{'data-control':'heading'},'Later content') : null;\n      }\n    };\n    return h(React.Fragment,null,h('button',{id:'control-open',onClick:()=>setDrawers([{}])},'Open control drawer'),h(Drawers,{drawers},body));\n  }\n  root.render(h(Controls));\n  await new Promise(r=>setTimeout(r,150));\n  return {moduleUrl,reactUrl,ready:!!window.__drawerControls};\n}\n"
+    ],
+    "stdout": "result: \"{\\\"moduleUrl\\\":\\\"http://localhost:10051/@fs/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1908-focus-on-open/packages/mosaic/dist/esm/components/Drawers/Drawers.js?t=1789988879855\\\",\\\"reactUrl\\\":\\\"http://localhost:10051/node_modules/.cache/storybook/0939e341e12a677cbc7f1a0a4ae041731c83c13040a10157ca27fb27733d5857/sb-vite/deps/react.js?v=319ef53d\\\",\\\"ready\\\":true}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { window.__drawerControls.mode(\"heading\"); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,150)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "snapshot"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 6\nsnapshot:\nuid=g36:35_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g36:36_0 heading \"Drawer Demo\" level=\"1\"\n  uid=g36:36_1 StaticText \"From Form:\"\n  uid=g36:36_2 StaticText \"{}\"\n  uid=g36:36_3 button \"Add Form\"\n  uid=g36:36_4 button \"Open control drawer\"\nhelp[3]:\n  Run `chrome-devtools-axi click @g36:36_3` to click the \"Add Form\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "click",
+      "@g36:36_4"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 4\nsnapshot:\nuid=g37:35_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g37:37_0 generic\n  uid=g37:37_1 dialog focusable focused modal\n  uid=g37:37_2 generic\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open'); const a=document.activeElement; return {tag:a?.tagName,control:a?.getAttribute('data-control'),paper:a===p,inside:p?.contains(a),text:a?.textContent?.slice(0,80),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal')}; }"
+    ],
+    "stdout": "result: \"{\\\"tag\\\":\\\"H1\\\",\\\"control\\\":\\\"heading\\\",\\\"paper\\\":false,\\\"inside\\\":true,\\\"text\\\":\\\"Control heading\\\",\\\"role\\\":\\\"dialog\\\",\\\"modal\\\":\\\"true\\\"}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { window.__drawerControls.close(); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { window.__drawerControls.mode(\"control\"); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,150)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "snapshot"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 6\nsnapshot:\nuid=g38:35_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g38:38_0 heading \"Drawer Demo\" level=\"1\"\n  uid=g38:38_1 StaticText \"From Form:\"\n  uid=g38:38_2 StaticText \"{}\"\n  uid=g38:38_3 button \"Add Form\"\n  uid=g38:38_4 button \"Open control drawer\" focusable focused\nhelp[3]:\n  Run `chrome-devtools-axi click @g38:38_3` to click the \"Add Form\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "click",
+      "@g38:38_4"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 4\nsnapshot:\nuid=g39:35_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g39:39_0 generic\n  uid=g39:39_1 dialog focusable focused modal\n  uid=g39:39_2 generic\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open'); const a=document.activeElement; return {tag:a?.tagName,control:a?.getAttribute('data-control'),paper:a===p,inside:p?.contains(a),text:a?.textContent?.slice(0,80),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal')}; }"
+    ],
+    "stdout": "result: \"{\\\"tag\\\":\\\"BUTTON\\\",\\\"control\\\":\\\"button\\\",\\\"paper\\\":false,\\\"inside\\\":true,\\\"text\\\":\\\"First control\\\",\\\"role\\\":\\\"dialog\\\",\\\"modal\\\":\\\"true\\\"}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { window.__drawerControls.close(); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { window.__drawerControls.mode(\"empty\"); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,150)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "snapshot"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 6\nsnapshot:\nuid=g40:35_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g40:40_0 heading \"Drawer Demo\" level=\"1\"\n  uid=g40:40_1 StaticText \"From Form:\"\n  uid=g40:40_2 StaticText \"{}\"\n  uid=g40:40_3 button \"Add Form\"\n  uid=g40:40_4 button \"Open control drawer\" focusable focused\nhelp[3]:\n  Run `chrome-devtools-axi click @g40:40_3` to click the \"Add Form\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "click",
+      "@g40:40_4"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 4\nsnapshot:\nuid=g41:35_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g41:41_0 generic\n  uid=g41:41_1 dialog focusable focused modal\n  uid=g41:41_2 generic\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open'); const a=document.activeElement; return {tag:a?.tagName,control:a?.getAttribute('data-control'),paper:a===p,inside:p?.contains(a),text:a?.textContent?.slice(0,80),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal')}; }"
+    ],
+    "stdout": "result: \"{\\\"tag\\\":\\\"DIV\\\",\\\"control\\\":null,\\\"paper\\\":true,\\\"inside\\\":true,\\\"text\\\":\\\"\\\",\\\"role\\\":\\\"dialog\\\",\\\"modal\\\":\\\"true\\\"}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { window.__drawerControls.close(); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { window.__drawerControls.mode(\"hidden-heading\"); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,150)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "snapshot"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 6\nsnapshot:\nuid=g42:35_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g42:42_0 heading \"Drawer Demo\" level=\"1\"\n  uid=g42:42_1 StaticText \"From Form:\"\n  uid=g42:42_2 StaticText \"{}\"\n  uid=g42:42_3 button \"Add Form\"\n  uid=g42:42_4 button \"Open control drawer\" focusable focused\nhelp[3]:\n  Run `chrome-devtools-axi click @g42:42_3` to click the \"Add Form\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "click",
+      "@g42:42_4"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 4\nsnapshot:\nuid=g43:35_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g43:43_0 generic\n  uid=g43:43_1 dialog focusable focused modal\n  uid=g43:43_2 generic\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open'); const a=document.activeElement; return {tag:a?.tagName,control:a?.getAttribute('data-control'),paper:a===p,inside:p?.contains(a),text:a?.textContent?.slice(0,80),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal')}; }"
+    ],
+    "stdout": "result: \"{\\\"tag\\\":\\\"BUTTON\\\",\\\"control\\\":\\\"button\\\",\\\"paper\\\":false,\\\"inside\\\":true,\\\"text\\\":\\\"Visible control\\\",\\\"role\\\":\\\"dialog\\\",\\\"modal\\\":\\\"true\\\"}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { window.__drawerControls.close(); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { window.__drawerControls.mode(\"disabled-fieldset\"); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,150)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "snapshot"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 6\nsnapshot:\nuid=g44:35_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g44:44_0 heading \"Drawer Demo\" level=\"1\"\n  uid=g44:44_1 StaticText \"From Form:\"\n  uid=g44:44_2 StaticText \"{}\"\n  uid=g44:44_3 button \"Add Form\"\n  uid=g44:44_4 button \"Open control drawer\" focusable focused\nhelp[3]:\n  Run `chrome-devtools-axi click @g44:44_3` to click the \"Add Form\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "click",
+      "@g44:44_4"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 4\nsnapshot:\nuid=g45:35_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g45:45_0 generic\n  uid=g45:45_1 dialog focusable focused modal\n  uid=g45:45_2 generic\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open'); const a=document.activeElement; return {tag:a?.tagName,control:a?.getAttribute('data-control'),paper:a===p,inside:p?.contains(a),text:a?.textContent?.slice(0,80),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal')}; }"
+    ],
+    "stdout": "result: \"{\\\"tag\\\":\\\"BUTTON\\\",\\\"control\\\":\\\"button\\\",\\\"paper\\\":false,\\\"inside\\\":true,\\\"text\\\":\\\"Enabled control\\\",\\\"role\\\":\\\"dialog\\\",\\\"modal\\\":\\\"true\\\"}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { window.__drawerControls.close(); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { window.__drawerControls.mode(\"disabled-tabindex\"); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,150)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "snapshot"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 6\nsnapshot:\nuid=g46:35_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g46:46_0 heading \"Drawer Demo\" level=\"1\"\n  uid=g46:46_1 StaticText \"From Form:\"\n  uid=g46:46_2 StaticText \"{}\"\n  uid=g46:46_3 button \"Add Form\"\n  uid=g46:46_4 button \"Open control drawer\" focusable focused\nhelp[3]:\n  Run `chrome-devtools-axi click @g46:46_3` to click the \"Add Form\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "click",
+      "@g46:46_4"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 4\nsnapshot:\nuid=g47:35_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g47:47_0 generic\n  uid=g47:47_1 dialog focusable focused modal\n  uid=g47:47_2 generic\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open'); const a=document.activeElement; return {tag:a?.tagName,control:a?.getAttribute('data-control'),paper:a===p,inside:p?.contains(a),text:a?.textContent?.slice(0,80),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal')}; }"
+    ],
+    "stdout": "result: \"{\\\"tag\\\":\\\"BUTTON\\\",\\\"control\\\":\\\"button\\\",\\\"paper\\\":false,\\\"inside\\\":true,\\\"text\\\":\\\"Enabled control\\\",\\\"role\\\":\\\"dialog\\\",\\\"modal\\\":\\\"true\\\"}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { window.__drawerControls.close(); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { window.__drawerControls.mode(\"deliberate-autofocus\"); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,150)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "snapshot"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 6\nsnapshot:\nuid=g48:35_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g48:48_0 heading \"Drawer Demo\" level=\"1\"\n  uid=g48:48_1 StaticText \"From Form:\"\n  uid=g48:48_2 StaticText \"{}\"\n  uid=g48:48_3 button \"Add Form\"\n  uid=g48:48_4 button \"Open control drawer\" focusable focused\nhelp[3]:\n  Run `chrome-devtools-axi click @g48:48_3` to click the \"Add Form\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "click",
+      "@g48:48_4"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 4\nsnapshot:\nuid=g49:35_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g49:49_0 generic\n  uid=g49:49_1 dialog focusable focused modal\n  uid=g49:49_2 generic\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open'); const a=document.activeElement; return {tag:a?.tagName,control:a?.getAttribute('data-control'),paper:a===p,inside:p?.contains(a),text:a?.textContent?.slice(0,80),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal')}; }"
+    ],
+    "stdout": "result: \"{\\\"tag\\\":\\\"INPUT\\\",\\\"control\\\":\\\"input\\\",\\\"paper\\\":false,\\\"inside\\\":true,\\\"text\\\":\\\"\\\",\\\"role\\\":\\\"dialog\\\",\\\"modal\\\":\\\"true\\\"}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { window.__drawerControls.close(); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { window.__drawerControls.mode(\"async\"); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,150)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "snapshot"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 6\nsnapshot:\nuid=g50:35_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g50:50_0 heading \"Drawer Demo\" level=\"1\"\n  uid=g50:50_1 StaticText \"From Form:\"\n  uid=g50:50_2 StaticText \"{}\"\n  uid=g50:50_3 button \"Add Form\"\n  uid=g50:50_4 button \"Open control drawer\" focusable focused\nhelp[3]:\n  Run `chrome-devtools-axi click @g50:50_3` to click the \"Add Form\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "click",
+      "@g50:50_4"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 4\nsnapshot:\nuid=g51:35_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10051/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g51:51_0 generic\n  uid=g51:51_1 dialog focusable focused modal\n  uid=g51:51_2 generic\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open'); const a=document.activeElement; return {tag:a?.tagName,control:a?.getAttribute('data-control'),paper:a===p,inside:p?.contains(a),text:a?.textContent?.slice(0,80),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal')}; }"
+    ],
+    "stdout": "result: \"{\\\"tag\\\":\\\"DIV\\\",\\\"control\\\":null,\\\"paper\\\":true,\\\"inside\\\":true,\\\"text\\\":\\\"\\\",\\\"role\\\":\\\"dialog\\\",\\\"modal\\\":\\\"true\\\"}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { window.__drawerControls.close(); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  }
+]

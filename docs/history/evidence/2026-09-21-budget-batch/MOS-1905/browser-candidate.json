@@ -1,0 +1,84 @@
+{
+  "observations": [
+    {
+      "step": "outer-open",
+      "url": "http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story",
+      "navs": [],
+      "checkboxes": [],
+      "drawers": 1,
+      "activeTag": "DIV",
+      "activeText": "New FormCancelSaveOpen new formFoo\u200bBar\u200bBaz\u200bFrom Parent\u200bData:{}",
+      "activeLabel": null
+    },
+    {
+      "step": "nested-open",
+      "url": "http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story",
+      "navs": [],
+      "checkboxes": [],
+      "drawers": 2,
+      "activeTag": "DIV",
+      "activeText": "Sub-FormCancelSaveOpen new formWut\u200bIs\u200bThis\u200bFrom Parent\u200bData:{}",
+      "activeLabel": null
+    },
+    {
+      "step": "nested-escape",
+      "url": "http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story",
+      "navs": [],
+      "checkboxes": [],
+      "drawers": 1,
+      "activeTag": "BUTTON",
+      "activeText": "Open new form",
+      "activeLabel": "Open new form"
+    },
+    {
+      "step": "outer-escape",
+      "url": "http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story",
+      "navs": [],
+      "checkboxes": [],
+      "drawers": 0,
+      "activeTag": "BUTTON",
+      "activeText": "Add Form",
+      "activeLabel": null
+    },
+    {
+      "step": "keyboard-reopen",
+      "url": "http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story",
+      "navs": [],
+      "checkboxes": [],
+      "drawers": 1,
+      "activeTag": "DIV",
+      "activeText": "New FormCancelSaveOpen new formFoo\u200bBar\u200bBaz\u200bFrom Parent\u200bData:{}",
+      "activeLabel": null
+    },
+    {
+      "step": "reopen-escape",
+      "url": "http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story",
+      "navs": [],
+      "checkboxes": [],
+      "drawers": 0,
+      "activeTag": "BUTTON",
+      "activeText": "Add Form",
+      "activeLabel": null
+    },
+    {
+      "step": "matrix-open",
+      "url": "http://localhost:10064/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story",
+      "navs": [],
+      "checkboxes": [],
+      "drawers": 1,
+      "activeTag": "DIV",
+      "activeText": "Drawer FormCancelSaveTitle\u200bDescription\u200b",
+      "activeLabel": null
+    },
+    {
+      "step": "matrix-escape",
+      "url": "http://localhost:10064/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story",
+      "navs": [],
+      "checkboxes": [],
+      "drawers": 0,
+      "activeTag": "BUTTON",
+      "activeText": "Add",
+      "activeLabel": "Add"
+    }
+  ]
+}

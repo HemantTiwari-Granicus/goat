@@ -1,0 +1,15 @@
+{
+  "sessionId": "budget-batch-2026-09-21",
+  "captureId": "MOS-1911-candidate-native-v3",
+  "sequence": 1,
+  "action": "move-right",
+  "cursorToken": "Form sections",
+  "identity": {
+    "url": "http://localhost:10061/iframe.html?id=components-form--playground&viewMode=story&args=showSections%3A3",
+    "fixture": "components-form--playground",
+    "candidateCommit": "e6c2b0ddf8f21537212fe12155f26bbf31d71066",
+    "buildFingerprint": "2f26096326987f1497fb39b17fe778d05e94e400500776e79907ef552b6ad196",
+    "requirementHash": "eeea9c9284808ec0acfad18d4219d54998575925ae21f77a6f9f51e4274253c5",
+    "inputSource": "Safari with native AppleScript VoiceOver action"
+  }
+}

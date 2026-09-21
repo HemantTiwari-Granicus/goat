@@ -1,0 +1,240 @@
+{
+  "verdict": "FAIL",
+  "evidence": "control-exposed[pass]: [object Object] | icon-hidden[fail]: span[0] is missing aria-hidden | one-control[pass]: 1 element(s) matched input[type=\"checkbox\"] and satisfied every asserted attribute",
+  "raw": {
+    "verdict": "FAIL",
+    "specId": "b137af9bde2c194f0b4b5eb4342c4976",
+    "verifierVersion": "oracle-b7bca1e5d102",
+    "target": [
+      {
+        "assertionId": "control-exposed",
+        "status": "pass",
+        "expected": {
+          "role": "checkbox",
+          "name": "Example"
+        },
+        "actual": {
+          "role": "checkbox",
+          "name": "Example"
+        },
+        "nodes": [
+          {
+            "selector": "input[type=\"checkbox\"] >> nth=0",
+            "axSubtree": {
+              "role": "checkbox",
+              "name": "Example",
+              "states": {},
+              "source": "aria-snapshot",
+              "capabilities": [
+                "name",
+                "role",
+                "state"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "assertionId": "icon-hidden",
+        "status": "fail",
+        "expected": "aria-hidden on .MuiCheckbox-root > input + span",
+        "actual": "span[0] is missing aria-hidden",
+        "nodes": [
+          {
+            "selector": ".MuiCheckbox-root > input + span"
+          }
+        ]
+      },
+      {
+        "assertionId": "one-control",
+        "status": "pass",
+        "actual": "1 element(s) matched input[type=\"checkbox\"] and satisfied every asserted attribute"
+      }
+    ],
+    "regression": {
+      "measured": false,
+      "newViolations": [],
+      "axTreeDiff": [],
+      "visualDiff": [],
+      "unitTests": "skipped",
+      "unresolvedIncomplete": [],
+      "baselineLimitations": []
+    },
+    "gates": {
+      "G1": {
+        "gate": "G1",
+        "status": "skipped",
+        "assertions": [],
+        "durationMs": 0,
+        "detail": {
+          "reason": "no assertions of a kind this gate can decide"
+        }
+      },
+      "G2a": {
+        "gate": "G2a",
+        "status": "pass",
+        "assertions": [
+          {
+            "assertionId": "control-exposed",
+            "status": "pass",
+            "expected": {
+              "role": "checkbox",
+              "name": "Example"
+            },
+            "actual": {
+              "role": "checkbox",
+              "name": "Example"
+            },
+            "nodes": [
+              {
+                "selector": "input[type=\"checkbox\"] >> nth=0",
+                "axSubtree": {
+                  "role": "checkbox",
+                  "name": "Example",
+                  "states": {},
+                  "source": "aria-snapshot",
+                  "capabilities": [
+                    "name",
+                    "role",
+                    "state"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "detail": {
+          "engine": "chromium"
+        },
+        "durationMs": 7
+      },
+      "G2b": {
+        "gate": "G2b",
+        "status": "skipped",
+        "assertions": [],
+        "durationMs": 0,
+        "detail": {
+          "reason": "no assertions of a kind this gate can decide"
+        }
+      },
+      "G8": {
+        "gate": "G8",
+        "status": "fail",
+        "assertions": [
+          {
+            "assertionId": "icon-hidden",
+            "status": "fail",
+            "expected": "aria-hidden on .MuiCheckbox-root > input + span",
+            "actual": "span[0] is missing aria-hidden",
+            "nodes": [
+              {
+                "selector": ".MuiCheckbox-root > input + span"
+              }
+            ]
+          },
+          {
+            "assertionId": "one-control",
+            "status": "pass",
+            "actual": "1 element(s) matched input[type=\"checkbox\"] and satisfied every asserted attribute"
+          }
+        ],
+        "durationMs": 9
+      },
+      "G7": {
+        "gate": "G7",
+        "status": "skipped",
+        "assertions": [],
+        "durationMs": 0,
+        "detail": {
+          "reason": "no assertions of a kind this gate can decide"
+        }
+      },
+      "G4": {
+        "gate": "G4",
+        "status": "skipped",
+        "assertions": [],
+        "durationMs": 0,
+        "detail": {
+          "reason": "no assertions of a kind this gate can decide"
+        }
+      },
+      "G6": {
+        "gate": "G6",
+        "status": "skipped",
+        "assertions": [],
+        "durationMs": 0,
+        "detail": {
+          "reason": "no assertions of a kind this gate can decide"
+        }
+      },
+      "G3": {
+        "gate": "G3",
+        "status": "skipped",
+        "assertions": [],
+        "durationMs": 0,
+        "detail": {
+          "reason": "no assertions of a kind this gate can decide"
+        }
+      }
+    },
+    "reasons": [
+      "assertion icon-hidden failed: expected \"aria-hidden on .MuiCheckbox-root > input + span\", got \"span[0] is missing aria-hidden\""
+    ],
+    "durationMs": 19
+  },
+  "regressionScan": {
+    "engine": {
+      "name": "axe-core",
+      "version": "4.13.0",
+      "sourceSha256": "21f1c9ce363ff394c7064446c787b99d21a7bb5332422cb6a5fda6bbfaff5be5"
+    },
+    "findings": [
+      {
+        "ruleId": "landmark-one-main",
+        "identity": {
+          "key": "46a224ecf67faa94",
+          "nodeIdentifiable": false,
+          "descriptor": "html (landmark-one-main)"
+        },
+        "inTargetScope": false
+      },
+      {
+        "ruleId": "page-has-heading-one",
+        "identity": {
+          "key": "575cd12ccc171ff4",
+          "nodeIdentifiable": false,
+          "descriptor": "html (page-has-heading-one)"
+        },
+        "inTargetScope": false
+      },
+      {
+        "ruleId": "region",
+        "identity": {
+          "key": "55b4f9f7ff8f4009",
+          "nodeIdentifiable": true,
+          "descriptor": "div[id=storybook-root] (region)"
+        },
+        "inTargetScope": false
+      }
+    ],
+    "incomplete": [
+      {
+        "ruleId": "bypass",
+        "identity": {
+          "key": "343bc584d76bd057",
+          "nodeIdentifiable": false,
+          "descriptor": "html (bypass)"
+        },
+        "inTargetScope": false,
+        "reason": "axe-incomplete"
+      }
+    ],
+    "scanError": null,
+    "allIdentifiable": false,
+    "intendedScope": ".MuiCheckbox-root",
+    "coversDocument": false,
+    "scopeMatched": 1,
+    "outsideElements": 136,
+    "totalElements": 140
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "verdict": "FAIL",
+  "specId": "52a7f0c58360db9c419c3175cb683372",
+  "verifierVersion": "oracle-d9edb741d641",
+  "target": [
+    {
+      "assertionId": "trap",
+      "status": "pass",
+      "actual": "focus cycled within the dialog without escaping"
+    },
+    {
+      "assertionId": "esc",
+      "status": "fail",
+      "expected": ".MuiDrawer-paper is dismissed by Escape",
+      "actual": "still visible after Escape",
+      "nodes": []
+    },
+    {
+      "assertionId": "restore",
+      "status": "inconclusive",
+      "reason": "could not click #storybook-root > .App > button (locator.click: Timeout 5000ms exceeded.)"
+    }
+  ],
+  "regression": {
+    "measured": false,
+    "newViolations": [],
+    "axTreeDiff": [],
+    "visualDiff": [],
+    "unitTests": "skipped",
+    "unresolvedIncomplete": [],
+    "baselineLimitations": []
+  },
+  "gates": {
+    "G1": {
+      "gate": "G1",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G2a": {
+      "gate": "G2a",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G2b": {
+      "gate": "G2b",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G8": {
+      "gate": "G8",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G7": {
+      "gate": "G7",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G4": {
+      "gate": "G4",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G6": {
+      "gate": "G6",
+      "status": "fail",
+      "assertions": [
+        {
+          "assertionId": "trap",
+          "status": "pass",
+          "actual": "focus cycled within the dialog without escaping"
+        },
+        {
+          "assertionId": "esc",
+          "status": "fail",
+          "expected": ".MuiDrawer-paper is dismissed by Escape",
+          "actual": "still visible after Escape",
+          "nodes": []
+        },
+        {
+          "assertionId": "restore",
+          "status": "inconclusive",
+          "reason": "could not click #storybook-root > .App > button (locator.click: Timeout 5000ms exceeded.)"
+        }
+      ],
+      "durationMs": 8259
+    },
+    "G3": {
+      "gate": "G3",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    }
+  },
+  "reasons": [
+    "assertion esc failed: expected \".MuiDrawer-paper is dismissed by Escape\", got \"still visible after Escape\""
+  ],
+  "durationMs": 8259,
+  "scope": "narrow-verification",
+  "acceptance": {
+    "disposition": "PARTIAL",
+    "ready": false,
+    "manifestId": null,
+    "reasons": [
+      "required acceptance manifest missing or malformed: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+    ]
+  }
+}

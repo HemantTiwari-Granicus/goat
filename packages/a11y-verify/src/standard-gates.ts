@@ -83,7 +83,7 @@ function moduleRootDir(): string {
   return dirname(fileURLToPath(import.meta.url));
 }
 
-function deriveVerifierVersion(): string {
+export function readVerifierVersion(): string {
   const moduleHash = hashModuleTree(moduleRootDir());
   return verifierVersionFromInputs({
     composition: VERIFIER_COMPOSITION,
@@ -102,7 +102,7 @@ function deriveVerifierVersion(): string {
  * toolchain re-emits `dist/` (a TypeScript bump, say) — that is legitimate,
  * not a regression.
  */
-export const VERIFIER_VERSION = deriveVerifierVersion();
+export const VERIFIER_VERSION = readVerifierVersion();
 
 export interface StandardGatesOptions {
   /** Restore the page between mutating-gate assertions (G3, G6). */

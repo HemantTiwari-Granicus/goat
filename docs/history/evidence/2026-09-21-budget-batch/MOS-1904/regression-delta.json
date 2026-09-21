@@ -1,0 +1,21 @@
+{
+  "measured": true,
+  "regressed": true,
+  "granularity": "rule",
+  "newFindings": [
+    "input[id=_r_1_][type=checkbox] (region)",
+    "span (region)"
+  ],
+  "newOrChangedIncomplete": [],
+  "persistentRequiredUncertainty": [],
+  "ambiguousPersistentUncertainty": [
+    "identity-ambiguous: bypass at html (bypass)"
+  ],
+  "newIncomplete": [
+    "identity-ambiguous: bypass at html (bypass)"
+  ],
+  "baselineLimitations": [
+    "identity-ambiguous: landmark-one-main at html (landmark-one-main)",
+    "identity-ambiguous: page-has-heading-one at html (page-has-heading-one)"
+  ]
+}

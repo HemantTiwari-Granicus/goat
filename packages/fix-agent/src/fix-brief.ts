@@ -47,6 +47,7 @@ import type {
   ProjectProfile,
   StoryEntry,
 } from '@wcag-bot/project-profile';
+import type { AcceptanceManifest, AssertionSpec } from '@wcag-bot/assertion-spec';
 import { ticketFence } from './prompt.js';
 
 /** The classifier's accepted answer — the goal the oracle will check. */
@@ -57,6 +58,12 @@ export interface AcceptedKey {
   readonly target: string;
   /** What the key asserts, in the catalogue's own words. */
   readonly asserts: string;
+  /** Required outcomes frozen by classification, each with its ticket/review quotation. */
+  readonly requirements: readonly { readonly quote: string; readonly covered: boolean }[];
+  /** Optional M1 acceptance contract. When absent, gate evidence is only partial. */
+  readonly acceptanceManifest?: AcceptanceManifest;
+  /** Compiled scenario specs paired with their stable scenario ids. */
+  readonly acceptanceScenarios?: readonly { readonly scenarioId: string; readonly spec: AssertionSpec }[];
 }
 
 export interface TicketProse {
@@ -337,11 +344,59 @@ export function renderFixBrief(input: FixBriefInput): string {
   out.push(`  key:     ${accepted.key}`);
   out.push(`  target:  ${JSON.stringify(accepted.target)}`);
   out.push(`  asserts: ${accepted.asserts}`);
+  out.push('  required outcomes:');
+  if (accepted.requirements.length === 0) {
+    out.push('    (none supplied — this is an incomplete acceptance input, not proof that none exist)');
+  } else {
+    for (const requirement of accepted.requirements) {
+      out.push(`    [${requirement.covered ? 'covered' : 'uncovered'}] ${requirement.quote}`);
+    }
+  }
   out.push('');
   out.push(
     'That asserted property is the goal. The ticket prose is context; the property is what a',
     'deterministic oracle checks on the rendered page.',
   );
+  out.push('');
+
+  out.push('## The frozen acceptance contract');
+  out.push('');
+  if (accepted.acceptanceManifest === undefined) {
+    out.push(
+      'No frozen acceptance manifest was supplied; partial gate evidence cannot certify this task.',
+      'Do not report the ticket as complete until the manifest is present and',
+      'its required scenarios and callers are covered.',
+    );
+  } else {
+    const manifest = accepted.acceptanceManifest;
+    out.push(`Manifest v${manifest.version} for ${manifest.ticketKey}:`);
+    out.push(`- Required callers: ${manifest.affectedCallers.join(', ')}`);
+    out.push(`- Required project checks: ${manifest.requiredProjectChecks.join(', ')}`);
+    if (manifest.coverageGaps.length > 0) {
+      out.push(`- Declared coverage gaps: ${manifest.coverageGaps.join('; ')}`);
+    } else {
+      out.push('- Declared coverage gaps: none');
+    }
+    out.push('- Frozen scenarios (caller, initial state, actions, expected result, method):');
+    for (const scenario of manifest.scenarios) {
+      out.push(
+        `  ${scenario.id}: caller=${scenario.caller}; initial=${scenario.initialState}; ` +
+          `actions=${scenario.actions.join(' → ')}; expected=${scenario.expectedResult}; ` +
+          `method=${scenario.verificationMethod}; evidence=${scenario.evidenceIdentity}`,
+      );
+    }
+    out.push(
+      'The manifest is the acceptance contract. Preserve every scenario and caller while fixing;',
+      'a narrow story PASS cannot discharge an untested scenario.',
+    );
+  }
+  if (accepted.acceptanceScenarios !== undefined) {
+    out.push('');
+    out.push('Compiled acceptance scenarios supplied by the classifier:');
+    for (const scenario of accepted.acceptanceScenarios) {
+      out.push(`- ${scenario.scenarioId}: spec ${scenario.spec.specId}`);
+    }
+  }
   out.push('');
 
   out.push('## Where you are');
@@ -488,6 +543,21 @@ export function renderFixBrief(input: FixBriefInput): string {
   out.push('  if a neighbouring component already calls a hook for that job, call the same hook. A');
   out.push('  hand-built id derived from a name collides the moment the same form renders twice.');
   out.push('- Minimal diff. Change what the defect requires and nothing else.');
+  out.push(
+    '- For focus and disclosure fixes, inspect the intended focus target and every ancestor. Verify',
+    '  that headings, buttons and collapse controls compose validly; exercise expanded and collapsed',
+    '  states, keyboard progression and reachability of the first eligible field after the action.',
+  );
+  out.push(
+    '- For callback or dialog fixes, inventory every production caller of the changed export and',
+    '  follow each real open/cancel path. Adapt cancellation with a callback that preserves the',
+    '  caller\'s meaning; never pass a boolean handler directly as a UI `onClose` callback when the',
+    '  framework supplies a truthy event object.',
+  );
+  out.push(
+    '- Keep story evidence narrow in your report: one story and one passing assertion do not certify',
+    '  sibling callers, collapsed states, keyboard progression, DOM focus, or a real reader cursor.',
+  );
   out.push('- No comments that explain your reasoning to a reviewer. The code is the artifact.');
   out.push('- Add or extend a test only where behaviour changed.');
   out.push(`- Keep the repository's own tests passing: \`${profile.commands.test}\`.`);

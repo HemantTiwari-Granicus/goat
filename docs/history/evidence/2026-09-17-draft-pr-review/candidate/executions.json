@@ -1,0 +1,30 @@
+[
+  {
+    "name": "phase2",
+    "script": "eval/phase2/run.mjs",
+    "code": 0,
+    "signal": null,
+    "elapsedMs": 6446
+  },
+  {
+    "name": "phase5",
+    "script": "eval/phase5/run.mjs",
+    "code": 0,
+    "signal": null,
+    "elapsedMs": 11385
+  },
+  {
+    "name": "phase4",
+    "script": "eval/phase4/verify-transforms.mjs",
+    "code": 0,
+    "signal": null,
+    "elapsedMs": 14793
+  },
+  {
+    "name": "act",
+    "script": "packages/a11y-verify/scripts/calibrate-full.mjs",
+    "code": 0,
+    "signal": null,
+    "elapsedMs": 9842
+  }
+]

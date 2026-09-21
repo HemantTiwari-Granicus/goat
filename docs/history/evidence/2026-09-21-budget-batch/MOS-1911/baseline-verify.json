@@ -1,0 +1,162 @@
+{
+  "verdict": "FAIL",
+  "specId": "8a8c4706b96fdebdd8e19dd856d1f55a",
+  "verifierVersion": "oracle-d9edb741d641",
+  "target": [
+    {
+      "assertionId": "navigation-name",
+      "status": "fail",
+      "expected": {
+        "role": "navigation",
+        "name": "Form sections"
+      },
+      "actual": {
+        "role": "navigation",
+        "name": ""
+      },
+      "reason": "name: expected \"Form sections\", got \"\"",
+      "nodes": [
+        {
+          "selector": "nav >> nth=0",
+          "axSubtree": {
+            "role": "navigation",
+            "name": "",
+            "states": {},
+            "source": "aria-snapshot",
+            "capabilities": {}
+          }
+        }
+      ]
+    },
+    {
+      "assertionId": "one-navigation",
+      "status": "pass",
+      "actual": "1 element(s) matched nav and satisfied every asserted attribute"
+    }
+  ],
+  "regression": {
+    "measured": false,
+    "newViolations": [],
+    "axTreeDiff": [],
+    "visualDiff": [],
+    "unitTests": "skipped",
+    "unresolvedIncomplete": [],
+    "baselineLimitations": []
+  },
+  "gates": {
+    "G1": {
+      "gate": "G1",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G2a": {
+      "gate": "G2a",
+      "status": "fail",
+      "assertions": [
+        {
+          "assertionId": "navigation-name",
+          "status": "fail",
+          "expected": {
+            "role": "navigation",
+            "name": "Form sections"
+          },
+          "actual": {
+            "role": "navigation",
+            "name": ""
+          },
+          "reason": "name: expected \"Form sections\", got \"\"",
+          "nodes": [
+            {
+              "selector": "nav >> nth=0",
+              "axSubtree": {
+                "role": "navigation",
+                "name": "",
+                "states": {},
+                "source": "aria-snapshot",
+                "capabilities": {}
+              }
+            }
+          ]
+        }
+      ],
+      "detail": {
+        "engine": "chromium"
+      },
+      "durationMs": 8
+    },
+    "G2b": {
+      "gate": "G2b",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G8": {
+      "gate": "G8",
+      "status": "pass",
+      "assertions": [
+        {
+          "assertionId": "one-navigation",
+          "status": "pass",
+          "actual": "1 element(s) matched nav and satisfied every asserted attribute"
+        }
+      ],
+      "durationMs": 7
+    },
+    "G7": {
+      "gate": "G7",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G4": {
+      "gate": "G4",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G6": {
+      "gate": "G6",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G3": {
+      "gate": "G3",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    }
+  },
+  "reasons": [
+    "assertion navigation-name failed: expected {\"role\":\"navigation\",\"name\":\"Form sections\"}, got {\"role\":\"navigation\",\"name\":\"\"}"
+  ],
+  "durationMs": 16,
+  "scope": "narrow-verification",
+  "acceptance": {
+    "disposition": "PARTIAL",
+    "ready": false,
+    "manifestId": null,
+    "reasons": [
+      "required acceptance manifest missing or malformed: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+h3. Setup
+
+Draft PR: https://github.com/simpleviewinc/sv-mosaic/pull/1007
+Branch: MOS-1905-escape-budget
+{code}pnpm install --frozen-lockfile
+pnpm --filter @simpleview/sv-mosaic build:esm
+pnpm --filter @simpleview/sv-mosaic-storybook exec storybook dev -p 10064 --no-open{code}
+
+h3. Steps
+
+# Components/Drawers -> Playground. Activate Add Form. Press Escape: the drawer closes.
+# Open it again, then activate Open new form. Press Escape: only the nested drawer closes and focus returns to Open new form. Press Escape again: the outer drawer closes and focus returns to Add Form.
+# With Add Form focused, press Enter to reopen, then Escape to close. Verify the control remains usable.
+# FormFields/FormFieldMatrix -> Playground. Activate Add, then Escape. The edit drawer closes and focus returns to Add in Chromium.
+# Native Safari 27 / VoiceOver 10: navigate to Add Form and activate it. VoiceOver cursor enters New Form web dialogue; Escape returns it to Add Form button. AppleScript recorded this on the candidate. The same baseline sequence stays in New Form web dialogue after Escape.
+
+h3. Regression
+
+* onClose remains optional: consumers omitting it retain the open drawer without throwing. Consumers must supply a callback that removes the top drawer for Escape dismissal.
+* Backdrop clicks do not invoke onClose. Cancel/Save continue using existing callbacks.
+* Only the topmost drawer invokes the callback. Both in-repository callers are wired: Drawers Playground and FormFieldMatrix Playground.
+* Related initial-focus work is in MOS-1908 / draft PR 1004. Git's merge simulation is conflict-free; combined runtime behavior has not been tested.
+
+h3. Tests
+
+GOAT's full candidate suite passed 726 tests, 18 skipped; ESM build, lint/types and diff hygiene passed. Added two operator regressions for omitted callback and backdrop behavior. The expanded suite passed 727 tests with one lint failure; after correcting that lint issue all nine focused drawer/quality tests passed, including types.
+Chromium target checks, nested/reopen sequences and Matrix dismissal passed. WebKit target checks pass Escape and focus trapping, but pointer-open focus restoration ends on body. Native VoiceOver activation/Escape returns its cursor to Add Form as described above. This distinction remains documented for QE.
+GOAT whole-ticket acceptance remains PARTIAL because persistent axe uncertainty and a missing acceptance manifest prevent readiness. Sampled native evidence is not whole-ticket QE sign-off.
+One Codex GPT-5.6 Luna fix call: estimated $0.0417 standard / $0.0804 conservative long-context. Estimates exclude operator-session and historical usage; not measured billing.
+
+h3. Highest risk
+
+A consumer that supplies no onClose callback cannot dismiss through Escape. Review nested drawer state handling and Safari pointer-open focus behavior before release.

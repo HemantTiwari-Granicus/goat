@@ -23,6 +23,20 @@ export interface AccessibleNode {
 
 export type AxProperty = 'role' | 'name' | 'description' | 'value' | 'state';
 
+/** Preserve source capabilities as JSON data when a node crosses an evidence boundary. */
+export function accessibleNodeEvidence(node: AccessibleNode | null | undefined) {
+  if (node == null) return null;
+  return {
+    role: node.role,
+    name: node.name,
+    states: node.states,
+    source: node.source,
+    capabilities: [...node.capabilities].sort(),
+    ...(node.description === undefined ? {} : { description: node.description }),
+    ...(node.value === undefined ? {} : { value: node.value }),
+  };
+}
+
 /** What Playwright's ARIA snapshot can express. Deliberately narrow. */
 export const ARIA_SNAPSHOT_CAPABILITIES: ReadonlySet<AxProperty> = new Set([
   'role',

@@ -1,0 +1,19 @@
+2 known-failing link(s), allowlisted (Phase 2 owns these):
+  docs/history/sessions/2026-08-14-e2e-walk.md:37  `file`
+  eval/mosaic/README.md:81  `../../REPORT.md`
+
+checked 243 markdown files — 0 dead relative links (excluding 2 allowlisted)
+repo shape OK — root has exactly 2 markdown file(s) (CLAUDE.md, README.md), and all 218 docs/**/*.md files are indexed in docs/INDEX.md
+diff hygiene — 0 file(s) changed (0 source), HEAD...HEAD
+
+ok    line endings — all 0 file(s) match HEAD
+ok    diff size — 0/0, 1.00x the whitespace-ignoring size
+ok    stray artifacts — 0 added file(s) examined
+      This branch ADDED no file, so the check had nothing to be right about. That is a
+      quiet result, not a clean one.
+ok    comments — 0 added comment line(s), threshold 8
+ok    disabled code — no added line looks like commented-out code
+WARN  deprecations — no package resolved from the changed files, so this check proved nothing.
+      Either the changed files import nothing third-party, or dependencies are not installed.
+
+PASSED — no blocking hygiene finding. Warnings above still want a human.

@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><title>Opening focus controls</title><body>
+<button id="open">Open</button>
+<section id="panel" hidden tabindex="-1"><h1 id="heading" tabindex="-1">Title</h1><button id="other">Other</button></section>
+<h1 id="outside" tabindex="-1">Outside</h1>
+<script>
+const mode = new URL(location.href).searchParams.get('mode');
+document.querySelector('#open').onclick = () => {
+  const panel = document.querySelector('#panel');
+  panel.hidden = false;
+  panel.focus();
+  setTimeout(() => {
+    if (mode === 'never-ready') return;
+    panel.classList.add('ready');
+    if (mode === 'good') requestAnimationFrame(() => document.querySelector('#heading').focus());
+    if (mode === 'wrong') document.querySelector('#other').focus();
+    if (mode === 'outside') document.querySelector('#outside').focus();
+  }, 300);
+};
+</script></body></html>

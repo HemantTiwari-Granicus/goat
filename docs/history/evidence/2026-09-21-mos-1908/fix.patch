@@ -1,0 +1,303 @@
+diff --git a/packages/mosaic/src/__tests__/components/Drawers/Drawers.test.tsx b/packages/mosaic/src/__tests__/components/Drawers/Drawers.test.tsx
+index 4dcb58b8e..cee840f3b 100644
+--- a/packages/mosaic/src/__tests__/components/Drawers/Drawers.test.tsx
++++ b/packages/mosaic/src/__tests__/components/Drawers/Drawers.test.tsx
+@@ -1,6 +1,7 @@
+ import { render, screen, waitFor } from "@testing-library/react";
+ import React, { act } from "react";
+ import userEvent from "@testing-library/user-event";
++import { vi } from "vitest";
+ 
+ import type { DrawersProps } from "@root/components/Drawers";
+ 
+@@ -32,6 +33,156 @@ describe(__dirname, () => {
+ 		expect(await screen.findByText("Drawer 2")).toBeInTheDocument();
+ 	});
+ 
++	it("focuses the first heading after the drawer content renders", async () => {
++		await setup({
++			drawers: [drawers[0]],
++			children: (drawer) => (
++				<>
++					<button>Before heading</button>
++					<h1>{drawer.title}</h1>
++				</>
++			),
++		});
++
++		const heading = await screen.findByRole("heading", { name: "Drawer 1" });
++		await waitFor(() => expect(heading).toHaveFocus());
++		expect(heading.closest("[role='dialog']")).toHaveAttribute("aria-modal", "true");
++	});
++
++	it("focuses the first control when there is no heading", async () => {
++		await setup({
++			drawers: [drawers[0]],
++			children: () => (
++				<>
++					<h2 hidden>Hidden heading</h2>
++					<button disabled>Disabled</button>
++					<button hidden>Hidden</button>
++					<button>Available</button>
++				</>
++			),
++		});
++
++		await waitFor(() => expect(screen.getByRole("button", { name: "Available" })).toHaveFocus());
++	});
++
++	it("skips controls disabled by a fieldset", async () => {
++		await setup({
++			drawers: [drawers[0]],
++			children: () => (
++				<>
++					<fieldset disabled>
++						<input aria-label="Disabled input" />
++					</fieldset>
++					<button>Enabled control</button>
++				</>
++			),
++		});
++
++		await waitFor(() => expect(screen.getByRole("button", { name: "Enabled control" })).toHaveFocus());
++	});
++
++	it("does not re-include disabled controls with a tabindex", async () => {
++		await setup({
++			drawers: [drawers[0]],
++			children: () => (
++				<>
++					<button disabled tabIndex={0}>Disabled</button>
++					<button>Enabled control</button>
++				</>
++			),
++		});
++
++		await waitFor(() => expect(screen.getByRole("button", { name: "Enabled control" })).toHaveFocus());
++	});
++
++	it("focuses the dialog when it has no focusable content", async () => {
++		await setup({ drawers: [drawers[0]] });
++
++		const dialog = await screen.findByRole("dialog");
++		await waitFor(() => expect(dialog).toHaveFocus());
++		expect(dialog).toHaveAttribute("tabindex", "-1");
++	});
++
++	it("only focuses content in the topmost drawer", async () => {
++		await setup({ children: (drawer) => <h2>{drawer.title}</h2> });
++
++		await waitFor(() => expect(screen.getByRole("heading", { name: "Drawer 2" })).toHaveFocus());
++		expect(screen.getByText("Drawer 1")).not.toHaveFocus();
++	});
++
++	it("does not steal focus when drawer content rerenders", async () => {
++		const { rerender } = await setup({
++			drawers: [drawers[0]],
++			children: () => (
++				<>
++					<h2>Heading</h2>
++					<button>Keep focus</button>
++				</>
++			),
++		});
++		const button = await screen.findByRole("button", { name: "Keep focus" });
++		button.focus();
++
++		rerender(
++			<Drawers drawers={[drawers[0]]}>
++				{() => (
++					<>
++						<h2>Updated heading</h2>
++						<button>Keep focus</button>
++					</>
++				)}
++			</Drawers>,
++		);
++
++		expect(button).toHaveFocus();
++	});
++
++	it("does not refocus when async content arrives after the dialog fallback", async () => {
++		const { rerender } = await setup({ drawers: [drawers[0]] });
++		const dialog = await screen.findByRole("dialog");
++		await waitFor(() => expect(dialog).toHaveFocus());
++
++		rerender(
++			<Drawers drawers={[drawers[0]]}>
++				{() => <button>Loaded control</button>}
++			</Drawers>,
++		);
++
++		expect(await screen.findByRole("button", { name: "Loaded control" })).not.toHaveFocus();
++		expect(dialog).toHaveFocus();
++	});
++
++	it("cancels queued focus when the drawers unmount", async () => {
++		const frames = new Map<number, FrameRequestCallback>();
++		let nextFrame = 1;
++		const requestFrame = vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
++			const id = nextFrame++;
++			frames.set(id, callback);
++			return id;
++		});
++		const cancelFrame = vi.spyOn(window, "cancelAnimationFrame").mockImplementation((id) => {
++			frames.delete(id);
++		});
++
++		try {
++			const { unmount } = await setup({
++				drawers: [drawers[0]],
++				children: () => <h1>Queued heading</h1>,
++			});
++			await screen.findByRole("heading", { name: "Queued heading" });
++			await waitFor(() => expect(requestFrame).toHaveBeenCalled());
++			const focusFrameId = nextFrame - 1;
++
++			unmount();
++
++			expect(cancelFrame).toHaveBeenCalledWith(focusFrameId);
++			expect(frames.has(focusFrameId)).toBe(false);
++		} finally {
++			requestFrame.mockRestore();
++			cancelFrame.mockRestore();
++		}
++	});
++
+ 	it("should not render any draws if there are none defined", async () => {
+ 		await setup({ drawers: [] });
+ 
+diff --git a/packages/mosaic/src/components/Drawers/Drawers.tsx b/packages/mosaic/src/components/Drawers/Drawers.tsx
+index c6b4efe9e..16867339f 100644
+--- a/packages/mosaic/src/components/Drawers/Drawers.tsx
++++ b/packages/mosaic/src/components/Drawers/Drawers.tsx
+@@ -1,4 +1,4 @@
+-import React, { useState, useEffect, useCallback, useMemo } from "react";
++import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
+ 
+ import type { DrawersProps } from "./DrawersTypes";
+ 
+@@ -14,11 +14,69 @@ const slotProps = {
+ 	},
+ };
+ 
++const focusableSelector = [
++	"a[href]",
++	"button:not([disabled])",
++	"input:not([disabled]):not([type='hidden'])",
++	"select:not([disabled])",
++	"textarea:not([disabled])",
++	"[contenteditable='true']",
++	"[tabindex]:not([tabindex='-1'])",
++].join(",");
++
++function isVisible(element: HTMLElement) {
++	if (
++		element.matches(":disabled") ||
++		element.closest("[hidden], [aria-hidden='true'], [aria-disabled='true'], [inert]")
++	) {
++		return false;
++	}
++
++	let current: HTMLElement | null = element;
++	while (current) {
++		const style = window.getComputedStyle(current);
++		if (style.display === "none" || style.visibility === "hidden") {
++			return false;
++		}
++		current = current.parentElement;
++	}
++
++	return true;
++}
++
++function focusFirst(elements: HTMLElement[]) {
++	for (const element of elements) {
++		if (!isVisible(element)) {
++			continue;
++		}
++
++		if (/^H[12]$/.test(element.tagName) && !element.hasAttribute("tabindex")) {
++			element.tabIndex = -1;
++		}
++		element.focus();
++		if (document.activeElement === element) {
++			return true;
++		}
++	}
++
++	return false;
++}
++
+ function Drawers<T>(props: DrawersProps<T>) {
+ 	// For each drawer we store a boolean indicating whether that drawer is open (true) or closed (false)
+ 	const [bools, setBools] = useState<boolean[]>([]);
+ 	// Stores whether the Drawer system is currently animating. If no animation is being performed animating === false.
+ 	const [animating, setAnimating] = useState(false);
++	const paperRefs = useRef<(HTMLDivElement | null)[]>([]);
++	const focusFrame = useRef<number | undefined>(undefined);
++	const drawersLength = useRef(props.drawers.length);
++	drawersLength.current = props.drawers.length;
++
++	useEffect(() => () => {
++		if (focusFrame.current !== undefined) {
++			window.cancelAnimationFrame(focusFrame.current);
++		}
++	}, []);
+ 
+ 	useEffect(() => {
+ 		if (
+@@ -45,8 +103,31 @@ function Drawers<T>(props: DrawersProps<T>) {
+ 	/**
+ 	 * Called when the animation for a drawer entering the UI is complete
+ 	 */
+-	const onEntered = useCallback(() => {
++	const onEntered = useCallback((index: number) => {
+ 		setAnimating(false);
++
++		if (focusFrame.current !== undefined) {
++			window.cancelAnimationFrame(focusFrame.current);
++		}
++
++		focusFrame.current = window.requestAnimationFrame(() => {
++			const paper = paperRefs.current[index];
++			if (!paper?.isConnected || index !== drawersLength.current - 1) {
++				return;
++			}
++
++			const activeElement = document.activeElement;
++			if (activeElement !== paper && activeElement instanceof HTMLElement && paper.contains(activeElement)) {
++				return;
++			}
++
++			const headings = Array.from(paper.querySelectorAll<HTMLElement>("h1, h2"));
++			const focusable = Array.from(paper.querySelectorAll<HTMLElement>(focusableSelector));
++
++			if (!focusFirst(headings) && !focusFirst(focusable)) {
++				paper.focus();
++			}
++		});
+ 	}, []);
+ 
+ 	/**
+@@ -83,13 +164,19 @@ function Drawers<T>(props: DrawersProps<T>) {
+ 						anchor="right"
+ 						SlideProps={{
+ 							appear: true,
+-							onEntered: onEntered,
++							onEntered: () => onEntered(i),
+ 							onExited: onExited,
+ 						}}
+ 						transitionDuration={ANIMATION_DURATION}
+ 						PaperProps={{
+ 							className,
+ 							component: PaperDiv,
++							ref: (element: HTMLDivElement | null) => {
++								paperRefs.current[i] = element;
++							},
++							tabIndex: -1,
++							role: "dialog",
++							"aria-modal": true,
+ 						}}
+ 						slotProps={slotProps}
+ 						data-testid={testIds.DRAWER}

@@ -27,7 +27,7 @@ import type { Assertion } from '@wcag-bot/assertion-spec';
  */
 
 /** What kind of value a param carries, and therefore what "valid" means for it. */
-export type PatternParamKind = 'selector' | 'count';
+export type PatternParamKind = 'selector' | 'text' | 'count';
 
 export interface PatternParam {
   readonly name: string;
@@ -72,6 +72,7 @@ export function checkParamValue(param: PatternParam, value: unknown): string | n
   if (value === undefined || value === null) return `was not supplied`;
   switch (param.kind) {
     case 'selector':
+    case 'text':
       if (typeof value !== 'string') return `must be a CSS selector string, got ${typeof value}`;
       // `.trim()`, not `.length`. `z.string().min(1)` accepts `' '` while every
       // consumer treats a whitespace selector as absent and falls back to an
@@ -101,6 +102,8 @@ const selector = (name: string, description: string): PatternParam => ({
   kind: 'selector',
   description,
 });
+const text = (name: string, description: string): PatternParam => ({ name, kind: 'text', description });
+
 
 /** Reader for a `selector` param, validated on the way out. */
 const sel = (params: PatternParams, name: string): string =>
@@ -110,7 +113,31 @@ const sel = (params: PatternParams, name: string): string =>
 const cnt = (params: PatternParams, name: string): number =>
   readParam(params, { name, kind: 'count', description: '' }) as number;
 
+
 export const PATTERNS: readonly PatternTemplate[] = [
+  {
+    name: 'navigation-landmark-name',
+    description: 'A declared navigation landmark exposes its required accessible name.',
+    wcagSc: '4.1.2', level: 'A', scope: 'component',
+    params: [selector('navigation', 'The navigation landmark'), text('name', 'The required accessible name')],
+    targetParam: 'navigation',
+    build: (p) => [
+      { kind: 'dom', id: 'one-navigation', selector: sel(p, 'navigation'), expect: { count: 1 } },
+      { kind: 'ax-node', id: 'navigation-name', selector: sel(p, 'navigation'), expect: { role: 'navigation', name: txt(p, 'name') }, mustExist: true },
+    ],
+  },
+  {
+    name: 'declared-decorative-icon-hidden',
+    description: 'Explicitly declared decorative icon wrappers are aria-hidden while their named checkbox remains exposed.',
+    wcagSc: '1.1.1', level: 'A', scope: 'component',
+    params: [selector('icon', 'The explicitly declared decorative icon wrapper'), selector('control', 'The checkbox which must remain exposed'), text('name', 'The checkbox accessible name')],
+    targetParam: 'control',
+    build: (p) => [
+      { kind: 'dom', id: 'icon-hidden', selector: sel(p, 'icon'), expect: { count: 1, attributePresent: { 'aria-hidden': 'true' } } },
+      { kind: 'dom', id: 'one-control', selector: sel(p, 'control'), expect: { count: 1 } },
+      { kind: 'ax-node', id: 'control-exposed', selector: sel(p, 'control'), expect: { role: 'checkbox', name: txt(p, 'name') }, mustExist: true },
+    ],
+  },
   // ---- composites (DMSMVR-5055, -5110, -5192) --------------------------------
   {
     name: 'composite-arrow-traversal',
@@ -158,6 +185,24 @@ export const PATTERNS: readonly PatternTemplate[] = [
   },
 
   // ---- focus management (DMSMVR-4195, -4584) ---------------------------------
+  {
+    name: 'focus-moves-to-destination-on-open',
+    description: 'Opening a region waits for rendered content and focuses the exact declared destination inside it.',
+    wcagSc: '2.4.3',
+    level: 'A',
+    scope: 'component',
+    params: [
+      selector('trigger', 'The control that opens the region'),
+      selector('region', 'The region that opens'),
+      selector('ready', 'Visible marker after the opening transition and content render'),
+      selector('destination', 'The exact heading or control inside the region that must receive focus'),
+    ],
+    targetParam: 'region',
+    build: (p) => [{
+      kind: 'behavior', id: 'opens', scenario: 'focus-moves-into-region-on-open',
+      params: { trigger: sel(p, 'trigger'), region: sel(p, 'region'), ready: sel(p, 'ready'), destination: sel(p, 'destination') },
+    }],
+  },
   {
     name: 'focus-moves-into-region-on-open',
     description:
@@ -240,6 +285,169 @@ export const PATTERNS: readonly PatternTemplate[] = [
         id: 'restore',
         scenario: 'focus-returns-to-invoker',
         params: { invoker: sel(p, 'invoker'), target: sel(p, 'dialog') },
+      },
+    ],
+  },
+
+  {
+    name: 'escape-navigates-parent',
+    description:
+      'From an open child navigation level, Escape returns to the immediately preceding panel, keeps the flyout open, hides child-only content, and focuses the declared parent destination.',
+    wcagSc: '2.4.3',
+    level: 'A',
+    scope: 'component',
+    params: [
+      selector('invoker', 'The unique root control that opens the closed navigation panel'),
+      selector('childInvoker', 'The unique parent-panel control that opens the child level'),
+      selector('panel', 'The one flyout panel that must remain visible'),
+      selector('parentMarker', 'The unique visible control proving the immediate parent panel'),
+      selector('childMarker', 'The unique child-only control that must become absent or hidden'),
+      selector('destination', 'The exact parent-panel control that must receive focus'),
+      text('parentText', 'The normalized parent-panel title or marker text'),
+      text('childText', 'The normalized child-panel title or marker text'),
+      text('destinationText', 'The normalized text of the exact focused destination'),
+    ],
+    targetParam: 'panel',
+    build: (p) => [{
+      kind: 'behavior', id: 'escape-parent', scenario: 'escape-navigates-parent', params: {
+        invoker: sel(p, 'invoker'), childInvoker: sel(p, 'childInvoker'), panel: sel(p, 'panel'),
+        parentMarker: sel(p, 'parentMarker'), childMarker: sel(p, 'childMarker'), destination: sel(p, 'destination'),
+        parentText: txt(p, 'parentText'), childText: txt(p, 'childText'), destinationText: txt(p, 'destinationText'),
+      },
+    }],
+  },
+  {
+    // Deliberately separate from dialog-focus-management. Focus containment is
+    // reusable generic modal behaviour; preserving a caller's edit/navigation
+    // state is a cancellation contract and must name what is observed.
+    name: 'dialog-cancellation-preserves-state',
+    description:
+      'Escape cancels a dialog, preserves declared edited data and navigation state, restores focus to its invoker, and permits a safe reopen.',
+    wcagSc: '2.4.3',
+    level: 'A',
+    scope: 'component',
+    params: [
+      selector('invoker', 'The control that opens the dialog and must regain focus'),
+      selector('dialog', 'The dialog cancelled by Escape'),
+      selector('data', 'The observable edited value that must survive cancellation'),
+      selector('navigation', 'The observable navigation state that must survive cancellation'),
+    ],
+    // Cancellation owns opening a conditionally mounted dialog. Scope the
+    // compiled spec to the persistent invoker so readiness/setup and baseline
+    // scans do not demand a dialog that correctly does not exist while closed.
+    targetParam: 'invoker',
+    build: (p) => [
+      {
+        kind: 'behavior',
+        id: 'cancel-preserves-state',
+        scenario: 'escape-cancels-dialog-preserving-state',
+        params: {
+          invoker: sel(p, 'invoker'),
+          dialog: sel(p, 'dialog'),
+          data: sel(p, 'data'),
+          navigation: sel(p, 'navigation'),
+        },
+      },
+    ],
+  },
+
+  // ---- form section navigation ------------------------------------------------
+  // Separate keys make the initial panel state part of the compiled contract.
+  // A test run against an already-open panel cannot certify the collapsed path,
+  // and vice versa; callers choose the matching story/fixture deliberately.
+  {
+    name: 'section-navigation-collapsed',
+    description:
+      'A section navigation control opens an initially collapsed form section, moves focus to its declared destination, and reaches that section’s first field by Tab.',
+    wcagSc: '2.4.3',
+    level: 'A',
+    scope: 'component',
+    params: [
+      selector('navControl', 'The explicit section navigation control'),
+      selector('section', 'The target form section'),
+      selector('panel', 'The target section panel'),
+      selector('destination', 'The collapse button or independent heading receiving focus'),
+      selector('firstField', 'The target section’s first eligible field'),
+      selector('collapse', 'The button that controls the target panel'),
+    ],
+    targetParam: 'section',
+    build: (p) => [
+      {
+        kind: 'behavior',
+        id: 'navigate-collapsed',
+        scenario: 'section-navigation-to-collapsible-section',
+        params: {
+          navControl: sel(p, 'navControl'),
+          section: sel(p, 'section'),
+          panel: sel(p, 'panel'),
+          destination: sel(p, 'destination'),
+          firstField: sel(p, 'firstField'),
+          collapse: sel(p, 'collapse'),
+          initialState: 'collapsed',
+        },
+      },
+    ],
+  },
+  {
+    name: 'section-navigation-expanded',
+    description:
+      'A section navigation control reaches an initially expanded collapsible form section without losing the declared focus destination or first field.',
+    wcagSc: '2.4.3',
+    level: 'A',
+    scope: 'component',
+    params: [
+      selector('navControl', 'The explicit section navigation control'),
+      selector('section', 'The target form section'),
+      selector('panel', 'The target section panel'),
+      selector('destination', 'The collapse button or independent heading receiving focus'),
+      selector('firstField', 'The target section’s first eligible field'),
+      selector('collapse', 'The button that controls the target panel'),
+    ],
+    targetParam: 'section',
+    build: (p) => [
+      {
+        kind: 'behavior',
+        id: 'navigate-expanded',
+        scenario: 'section-navigation-to-collapsible-section',
+        params: {
+          navControl: sel(p, 'navControl'),
+          section: sel(p, 'section'),
+          panel: sel(p, 'panel'),
+          destination: sel(p, 'destination'),
+          firstField: sel(p, 'firstField'),
+          collapse: sel(p, 'collapse'),
+          initialState: 'expanded',
+        },
+      },
+    ],
+  },
+  {
+    name: 'section-navigation-static',
+    description:
+      'A section navigation control reaches a non-collapsible form section’s independent heading and first eligible field.',
+    wcagSc: '2.4.3',
+    level: 'A',
+    scope: 'component',
+    params: [
+      selector('navControl', 'The explicit section navigation control'),
+      selector('section', 'The target non-collapsible form section'),
+      selector('panel', 'The visible panel in the target section'),
+      selector('destination', 'The independent heading receiving focus'),
+      selector('firstField', 'The target section’s first eligible field'),
+    ],
+    targetParam: 'section',
+    build: (p) => [
+      {
+        kind: 'behavior',
+        id: 'navigate-static',
+        scenario: 'section-navigation-to-static-section',
+        params: {
+          navControl: sel(p, 'navControl'),
+          section: sel(p, 'section'),
+          panel: sel(p, 'panel'),
+          destination: sel(p, 'destination'),
+          firstField: sel(p, 'firstField'),
+        },
       },
     ],
   },
@@ -422,3 +630,4 @@ export function hasPattern(name: string): boolean {
 export function listPatterns(): readonly PatternTemplate[] {
   return PATTERNS;
 }
+const txt = (params: PatternParams, name: string): string => readParam(params, text(name, '')) as string;

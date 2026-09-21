@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "method": "host-test/jsdom/actual-historical-components",
+  "nativeReader": "unmeasured",
+  "targetRepo": "/Users/Shared/sv-kubernetes/containers/sv-mosaic",
+  "scratch": "/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-iXiWbA",
+  "runs": [
+    {
+      "pr": 1002,
+      "ticket": "MOS-1929",
+      "phase": "corrected",
+      "revision": "8fa0a3596f544aa596def8a20eb63cd755885458",
+      "sourceTree": "2cd7169b646c3086dcbdb0cf447278b1cb250e9d",
+      "sourceFingerprint": "5e198181bb135ad47396a4cbe0f030620d3adceec6525bb8eabe2919ddd1d3f1",
+      "lockfileSha256": "ca0ba4baaa491cd26152f23c30d656059d9608bc9905514ce0c6e7df4ca71a46",
+      "recipeIdentity": "1b875b0160eff4d18ccc7f07d702bf488104664fa33df9e4de4a4263bcd484ee",
+      "testSourceRevision": "8fa0a3596f544aa596def8a20eb63cd755885458",
+      "tests": [
+        {
+          "path": "components/Dialog/Dialog.test.tsx",
+          "sha256": "686c869f64e1fbcf5fc4a3333ccd3395846168de655d5d0eb31c0f5872e49b4e"
+        },
+        {
+          "path": "components/Form/Form.dialog.test.tsx",
+          "sha256": "e56ec3bff89cf1284a77170a9f49a387f0c77a683f4420c007b804d4af5b05ae"
+        },
+        {
+          "path": "components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "sha256": "4232d240ef0ff6a0ad0a85d9093599283eabf82483e0dc671e3675a2de692dc4"
+        },
+        {
+          "path": "components/Field/FormFieldMapCoordinates/MapCoordinates.test.tsx",
+          "sha256": "fec71c5b3c5b5ed9beea003e6d18b6a10e619d190edef9c4ed908d1fcca4a54d"
+        }
+      ],
+      "expected": "PASS",
+      "start": "2026-09-21T09:38:45.636Z",
+      "finish": "2026-09-21T09:38:47.233Z",
+      "exitCode": 1,
+      "verdict": "INCONCLUSIVE",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "assertions": [],
+      "log": "pr1002-corrected.log",
+      "report": "pr1002-corrected.vitest.json"
+    }
+  ]
+}

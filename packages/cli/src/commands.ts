@@ -52,8 +52,7 @@ import {
   type EngineName,
   type RunTicketInput,
 } from '@wcag-bot/mcp-server';
-import type { AssertionSpec, Substrate } from '@wcag-bot/assertion-spec';
-import { withReadinessSetup } from '@wcag-bot/assertion-spec';
+import { freezeAcceptanceTrust, type AssertionSpec, type Substrate } from '@wcag-bot/assertion-spec';
 import {
   collectLedgerStats,
   createLedgerSink,
@@ -117,7 +116,7 @@ export function parseArgs(argv: readonly string[]): Args {
 export const USAGE = `wcag — WCAG fix bot, from a terminal
 
   wcag keys [--json]
-      The 35-key namespace: 23 act:*, 9 pattern:*, 3 abstain:*.
+      The 39-key namespace: 23 act:*, 13 pattern:*, 3 abstain:*.
 
   wcag prompt [--ticket <file>]
       Print the classifier prompt — the exact text the MCP tool hands to the
@@ -176,6 +175,7 @@ export const USAGE = `wcag — WCAG fix bot, from a terminal
         WCAG_DRIVE_TARGET_REPO     absolute path to the ticket worktree
         WCAG_DRIVE_SPEC_PATH       compiled AssertionSpec JSON
         WCAG_DRIVE_ACCEPTED_PATH   JSON {key,target,asserts} the classifier accepted
+        WCAG_ACCEPTANCE_TRUST_PATH Operator-owned JSON pins for independent caller/reader artifacts
         WCAG_DRIVE_BASELINE_REF    the ref the defect must reproduce on
         WCAG_DRIVE_STORY           the storybook id the baseline arm loads
         WCAG_DRIVE_PERMISSION_MODE Claude write seat only: its --permission-mode
@@ -316,7 +316,7 @@ export async function cmdClassify(args: Args, io: Io, store = new SessionStore()
     io.out(
       p.abstained
         ? `ACCEPTED (abstention) — ${p.abstainKey}\n  ${p.reason}\n  An abstention is a correct answer; this ticket goes to a human.`
-        : `ACCEPTED — ${p.key}\n  params: ${JSON.stringify(p.params)}`,
+        : `ACCEPTED — ${p.key}\n  params: ${JSON.stringify(p.params)}\n  requirements: ${JSON.stringify(p.requirements)}`,
     );
   } else if (result.status === 'retry') {
     io.err(`UNREADABLE — ${result.reason}\n\n${result.retryInstruction}`);
@@ -371,7 +371,7 @@ async function cmdClassifyLive(args: Args, io: Io): Promise<number> {
     io.out(
       p.abstained
         ? `ACCEPTED (abstention) — ${p.abstainKey}\n  ${p.reason}\n  An abstention is a correct answer; this ticket goes to a human.`
-        : `ACCEPTED — ${p.key}\n  params: ${JSON.stringify(p.params)}`,
+        : `ACCEPTED — ${p.key}\n  params: ${JSON.stringify(p.params)}\n  requirements: ${JSON.stringify(p.requirements)}`,
     );
   } else if (result.status === 'model-failed') {
     const detail =
@@ -513,15 +513,7 @@ export async function cmdCompile(args: Args, io: Io): Promise<number> {
   }
 
   const compiled = compileSpec(input);
-  // A component spec with no readiness step races the dev server's compile of
-  // the story module, and the first gate then abstains about an element that
-  // had not mounted. `eval/mosaic/compile-spec.mjs` has emitted the step for
-  // this key all along; this command did not, and the two answers cost a
-  // `baseline-inconclusive` escalation on 2026-09-08. One answer now.
-  const result =
-    compiled.status === 'refused'
-      ? compiled
-      : { ...compiled, spec: withReadinessSetup(compiled.spec) };
+  const result = compiled;
   if (result.status === 'refused') {
     io.err(`REFUSED — ${result.reason}`);
     if (args.flags['json'] === 'true') io.out(JSON.stringify(result, null, 2));
@@ -586,8 +578,9 @@ export async function cmdVerify(args: Args, io: Io): Promise<number> {
     );
   }
   if (args.flags['json'] === 'true') {
-    io.out(JSON.stringify(r, null, 2));
+    io.out(JSON.stringify({ ...r, scope: result.scope, acceptance: result.acceptance }, null, 2));
   } else {
+    io.out(`scope: ${result.scope}; task acceptance: ${result.acceptance.disposition}`);
     io.out(`${r.verdict} — specId ${r.specId} (${r.durationMs}ms, ${result.engine}, ${result.url})`);
     for (const gate of Object.values(r.gates)) {
       io.out(`  ${gate.gate.padEnd(4)} ${gate.status.padEnd(12)} ${gate.assertions.length} assertion(s)`);
@@ -659,7 +652,10 @@ export async function cmdRun(args: Args, io: Io): Promise<number> {
 
   const tally: { written: number; failed: number; lastReason?: string } = { written: 0, failed: 0 };
   const fixerModule = args.flags['fixer'];
+  const trustPath = process.env['WCAG_ACCEPTANCE_TRUST_PATH']?.trim();
+  const acceptanceTrust = trustPath ? freezeAcceptanceTrust(JSON.parse(await readFile(resolvePath(trustPath), 'utf8'))) : undefined;
   const result = await runTicket(input, {
+    ...(acceptanceTrust ? { acceptanceTrust } : {}),
     ...(fixerModule ? { fixerModule } : {}),
     ...(ledger
       ? {
@@ -694,16 +690,17 @@ export async function cmdRun(args: Args, io: Io): Promise<number> {
   }
 
   if (args.flags['json'] === 'true') {
-    io.out(JSON.stringify(result.result, null, 2));
+    io.out(JSON.stringify({ scope: result.scope, acceptance: result.acceptance, result: result.result }, null, 2));
   } else {
-    io.out(renderRunResult(result.result));
+    io.out(`task acceptance: ${result.acceptance.disposition} — ${result.acceptance.reasons.join("; ")}`);
+    io.out(`narrow pipeline evidence: ${renderRunResult(result.result)}`);
     // Printed on **every** human-readable run, not behind a flag. §9's ladder is
     // a before/after claim about spend, and a claim nobody can read off an
     // ordinary run is one somebody will estimate instead.
     io.out(renderTelemetrySummary(telemetryOf(result.result), 'telemetry'));
   }
   const outcome = (result.result as { outcome?: { kind?: string } } | null)?.outcome?.kind;
-  if (outcome !== 'PR-READY') return 1;
+  if (outcome !== 'PR-READY' || !result.acceptance.ready) return 1;
   // The pipeline itself succeeded; a ledger write failure still turns that
   // success into a distinct, non-zero exit so `$?` cannot read success with
   // zero rows written (F3) — see the exit-code table at the top of this file.

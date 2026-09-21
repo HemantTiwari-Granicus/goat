@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><title>Declared semantics controls</title></head><body>
+<main>
+<nav id="nav" aria-label="Form sections"><a href="#field">Details</a></nav>
+<label id="wrapper"><input id="check" type="checkbox" aria-label="Green"><span id="icon" aria-hidden="true">□</span></label>
+<input id="field" aria-label="Details">
+</main>
+<script>
+const mode = new URLSearchParams(location.search).get('mode');
+if (mode === 'unnamed') document.querySelector('#nav').removeAttribute('aria-label');
+if (mode === 'wrong-name') document.querySelector('#nav').setAttribute('aria-label', 'Main');
+if (mode === 'duplicate') document.querySelector('main').append(document.querySelector('#nav').cloneNode(true));
+if (mode === 'icon-exposed') document.querySelector('#icon').removeAttribute('aria-hidden');
+if (mode === 'whole-control-hidden') document.querySelector('#wrapper').setAttribute('aria-hidden', 'true');
+if (mode === 'missing-icon') document.querySelector('#icon').remove();
+if (mode === 'missing-control') document.querySelector('#check').remove();
+</script></body></html>

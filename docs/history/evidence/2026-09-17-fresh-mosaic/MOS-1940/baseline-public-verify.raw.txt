@@ -1,0 +1,8 @@
+captured_at_utc=2026-09-17T09:01:07Z
+baseline_ref=bf402e0e7c023d0a5e1a820635d3337e3c7c5f96 worktree=/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-baseline
+command=pnpm exec wcag verify --spec compiled-spec.json --engine chromium --json
+INCONCLUSIVE (substrate) — locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('nav').first() to be visible[22m
+[2m    61 × locator resolved to hidden <nav class="sc-fPXMVh kioTPm">…</nav>[22m
+exit_code=3

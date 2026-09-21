@@ -1,0 +1,8 @@
+2026-09-17 native recovery observation
+
+- `content of last phrase` returned the nonempty phrase `Muting` (exit 0).
+- A cursor query returned nonempty text and bounds, but the cursor was on an
+  unrelated terminal/transcript surface. The text was intentionally not retained.
+- VoiceOver AppleScript transport therefore became available, but no selected
+  Safari document/control association was established.
+- Screenshot capture failed in this session, so no visual-caption claim is made.

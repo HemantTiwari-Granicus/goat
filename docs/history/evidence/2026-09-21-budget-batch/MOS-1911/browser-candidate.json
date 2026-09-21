@@ -1,0 +1,727 @@
+{
+  "observations": [
+    {
+      "step": "three-sections",
+      "url": "http://localhost:10061/iframe.html?id=components-form--playground&viewMode=story&args=showSections%3A3",
+      "navs": [
+        {
+          "name": "Form sections",
+          "text": "Section 1Section 2Section 3"
+        }
+      ],
+      "checkboxes": [
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": null,
+          "hidden": false,
+          "iconHidden": null
+        }
+      ],
+      "drawers": 0,
+      "activeTag": "BODY",
+      "activeText": "Name\n        Description\n        Default\n        Control \n      \n    \n    \n     ",
+      "activeLabel": null
+    },
+    {
+      "step": "section-activation",
+      "url": "http://localhost:10061/iframe.html?id=components-form--playground&viewMode=story&args=showSections%3A3",
+      "navs": [
+        {
+          "name": "Form sections",
+          "text": "Section 1Section 2Section 3"
+        }
+      ],
+      "checkboxes": [
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": null,
+          "hidden": false,
+          "iconHidden": null
+        }
+      ],
+      "drawers": 0,
+      "activeTag": "BUTTON",
+      "activeText": "Section 1",
+      "activeLabel": null
+    },
+    {
+      "step": "single-section-no-nav",
+      "url": "http://localhost:10061/iframe.html?id=components-form--playground&viewMode=story&args=showSections%3A1",
+      "navs": [],
+      "checkboxes": [
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        },
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        }
+      ],
+      "drawers": 0,
+      "activeTag": "BODY",
+      "activeText": "Name\n        Description\n        Default\n        Control \n      \n    \n    \n     ",
+      "activeLabel": null
+    },
+    {
+      "step": "standalone-omitted-label",
+      "url": "http://localhost:10061/iframe.html?id=components-sidenav--playground&viewMode=story",
+      "navs": [
+        {
+          "name": null,
+          "text": "HomeAccountsGalleryVisitorsSitemapSV Link - StandardSV Link - CustomGoogleGoogle (New Tab)AssetsMap PublisherDynamic ContentTasks10DocumentsNotes00"
+        }
+      ],
+      "checkboxes": [],
+      "drawers": 0,
+      "activeTag": "BODY",
+      "activeText": "Name\n        Description\n        Default\n        Control \n      \n    \n    \n     ",
+      "activeLabel": null
+    }
+  ]
+}

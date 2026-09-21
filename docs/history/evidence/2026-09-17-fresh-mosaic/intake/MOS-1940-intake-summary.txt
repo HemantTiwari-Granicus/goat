@@ -1,0 +1,4 @@
+captured_at_utc=2026-09-17T08:26:50Z
+This is a derived intake summary. The verbatim live issue-view output is MOS-1940-issue-view.raw.txt.
+Current remote default base: origin/develop bf402e0e7c023d0a5e1a820635d3337e3c7c5f96.
+Freshness searches returned zero matching GOAT evidence, Mosaic history/ref/worktree, and GitHub PR/issue/commit results for MOS-1940.

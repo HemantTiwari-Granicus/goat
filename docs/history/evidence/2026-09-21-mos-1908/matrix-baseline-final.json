@@ -1,0 +1,48 @@
+{
+  "observations": [
+    {
+      "step": "pointer-open",
+      "heading": "Drawer Form",
+      "headingFocused": false,
+      "activeTag": "DIV",
+      "activeLabel": null,
+      "role": "dialog",
+      "modal": "true",
+      "count": 1
+    },
+    {
+      "step": "keyboard-progression",
+      "heading": "Drawer Form",
+      "headingFocused": false,
+      "activeTag": "BUTTON",
+      "activeLabel": "Go back",
+      "role": "dialog",
+      "modal": "true",
+      "count": 1
+    },
+    {
+      "step": "cancel-returns-to-add",
+      "headingFocused": false,
+      "activeTag": "BUTTON",
+      "activeLabel": "Add",
+      "count": 0
+    },
+    {
+      "step": "keyboard-open",
+      "heading": "Drawer Form",
+      "headingFocused": false,
+      "activeTag": "DIV",
+      "activeLabel": null,
+      "role": "dialog",
+      "modal": "true",
+      "count": 1
+    },
+    {
+      "step": "final-close",
+      "headingFocused": false,
+      "activeTag": "BUTTON",
+      "activeLabel": "Add",
+      "count": 0
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "buildSha256": "f43e31f9e202996435fd2e0f48b4176c2015655155c06a9e4e88cb8248aa4980",
+  "buildSha256After": "f43e31f9e202996435fd2e0f48b4176c2015655155c06a9e4e88cb8248aa4980",
+  "identity": {
+    "moduleUrl": "http://localhost:10051/@fs/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1908-focus-on-open/packages/mosaic/dist/esm/components/Drawers/Drawers.js?t=1789988879855",
+    "reactUrl": "http://localhost:10051/node_modules/.cache/storybook/0939e341e12a677cbc7f1a0a4ae041731c83c13040a10157ca27fb27733d5857/sb-vite/deps/react.js?v=319ef53d",
+    "ready": true
+  },
+  "observations": [
+    {
+      "mode": "heading",
+      "tag": "H1",
+      "control": "heading",
+      "paper": false,
+      "inside": true,
+      "text": "Control heading",
+      "role": "dialog",
+      "modal": "true"
+    },
+    {
+      "mode": "control",
+      "tag": "BUTTON",
+      "control": "button",
+      "paper": false,
+      "inside": true,
+      "text": "First control",
+      "role": "dialog",
+      "modal": "true"
+    },
+    {
+      "mode": "empty",
+      "tag": "DIV",
+      "control": null,
+      "paper": true,
+      "inside": true,
+      "text": "",
+      "role": "dialog",
+      "modal": "true"
+    },
+    {
+      "mode": "hidden-heading",
+      "tag": "BUTTON",
+      "control": "button",
+      "paper": false,
+      "inside": true,
+      "text": "Visible control",
+      "role": "dialog",
+      "modal": "true"
+    },
+    {
+      "mode": "disabled-fieldset",
+      "tag": "BUTTON",
+      "control": "button",
+      "paper": false,
+      "inside": true,
+      "text": "Enabled control",
+      "role": "dialog",
+      "modal": "true"
+    },
+    {
+      "mode": "disabled-tabindex",
+      "tag": "BUTTON",
+      "control": "button",
+      "paper": false,
+      "inside": true,
+      "text": "Enabled control",
+      "role": "dialog",
+      "modal": "true"
+    },
+    {
+      "mode": "deliberate-autofocus",
+      "tag": "INPUT",
+      "control": "input",
+      "paper": false,
+      "inside": true,
+      "text": "",
+      "role": "dialog",
+      "modal": "true"
+    },
+    {
+      "mode": "async",
+      "tag": "DIV",
+      "control": null,
+      "paper": true,
+      "inside": true,
+      "text": "",
+      "role": "dialog",
+      "modal": "true"
+    }
+  ]
+}

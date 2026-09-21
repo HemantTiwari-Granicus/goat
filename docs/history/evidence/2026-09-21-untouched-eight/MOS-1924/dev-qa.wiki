@@ -1,0 +1,31 @@
+h3. Setup
+* Draft PR: https://github.com/simpleviewinc/sv-mosaic/pull/1015
+* Branch: {{MOS-1924-date-focus}}
+{code:bash}
+git fetch fork MOS-1924-date-focus
+git checkout MOS-1924-date-focus
+pnpm install --frozen-lockfile
+pnpm host:dev
+{code}
+
+h3. Steps
+# Open Storybook > FormFields > FormFieldDateField > Playground.
+# Open the date picker and switch to year view.
+# Use arrow keys and Enter to choose a year.
+# Confirm focus is visibly placed on the active day in the day grid.
+# Confirm arrow keys immediately move between days.
+# Repeat the selection with Space.
+
+h3. Regression
+* Mouse year selection and direct date entry remain unchanged.
+* Closing the picker still produces one blur notification.
+* Escape and Tab retain their existing behavior.
+
+h3. Tests
+* 6 focused DatePicker tests passed.
+* Mosaic ESM/CJS and Storybook builds passed.
+* Browser check selected focused year 2026 and observed focus on day 21, role {{gridcell}}, {{tabindex="0"}}.
+* AppleScript VoiceOver launch was attempted; the unattended host returned error -1728 before cursor capture, so native speech remains for DevQA.
+
+h3. Highest risk
+* MUI transition timing varies by browser; repeat the year-to-day focus handoff in Safari.

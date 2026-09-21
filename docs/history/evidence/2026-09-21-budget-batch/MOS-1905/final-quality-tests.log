@@ -1,0 +1,281 @@
+▲ [WARNING] Cannot find base config file "@tsconfig/node20/tsconfig.json" [tsconfig.json]
+
+    ../../../../../jsconfig.json:2:12:
+      2 │   "extends": "@tsconfig/node20/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+ RUN  v4.0.18 /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic
+
+
+> @simpleview/sv-mosaic@46.1.0 lint /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic
+> eslint .
+
+
+> @simpleview/sv-mosaic@46.1.0 types /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic
+> tsc --noEmit
+
+ ✓ src/__tests__/components/Drawers/Drawers.test.tsx (7 tests) 1888ms
+     ✓ should remove the draw from the render entirely once the exiting animation has finished  520ms
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/__tests__/components/Field/FormFieldMatrix/FormFieldMatrix.test.tsx
+  121:3  warning  React Hook useMemo has a missing dependency: 'addRow'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/__tests__/components/Field/FormFieldNumberTable/FormFieldNumberTable.test.tsx
+  51:3  warning  React Hook useMemo has missing dependencies: 'displaySumColumn', 'displaySumRow', and 'useNumberFormatter'. Either include them or remove the dependency array. Outer scope values like 'mockNumberTableData' aren't valid dependencies because mutating them doesn't re-render the component  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/__tests__/components/Field/FormFieldTestType.tsx
+  7:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  7:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  7:50  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/__tests__/transforms/column_transforms.test.tsx
+  89:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/__tests__/utils/array/arrayDifference.test.ts
+  6:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  7:11  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  8:16  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  8:29  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  9:11  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/__tests__/utils/dataViewTools.test.ts
+   18:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   30:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   45:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   48:25  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   88:48  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   97:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  135:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/__tests__/utils/object/isPlainObject.test.ts
+  7:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Chip/ChipTypes.tsx
+  22:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  26:22  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Content/Content.tsx
+  61:5  warning  React Hook useMemo has a missing dependency: 'columns'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/DataView/DataViewDisplayGrid/DataViewDisplayGridTypes.ts
+  13:24  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/DataView/DataViewDisplayGridSortControl/DataViewDisplayGridSortControl.tsx
+  39:5  warning  React Hook useCallback has a missing dependency: 'props'. Either include it or remove the dependency array. However, 'props' will change when *any* prop changes, so the preferred fix is to destructure the 'props' object outside of the useCallback call and refer to those specific props inside useCallback  react-hooks/exhaustive-deps
+  48:5  warning  React Hook useCallback has a missing dependency: 'props'. Either include it or remove the dependency array. However, 'props' will change when *any* prop changes, so the preferred fix is to destructure the 'props' object outside of the useCallback call and refer to those specific props inside useCallback  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/DataView/DataViewLimit/DataViewControlLimit.tsx
+  16:5  warning  React Hook useCallback has a missing dependency: 'props'. Either include it or remove the dependency array. However, 'props' will change when *any* prop changes, so the preferred fix is to destructure the 'props' object outside of the useCallback call and refer to those specific props inside useCallback  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/DataView/DataViewTr/DataViewTrTypes.ts
+  15:23  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/DataView/example/MultiSelectHelper.ts
+  33:33  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/DataViewFilterDate/DataViewFilterDateDropdownContent.tsx
+   97:5  warning  React Hook useCallback has a missing dependency: 'props'. Either include it or remove the dependency array. However, 'props' will change when *any* prop changes, so the preferred fix is to destructure the 'props' object outside of the useCallback call and refer to those specific props inside useCallback  react-hooks/exhaustive-deps
+  123:5  warning  React Hook useCallback has a missing dependency: 'props'. Either include it or remove the dependency array. However, 'props' will change when *any* prop changes, so the preferred fix is to destructure the 'props' object outside of the useCallback call and refer to those specific props inside useCallback  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/DataViewFilterMultiselect/DataViewFilterMultiselect.tsx
+  46:5  warning  React Hook useEffect has missing dependencies: 'props.args' and 'value'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/DataViewFilterMultiselect/DataViewFilterMultiselectTypes.ts
+   8:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  29:20  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  29:34  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  29:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/DataViewFilterSingleSelect/DataViewFilterSingleSelect.tsx
+  37:5  warning  React Hook useEffect has missing dependencies: 'props.args', 'state', and 'value'. Either include them or remove the dependency array. You can also do a functional update 'setState(s => ...)' if you only need 'state' in the 'setState' call  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/DataViewFilterText/DataViewFilterText.tsx
+  48:5  warning  React Hook useMemo has a missing dependency: 'props'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/DataViewFilterText/DataViewFilterTextTypes.ts
+  12:21  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/DataViewPrimaryFilter/DataViewPrimaryFilterTypes.ts
+  10:17  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Downloader/Downloader.tsx
+  27:5  warning  React Hook useCallback has a missing dependency: 'url'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Drawer/Drawer.tsx
+  44:5  warning  React Hook useEffect has a missing dependency: 'state'. Either include it or remove the dependency array. You can also do a functional update 'setState(s => ...)' if you only need 'state' in the 'setState' call  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Field/FieldTypes.tsx
+   28:39   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   28:48   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   28:57   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   41:56   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   45:16   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   66:13   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  115:41   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  123:25   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  185:27   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  185:135  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  202:22   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  206:24   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  231:53   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  231:105  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  259:35   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  259:43   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  260:35   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  260:43   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  271:65   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  271:85   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Field/FormFieldAddress/AddressAutocomplete/AddressAutocompleteTypes.ts
+  9:20  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Field/FormFieldAddress/AddressDrawer/AddressDrawer.tsx
+  51:72  warning  Unexpected any. Specify a different type                                                                                 @typescript-eslint/no-explicit-any
+  52:5   warning  React Hook useEffect has a missing dependency: 'handleUnsavedChanges'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Field/FormFieldAdvancedSelection/FormFieldAdvancedSelection.tsx
+  67:5  warning  React Hook useCallback has a missing dependency: 'onBlur'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Field/FormFieldCode/FormFieldCodeTypes.tsx
+  152:71  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Field/FormFieldColor/FormFieldColor.tsx
+  22:7  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Field/FormFieldGroup/FormFieldGroupTypes.ts
+  10:40  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Field/FormFieldMapCoordinates/FormFieldMapCoordinates.tsx
+  102:5  warning  React Hook useMemo has a missing dependency: 'removeLocation'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Field/FormFieldMapCoordinates/Map/MarkerFollower.tsx
+  55:5  warning  React Hook useEffect has missing dependencies: 'focusZoom', 'initialCenter', and 'shouldPanRef'. Either include them or remove the dependency array. Mutable values like 'shouldPanRef.current' aren't valid dependencies because mutating them doesn't re-render the component  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Field/FormFieldMapCoordinates/MapCoordinatesDrawer/MapCoordinatesDrawer.tsx
+  124:5  warning  React Hook useEffect has a missing dependency: 'setFieldValue'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Field/FormFieldNumberTable/FormFieldNumberTable.tsx
+   75:5   warning  React Hook useEffect has missing dependencies: 'displaySumColumn', 'inputSettings.columns', and 'inputSettings.rows'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  136:24  warning  Unexpected any. Specify a different type                                                                                                                                  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Field/FormFieldTextEditor/FormFieldTextEditorTypes.tsx
+  157:24  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Field/FormFieldTextEditor/NodeForm/NodeForm.tsx
+  17:11  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/FieldWrapper/FieldWrapper.tsx
+  33:32  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  49:31  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  74:47  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Form/Field/Field.tsx
+  50:39  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  50:53  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Form/FormTypes.tsx
+  28:37  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  51:47  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  51:75  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  53:47  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  53:75  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Form/useForm/types.ts
+   17:9    warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   18:18   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   49:21   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   50:29   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   84:64   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   86:48   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   87:46   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   92:23   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  183:77   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  183:88   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  183:126  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  183:137  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  208:29   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  209:21   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  231:28   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  250:9    warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  251:21   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  252:11   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  253:17   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  254:29   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  258:56   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Form/useForm/utils/getFieldValue.ts
+  12:9   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  36:60  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  36:80  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Title/TitleWrapperTypes.ts
+  7:31  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/components/Typography/Typography.tsx
+  50:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/transforms/column_transforms.tsx
+  110:56  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/utils/JSONDB.ts
+  13:23  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/utils/array/toggle.ts
+  4:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/utils/form/cleanValue.ts
+  3:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/utils/form/defaultHasValue.ts
+  1:46  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  1:66  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/utils/form/defaultValueTransform.ts
+  3:48  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  7:48  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/utils/form/validators.ts
+   90:33   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   90:59   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   90:74   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   90:94   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   90:126  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  144:62   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  144:91   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  165:58   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  191:40   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  191:48   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  191:110  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  215:58   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  254:61   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  278:43   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  278:67   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  278:82   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  278:102  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  297:43   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  297:67   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  297:82   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  297:102  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/utils/hooks/useMosaicSettings.ts
+  20:54  warning  React Hook useMemo has a missing dependency: 'i18nNamespace'. Either include it or remove the dependency array                                   react-hooks/exhaustive-deps
+  31:5   warning  React Hook useMemo has missing dependencies: 'i18nInitialLocale', 'i18nNamespace', and 'ns'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1905-budget/packages/mosaic/src/utils/hooks/useWhatChanged.ts
+  4:54  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  8:48  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  8:62  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+✖ 145 problems (0 errors, 145 warnings)
+
+ ✓ src/__tests__/quality/linter.test.ts (1 test) 2527ms
+     ✓ Run linter to check code style  2527ms
+ ✓ src/__tests__/quality/types.test.ts (1 test) 7196ms
+     ✓ Check types  7196ms
+
+ Test Files  3 passed (3)
+      Tests  9 passed (9)
+   Start at  19:38:51
+   Duration  7.57s (transform 60ms, setup 177ms, import 230ms, tests 11.61s, environment 615ms)
+

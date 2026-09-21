@@ -1,0 +1,28 @@
+h3. Setup
+
+Draft PR: https://github.com/simpleviewinc/sv-mosaic/pull/1006
+Branch: MOS-1904-icon-hidden-budget
+{code}pnpm install --frozen-lockfile
+pnpm --filter @simpleview/sv-mosaic build:esm
+pnpm --filter @simpleview/sv-mosaic-storybook exec storybook dev -p 10062 --no-open{code}
+
+h3. Steps
+
+# Components/Checkbox -> Playground. Inspect the span immediately after input[type="checkbox"]: it has aria-hidden="true". The input and outer checkbox root must have no aria-hidden ancestor.
+# Turn Controlled off. Click Example: it becomes checked. Press Space: it becomes unchecked. Confirm the native checkbox stays named Example.
+# With Controlled on, test Checked, Indeterminate, and Disabled individually. The decorative wrapper stays hidden in every state; the native input remains exposed with its state.
+# With VoiceOver/Safari, focus and toggle the checkbox. Expect its name/state without separate decorative-icon announcements. Native Safari 27 / VoiceOver 10 AppleScript activation confirmed checked/unchecked state announcements on baseline and candidate. The reported redundant decorative-icon announcement did not reproduce in this environment; the sample confirms operability, not a before/after speech fix.
+
+h3. Regression
+
+CheckboxList, FormFieldCheckbox and DataView selection inherit CheckboxIcon. Check their label, selection and disabled behavior. Do not hide the checkbox root or visible label as part of this ticket; duplicate-label behavior is separately tracked by MOS-1906.
+
+h3. Tests
+
+725 unit tests passed, 18 skipped, including lint and type quality checks. ESM build and diff hygiene passed. Chromium and WebKit target assertions passed. Browser state and pointer/Space checks above passed. No unit test added for the single attribute change.
+GOAT reproduced the missing baseline attribute and observed the candidate fix. Whole-ticket acceptance remains PARTIAL. Its regression scan reports two new region findings: the baseline reports the unlandmarked Storybook root, while the candidate reports the existing input and label separately. This appears to be changed reporting of the existing layout issue, but the regression result remains unresolved; the acceptance manifest is also absent. No whole-ticket QE pass is claimed.
+One Codex GPT-5.6 Luna call: estimated $0.0176 standard / $0.0335 conservative long-context. Estimates exclude operator-session and historical usage; not measured billing.
+
+h3. Highest risk
+
+Hiding an ancestor of the input would remove the whole checkbox from assistive technology. Verify the attribute stays on the decorative sibling only, then review the original affected application with its supported assistive technology.

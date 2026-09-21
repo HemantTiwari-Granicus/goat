@@ -1,0 +1,39 @@
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/a11y-verify
+
+ ❯ test/adversarial-round12.test.ts (11 tests | 1 failed) 181079ms
+   ✓ gate order is what the declarations imply — by observation, not by reading them > runs every read-only gate before every mutating one, whatever order it is given 222ms
+   ✓ gate order is what the declarations imply — by observation, not by reading them > a gate that declares read-only leaves the page byte-identical 266ms
+   ✓ an assertion only CDP can decide never passes on the snapshot route > does not PASS when G2b abstains and G2a reports on the same assertion 10ms
+   ✓ an assertion only CDP can decide never passes on the snapshot route > a definite FAIL from either gate still stands — abstention must not suppress evidence 2ms
+   ✓ an assertion only CDP can decide never passes on the snapshot route > the spec schema refuses two assertions sharing an id, which is what makes the merge safe 1ms
+   ✓ an assertion only CDP can decide never passes on the snapshot route > keeps a role failure that an unparseable namePattern would otherwise have eaten 2ms
+   ✓ an assertion only CDP can decide never passes on the snapshot route > keeps a role failure that a state abstention would otherwise have eaten 2ms
+   ✓ G3 reads every container the selector matches, not the first > FAILs when a later, decisively traversed region does not announce what the first one does 80ms
+   ✓ G3 reads every container the selector matches, not the first > stays INCONCLUSIVE for the original single-event unnamed-section shape 30ms
+   ✓ G3 reads every container the selector matches, not the first > still PASSes when every matching container announces it 101ms
+   × the substrate runs the engine it says it ran > does not hand back a firefox-labelled session running on chromium 180002ms
+     → Test timed out in 180000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/adversarial-round12.test.ts > the substrate runs the engine it says it ran > does not hand back a firefox-labelled session running on chromium
+Error: Test timed out in 180000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ test/adversarial-round12.test.ts:393:3
+    391| 
+    392| describe('the substrate runs the engine it says it ran', () => {
+    393|   it('does not hand back a firefox-labelled session running on chromiu…
+       |   ^
+    394|     // `#browser ??= ENGINES[engine].launch(…)` launched on the FIRST …
+    395|     // reused it forever, while `PageSession.engine` and `supportsCdp`…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  13:29:38
+   Duration  182.73s (transform 200ms, setup 0ms, collect 478ms, tests 181.08s, environment 0ms, prepare 48ms)
+

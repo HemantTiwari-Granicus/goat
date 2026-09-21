@@ -1,0 +1,2573 @@
+
+ RUN  v4.0.18 /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1001
+
+ ✓ packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx > Form section nav focus management > keeps focus on the nav control before activation is the failing state we're fixing 45ms
+ × packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx > Form section nav focus management > moves focus to the target section's heading when a section nav link is activated 39ms
+   → expected <button …(3)>…(2)</button> to be null
+ ✓ packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx > Form section nav focus management > moves focus to the target section's heading when a section nav link is activated via the keyboard 18ms
+ ✓ packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx > Form section nav focus management > moves focus when a section nav link is activated with Space 16ms
+ × packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx > Form section nav focus management > expands a collapsed section before moving focus to its heading 44ms
+   → Unable to find an accessible element with the role "button" and name `/^(Expand|Collapse) Section B$/`
+
+Here are the accessible roles:
+
+  form:
+
+  Name "Test Form":
+  [36m<div[39m
+    [33maria-busy[39m=[32m"false"[39m
+    [33maria-label[39m=[32m"Test Form"[39m
+    [33mclass[39m=[32m"sc-eldPxw kRgGTX Mos-Form"[39m
+    [33mdata-testid[39m=[32m"form-test-id"[39m
+    [33mrole[39m=[32m"form"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Test Form":
+  [36m<h1[39m
+    [33mclass[39m=[32m"sc-dLMFT gxPKRf"[39m
+    [33mtitle[39m=[32m"Test Form"[39m
+  [36m/>[39m
+
+  Name "Section A":
+  [36m<h3[39m
+    [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+    [33mid[39m=[32m"section-heading-_r_o_-section-a"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+    [33mtitle[39m=[32m"Section A"[39m
+  [36m/>[39m
+
+  Name "Section B":
+  [36m<h3[39m
+    [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+    [33mid[39m=[32m"section-heading-_r_o_-section-b"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+    [33mtitle[39m=[32m"Section B"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Section A":
+  [36m<button[39m
+    [33maria-controls[39m=[32m"section-panel-_r_o_-section-a"[39m
+    [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm NkSPJ"[39m
+    [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+  [36m/>[39m
+
+  Name "Section B":
+  [36m<button[39m
+    [33maria-controls[39m=[32m"section-panel-_r_o_-section-b"[39m
+    [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm jzDEnq"[39m
+    [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Field A":
+  [36m<input[39m
+    [33maria-invalid[39m=[32m"false"[39m
+    [33maria-label[39m=[32m"Field A"[39m
+    [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"[39m
+    [33mid[39m=[32m"fieldA-input"[39m
+    [33mtype[39m=[32m"text"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33maria-label[39m=[32m"Test Form"[39m
+      [33mclass[39m=[32m"sc-eldPxw kRgGTX Mos-Form"[39m
+      [33mdata-testid[39m=[32m"form-test-id"[39m
+      [33mrole[39m=[32m"form"[39m
+    [36m>[39m
+      [36m<form[39m
+        [33mautocomplete[39m=[32m"off"[39m
+        [33mclass[39m=[32m"sc-fPXMVh bvAoOK"[39m
+        [33mnovalidate[39m=[32m""[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sc-pKqrn ibFHuM"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-gvPdwM kzQfsD"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-djVXDY iKSPhu"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-fsvrbO cjWDVp"[39m
+              [36m>[39m
+                [36m<h1[39m
+                  [33mclass[39m=[32m"sc-dLMFT gxPKRf"[39m
+                  [33mtitle[39m=[32m"Test Form"[39m
+                [36m>[39m
+                  [0mTest Form[0m
+                [36m</h1>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-dBFDNt iorAWK"[39m
+            [36m/>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sc-ikkxIz ehsHoD form-primary"[39m
+        [36m>[39m
+          [36m<nav[39m
+            [33mclass[39m=[32m"sc-kpDqfp gVmFVc sc-dAbbOM WgpKD"[39m
+          [36m>[39m
+            [36m<ul[39m
+              [33mclass[39m=[32m"sc-dAlyuI ioQuqB"[39m
+              [33mdata-testid[39m=[32m"section-wrapper"[39m
+            [36m>[39m
+              [36m<li[39m
+                [33mclass[39m=[32m"sc-jlZhev izZqRJ"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33mclass[39m=[32m"sc-cwHptO cirCue"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"sc-jEACwF jZLXiM"[39m
+                  [36m>[39m
+                    [0mSection A[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+              [36m</li>[39m
+              [36m<li[39m
+                [33mclass[39m=[32m"sc-jlZhev izZqRJ"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33mclass[39m=[32m"sc-cwHptO cirCue"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"sc-jEACwF jZLXiM"[39m
+                  [36m>[39m
+                    [0mSection B[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+              [36m</li>[39m
+            [36m</ul>[39m
+          [36m</nav>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-gFqAkO jTeiec"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-djTQaG gMSEYX layout"[39m
+              [33mdata-testid[39m=[32m"form-layout-test-id"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-cWSHoS ivbUWJ"[39m
+                [33mdata-testid[39m=[32m"section-test-id"[39m
+                [33mid[39m=[32m"section-_r_o_-section-a"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-controls[39m=[32m"section-panel-_r_o_-section-a"[39m
+                  [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm NkSPJ"[39m
+                  [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-hmdomR sc-kOHTFy bLPMpm jLgThB"[39m
+                  [36m>[39m
+                    [36m<h3[39m
+                      [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+                      [33mid[39m=[32m"section-heading-_r_o_-section-a"[39m
+                      [33mtabindex[39m=[32m"-1"[39m
+                      [33mtitle[39m=[32m"Section A"[39m
+                    [36m>[39m
+                      [0mSection A[0m
+                    [36m</h3>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-hmdomR sc-dtInlp bLPMpm jpBrkb"[39m
+                  [36m>[39m
+                    [36m<svg[39m
+                      [33maria-hidden[39m=[32m"true"[39m
+                      [33mclass[39m=[32m"MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-1umw9bq-MuiSvgIcon-root"[39m
+                      [33mdata-testid[39m=[32m"ExpandLessIcon"[39m
+                      [33mfocusable[39m=[32m"false"[39m
+                      [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [36m>[39m
+                      [36m<path[39m
+                        [33md[39m=[32m"m12 8-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z"[39m
+                      [36m/>[39m
+                    [36m</svg>[39m
+                  [36m</div>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"MuiCollapse-root MuiCollapse-vertical MuiCollapse-entered css-qr6njo-MuiCollapse-root"[39m
+                  [33mstyle[39m=[32m"min-height: 0px;"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"MuiCollapse-wrapper MuiCollapse-vertical css-1x6hinx-MuiCollapse-wrapper"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"MuiCollapse-wrapperInner MuiCollapse-vertical css-1i4ywhz-MuiCollapse-wrapperInner"[39m
+                    [36m>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"sc-kOPcWA ipTOZp"[39m
+                        [33mid[39m=[32m"section-panel-_r_o_-section-a"[39m
+                      [36m>[39m
+                        [36m<p[39m
+                          [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+                        [36m>[39m
+                          [0mDescription for section A[0m
+                        [36m</p>[39m
+                        [36m<div[39m
+                          [33mclass[39m=[32m"sc-fatcLE giJJSc"[39m
+                        [36m>[39m
+                          [36m<div[39m
+                            [33mclass[39m=[32m"sc-lcIPJf dKYrmx Mos-FormRow"[39m
+                            [33mdata-layout[39m=[32m"row"[39m
+                          [36m>[39m
+                            [36m<div[39m
+                              [33mclass[39m=[32m"sc-kdBSHE elzSSP Mos-FormColumn"[39m
+                              [33mdata-layout[39m=[32m"column"[39m
+                            [36m>[39m
+                              [36m<div[39m
+                                [33maria-disabled[39m=[32m"false"[39m
+                                [33mclass[39m=[32m"sc-eyvILF bXdWVk Mos-Field Mos-Field--text"[39m
+                                [33mdata-testid[39m=[32m"field-test-id"[39m
+                                [33mid[39m=[32m"fieldA"[39m
+                              [36m>[39m
+                                [36m<div[39m
+                                  [33mclass[39m=[32m"sc-gfoqjU gnfOF"[39m
+                                [36m>[39m
+                                  [36m<div[39m
+                                    [33mclass[39m=[32m"sc-kbousD kshazU"[39m
+                                  [36m>[39m
+                                    [36m<div[39m
+                                      [33mclass[39m=[32m"sc-dBmztB fLWhEh"[39m
+                                    [36m>[39m
+                                      [36m<label[39m
+                                        [33mclass[39m=[32m"MuiFormLabel-root MuiInputLabel-root MuiInputLabel-animated MuiFormLabel-colorPrimary MuiInputLabel-root MuiInputLabel-animated sc-dkmUuy iJJjRD Mos-FieldLabel css-1tkmop-MuiFormLabel-root-MuiInputLabel-root"[39m
+                                        [33mdata-testid[39m=[32m"mos:Field:label:fieldA"[39m
+                                        [33mfor[39m=[32m"fieldA-input"[39m
+                                        [33mtitle[39m=[32m"Field A"[39m
+                                      [36m>[39m
+                                        [0mField A[0m
+                                      [36m</label>[39m
+                                    [36m</div>[39m
+                                    [36m<div[39m
+                                      [33mclass[39m=[32m"sc-sLsrW cbkNvJ Mos-FieldControl"[39m
+                                    [36m>[39m
+                                      [36m<div[39m
+                                        [33mclass[39m=[32m"MuiFormControl-root MuiTextField-root sc-tagGt iFBUxm css-1xp5r68-MuiFormControl-root-MuiTextField-root"[39m
+                                        [33mdata-testid[39m=[32m"form-field-text-test-id"[39m
+                                      [36m>[39m
+                                        [36m<div[39m
+                                          [33mclass[39m=[32m"MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary MuiInputBase-formControl css-quhxjy-MuiInputBase-root-MuiOutlinedInput-root"[39m
+                                        [36m>[39m
+                                          [36m<input[39m
+                                            [33maria-invalid[39m=[32m"false"[39m
+                                            [33maria-label[39m=[32m"Field A"[39m
+                                            [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"[39m
+                                            [33mid[39m=[32m"fieldA-input"[39m
+                                            [33mtype[39m=[32m"text"[39m
+                                            [33mvalue[39m=[32m""[39m
+                                          [36m/>[39m
+                                          [36m<fieldset[39m
+                                            [33maria-hidden[39m=[32m"true"[39m
+                                            [33mclass[39m=[32m"MuiOutlinedInput-notchedOutline css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline"[39m
+                                          [36m>[39m
+                                            [36m<legend[39m
+                                              [33mclass[39m=[32m"css-1nf2c5d-MuiNotchedOutlined-root"[39m
+                                            [36m>[39m
+                                              [36m<span[39m
+                                                [33maria-hidden[39m=[32m"true"[39m
+                                                [33mclass[39m=[32m"notranslate"[39m
+                                              [36m>[39m
+                                                [0m​[0m
+                                              [36m</span>[39m
+                                            [36m</legend>[39m
+                                          [36m</fieldset>[39m
+                                        [36m</div>[39m
+                                      [36m</div>[39m
+                                    [36m</div>[39m
+                                  [36m</div>[39m
+                                [36m</div>[39m
+                              [36m</div>[39m
+                            [36m</div>[39m
+                          [36m</div>[39m
+                        [36m</div>[39m
+                      [36m</div>[39m
+                    [36m</div>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-cWSHoS hKzaAo"[39m
+                [33mdata-testid[39m=[32m"section-test-id"[39m
+                [33mid[39m=[32m"section-_r_o_-section-b"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-controls[39m=[32m"section-panel-_r_o_-section-b"[39m
+                  [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm jzDEnq"[39m
+                  [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-hmdomR sc-kOHTFy bLPMpm jLgThB"[39m
+                  [36m>[39m
+                    [36m<h3[39m
+                      [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+                      [33mid[39m=[32m"section-heading-_r_o_-section-b"[39m
+                      [33mtabindex[39m=[32m"-1"[39m
+                      [33mtitle[39m=[32m"Section B"[39m
+                    [36m>[39m
+                      [0mSection B[0m
+                    [36m</h3>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-hmdomR sc-dtInlp bLPMpm jpBrkb"[39m
+                  [36m>[39m
+                    [36m<svg[39m
+                      [33maria-hidden[39m=[32m"true"[39m
+                      [33mclass[39m=[32m"MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-1umw9bq-MuiSvgIcon-root"[39m
+                      [33mdata-testid[39m=[32m"ExpandMoreIcon"[39m
+                      [33mfocusable[39m=[32m"false"[39m
+                      [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [36m>[39m
+                      [36m<path[39m
+                        [33md[39m=[32m"M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"[39m
+                      [36m/>[39m
+                    [36m</svg>[39m
+                  [36m</div>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"MuiCollapse-root MuiCollapse-vertical MuiCollapse-hidden css-cwrbtg-MuiCollapse-root"[39m
+                  [33mstyle[39m=[32m"min-height: 0px;"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"MuiCollapse-wrapper MuiCollapse-vertical css-1x6hinx-MuiCollapse-wrapper"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"MuiCollapse-wrapperInner MuiCollapse-vertical css-1i4ywhz-MuiCollapse-wrapperInner"[39m
+                    [36m>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"sc-kOPcWA ipTOZp"[39m
+                        [33mid[39m=[32m"section-panel-_r_o_-section-b"[39m
+                      [36m>[39m
+                        [36m<p[39m
+                          [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+                        [36m>[39m
+                          [0mDescription for section B[0m
+                        [36m</p>[39m
+                        [36m<div[39m
+                          [33mclass[39m=[32m"sc-fatcLE giJJSc"[39m
+                        [36m>[39m
+                          [36m<div[39m
+                            [33mclass[39m=[32m"sc-lcIPJf dKYrmx Mos-FormRow"[39m
+                            [33mdata-layout[39m=[32m"row"[39m
+                          [36m>[39m
+                            [36m<div[39m
+                              [33mclass[39m=[32m"sc-kdBSHE elzSSP Mos-FormColumn"[39m
+                              [33mdata-layout[39m=[32m"column"[39m
+                            [36m>[39m
+                              [36m<div[39m
+                                [33maria-disabled[39m=[32m"false"[39m
+                                [33mclass[39m=[32m"sc-eyvILF bXdWVk Mos-Field Mos-Field--text"[39m
+                                [33mdata-testid[39m=[32m"field-test-id"[39m
+                                [33mid[39m=[32m"fieldB"[39m
+                              [36m>[39m
+                                [36m<div[39m
+                                  [33mclass[39m=[32m"sc-gfoqjU gnfOF"[39m
+                                [36m>[39m
+                                  [36m<div[39m
+                                    [33mclass[39m=[32m"sc-kbousD kshazU"[39m
+                                  [36m>[39m
+                                    [36m<div[39m
+                                      [33mclass[39m=[32m"sc-dBmztB fLWhEh"[39m
+                                    [36m>[39m
+                                      [36m<label[39m
+                                        [33mclass[39m=[32m"MuiFormLabel-root MuiInputLabel-root MuiInputLabel-animated MuiFormLabel-colorPrimary MuiInputLabel-root MuiInputLabel-animated sc-dkmUuy iJJjRD Mos-FieldLabel css-1tkmop-MuiFormLabel-root-MuiInputLabel-root"[39m
+                                        [33mdata-testid[39m=[32m"mos:Field:label:fieldB"[39m
+                                        [33mfor[39m=[32m"fieldB-input"[39m
+                                        [33mtitle[39m=[32m"Field B"[39m
+                                      [36m>[39m
+                                        [0mField B[0m
+                                      [36m</label>[39m
+                                    [36m</div>[39m
+                                    [36m<div[39m
+                                      [33mclass[39m=[32m"sc-sLsrW cbkNvJ Mos-FieldControl"[39m
+                                    [36m>[39m
+                                      [36m<div[39m
+                                        [33mclass[39m=[32m"MuiFormControl-root MuiTextField-root sc-tagGt iFBUxm css-1xp5r68-MuiFormControl-root-MuiTextField-root"[39m
+                                        [33mdata-testid[39m=[32m"form-field-text-test-id"[39m
+                                      [36m>[39m
+                                        [36m<div[39m
+                                          [33mclass[39m=[32m"MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary MuiInputBase-formControl css-quhxjy-MuiInputBase-root-MuiOutlinedInput-root"[39m
+                                        [36m>[39m
+                                          [36m<input[39m
+                                            [33maria-invalid[39m=[32m"false"[39m
+                                            [33maria-label[39m=[32m"Field B"[39m
+                                            [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"[39m
+                                            [33mid[39m=[32m"fieldB-input"[39m
+                                            [33mtype[39m=[32m"text"[39m
+                                            [33mvalue[39m=[32m""[39m
+                                          [36m/>[39m
+                                          [36m<fieldset[39m
+                                            [33maria-hidden[39m=[32m"true"[39m
+                                            [33mclass[39m=[32m"MuiOutlinedInput-notchedOutline css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline"[39m
+                                          [36m>[39m
+                                            [36m<legend[39m
+                                              [33mclass[39m=[32m"css-1nf2c5d-MuiNotchedOutlined-root"[39m
+                                            [36m>[39m
+                                              [36m<span[39m
+                                                [33maria-hidden[39m=[32m"true"[39m
+                                                [33mclass[39m=[32m"notranslate"[39m
+                                              [36m>[39m
+                                                [0m​[0m
+                                              [36m</span>[39m
+                                            [36m</legend>[39m
+                                          [36m</fieldset>[39m
+                                        [36m</div>[39m
+                                      [36m</div>[39m
+                                    [36m</div>[39m
+                                  [36m</div>[39m
+                                [36m</div>[39m
+                              [36m</div>[39m
+                            [36m</div>[39m
+                          [36m</div>[39m
+                        [36m</div>[39m
+                      [36m</div>[39m
+                    [36m</div>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</form>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ✓ packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx > Form section nav focus management > moves focus to a different heading for each section, matching the activated link 14ms
+ × packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx > Form section nav focus management > wires each section's aria-controls to its own real, unique content id instead of the hardcoded placeholder 35ms
+   → Unable to find an accessible element with the role "button" and name `/^(Expand|Collapse) Section A$/`
+
+Here are the accessible roles:
+
+  form:
+
+  Name "Test Form":
+  [36m<div[39m
+    [33maria-busy[39m=[32m"false"[39m
+    [33maria-label[39m=[32m"Test Form"[39m
+    [33mclass[39m=[32m"sc-eldPxw kRgGTX Mos-Form"[39m
+    [33mdata-testid[39m=[32m"form-test-id"[39m
+    [33mrole[39m=[32m"form"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Test Form":
+  [36m<h1[39m
+    [33mclass[39m=[32m"sc-dLMFT gxPKRf"[39m
+    [33mtitle[39m=[32m"Test Form"[39m
+  [36m/>[39m
+
+  Name "Section A":
+  [36m<h3[39m
+    [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+    [33mid[39m=[32m"section-heading-_r_14_-section-a"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+    [33mtitle[39m=[32m"Section A"[39m
+  [36m/>[39m
+
+  Name "Section B":
+  [36m<h3[39m
+    [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+    [33mid[39m=[32m"section-heading-_r_14_-section-b"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+    [33mtitle[39m=[32m"Section B"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Section A":
+  [36m<button[39m
+    [33maria-controls[39m=[32m"section-panel-_r_14_-section-a"[39m
+    [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm NkSPJ"[39m
+    [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+  [36m/>[39m
+
+  Name "Section B":
+  [36m<button[39m
+    [33maria-controls[39m=[32m"section-panel-_r_14_-section-b"[39m
+    [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm jzDEnq"[39m
+    [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Field A":
+  [36m<input[39m
+    [33maria-invalid[39m=[32m"false"[39m
+    [33maria-label[39m=[32m"Field A"[39m
+    [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"[39m
+    [33mid[39m=[32m"fieldA-input"[39m
+    [33mtype[39m=[32m"text"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33maria-label[39m=[32m"Test Form"[39m
+      [33mclass[39m=[32m"sc-eldPxw kRgGTX Mos-Form"[39m
+      [33mdata-testid[39m=[32m"form-test-id"[39m
+      [33mrole[39m=[32m"form"[39m
+    [36m>[39m
+      [36m<form[39m
+        [33mautocomplete[39m=[32m"off"[39m
+        [33mclass[39m=[32m"sc-fPXMVh bvAoOK"[39m
+        [33mnovalidate[39m=[32m""[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sc-pKqrn ibFHuM"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-gvPdwM kzQfsD"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-djVXDY iKSPhu"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-fsvrbO cjWDVp"[39m
+              [36m>[39m
+                [36m<h1[39m
+                  [33mclass[39m=[32m"sc-dLMFT gxPKRf"[39m
+                  [33mtitle[39m=[32m"Test Form"[39m
+                [36m>[39m
+                  [0mTest Form[0m
+                [36m</h1>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-dBFDNt iorAWK"[39m
+            [36m/>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sc-ikkxIz ehsHoD form-primary"[39m
+        [36m>[39m
+          [36m<nav[39m
+            [33mclass[39m=[32m"sc-kpDqfp gVmFVc sc-dAbbOM WgpKD"[39m
+          [36m>[39m
+            [36m<ul[39m
+              [33mclass[39m=[32m"sc-dAlyuI ioQuqB"[39m
+              [33mdata-testid[39m=[32m"section-wrapper"[39m
+            [36m>[39m
+              [36m<li[39m
+                [33mclass[39m=[32m"sc-jlZhev izZqRJ"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33mclass[39m=[32m"sc-cwHptO cirCue"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"sc-jEACwF jZLXiM"[39m
+                  [36m>[39m
+                    [0mSection A[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+              [36m</li>[39m
+              [36m<li[39m
+                [33mclass[39m=[32m"sc-jlZhev izZqRJ"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33mclass[39m=[32m"sc-cwHptO cirCue"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"sc-jEACwF jZLXiM"[39m
+                  [36m>[39m
+                    [0mSection B[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+              [36m</li>[39m
+            [36m</ul>[39m
+          [36m</nav>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-gFqAkO jTeiec"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-djTQaG gMSEYX layout"[39m
+              [33mdata-testid[39m=[32m"form-layout-test-id"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-cWSHoS ivbUWJ"[39m
+                [33mdata-testid[39m=[32m"section-test-id"[39m
+                [33mid[39m=[32m"section-_r_14_-section-a"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-controls[39m=[32m"section-panel-_r_14_-section-a"[39m
+                  [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm NkSPJ"[39m
+                  [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-hmdomR sc-kOHTFy bLPMpm jLgThB"[39m
+                  [36m>[39m
+                    [36m<h3[39m
+                      [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+                      [33mid[39m=[32m"section-heading-_r_14_-section-a"[39m
+                      [33mtabindex[39m=[32m"-1"[39m
+                      [33mtitle[39m=[32m"Section A"[39m
+                    [36m>[39m
+                      [0mSection A[0m
+                    [36m</h3>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-hmdomR sc-dtInlp bLPMpm jpBrkb"[39m
+                  [36m>[39m
+                    [36m<svg[39m
+                      [33maria-hidden[39m=[32m"true"[39m
+                      [33mclass[39m=[32m"MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-1umw9bq-MuiSvgIcon-root"[39m
+                      [33mdata-testid[39m=[32m"ExpandLessIcon"[39m
+                      [33mfocusable[39m=[32m"false"[39m
+                      [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [36m>[39m
+                      [36m<path[39m
+                        [33md[39m=[32m"m12 8-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z"[39m
+                      [36m/>[39m
+                    [36m</svg>[39m
+                  [36m</div>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"MuiCollapse-root MuiCollapse-vertical MuiCollapse-entered css-qr6njo-MuiCollapse-root"[39m
+                  [33mstyle[39m=[32m"min-height: 0px;"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"MuiCollapse-wrapper MuiCollapse-vertical css-1x6hinx-MuiCollapse-wrapper"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"MuiCollapse-wrapperInner MuiCollapse-vertical css-1i4ywhz-MuiCollapse-wrapperInner"[39m
+                    [36m>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"sc-kOPcWA ipTOZp"[39m
+                        [33mid[39m=[32m"section-panel-_r_14_-section-a"[39m
+                      [36m>[39m
+                        [36m<p[39m
+                          [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+                        [36m>[39m
+                          [0mDescription for section A[0m
+                        [36m</p>[39m
+                        [36m<div[39m
+                          [33mclass[39m=[32m"sc-fatcLE giJJSc"[39m
+                        [36m>[39m
+                          [36m<div[39m
+                            [33mclass[39m=[32m"sc-lcIPJf dKYrmx Mos-FormRow"[39m
+                            [33mdata-layout[39m=[32m"row"[39m
+                          [36m>[39m
+                            [36m<div[39m
+                              [33mclass[39m=[32m"sc-kdBSHE elzSSP Mos-FormColumn"[39m
+                              [33mdata-layout[39m=[32m"column"[39m
+                            [36m>[39m
+                              [36m<div[39m
+                                [33maria-disabled[39m=[32m"false"[39m
+                                [33mclass[39m=[32m"sc-eyvILF bXdWVk Mos-Field Mos-Field--text"[39m
+                                [33mdata-testid[39m=[32m"field-test-id"[39m
+                                [33mid[39m=[32m"fieldA"[39m
+                              [36m>[39m
+                                [36m<div[39m
+                                  [33mclass[39m=[32m"sc-gfoqjU gnfOF"[39m
+                                [36m>[39m
+                                  [36m<div[39m
+                                    [33mclass[39m=[32m"sc-kbousD kshazU"[39m
+                                  [36m>[39m
+                                    [36m<div[39m
+                                      [33mclass[39m=[32m"sc-dBmztB fLWhEh"[39m
+                                    [36m>[39m
+                                      [36m<label[39m
+                                        [33mclass[39m=[32m"MuiFormLabel-root MuiInputLabel-root MuiInputLabel-animated MuiFormLabel-colorPrimary MuiInputLabel-root MuiInputLabel-animated sc-dkmUuy iJJjRD Mos-FieldLabel css-1tkmop-MuiFormLabel-root-MuiInputLabel-root"[39m
+                                        [33mdata-testid[39m=[32m"mos:Field:label:fieldA"[39m
+                                        [33mfor[39m=[32m"fieldA-input"[39m
+                                        [33mtitle[39m=[32m"Field A"[39m
+                                      [36m>[39m
+                                        [0mField A[0m
+                                      [36m</label>[39m
+                                    [36m</div>[39m
+                                    [36m<div[39m
+                                      [33mclass[39m=[32m"sc-sLsrW cbkNvJ Mos-FieldControl"[39m
+                                    [36m>[39m
+                                      [36m<div[39m
+                                        [33mclass[39m=[32m"MuiFormControl-root MuiTextField-root sc-tagGt iFBUxm css-1xp5r68-MuiFormControl-root-MuiTextField-root"[39m
+                                        [33mdata-testid[39m=[32m"form-field-text-test-id"[39m
+                                      [36m>[39m
+                                        [36m<div[39m
+                                          [33mclass[39m=[32m"MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary MuiInputBase-formControl css-quhxjy-MuiInputBase-root-MuiOutlinedInput-root"[39m
+                                        [36m>[39m
+                                          [36m<input[39m
+                                            [33maria-invalid[39m=[32m"false"[39m
+                                            [33maria-label[39m=[32m"Field A"[39m
+                                            [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"[39m
+                                            [33mid[39m=[32m"fieldA-input"[39m
+                                            [33mtype[39m=[32m"text"[39m
+                                            [33mvalue[39m=[32m""[39m
+                                          [36m/>[39m
+                                          [36m<fieldset[39m
+                                            [33maria-hidden[39m=[32m"true"[39m
+                                            [33mclass[39m=[32m"MuiOutlinedInput-notchedOutline css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline"[39m
+                                          [36m>[39m
+                                            [36m<legend[39m
+                                              [33mclass[39m=[32m"css-1nf2c5d-MuiNotchedOutlined-root"[39m
+                                            [36m>[39m
+                                              [36m<span[39m
+                                                [33maria-hidden[39m=[32m"true"[39m
+                                                [33mclass[39m=[32m"notranslate"[39m
+                                              [36m>[39m
+                                                [0m​[0m
+                                              [36m</span>[39m
+                                            [36m</legend>[39m
+                                          [36m</fieldset>[39m
+                                        [36m</div>[39m
+                                      [36m</div>[39m
+                                    [36m</div>[39m
+                                  [36m</div>[39m
+                                [36m</div>[39m
+                              [36m</div>[39m
+                            [36m</div>[39m
+                          [36m</div>[39m
+                        [36m</div>[39m
+                      [36m</div>[39m
+                    [36m</div>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-cWSHoS hKzaAo"[39m
+                [33mdata-testid[39m=[32m"section-test-id"[39m
+                [33mid[39m=[32m"section-_r_14_-section-b"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-controls[39m=[32m"section-panel-_r_14_-section-b"[39m
+                  [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm jzDEnq"[39m
+                  [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-hmdomR sc-kOHTFy bLPMpm jLgThB"[39m
+                  [36m>[39m
+                    [36m<h3[39m
+                      [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+                      [33mid[39m=[32m"section-heading-_r_14_-section-b"[39m
+                      [33mtabindex[39m=[32m"-1"[39m
+                      [33mtitle[39m=[32m"Section B"[39m
+                    [36m>[39m
+                      [0mSection B[0m
+                    [36m</h3>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-hmdomR sc-dtInlp bLPMpm jpBrkb"[39m
+                  [36m>[39m
+                    [36m<svg[39m
+                      [33maria-hidden[39m=[32m"true"[39m
+                      [33mclass[39m=[32m"MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-1umw9bq-MuiSvgIcon-root"[39m
+                      [33mdata-testid[39m=[32m"ExpandMoreIcon"[39m
+                      [33mfocusable[39m=[32m"false"[39m
+                      [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [36m>[39m
+                      [36m<path[39m
+                        [33md[39m=[32m"M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"[39m
+                      [36m/>[39m
+                    [36m</svg>[39m
+                  [36m</div>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"MuiCollapse-root MuiCollapse-vertical MuiCollapse-hidden css-cwrbtg-MuiCollapse-root"[39m
+                  [33mstyle[39m=[32m"min-height: 0px;"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"MuiCollapse-wrapper MuiCollapse-vertical css-1x6hinx-MuiCollapse-wrapper"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"MuiCollapse-wrapperInner MuiCollapse-vertical css-1i4ywhz-MuiCollapse-wrapperInner"[39m
+                    [36m>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"sc-kOPcWA ipTOZp"[39m
+                        [33mid[39m=[32m"section-panel-_r_14_-section-b"[39m
+                      [36m>[39m
+                        [36m<p[39m
+                          [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+                        [36m>[39m
+                          [0mDescription for section B[0m
+                        [36m</p>[39m
+                        [36m<div[39m
+                          [33mclass[39m=[32m"sc-fatcLE giJJSc"[39m
+                        [36m>[39m
+                          [36m<div[39m
+                            [33mclass[39m=[32m"sc-lcIPJf dKYrmx Mos-FormRow"[39m
+                            [33mdata-layout[39m=[32m"row"[39m
+                          [36m>[39m
+                            [36m<div[39m
+                              [33mclass[39m=[32m"sc-kdBSHE elzSSP Mos-FormColumn"[39m
+                              [33mdata-layout[39m=[32m"column"[39m
+                            [36m>[39m
+                              [36m<div[39m
+                                [33maria-disabled[39m=[32m"false"[39m
+                                [33mclass[39m=[32m"sc-eyvILF bXdWVk Mos-Field Mos-Field--text"[39m
+                                [33mdata-testid[39m=[32m"field-test-id"[39m
+                                [33mid[39m=[32m"fieldB"[39m
+                              [36m>[39m
+                                [36m<div[39m
+                                  [33mclass[39m=[32m"sc-gfoqjU gnfOF"[39m
+                                [36m>[39m
+                                  [36m<div[39m
+                                    [33mclass[39m=[32m"sc-kbousD kshazU"[39m
+                                  [36m>[39m
+                                    [36m<div[39m
+                                      [33mclass[39m=[32m"sc-dBmztB fLWhEh"[39m
+                                    [36m>[39m
+                                      [36m<label[39m
+                                        [33mclass[39m=[32m"MuiFormLabel-root MuiInputLabel-root MuiInputLabel-animated MuiFormLabel-colorPrimary MuiInputLabel-root MuiInputLabel-animated sc-dkmUuy iJJjRD Mos-FieldLabel css-1tkmop-MuiFormLabel-root-MuiInputLabel-root"[39m
+                                        [33mdata-testid[39m=[32m"mos:Field:label:fieldB"[39m
+                                        [33mfor[39m=[32m"fieldB-input"[39m
+                                        [33mtitle[39m=[32m"Field B"[39m
+                                      [36m>[39m
+                                        [0mField B[0m
+                                      [36m</label>[39m
+                                    [36m</div>[39m
+                                    [36m<div[39m
+                                      [33mclass[39m=[32m"sc-sLsrW cbkNvJ Mos-FieldControl"[39m
+                                    [36m>[39m
+                                      [36m<div[39m
+                                        [33mclass[39m=[32m"MuiFormControl-root MuiTextField-root sc-tagGt iFBUxm css-1xp5r68-MuiFormControl-root-MuiTextField-root"[39m
+                                        [33mdata-testid[39m=[32m"form-field-text-test-id"[39m
+                                      [36m>[39m
+                                        [36m<div[39m
+                                          [33mclass[39m=[32m"MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary MuiInputBase-formControl css-quhxjy-MuiInputBase-root-MuiOutlinedInput-root"[39m
+                                        [36m>[39m
+                                          [36m<input[39m
+                                            [33maria-invalid[39m=[32m"false"[39m
+                                            [33maria-label[39m=[32m"Field B"[39m
+                                            [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"[39m
+                                            [33mid[39m=[32m"fieldB-input"[39m
+                                            [33mtype[39m=[32m"text"[39m
+                                            [33mvalue[39m=[32m""[39m
+                                          [36m/>[39m
+                                          [36m<fieldset[39m
+                                            [33maria-hidden[39m=[32m"true"[39m
+                                            [33mclass[39m=[32m"MuiOutlinedInput-notchedOutline css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline"[39m
+                                          [36m>[39m
+                                            [36m<legend[39m
+                                              [33mclass[39m=[32m"css-1nf2c5d-MuiNotchedOutlined-root"[39m
+                                            [36m>[39m
+                                              [36m<span[39m
+                                                [33maria-hidden[39m=[32m"true"[39m
+                                                [33mclass[39m=[32m"notranslate"[39m
+                                              [36m>[39m
+                                                [0m​[0m
+                                              [36m</span>[39m
+                                            [36m</legend>[39m
+                                          [36m</fieldset>[39m
+                                        [36m</div>[39m
+                                      [36m</div>[39m
+                                    [36m</div>[39m
+                                  [36m</div>[39m
+                                [36m</div>[39m
+                              [36m</div>[39m
+                            [36m</div>[39m
+                          [36m</div>[39m
+                        [36m</div>[39m
+                      [36m</div>[39m
+                    [36m</div>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</form>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ × packages/mosaic/src/__tests__/components/Form/Form.sectionIdScoping.test.tsx > Form section DOM id scoping across multiple Form instances > keeps every panel/heading id unique and every aria-controls resolving to exactly one element, even when two Forms share section ids 168ms
+   → Unable to find an accessible element with the role "button" and name `/^(Expand|Collapse) /`
+
+Here are the accessible roles:
+
+  form:
+
+  Name "Form One":
+  [36m<div[39m
+    [33maria-busy[39m=[32m"false"[39m
+    [33maria-label[39m=[32m"Form One"[39m
+    [33mclass[39m=[32m"sc-eldPxw kRgGTX Mos-Form"[39m
+    [33mdata-testid[39m=[32m"form-test-id"[39m
+    [33mrole[39m=[32m"form"[39m
+  [36m/>[39m
+
+  Name "Form Two":
+  [36m<div[39m
+    [33maria-busy[39m=[32m"false"[39m
+    [33maria-label[39m=[32m"Form Two"[39m
+    [33mclass[39m=[32m"sc-eldPxw kRgGTX Mos-Form"[39m
+    [33mdata-testid[39m=[32m"form-test-id"[39m
+    [33mrole[39m=[32m"form"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Form One":
+  [36m<h1[39m
+    [33mclass[39m=[32m"sc-dLMFT gxPKRf"[39m
+    [33mtitle[39m=[32m"Form One"[39m
+  [36m/>[39m
+
+  Name "Overview":
+  [36m<h3[39m
+    [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+    [33mid[39m=[32m"section-heading-_r_0_-overview"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+    [33mtitle[39m=[32m"Overview"[39m
+  [36m/>[39m
+
+  Name "Details":
+  [36m<h3[39m
+    [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+    [33mid[39m=[32m"section-heading-_r_0_-details"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+    [33mtitle[39m=[32m"Details"[39m
+  [36m/>[39m
+
+  Name "Form Two":
+  [36m<h1[39m
+    [33mclass[39m=[32m"sc-dLMFT gxPKRf"[39m
+    [33mtitle[39m=[32m"Form Two"[39m
+  [36m/>[39m
+
+  Name "Overview":
+  [36m<h3[39m
+    [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+    [33mid[39m=[32m"section-heading-_r_6_-overview"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+    [33mtitle[39m=[32m"Overview"[39m
+  [36m/>[39m
+
+  Name "Details":
+  [36m<h3[39m
+    [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+    [33mid[39m=[32m"section-heading-_r_6_-details"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+    [33mtitle[39m=[32m"Details"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Overview":
+  [36m<button[39m
+    [33maria-controls[39m=[32m"section-panel-_r_0_-overview"[39m
+    [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm NkSPJ"[39m
+    [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+  [36m/>[39m
+
+  Name "Details":
+  [36m<button[39m
+    [33maria-controls[39m=[32m"section-panel-_r_0_-details"[39m
+    [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm NkSPJ"[39m
+    [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+  [36m/>[39m
+
+  Name "Overview":
+  [36m<button[39m
+    [33maria-controls[39m=[32m"section-panel-_r_6_-overview"[39m
+    [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm NkSPJ"[39m
+    [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+  [36m/>[39m
+
+  Name "Details":
+  [36m<button[39m
+    [33maria-controls[39m=[32m"section-panel-_r_6_-details"[39m
+    [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm NkSPJ"[39m
+    [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Field A":
+  [36m<input[39m
+    [33maria-invalid[39m=[32m"false"[39m
+    [33maria-label[39m=[32m"Field A"[39m
+    [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"[39m
+    [33mid[39m=[32m"fieldA-input"[39m
+    [33mtype[39m=[32m"text"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  Name "Field B":
+  [36m<input[39m
+    [33maria-invalid[39m=[32m"false"[39m
+    [33maria-label[39m=[32m"Field B"[39m
+    [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"[39m
+    [33mid[39m=[32m"fieldB-input"[39m
+    [33mtype[39m=[32m"text"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  Name "Field A":
+  [36m<input[39m
+    [33maria-invalid[39m=[32m"false"[39m
+    [33maria-label[39m=[32m"Field A"[39m
+    [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"[39m
+    [33mid[39m=[32m"fieldA-input"[39m
+    [33mtype[39m=[32m"text"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  Name "Field B":
+  [36m<input[39m
+    [33maria-invalid[39m=[32m"false"[39m
+    [33maria-label[39m=[32m"Field B"[39m
+    [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"[39m
+    [33mid[39m=[32m"fieldB-input"[39m
+    [33mtype[39m=[32m"text"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33maria-label[39m=[32m"Form One"[39m
+      [33mclass[39m=[32m"sc-eldPxw kRgGTX Mos-Form"[39m
+      [33mdata-testid[39m=[32m"form-test-id"[39m
+      [33mrole[39m=[32m"form"[39m
+    [36m>[39m
+      [36m<form[39m
+        [33mautocomplete[39m=[32m"off"[39m
+        [33mclass[39m=[32m"sc-fPXMVh bvAoOK"[39m
+        [33mnovalidate[39m=[32m""[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sc-pKqrn ibFHuM"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-gvPdwM kzQfsD"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-djVXDY iKSPhu"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-fsvrbO cjWDVp"[39m
+              [36m>[39m
+                [36m<h1[39m
+                  [33mclass[39m=[32m"sc-dLMFT gxPKRf"[39m
+                  [33mtitle[39m=[32m"Form One"[39m
+                [36m>[39m
+                  [0mForm One[0m
+                [36m</h1>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-dBFDNt iorAWK"[39m
+            [36m/>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sc-ikkxIz ehsHoD form-primary"[39m
+        [36m>[39m
+          [36m<nav[39m
+            [33mclass[39m=[32m"sc-kpDqfp gVmFVc sc-dAbbOM WgpKD"[39m
+          [36m>[39m
+            [36m<ul[39m
+              [33mclass[39m=[32m"sc-dAlyuI ioQuqB"[39m
+              [33mdata-testid[39m=[32m"section-wrapper"[39m
+            [36m>[39m
+              [36m<li[39m
+                [33mclass[39m=[32m"sc-jlZhev izZqRJ"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33mclass[39m=[32m"sc-cwHptO cirCue"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"sc-jEACwF jZLXiM"[39m
+                  [36m>[39m
+                    [0mOverview[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+              [36m</li>[39m
+              [36m<li[39m
+                [33mclass[39m=[32m"sc-jlZhev izZqRJ"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33mclass[39m=[32m"sc-cwHptO cirCue"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"sc-jEACwF jZLXiM"[39m
+                  [36m>[39m
+                    [0mDetails[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+              [36m</li>[39m
+            [36m</ul>[39m
+          [36m</nav>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-gFqAkO jTeiec"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-djTQaG gMSEYX layout"[39m
+              [33mdata-testid[39m=[32m"form-layout-test-id"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-cWSHoS ivbUWJ"[39m
+                [33mdata-testid[39m=[32m"section-test-id"[39m
+                [33mid[39m=[32m"section-_r_0_-overview"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-controls[39m=[32m"section-panel-_r_0_-overview"[39m
+                  [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm NkSPJ"[39m
+                  [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-hmdomR sc-kOHTFy bLPMpm jLgThB"[39m
+                  [36m>[39m
+                    [36m<h3[39m
+                      [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+                      [33mid[39m=[32m"section-heading-_r_0_-overview"[39m
+                      [33mtabindex[39m=[32m"-1"[39m
+                      [33mtitle[39m=[32m"Overview"[39m
+                    [36m>[39m
+                      [0mOverview[0m
+                    [36m</h3>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-hmdomR sc-dtInlp bLPMpm jpBrkb"[39m
+                  [36m>[39m
+                    [36m<svg[39m
+                      [33maria-hidden[39m=[32m"true"[39m
+                      [33mclass[39m=[32m"MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-1umw9bq-MuiSvgIcon-root"[39m
+                      [33mdata-testid[39m=[32m"ExpandLessIcon"[39m
+                      [33mfocusable[39m=[32m"false"[39m
+                      [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [36m>[39m
+                      [36m<path[39m
+                        [33md[39m=[32m"m12 8-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z"[39m
+                      [36m/>[39m
+                    [36m</svg>[39m
+                  [36m</div>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"MuiCollapse-root MuiCollapse-vertical MuiCollapse-entered css-qr6njo-MuiCollapse-root"[39m
+                  [33mstyle[39m=[32m"min-height: 0px;"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"MuiCollapse-wrapper MuiCollapse-vertical css-1x6hinx-MuiCollapse-wrapper"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"MuiCollapse-wrapperInner MuiCollapse-vertical css-1i4ywhz-MuiCollapse-wrapperInner"[39m
+                    [36m>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"sc-kOPcWA ipTOZp"[39m
+                        [33mid[39m=[32m"section-panel-_r_0_-overview"[39m
+                      [36m>[39m
+                        [36m<p[39m
+                          [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+                        [36m>[39m
+                          [0mOverview description[0m
+                        [36m</p>[39m
+                        [36m<div[39m
+                          [33mclass[39m=[32m"sc-fatcLE giJJSc"[39m
+                        [36m>[39m
+                          [36m<div[39m
+                            [33mclass[39m=[32m"sc-lcIPJf dKYrmx Mos-FormRow"[39m
+                            [33mdata-layout[39m=[32m"row"[39m
+                          [36m>[39m
+                            [36m<div[39m
+                              [33mclass[39m=[32m"sc-kdBSHE elzSSP Mos-FormColumn"[39m
+                              [33mdata-layout[39m=[32m"column"[39m
+                            [36m>[39m
+                              [36m<div[39m
+                                [33maria-disabled[39m=[32m"false"[39m
+                                [33m...
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 4 passed (8)
+   Start at  09:41:06
+   Duration  4.86s (transform 1.55s, setup 120ms, import 3.77s, tests 379ms, environment 424ms)
+
+JSON report written to /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-21-acceptance-hardening/replay/pr1001-reviewed.vitest.json
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/mosaic/src/__tests__/components/Form/Form.sectionIdScoping.test.tsx > Form section DOM id scoping across multiple Form instances > keeps every panel/heading id unique and every aria-controls resolving to exactly one element, even when two Forms share section ids
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name `/^(Expand|Collapse) /`
+
+Here are the accessible roles:
+
+  form:
+
+  Name "Form One":
+  [36m<div[39m
+    [33maria-busy[39m=[32m"false"[39m
+    [33maria-label[39m=[32m"Form One"[39m
+    [33mclass[39m=[32m"sc-eldPxw kRgGTX Mos-Form"[39m
+    [33mdata-testid[39m=[32m"form-test-id"[39m
+    [33mrole[39m=[32m"form"[39m
+  [36m/>[39m
+
+  Name "Form Two":
+  [36m<div[39m
+    [33maria-busy[39m=[32m"false"[39m
+    [33maria-label[39m=[32m"Form Two"[39m
+    [33mclass[39m=[32m"sc-eldPxw kRgGTX Mos-Form"[39m
+    [33mdata-testid[39m=[32m"form-test-id"[39m
+    [33mrole[39m=[32m"form"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Form One":
+  [36m<h1[39m
+    [33mclass[39m=[32m"sc-dLMFT gxPKRf"[39m
+    [33mtitle[39m=[32m"Form One"[39m
+  [36m/>[39m
+
+  Name "Overview":
+  [36m<h3[39m
+    [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+    [33mid[39m=[32m"section-heading-_r_0_-overview"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+    [33mtitle[39m=[32m"Overview"[39m
+  [36m/>[39m
+
+  Name "Details":
+  [36m<h3[39m
+    [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+    [33mid[39m=[32m"section-heading-_r_0_-details"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+    [33mtitle[39m=[32m"Details"[39m
+  [36m/>[39m
+
+  Name "Form Two":
+  [36m<h1[39m
+    [33mclass[39m=[32m"sc-dLMFT gxPKRf"[39m
+    [33mtitle[39m=[32m"Form Two"[39m
+  [36m/>[39m
+
+  Name "Overview":
+  [36m<h3[39m
+    [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+    [33mid[39m=[32m"section-heading-_r_6_-overview"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+    [33mtitle[39m=[32m"Overview"[39m
+  [36m/>[39m
+
+  Name "Details":
+  [36m<h3[39m
+    [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+    [33mid[39m=[32m"section-heading-_r_6_-details"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+    [33mtitle[39m=[32m"Details"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Overview":
+  [36m<button[39m
+    [33maria-controls[39m=[32m"section-panel-_r_0_-overview"[39m
+    [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm NkSPJ"[39m
+    [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+  [36m/>[39m
+
+  Name "Details":
+  [36m<button[39m
+    [33maria-controls[39m=[32m"section-panel-_r_0_-details"[39m
+    [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm NkSPJ"[39m
+    [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+  [36m/>[39m
+
+  Name "Overview":
+  [36m<button[39m
+    [33maria-controls[39m=[32m"section-panel-_r_6_-overview"[39m
+    [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm NkSPJ"[39m
+    [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+  [36m/>[39m
+
+  Name "Details":
+  [36m<button[39m
+    [33maria-controls[39m=[32m"section-panel-_r_6_-details"[39m
+    [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm NkSPJ"[39m
+    [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Field A":
+  [36m<input[39m
+    [33maria-invalid[39m=[32m"false"[39m
+    [33maria-label[39m=[32m"Field A"[39m
+    [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"[39m
+    [33mid[39m=[32m"fieldA-input"[39m
+    [33mtype[39m=[32m"text"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  Name "Field B":
+  [36m<input[39m
+    [33maria-invalid[39m=[32m"false"[39m
+    [33maria-label[39m=[32m"Field B"[39m
+    [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"[39m
+    [33mid[39m=[32m"fieldB-input"[39m
+    [33mtype[39m=[32m"text"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  Name "Field A":
+  [36m<input[39m
+    [33maria-invalid[39m=[32m"false"[39m
+    [33maria-label[39m=[32m"Field A"[39m
+    [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"[39m
+    [33mid[39m=[32m"fieldA-input"[39m
+    [33mtype[39m=[32m"text"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  Name "Field B":
+  [36m<input[39m
+    [33maria-invalid[39m=[32m"false"[39m
+    [33maria-label[39m=[32m"Field B"[39m
+    [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"[39m
+    [33mid[39m=[32m"fieldB-input"[39m
+    [33mtype[39m=[32m"text"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33maria-label[39m=[32m"Form One"[39m
+      [33mclass[39m=[32m"sc-eldPxw kRgGTX Mos-Form"[39m
+      [33mdata-testid[39m=[32m"form-test-id"[39m
+      [33mrole[39m=[32m"form"[39m
+    [36m>[39m
+      [36m<form[39m
+        [33mautocomplete[39m=[32m"off"[39m
+        [33mclass[39m=[32m"sc-fPXMVh bvAoOK"[39m
+        [33mnovalidate[39m=[32m""[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sc-pKqrn ibFHuM"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-gvPdwM kzQfsD"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-djVXDY iKSPhu"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-fsvrbO cjWDVp"[39m
+              [36m>[39m
+                [36m<h1[39m
+                  [33mclass[39m=[32m"sc-dLMFT gxPKRf"[39m
+                  [33mtitle[39m=[32m"Form One"[39m
+                [36m>[39m
+                  [0mForm One[0m
+                [36m</h1>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-dBFDNt iorAWK"[39m
+            [36m/>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sc-ikkxIz ehsHoD form-primary"[39m
+        [36m>[39m
+          [36m<nav[39m
+            [33mclass[39m=[32m"sc-kpDqfp gVmFVc sc-dAbbOM WgpKD"[39m
+          [36m>[39m
+            [36m<ul[39m
+              [33mclass[39m=[32m"sc-dAlyuI ioQuqB"[39m
+              [33mdata-testid[39m=[32m"section-wrapper"[39m
+            [36m>[39m
+              [36m<li[39m
+                [33mclass[39m=[32m"sc-jlZhev izZqRJ"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33mclass[39m=[32m"sc-cwHptO cirCue"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"sc-jEACwF jZLXiM"[39m
+                  [36m>[39m
+                    [0mOverview[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+              [36m</li>[39m
+              [36m<li[39m
+                [33mclass[39m=[32m"sc-jlZhev izZqRJ"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33mclass[39m=[32m"sc-cwHptO cirCue"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"sc-jEACwF jZLXiM"[39m
+                  [36m>[39m
+                    [0mDetails[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+              [36m</li>[39m
+            [36m</ul>[39m
+          [36m</nav>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-gFqAkO jTeiec"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-djTQaG gMSEYX layout"[39m
+              [33mdata-testid[39m=[32m"form-layout-test-id"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-cWSHoS ivbUWJ"[39m
+                [33mdata-testid[39m=[32m"section-test-id"[39m
+                [33mid[39m=[32m"section-_r_0_-overview"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-controls[39m=[32m"section-panel-_r_0_-overview"[39m
+                  [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm NkSPJ"[39m
+                  [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-hmdomR sc-kOHTFy bLPMpm jLgThB"[39m
+                  [36m>[39m
+                    [36m<h3[39m
+                      [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+                      [33mid[39m=[32m"section-heading-_r_0_-overview"[39m
+                      [33mtabindex[39m=[32m"-1"[39m
+                      [33mtitle[39m=[32m"Overview"[39m
+                    [36m>[39m
+                      [0mOverview[0m
+                    [36m</h3>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-hmdomR sc-dtInlp bLPMpm jpBrkb"[39m
+                  [36m>[39m
+                    [36m<svg[39m
+                      [33maria-hidden[39m=[32m"true"[39m
+                      [33mclass[39m=[32m"MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-1umw9bq-MuiSvgIcon-root"[39m
+                      [33mdata-testid[39m=[32m"ExpandLessIcon"[39m
+                      [33mfocusable[39m=[32m"false"[39m
+                      [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [36m>[39m
+                      [36m<path[39m
+                        [33md[39m=[32m"m12 8-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z"[39m
+                      [36m/>[39m
+                    [36m</svg>[39m
+                  [36m</div>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"MuiCollapse-root MuiCollapse-vertical MuiCollapse-entered css-qr6njo-MuiCollapse-root"[39m
+                  [33mstyle[39m=[32m"min-height: 0px;"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"MuiCollapse-wrapper MuiCollapse-vertical css-1x6hinx-MuiCollapse-wrapper"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"MuiCollapse-wrapperInner MuiCollapse-vertical css-1i4ywhz-MuiCollapse-wrapperInner"[39m
+                    [36m>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"sc-kOPcWA ipTOZp"[39m
+                        [33mid[39m=[32m"section-panel-_r_0_-overview"[39m
+                      [36m>[39m
+                        [36m<p[39m
+                          [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+                        [36m>[39m
+                          [0mOverview description[0m
+                        [36m</p>[39m
+                        [36m<div[39m
+                          [33mclass[39m=[32m"sc-fatcLE giJJSc"[39m
+                        [36m>[39m
+                          [36m<div[39m
+                            [33mclass[39m=[32m"sc-lcIPJf dKYrmx Mos-FormRow"[39m
+                            [33mdata-layout[39m=[32m"row"[39m
+                          [36m>[39m
+                            [36m<div[39m
+                              [33mclass[39m=[32m"sc-kdBSHE elzSSP Mos-FormColumn"[39m
+                              [33mdata-layout[39m=[32m"column"[39m
+                            [36m>[39m
+                              [36m<div[39m
+                                [33maria-disabled[39m=[32m"false"[39m
+                                [33m...
+ ❯ Object.getElementError ../../../../../../../../Users/Shared/sv-kubernetes/containers/sv-mosaic/node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../../../../../../../Users/Shared/sv-kubernetes/containers/sv-mosaic/node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../../../../../../../Users/Shared/sv-kubernetes/containers/sv-mosaic/node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/query-helpers.js:109:15
+ ❯ packages/mosaic/src/__tests__/components/Form/Form.sectionIdScoping.test.tsx:67:33
+     65|   );
+     66| 
+     67|   const sectionToggles = screen.getAllByRole("button", { name: /^(Expa…
+       |                                 ^
+     68|   const sectionWrappers = screen.getAllByTestId("section-test-id");
+     69|   const headingElements = screen.getAllByRole("heading", { level: 3 });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx > Form section nav focus management > moves focus to the target section's heading when a section nav link is activated
+AssertionError: expected <button …(3)>…(2)</button> to be null
+
+- Expected: 
+null
+
++ Received: 
+<button
+  aria-controls="section-panel-_r_6_-section-b"
+  class="sc-hmdomR sc-dtBdUn bLPMpm jzDEnq"
+  data-testid="mos:Card:heading"
+>
+  <div
+    class="sc-hmdomR sc-kOHTFy bLPMpm jLgThB"
+  >
+    <h3
+      class="sc-dLMFT jyGzYh"
+      id="section-heading-_r_6_-section-b"
+      tabindex="-1"
+      title="Section B"
+    >
+      Section B
+    </h3>
+  </div>
+  <div
+    class="sc-hmdomR sc-dtInlp bLPMpm jpBrkb"
+  >
+    <svg
+      aria-hidden="true"
+      class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-1umw9bq-MuiSvgIcon-root"
+      data-testid="ExpandMoreIcon"
+      focusable="false"
+      viewBox="0 0 24 24"
+    >
+      <path
+        d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"
+      />
+    </svg>
+  </div>
+</button>
+
+ ❯ packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx:96:37
+     94|   expect(document.activeElement).toBe(heading);
+     95|   expect(heading).toHaveAttribute("tabindex", "-1");
+     96|   expect(heading.closest("button")).toBeNull();
+       |                                     ^
+     97| 
+     98|   // Focus actually left the nav control and landed in the section.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx > Form section nav focus management > expands a collapsed section before moving focus to its heading
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name `/^(Expand|Collapse) Section B$/`
+
+Here are the accessible roles:
+
+  form:
+
+  Name "Test Form":
+  [36m<div[39m
+    [33maria-busy[39m=[32m"false"[39m
+    [33maria-label[39m=[32m"Test Form"[39m
+    [33mclass[39m=[32m"sc-eldPxw kRgGTX Mos-Form"[39m
+    [33mdata-testid[39m=[32m"form-test-id"[39m
+    [33mrole[39m=[32m"form"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Test Form":
+  [36m<h1[39m
+    [33mclass[39m=[32m"sc-dLMFT gxPKRf"[39m
+    [33mtitle[39m=[32m"Test Form"[39m
+  [36m/>[39m
+
+  Name "Section A":
+  [36m<h3[39m
+    [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+    [33mid[39m=[32m"section-heading-_r_o_-section-a"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+    [33mtitle[39m=[32m"Section A"[39m
+  [36m/>[39m
+
+  Name "Section B":
+  [36m<h3[39m
+    [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+    [33mid[39m=[32m"section-heading-_r_o_-section-b"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+    [33mtitle[39m=[32m"Section B"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Section A":
+  [36m<button[39m
+    [33maria-controls[39m=[32m"section-panel-_r_o_-section-a"[39m
+    [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm NkSPJ"[39m
+    [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+  [36m/>[39m
+
+  Name "Section B":
+  [36m<button[39m
+    [33maria-controls[39m=[32m"section-panel-_r_o_-section-b"[39m
+    [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm jzDEnq"[39m
+    [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Field A":
+  [36m<input[39m
+    [33maria-invalid[39m=[32m"false"[39m
+    [33maria-label[39m=[32m"Field A"[39m
+    [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"[39m
+    [33mid[39m=[32m"fieldA-input"[39m
+    [33mtype[39m=[32m"text"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33maria-label[39m=[32m"Test Form"[39m
+      [33mclass[39m=[32m"sc-eldPxw kRgGTX Mos-Form"[39m
+      [33mdata-testid[39m=[32m"form-test-id"[39m
+      [33mrole[39m=[32m"form"[39m
+    [36m>[39m
+      [36m<form[39m
+        [33mautocomplete[39m=[32m"off"[39m
+        [33mclass[39m=[32m"sc-fPXMVh bvAoOK"[39m
+        [33mnovalidate[39m=[32m""[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sc-pKqrn ibFHuM"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-gvPdwM kzQfsD"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-djVXDY iKSPhu"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-fsvrbO cjWDVp"[39m
+              [36m>[39m
+                [36m<h1[39m
+                  [33mclass[39m=[32m"sc-dLMFT gxPKRf"[39m
+                  [33mtitle[39m=[32m"Test Form"[39m
+                [36m>[39m
+                  [0mTest Form[0m
+                [36m</h1>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-dBFDNt iorAWK"[39m
+            [36m/>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sc-ikkxIz ehsHoD form-primary"[39m
+        [36m>[39m
+          [36m<nav[39m
+            [33mclass[39m=[32m"sc-kpDqfp gVmFVc sc-dAbbOM WgpKD"[39m
+          [36m>[39m
+            [36m<ul[39m
+              [33mclass[39m=[32m"sc-dAlyuI ioQuqB"[39m
+              [33mdata-testid[39m=[32m"section-wrapper"[39m
+            [36m>[39m
+              [36m<li[39m
+                [33mclass[39m=[32m"sc-jlZhev izZqRJ"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33mclass[39m=[32m"sc-cwHptO cirCue"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"sc-jEACwF jZLXiM"[39m
+                  [36m>[39m
+                    [0mSection A[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+              [36m</li>[39m
+              [36m<li[39m
+                [33mclass[39m=[32m"sc-jlZhev izZqRJ"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33mclass[39m=[32m"sc-cwHptO cirCue"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"sc-jEACwF jZLXiM"[39m
+                  [36m>[39m
+                    [0mSection B[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+              [36m</li>[39m
+            [36m</ul>[39m
+          [36m</nav>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-gFqAkO jTeiec"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-djTQaG gMSEYX layout"[39m
+              [33mdata-testid[39m=[32m"form-layout-test-id"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-cWSHoS ivbUWJ"[39m
+                [33mdata-testid[39m=[32m"section-test-id"[39m
+                [33mid[39m=[32m"section-_r_o_-section-a"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-controls[39m=[32m"section-panel-_r_o_-section-a"[39m
+                  [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm NkSPJ"[39m
+                  [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-hmdomR sc-kOHTFy bLPMpm jLgThB"[39m
+                  [36m>[39m
+                    [36m<h3[39m
+                      [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+                      [33mid[39m=[32m"section-heading-_r_o_-section-a"[39m
+                      [33mtabindex[39m=[32m"-1"[39m
+                      [33mtitle[39m=[32m"Section A"[39m
+                    [36m>[39m
+                      [0mSection A[0m
+                    [36m</h3>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-hmdomR sc-dtInlp bLPMpm jpBrkb"[39m
+                  [36m>[39m
+                    [36m<svg[39m
+                      [33maria-hidden[39m=[32m"true"[39m
+                      [33mclass[39m=[32m"MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-1umw9bq-MuiSvgIcon-root"[39m
+                      [33mdata-testid[39m=[32m"ExpandLessIcon"[39m
+                      [33mfocusable[39m=[32m"false"[39m
+                      [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [36m>[39m
+                      [36m<path[39m
+                        [33md[39m=[32m"m12 8-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z"[39m
+                      [36m/>[39m
+                    [36m</svg>[39m
+                  [36m</div>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"MuiCollapse-root MuiCollapse-vertical MuiCollapse-entered css-qr6njo-MuiCollapse-root"[39m
+                  [33mstyle[39m=[32m"min-height: 0px;"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"MuiCollapse-wrapper MuiCollapse-vertical css-1x6hinx-MuiCollapse-wrapper"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"MuiCollapse-wrapperInner MuiCollapse-vertical css-1i4ywhz-MuiCollapse-wrapperInner"[39m
+                    [36m>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"sc-kOPcWA ipTOZp"[39m
+                        [33mid[39m=[32m"section-panel-_r_o_-section-a"[39m
+                      [36m>[39m
+                        [36m<p[39m
+                          [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+                        [36m>[39m
+                          [0mDescription for section A[0m
+                        [36m</p>[39m
+                        [36m<div[39m
+                          [33mclass[39m=[32m"sc-fatcLE giJJSc"[39m
+                        [36m>[39m
+                          [36m<div[39m
+                            [33mclass[39m=[32m"sc-lcIPJf dKYrmx Mos-FormRow"[39m
+                            [33mdata-layout[39m=[32m"row"[39m
+                          [36m>[39m
+                            [36m<div[39m
+                              [33mclass[39m=[32m"sc-kdBSHE elzSSP Mos-FormColumn"[39m
+                              [33mdata-layout[39m=[32m"column"[39m
+                            [36m>[39m
+                              [36m<div[39m
+                                [33maria-disabled[39m=[32m"false"[39m
+                                [33mclass[39m=[32m"sc-eyvILF bXdWVk Mos-Field Mos-Field--text"[39m
+                                [33mdata-testid[39m=[32m"field-test-id"[39m
+                                [33mid[39m=[32m"fieldA"[39m
+                              [36m>[39m
+                                [36m<div[39m
+                                  [33mclass[39m=[32m"sc-gfoqjU gnfOF"[39m
+                                [36m>[39m
+                                  [36m<div[39m
+                                    [33mclass[39m=[32m"sc-kbousD kshazU"[39m
+                                  [36m>[39m
+                                    [36m<div[39m
+                                      [33mclass[39m=[32m"sc-dBmztB fLWhEh"[39m
+                                    [36m>[39m
+                                      [36m<label[39m
+                                        [33mclass[39m=[32m"MuiFormLabel-root MuiInputLabel-root MuiInputLabel-animated MuiFormLabel-colorPrimary MuiInputLabel-root MuiInputLabel-animated sc-dkmUuy iJJjRD Mos-FieldLabel css-1tkmop-MuiFormLabel-root-MuiInputLabel-root"[39m
+                                        [33mdata-testid[39m=[32m"mos:Field:label:fieldA"[39m
+                                        [33mfor[39m=[32m"fieldA-input"[39m
+                                        [33mtitle[39m=[32m"Field A"[39m
+                                      [36m>[39m
+                                        [0mField A[0m
+                                      [36m</label>[39m
+                                    [36m</div>[39m
+                                    [36m<div[39m
+                                      [33mclass[39m=[32m"sc-sLsrW cbkNvJ Mos-FieldControl"[39m
+                                    [36m>[39m
+                                      [36m<div[39m
+                                        [33mclass[39m=[32m"MuiFormControl-root MuiTextField-root sc-tagGt iFBUxm css-1xp5r68-MuiFormControl-root-MuiTextField-root"[39m
+                                        [33mdata-testid[39m=[32m"form-field-text-test-id"[39m
+                                      [36m>[39m
+                                        [36m<div[39m
+                                          [33mclass[39m=[32m"MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary MuiInputBase-formControl css-quhxjy-MuiInputBase-root-MuiOutlinedInput-root"[39m
+                                        [36m>[39m
+                                          [36m<input[39m
+                                            [33maria-invalid[39m=[32m"false"[39m
+                                            [33maria-label[39m=[32m"Field A"[39m
+                                            [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"[39m
+                                            [33mid[39m=[32m"fieldA-input"[39m
+                                            [33mtype[39m=[32m"text"[39m
+                                            [33mvalue[39m=[32m""[39m
+                                          [36m/>[39m
+                                          [36m<fieldset[39m
+                                            [33maria-hidden[39m=[32m"true"[39m
+                                            [33mclass[39m=[32m"MuiOutlinedInput-notchedOutline css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline"[39m
+                                          [36m>[39m
+                                            [36m<legend[39m
+                                              [33mclass[39m=[32m"css-1nf2c5d-MuiNotchedOutlined-root"[39m
+                                            [36m>[39m
+                                              [36m<span[39m
+                                                [33maria-hidden[39m=[32m"true"[39m
+                                                [33mclass[39m=[32m"notranslate"[39m
+                                              [36m>[39m
+                                                [0m​[0m
+                                              [36m</span>[39m
+                                            [36m</legend>[39m
+                                          [36m</fieldset>[39m
+                                        [36m</div>[39m
+                                      [36m</div>[39m
+                                    [36m</div>[39m
+                                  [36m</div>[39m
+                                [36m</div>[39m
+                              [36m</div>[39m
+                            [36m</div>[39m
+                          [36m</div>[39m
+                        [36m</div>[39m
+                      [36m</div>[39m
+                    [36m</div>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-cWSHoS hKzaAo"[39m
+                [33mdata-testid[39m=[32m"section-test-id"[39m
+                [33mid[39m=[32m"section-_r_o_-section-b"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-controls[39m=[32m"section-panel-_r_o_-section-b"[39m
+                  [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm jzDEnq"[39m
+                  [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-hmdomR sc-kOHTFy bLPMpm jLgThB"[39m
+                  [36m>[39m
+                    [36m<h3[39m
+                      [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+                      [33mid[39m=[32m"section-heading-_r_o_-section-b"[39m
+                      [33mtabindex[39m=[32m"-1"[39m
+                      [33mtitle[39m=[32m"Section B"[39m
+                    [36m>[39m
+                      [0mSection B[0m
+                    [36m</h3>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-hmdomR sc-dtInlp bLPMpm jpBrkb"[39m
+                  [36m>[39m
+                    [36m<svg[39m
+                      [33maria-hidden[39m=[32m"true"[39m
+                      [33mclass[39m=[32m"MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-1umw9bq-MuiSvgIcon-root"[39m
+                      [33mdata-testid[39m=[32m"ExpandMoreIcon"[39m
+                      [33mfocusable[39m=[32m"false"[39m
+                      [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [36m>[39m
+                      [36m<path[39m
+                        [33md[39m=[32m"M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"[39m
+                      [36m/>[39m
+                    [36m</svg>[39m
+                  [36m</div>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"MuiCollapse-root MuiCollapse-vertical MuiCollapse-hidden css-cwrbtg-MuiCollapse-root"[39m
+                  [33mstyle[39m=[32m"min-height: 0px;"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"MuiCollapse-wrapper MuiCollapse-vertical css-1x6hinx-MuiCollapse-wrapper"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"MuiCollapse-wrapperInner MuiCollapse-vertical css-1i4ywhz-MuiCollapse-wrapperInner"[39m
+                    [36m>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"sc-kOPcWA ipTOZp"[39m
+                        [33mid[39m=[32m"section-panel-_r_o_-section-b"[39m
+                      [36m>[39m
+                        [36m<p[39m
+                          [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+                        [36m>[39m
+                          [0mDescription for section B[0m
+                        [36m</p>[39m
+                        [36m<div[39m
+                          [33mclass[39m=[32m"sc-fatcLE giJJSc"[39m
+                        [36m>[39m
+                          [36m<div[39m
+                            [33mclass[39m=[32m"sc-lcIPJf dKYrmx Mos-FormRow"[39m
+                            [33mdata-layout[39m=[32m"row"[39m
+                          [36m>[39m
+                            [36m<div[39m
+                              [33mclass[39m=[32m"sc-kdBSHE elzSSP Mos-FormColumn"[39m
+                              [33mdata-layout[39m=[32m"column"[39m
+                            [36m>[39m
+                              [36m<div[39m
+                                [33maria-disabled[39m=[32m"false"[39m
+                                [33mclass[39m=[32m"sc-eyvILF bXdWVk Mos-Field Mos-Field--text"[39m
+                                [33mdata-testid[39m=[32m"field-test-id"[39m
+                                [33mid[39m=[32m"fieldB"[39m
+                              [36m>[39m
+                                [36m<div[39m
+                                  [33mclass[39m=[32m"sc-gfoqjU gnfOF"[39m
+                                [36m>[39m
+                                  [36m<div[39m
+                                    [33mclass[39m=[32m"sc-kbousD kshazU"[39m
+                                  [36m>[39m
+                                    [36m<div[39m
+                                      [33mclass[39m=[32m"sc-dBmztB fLWhEh"[39m
+                                    [36m>[39m
+                                      [36m<label[39m
+                                        [33mclass[39m=[32m"MuiFormLabel-root MuiInputLabel-root MuiInputLabel-animated MuiFormLabel-colorPrimary MuiInputLabel-root MuiInputLabel-animated sc-dkmUuy iJJjRD Mos-FieldLabel css-1tkmop-MuiFormLabel-root-MuiInputLabel-root"[39m
+                                        [33mdata-testid[39m=[32m"mos:Field:label:fieldB"[39m
+                                        [33mfor[39m=[32m"fieldB-input"[39m
+                                        [33mtitle[39m=[32m"Field B"[39m
+                                      [36m>[39m
+                                        [0mField B[0m
+                                      [36m</label>[39m
+                                    [36m</div>[39m
+                                    [36m<div[39m
+                                      [33mclass[39m=[32m"sc-sLsrW cbkNvJ Mos-FieldControl"[39m
+                                    [36m>[39m
+                                      [36m<div[39m
+                                        [33mclass[39m=[32m"MuiFormControl-root MuiTextField-root sc-tagGt iFBUxm css-1xp5r68-MuiFormControl-root-MuiTextField-root"[39m
+                                        [33mdata-testid[39m=[32m"form-field-text-test-id"[39m
+                                      [36m>[39m
+                                        [36m<div[39m
+                                          [33mclass[39m=[32m"MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary MuiInputBase-formControl css-quhxjy-MuiInputBase-root-MuiOutlinedInput-root"[39m
+                                        [36m>[39m
+                                          [36m<input[39m
+                                            [33maria-invalid[39m=[32m"false"[39m
+                                            [33maria-label[39m=[32m"Field B"[39m
+                                            [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"[39m
+                                            [33mid[39m=[32m"fieldB-input"[39m
+                                            [33mtype[39m=[32m"text"[39m
+                                            [33mvalue[39m=[32m""[39m
+                                          [36m/>[39m
+                                          [36m<fieldset[39m
+                                            [33maria-hidden[39m=[32m"true"[39m
+                                            [33mclass[39m=[32m"MuiOutlinedInput-notchedOutline css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline"[39m
+                                          [36m>[39m
+                                            [36m<legend[39m
+                                              [33mclass[39m=[32m"css-1nf2c5d-MuiNotchedOutlined-root"[39m
+                                            [36m>[39m
+                                              [36m<span[39m
+                                                [33maria-hidden[39m=[32m"true"[39m
+                                                [33mclass[39m=[32m"notranslate"[39m
+                                              [36m>[39m
+                                                [0m​[0m
+                                              [36m</span>[39m
+                                            [36m</legend>[39m
+                                          [36m</fieldset>[39m
+                                        [36m</div>[39m
+                                      [36m</div>[39m
+                                    [36m</div>[39m
+                                  [36m</div>[39m
+                                [36m</div>[39m
+                              [36m</div>[39m
+                            [36m</div>[39m
+                          [36m</div>[39m
+                        [36m</div>[39m
+                      [36m</div>[39m
+                    [36m</div>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</form>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../../../../../../../../Users/Shared/sv-kubernetes/containers/sv-mosaic/node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../../../../../../../Users/Shared/sv-kubernetes/containers/sv-mosaic/node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../../../../../../../Users/Shared/sv-kubernetes/containers/sv-mosaic/node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../../../../../../../Users/Shared/sv-kubernetes/containers/sv-mosaic/node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ getSectionToggle packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx:57:16
+     55|  */
+     56| function getSectionToggle(title: string) {
+     57|  return screen.getByRole("button", { name: new RegExp(`^(Expand|Collap…
+       |                ^
+     58| }
+     59| 
+ ❯ packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx:137:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx > Form section nav focus management > wires each section's aria-controls to its own real, unique content id instead of the hardcoded placeholder
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name `/^(Expand|Collapse) Section A$/`
+
+Here are the accessible roles:
+
+  form:
+
+  Name "Test Form":
+  [36m<div[39m
+    [33maria-busy[39m=[32m"false"[39m
+    [33maria-label[39m=[32m"Test Form"[39m
+    [33mclass[39m=[32m"sc-eldPxw kRgGTX Mos-Form"[39m
+    [33mdata-testid[39m=[32m"form-test-id"[39m
+    [33mrole[39m=[32m"form"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Test Form":
+  [36m<h1[39m
+    [33mclass[39m=[32m"sc-dLMFT gxPKRf"[39m
+    [33mtitle[39m=[32m"Test Form"[39m
+  [36m/>[39m
+
+  Name "Section A":
+  [36m<h3[39m
+    [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+    [33mid[39m=[32m"section-heading-_r_14_-section-a"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+    [33mtitle[39m=[32m"Section A"[39m
+  [36m/>[39m
+
+  Name "Section B":
+  [36m<h3[39m
+    [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+    [33mid[39m=[32m"section-heading-_r_14_-section-b"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+    [33mtitle[39m=[32m"Section B"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Section A":
+  [36m<button[39m
+    [33maria-controls[39m=[32m"section-panel-_r_14_-section-a"[39m
+    [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm NkSPJ"[39m
+    [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+  [36m/>[39m
+
+  Name "Section B":
+  [36m<button[39m
+    [33maria-controls[39m=[32m"section-panel-_r_14_-section-b"[39m
+    [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm jzDEnq"[39m
+    [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Field A":
+  [36m<input[39m
+    [33maria-invalid[39m=[32m"false"[39m
+    [33maria-label[39m=[32m"Field A"[39m
+    [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"[39m
+    [33mid[39m=[32m"fieldA-input"[39m
+    [33mtype[39m=[32m"text"[39m
+    [33mvalue[39m=[32m""[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33maria-label[39m=[32m"Test Form"[39m
+      [33mclass[39m=[32m"sc-eldPxw kRgGTX Mos-Form"[39m
+      [33mdata-testid[39m=[32m"form-test-id"[39m
+      [33mrole[39m=[32m"form"[39m
+    [36m>[39m
+      [36m<form[39m
+        [33mautocomplete[39m=[32m"off"[39m
+        [33mclass[39m=[32m"sc-fPXMVh bvAoOK"[39m
+        [33mnovalidate[39m=[32m""[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sc-pKqrn ibFHuM"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-gvPdwM kzQfsD"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-djVXDY iKSPhu"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-fsvrbO cjWDVp"[39m
+              [36m>[39m
+                [36m<h1[39m
+                  [33mclass[39m=[32m"sc-dLMFT gxPKRf"[39m
+                  [33mtitle[39m=[32m"Test Form"[39m
+                [36m>[39m
+                  [0mTest Form[0m
+                [36m</h1>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-dBFDNt iorAWK"[39m
+            [36m/>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sc-ikkxIz ehsHoD form-primary"[39m
+        [36m>[39m
+          [36m<nav[39m
+            [33mclass[39m=[32m"sc-kpDqfp gVmFVc sc-dAbbOM WgpKD"[39m
+          [36m>[39m
+            [36m<ul[39m
+              [33mclass[39m=[32m"sc-dAlyuI ioQuqB"[39m
+              [33mdata-testid[39m=[32m"section-wrapper"[39m
+            [36m>[39m
+              [36m<li[39m
+                [33mclass[39m=[32m"sc-jlZhev izZqRJ"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33mclass[39m=[32m"sc-cwHptO cirCue"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"sc-jEACwF jZLXiM"[39m
+                  [36m>[39m
+                    [0mSection A[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+              [36m</li>[39m
+              [36m<li[39m
+                [33mclass[39m=[32m"sc-jlZhev izZqRJ"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33mclass[39m=[32m"sc-cwHptO cirCue"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"sc-jEACwF jZLXiM"[39m
+                  [36m>[39m
+                    [0mSection B[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+              [36m</li>[39m
+            [36m</ul>[39m
+          [36m</nav>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-gFqAkO jTeiec"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-djTQaG gMSEYX layout"[39m
+              [33mdata-testid[39m=[32m"form-layout-test-id"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-cWSHoS ivbUWJ"[39m
+                [33mdata-testid[39m=[32m"section-test-id"[39m
+                [33mid[39m=[32m"section-_r_14_-section-a"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-controls[39m=[32m"section-panel-_r_14_-section-a"[39m
+                  [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm NkSPJ"[39m
+                  [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-hmdomR sc-kOHTFy bLPMpm jLgThB"[39m
+                  [36m>[39m
+                    [36m<h3[39m
+                      [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+                      [33mid[39m=[32m"section-heading-_r_14_-section-a"[39m
+                      [33mtabindex[39m=[32m"-1"[39m
+                      [33mtitle[39m=[32m"Section A"[39m
+                    [36m>[39m
+                      [0mSection A[0m
+                    [36m</h3>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-hmdomR sc-dtInlp bLPMpm jpBrkb"[39m
+                  [36m>[39m
+                    [36m<svg[39m
+                      [33maria-hidden[39m=[32m"true"[39m
+                      [33mclass[39m=[32m"MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-1umw9bq-MuiSvgIcon-root"[39m
+                      [33mdata-testid[39m=[32m"ExpandLessIcon"[39m
+                      [33mfocusable[39m=[32m"false"[39m
+                      [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [36m>[39m
+                      [36m<path[39m
+                        [33md[39m=[32m"m12 8-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z"[39m
+                      [36m/>[39m
+                    [36m</svg>[39m
+                  [36m</div>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"MuiCollapse-root MuiCollapse-vertical MuiCollapse-entered css-qr6njo-MuiCollapse-root"[39m
+                  [33mstyle[39m=[32m"min-height: 0px;"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"MuiCollapse-wrapper MuiCollapse-vertical css-1x6hinx-MuiCollapse-wrapper"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"MuiCollapse-wrapperInner MuiCollapse-vertical css-1i4ywhz-MuiCollapse-wrapperInner"[39m
+                    [36m>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"sc-kOPcWA ipTOZp"[39m
+                        [33mid[39m=[32m"section-panel-_r_14_-section-a"[39m
+                      [36m>[39m
+                        [36m<p[39m
+                          [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+                        [36m>[39m
+                          [0mDescription for section A[0m
+                        [36m</p>[39m
+                        [36m<div[39m
+                          [33mclass[39m=[32m"sc-fatcLE giJJSc"[39m
+                        [36m>[39m
+                          [36m<div[39m
+                            [33mclass[39m=[32m"sc-lcIPJf dKYrmx Mos-FormRow"[39m
+                            [33mdata-layout[39m=[32m"row"[39m
+                          [36m>[39m
+                            [36m<div[39m
+                              [33mclass[39m=[32m"sc-kdBSHE elzSSP Mos-FormColumn"[39m
+                              [33mdata-layout[39m=[32m"column"[39m
+                            [36m>[39m
+                              [36m<div[39m
+                                [33maria-disabled[39m=[32m"false"[39m
+                                [33mclass[39m=[32m"sc-eyvILF bXdWVk Mos-Field Mos-Field--text"[39m
+                                [33mdata-testid[39m=[32m"field-test-id"[39m
+                                [33mid[39m=[32m"fieldA"[39m
+                              [36m>[39m
+                                [36m<div[39m
+                                  [33mclass[39m=[32m"sc-gfoqjU gnfOF"[39m
+                                [36m>[39m
+                                  [36m<div[39m
+                                    [33mclass[39m=[32m"sc-kbousD kshazU"[39m
+                                  [36m>[39m
+                                    [36m<div[39m
+                                      [33mclass[39m=[32m"sc-dBmztB fLWhEh"[39m
+                                    [36m>[39m
+                                      [36m<label[39m
+                                        [33mclass[39m=[32m"MuiFormLabel-root MuiInputLabel-root MuiInputLabel-animated MuiFormLabel-colorPrimary MuiInputLabel-root MuiInputLabel-animated sc-dkmUuy iJJjRD Mos-FieldLabel css-1tkmop-MuiFormLabel-root-MuiInputLabel-root"[39m
+                                        [33mdata-testid[39m=[32m"mos:Field:label:fieldA"[39m
+                                        [33mfor[39m=[32m"fieldA-input"[39m
+                                        [33mtitle[39m=[32m"Field A"[39m
+                                      [36m>[39m
+                                        [0mField A[0m
+                                      [36m</label>[39m
+                                    [36m</div>[39m
+                                    [36m<div[39m
+                                      [33mclass[39m=[32m"sc-sLsrW cbkNvJ Mos-FieldControl"[39m
+                                    [36m>[39m
+                                      [36m<div[39m
+                                        [33mclass[39m=[32m"MuiFormControl-root MuiTextField-root sc-tagGt iFBUxm css-1xp5r68-MuiFormControl-root-MuiTextField-root"[39m
+                                        [33mdata-testid[39m=[32m"form-field-text-test-id"[39m
+                                      [36m>[39m
+                                        [36m<div[39m
+                                          [33mclass[39m=[32m"MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary MuiInputBase-formControl css-quhxjy-MuiInputBase-root-MuiOutlinedInput-root"[39m
+                                        [36m>[39m
+                                          [36m<input[39m
+                                            [33maria-invalid[39m=[32m"false"[39m
+                                            [33maria-label[39m=[32m"Field A"[39m
+                                            [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"[39m
+                                            [33mid[39m=[32m"fieldA-input"[39m
+                                            [33mtype[39m=[32m"text"[39m
+                                            [33mvalue[39m=[32m""[39m
+                                          [36m/>[39m
+                                          [36m<fieldset[39m
+                                            [33maria-hidden[39m=[32m"true"[39m
+                                            [33mclass[39m=[32m"MuiOutlinedInput-notchedOutline css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline"[39m
+                                          [36m>[39m
+                                            [36m<legend[39m
+                                              [33mclass[39m=[32m"css-1nf2c5d-MuiNotchedOutlined-root"[39m
+                                            [36m>[39m
+                                              [36m<span[39m
+                                                [33maria-hidden[39m=[32m"true"[39m
+                                                [33mclass[39m=[32m"notranslate"[39m
+                                              [36m>[39m
+                                                [0m​[0m
+                                              [36m</span>[39m
+                                            [36m</legend>[39m
+                                          [36m</fieldset>[39m
+                                        [36m</div>[39m
+                                      [36m</div>[39m
+                                    [36m</div>[39m
+                                  [36m</div>[39m
+                                [36m</div>[39m
+                              [36m</div>[39m
+                            [36m</div>[39m
+                          [36m</div>[39m
+                        [36m</div>[39m
+                      [36m</div>[39m
+                    [36m</div>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-cWSHoS hKzaAo"[39m
+                [33mdata-testid[39m=[32m"section-test-id"[39m
+                [33mid[39m=[32m"section-_r_14_-section-b"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-controls[39m=[32m"section-panel-_r_14_-section-b"[39m
+                  [33mclass[39m=[32m"sc-hmdomR sc-dtBdUn bLPMpm jzDEnq"[39m
+                  [33mdata-testid[39m=[32m"mos:Card:heading"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-hmdomR sc-kOHTFy bLPMpm jLgThB"[39m
+                  [36m>[39m
+                    [36m<h3[39m
+                      [33mclass[39m=[32m"sc-dLMFT jyGzYh"[39m
+                      [33mid[39m=[32m"section-heading-_r_14_-section-b"[39m
+                      [33mtabindex[39m=[32m"-1"[39m
+                      [33mtitle[39m=[32m"Section B"[39m
+                    [36m>[39m
+                      [0mSection B[0m
+                    [36m</h3>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-hmdomR sc-dtInlp bLPMpm jpBrkb"[39m
+                  [36m>[39m
+                    [36m<svg[39m
+                      [33maria-hidden[39m=[32m"true"[39m
+                      [33mclass[39m=[32m"MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-1umw9bq-MuiSvgIcon-root"[39m
+                      [33mdata-testid[39m=[32m"ExpandMoreIcon"[39m
+                      [33mfocusable[39m=[32m"false"[39m
+                      [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [36m>[39m
+                      [36m<path[39m
+                        [33md[39m=[32m"M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"[39m
+                      [36m/>[39m
+                    [36m</svg>[39m
+                  [36m</div>[39m
+                [36m</button>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"MuiCollapse-root MuiCollapse-vertical MuiCollapse-hidden css-cwrbtg-MuiCollapse-root"[39m
+                  [33mstyle[39m=[32m"min-height: 0px;"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"MuiCollapse-wrapper MuiCollapse-vertical css-1x6hinx-MuiCollapse-wrapper"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"MuiCollapse-wrapperInner MuiCollapse-vertical css-1i4ywhz-MuiCollapse-wrapperInner"[39m
+                    [36m>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"sc-kOPcWA ipTOZp"[39m
+                        [33mid[39m=[32m"section-panel-_r_14_-section-b"[39m
+                      [36m>[39m
+                        [36m<p[39m
+                          [33mclass[39m=[32m"sc-lgjHQT iWePef"[39m
+                        [36m>[39m
+                          [0mDescription for section B[0m
+                        [36m</p>[39m
+                        [36m<div[39m
+                          [33mclass[39m=[32m"sc-fatcLE giJJSc"[39m
+                        [36m>[39m
+                          [36m<div[39m
+                            [33mclass[39m=[32m"sc-lcIPJf dKYrmx Mos-FormRow"[39m
+                            [33mdata-layout[39m=[32m"row"[39m
+                          [36m>[39m
+                            [36m<div[39m
+                              [33mclass[39m=[32m"sc-kdBSHE elzSSP Mos-FormColumn"[39m
+                              [33mdata-layout[39m=[32m"column"[39m
+                            [36m>[39m
+                              [36m<div[39m
+                                [33maria-disabled[39m=[32m"false"[39m
+                                [33mclass[39m=[32m"sc-eyvILF bXdWVk Mos-Field Mos-Field--text"[39m
+                                [33mdata-testid[39m=[32m"field-test-id"[39m
+                                [33mid[39m=[32m"fieldB"[39m
+                              [36m>[39m
+                                [36m<div[39m
+                                  [33mclass[39m=[32m"sc-gfoqjU gnfOF"[39m
+                                [36m>[39m
+                                  [36m<div[39m
+                                    [33mclass[39m=[32m"sc-kbousD kshazU"[39m
+                                  [36m>[39m
+                                    [36m<div[39m
+                                      [33mclass[39m=[32m"sc-dBmztB fLWhEh"[39m
+                                    [36m>[39m
+                                      [36m<label[39m
+                                        [33mclass[39m=[32m"MuiFormLabel-root MuiInputLabel-root MuiInputLabel-animated MuiFormLabel-colorPrimary MuiInputLabel-root MuiInputLabel-animated sc-dkmUuy iJJjRD Mos-FieldLabel css-1tkmop-MuiFormLabel-root-MuiInputLabel-root"[39m
+                                        [33mdata-testid[39m=[32m"mos:Field:label:fieldB"[39m
+                                        [33mfor[39m=[32m"fieldB-input"[39m
+                                        [33mtitle[39m=[32m"Field B"[39m
+                                      [36m>[39m
+                                        [0mField B[0m
+                                      [36m</label>[39m
+                                    [36m</div>[39m
+                                    [36m<div[39m
+                                      [33mclass[39m=[32m"sc-sLsrW cbkNvJ Mos-FieldControl"[39m
+                                    [36m>[39m
+                                      [36m<div[39m
+                                        [33mclass[39m=[32m"MuiFormControl-root MuiTextField-root sc-tagGt iFBUxm css-1xp5r68-MuiFormControl-root-MuiTextField-root"[39m
+                                        [33mdata-testid[39m=[32m"form-field-text-test-id"[39m
+                                      [36m>[39m
+                                        [36m<div[39m
+                                          [33mclass[39m=[32m"MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary MuiInputBase-formControl css-quhxjy-MuiInputBase-root-MuiOutlinedInput-root"[39m
+                                        [36m>[39m
+                                          [36m<input[39m
+                                            [33maria-invalid[39m=[32m"false"[39m
+                                            [33maria-label[39m=[32m"Field B"[39m
+                                            [33mclass[39m=[32m"MuiInputBase-input MuiOutlinedInput-input css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"[39m
+                                            [33mid[39m=[32m"fieldB-input"[39m
+                                            [33mtype[39m=[32m"text"[39m
+                                            [33mvalue[39m=[32m""[39m
+                                          [36m/>[39m
+                                          [36m<fieldset[39m
+                                            [33maria-hidden[39m=[32m"true"[39m
+                                            [33mclass[39m=[32m"MuiOutlinedInput-notchedOutline css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline"[39m
+                                          [36m>[39m
+                                            [36m<legend[39m
+                                              [33mclass[39m=[32m"css-1nf2c5d-MuiNotchedOutlined-root"[39m
+                                            [36m>[39m
+                                              [36m<span[39m
+                                                [33maria-hidden[39m=[32m"true"[39m
+                                                [33mclass[39m=[32m"notranslate"[39m
+                                              [36m>[39m
+                                                [0m​[0m
+                                              [36m</span>[39m
+                                            [36m</legend>[39m
+                                          [36m</fieldset>[39m
+                                        [36m</div>[39m
+                                      [36m</div>[39m
+                                    [36m</div>[39m
+                                  [36m</div>[39m
+                                [36m</div>[39m
+                              [36m</div>[39m
+                            [36m</div>[39m
+                          [36m</div>[39m
+                        [36m</div>[39m
+                      [36m</div>[39m
+                    [36m</div>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</form>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../../../../../../../../Users/Shared/sv-kubernetes/containers/sv-mosaic/node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../../../../../../../Users/Shared/sv-kubernetes/containers/sv-mosaic/node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../../../../../../../Users/Shared/sv-kubernetes/containers/sv-mosaic/node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../../../../../../../Users/Shared/sv-kubernetes/containers/sv-mosaic/node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ getSectionToggle packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx:57:16
+     55|  */
+     56| function getSectionToggle(title: string) {
+     57|  return screen.getByRole("button", { name: new RegExp(`^(Expand|Collap…
+       |                ^
+     58| }
+     59| 
+ ❯ packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx:160:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+

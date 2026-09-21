@@ -1,0 +1,33 @@
+2026-09-17T08:40:50.431Z pw:browser <launching> /Users/shrinivas.shah/Library/Caches/ms-playwright/firefox-1538/firefox/Nightly.app/Contents/MacOS/firefox -no-remote -headless -profile /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/playwright_firefoxdev_profile-bpuY8W -juggler-pipe -silent
+2026-09-17T08:40:50.432Z pw:browser <launched> pid=42937
+2026-09-17T08:40:50.489Z pw:browser [pid=42937][err] *** You are running in headless mode.
+2026-09-17T08:40:50.739Z pw:browser [pid=42937][err] sandbox_extension_issue_file_to_process failed for /Users/shrinivas.shah/Library/Caches/ms-playwright/firefox-1538/firefox/Nightly.app/Contents/MacOS/plugin-container.app: 1 (Operation not permitted)
+2026-09-17T08:40:50.836Z pw:browser [pid=42937][out] Crash Annotation GraphicsCriticalError: |[0][GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt (t=0.404911) [GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt
+2026-09-17T08:41:00.431Z pw:browser [pid=42937] <gracefully close start>
+2026-09-17T08:41:00.431Z pw:browser [pid=42937] <kill>
+2026-09-17T08:41:00.431Z pw:browser [pid=42937] <will force kill>
+error_ms=10005
+browserType.launch: Timeout 10000ms exceeded.
+Call log:
+[2m  - <launching> /Users/shrinivas.shah/Library/Caches/ms-playwright/firefox-1538/firefox/Nightly.app/Contents/MacOS/firefox -no-remote -headless -profile /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/playwright_firefoxdev_profile-bpuY8W -juggler-pipe -silent[22m
+[2m  - <launched> pid=42937[22m
+[2m  - [pid=42937][err] *** You are running in headless mode.[22m
+[2m  - [pid=42937][err] sandbox_extension_issue_file_to_process failed for /Users/shrinivas.shah/Library/Caches/ms-playwright/firefox-1538/firefox/Nightly.app/Contents/MacOS/plugin-container.app: 1 (Operation not permitted)[22m
+[2m  - [pid=42937][out] Crash Annotation GraphicsCriticalError: |[0][GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt (t=0.404911) [GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt[22m
+
+    at /Users/shrinivas.shah/goat/packages/a11y-verify/[eval1]:4:27
+    at async node:internal/modules/esm/loader:230:26 {
+  log: [
+    '  - <launching> /Users/shrinivas.shah/Library/Caches/ms-playwright/firefox-1538/firefox/Nightly.app/Contents/MacOS/firefox -no-remote -headless -profile /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/playwright_firefoxdev_profile-bpuY8W -juggler-pipe -silent',
+    '  - <launched> pid=42937',
+    '  - [pid=42937][err] *** You are running in headless mode.',
+    '  - [pid=42937][err] sandbox_extension_issue_file_to_process failed for /Users/shrinivas.shah/Library/Caches/ms-playwright/firefox-1538/firefox/Nightly.app/Contents/MacOS/plugin-container.app: 1 (Operation not permitted)',
+    '  - [pid=42937][out] Crash Annotation GraphicsCriticalError: |[0][GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt (t=0.404911) [GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt'
+  ],
+  name: 'TimeoutError'
+}
+2026-09-17T08:41:00.438Z pw:browser [pid=42937] <process did exit: exitCode=null, signal=SIGKILL>
+2026-09-17T08:41:00.438Z pw:browser [pid=42937] starting temporary directories cleanup
+2026-09-17T08:41:00.439Z pw:browser [pid=42937] finished temporary directories cleanup
+2026-09-17T08:41:00.439Z pw:browser [pid=42937] <gracefully close end>
+mode=headless exit_code=1

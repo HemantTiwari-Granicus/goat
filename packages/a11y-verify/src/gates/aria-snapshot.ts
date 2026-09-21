@@ -1,7 +1,7 @@
 import { assertionsOfKind, type AssertionSpec } from '@wcag-bot/assertion-spec';
 import type { Gate, GateContext, GateResult, AssertionOutcome } from '../types.js';
 import type { PageSession } from '../substrate/playwright.js';
-import { evaluateExpectation, parseAriaSnapshotNode } from '../ax/node.js';
+import { accessibleNodeEvidence, evaluateExpectation, parseAriaSnapshotNode } from '../ax/node.js';
 import { collapseNodes } from './collapse.js';
 import { isRetargetedToDescendant, RETARGET_REASON } from '../ax/retarget.js';
 
@@ -97,7 +97,7 @@ export function createAriaSnapshotGate(session: PageSession): Gate {
             expected: evaluation.expected,
             actual: evaluation.actual,
             ...(evaluation.reason ? { reason: evaluation.reason } : {}),
-            nodes: [{ selector: `${assertion.selector} >> nth=${i}`, axSubtree: node }],
+            nodes: [{ selector: `${assertion.selector} >> nth=${i}`, axSubtree: accessibleNodeEvidence(node) }],
           });
         }
 

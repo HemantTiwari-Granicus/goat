@@ -2,6 +2,7 @@ import { assertionsOfKind, type AssertionSpec } from '@wcag-bot/assertion-spec';
 import type { Gate, GateContext, GateResult, AssertionOutcome } from '../types.js';
 import type { PageSession } from '../substrate/playwright.js';
 import {
+  accessibleNodeEvidence,
   evaluateExpectation,
   CDP_CAPABILITIES,
   ARIA_SNAPSHOT_STATES,
@@ -302,7 +303,7 @@ export function createCdpAxTreeGate(session: PageSession): Gate {
                 : evaluation.reason
                   ? { reason: evaluation.reason }
                   : {}),
-              nodes: [{ selector: `${assertion.selector} >> nth=${index}`, axSubtree: node }],
+              nodes: [{ selector: `${assertion.selector} >> nth=${index}`, axSubtree: accessibleNodeEvidence(node) }],
             });
           }
 

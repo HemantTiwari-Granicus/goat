@@ -1,0 +1,86 @@
+captured_at_utc=2026-09-17T08:40:11Z
+WCAG_BOT_PROVIDER=codex-cli WCAG_BOT_CODEX_MODEL=gpt-5.6-terra pnpm exec wcag provider --json
+{
+  "readiness": {
+    "id": "codex-cli",
+    "source": "env",
+    "envVar": "WCAG_BOT_PROVIDER",
+    "identity": {
+      "binary": "codex",
+      "absolutePath": "/opt/homebrew/Caskroom/codex/0.154.0/bin/codex",
+      "version": "codex-cli 0.154.0",
+      "capturedAt": "2026-09-17T08:40:12.320Z"
+    },
+    "identityString": "codex@codex-cli 0.154.0 (/opt/homebrew/Caskroom/codex/0.154.0/bin/codex)",
+    "verdict": "pass",
+    "reason": "provider codex-cli is selected (from WCAG_BOT_PROVIDER) and its binary identified itself. This is the cheap check: it did not call the model, so it proves the tool is installed and nothing about credentials or the read-only guarantee.",
+    "verified": [
+      "the configured provider is codex-cli (from WCAG_BOT_PROVIDER)",
+      "the binary resolves to /opt/homebrew/Caskroom/codex/0.154.0/bin/codex",
+      "it reports version codex-cli 0.154.0"
+    ],
+    "notVerified": [
+      "credentials — no model call was made, so nothing here proves the provider is logged in",
+      "network reachability to the model service",
+      "the read-only guarantee held in practice (cursor-agent `--mode ask`, claude-code `--tools \"\"`, codex-cli `--sandbox read-only`) — run `wcag provider-probe`"
+    ],
+    "evidence": [
+      "identity: codex@codex-cli 0.154.0 (/opt/homebrew/Caskroom/codex/0.154.0/bin/codex)"
+    ]
+  },
+  "providers": [
+    {
+      "id": "cursor-agent",
+      "status": "built",
+      "summary": "Cursor's CLI, spawned headless with `--mode ask`. Holds the credential itself; this repository stores none.",
+      "requires": [
+        "the `cursor-agent` binary on PATH (or WCAG_BOT_CURSOR_BIN naming it)",
+        "a Cursor login already established on this host"
+      ]
+    },
+    {
+      "id": "claude-code",
+      "status": "built",
+      "summary": "Anthropic's Claude Code CLI, spawned headless with `--print --tools \"\"` — no tools at all, so the seat produces data and cannot write. Holds the credential itself (an OAuth login on the host); this repository stores none. The only provider whose envelope reports USD as well as tokens.",
+      "requires": [
+        "the `claude` binary on PATH (or WCAG_BOT_CLAUDE_BIN naming it)",
+        "a Claude Code login already established on this host (`claude /login`)",
+        "a model id, stated explicitly — WCAG_BOT_CLAUDE_MODEL or the caller. There is no host default."
+      ]
+    },
+    {
+      "id": "codex-cli",
+      "status": "built",
+      "summary": "OpenAI's Codex CLI, spawned with `codex exec --json` and an explicit sandbox. Saved CLI authentication stays with Codex; this repository reads no credential.",
+      "requires": [
+        "the `codex` binary on PATH (or WCAG_BOT_CODEX_BIN naming it)",
+        "a Codex CLI login already established on this host (`codex login status`)",
+        "a model id, stated explicitly — WCAG_BOT_CODEX_MODEL or the caller. There is no bot default."
+      ]
+    },
+    {
+      "id": "bedrock",
+      "status": "planned",
+      "summary": "AWS Bedrock via the AWS SDK. Not implemented in this build.",
+      "requires": [
+        "a `ModelInvoker` — `(invocation: {prompt, cwd, timeoutMs}) => Promise<ModelInvokeResult>`",
+        "a model id and an AWS region",
+        "AWS credentials resolved by the host (never read or stored by this repository)",
+        "a mapping from transport failures onto `spawn-failed` / `timeout` / `nonzero-exit`",
+        "a read-only tool surface, or none at all, so the capability probe can still PASS"
+      ]
+    },
+    {
+      "id": "anthropic-api",
+      "status": "planned",
+      "summary": "The Anthropic Messages API with a direct key. Not implemented in this build.",
+      "requires": [
+        "a `ModelInvoker` — `(invocation: {prompt, cwd, timeoutMs}) => Promise<ModelInvokeResult>`",
+        "a model id",
+        "an API key supplied by the host environment (never read or stored by this repository)",
+        "a mapping from transport failures onto `spawn-failed` / `timeout` / `nonzero-exit`",
+        "a read-only tool surface, or none at all, so the capability probe can still PASS"
+      ]
+    }
+  ]
+}

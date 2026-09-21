@@ -1,0 +1,30 @@
+{
+  "key": "pattern:focus-moves-to-destination-on-open",
+  "target": ".MuiDrawer-paper",
+  "asserts": "After opening animation renders content, focus moves to the first visible heading (h1/h2), otherwise the first focusable control, otherwise the paper itself. Operator review contract: retain an existing deliberately focused descendant; preserve keyboard and pointer open, repeated opens, stacked drawers (only topmost gets initial focus), close/unmount before animation callbacks, no focus steal during ordinary content updates, hidden/disabled targets skipped, exact invoker restore on close. Preserve native dialog/aria-modal semantics. MOS-1905 Escape behavior is separate existing work; do not absorb it. Add meaningful host regressions for heading, control and empty/async fallback, stacking, rerender, and cancellation. The narrow oracle covers the existing Playground New Form heading only; it is not whole-ticket reader proof. Avoid API changes, document-wide target lookup, new dependencies or modifying existing unrelated work.",
+  "requirements": [
+    {
+      "quote": "Screen reader and keyboard focus does not move into the drawer panel when it opens",
+      "covered": true
+    },
+    {
+      "quote": "Add tabIndex={-1} to PaperDiv so the container can always receive programmatic focus.",
+      "covered": false
+    },
+    {
+      "quote": "then focus the first heading (h1, h2) or first focusable element inside the drawer.",
+      "covered": true
+    },
+    {
+      "quote": "If none is present yet (async content still loading), focus the PaperDiv itself so the screen reader at minimum announces entry into the panel.",
+      "covered": false
+    },
+    {
+      "quote": "Confirm the Paper exposes role=\"dialog\" and aria-modal=\"true\" to give the ARIA structure unambiguous modal semantics.",
+      "covered": false
+    }
+  ],
+  "derivedFrom": "classify.json",
+  "parameterOrigin": "parameter-facts",
+  "parameterFactsSha256": "8dc2b209ba63272ad9c44d249ab6889de3549af3387c8c3544ef6061aa5fa9fc"
+}

@@ -1,0 +1,35 @@
+captured_at_utc=2026-09-17T08:26:44Z
+worktree=/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-baseline
+branch=MOS-1940-baseline-2026-09-17
+head=bf402e0e7c023d0a5e1a820635d3337e3c7c5f96
+install=pnpm install --frozen-lockfile; completed successfully
+build=pnpm --filter @simpleview/sv-mosaic build:esm; completed successfully
+storybook=pnpm --filter @simpleview/sv-mosaic-storybook exec storybook dev -p 10041 --no-open
+storybook_url=http://127.0.0.1:10041/iframe.html?id=components-mainmenu--playground&viewMode=story
+
+desktop_baseline:
+  viewport=default desktop
+  reproduction=Sitemap click -> Primary click -> Escape
+  before_escape=depth-two flyout has Back, title Primary, Close, and Main Navigation/Secondary Navigation/Footer Navigation/Landing Pages/System/Microsites buttons
+  after_escape=no flyout remains; focus is on the Sitemap root button
+  observed_failure=real browser Escape invoked the window listener and clearStack(), closing the full stack rather than popping to the Sitemap panel
+  selector_flyout=[data-testid="mos:MainMenu:flyout"]
+  selector_items=button text exact: Sitemap, Primary; resulting leaf buttons Main Navigation through Microsites
+  title_selector_absent=the current flyout title did not expose a data-testid in the rendered DOM; use scoped text/button selector rather than inventing one
+
+mobile_baseline:
+  viewport=600x800
+  opening_action=dispatch click on [title="Open Navigation"] svg
+  open_snapshot=modal dialog with Close, Home, Sitemap, Assets and other root controls
+  Escape_result=dialog closes and [title="Open Navigation"] is present again
+  conclusion=mobile Escape baseline is full drawer close, to be retained
+
+source_contract:
+  MainMenuPrimary.tsx=state owns stack; push slices/adds, pop removes one, clearStack empties all
+  MainMenuPrimary.tsx=document keydown listener currently invokes clearStack on non-repeat Escape
+  MainMenuPrimary.tsx=MainMenuFlyout onBack is clearStack for mobile, pop for desktop stack.length > 1, otherwise undefined
+  MainMenuFlyout.tsx=FocusTrap open wraps the flyout; Close remains clearStack on desktop and onClose on mobile
+  callers=MainMenu.tsx routes both desktop and mobile render paths to MainMenuPrimary; LeftNav.tsx and Storybook MainMenuNavWrapper.tsx are direct MainMenu consumers
+  story_data=Playground has Sitemap -> Primary -> six leaves, a stable depth-two reproduction distinct from ticket's Apex data
+
+verification_limit=browser baseline only; no VoiceOver desktop run and no target source edit

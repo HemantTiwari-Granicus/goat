@@ -1,3 +1,4 @@
+import type { AcceptanceInput } from '@wcag-bot/assertion-spec';
 import type { BudgetSnapshot, CallCostReading } from './budget.js';
 import { GovernanceRefusalError } from './errors.js';
 import type { JsonValue } from './json.js';
@@ -55,6 +56,8 @@ export interface TelemetrySink {
 
 /** cost-critique §2.3 — typed JSON, so "Fixed. / Left open:" becomes a field. */
 export interface JobReport {
+  /** Supplied by a trusted observation adapter; never parsed from fixer REPORT prose. */
+  readonly readerEvidence?: readonly JsonValue[];
   readonly gates: readonly GateExitCode[];
   readonly claims: readonly string[];
   /** Non-empty means the job knows something is unproven. The driver never ignores it. */
@@ -115,6 +118,8 @@ export interface GateRunner {
 export type OracleVerdict = 'PASS' | 'FAIL' | 'INCONCLUSIVE';
 
 export interface OracleResult {
+  /** Measured acceptance observations. The driver supplies the frozen manifest. */
+  readonly acceptanceEvidence?: Omit<AcceptanceInput, 'manifest'>;
   readonly verdict: OracleVerdict;
   /**
    * ARCHITECTURE §5's feedback contract: the failing assertions themselves —
@@ -195,6 +200,7 @@ export interface DiffPort {
 }
 
 export interface EvidenceWriteInput {
+  readonly readerEvidence: JsonValue;
   readonly ticketKey: string;
   readonly generatedAt: string;
   readonly ticket: JsonValue;

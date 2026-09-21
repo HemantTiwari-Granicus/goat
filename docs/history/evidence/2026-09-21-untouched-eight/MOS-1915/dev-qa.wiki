@@ -1,0 +1,29 @@
+h3. Setup
+* Draft PR: https://github.com/simpleviewinc/sv-mosaic/pull/1009
+* Branch: {{MOS-1915-column-drawer-a11y}}
+{code:bash}
+git fetch fork MOS-1915-column-drawer-a11y
+git checkout MOS-1915-column-drawer-a11y
+pnpm install --frozen-lockfile
+pnpm host:dev
+{code}
+
+h3. Steps
+# Open Storybook > Components > DataView > Playground.
+# Open the Columns drawer.
+# Confirm each Remove button's accessible name includes the corresponding column, such as “Remove Image column”.
+# Change the selected columns and choose Apply.
+# Confirm VoiceOver announces the new visible-column count once.
+
+h3. Regression
+* Column selection, removal, ordering, Cancel, and Apply continue to work.
+* The status message remains visually hidden and does not change layout.
+
+h3. Tests
+* 6 focused DataView tests passed.
+* Mosaic ESM/CJS build and Storybook build passed.
+* Chrome accessibility snapshot and live-region update passed.
+* AppleScript VoiceOver launch was attempted; the unattended host returned error -1728 before cursor capture, so native speech remains for DevQA.
+
+h3. Highest risk
+* Screen readers differ in live-region timing; confirm the message is spoken once after Apply.

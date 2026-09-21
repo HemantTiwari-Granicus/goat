@@ -1,3 +1,4 @@
+import { RequirementCoverageListSchema, type RequirementCoverage } from '@wcag-bot/assertion-spec';
 /**
  * The server-side validator — the only enforcement that exists.
  *
@@ -60,6 +61,8 @@ import type { ParameterFacts } from './parameter-facts.js';
  * unaffected by them.
  */
 export interface Prediction {
+  readonly requirements: readonly RequirementCoverage[];
+  readonly uncoveredRequirements: readonly string[];
   /** A non-abstention catalogue key, or `null` when abstaining. */
   readonly key: CompileKey | null;
   /** Prose phrases naming elements. Never CSS selectors — see PHASE3 §3. */
@@ -81,6 +84,8 @@ export interface Prediction {
 export type AnswerRefusal =
   /** Not JSON, not an object, or missing a contract field. Nothing was asserted. */
   | { kind: 'malformed'; detail: string }
+  | { kind: 'coverage-missing'; key: string }
+  | { kind: 'coverage-contradiction'; key: string }
   /** A key outside the 34. The single most important thing this file refuses. */
   | { kind: 'unknown-key'; key: string }
   /** An abstention key with no reason, or a reason that names nothing. */
@@ -199,7 +204,7 @@ function hasSelectorCombinator(v: string): boolean {
   return false;
 }
 
-const CONTRACT_FIELDS = ['key', 'params', 'abstained', 'reason'] as const;
+const CONTRACT_FIELDS = ['key', 'params', 'abstained', 'reason', 'requirements'] as const;
 
 /**
  * Validate one classifier answer against the catalogue.
@@ -215,6 +220,10 @@ export function validateAnswer(raw: unknown, parameterFacts?: ParameterFacts): V
     return malformed(`"abstained" must be a boolean, got ${describe(obj['abstained'])}`);
   }
   const abstained = obj['abstained'];
+  const coverage = RequirementCoverageListSchema.safeParse(obj['requirements']);
+  if (!coverage.success) return malformed(`requirements must list non-empty quotes and boolean covered values: ${coverage.error.message}`);
+  const requirements = coverage.data;
+  const uncoveredRequirements = requirements.filter(r => !r.covered).map(r => r.quote);
 
   const rawKey = obj['key'];
   if (rawKey !== null && typeof rawKey !== 'string') {
@@ -295,6 +304,8 @@ export function validateAnswer(raw: unknown, parameterFacts?: ParameterFacts): V
     return {
       ok: true,
       prediction: {
+        requirements,
+        uncoveredRequirements,
         key: null,
         params: {},
         abstained: true,
@@ -313,6 +324,11 @@ export function validateAnswer(raw: unknown, parameterFacts?: ParameterFacts): V
       reason: `"${key}" is a compile key, so "abstained" must be false`,
       retryable: true,
     };
+  }
+
+  if (requirements.length === 0 || !requirements.some(r => r.covered)) {
+    const kind = requirements.length === 0 ? 'coverage-missing' : 'coverage-contradiction';
+    return { ok: false, refusal: { kind, key }, reason: `${key} names no covered ticket outcome; a classification is not coverage evidence`, retryable: false };
   }
 
   const known = knownParams(key);
@@ -388,6 +404,8 @@ export function validateAnswer(raw: unknown, parameterFacts?: ParameterFacts): V
   }
 
   const prediction: Prediction = {
+    requirements,
+    uncoveredRequirements,
     key,
     params,
     abstained: false,
@@ -407,6 +425,8 @@ export function validateAnswer(raw: unknown, parameterFacts?: ParameterFacts): V
 /** The prediction recorded when the server refused the answer outright. */
 export function refusalPrediction(refused: ValidateRefused): Prediction {
   return {
+    requirements: [],
+    uncoveredRequirements: [],
     key: null,
     params: {},
     abstained: true,

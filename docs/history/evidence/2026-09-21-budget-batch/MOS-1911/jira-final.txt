@@ -1,0 +1,22 @@
+issue:
+  key: MOS-1911
+  title: "SideNav: add aria-label prop so the <nav> landmark has an accessible name"
+  status: In Progress
+  type: Story
+  project: MOS
+  assignee: Shri GOPAL SHAH
+  reporter: Anthony Glazebrook
+  priority: High
+  updated: 2026-09-21
+  comments: 1
+  labels: apex-wcag-blocker
+  description: "The SideNav component renders a <nav> landmark element with no accessible name. When a page contains more than one <nav> element (e.g. the application's main navigation plus the Form section navigation sidebar), screen readers cannot distinguish between them in the landmark list. Users navigating by landmarks hear two identical \"navigation\" regions and cannot tell which is which.\n\nThis breaks WCAG SC 4.1.2 Name, Role, Value (Level A) and ARIA landmark best-practice guidance (ARIA11) which states that pages with multiple instances of the same landmark role must label each one distinctly.\n\nThe fix requires three small changes in Mosaic:\n\n1. SideNavTypes.ts: Add an optional label prop to SideNavProps:\n     label?: string;\n\n2. SideNav.tsx: Destructure label from props and pass it to StyledSideNav:\n     <StyledSideNav aria-label={label} ...>\n\n3. Form.tsx: Pass a default label from the StyledSideNav usage in the form layout:\n     <StyledSideNav label=\"Form sections\" ...>\n\nConsumers that embed SideNav outside of Form can supply their own label via the prop.\n\nReference: DMSMVR-4203"
+links[5]{id,type,direction,key,summary,status}:
+  "1870661",blocks,outward,DMSMVR-4203,"[High] Screen Reader - Accounts > Create New > Account Details",Ready
+  "1870659",mentions,outward,DMSMVR-4203,"[High] Screen Reader - Accounts > Create New > Account Details",Ready
+  "2119211",mentions,outward,MOS-1913,"Form section nav: move focus to target heading on keyboard activation (WCAG 2.4.3)",Review Ready
+  "1878833",is mentioned by,inward,MOS-1721,Improve Accessibility of Mosaic UI components,DEFINITION
+  "2119105",relates to,outward,MOS-1910,"Form: focus first errored field (inputRef) when moveToError fires on submit failure",Ready
+fields:
+  customfield_26666: "h3. Setup\n\nDraft PR: https://github.com/simpleviewinc/sv-mosaic/pull/1005\nBranch: MOS-1911-nav-label-budget\n{code}pnpm install --frozen-lockfile\npnpm --filter @simpleview/sv-mosaic build:esm\npnpm --filter @simpleview/sv-mosaic-storybook exec storybook dev -p 10061 --no-open{code}\n\nh3. Steps\n\n# Components/Form -> Playground, Show Sections = 3. Inspect the section sidebar: its nav has aria-label=\"Form sections\" and appears as a navigation landmark named Form sections in the accessibility tree.\n# With VoiceOver/Safari, navigate by landmarks. Expect Form sections to distinguish this sidebar from application navigation. Native Safari 27 / VoiceOver 10 AppleScript traversal confirmed baseline \"navigation\" and candidate \"Form sections navigation\", with matching VoiceOver cursor text.\n# Focus a section button and press Enter. It still activates the section.\n# Set Show Sections = 1: the sidebar is absent.\n\nh3. Regression\n\n* Standalone SideNav accepts an optional custom label; a consumer-supplied Account sections name is covered by a unit regression.\n* Omitting label retains the existing standalone behavior. Consumers with multiple navigation landmarks should supply distinct labels.\n* This change does not address the separate Form section heading-focus ticket MOS-1913.\n\nh3. Tests\n\n726 unit tests passed, 18 skipped, including lint and type quality checks. ESM build and diff hygiene passed. Chromium and WebKit target assertions passed; browser checks covered section activation and the one-section/omitted-label cases.\nGOAT reproduced the unnamed baseline and observed the named candidate, but whole-ticket acceptance remains PARTIAL: seven persistent ambiguous color-contrast results and a missing acceptance manifest remain. This is sampled native evidence, not whole-ticket QE sign-off.\nOne Codex GPT-5.6 Luna call: estimated $0.0301 standard / $0.0572 conservative long-context. Estimates exclude operator-session and historical usage; not measured billing.\n\nh3. Highest risk\n\nMultiple Form instances use the same default name. Consumers needing distinct landmarks should review their context. The sampled native landmark check passed; broader application-context review remains with QE.\n"
+help[3]: "Run `atl-axi issue update MOS-1911 --summary \"...\"`","Run `atl-axi issue comment MOS-1911 --text \"...\"`",Run `atl-axi issue transitions MOS-1911`

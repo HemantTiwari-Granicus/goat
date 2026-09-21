@@ -1,0 +1,135 @@
+{
+  "verdict": "FAIL",
+  "specId": "d15656d672d8d2555c7418f3a7d93dfc",
+  "verifierVersion": "oracle-b7bca1e5d102",
+  "target": [
+    {
+      "assertionId": "trap",
+      "status": "pass",
+      "actual": "focus cycled within the dialog without escaping"
+    },
+    {
+      "assertionId": "esc",
+      "status": "pass",
+      "actual": "Escape dismissed the element in place"
+    },
+    {
+      "assertionId": "restore",
+      "status": "fail",
+      "expected": "focus returns to #storybook-root > .App > button after dismissal",
+      "actual": "focus is on <body>",
+      "nodes": []
+    }
+  ],
+  "regression": {
+    "measured": false,
+    "newViolations": [],
+    "axTreeDiff": [],
+    "visualDiff": [],
+    "unitTests": "skipped",
+    "unresolvedIncomplete": [],
+    "baselineLimitations": []
+  },
+  "gates": {
+    "G1": {
+      "gate": "G1",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G2a": {
+      "gate": "G2a",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G2b": {
+      "gate": "G2b",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G8": {
+      "gate": "G8",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G7": {
+      "gate": "G7",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G4": {
+      "gate": "G4",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G6": {
+      "gate": "G6",
+      "status": "fail",
+      "assertions": [
+        {
+          "assertionId": "trap",
+          "status": "pass",
+          "actual": "focus cycled within the dialog without escaping"
+        },
+        {
+          "assertionId": "esc",
+          "status": "pass",
+          "actual": "Escape dismissed the element in place"
+        },
+        {
+          "assertionId": "restore",
+          "status": "fail",
+          "expected": "focus returns to #storybook-root > .App > button after dismissal",
+          "actual": "focus is on <body>",
+          "nodes": []
+        }
+      ],
+      "durationMs": 3168
+    },
+    "G3": {
+      "gate": "G3",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    }
+  },
+  "reasons": [
+    "assertion restore failed: expected \"focus returns to #storybook-root > .App > button after dismissal\", got \"focus is on <body>\""
+  ],
+  "durationMs": 3170,
+  "scope": "narrow-verification",
+  "acceptance": {
+    "disposition": "PARTIAL",
+    "ready": false,
+    "manifestId": null,
+    "reasons": [
+      "required acceptance manifest missing or malformed: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+    ]
+  }
+}

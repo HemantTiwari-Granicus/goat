@@ -1,0 +1,10 @@
+Implemented and verified the focus-target eligibility fix. The full suite passed: 120 test files, 734 tests; ESM rebuilt successfully; diff hygiene passed. Browser oracle was not run as required, and completion cannot be certified without the frozen acceptance manifest.
+
+REPORT
+story: components-drawers--playground
+args: NONE
+oracle-exit: NOTRUN
+files: packages/mosaic/src/components/Drawers/Drawers.tsx, packages/mosaic/src/__tests__/components/Drawers/Drawers.test.tsx
+summary: Drawer focus selection incorrectly treated controls disabled by a fieldset or reintroduced through tabindex as eligible, potentially leaving focus on the paper instead of the first enabled control. Eligibility now respects native and ancestor-disabled semantics, verifies each focus attempt before falling through, and tests cover disabled controls, async rerenders, and queued-focus cancellation.
+siblings: Drawers post-animation initial-focus contract — packages/mosaic/src/components/Drawers/Drawers.tsx fixed; packages/mosaic/src/components/Drawer/Drawer.tsx does not use the delayed-content Drawers stack contract and renders its content during opening under MUI focus management.
+END REPORT

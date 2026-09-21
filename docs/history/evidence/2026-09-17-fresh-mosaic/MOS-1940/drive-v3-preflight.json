@@ -1,0 +1,38 @@
+{
+  "capturedAt": "2026-09-17T09:19:04.582Z",
+  "ledger": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-ledger-v3",
+  "runDir": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-run-v3",
+  "target": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-fix",
+  "targetHead": "9bc07408aa5b22d505e792a7adc9efe3dcbac8b2",
+  "targetStatus": "",
+  "baseline": "bf402e0e7c023d0a5e1a820635d3337e3c7c5f96",
+  "spec": {
+    "path": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/compiled-spec-drive.json",
+    "specId": "4a44686e4cdb119e70d0b75f81e23d16",
+    "url": "http://localhost:10021/iframe.html?id=components-mainmenu--playground&viewMode=story"
+  },
+  "accepted": {
+    "path": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/accepted-drive-input-v3.json",
+    "key": "pattern:escape-navigates-parent",
+    "target": "nav > div",
+    "sha256": "42c9662254aab8f9641a772789ceeb42257e9f7725dd8e6c86450bcbd926fff2"
+  },
+  "profile": {
+    "id": "sv-mosaic",
+    "url": "http://localhost:10021/iframe.html?id=components-mainmenu--playground&viewMode=story",
+    "portOpen": true
+  },
+  "ticket": {
+    "title": "MainMenu: Escape should navigate back one sub-nav level when Back is available",
+    "url": "https://jira.granicus.com/browse/MOS-1940",
+    "bodySha256": "524aaaedaa304268666f765a2837be0050ada080a289ead2364cc5cdcd9d8f0a"
+  },
+  "provider": "codex-cli",
+  "model": "gpt-5.6-terra",
+  "fixCalls": {
+    "priorStarted": 1,
+    "v3Cap": 2,
+    "cumulativeCap": 3
+  },
+  "timeoutMs": 600000
+}

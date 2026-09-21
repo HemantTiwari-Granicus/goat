@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "kind": "historical-caller-source-review",
+  "ticketKey": "MOS-1929",
+  "reviewer": "Astra independent replay/source inspection",
+  "reviewedRevision": "1e4af2287c0ee3946999029f203c94f25d0f3558",
+  "correctedRevision": "8fa0a3596f544aa596def8a20eb63cd755885458",
+  "scope": ["packages/mosaic/src/components", "packages/storybook/stories"],
+  "method": "Inspect tracked Dialog imports, reexports, identifier references and JSX call sites independently of the acceptance manifest; bind callers to corrected source bytes and exercise production flows in both browser engines.",
+  "discoveredCallers": [
+    "packages/storybook/stories/components/Dialog/Dialog.stories.tsx",
+    "packages/mosaic/src/components/Form/Form.tsx",
+    "packages/mosaic/src/components/Field/FormFieldAddress/FormFieldAddress.tsx",
+    "packages/mosaic/src/components/Field/FormFieldMapCoordinates/FormFieldMapCoordinates.tsx"
+  ],
+  "sources": [
+    { "path": "packages/storybook/stories/components/Dialog/Dialog.stories.tsx", "sha256": "eed1a39cfbc8caaec6b3013d6b2ad9200687b28d4b221e12af8fbbcd0494c710", "importLine": 6, "jsxLine": 54, "correctedOnCloseLine": 58, "role": "playground" },
+    { "path": "packages/mosaic/src/components/Form/Form.tsx", "sha256": "0957ba0ee0a96d5c0e013bd8240fdf3e7803adf84db05314375fcd9598d39317", "importLine": 18, "jsxLine": 259, "correctedOnCloseLine": 263, "role": "production", "cancellation": "onClose={() => handleDialogClose?.(false)}" },
+    { "path": "packages/mosaic/src/components/Field/FormFieldAddress/FormFieldAddress.tsx", "sha256": "a3c5c8d7ada941f9127de562af85f2f5395ae9bfac167e3fa97e3328a0871408", "importLine": 16, "jsxLine": 225, "correctedOnCloseLine": 229, "role": "production", "cancellation": "onClose={() => setRemoveDialog(null)}" },
+    { "path": "packages/mosaic/src/components/Field/FormFieldMapCoordinates/FormFieldMapCoordinates.tsx", "sha256": "df9007d2ea322447a58658dd8d86368e00645b11838af65808f30e23b175b2c4", "importLine": 12, "jsxLine": 176, "correctedOnCloseLine": 180, "role": "production", "cancellation": "onClose={() => setRemoveDialog(false)}" }
+  ],
+  "excludedReferences": [
+    { "path": "packages/mosaic/src/components/Dialog/Dialog.styled.tsx", "reason": "Imports/styles external MUI Dialog; an implementation primitive, not a Mosaic Dialog caller." },
+    { "path": "packages/mosaic/src/components/Dialog/index.ts", "reason": "Reexports the implementation; callers through this barrel are included." },
+    { "path": "packages/mosaic/src/components/index.ts", "reason": "Component reexport, not a rendered scenario." },
+    { "path": "packages/storybook/stories/components/Dialog/Dialog.mdx", "reason": "Documentation references the same Playground story." }
+  ],
+  "limits": [
+    "This handoff is an independent source review, not a universal automatic call-graph completeness claim.",
+    "Consumers outside this repository and revision scope are excluded.",
+    "This is not an AcceptanceTrust artifact by itself: the orchestrator must separately pin the approved inventory to the current verifier and acceptance policy.",
+    "Browser replay mounts generic Dialog with the Playground pattern and imports the actual three production caller components."
+  ]
+}

@@ -1,0 +1,14 @@
+Add onClose/Escape key support to Drawers component to fix WCAG SC 2.1.1
+
+Keyboard users cannot close an open Drawer panel by pressing Escape, leaving them without a keyboard-operable path to dismiss it.
+
+Because no onClose prop is wired to the underlying MUI Drawer components in the Drawers component, MUI's built-in Escape-key handler fires but has nothing to call. This means the Drawer is effectively keyboard-trapping: once a user opens it, Escape does nothing and the only way to leave is via an in-panel "cancel" or "back" control — which may not always be present and is not the standard overlay-dismissal convention. Screen reader users relying on the Escape key to exit overlays are equally affected.
+
+The fix involves two changes:
+1. Add an onClose?: () => void prop to DrawersProps in containers/mosaic/src/components/Drawers/DrawersTypes.ts.
+2. In containers/mosaic/src/components/Drawers/Drawers.tsx, pass an onClose handler to the topmost (last) rendered MUI Drawer only. The handler should call props.onClose?.() when the MUI reason is "escapeKeyDown".
+3. Add a unit test in containers/mosaic/src/__tests__/components/Drawers/Drawers.test.tsx asserting that pressing Escape invokes the onClose prop.
+
+This change affects the Drawers component only; individual Drawer is not involved.
+
+Reference: DMSMVR-4585

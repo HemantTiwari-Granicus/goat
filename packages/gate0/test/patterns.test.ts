@@ -69,6 +69,28 @@ const EVAL_SET: readonly {
   expected: readonly Assertion[];
 }[] = [
   {
+    key: 'pattern:navigation-landmark-name',
+    params: { navigation: '#nav', name: 'Form sections' },
+    expected: [
+      { kind: 'dom', id: 'one-navigation', selector: '#nav', expect: { count: 1 } },
+      { kind: 'ax-node', id: 'navigation-name', selector: '#nav', expect: { role: 'navigation', name: 'Form sections' }, mustExist: true },
+    ],
+  },
+  {
+    key: 'pattern:declared-decorative-icon-hidden',
+    params: { icon: '#icon', control: '#check', name: 'Green' },
+    expected: [
+      { kind: 'dom', id: 'icon-hidden', selector: '#icon', expect: { count: 1, attributePresent: { 'aria-hidden': 'true' } } },
+      { kind: 'dom', id: 'one-control', selector: '#check', expect: { count: 1 } },
+      { kind: 'ax-node', id: 'control-exposed', selector: '#check', expect: { role: 'checkbox', name: 'Green' }, mustExist: true },
+    ],
+  },
+  {
+    key: 'pattern:escape-navigates-parent',
+    params: { invoker: '#root', childInvoker: '#parent', panel: '#flyout', parentMarker: '#parent-marker', childMarker: '#child-marker', destination: '#parent', parentText: 'Root', childText: 'Child', destinationText: 'Parent' },
+    expected: [{ kind: 'behavior', id: 'escape-parent', scenario: 'escape-navigates-parent', params: { invoker: '#root', childInvoker: '#parent', panel: '#flyout', parentMarker: '#parent-marker', childMarker: '#child-marker', destination: '#parent', parentText: 'Root', childText: 'Child', destinationText: 'Parent' } }],
+  },
+  {
     key: 'pattern:composite-arrow-traversal',
     params: { composite: '#t5055-results' },
     expected: [
@@ -80,6 +102,13 @@ const EVAL_SET: readonly {
     params: { composite: '#t5192-nav' },
     expected: [
       { kind: 'behavior', id: 'boundary', scenario: 'arrow-key-stays-within-composite', params: { composite: '#t5192-nav' } },
+    ],
+  },
+  {
+    key: 'pattern:focus-moves-to-destination-on-open',
+    params: { trigger: '#open', region: '#panel', ready: '#panel.ready', destination: '#heading' },
+    expected: [
+      { kind: 'behavior', id: 'opens', scenario: 'focus-moves-into-region-on-open', params: { trigger: '#open', region: '#panel', ready: '#panel.ready', destination: '#heading' } },
     ],
   },
   {
@@ -123,6 +152,34 @@ const EVAL_SET: readonly {
         scenario: 'focus-returns-to-invoker',
         params: { invoker: '#t4584-open', target: '#t4584-dialog' },
       },
+    ],
+  },
+  {
+    key: 'pattern:dialog-cancellation-preserves-state',
+    params: { invoker: '#open', dialog: '#dialog', data: '#draft', navigation: '#nav' },
+    expected: [
+      { kind: 'behavior', id: 'cancel-preserves-state', scenario: 'escape-cancels-dialog-preserving-state', params: { invoker: '#open', dialog: '#dialog', data: '#draft', navigation: '#nav' } },
+    ],
+  },
+  {
+    key: 'pattern:section-navigation-collapsed',
+    params: { navControl: '#nav', section: '#section', panel: '#panel', destination: '#destination', firstField: '#field', collapse: '#collapse' },
+    expected: [
+      { kind: 'behavior', id: 'navigate-collapsed', scenario: 'section-navigation-to-collapsible-section', params: { navControl: '#nav', section: '#section', panel: '#panel', destination: '#destination', firstField: '#field', collapse: '#collapse', initialState: 'collapsed' } },
+    ],
+  },
+  {
+    key: 'pattern:section-navigation-expanded',
+    params: { navControl: '#nav', section: '#section', panel: '#panel', destination: '#destination', firstField: '#field', collapse: '#collapse' },
+    expected: [
+      { kind: 'behavior', id: 'navigate-expanded', scenario: 'section-navigation-to-collapsible-section', params: { navControl: '#nav', section: '#section', panel: '#panel', destination: '#destination', firstField: '#field', collapse: '#collapse', initialState: 'expanded' } },
+    ],
+  },
+  {
+    key: 'pattern:section-navigation-static',
+    params: { navControl: '#nav', section: '#section', panel: '#panel', destination: '#destination', firstField: '#field' },
+    expected: [
+      { kind: 'behavior', id: 'navigate-static', scenario: 'section-navigation-to-static-section', params: { navControl: '#nav', section: '#section', panel: '#panel', destination: '#destination', firstField: '#field' } },
     ],
   },
   {
@@ -171,11 +228,11 @@ function validParams(name: string): PatternParams {
 }
 
 describe('the key space', () => {
-  it('carries exactly 23 act keys and 9 pattern keys', () => {
+  it('carries exactly 23 act keys and 17 pattern keys', () => {
     const keys = listKeys();
     expect(keys.filter((k) => k.key.startsWith('act:'))).toHaveLength(23);
-    expect(keys.filter((k) => k.key.startsWith('pattern:'))).toHaveLength(9);
-    expect(keys).toHaveLength(32);
+    expect(keys.filter((k) => k.key.startsWith('pattern:'))).toHaveLength(17);
+    expect(keys).toHaveLength(40);
   });
 
   it('names every pattern, and nothing else', () => {
@@ -183,12 +240,20 @@ describe('the key space', () => {
       'bypass-block-skip-link',
       'composite-arrow-boundary',
       'composite-arrow-traversal',
+      'declared-decorative-icon-hidden',
+      'dialog-cancellation-preserves-state',
       'dialog-focus-management',
+      'escape-navigates-parent',
       'failed-submit-focuses-first-error',
       'focus-moves-into-region-on-open',
+      'focus-moves-to-destination-on-open',
       'generic-wrapper-has-no-aria-label',
       'keyboard-focus-exposes-tooltip',
+      'navigation-landmark-name',
       'pointer-activation-reaches-target',
+      'section-navigation-collapsed',
+      'section-navigation-expanded',
+      'section-navigation-static',
     ]);
   });
 
@@ -264,9 +329,9 @@ describe('compiles — the eval set, verbatim', () => {
     expect(assertionsOf(key, params)).toEqual(expected);
   });
 
-  it('covers all nine patterns, so none is silently untested', () => {
-    expect(new Set(EVAL_SET.map((e) => e.key)).size).toBe(9);
-    expect(EVAL_SET).toHaveLength(9);
+  it('covers all seventeen patterns, so none is silently untested', () => {
+    expect(new Set(EVAL_SET.map((e) => e.key)).size).toBe(17);
+    expect(EVAL_SET).toHaveLength(17);
     expect(EVAL_SET.map((e) => e.key).sort()).toEqual(
       listPatterns().map((p) => `pattern:${p.name}`).sort(),
     );
@@ -284,15 +349,23 @@ describe('compiles — the eval set, verbatim', () => {
   it('records the WCAG criterion each ticket was filed under', () => {
     const sc = Object.fromEntries(listPatterns().map((p) => [p.name, p.wcagSc]));
     expect(sc).toEqual({
+      'navigation-landmark-name': '4.1.2',
+      'declared-decorative-icon-hidden': '1.1.1',
       'composite-arrow-traversal': '2.1.1',
       'composite-arrow-boundary': '2.4.3',
       'focus-moves-into-region-on-open': '2.4.3',
+      'focus-moves-to-destination-on-open': '2.4.3',
       'failed-submit-focuses-first-error': '3.3.1',
       'dialog-focus-management': '2.4.3',
+      'escape-navigates-parent': '2.4.3',
       'bypass-block-skip-link': '2.4.1',
       'generic-wrapper-has-no-aria-label': '1.3.1',
       'pointer-activation-reaches-target': '2.1.1',
       'keyboard-focus-exposes-tooltip': '1.4.13',
+      'dialog-cancellation-preserves-state': '2.4.3',
+      'section-navigation-collapsed': '2.4.3',
+      'section-navigation-expanded': '2.4.3',
+      'section-navigation-static': '2.4.3',
     });
   });
 

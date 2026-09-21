@@ -3,6 +3,41 @@
 The map of every document under `docs/`, one line each, grouped by directory. `scripts/check-repo-shape.mjs`
 fails if a file under `docs/` is missing from this list, so this file is a gate, not a courtesy.
 
+## Untouched Mosaic ticket batch
+
+- [`docs/history/evidence/2026-09-21-untouched-eight/MOS-1915/pr-body.md`](./history/evidence/2026-09-21-untouched-eight/MOS-1915/pr-body.md) — DataView column-control accessible names and live updates.
+- [`docs/history/evidence/2026-09-21-untouched-eight/MOS-1916/pr-body.md`](./history/evidence/2026-09-21-untouched-eight/MOS-1916/pr-body.md) — fixed-width Mosaic layout reflow repair.
+- [`docs/history/evidence/2026-09-21-untouched-eight/MOS-1919/pr-body.md`](./history/evidence/2026-09-21-untouched-eight/MOS-1919/pr-body.md) — Form bottom action-bar focus-order repair.
+- [`docs/history/evidence/2026-09-21-untouched-eight/MOS-1922/pr-body.md`](./history/evidence/2026-09-21-untouched-eight/MOS-1922/pr-body.md) — cancellable text-editor node dialogs.
+- [`docs/history/evidence/2026-09-21-untouched-eight/MOS-1923/pr-body.md`](./history/evidence/2026-09-21-untouched-eight/MOS-1923/pr-body.md) — section-toggle focus repair.
+- [`docs/history/evidence/2026-09-21-untouched-eight/MOS-1924/pr-body.md`](./history/evidence/2026-09-21-untouched-eight/MOS-1924/pr-body.md) — date-grid focus restoration after year selection.
+- [`docs/history/evidence/2026-09-21-untouched-eight/MOS-1925/pr-body.md`](./history/evidence/2026-09-21-untouched-eight/MOS-1925/pr-body.md) — keyboard-accessible dropdown Clear control.
+- [`docs/history/evidence/2026-09-21-untouched-eight/MOS-1926/pr-body.md`](./history/evidence/2026-09-21-untouched-eight/MOS-1926/pr-body.md) — Map Kitchen Sink initial-position repair.
+
+## MOS-1908 drawer focus repair
+
+- [`docs/history/evidence/2026-09-21-budget-batch/RESULT.md`](./history/evidence/2026-09-21-budget-batch/RESULT.md) — Mosaic budget batch, estimated token costs, declared semantics checks, and VoiceOver verification.
+- [`docs/history/evidence/2026-09-21-budget-batch/MOS-1911/pr-body.md`](./history/evidence/2026-09-21-budget-batch/MOS-1911/pr-body.md) — navigation landmark label.
+- [`docs/history/evidence/2026-09-21-budget-batch/MOS-1904/pr-body.md`](./history/evidence/2026-09-21-budget-batch/MOS-1904/pr-body.md) — decorative checkbox icon.
+- [`docs/history/evidence/2026-09-21-budget-batch/MOS-1905/pr-body.md`](./history/evidence/2026-09-21-budget-batch/MOS-1905/pr-body.md) — topmost drawer Escape dismissal.
+- [`docs/history/evidence/2026-09-21-mos-1908/RESULT.md`](./history/evidence/2026-09-21-mos-1908/RESULT.md) — GOAT-authored local drawer focus repair, disabled-control review correction, Chromium/WebKit evidence, and remaining acceptance limits.
+
+## Draft PR review follow-up
+
+- [`docs/plans/2026-09-21-acceptance-hardening.md`](./plans/2026-09-21-acceptance-hardening.md) — Astra plan for independent caller/reader evidence, policy identity, and exact historical replay.
+- [`docs/acceptance-evidence.md`](./acceptance-evidence.md) — trusted inventory and native-reader artifact configuration, policy pins, and fail-closed acceptance.
+- [`docs/history/evidence/2026-09-21-acceptance-hardening/REPLAY.md`](./history/evidence/2026-09-21-acceptance-hardening/REPLAY.md) — exact original, reviewed, and corrected Mosaic revisions replayed against a frozen test recipe.
+- [`docs/history/evidence/2026-09-21-acceptance-hardening/RESULT.md`](./history/evidence/2026-09-21-acceptance-hardening/RESULT.md) — acceptance hardening implementation, validation counts, model routing, and remaining evidence boundaries.
+- [`docs/plans/2026-09-17-fresh-mosaic-voiceover.md`](./plans/2026-09-17-fresh-mosaic-voiceover.md) — untouched-ticket intake, cheaper-model bot execution, complete automated gates, then native AppleScript VoiceOver observations and capture hardening.
+- [`docs/plans/2026-09-17-draft-pr-accessibility-review.md`](./plans/2026-09-17-draft-pr-accessibility-review.md) — proposed GOAT repairs from Mosaic PRs #1000–#1002: complete requirement and caller coverage, section navigation semantics, safe dialog cancellation, and separate browser/reader evidence.
+- [`docs/history/evidence/2026-09-17-draft-pr-review/RESULT.md`](./history/evidence/2026-09-17-draft-pr-review/RESULT.md) — implementation record for the acceptance manifest, section/dialog patterns, evidence boundaries, baseline instruments, and remaining integration limits.
+- [`docs/history/evidence/2026-09-17-fresh-mosaic/reader/README.md`](./history/evidence/2026-09-17-fresh-mosaic/reader/README.md) — reserved raw native Safari/VoiceOver receipt directory and fail-closed capture validation contract.
+- [`docs/history/evidence/2026-09-17-fresh-mosaic/RESULT.md`](./history/evidence/2026-09-17-fresh-mosaic/RESULT.md) — MOS-1940 live intake, public Terra execution, immutable candidate identity, verification boundary, and final evidence status.
+
+## Grokbot local verification handoff
+
+- [`docs/plans/2026-09-16-grokbot-local-verification.md`](./plans/2026-09-16-grokbot-local-verification.md) — proposed local browser/VoiceOver capability probe, structured verification tasks, durable handoff and CLI evidence submission, shared acceptance, and qualification before automatic readiness.
+
 ## Current M1 — complete contracts and one acceptance service
 
 - [`docs/plans/2026-09-10-m1-acceptance-contract.md`](./plans/2026-09-10-m1-acceptance-contract.md) — M1 execution plan: requirement coverage on the classifier contract, a profile-driven acceptance harness, oracle integrity, write scope, one readiness answer; tiered builders with intra-family review, then one untouched live Mosaic ticket through the Codex provider.
@@ -168,6 +203,8 @@ fails if a file under `docs/` is missing from this list, so this file is a gate,
 - [`docs/history/generations/REPORT-INTEGRATE.md`](./history/generations/REPORT-INTEGRATE.md) — merge integration report, `main` into `fix/phase5-specid-path`.
 
 ## docs/history/sessions/ (chronological session reports)
+
+- [`docs/history/sessions/2026-09-21-apex-product-ticket-gaps.md`](./history/sessions/2026-09-21-apex-product-ticket-gaps.md) — parameterized the live Apex ticket origin and recorded the remaining generic-product, eligibility, and cost-accounting gaps.
 
 - [`docs/history/sessions/2026-09-10-capability-routed-m0.md`](./history/sessions/2026-09-10-capability-routed-m0.md) — capability-based implementation routing, independent review refutations, and the validation record for the first accessibility safety repairs.
 

@@ -153,12 +153,18 @@ const EXPECTED_PARAMS: Readonly<Record<BehaviorScenario, readonly string[]>> = {
   'arrow-key-stays-within-composite': ['within', 'composite', 'key'],
   // The one scenario the file already built correctly: both elements named
   // outright, no scope fallback, and therefore no `within`.
-  'focus-moves-into-region-on-open': ['trigger', 'region'],
+  'focus-moves-into-region-on-open': ['trigger', 'region', 'ready', 'destination'],
   'activation-moves-focus-to-target': ['within', 'link', 'target', 'bypasses'],
+  'section-navigation-to-collapsible-section': [
+    'navControl', 'section', 'panel', 'destination', 'firstField', 'collapse', 'initialState',
+  ],
+  'section-navigation-to-static-section': ['navControl', 'section', 'panel', 'destination', 'firstField'],
+  'escape-cancels-dialog-preserving-state': ['invoker', 'dialog', 'data', 'navigation'],
   'pointer-activation-reaches-target': ['within', 'item'],
   'failed-submit-focuses-first-error': ['form', 'submit', 'errorTarget', 'orderedFields'],
   // Same shape as focus-moves-into-region-on-open: the group is named outright.
   'focus-exposes-description': ['actions'],
+  'escape-navigates-parent': ['invoker', 'childInvoker', 'panel', 'parentMarker', 'childMarker', 'destination', 'parentText', 'childText', 'destinationText'],
 };
 
 describe('the class: every scenario refuses a param name it does not read', () => {
@@ -168,7 +174,7 @@ describe('the class: every scenario refuses a param name it does not read', () =
     // A scenario added to the IR without an entry would take the old silent
     // path, so the set is pinned rather than trusted.
     expect([...SCENARIOS].sort()).toEqual(Object.keys(EXPECTED_PARAMS).sort());
-    expect(SCENARIOS).toHaveLength(15);
+    expect(SCENARIOS).toHaveLength(19);
   });
 
   it.each(SCENARIOS)(

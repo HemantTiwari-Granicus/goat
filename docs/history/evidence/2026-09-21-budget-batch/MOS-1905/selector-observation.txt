@@ -1,0 +1,3 @@
+result: "{\"url\":\"http://localhost:10061/iframe.html?id=components-drawers--playground&viewMode=story\",\"openDrawers\":1,\"heading\":\"New Form\",\"focus\":\"<div class=\\\"sc-aXZVf dnfrXV MuiPaper-root MuiPaper-elevation MuiPaper-elevation16 MuiDrawer-paper MuiDrawer-paperAnchorRight open open css-19o9v9b-MuiPaper-root-MuiDrawer-paper\\\" role=\\\"dialog\\\" aria-modal=\\\"true\\\" tabindex=\\\"-1\\\" style=\\\"--Paper-shadow: 0px\"}"
+help[1]:
+  Run `chrome-devtools-axi snapshot` to see current page state

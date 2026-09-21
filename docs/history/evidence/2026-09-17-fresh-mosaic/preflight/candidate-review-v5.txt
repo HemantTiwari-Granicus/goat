@@ -1,0 +1,36 @@
+MOS-1940 candidate v5 review (commit 69185daa1)
+Reviewed: 2026-09-17; candidate worktree /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-fix-v2
+Base: bf402e0e7c023d0a5e1a820635d3337e3c7c5f96
+
+VERDICT: REJECT for all-gates approval pending a focus-identity correction and broader validation.
+
+What is correct
+- MainMenuPrimary.tsx:118-129 preserves repeat Escape as a no-op (the existing key/repeat guard), pops exactly one desktop stack entry at depth >1, and clears the mobile stack without applying the desktop pop.
+- MainMenuPrimary.tsx:83-87 records the popped panel parent and MainMenuPrimary.tsx:91-96 records the depth-1 parent before state removal. The effect at lines 98-110 runs after the stack render, so the intended destination is looked up after remount.
+- MainMenuFlyout.tsx:25-56 still delegates Back to the caller; MainMenuPrimary.tsx:165-168 supplies pop at desktop depth >1 and no Back at desktop depth 1. Close/backdrop/leaf paths retain their existing clearStack/onClose separation.
+- The three added component tests cover desktop depth 2, desktop depth 1, and mobile Escape, and the candidate project report records 725 passed and 18 skipped tests. The candidate report explicitly says oracle-exit NOTRUN; no candidate browser oracle result is evidence.
+
+Concrete blocker
+- MainMenuPrimary.tsx:104-106 searches document-wide for the first data-main-menu-item whose name equals the saved parent name. MainMenuItem.tsx:101 emits that attribute from the unconstrained MainMenuItemDef.name (MainMenuTypes.ts:35-45 has no uniqueness or instance-scoping requirement). Two MainMenuPrimary instances, or duplicate names in sibling branches, can therefore focus the wrong button. This is an observable focus correctness defect, not merely missing coverage. The fix needs an instance-scoped/ref-bound destination identity or an equivalent contract-enforced unique identity plus a test for duplicate names/multiple instances.
+
+Missing required validation (does not by itself prove a code failure)
+- Added tests do not exercise three nested levels/repeated Escape with reset (manifest desktop-repeat), KeyboardEvent.repeat, icons_only/full/hidden caller behavior, 600x800 mobile Back/Close tiering, backdrop, leaf navigation, reopen, or menu-display callers. The fixture defines a leaf at MainMenuPrimary.test.tsx:14-18 but only opens Parent -> Child, so depth 3 is untested.
+- No test asserts the target remains in the same MainMenu instance when another matching name exists. No test asserts missing destination is an explicit failure; the optional target at MainMenuPrimary.tsx:108 silently leaves focus wherever it is when lookup fails.
+- Candidate baseline-oracle.txt records baseline and fix both failing because the flyout disappeared after Escape; candidate round report says oracle NOTRUN. Later intake reportedly has narrow fix PASS, but that result must be retained as a separate candidate browser artifact and does not erase this earlier failed/not-run evidence.
+
+Independent command
+`pnpm --dir packages/mosaic exec vitest run src/__tests__/components/MainMenu/MainMenuPrimary.test.tsx` exited 1 before tests: Vite could not resolve `@root/theme` from MainMenu.styled.tsx. This is a candidate checkout invocation/configuration issue; the candidate's broader project run is the authoritative 725/18 report until a correctly configured focused invocation is captured.
+
+No source edits or native desktop actions were made. Native VoiceOver remains deferred until automated gates are terminal.
+
+Public candidate browser spot check (Chrome DevTools Axi, served candidate port 10043)
+- URL: http://127.0.0.1:10043/iframe.html?id=components-mainmenu--playground&viewMode=story
+- Clicked Sitemap, then Primary; one physical Escape produced one flyout with title Sitemap and focused `Primary` (`data-main-menu-item=sitemap.primary`). A second physical Escape produced zero flyouts and focused `Sitemap` (`data-main-menu-item=sitemap`). This confirms the intended desktop depth-2/depth-1 path for this Storybook instance.
+- This is a spot check only: it does not cover duplicate-name identity, depth 3, mobile 600x800, variants, pointer callers, or browser WebKit. No VoiceOver/Safari was invoked.
+
+Additional candidate Chrome matrix observations (same served URL/session)
+- Depth 2: after Sitemap -> Primary, Escape gave one flyout titled Sitemap and focus `sitemap.primary`; the next Escape gave zero flyouts and focus `sitemap`.
+- Depth 3/repeat: after reaching the Primary panel's nested Main Navigation state, a synthetic repeated Escape left the state unchanged; a non-repeat Escape reduced it one level to the Sitemap panel and focused `sitemap.primary`.
+- The attempted follow-on leaf/reopen sequence did not establish a valid target after the prior reset and is recorded as unmeasured; no pass is claimed for leaf, backdrop, mobile, or variants.
+- Baseline port 10041 was independently opened but its iframe showed Storybook "No Preview" / failed-to-render content; no baseline matrix comparison is claimed from this attempt. The preserved baseline WebKit/public-oracle evidence remains authoritative for baseline behavior.
+- A later check of port 10043 showed the served page using the pre-fix `data-main-menu-item-id` markup (no `data-main-menu-item` attributes), so it was no longer a stable v5 candidate artifact. The v5 worktree still has HEAD 69185daa1 but now contains uncommitted v6 edits in seven MainMenu files; I did not inspect, reset, or modify those edits. Remaining matrix cases are therefore explicitly unavailable until intake provides a fingerprinted, immutable served build.

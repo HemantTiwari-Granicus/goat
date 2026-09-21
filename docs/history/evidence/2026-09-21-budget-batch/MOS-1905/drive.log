@@ -1,0 +1,13 @@
+provider: codex-cli, model gpt-5.6-luna, binary /opt/homebrew/Caskroom/codex/0.154.0/bin/codex, fix-call cap 1
+baseline project tests: exit 0; evidence /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-21-budget-batch/MOS-1905/drive/baseline-project-tests.log
+drive escalated — state ESCALATED, accounting INCOMPLETE
+reason: verify-inconclusive: the oracle could not decide — never burns an iteration
+task acceptance: PARTIAL — required acceptance manifest missing or malformed: [
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected object, received null"
+  }
+]; uncovered requirement: Add onClose/Escape key support to Drawers component to fix WCAG SC 2.1.1; narrow oracle INCONCLUSIVE
+accounting is INCOMPLETE: at least one model call’s cost could not be read. Do not publish this run’s spend as a measurement.

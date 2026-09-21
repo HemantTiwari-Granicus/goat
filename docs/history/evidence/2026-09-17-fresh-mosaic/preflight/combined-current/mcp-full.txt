@@ -1,0 +1,24 @@
+$ vitest run
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/mcp-server
+
+ ✓ test/server.test.ts (6 tests) 2ms
+ ✓ test/acceptance.test.ts (3 tests) 5ms
+ ✓ test/protocol.test.ts (17 tests) 13ms
+ ✓ test/run-acceptance-pin.test.ts (2 tests) 23ms
+ ✓ test/ledger-tools.test.ts (3 tests) 76ms
+ ✓ test/server-process.test.ts (3 tests) 678ms
+   ✓ the built server, spawned > survives garbage on stdin without taking the connection down  385ms
+ ✓ test/operations.test.ts (32 tests) 283ms
+ ✓ test/verify.test.ts (5 tests) 1080ms
+   ✓ wcag_verify_spec, against a real page > FAILs the unnamed button and PASSes the named one  420ms
+   ✓ wcag_verify_spec, against a real page > reports a spec whose hash no longer matches, rather than verifying it silently  335ms
+ ✓ test/resolve-fixer-real-codemod.test.ts (2 tests) 2152ms
+   ✓ resolveFixer, against the real built @wcag-bot/codemod module > drives a stably identified DMSMVR-4569 fixture to PR-READY end to end  1480ms
+   ✓ resolveFixer, against the real built @wcag-bot/codemod module > does not claim readiness when required findings have no stable identity  672ms
+
+ Test Files  9 passed (9)
+      Tests  73 passed (73)
+   Start at  14:34:10
+   Duration  2.96s (transform 602ms, setup 0ms, collect 4.33s, tests 4.31s, environment 1ms, prepare 641ms)
+

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "kind": "native-voiceover-capture",
+  "session": {
+    "id": "budget-batch-2026-09-21"
+  },
+  "identity": {
+    "supplied": {
+      "url": "http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story",
+      "fixture": "components-checkbox--playground",
+      "candidateCommit": "8f346169803f921d812239bf0e0b46b2c4543201",
+      "buildFingerprint": "68689f6c0b364d1faf58beb784f6024f99176cd66b32920bd72d57daad5fd6ff",
+      "requirementHash": "f0ff238f86dc683b581f1c6d3a99228c7549e735d5cabf4c2331952d52adea70",
+      "inputSource": "Safari with native AppleScript VoiceOver action"
+    },
+    "measured": {
+      "safariUrl": ""
+    }
+  },
+  "environment": {
+    "measured": {
+      "os": "",
+      "safari": "",
+      "voiceOver": ""
+    }
+  },
+  "capture": {
+    "id": "MOS-1904-candidate",
+    "sequence": 1,
+    "capturedAt": "2026-09-21T14:02:51Z",
+    "phase": "natural-action",
+    "action": "move-right",
+    "expectedCursorToken": "Example",
+    "before": {
+      "phrase": "",
+      "cursorText": "",
+      "cursorBounds": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "after": {
+      "phrase": "",
+      "cursorText": "",
+      "cursorBounds": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "error": "VoiceOver is not running"
+}

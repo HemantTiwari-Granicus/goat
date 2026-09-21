@@ -1,0 +1,32 @@
+{
+  "disposition": "unmeasured",
+  "certifies": [],
+  "doesNotCertify": [
+    "natural-action-speech",
+    "whole-ticket-ready",
+    "qe-verdict",
+    "speech-from-explicit-readback"
+  ],
+  "reasons": [
+    {
+      "code": "measured-url-mismatch",
+      "detail": "front Safari URL mismatched"
+    },
+    {
+      "code": "missing-measured-environment",
+      "detail": "measured OS/Safari/VO versions required"
+    },
+    {
+      "code": "native-unavailable",
+      "detail": "System Events got an error: AppleEvent timed out."
+    },
+    {
+      "code": "empty-phrase",
+      "detail": "empty phrase is unmeasured"
+    },
+    {
+      "code": "missing-cursor",
+      "detail": "actual cursor text/bounds required"
+    }
+  ]
+}

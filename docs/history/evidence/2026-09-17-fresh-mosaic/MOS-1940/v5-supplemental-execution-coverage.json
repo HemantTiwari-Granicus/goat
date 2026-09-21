@@ -1,0 +1,109 @@
+{
+  "capturedAt": "2026-09-17T09:37:09.462Z",
+  "kind": "supplemental execution coverage, not replacement acceptance manifest",
+  "candidate": {
+    "commit": "69185daa14624eb789d41bd6934d1c56c96e2181",
+    "worktree": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-fix-v2",
+    "servedUrl": "http://127.0.0.1:10043/iframe.html?id=components-mainmenu--playground&viewMode=story",
+    "storybookPort": 10043,
+    "buildCommand": "pnpm --filter @simpleview/sv-mosaic build",
+    "buildExit": 0,
+    "buildFingerprintSha256": "b43f739cc836f6df6ec147e4b5a2d066212de41fa06d085b0e5ffa0024a92f4b",
+    "buildFingerprintFile": "v5-candidate-mainmenu-build-fingerprint.raw.txt"
+  },
+  "contract": {
+    "specId": "4a44686e4cdb119e70d0b75f81e23d16",
+    "compiledSpecSha256": "c35960647858f7a296acc1382981112eac9c17c6dcfa5e1e33219088ec759c71",
+    "acceptedInputSha256": "263077faad78b0beccb0039fc9e9d93698efb90609254406b4432ac6895be406",
+    "ticketBodySha256": "524aaaedaa304268666f765a2837be0050ada080a289ead2364cc5cdcd9d8f0a",
+    "originalFrozenManifest": "not overwritten; historical manifest is stale as directed"
+  },
+  "requirements": [
+    {
+      "id": "ticket-ac-1",
+      "quote": "With multi-level sub-nav open and Back visible (depth > 1, desktop), Escape pops one level — does not clear the full stack.",
+      "classifierCovered": true,
+      "observed": {
+        "status": "measured-pass",
+        "evidence": [
+          "drive-run-v5/baseline-oracle.txt candidate fix arm PASS",
+          "drive-ledger-v5 checkpoint slots.verifyOracle"
+        ]
+      }
+    },
+    {
+      "id": "ticket-ac-2",
+      "quote": "With only one sub-nav level open (no Back), Escape closes the flyout and returns focus to the parent main-nav item.",
+      "classifierCovered": false,
+      "observed": {
+        "status": "host-test-pass",
+        "evidence": [
+          "drive-run-v5/round-01/project-tests.log: MainMenuPrimary depth-one test; aggregate 728 passed, 18 skipped"
+        ]
+      }
+    },
+    {
+      "id": "ticket-ac-3",
+      "quote": "Escape behavior matches Back / Close tiering on mobile.",
+      "classifierCovered": false,
+      "observed": {
+        "status": "host-test-pass",
+        "evidence": [
+          "drive-run-v5/round-01/project-tests.log: MainMenuPrimary mobile test; aggregate 728 passed, 18 skipped"
+        ]
+      }
+    },
+    {
+      "id": "ticket-ac-4",
+      "quote": "Focus lands on a sensible element after Escape (prior panel first item or parent trigger — verify with flyout FocusTrap).",
+      "classifierCovered": true,
+      "observed": {
+        "status": "measured-pass",
+        "evidence": [
+          "drive-run-v5/baseline-oracle.txt candidate exact focus assertion PASS"
+        ]
+      }
+    },
+    {
+      "id": "ticket-ac-5",
+      "quote": "No regression for mouse users, Close button, backdrop dismiss, or leaf-item navigation (clearStack on navigate).",
+      "classifierCovered": false,
+      "observed": {
+        "status": "unmeasured",
+        "evidence": []
+      }
+    },
+    {
+      "id": "ticket-ac-6",
+      "quote": "Unit/integration tests in sv-mosaic for depth 1 vs depth 2+ Escape behavior.",
+      "classifierCovered": false,
+      "observed": {
+        "status": "host-test-pass",
+        "evidence": [
+          "new model-authored MainMenuPrimary.test.tsx; suite passed 728/18"
+        ]
+      }
+    }
+  ],
+  "driver": {
+    "outcome": "ESCALATED verify-inconclusive",
+    "reason": "baseline FAIL/fix PASS; persistent required-scope identity-ambiguous color-contrast at div",
+    "modelCalls": {
+      "startedCumulative": 2,
+      "cap": 3
+    },
+    "accounting": "INCOMPLETE"
+  },
+  "tests": [
+    {
+      "command": "CI=true pnpm --filter @simpleview/sv-mosaic test",
+      "result": "PASS 728 tests, 18 skipped",
+      "evidence": "drive-run-v5/round-01/project-tests.log"
+    },
+    {
+      "command": "pnpm --filter @simpleview/sv-mosaic build",
+      "result": "PASS",
+      "evidence": "v5-candidate-production-build.raw.txt"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "capturedAt": "2026-09-17T09:58:22.099Z",
+  "kind": "supplemental factual coverage for final b805 candidate; does not alter classifier flags or formal acceptance",
+  "candidate": {
+    "commit": "b805309d590b3acffeef70b9b8d7d443411771ac",
+    "url": "http://127.0.0.1:10044/iframe.html?id=components-mainmenu--playground&viewMode=story",
+    "staticFileListSha256": "7f40bb2f90239de59e6599c63c1b354ff8f40cd2c8f438f182df928735a8dbd9"
+  },
+  "requirements": [
+    {
+      "id": "ticket-ac-1",
+      "quote": "With multi-level sub-nav open and Back visible (depth > 1, desktop), Escape pops one level — does not clear the full stack.",
+      "classifierCovered": true,
+      "observed": {
+        "status": "measured-pass",
+        "evidence": [
+          "drive-run-v6 baseline/fix oracle; candidate-b805-webkit.txt"
+        ]
+      }
+    },
+    {
+      "id": "ticket-ac-2",
+      "quote": "With only one sub-nav level open (no Back), Escape closes the flyout and returns focus to the parent main-nav item.",
+      "classifierCovered": false,
+      "observed": {
+        "status": "measured-pass",
+        "evidence": [
+          "candidate-review-b805309d5.txt Chromium matrix depth one"
+        ]
+      }
+    },
+    {
+      "id": "ticket-ac-3",
+      "quote": "Escape behavior matches Back / Close tiering on mobile.",
+      "classifierCovered": false,
+      "observed": {
+        "status": "measured-pass",
+        "evidence": [
+          "candidate-review-b805309d5.txt Chromium matrix mobile Back/Close/Escape"
+        ]
+      }
+    },
+    {
+      "id": "ticket-ac-4",
+      "quote": "Focus lands on a sensible element after Escape (prior panel first item or parent trigger — verify with flyout FocusTrap).",
+      "classifierCovered": true,
+      "observed": {
+        "status": "measured-pass",
+        "evidence": [
+          "candidate-b805-webkit.txt; final-static-leaf-reopen-repeat.json"
+        ]
+      }
+    },
+    {
+      "id": "ticket-ac-5",
+      "quote": "No regression for mouse users, Close button, backdrop dismiss, or leaf-item navigation (clearStack on navigate).",
+      "classifierCovered": false,
+      "observed": {
+        "status": "partially-measured",
+        "evidence": [
+          "candidate-review-b805309d5.txt backdrop; final-static-leaf-reopen-repeat.json leaf/reopen; close/back alignment source test"
+        ]
+      }
+    },
+    {
+      "id": "ticket-ac-6",
+      "quote": "Unit/integration tests in sv-mosaic for depth 1 vs depth 2+ Escape behavior.",
+      "classifierCovered": false,
+      "observed": {
+        "status": "host-test-pass",
+        "evidence": [
+          "candidate-review-b805309d5.txt focused MainMenuPrimary host test: 7 passed"
+        ]
+      }
+    }
+  ],
+  "limits": [
+    "formal acceptance PARTIAL: null/malformed acceptanceManifest",
+    "persistent color-contrast identity ambiguity",
+    "browser depth 3 unavailable in Playground fixture",
+    "Firefox unmeasured",
+    "native VoiceOver action unmeasured"
+  ]
+}

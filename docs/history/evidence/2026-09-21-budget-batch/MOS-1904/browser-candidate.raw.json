@@ -1,0 +1,172 @@
+[
+  {
+    "args": [
+      "open",
+      "http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=controlled:false"
+    ],
+    "stdout": "page:\n  title: components-checkbox--playground\n  url: \"http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=controlled:false\"\n  refs: 3\nsnapshot:\nuid=g20:20_0 RootWebArea \"components-checkbox--playground\" url=\"http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=controlled%3Afalse\"\n  uid=g20:20_1 checkbox \"Example\"\n  uid=g20:20_2 StaticText \"Example\"\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,900)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => ({url:location.href,\n      navs:[...document.querySelectorAll('nav')].map(n=>({name:n.getAttribute('aria-label'),text:n.textContent})),\n      checkboxes:[...document.querySelectorAll('input[type=checkbox]')].map(n=>({checked:n.checked,disabled:n.disabled,indeterminate:n.getAttribute('data-indeterminate'),hidden:n.closest('[aria-hidden=\"true\"]')!==null,iconHidden:n.nextElementSibling?.getAttribute('aria-hidden')})),\n      drawers:document.querySelectorAll('.MuiDrawer-paper').length,\n      activeTag:document.activeElement?.tagName,activeText:document.activeElement?.textContent?.trim().slice(0,80),activeLabel:document.activeElement?.getAttribute('aria-label')})"
+    ],
+    "stdout": "result: \"{\\\"url\\\":\\\"http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=controlled%3Afalse\\\",\\\"navs\\\":[],\\\"checkboxes\\\":[{\\\"checked\\\":false,\\\"disabled\\\":false,\\\"indeterminate\\\":\\\"false\\\",\\\"hidden\\\":false,\\\"iconHidden\\\":\\\"true\\\"}],\\\"drawers\\\":0,\\\"activeTag\\\":\\\"BODY\\\",\\\"activeText\\\":\\\"Name\\\\n        Description\\\\n        Default\\\\n        Control \\\\n      \\\\n    \\\\n    \\\\n     \\\",\\\"activeLabel\\\":null}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "snapshot"
+    ],
+    "stdout": "page:\n  title: components-checkbox--playground\n  refs: 3\nsnapshot:\nuid=g21:20_0 RootWebArea \"components-checkbox--playground\" url=\"http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=controlled%3Afalse\"\n  uid=g21:20_1 checkbox \"Example\"\n  uid=g21:20_2 StaticText \"Example\"\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "click",
+      "@g21:20_1"
+    ],
+    "stdout": "page:\n  title: components-checkbox--playground\n  refs: 3\nsnapshot:\nuid=g22:20_0 RootWebArea \"components-checkbox--playground\" url=\"http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=controlled%3Afalse\"\n  uid=g22:20_1 checkbox \"Example\" checked focusable focused\n  uid=g22:20_2 StaticText \"Example\"\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,900)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => ({url:location.href,\n      navs:[...document.querySelectorAll('nav')].map(n=>({name:n.getAttribute('aria-label'),text:n.textContent})),\n      checkboxes:[...document.querySelectorAll('input[type=checkbox]')].map(n=>({checked:n.checked,disabled:n.disabled,indeterminate:n.getAttribute('data-indeterminate'),hidden:n.closest('[aria-hidden=\"true\"]')!==null,iconHidden:n.nextElementSibling?.getAttribute('aria-hidden')})),\n      drawers:document.querySelectorAll('.MuiDrawer-paper').length,\n      activeTag:document.activeElement?.tagName,activeText:document.activeElement?.textContent?.trim().slice(0,80),activeLabel:document.activeElement?.getAttribute('aria-label')})"
+    ],
+    "stdout": "result: \"{\\\"url\\\":\\\"http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=controlled%3Afalse\\\",\\\"navs\\\":[],\\\"checkboxes\\\":[{\\\"checked\\\":true,\\\"disabled\\\":false,\\\"indeterminate\\\":\\\"false\\\",\\\"hidden\\\":false,\\\"iconHidden\\\":\\\"true\\\"}],\\\"drawers\\\":0,\\\"activeTag\\\":\\\"INPUT\\\",\\\"activeText\\\":\\\"\\\",\\\"activeLabel\\\":null}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "press",
+      "Space"
+    ],
+    "stdout": "page:\n  title: components-checkbox--playground\n  refs: 3\nsnapshot:\nuid=g23:20_0 RootWebArea \"components-checkbox--playground\" url=\"http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=controlled%3Afalse\"\n  uid=g23:20_1 checkbox \"Example\" focusable focused\n  uid=g23:20_2 StaticText \"Example\"\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,900)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => ({url:location.href,\n      navs:[...document.querySelectorAll('nav')].map(n=>({name:n.getAttribute('aria-label'),text:n.textContent})),\n      checkboxes:[...document.querySelectorAll('input[type=checkbox]')].map(n=>({checked:n.checked,disabled:n.disabled,indeterminate:n.getAttribute('data-indeterminate'),hidden:n.closest('[aria-hidden=\"true\"]')!==null,iconHidden:n.nextElementSibling?.getAttribute('aria-hidden')})),\n      drawers:document.querySelectorAll('.MuiDrawer-paper').length,\n      activeTag:document.activeElement?.tagName,activeText:document.activeElement?.textContent?.trim().slice(0,80),activeLabel:document.activeElement?.getAttribute('aria-label')})"
+    ],
+    "stdout": "result: \"{\\\"url\\\":\\\"http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=controlled%3Afalse\\\",\\\"navs\\\":[],\\\"checkboxes\\\":[{\\\"checked\\\":false,\\\"disabled\\\":false,\\\"indeterminate\\\":\\\"false\\\",\\\"hidden\\\":false,\\\"iconHidden\\\":\\\"true\\\"}],\\\"drawers\\\":0,\\\"activeTag\\\":\\\"INPUT\\\",\\\"activeText\\\":\\\"\\\",\\\"activeLabel\\\":null}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "open",
+      "http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=checked:true"
+    ],
+    "stdout": "page:\n  title: components-checkbox--playground\n  url: \"http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=checked:true\"\n  refs: 3\nsnapshot:\nuid=g24:24_0 RootWebArea \"components-checkbox--playground\" url=\"http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=checked%3Atrue\"\n  uid=g24:24_1 checkbox \"Example\" checked\n  uid=g24:24_2 StaticText \"Example\"\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,900)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => ({url:location.href,\n      navs:[...document.querySelectorAll('nav')].map(n=>({name:n.getAttribute('aria-label'),text:n.textContent})),\n      checkboxes:[...document.querySelectorAll('input[type=checkbox]')].map(n=>({checked:n.checked,disabled:n.disabled,indeterminate:n.getAttribute('data-indeterminate'),hidden:n.closest('[aria-hidden=\"true\"]')!==null,iconHidden:n.nextElementSibling?.getAttribute('aria-hidden')})),\n      drawers:document.querySelectorAll('.MuiDrawer-paper').length,\n      activeTag:document.activeElement?.tagName,activeText:document.activeElement?.textContent?.trim().slice(0,80),activeLabel:document.activeElement?.getAttribute('aria-label')})"
+    ],
+    "stdout": "result: \"{\\\"url\\\":\\\"http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=checked%3Atrue\\\",\\\"navs\\\":[],\\\"checkboxes\\\":[{\\\"checked\\\":true,\\\"disabled\\\":false,\\\"indeterminate\\\":\\\"false\\\",\\\"hidden\\\":false,\\\"iconHidden\\\":\\\"true\\\"}],\\\"drawers\\\":0,\\\"activeTag\\\":\\\"BODY\\\",\\\"activeText\\\":\\\"Name\\\\n        Description\\\\n        Default\\\\n        Control \\\\n      \\\\n    \\\\n    \\\\n     \\\",\\\"activeLabel\\\":null}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "open",
+      "http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=indeterminate:true"
+    ],
+    "stdout": "page:\n  title: components-checkbox--playground\n  url: \"http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=indeterminate:true\"\n  refs: 3\nsnapshot:\nuid=g25:25_0 RootWebArea \"components-checkbox--playground\" url=\"http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=indeterminate%3Atrue\"\n  uid=g25:25_1 checkbox \"Example\"\n  uid=g25:25_2 StaticText \"Example\"\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,900)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => ({url:location.href,\n      navs:[...document.querySelectorAll('nav')].map(n=>({name:n.getAttribute('aria-label'),text:n.textContent})),\n      checkboxes:[...document.querySelectorAll('input[type=checkbox]')].map(n=>({checked:n.checked,disabled:n.disabled,indeterminate:n.getAttribute('data-indeterminate'),hidden:n.closest('[aria-hidden=\"true\"]')!==null,iconHidden:n.nextElementSibling?.getAttribute('aria-hidden')})),\n      drawers:document.querySelectorAll('.MuiDrawer-paper').length,\n      activeTag:document.activeElement?.tagName,activeText:document.activeElement?.textContent?.trim().slice(0,80),activeLabel:document.activeElement?.getAttribute('aria-label')})"
+    ],
+    "stdout": "result: \"{\\\"url\\\":\\\"http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=indeterminate%3Atrue\\\",\\\"navs\\\":[],\\\"checkboxes\\\":[{\\\"checked\\\":false,\\\"disabled\\\":false,\\\"indeterminate\\\":\\\"true\\\",\\\"hidden\\\":false,\\\"iconHidden\\\":\\\"true\\\"}],\\\"drawers\\\":0,\\\"activeTag\\\":\\\"BODY\\\",\\\"activeText\\\":\\\"Name\\\\n        Description\\\\n        Default\\\\n        Control \\\\n      \\\\n    \\\\n    \\\\n     \\\",\\\"activeLabel\\\":null}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "open",
+      "http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=disabled:true"
+    ],
+    "stdout": "page:\n  title: components-checkbox--playground\n  url: \"http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=disabled:true\"\n  refs: 3\nsnapshot:\nuid=g26:26_0 RootWebArea \"components-checkbox--playground\" url=\"http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=disabled%3Atrue\"\n  uid=g26:26_1 checkbox \"Example\" disableable disabled\n  uid=g26:26_2 StaticText \"Example\"\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,900)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => ({url:location.href,\n      navs:[...document.querySelectorAll('nav')].map(n=>({name:n.getAttribute('aria-label'),text:n.textContent})),\n      checkboxes:[...document.querySelectorAll('input[type=checkbox]')].map(n=>({checked:n.checked,disabled:n.disabled,indeterminate:n.getAttribute('data-indeterminate'),hidden:n.closest('[aria-hidden=\"true\"]')!==null,iconHidden:n.nextElementSibling?.getAttribute('aria-hidden')})),\n      drawers:document.querySelectorAll('.MuiDrawer-paper').length,\n      activeTag:document.activeElement?.tagName,activeText:document.activeElement?.textContent?.trim().slice(0,80),activeLabel:document.activeElement?.getAttribute('aria-label')})"
+    ],
+    "stdout": "result: \"{\\\"url\\\":\\\"http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story&args=disabled%3Atrue\\\",\\\"navs\\\":[],\\\"checkboxes\\\":[{\\\"checked\\\":false,\\\"disabled\\\":true,\\\"indeterminate\\\":\\\"false\\\",\\\"hidden\\\":false,\\\"iconHidden\\\":\\\"true\\\"}],\\\"drawers\\\":0,\\\"activeTag\\\":\\\"BODY\\\",\\\"activeText\\\":\\\"Name\\\\n        Description\\\\n        Default\\\\n        Control \\\\n      \\\\n    \\\\n    \\\\n     \\\",\\\"activeLabel\\\":null}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  }
+]

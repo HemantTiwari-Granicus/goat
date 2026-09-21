@@ -1,0 +1,20 @@
+issue:
+  key: MOS-1905
+  title: Add onClose/Escape key support to Drawers component to fix WCAG SC 2.1.1
+  status: Ready
+  type: Story
+  project: MOS
+  assignee: unassigned
+  reporter: Anthony Glazebrook
+  priority: High
+  updated: 2026-08-31
+  comments: 1
+  labels: apex-wcag-blocker
+  description: "Keyboard users cannot close an open Drawer panel by pressing Escape, leaving them without a keyboard-operable path to dismiss it.\n\nBecause no onClose prop is wired to the underlying MUI Drawer components in the Drawers component, MUI's built-in Escape-key handler fires but has nothing to call. This means the Drawer is effectively keyboard-trapping: once a user opens it, Escape does nothing and the only way to leave is via an in-panel \"cancel\" or \"back\" control — which may not always be present and is not the standard overlay-dismissal convention. Screen reader users relying on the Escape key to exit overlays are equally affected.\n\nThe fix involves two changes:\n1. Add an onClose?: () => void prop to DrawersProps in containers/mosaic/src/components/Drawers/DrawersTypes.ts.\n2. In containers/mosaic/src/components/Drawers/Drawers.tsx, pass an onClose handler to the topmost (last) rendered MUI Drawer only. The handler should call props.onClose?.() when the MUI reason is \"escapeKeyDown\".\n3. Add a unit test in containers/mosaic/src/__tests__/components/Drawers/Drawers.test.tsx asserting that pressing Escape invokes the onClose prop.\n\nThis change affects the Drawers component only; individual Drawer is not involved.\n\nReference: DMSMVR-4585"
+links[5]{id,type,direction,key,summary,status}:
+  "1870642",blocks,outward,DMSMVR-4585,"[High] Cognitive - Close button on Drawers",DEFINITION
+  "1870641",mentions,outward,DMSMVR-4585,"[High] Cognitive - Close button on Drawers",DEFINITION
+  "1878843",is mentioned by,inward,MOS-1721,Improve Accessibility of Mosaic UI components,DEFINITION
+  "1870643",is mentioned by,inward,DMSMVR-4585,"[High] Cognitive - Close button on Drawers",DEFINITION
+  "2119210",relates to,inward,MOS-1908,"Drawers: move focus into drawer panel on open to fix WCAG SC 2.4.3 (Focus Order)",In Progress
+help[3]: "Run `atl-axi issue update MOS-1905 --summary \"...\"`","Run `atl-axi issue comment MOS-1905 --text \"...\"`",Run `atl-axi issue transitions MOS-1905`

@@ -16,6 +16,7 @@ import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { parseSpecStrict, withReadinessSetup } from '@wcag-bot/assertion-spec';
 import { compileFromKey } from '@wcag-bot/gate0';
+import { prepareScenarios, runScenarios, scenarioArmVerdict, scenarioAcceptance } from './scenarios.mjs';
 
 export class UsageError extends Error {}
 
@@ -573,10 +574,11 @@ function runCommand(cmd, args, { cwd, log, timeoutMs } = {}) {
  * plus whatever Vite spawns) with one signal to `-pid` rather than hoping each
  * layer forwards SIGTERM.
  */
-async function startStorybookProcess(cwd, port, { log, onSpawned } = {}) {
+async function startStorybookProcess(cwd, port, { log, onSpawned, serve } = {}) {
+  if (serve && !serve.includes('${port}')) throw new Error('profile.ui.serve must include ${port}');
   const child = spawn(
-    'pnpm',
-    [
+    serve ? '/bin/sh' : 'pnpm',
+    serve ? ['-lc', serve.replaceAll('${port}', String(port))] : [
       '--filter',
       '@simpleview/sv-mosaic-storybook',
       'exec',
@@ -754,7 +756,7 @@ async function runGateReal(spec) {
 }
 
 /** Real implementations of everything `runArm` needs. Overridden wholesale in tests. */
-export function createDefaultDeps({ log = () => {} } = {}) {
+export function createDefaultDeps({ log = () => {}, profile } = {}) {
   return {
     log,
     async mkTempWorktreeDir(label) {
@@ -767,17 +769,20 @@ export function createDefaultDeps({ log = () => {} } = {}) {
       await runCommand('git', ['-C', targetRepo, 'worktree', 'remove', '--force', dir], { log });
     },
     async installDeps(cwd) {
-      await runCommand('pnpm', ['install', '--frozen-lockfile'], { cwd, log, timeoutMs: 5 * 60_000 });
+      await runCommand(profile ? '/bin/sh' : 'pnpm', profile ? ['-lc', profile.commands.install]
+        : ['install', '--frozen-lockfile'], { cwd, log, timeoutMs: 5 * 60_000 });
     },
     async buildEsm(cwd) {
-      await runCommand('pnpm', ['--filter', '@simpleview/sv-mosaic', 'build:esm'], {
+      await runCommand(profile ? '/bin/sh' : 'pnpm', profile
+        ? ['-lc', profile.ui.substrate.rebuild ?? profile.commands.build]
+        : ['--filter', '@simpleview/sv-mosaic', 'build:esm'], {
         cwd,
         log,
         timeoutMs: 5 * 60_000,
       });
     },
     async startStorybook(cwd, port, hooks = {}) {
-      return startStorybookProcess(cwd, port, { log, ...hooks });
+      return startStorybookProcess(cwd, port, { log, serve: profile?.ui.serve, ...hooks });
     },
     async waitForHttp200(url, timeoutMs) {
       await waitForHttp200(url, timeoutMs);
@@ -787,6 +792,32 @@ export function createDefaultDeps({ log = () => {} } = {}) {
     },
     async runGate(spec) {
       return runGateReal(spec);
+    },
+    async readCandidateIdentity(cwd) {
+      const revision = await runCommand('git', ['rev-parse', 'HEAD'], { cwd });
+      const status = await runCommand('git', ['status', '--porcelain'], { cwd });
+      if (status.stdout.trim()) throw new Error('acceptance requires a clean committed candidate');
+      const { readVerifierVersion } = await import('@wcag-bot/a11y-verify');
+      const { readAcceptanceHarnessIdentity } = await import('@wcag-bot/assertion-spec');
+      return { candidateCommit: revision.stdout.trim(), verifierVersion: readVerifierVersion(), acceptancePolicyHash: readAcceptanceHarnessIdentity(undefined, profile) };
+    },
+    async runProjectChecks(cwd, requiredIds) {
+      const checks = [];
+      for (const id of requiredIds) {
+        const command = id === 'test' ? profile?.commands.test : undefined;
+        if (!command) {
+          checks.push({ id, verdict: 'UNSUPPORTED', evidence: `no profile command for required check ${id}` });
+          continue;
+        }
+        try {
+          await runCommand('/bin/sh', ['-lc', command], { cwd, log, timeoutMs: 5 * 60_000 });
+          checks.push({ id, verdict: 'PASS', evidence: `${command} exited 0` });
+        } catch (error) {
+          const operational = /timed out|ENOENT|exited 12[67]\b/.test(String(error));
+          checks.push({ id, verdict: operational ? 'INCONCLUSIVE' : 'FAIL', evidence: `${command}: ${error instanceof Error ? error.message : error}` });
+        }
+      }
+      return checks;
     },
   };
 }
@@ -829,10 +860,13 @@ export async function runArm({ armName, ref, opts, spec, deps }) {
         log(`no --fix-ref — building and serving the working tree in place: ${workDir}`);
       }
 
-      log('pnpm install --frozen-lockfile');
+      const candidateIdentity = opts.preparedScenarios && deps.readCandidateIdentity
+        ? await deps.readCandidateIdentity(workDir) : undefined;
+
+      log(opts.profile?.commands.install ?? 'pnpm install --frozen-lockfile');
       await deps.installDeps(workDir);
 
-      log('pnpm --filter @simpleview/sv-mosaic build:esm');
+      log(opts.profile ? (opts.profile.ui.substrate.rebuild ?? opts.profile.commands.build) : 'pnpm --filter @simpleview/sv-mosaic build:esm');
       await deps.buildEsm(workDir);
 
       log(`starting storybook on port ${opts.port}`);
@@ -843,11 +877,27 @@ export async function runArm({ armName, ref, opts, spec, deps }) {
       await deps.waitForHttp200(iframeUrl, opts.startupTimeoutMs ?? 120_000);
 
       log('running the oracle gate');
+      if (candidateIdentity) {
+        const built = await deps.readCandidateIdentity(workDir);
+        if (built.candidateCommit !== candidateIdentity.candidateCommit || built.verifierVersion !== candidateIdentity.verifierVersion || built.acceptancePolicyHash !== candidateIdentity.acceptancePolicyHash)
+          throw new Error('candidate source or verifier changed while building');
+      }
       const result = await deps.runGate(spec);
+      const scenarios = await runScenarios(opts.preparedScenarios, deps, {
+        timeoutMs: opts.startupTimeoutMs ?? 120_000,
+      });
+      const projectChecks = opts.preparedScenarios && deps.runProjectChecks
+        ? await deps.runProjectChecks(workDir, opts.preparedScenarios.manifest.requiredProjectChecks) : [];
+      if (candidateIdentity) {
+        const after = await deps.readCandidateIdentity(workDir);
+        if (after.candidateCommit !== candidateIdentity.candidateCommit || after.verifierVersion !== candidateIdentity.verifierVersion || after.acceptancePolicyHash !== candidateIdentity.acceptancePolicyHash)
+          throw new Error('candidate source or verifier changed during acceptance');
+      }
       return {
         ok: true,
         verdict: result.verdict,
         evidence: result.evidence,
+        ...(opts.preparedScenarios ? { scenarios, projectChecks, candidateIdentity } : {}),
         ...(('raw' in result && result.raw !== undefined) ? { raw: result.raw } : {}),
         // Carried the same way `raw` is — only when present — so an arm run
         // against a fake `runGate` that reports no scan stays byte-identical to
@@ -896,11 +946,16 @@ export async function runArm({ armName, ref, opts, spec, deps }) {
 
 /** Resolve the spec once (both arms verify the SAME spec) and drive both arms in sequence. */
 export async function runAcceptance(opts, deps) {
+  let prepared;
+  try { prepared = prepareScenarios(opts); }
+  catch (error) { throw new UsageError(`invalid acceptance contract: ${error instanceof Error ? error.message : error}`); }
+  opts = { ...opts, preparedScenarios: prepared };
+  if (prepared && !opts.fixRef) throw new UsageError('complete acceptance requires --fix-ref for an isolated committed candidate');
   beginActiveRun(opts, deps);
   try {
     const spec = resolveSpec(opts);
-    const baseline = await runArm({ armName: 'baseline', ref: opts.baselineRef, opts, spec, deps });
-    const fix = await runArm({ armName: 'fix', ref: opts.fixRef, opts, spec, deps });
+    const baseline = scenarioArmVerdict(await runArm({ armName: 'baseline', ref: opts.baselineRef, opts, spec, deps }), prepared);
+    const fix = scenarioArmVerdict(await runArm({ armName: 'fix', ref: opts.fixRef, opts, spec, deps }), prepared);
     let { code, message } = decideOutcome({ baseline, fix });
     let regression;
 
@@ -953,7 +1008,15 @@ export async function runAcceptance(opts, deps) {
       }
     }
 
-    return { spec, baseline, fix, code, message, regression };
+    const task = await scenarioAcceptance(prepared, baseline, fix, regression, decideRegression);
+    if (prepared && !task.acceptance.ready && code === EXIT_CODES.SUCCESS) {
+      code = task.acceptance.disposition === 'BLOCKED' ? EXIT_CODES.FIX_STILL_FAILS : EXIT_CODES.INCONCLUSIVE;
+      message = `${task.acceptance.disposition} — ${task.acceptance.reasons.join('; ')}`;
+    }
+    if (prepared && !task.acceptance.ready && code !== EXIT_CODES.SUCCESS && !message.includes(task.acceptance.reasons.join('; ')))
+      message += `; task acceptance ${task.acceptance.disposition}: ${task.acceptance.reasons.join('; ')}`;
+    // Narrow-spec success remains an instrument result, never whole-ticket readiness.
+    return { spec, baseline, fix, code, message, regression, ...task };
   } finally {
     activeResources.deps = null;
     activeResources.port = null;

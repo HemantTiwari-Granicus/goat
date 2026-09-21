@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 2,
+  "kind": "native-voiceover-receipt",
+  "artifactRef": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-21-budget-batch/MOS-1904/native/MOS-1904-candidate-native-v2.raw.json",
+  "artifactSha256": "0c6b9c3edb9895cfce37b8693be42061e006f3b24af6109557a2bc363457457b",
+  "observation": {
+    "schemaVersion": 1,
+    "kind": "native-voiceover-capture",
+    "session": {
+      "id": "budget-batch-2026-09-21"
+    },
+    "identity": {
+      "supplied": {
+        "url": "http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story",
+        "fixture": "components-checkbox--playground",
+        "candidateCommit": "8f346169803f921d812239bf0e0b46b2c4543201",
+        "buildFingerprint": "68689f6c0b364d1faf58beb784f6024f99176cd66b32920bd72d57daad5fd6ff",
+        "requirementHash": "f0ff238f86dc683b581f1c6d3a99228c7549e735d5cabf4c2331952d52adea70",
+        "inputSource": "Safari with native AppleScript VoiceOver action"
+      },
+      "measured": {
+        "safariUrl": "http://localhost:10062/iframe.html?id=components-checkbox--playground&viewMode=story"
+      }
+    },
+    "environment": {
+      "measured": {
+        "os": "27.0 (26A428)",
+        "safari": "27.0",
+        "voiceOver": "10"
+      }
+    },
+    "capture": {
+      "id": "MOS-1904-candidate-native-v2",
+      "sequence": 1,
+      "capturedAt": "2026-09-21T14:04:15Z",
+      "phase": "natural-action",
+      "action": "move-right",
+      "expectedCursorToken": "Example",
+      "before": {
+        "phrase": "Example",
+        "cursorText": "Example",
+        "cursorBounds": [
+          4453,
+          914,
+          4516,
+          933
+        ]
+      },
+      "after": {
+        "phrase": "",
+        "cursorText": "",
+        "cursorBounds": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "error": "VoiceOver got an error: An error of type 4 has occurred."
+  }
+}

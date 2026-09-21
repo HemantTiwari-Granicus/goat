@@ -1,0 +1,27 @@
+story:   components-mainmenu--playground
+args:    NONE
+ref:     bf402e0e7c023d0a5e1a820635d3337e3c7c5f96 (both arms — this run asks only whether the defect reproduces)
+
+acceptance exit 6
+
+CLEANUP-FAILED — teardown left resources behind:
+  baseline: port 10021 did not become free within 10000ms after stopping storybook
+  fix: port 10021 did not become free within 10000ms after stopping storybook
+
+baseline arm:
+  ok:       false
+  verdict:  NONE
+  evidence: NONE
+  error:    locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('nav > div').first() to be visible[22m
+
+
+fix arm:
+  ok:       false
+  verdict:  NONE
+  evidence: NONE
+  error:    locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('nav > div').first() to be visible[22m
+

@@ -1,0 +1,33 @@
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/a11y-verify
+
+ ✓ test/adversarial-round9.test.ts (33 tests) 3182ms
+   ✓ the executed false-PASS: escape-closes retargeting to the spec target > still decides the same page correctly when the param the scenario reads is used  1697ms
+   ✓ the reverse key follows the axis actually being driven > passes a correct ArrowRight/ArrowLeft toolbar  324ms
+ ✓ test/composites.test.ts (23 tests) 6141ms
+   ✓ arrow-keys-traverse-composite (DMSMVR-5055, -5110) > confirms a roving-tabindex composite  316ms
+   ✓ arrow-keys-traverse-composite (DMSMVR-5055, -5110) > confirms an aria-activedescendant composite, where DOM focus never moves  315ms
+   ✓ arrow-keys-traverse-composite (DMSMVR-5055, -5110) > detects one-way traversal — forward works, back does not  318ms
+   ✓ arrow-key-stays-within-composite (DMSMVR-5192) > detects focus escaping at the boundary  315ms
+   ✓ arrow-key-stays-within-composite (DMSMVR-5192) > confirms a boundary that holds  316ms
+   ✓ arrow-key-stays-within-composite (DMSMVR-5192) > confirms a boundary that wraps — wrapping also keeps the user inside  314ms
+   ✓ arrow-key-stays-within-composite (DMSMVR-5192) > is not satisfied by the composite that traverses but leaks  633ms
+   ✓ activation-moves-focus-to-target (DMSMVR-4196) > confirms a correct skip link  333ms
+   ✓ activation-moves-focus-to-target (DMSMVR-4196) > detects the wrapper bug that actually shipped, which focus-moved alone passes  505ms
+   ✓ pointer-activation-reaches-target (DMSMVR-5071) > confirms a link a real pointer sequence reaches  523ms
+   ✓ pointer-activation-reaches-target (DMSMVR-5071) > detects an item torn down between mousedown and mouseup  509ms
+ ✓ test/open-destination.test.ts (8 tests) 8772ms
+   ✓ MOS-1908 exact destination through the compiled standard gates > waits past the opening animation and accepts exact heading focus  796ms
+   ✓ MOS-1908 exact destination through the compiled standard gates > rejects container focus despite an open region  448ms
+   ✓ MOS-1908 exact destination through the compiled standard gates > rejects wrong focus despite an open region  433ms
+   ✓ MOS-1908 exact destination through the compiled standard gates > rejects outside focus despite an open region  434ms
+   ✓ MOS-1908 exact destination through the compiled standard gates > does not certify focus when content never becomes ready  5272ms
+   ✓ MOS-1908 exact destination through the compiled standard gates > refuses an invalid destination #outside  464ms
+   ✓ MOS-1908 exact destination through the compiled standard gates > refuses an invalid destination h1  457ms
+   ✓ MOS-1908 exact destination through the compiled standard gates > refuses an invalid destination #missing  446ms
+
+ Test Files  3 passed (3)
+      Tests  64 passed (64)
+   Start at  16:24:52
+   Duration  9.48s (transform 282ms, setup 0ms, collect 1.36s, tests 18.09s, environment 0ms, prepare 194ms)
+

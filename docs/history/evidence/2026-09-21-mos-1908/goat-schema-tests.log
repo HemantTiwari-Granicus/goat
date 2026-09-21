@@ -1,0 +1,18 @@
+$ vitest run
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/assertion-spec
+
+ ✓ test/provenance-skills.test.ts (5 tests) 2ms
+ ✓ test/readiness.test.ts (6 tests) 2ms
+ ✓ test/refusal.test.ts (17 tests) 4ms
+ ✓ test/defect-ax-empty-state.test.ts (6 tests) 5ms
+ ✓ test/scope.test.ts (9 tests) 5ms
+ ✓ test/defect-d4.test.ts (6 tests) 6ms
+ ✓ test/spec.test.ts (34 tests) 14ms
+ ✓ test/coverage.test.ts (20 tests) 73ms
+
+ Test Files  8 passed (8)
+      Tests  103 passed (103)
+   Start at  16:29:27
+   Duration  475ms (transform 247ms, setup 0ms, collect 1.09s, tests 111ms, environment 1ms, prepare 463ms)
+

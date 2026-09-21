@@ -1,0 +1,4 @@
+captured_at_utc=2026-09-17T09:05:53Z
+profile-harness-identity=localhost:10021 from sv-mosaic profile; parameter facts unchanged
+COMPILED — specId 4a44686e4cdb119e70d0b75f81e23d16 → /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/compiled-spec-drive.json
+exit_code=0

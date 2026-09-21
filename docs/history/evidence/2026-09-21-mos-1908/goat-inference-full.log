@@ -1,0 +1,17 @@
+$ vitest run
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/inference
+
+ ✓ test/validate.test.ts (33 tests) 6ms
+ ✓ test/prompt.test.ts (14 tests) 5ms
+ ✓ test/parameter-facts.test.ts (11 tests) 3ms
+ ✓ test/labels-vocabulary.test.ts (10 tests) 6ms
+ ✓ test/catalogue.test.ts (28 tests) 13ms
+ ✓ test/baseline.test.ts (40 tests) 42ms
+ ✓ test/runner.test.ts (4 tests) 43ms
+
+ Test Files  7 passed (7)
+      Tests  140 passed (140)
+   Start at  16:26:06
+   Duration  779ms (transform 467ms, setup 0ms, collect 2.14s, tests 118ms, environment 1ms, prepare 838ms)
+

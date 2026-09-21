@@ -1,0 +1,1230 @@
+system-events-voiceover-process
+VoiceOver
+exit=0
+safari-version-url
+27.0, http://127.0.0.1:10044/iframe.html?id=components-mainmenu--playground&viewMode=story
+exit=0
+voiceover-version
+10
+exit=0
+voiceover-last-phrase
+62:69: execution error: VoiceOver got an error: AppleEvent timed out. (-1712)
+exit=1
+voiceover-cursor
+62:79: execution error: VoiceOver got an error: Can’t get text under cursor of vo cursor. (-1728)
+exit=1
+voiceover-properties
+exit=1
+system-events-voiceover-enabled
+exit=1
+voiceOverOn
+Error: Could not find key 'voiceOverOn' in domain 'com.apple.universalaccess'.
+exit=1
+currentHost-voiceOverOn
+Error: Domain 'com.apple.universalaccess' not found.
+exit=1
+voiceOverOnOffKey
+1
+exit=0
+currentHost-voiceOverOnOffKey
+Error: Domain 'com.apple.universalaccess' not found.
+exit=1
+voiceover-processes
+40:111: execution error: Can’t get {{"loginwindow", "CoreLocationAgent", "sharingd", "WiFiAgent", "AccessibilityUIServer", "WindowManager", "WallpaperAgent", "chronod", "CoreServicesUIAgent", "ControlCenter", "NotificationCenter", "talagentd", "UIKitSystem", "IntuneMdmDaemon", "MenuBarAgent", "ViewBridgeAuxiliary", "AppSSOAgent", "AirPlayUIAgent", "HomeWidget", "RemindersIntentsExtension", "WeatherWidget", "BatteriesAvocadoWidgetExtension", "JournalWidgetsSecure", "HomeEnergyWidgetsExtension", "JournalWidgets", "WorldClockWidget", "StocksWidget", "PodcastsWidget", "RemindersWidgetExtension", "TipsWidgetExtension", "ScreenTimeWidgetExtension", "CalendarWidgetExtension", "FindMyWidgetPeople", "FindMyWidgetItems", "GamePolicyAgent", "CursorUIViewService", "PAH_Extension", "Brave Browser", "MSTeams", "System Settings", "ghostty", "SystemUIServer", "Dock", "Finder", "Siri AI", "QuickLookUIService", "com.apple.dock.extra", "com.apple.dock.external.extra.arm64", "GeneralSettings", "LM Studio", "OneDrive Sync Service", "Microsoft Teams WebView", "TextInputMenuAgent", "Tiles", "FamilySettings", "GlobalProtect", "Falcon Notifications", "IntuneMdmAgent", "AppleIDSettings", "Netskope Client", "FollowUpSettingsExtension", "HeadphoneSettingsExtension", "ClassroomSettings", "studentd", "universalAccessAuthWarn", "UserNotificationCenter", "Microsoft Teams ModuleHost", "Brave Browser Helper", "com.apple.SafariPlatformSupport.Helper", "Microsoft Teams WebView Helper", "Microsoft Teams WebView Helper", "com.apple.appkit.xpc.openAndSavePanelService", "com.microsoft.teams2.notificationcenter", "com.apple.SafariPlatformSupport.Helper", "com.apple.SafariPlatformSupport.Helper", "Cursor", "Cursor Helper", "Cursor Helper", "Cursor Helper", "Cursor Helper", "Cursor Helper", "Cursor Helper (Plugin)", "Cursor Helper", "Cursor Helper (Plugin)", "Cursor Helper (Plugin)", "Cursor Helper (Plugin)", "Cursor Helper", "Cursor Helper", "com.apple.SafariPlatformSupport.Helper", "node", "node", "Cursor Helper", "node", "coreautha", "Cursor Helper", "PowerChime", "Cursor Helper (Plugin)", "Microsoft Outlook", "com.apple.WebKit.Networking", "SoftwareUpdateSettingsExtension", "AccessibilitySettingsExtension", "Grok Bot", "Grok Bot Helper", "SecurityPrivacyExtension", "LocalAuthenticationRemoteService", "com.apple.appkit.xpc.openAndSavePanelService", "Scroll Reverser", "com.apple.WebKit.GPU", "com.apple.WebKit.WebContent", "Microsoft Update Assistant", "Gitify", "node", "node", "Google Chrome", "com.apple.SafariPlatformSupport.Helper", "com.docker.backend", "com.apple.Virtualization.VirtualMachine", "com.docker.virtualization", "Docker Desktop", "Cursor Helper", "Safari", "com.apple.WebKit.GPU", "com.apple.WebKit.Networking", "com.apple.WebKit.WebContent", "ThemeWidgetControlViewService", "com.apple.WebKit.WebContent", "universalaccessd", "AppSSODaemon", "MobileDeviceUpdater", "DisplaysExt", "DesktopSettings", "Cursor Helper (Plugin)", "com.apple.appkit.xpc.openAndSavePanelService", "Cursor Helper", "Cursor Helper (Plugin)", "node", "node", "Google Chrome", "Keychain Circle Notification", "SoftwareUpdateNotificationManager", "PlatformSSOUIAgent", "ShortcutsViewService", "com.apple.WebKit.GPU", "QuickLookUIService", "com.apple.WebKit.WebContent", "DockHelper", "Cursor Helper (Plugin)", "node", "node", "Google Chrome", "node", "node", "Google Chrome", "node", "node", "Google Chrome", "node", "node", "Google Chrome", "com.apple.WebKit.WebContent", "node", "node", "Google Chrome", "AccessibilityVisualsAgent", "nsattributedstringagent", "VoiceOver", "System Events", "FolderActionsDispatcher", "osascript"}, {false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false}, {false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false}} whose name contains "Voice". (-1728)
+last-phrase
+Muting
+exit=0
+cursor-text-bounds
+
+Earlier messages are available — press ctrl + t to view the full transcript
+    147 -are the scoped exact Primary button. The child marker is the scoped Main Navigation
+    148 -button. Resolve these to public-path supported selectors and retain measurements
+    149 -before compile. Depth-one/mobile dismissal and pointer regressions require their
+    150 -own evidence and must not disappear from the frozen ticket contract.
+    146 +The observed flyout selector is `[data-testid="mos:MainMenu:flyout"]`. Its title
+    147 +`[data-testid="mos:MainMenu:flyoutTitle"]` reuses one node: Sitemap in the parent
+    148 +state, Primary in the child state. Therefore CSS visibility alone cannot distinguish
+    149 +the states. The parent and child marker may be the same selector; compare exact
+    150 +whitespace-normalized text and require different parent/child text identities.
+    151 +Require controls/markers/destination inside the declared flyout at the applicable
+    152 +stage, so globally visible unrelated markers cannot pass. Legitimate React remounts
+    153 +are allowed; unchanged DOM-node identity is not a ticket requirement.
+    154 +
+    155 +Measured invoker CSS is `nav > div > div > ul > li:nth-child(2) > button` (Sitemap).
+    156 +Child invoker and destination CSS is `[data-testid="mos:MainMenu:flyout"] > div > ul > li:first-child > button`
+    157 +(Primary in the parent state, Main Navigation in the child state). Pair those
+    158 +structural selectors with parent/child panel text and required destinationText
+    159 +Primary. Preserve raw counts and text evidence and revalidate each arm. Add a
+    160 +fixture with this exact dynamic-title/first-button reuse to the good and broken
+    161 +controls before compiling the ticket. Depth-one/mobile dismissal and pointer
+    162 +regressions require separate evidence and must remain in the frozen contract.
+    163 +
+    164 +Mosaic baseline build, production types and full CI unit suite pass (725 passed,
+    165 +18 skipped). Its separate test-source typecheck already fails on unrelated existing
+    166 +DataView/FormField/Dropdown types and module configuration; retain this result
+    167 +separately from the required project profile's passing `test` check.
+    168
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The Mosaic baseline passes its build, production typecheck, and unit suite: 725 passed, 18 skipped. The rendered menu reuses the same title element and button positions at each depth, so the gate also needs text
+  identity checks. It will verify “Primary” → “Sitemap” after Escape and focus on the “Primary” button.
+
+• Interacted with `/root/ticket_intake`
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/reader_preparation`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• Mosaic’s separate test-source typecheck reports existing errors in DataView, FormField, and other tests. Production types and the required profile test command pass. I’m preserving those baseline failures so we
+  can distinguish them from any errors introduced by the ticket fix.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/ticket_intake`
+
+• Completed `/root/ticket_intake`
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/gate_preflight`
+
+• Interacted with `/root/ticket_intake`
+
+• Interacted with `/root/reader_preparation`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The gate now supports the menu’s reused elements and checks both panel text and focus. Its focused tests pass. The final review is checking one more real-world detail: MainMenu mounts the flyout only after
+  activation, so the gate must handle elements that are initially absent.
+
+• Waiting for agents
+
+• Completed `/root/gate_preflight`
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/reader_preparation`
+
+• Interacted with `/root/ticket_intake`
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/gate_preflight`
+
+• Interacted with `/root/ticket_intake`
+
+• Interacted with `/root/reader_preparation`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The gate now handles flyouts that mount on demand and resolves the returned controls again after Escape. The executor is moving through fresh classification, compilation, and baseline verification. Once that
+  baseline shows the intended failure and the review approves the gate, GOAT can invoke Terra to author the fix.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/ticket_intake`
+
+• Interacted with `/root/gate_preflight`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The browser gate is independently approved. I’m running fresh checks of GOAT’s established verification instruments alongside the target workflow. These results will remain separate from native VoiceOver
+  observations and any eventual QE verdict.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Completed `/root/gate_preflight`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The fresh instrument runs match the preserved baseline, including zero measured false passes in the ACT calibration. I’ll finish the gate runs before VoiceOver. Since you explicitly requested native checks, I’ll
+  then use VoiceOver as a separate diagnostic unless you steer otherwise; it won’t clear the Firefox or test-type failures.
+
+• Edited docs/plans/2026-09-17-fresh-mosaic-voiceover.md (+5 -4)
+    119  isolated browser-cache installation, in headed and headless mode. This remains an
+    120 -all-suite blocker; no exclusion is a pass. A scope question is pending on whether
+    121 -to run native VoiceOver after the applicable Mosaic/Chromium/WebKit gates while
+    122 -retaining this Firefox blocker. Continue ticket work independently; do not assume
+    123 -an unanswered question authorizes changing the requested sequence.
+    120 +all-suite blocker; no exclusion is a pass. After allowing time for optional scope
+    121 +clarification, the coordinator stated the operating interpretation: complete all
+    122 +gate runs first, then perform the explicitly requested native VoiceOver diagnostics
+    123 +while retaining every unresolved Firefox/test-type result. This is not a user
+    124 +waiver or a green all-suite claim. Honor any later instruction to hold native work.
+    125
+
+• Interacted with `/root/reader_preparation`
+
+• Interacted with `/root/ticket_intake`
+
+• Interacted with `/root/ticket_intake`
+
+• Interacted with `/root/gate_preflight`
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/gate_preflight`
+
+• Interacted with `/root/reader_preparation`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The native helper has been revised to launch AppleScript itself and save raw capture output with a matching receipt. It now labels successful captures as samples requiring review; it no longer claims that a
+  changed “last phrase” proves complete speech from an action. Independent review and offline validation are underway.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Waiting for agents
+
+• Completed `/root/gate_preflight`
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/gate_preflight`
+
+• Interacted with `/root/ticket_intake`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• GOAT’s build and typecheck pass, and the scoped verifier run passed 640 tests. The 20 Firefox cases remain explicitly unverified. Broader testing found a prompt test with the old catalogue count and test-worker
+  failures; those are being corrected or rerun with lower concurrency before native checks begin.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Completed `/root/reader_preparation`
+
+• Interacted with `/root/ticket_intake`
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The first public baseline run stopped at setup: the outer nav has zero width. The executor measured its visible child container, which owns both the root menu and flyout, and is recompiling against that scope. The
+  earlier run is retained as a setup failure, not evidence of the ticket defect.
+
+• Waiting for agents
+
+• Completed `/root/gate_preflight`
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/gate_preflight`
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+
+› where are we stuck?
+
+
+• We haven’t started the ticket fix yet. MOS-1940 exposed a missing GOAT verification check; that check is now built and independently approved. The executor is validating the real baseline after correcting a zero-
+  width container selector.
+
+  Separately, Firefox still cannot launch on this Mac, and the broader tests exposed two stale catalogue-count expectations being corrected. VoiceOver hasn’t run yet. I’ll check the baseline run’s exact status now
+  and keep moving.
+
+• Interacted with `/root/ticket_intake`
+
+• Ran ls -lt docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940 | head -15; git status --short; git log -1 --oneline
+  └ bf402e0e7 MOS-1914 — wire instructionText to field controls via aria-describedby (#998)
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The corrected baseline has now failed for exactly the ticket’s defect: Escape makes the nested flyout disappear. That clears the blocker to authoring. GOAT is starting the first Terra fix attempt now.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/ticket_intake`
+
+• Explored
+  └ Search throw new Error|return err|localhost|mismatch|required|manifest in drive.ts
+    Read accepted-drive-input.json
+
+• Completed `/root/gate_preflight`
+
+• Interacted with `/root/ticket_intake`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• GOAT’s non-Firefox checks now pass after the test updates and serial rerun. The remaining target delay is configuration: the driver preserved an old Storybook URL in its checkpoint and refused the changed spec.
+  The executor is starting a fresh run with consistent identities. No target source has been changed yet.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The first actual Terra fixer call is running through GOAT now. The driver passed its preparation and reproduced the baseline failure. This is attempt 1 of the three-call limit.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Ran git status --short; git diff --stat
+  └  M packages/mosaic/src/components/MainMenu/MainMenuContext.tsx
+     M packages/mosaic/src/components/MainMenu/MainMenuItem.tsx
+    … +5 lines (ctrl + t to view transcript)
+     .../src/components/MainMenu/MainMenuTypes.ts       |  1 +
+     4 files changed, 43 insertions(+), 6 deletions(-)
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• Terra has started changing MainMenu’s Escape handling and focus restoration. The candidate still needs GOAT’s verification and an independent review, including depth-one dismissal, mobile behavior, and Back/Close/
+  navigation regressions.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Ran ls docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-ledger-v2/drive-runs/MOS-1940/round-01; rg -n 'couldNotVerify|gap|test|VoiceOver|unverified' docs/history/evidence/2026-09-17-fresh-mosaic/
+  │ MOS-1940/drive-ledger-v2/drive-runs/MOS-1940/round-01/* | tail -25
+  └ envelope.json
+    fix-prompt.txt
+    … +27 lines (ctrl + t to view transcript)
+    docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-ledger-v2/drive-runs/MOS-1940/round-01/fix-prompt.txt:167:"no story can reach this" is a testable claim, and this bot tests it: on this ticket, one
+    that
+
+• Explored
+  └ Read reply.txt, fix-prompt.txt
+
+• Completed `/root/ticket_intake`
+
+• Ran python3 - <<'PY'
+  │ import json,pathlib
+  │ p=pathlib.Path('docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-ledger-v2/drive-runs/MOS-1940/round-01/envelope.json')
+  │ … +8 lines
+  └ {"type": "item.completed", "item": {"id": "item_0", "type": "agent_message", "text": "I\u2019ll trace the navigation stack and its existing stories, then make the smallest owner-level change with coverage."}}
+    {"type": "item.completed", "item": {"id": "item_6", "type": "agent_message", "text": "The defect is centralized in `MainMenuPrimary`: Escape currently clears every panel regardless of depth. I\u2019m extending
+    … +48 lines (ctrl + t to view transcript)
+    ticket, one that\nsaid so was falsified in 61 seconds by an existing story with one arg changed.\n",
+    docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-ledger-v2/driver-checkpoints/MOS-1940.checkpoint.json:234:      "trigger": "admitted-gap",
+
+• Ran python3 - <<'PY'
+  │ import json,pathlib
+  │ base=pathlib.Path('docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-ledger-v2')
+  │ … +13 lines
+  └ thread.started None None None None
+    turn.started None None None None
+    … +32 lines (ctrl + t to view transcript)
+    diffStat " .../src/components/MainMenu/MainMenuContext.tsx    |  1 +\n .../src/components/MainMenu/MainMenuItem.tsx       |  3 +-\n .../src/components/MainMenu/MainMenuPrimary.tsx    | 44 ++++++++++++++++++
+    +---\n .../src/components/MainMenu/MainMenuTypes.ts       |  1 +\n 4 files changed, 43 insertions(+), 6 deletions(-)"
+
+• Ran python3 - <<'PY'
+  │ import json,pathlib
+  │ p=pathlib.Path('docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-ledger-v2/driver-checkpoints/MOS-1940.checkpoint.json')
+  │ … +4 lines
+  └ {
+      "jobId": "abaf3ea9-b725-49e7-9400-09ea43e58b37",
+    … +38 lines (ctrl + t to view transcript)
+    null
+    zsh:6: no matches found: docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-run/*.log
+
+• Interacted with `/root/ticket_intake`
+
+• Interacted with `/root/gate_preflight`
+
+• Interacted with `/root/reader_preparation`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The first fixer call ended before producing its required final report, and the driver rolled back the unverified candidate. The authored patch is still preserved in the checkpoint. I’m checking why the call ended
+  before using another attempt; the raw output does not show an explicit refusal from Terra.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Completed `/root/ticket_intake`
+
+• Completed `/root/reader_preparation`
+
+• Completed `/root/gate_preflight`
+
+• Interacted with `/root/ticket_intake`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The call hit the configured two-minute limit. The next run will have ten minutes, the full Jira text, and the saved patch. Review also found a focus-reference bug in that interrupted patch, so the next attempt
+  must correct it and add the required tests. Two fix calls remain.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Ran git status --short; git log -2 --oneline
+  └ 9bc07408a MOS-1940 round 1
+    bf402e0e7 MOS-1914 — wire instructionText to field controls via aria-describedby (#998)
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• One correction: the driver saved the interrupted patch as local commit 9bc07408; the clean working tree did not mean the patch was gone. That commit is preserved for the next attempt to repair and test.
+
+• Interacted with `/root/ticket_intake`
+
+• Edited docs/plans/2026-09-17-fresh-mosaic-voiceover.md (+19 -3)
+     2
+     3 -Status: MOS-1940 selected and reproduced; its missing browser gate is being added
+     4 -before target authoring, 2026-09-17. Astra owns this plan and coordination; cheaper
+     5 -models execute discovery, implementation and checks.
+     3 +Status: MOS-1940 reproduced through the new independently reviewed browser gate;
+     4 +one interrupted Terra fix call is preserved and a bounded follow-up is authorized,
+     5 +2026-09-17. Astra owns this plan and coordination; cheaper models execute discovery,
+     6 +implementation and checks.
+     7
+       ⋮
+    73
+    74 +The first live fixer call reached its configured 120-second timeout before its
+    75 +REPORT. The driver preserved its four-file patch as local commit `9bc07408` and
+    76 +synthesized a timeout gap. This was not an explicit model refusal. A clean working
+    77 +tree meant the patch was committed, not lost. Preserve the raw interrupted stream,
+    78 +checkpoint diff and valid commit-derived patch; count this as one of three started
+    79 +calls. The next fresh ledger has at most two calls and a 600-second fixer timeout.
+    80 +
+    81 +The corrected invocation binds the actual Jira title, URL and complete body through
+    82 +the existing `WCAG_DRIVE_TICKET_*` environment fields. The earlier defaults had
+    83 +produced a key-only title, placeholder URL and no description; preserve that failed
+    84 +preparation record. Keep operator review feedback explicitly separate from Jira
+    85 +text and the original classifier response. Source review of the interrupted patch
+    86 +found unstable object-identity keys in its focus map; the follow-up must fix that
+    87 +and add depth/focus/mobile/pointer tests before acceptance.
+    88 +
+    89  The actual public Codex/Terra classification accepted `abstain:no-key` for the
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/ticket_intake`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The saved patch has a TypeScript error, so the driver refuses to use it as the starting point for another fix. It remains preserved. The next attempt will start from the clean original baseline with both review
+  findings included. This refusal used no additional fix call.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The new worktree is on the original baseline, and its required tests pass again: 725 passed, 18 skipped. The restarted run has the corrected ticket context, a ten-minute limit, and the two findings from the
+  interrupted patch.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/ticket_intake`
+
+• Ran tail -18 docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-run-v4.raw.txt; git status --short
+  └  M docs/INDEX.md
+     M docs/roadmap.md
+    … +76 lines (ctrl + t to view transcript)
+    ?? packages/mcp-server/test/acceptance.test.ts
+    ?? packages/mcp-server/test/run-acceptance-pin.test.ts
+
+• Interacted with `/root/ticket_intake`
+
+• Interacted with `/root/gate_preflight`
+
+• Ran ps -axo pid,ppid,etime,command | rg '21157|21156|19839|acceptance.mjs|10021|codex.*gpt-5.6-terra' | head -22
+  └ 19831 78772       04:48 node /Users/shrinivas.shah/.nvm/versions/node/v24.16.0/bin/pnpm --filter @simpleview/sv-mosaic-storybook exec storybook dev -p 10021 --ci --no-open
+    19839 19831       04:48 node ./node_modules/.bin/../storybook/bin/index.cjs dev -p 10021 --ci --no-open
+    … +4 lines (ctrl + t to view transcript)
+    25602 78772       00:00 /bin/zsh -c ps -axo pid,ppid,etime,command | rg '21157|21156|19839|acceptance.mjs|10021|codex.*gpt-5.6-terra' | head -22
+    25604 25602       00:00 rg 21157|21156|19839|acceptance.mjs|10021|codex.*gpt-5.6-terra
+
+• Ran tail -12 docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-run-v4.raw.txt; rg -n '"state"|"reason"|"trigger"|"fixCallsStarted"' docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/
+  │ drive-ledger-v4/driver-checkpoints/MOS-1940.checkpoint.json | tail -12
+  └   "ticket": {
+        "key": "MOS-1940",
+    … +16 lines (ctrl + t to view transcript)
+    157:      "trigger": "spec-compiled",
+    164:      "trigger": "baseline-inconclusive",
+
+• Completed `/root/gate_preflight`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• A manually started Storybook server conflicted with the harness’s server lifecycle. It has been stopped, and the next baseline run will let GOAT own the server. That setup failure also consumed no fixer call; two
+  remain.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/gate_preflight`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The second actual Terra call is running. GOAT’s baseline check confirmed the intended failure with the harness managing its own server. This attempt has the full ticket and review feedback. I’m also checking the
+  real baseline in WebKit so the final comparison covers both browser engines.
+
+• Waiting for agents
+
+• Completed `/root/gate_preflight`
+
+• Finished waiting
+  └ No agents completed yet
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• WebKit reproduced the same baseline defect as Chromium. Terra has now written changes in two MainMenu files. It is still working; the candidate has not yet been graded.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Context compacted · 2m 25s
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The current Terra fix attempt is still running for MOS-1940. Both Chromium and WebKit reproduced the original Escape bug; we’re waiting for Terra’s completed patch and verification report.
+
+  The separate blockers remain Firefox failing to launch and existing Mosaic test-type errors. Native VoiceOver checks follow the candidate’s automated checks.
+
+• Interacted with `/root/ticket_intake`
+
+• Ran git status --short
+  └  M docs/INDEX.md
+     M docs/roadmap.md
+    … +74 lines (ctrl + t to view transcript)
+    ?? packages/mcp-server/test/acceptance.test.ts
+    ?? packages/mcp-server/test/run-acceptance-pin.test.ts
+
+• Explored
+  └ Read 2026-09-17-fresh-mosaic-voiceover.md, capture-request.template.json, README.md
+
+• Ran git log -2 --oneline
+  └ 69185daa1 MOS-1940 round 1
+    bf402e0e7 MOS-1914 — wire instructionText to field controls via aria-describedby (#998)
+
+• Interacted with `/root/gate_preflight`
+
+• Interacted with `/root/reader_preparation`
+
+• Ran git show --stat --oneline 69185daa1
+  └ 69185daa1 MOS-1940 round 1
+     .../components/MainMenu/MainMenuPrimary.test.tsx   | 74 ++++++++++++++++++++++
+     .../src/components/MainMenu/MainMenuItem.tsx       |  1 +
+     .../src/components/MainMenu/MainMenuPrimary.tsx    | 42 ++++++++++--
+     3 files changed, 113 insertions(+), 4 deletions(-)
+
+• Explored
+  └ List round-01
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• Terra has completed and committed the candidate fix as 69185daa1, including regression tests. GOAT is now verifying it, and Luna is independently reviewing the patch. The native VoiceOver runner is being prepared
+  for the next step.
+
+• Explored
+  └ Read reply.txt
+
+• Edited docs/plans/2026-09-17-fresh-mosaic-voiceover.md (+14 -4)
+     2
+     3 -Status: MOS-1940 reproduced through the new independently reviewed browser gate;
+     4 -one interrupted Terra fix call is preserved and a bounded follow-up is authorized,
+     5 -2026-09-17. Astra owns this plan and coordination; cheaper models execute discovery,
+     6 -implementation and checks.
+     3 +Status: MOS-1940 reproduced through the independently reviewed browser gate in
+     4 +Chromium and WebKit. The second Terra call completed with candidate `69185daa1`;
+     5 +driver verification and independent review are in progress, 2026-09-17. Astra owns
+     6 +this plan and coordination; cheaper models execute discovery, implementation and
+     7 +checks. Native observations are still pending.
+     8
+       ⋮
+    74
+    75 +The second actual fix call completed normally with a REPORT and commit `69185daa1`
+    76 +on `MOS-1940-escape-parent-v2`, in the fresh `MOS-1940-fix-v2` worktree based on
+    77 +`bf402e0e7`. It changes MainMenuPrimary, MainMenuItem and MainMenuPrimary tests.
+    78 +The public driver owns port 10021 throughout its harness lifecycle; do not start
+    79 +another server there. Preserve v5 artifacts and finish candidate verification,
+    80 +independent review and native diagnostics before assessing the result. Two of
+    81 +three cumulative fix calls have started; setup-only refusals do not count as model
+    82 +calls. A clean working tree can represent a machine commit and is not a rollback.
+    83 +
+    84  The first live fixer call reached its configured 120-second timeout before its
+
+• Interacted with `/root/ticket_intake`
+
+• Interacted with `/root/ticket_intake`
+
+• Interacted with `/root/reader_preparation`
+
+• Interacted with `/root/gate_preflight`
+
+• Explored
+  └ List MOS-1940
+    Search checkpoint|requirements|accepted|manifest|outcome|verify
+    Read frozen-requirement-manifest.json
+
+• Ran python3 - <<'PY'
+  │ import json
+  │ p='docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-ledger-v5/driver-checkpoints/MOS-1940.checkpoint.json'
+  │ … +3 lines
+  └ {
+      "verdict": "INCONCLUSIVE",
+    … +20 lines (ctrl + t to view transcript)
+      "acceptanceEvidence": null
+    }
+
+• Interacted with `/root/reader_preparation`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The candidate passes Mosaic’s tests: 728 passed, 18 skipped. The Escape check now passes where the baseline failed.
+
+  GOAT’s overall result is still inconclusive because of an existing contrast issue it cannot reliably match between runs, plus incomplete broader acceptance coverage. We’re checking the remaining menu scenarios
+  before running native VoiceOver diagnostics.
+
+• Interacted with `/root/ticket_intake`
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/gate_preflight`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The candidate production build has passed too. It is now served separately with a recorded commit and build fingerprint, so browser and VoiceOver checks can be tied to the same artifact. Pointer dismissal and leaf
+  navigation still need verification.
+
+• Interacted with `/root/reader_preparation`
+
+• Interacted with `/root/gate_preflight`
+
+• Explored
+  └ List 2026-09-17-fresh-mosaic
+    Search review|RESULT|README|SUMMARY|v5
+
+• Completed `/root/ticket_intake`
+
+• Explored
+  └ Read candidate-review-v5.txt
+
+• Interacted with `/root/gate_preflight`
+
+• Interacted with `/root/ticket_intake`
+
+• Interacted with `/root/reader_preparation`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• Independent review found a real flaw: focus restoration searches the whole document by item name, so another menu with the same name could receive focus.
+
+  I’m using the final planned Terra fix attempt to correct that and add a regression test. VoiceOver testing will use the revised candidate.
+
+• Edited docs/plans/2026-09-17-fresh-mosaic-voiceover.md (+16 -4)
+     3  Status: MOS-1940 reproduced through the independently reviewed browser gate in
+     4 -Chromium and WebKit. The second Terra call completed with candidate `69185daa1`;
+     5 -driver verification and independent review are in progress, 2026-09-17. Astra owns
+     6 -this plan and coordination; cheaper models execute discovery, implementation and
+     7 -checks. Native observations are still pending.
+     4 +Chromium and WebKit. Candidate `69185daa1` passes the narrow transition and host
+     5 +tests/build, but independent review found a document-global focus lookup defect.
+     6 +The final planned Terra call is authorized to correct that defect, 2026-09-17.
+     7 +Astra owns this plan and coordination; cheaper models execute discovery,
+     8 +implementation and checks. Native observations are still pending.
+     9
+       ⋮
+    75
+    76 +Independent Luna review found that candidate `69185daa1` selects the first matching
+    77 +item name across the document, although the public item contract does not require
+    78 +globally unique names. Another menu instance can receive focus. The final permitted
+    79 +Terra call must use an instance- and destination-specific stable identity and test
+    80 +duplicate names/multiple instances, together with meaningful depth/repeat and
+    81 +pointer coverage. Preserve v5 artifacts; its narrow behavior PASS does not override
+    82 +this defect. Its driver result is INCONCLUSIVE because a persistent required-scope
+    83 +contrast result has ambiguous identity; acceptance remains PARTIAL without the
+    84 +formal manifest and full coverage. Candidate host tests passed 728/18 skipped and
+    85 +the production build passed. Revised native capture must pin the revised candidate.
+    86 +
+    87  The second actual fix call completed normally with a REPORT and commit `69185daa1`
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Completed `/root/reader_preparation`
+
+• Interacted with `/root/ticket_intake`
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/ticket_intake`
+
+• Completed `/root/gate_preflight`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The follow-up run has started with the review finding included in Terra’s instructions. Browser spot checks confirm the first candidate handles ordinary depth-one and depth-two Escape correctly; the remaining
+  correction is focus isolation when names are duplicated.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Explored
+  └ Read drive-run-v6.raw.txt
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The follow-up’s preflight tests passed. GOAT is rebuilding and checking the baseline before it can hand the correction to Terra.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/gate_preflight`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• Terra is now making the final correction. Luna is preparing the broader menu checks in parallel so we can verify the revised candidate promptly.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Ran git status --short
+  └  M packages/mosaic/src/__tests__/components/MainMenu/MainMenuPrimary.test.tsx
+     M packages/mosaic/src/components/MainMenu/MainMenuItem.tsx
+     M packages/mosaic/src/components/MainMenu/MainMenuPrimary.tsx
+     M packages/mosaic/src/components/MainMenu/MainMenuTypes.ts
+
+• Explored
+  └ List drive-run-v6
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• Terra has written the focus correction and expanded the menu tests. The patch is still in progress; the next checks will verify focus stays within the correct menu and that pointer behavior is preserved.
+
+• Waiting for agents
+
+• Completed `/root/gate_preflight`
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/gate_preflight`
+
+• Interacted with `/root/ticket_intake`
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The browser checks also confirm one-level Escape behavior at depth three and no action for repeated keydown events. We’re still checking pointer, mobile, and display variants while Terra finishes the focus
+  correction.
+
+• Interacted with `/root/reader_preparation`
+
+• Waiting for agents
+
+• Completed `/root/gate_preflight`
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/ticket_intake`
+
+• Interacted with `/root/gate_preflight`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• We caught a test setup issue: the review server was serving build files that Terra could rebuild during its work. I’ve paused those extra checks. The final review and VoiceOver session will use a frozen copy of
+  the completed build.
+
+• Edited docs/plans/2026-09-17-fresh-mosaic-voiceover.md (+4 -0)
+    45     expected outcomes. Recheck affected gates after a correction.
+    46 +   Supplementary review/native servers must serve immutable copies of completed
+    47 +   build output. A worktree server can otherwise pick up an in-progress rebuild
+    48 +   during a later model call; a port and previously computed hash alone do not
+    49 +   establish the identity of subsequently served bytes.
+    50  5. After automated gates pass, run native Safari/VoiceOver capability controls and
+
+• Ran git log -1 --oneline
+  └ b805309d5 MOS-1940 round 1
+
+• Explored
+  └ Read drive-run-v6.raw.txt
+
+• Interacted with `/root/ticket_intake`
+
+• Interacted with `/root/gate_preflight`
+
+• Completed `/root/reader_preparation`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• Terra has committed the revised candidate as b805309d5. The baseline preview issue is also understood: this Storybook setup requires localhost. Final verification and source review are now underway.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Explored
+  └ Read reply.txt
+
+• Ran git show --stat --oneline HEAD
+  └ b805309d5 MOS-1940 round 1
+     .../components/MainMenu/MainMenuPrimary.test.tsx   | 83 +++++++++++++++++++++-
+    … +5 lines (ctrl + t to view transcript)
+     .../src/components/MainMenu/MainMenuTypes.ts       |  2 +
+     7 files changed, 117 insertions(+), 18 deletions(-)
+
+• Explored
+  └ Read project-tests.log
+
+• Completed `/root/gate_preflight`
+
+• Interacted with `/root/gate_preflight`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• Independent source review approves the revised focus handling, and all seven focused MainMenu tests pass. The fix now scopes focus to the owning menu and distinguishes items with duplicate names.
+
+  The remaining work is broader browser coverage, followed by the native VoiceOver session.
+
+• Interacted with `/root/ticket_intake`
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Explored
+  └ Read drive-run-v6.raw.txt
+    Search Tests |Test Files|Tasks: in project-tests.log
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The final candidate passes the full Mosaic unit suite: 732 passed, 18 skipped. GOAT still reports overall acceptance as inconclusive because of the contrast matching uncertainty and missing formal coverage—not a
+  failing Escape check.
+
+  We’re finishing the separate browser and native evidence without treating that result as a full pass.
+
+• Interacted with `/root/gate_preflight`
+
+• Interacted with `/root/reader_preparation`
+
+• Completed `/root/ticket_intake`
+
+• Interacted with `/root/ticket_intake`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The final candidate is now served from a frozen static build with a recorded hash. The browser checks and VoiceOver capture will use that artifact, and the final report will distinguish the local fix from the
+  gates that remain unresolved.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Explored
+  └ Read RESULT.md
+
+• Interacted with `/root/ticket_intake`
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/gate_preflight`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The VoiceOver request is now pinned to the final commit, static build, and ticket requirements. It is waiting only for the remaining browser cases to finish. The unresolved Firefox, contrast, and acceptance-
+  coverage results will remain visible in the report.
+
+• Edited docs/plans/2026-09-17-fresh-mosaic-voiceover.md (+15 -6)
+     2
+     3 -Status: MOS-1940 reproduced through the independently reviewed browser gate in
+     4 -Chromium and WebKit. Candidate `69185daa1` passes the narrow transition and host
+     5 -tests/build, but independent review found a document-global focus lookup defect.
+     6 -The final planned Terra call is authorized to correct that defect, 2026-09-17.
+     7 -Astra owns this plan and coordination; cheaper models execute discovery,
+     8 -implementation and checks. Native observations are still pending.
+     3 +Status: final Terra candidate `b805309d5` passes its narrow Escape transition,
+     4 +732 host tests (18 skipped), build/types and independent source review. Broader
+     5 +browser and native observations are pending, 2026-09-17. Overall acceptance remains
+     6 +PARTIAL with persistent contrast identity uncertainty and an absent formal
+     7 +acceptance manifest. All three planned fixer calls were used. Astra owns this plan
+     8 +and coordination; cheaper models execute discovery, implementation and checks.
+     9
+       ⋮
+    79
+    80 +The third and final Terra call completed normally as `b805309d5`. Luna approved
+    81 +the scoped structural focus identity and seven focused component tests passed.
+    82 +The completed static Storybook build was copied before supplementary verification
+    83 +to `MOS-1940/final-candidate-static-b805309d5` in the evidence directory; the static
+    84 +file-list SHA-256 is `7f40bb2f90239de59e6599c63c1b354ff8f40cd2c8f438f182df928735a8dbd9`.
+    85 +It is served at port 10044 on 127.0.0.1. The untouched baseline development server
+    86 +instead requires localhost at port 10041 because of its Vite host guard. Record
+    87 +each exact URL rather than assuming these hostnames are interchangeable.
+    88 +
+    89  Independent Luna review found that candidate `69185daa1` selects the first matching
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Explored
+  └ Read candidate-review-b805309d5.txt
+
+• Interacted with `/root/gate_preflight`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The final source review is complete. I’m keeping the earlier, unfingerprinted browser spot checks separate from the frozen-build evidence; only the latter will support the final verification report.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Explored
+  └ List 2026-09-17-fresh-mosaic
+    Search matrix|webkit|immutable
+
+• Waiting for agents
+
+• Completed `/root/gate_preflight`
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/reader_preparation`
+
+• Interacted with `/root/ticket_intake`
+
+• Interacted with `/root/gate_preflight`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The frozen candidate passes desktop Escape, mobile Back/Close/Escape, display variants, backdrop dismissal, and the WebKit Escape check.
+
+  Native Safari/VoiceOver diagnostics are starting now. We’re also resolving the remaining leaf-navigation and reopen checks through separate headless checks.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Interacted with `/root/gate_preflight`
+
+• Waiting for agents
+
+• Completed `/root/gate_preflight`
+
+• Finished waiting
+  └ No agents completed yet
+
+• Explored
+  └ List reader
+    Read final-candidate-escape-1.receipt.json
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The first native capture hit an actual blocker: System Events timed out before the helper could observe Safari or VoiceOver. The failed capture is saved and does not count as native evidence. We’re checking
+  whether the automation session can recover.
+
+• Interacted with `/root/reader_preparation`
+
+• Interacted with `/root/gate_preflight`
+
+• Interacted with `/root/ticket_intake`
+
+• Interacted with `/root/reader_preparation`
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Completed `/root/gate_preflight`
+
+• Interacted with `/root/reader_preparation`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• Both corrected, identity-bound public checks now pass in Chromium and WebKit.
+
+  The native probes narrowed the blocker: Safari responds at the correct URL, but VoiceOver’s speech query times out and its cursor query is unavailable. We’re checking whether the screen reader is enabled before
+  calling that a capability blocker.
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• Is VoiceOver currently enabled and speaking on this Mac? Safari automation works, but VoiceOver’s speech query times out and its cursor is unavailable; I can’t reliably read its enabled state.
+
+  - VoiceOver is enabled and speaking
+  - VoiceOver is off
+  - I’m not sure
+
+• Interacted with `/root/ticket_intake`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• Leaf navigation, reopening, and repeated-key behavior now pass on the frozen build. Depth-three behavior passes the component test; the Playground fixture does not expose a third level for browser verification.
+
+  The remaining native blocker is VoiceOver’s unavailable speech/cursor capture. I’ve asked for its current on/off state because the automation interface cannot reliably report it.
+
+• Edited docs/plans/2026-09-17-fresh-mosaic-voiceover.md (+10 -6)
+     2
+     3 -Status: final Terra candidate `b805309d5` passes its narrow Escape transition,
+     4 -732 host tests (18 skipped), build/types and independent source review. Broader
+     5 -browser and native observations are pending, 2026-09-17. Overall acceptance remains
+     6 -PARTIAL with persistent contrast identity uncertainty and an absent formal
+     7 -acceptance manifest. All three planned fixer calls were used. Astra owns this plan
+     8 -and coordination; cheaper models execute discovery, implementation and checks.
+     3 +Status: final Terra candidate `b805309d5` passes the narrow Escape transition in
+     4 +Chromium and WebKit, 732 host tests (18 skipped), build/types and independent source
+     5 +review. Supplementary browser checks passed; depth three is component-tested but
+     6 +unavailable in the Playground browser fixture. Actual native capture is UNMEASURED:
+     7 +VoiceOver speech times out and cursor text is unavailable. Its enabled state could
+     8 +not be read; a user clarification is pending, 2026-09-17. Overall acceptance remains
+     9 +PARTIAL with contrast identity uncertainty and an absent formal acceptance
+    10 +manifest. All three planned fixer calls were used. Astra planned and coordinated;
+    11 +cheaper models executed discovery, implementation and checks. See the
+    12 +[execution result](../history/evidence/2026-09-17-fresh-mosaic/RESULT.md).
+    13
+
+• Explored
+  └ Read RESULT.md
+
+• Interacted with `/root/ticket_intake`
+
+• Interacted with `/root/reader_preparation`
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Completed `/root/reader_preparation`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• The local Mosaic fix is complete and reviewed at b805309d5. Native validation remains blocked: VoiceOver’s speech/cursor queries fail, and its enabled state is still unknown.
+
+  The evidence report records the passing checks, unresolved gates, and native failure separately.
+
+• Interacted with `/root/ticket_intake`
+
+• Ran git status --short
+  └ (no output)
+
+• Ran git branch --show-current
+  └ MOS-1940-escape-parent-v2
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+• Explored
+  └ Search Chromium|WebKit|probe|launcher|PARTIAL|draft|pending|manifest|732 in RESULT.md
+
+• Completed `/root/ticket_intake`
+
+• Explored
+  └ List preflight
+    Search correct|chromium|webkit
+
+• Interacted with `/root/ticket_intake`
+
+• Explored
+  └ Read README.md, candidate-b805-webkit-correct.txt
+
+• Interacted with `/root/ticket_intake`
+
+• Waiting for agents
+
+• Finished waiting
+  └ No agents completed yet
+
+
+› > Firefox cannot launch on this Mac even after two fresh installs, in either headed or headless mode. For your “all gates, then VoiceOver” sequence, should I run VoiceOver after the Mosaic tests and Chromium/
+  WebKit gates pass, while reporting Firefox as blocked, or hold VoiceOver until Firefox is repaired?
+
+  lets do it later
+
+
+• Completed `/root/ticket_intake`
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• Understood—I’ll defer further VoiceOver work and Firefox troubleshooting. The Mosaic fix and its completed verification evidence are saved.
+
+• Edited 2 files (+6 -1)
+  └ docs/history/evidence/2026-09-17-fresh-mosaic/RESULT.md (+4 -0)
+    4
+    5 +Shri deferred further VoiceOver and Firefox work after this run. Preserve the native
+    6 +attempt as unmeasured; no additional native session or Firefox repair is pending
+    7 +execution in this task.
+    8 +
+    9  **PARTIAL.** The final candidate fixes the measured desktop depth-two Escape behavior, but this is not a whole-ticket green result. The automated driver retained a required-scope `color-contrast` identity amb
+       iguity; no formal `acceptanceManifest` was supplied to that driver; depth-three browser coverage is unavailable in the supplied fixture; and the native VoiceOver action is unmeasured. The historical frozen pl
+       an manifest is a separate stale artifact and was deliberately not overwritten. No Jira, GitHub, PR, or push mutation occurred.
+
+  └ docs/plans/2026-09-17-fresh-mosaic-voiceover.md (+2 -1)
+     7  VoiceOver speech times out and cursor text is unavailable. Its enabled state could
+     8 -not be read; a user clarification is pending, 2026-09-17. Overall acceptance remains
+     8 +not be read. Shri subsequently deferred further VoiceOver/Firefox work, 2026-09-17;
+     9 +preserve the attempted capture and resume only when requested. Overall acceptance remains
+    10  PARTIAL with contrast identity uncertainty and an absent formal acceptance
+
+
+› > Is VoiceOver currently enabled and speaking on this Mac? Safari automation works, but VoiceOver’s speech query times out and its cursor is unavailable; I can’t reliably read its enabled state.
+
+  VoiceOver is enabled and speaking
+
+
+• Thanks—that rules out VoiceOver being off. Its AppleScript speech and cursor queries are the remaining native blocker. I’ll keep that follow-up deferred as you requested.
+
+• Edited 2 files (+5 -2)
+  └ docs/history/evidence/2026-09-17-fresh-mosaic/RESULT.md (+3 -0)
+     7  execution in this task.
+     8 +Shri then confirmed VoiceOver is enabled and speaking. This resolves the on/off
+     9 +uncertainty but does not establish AppleScript speech/cursor capture or resume the
+    10 +deferred work.
+    11
+
+  └ docs/plans/2026-09-17-fresh-mosaic-voiceover.md (+2 -2)
+    6  unavailable in the Playground browser fixture. Actual native capture is UNMEASURED:
+    7 -VoiceOver speech times out and cursor text is unavailable. Its enabled state could
+    8 -not be read. Shri subsequently deferred further VoiceOver/Firefox work, 2026-09-17;
+    7 +VoiceOver speech times out and cursor text is unavailable. Shri confirmed VoiceOver
+    8 +is enabled and speaking, but deferred further VoiceOver/Firefox work, 2026-09-17;
+    9  preserve the attempted capture and resume only when requested. Overall acceptance remains
+
+───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+• Confirmed: VoiceOver is enabled; its AppleScript speech/cursor capture is blocked. Further VoiceOver and Firefox work remains deferred.
+
+  MOS-1940 is fixed locally at b805309d5, implemented by Terra and independently reviewed. 732 tests passed, plus build, production types, and Chromium/WebKit Escape checks. Overall acceptance remains partial.
+
+  Plan (docs/plans/2026-09-17-fresh-mosaic-voiceover.md) · Results and remaining blockers (docs/history/evidence/2026-09-17-fresh-mosaic/RESULT.md)
+
+─ Worked for 1h 39m 53s ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+› voiceover screen tool is open now, you can see text
+
+
+• I’ll inspect the visible VoiceOver text and check whether we can capture a fresh utterance and cursor position reliably.
+
+• Interacted with `/root/reader_preparation`
+
+• Explored
+  └ Read README.md, 2026-09-17-fresh-mosaic-voiceover.md
+
+• Edited docs/plans/2026-09-17-fresh-mosaic-voiceover.md (+5 -2)
+     7  VoiceOver speech times out and cursor text is unavailable. Shri confirmed VoiceOver
+     8 -is enabled and speaking, but deferred further VoiceOver/Firefox work, 2026-09-17;
+     9 -preserve the attempted capture and resume only when requested. Overall acceptance remains
+     8 +is enabled and speaking. After deferring follow-u text, 856, 261, 2584, 1277
+exit=0

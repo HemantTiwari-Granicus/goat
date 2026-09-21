@@ -1,0 +1,29 @@
+Scope: all 5 workspace projects
+(node:19158) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1114
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1114, reused 1105, downloaded 0, added 129
+Progress: resolved 1114, reused 1105, downloaded 0, added 444
+Progress: resolved 1114, reused 1106, downloaded 0, added 842
+Progress: resolved 1114, reused 1106, downloaded 0, added 1096
+Progress: resolved 1114, reused 1106, downloaded 0, added 1110
+Progress: resolved 1114, reused 1106, downloaded 0, added 1112
+Progress: resolved 1114, reused 1106, downloaded 0, added 1113
+Progress: resolved 1114, reused 1106, downloaded 0, added 1114
+Progress: resolved 1114, reused 1106, downloaded 0, added 1114, done
+
+devDependencies:
++ @stylistic/eslint-plugin 1.6.0
++ @types/node 20.14.6
++ @typescript-eslint/eslint-plugin 5.30.0
++ @typescript-eslint/parser 5.30.0
++ eslint 8.56.0
++ eslint-plugin-react 7.30.1
++ eslint-plugin-react-hooks 4.6.0
++ ts-node 10.9.2
++ typescript 5.5.4
+
+Done in 13.4s using pnpm v9.15.9

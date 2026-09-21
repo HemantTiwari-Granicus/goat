@@ -1,0 +1,32 @@
+{
+  "ticketKey": "MOS-1908",
+  "candidateKey": "pattern:focus-moves-to-destination-on-open",
+  "params": [
+    {
+      "name": "trigger",
+      "kind": "selector",
+      "value": "#storybook-root > .App > button"
+    },
+    {
+      "name": "region",
+      "kind": "selector",
+      "value": ".MuiDrawer-paper"
+    },
+    {
+      "name": "ready",
+      "kind": "selector",
+      "value": ".MuiDrawer-paper.open h1"
+    },
+    {
+      "name": "destination",
+      "kind": "selector",
+      "value": ".MuiDrawer-paper h1"
+    }
+  ],
+  "provenance": {
+    "source": "docs/history/evidence/2026-09-21-mos-1908/selector-observation.txt",
+    "probe": "Chrome live Drawers Playground on pristine bf402e0e7. Add Form opens one drawer; after animation the unique New Form h1 exists, but focus remains on the paper. This key covers exact heading focus only; fallback, lifecycle and reader requirements stay separate.",
+    "observedAt": "2026-09-21T10:54:23.148511+00:00",
+    "evidenceSha256": "8c22aa649fe6cf5a78c952a2f339a640bbfca06e7838a8a069e5c1a0243a8ed3"
+  }
+}

@@ -131,6 +131,10 @@ async function main() {
   printArm('fix     ', result.fix);
   process.stderr.write('-'.repeat(100) + '\n');
   process.stderr.write(`${result.message}\n`);
+  process.stderr.write(`task acceptance: ${result.acceptance.disposition}\n`);
+  for (const reason of result.acceptance.reasons) process.stderr.write(`  ${reason}\n`);
+  if (!result.acceptance.ready && result.code === EXIT_CODES.SUCCESS)
+    process.stderr.write('Exit 0 describes the narrow baseline/candidate instrument only; whole-ticket readiness is unproven.\n');
   process.stderr.write('='.repeat(100) + '\n');
 
   process.exitCode = result.code;

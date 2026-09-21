@@ -1,0 +1,178 @@
+{
+  "verdict": "PASS",
+  "specId": "6461af8d1df57dc440f96ce30046c543",
+  "verifierVersion": "oracle-b7bca1e5d102",
+  "target": [
+    {
+      "assertionId": "control-exposed",
+      "status": "pass",
+      "expected": {
+        "role": "checkbox",
+        "name": "Example"
+      },
+      "actual": {
+        "role": "checkbox",
+        "name": "Example"
+      },
+      "nodes": [
+        {
+          "selector": "input[type=\"checkbox\"] >> nth=0",
+          "axSubtree": {
+            "role": "checkbox",
+            "name": "Example",
+            "states": {},
+            "source": "aria-snapshot",
+            "capabilities": [
+              "name",
+              "role",
+              "state"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "assertionId": "icon-hidden",
+      "status": "pass",
+      "actual": "1 element(s) matched .MuiCheckbox-root > input + span and satisfied every asserted attribute"
+    },
+    {
+      "assertionId": "one-control",
+      "status": "pass",
+      "actual": "1 element(s) matched input[type=\"checkbox\"] and satisfied every asserted attribute"
+    }
+  ],
+  "regression": {
+    "measured": false,
+    "newViolations": [],
+    "axTreeDiff": [],
+    "visualDiff": [],
+    "unitTests": "skipped",
+    "unresolvedIncomplete": [],
+    "baselineLimitations": []
+  },
+  "gates": {
+    "G1": {
+      "gate": "G1",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G2a": {
+      "gate": "G2a",
+      "status": "pass",
+      "assertions": [
+        {
+          "assertionId": "control-exposed",
+          "status": "pass",
+          "expected": {
+            "role": "checkbox",
+            "name": "Example"
+          },
+          "actual": {
+            "role": "checkbox",
+            "name": "Example"
+          },
+          "nodes": [
+            {
+              "selector": "input[type=\"checkbox\"] >> nth=0",
+              "axSubtree": {
+                "role": "checkbox",
+                "name": "Example",
+                "states": {},
+                "source": "aria-snapshot",
+                "capabilities": [
+                  "name",
+                  "role",
+                  "state"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "detail": {
+        "engine": "webkit"
+      },
+      "durationMs": 7
+    },
+    "G2b": {
+      "gate": "G2b",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G8": {
+      "gate": "G8",
+      "status": "pass",
+      "assertions": [
+        {
+          "assertionId": "icon-hidden",
+          "status": "pass",
+          "actual": "1 element(s) matched .MuiCheckbox-root > input + span and satisfied every asserted attribute"
+        },
+        {
+          "assertionId": "one-control",
+          "status": "pass",
+          "actual": "1 element(s) matched input[type=\"checkbox\"] and satisfied every asserted attribute"
+        }
+      ],
+      "durationMs": 13
+    },
+    "G7": {
+      "gate": "G7",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G4": {
+      "gate": "G4",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G6": {
+      "gate": "G6",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G3": {
+      "gate": "G3",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    }
+  },
+  "reasons": [
+    "3 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "durationMs": 20,
+  "scope": "narrow-verification",
+  "acceptance": {
+    "disposition": "PARTIAL",
+    "ready": false,
+    "manifestId": null,
+    "reasons": [
+      "required acceptance manifest missing or malformed: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+    ]
+  }
+}

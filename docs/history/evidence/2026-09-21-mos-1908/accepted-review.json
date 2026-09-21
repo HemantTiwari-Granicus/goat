@@ -1,0 +1,30 @@
+{
+  "key": "pattern:focus-moves-to-destination-on-open",
+  "target": ".MuiDrawer-paper",
+  "asserts": "After opening animation renders content, focus moves to the first visible heading (h1/h2), otherwise the first focusable control, otherwise the paper itself. Operator review contract: retain an existing deliberately focused descendant; preserve keyboard and pointer open, repeated opens, stacked drawers (only topmost gets initial focus), close/unmount before animation callbacks, no focus steal during ordinary content updates, hidden/disabled targets skipped, exact invoker restore on close. Preserve native dialog/aria-modal semantics. MOS-1905 Escape behavior is separate existing work; do not absorb it. Add meaningful host regressions for heading, control and empty/async fallback, stacking, rerender, and cancellation. The narrow oracle covers the existing Playground New Form heading only; it is not whole-ticket reader proof. Avoid API changes, document-wide target lookup, new dependencies or modifying existing unrelated work.\n\nOperator browser/source review of candidate 10f1798cc: controls-round1.json uses production Drawers module with unchanged build hash 210077a79822bf70f5d1e3633ebcffaa2a425ab22b325280ce75925bf7403628. Two reproducible failures: (1) <fieldset disabled><input /></fieldset><button>Enabled control</button> leaves focus on paper instead of enabled button, because input lacks its own disabled attribute; (2) <button disabled tabIndex={0}>Disabled</button><button>Enabled control</button> leaves focus on paper, because [tabindex] re-includes disabled buttons. Correct candidate eligibility using actual disabled semantics and verify focus succeeded before accepting a candidate; fall through eligible candidates and then paper. Add tests that discriminate these cases. Also test closing/unmounting before a queued initial-focus callback and late async content updates not stealing focus. Preserve the good behavior already demonstrated for heading priority, control fallback, empty/async paper fallback, hidden ancestor exclusion and deliberate child autoFocus. Do not change the frozen heading oracle to accommodate a patch.",
+  "requirements": [
+    {
+      "quote": "Screen reader and keyboard focus does not move into the drawer panel when it opens",
+      "covered": true
+    },
+    {
+      "quote": "Add tabIndex={-1} to PaperDiv so the container can always receive programmatic focus.",
+      "covered": false
+    },
+    {
+      "quote": "then focus the first heading (h1, h2) or first focusable element inside the drawer.",
+      "covered": true
+    },
+    {
+      "quote": "If none is present yet (async content still loading), focus the PaperDiv itself so the screen reader at minimum announces entry into the panel.",
+      "covered": false
+    },
+    {
+      "quote": "Confirm the Paper exposes role=\"dialog\" and aria-modal=\"true\" to give the ARIA structure unambiguous modal semantics.",
+      "covered": false
+    }
+  ],
+  "derivedFrom": "classify.json",
+  "parameterOrigin": "parameter-facts",
+  "parameterFactsSha256": "8dc2b209ba63272ad9c44d249ab6889de3549af3387c8c3544ef6061aa5fa9fc"
+}

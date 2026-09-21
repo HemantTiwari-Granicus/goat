@@ -1,0 +1,49 @@
+{
+  "primary": {
+    "measured": true,
+    "regressed": false,
+    "granularity": "node",
+    "newFindings": [],
+    "newOrChangedIncomplete": [],
+    "persistentRequiredUncertainty": [
+      "identity-ambiguous: region at h1 (region)",
+      "identity-ambiguous: region at p (region)"
+    ],
+    "ambiguousPersistentUncertainty": [],
+    "newIncomplete": [
+      "identity-ambiguous: region at h1 (region)",
+      "identity-ambiguous: region at p (region)"
+    ],
+    "baselineLimitations": [
+      "identity-ambiguous: landmark-one-main at html (landmark-one-main)"
+    ]
+  },
+  "open": {
+    "measured": true,
+    "regressed": false,
+    "granularity": "node",
+    "newFindings": [],
+    "newOrChangedIncomplete": [],
+    "persistentRequiredUncertainty": [
+      "axe-incomplete: aria-valid-attr-value at button[type=button] (aria-valid-attr-value)",
+      "axe-incomplete: color-contrast at input[id=foo-input][type=text] (color-contrast)",
+      "identity-ambiguous: aria-dialog-name at div (aria-dialog-name)"
+    ],
+    "ambiguousPersistentUncertainty": [
+      "identity-ambiguous: color-contrast at div (color-contrast)",
+      "identity-ambiguous: color-contrast at div (color-contrast)",
+      "identity-ambiguous: color-contrast at div (color-contrast)"
+    ],
+    "newIncomplete": [
+      "axe-incomplete: aria-valid-attr-value at button[type=button] (aria-valid-attr-value)",
+      "axe-incomplete: color-contrast at input[id=foo-input][type=text] (color-contrast)",
+      "identity-ambiguous: aria-dialog-name at div (aria-dialog-name)",
+      "identity-ambiguous: color-contrast at div (color-contrast)",
+      "identity-ambiguous: color-contrast at div (color-contrast)",
+      "identity-ambiguous: color-contrast at div (color-contrast)"
+    ],
+    "baselineLimitations": [
+      "axe-incomplete: aria-hidden-focus at div[id=storybook-root] (aria-hidden-focus)"
+    ]
+  }
+}

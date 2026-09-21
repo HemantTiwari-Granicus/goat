@@ -1,0 +1,28 @@
+h3. Setup
+* Draft PR: https://github.com/simpleviewinc/sv-mosaic/pull/1008
+* Branch: {{MOS-1926-map-initial-position}}
+{code:bash}
+git fetch fork MOS-1926-map-initial-position
+git checkout MOS-1926-map-initial-position
+pnpm install --frozen-lockfile
+pnpm host:dev
+{code}
+
+h3. Steps
+# Open Storybook > FormFields > FormFieldMapCoordinates > Kitchen Sink.
+# Locate “Map with an initial map position set”.
+# Confirm it immediately shows latitude 19.3884403 and longitude -99.1747252.
+# Confirm the map marker appears at those coordinates.
+# Use Edit and Remove and confirm normal map-coordinate behavior.
+
+h3. Regression
+* The standard, zoom-only, and disabled examples retain their existing behavior.
+* The corrected field name appears consistently in form state.
+
+h3. Tests
+* Mosaic ESM/CJS and Storybook builds passed.
+* Browser accessibility snapshot showed the corrected label, coordinates, and matching static-map marker.
+* AppleScript VoiceOver launch was attempted; the unattended host returned error -1728 before cursor capture.
+
+h3. Highest risk
+* The external map image depends on the Google Maps API; verify both the coordinates and marker when the API is available.

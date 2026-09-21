@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "method": "browser/actual-historical-components",
+  "runs": [
+    {
+      "pr": 1002,
+      "ticket": "MOS-1929",
+      "phase": "corrected",
+      "revision": "8fa0a3596f544aa596def8a20eb63cd755885458",
+      "engine": "chromium",
+      "browserVersion": "151.0.7922.34",
+      "scenario": "dialog",
+      "sourceFingerprint": "5e198181bb135ad47396a4cbe0f030620d3adceec6525bb8eabe2919ddd1d3f1",
+      "recipeIdentity": "aa6ee4596bb371bed298a548c4852b501f168eca44c75bab7bd1013cbe81943c",
+      "buildFingerprint": "3afc864635033a38dcd100b4f33bfb2ce61f26a06292cc642801fe2cb144e8ed",
+      "startedAt": "2026-09-21T09:45:52.484Z",
+      "expected": "PASS",
+      "nativeReader": "unmeasured",
+      "observations": [
+        {
+          "cycle": 1,
+          "state": "retained data",
+          "focused": true,
+          "dialog": "closed"
+        },
+        {
+          "cycle": 2,
+          "state": "retained data",
+          "focused": true,
+          "dialog": "closed"
+        }
+      ],
+      "verdict": "PASS",
+      "finishedAt": "2026-09-21T09:45:53.293Z",
+      "screenshot": "pr1002-corrected-chromium-dialog.png",
+      "html": "pr1002-corrected-chromium-dialog.html"
+    },
+    {
+      "pr": 1002,
+      "ticket": "MOS-1929",
+      "phase": "corrected",
+      "revision": "8fa0a3596f544aa596def8a20eb63cd755885458",
+      "engine": "chromium",
+      "browserVersion": "151.0.7922.34",
+      "scenario": "form",
+      "sourceFingerprint": "5e198181bb135ad47396a4cbe0f030620d3adceec6525bb8eabe2919ddd1d3f1",
+      "recipeIdentity": "aa6ee4596bb371bed298a548c4852b501f168eca44c75bab7bd1013cbe81943c",
+      "buildFingerprint": "3afc864635033a38dcd100b4f33bfb2ce61f26a06292cc642801fe2cb144e8ed",
+      "startedAt": "2026-09-21T09:45:53.374Z",
+      "expected": "PASS",
+      "nativeReader": "unmeasured",
+      "verdict": "INCONCLUSIVE",
+      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#root > *').first() to be visible\u001b[22m\n\n    at runBrowserReplay (/Users/shrinivas.shah/goat/eval/mosaic/replay-review-browser.mjs:123:57)\n    at async file:///Users/shrinivas.shah/goat/eval/mosaic/replay-review-browser.mjs:157:3",
+      "pageErrors": [
+        "Maximum update depth exceeded. This can happen when a component repeatedly calls setState inside componentWillUpdate or componentDidUpdate. React limits the number of nested updates to prevent infinite loops."
+      ],
+      "finishedAt": "2026-09-21T09:46:03.631Z",
+      "screenshot": "pr1002-corrected-chromium-form.png",
+      "html": "pr1002-corrected-chromium-form.html"
+    },
+    {
+      "pr": 1002,
+      "ticket": "MOS-1929",
+      "phase": "corrected",
+      "revision": "8fa0a3596f544aa596def8a20eb63cd755885458",
+      "engine": "chromium",
+      "browserVersion": "151.0.7922.34",
+      "scenario": "address",
+      "sourceFingerprint": "5e198181bb135ad47396a4cbe0f030620d3adceec6525bb8eabe2919ddd1d3f1",
+      "recipeIdentity": "aa6ee4596bb371bed298a548c4852b501f168eca44c75bab7bd1013cbe81943c",
+      "buildFingerprint": "3afc864635033a38dcd100b4f33bfb2ce61f26a06292cc642801fe2cb144e8ed",
+      "startedAt": "2026-09-21T09:46:03.718Z",
+      "expected": "PASS",
+      "nativeReader": "unmeasured",
+      "observations": [
+        {
+          "cycle": 1,
+          "state": "[{\"address1\":\"81 Sussex Gardens\",\"address2\":\"Hucclecote\",\"country\":{\"label\":\"United Kingdom\",\"value\":\"GB\"},\"city\":\"Gloucester\",\"state\":{\"label\":\"Gloucestershire\",\"value\":\"GLS\"},\"postalCode\":\"GL3 3SP\",\"types\":[{\"label\":\"Billing\",\"value\":\"billing\"}]},{\"address1\":\"81 Sussex Gardens\",\"address2\":\"Hucclecote\",\"country\":{\"label\":\"United Kingdom\",\"value\":\"GB\"},\"city\":\"Gloucester\",\"state\":{\"label\":\"Gloucestershire\",\"value\":\"GLS\"},\"postalCode\":\"GL3 3SP\",\"types\":[{\"label\":\"Physical\",\"value\":\"physical\"}]},{\"address1\":\"81 Sussex Gardens\",\"address2\":\"Hucclecote\",\"country\":{\"label\":\"United Kingdom\",\"value\":\"GB\"},\"city\":\"Gloucester\",\"state\":{\"label\":\"Gloucestershire\",\"value\":\"GLS\"},\"postalCode\":\"GL3 3SP\",\"types\":[{\"label\":\"Shipping\",\"value\":\"shipping\"}]}]",
+          "focused": true,
+          "dialog": "closed"
+        },
+        {
+          "cycle": 2,
+          "state": "[{\"address1\":\"81 Sussex Gardens\",\"address2\":\"Hucclecote\",\"country\":{\"label\":\"United Kingdom\",\"value\":\"GB\"},\"city\":\"Gloucester\",\"state\":{\"label\":\"Gloucestershire\",\"value\":\"GLS\"},\"postalCode\":\"GL3 3SP\",\"types\":[{\"label\":\"Billing\",\"value\":\"billing\"}]},{\"address1\":\"81 Sussex Gardens\",\"address2\":\"Hucclecote\",\"country\":{\"label\":\"United Kingdom\",\"value\":\"GB\"},\"city\":\"Gloucester\",\"state\":{\"label\":\"Gloucestershire\",\"value\":\"GLS\"},\"postalCode\":\"GL3 3SP\",\"types\":[{\"label\":\"Physical\",\"value\":\"physical\"}]},{\"address1\":\"81 Sussex Gardens\",\"address2\":\"Hucclecote\",\"country\":{\"label\":\"United Kingdom\",\"value\":\"GB\"},\"city\":\"Gloucester\",\"state\":{\"label\":\"Gloucestershire\",\"value\":\"GLS\"},\"postalCode\":\"GL3 3SP\",\"types\":[{\"label\":\"Shipping\",\"value\":\"shipping\"}]}]",
+          "focused": true,
+          "dialog": "closed"
+        }
+      ],
+      "verdict": "PASS",
+      "finishedAt": "2026-09-21T09:46:04.554Z",
+      "screenshot": "pr1002-corrected-chromium-address.png",
+      "html": "pr1002-corrected-chromium-address.html"
+    },
+    {
+      "pr": 1002,
+      "ticket": "MOS-1929",
+      "phase": "corrected",
+      "revision": "8fa0a3596f544aa596def8a20eb63cd755885458",
+      "engine": "chromium",
+      "browserVersion": "151.0.7922.34",
+      "scenario": "coordinates",
+      "sourceFingerprint": "5e198181bb135ad47396a4cbe0f030620d3adceec6525bb8eabe2919ddd1d3f1",
+      "recipeIdentity": "aa6ee4596bb371bed298a548c4852b501f168eca44c75bab7bd1013cbe81943c",
+      "buildFingerprint": "3afc864635033a38dcd100b4f33bfb2ce61f26a06292cc642801fe2cb144e8ed",
+      "startedAt": "2026-09-21T09:46:04.630Z",
+      "expected": "PASS",
+      "nativeReader": "unmeasured",
+      "observations": [
+        {
+          "cycle": 1,
+          "state": "{\"lat\":12,\"lng\":22}",
+          "focused": true,
+          "dialog": "closed"
+        },
+        {
+          "cycle": 2,
+          "state": "{\"lat\":12,\"lng\":22}",
+          "focused": true,
+          "dialog": "closed"
+        }
+      ],
+      "verdict": "PASS",
+      "finishedAt": "2026-09-21T09:46:05.468Z",
+      "screenshot": "pr1002-corrected-chromium-coordinates.png",
+      "html": "pr1002-corrected-chromium-coordinates.html"
+    },
+    {
+      "pr": 1002,
+      "ticket": "MOS-1929",
+      "phase": "corrected",
+      "revision": "8fa0a3596f544aa596def8a20eb63cd755885458",
+      "engine": "webkit",
+      "browserVersion": "26.5",
+      "scenario": "dialog",
+      "sourceFingerprint": "5e198181bb135ad47396a4cbe0f030620d3adceec6525bb8eabe2919ddd1d3f1",
+      "recipeIdentity": "aa6ee4596bb371bed298a548c4852b501f168eca44c75bab7bd1013cbe81943c",
+      "buildFingerprint": "3afc864635033a38dcd100b4f33bfb2ce61f26a06292cc642801fe2cb144e8ed",
+      "startedAt": "2026-09-21T09:46:07.207Z",
+      "expected": "PASS",
+      "nativeReader": "unmeasured",
+      "verdict": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: Escape did not restore invoker focus\n\nfalse !== true\n\n    at cancelTwice (file:///Users/shrinivas.shah/goat/eval/mosaic/replay-review-browser.mjs:38:12)\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:472:9)\n    at async runBrowserReplay (file:///Users/shrinivas.shah/goat/eval/mosaic/replay-review-browser.mjs:125:145)\n    at async file:///Users/shrinivas.shah/goat/eval/mosaic/replay-review-browser.mjs:157:3",
+      "pageErrors": [],
+      "finishedAt": "2026-09-21T09:46:07.713Z",
+      "screenshot": "pr1002-corrected-webkit-dialog.png",
+      "html": "pr1002-corrected-webkit-dialog.html"
+    },
+    {
+      "pr": 1002,
+      "ticket": "MOS-1929",
+      "phase": "corrected",
+      "revision": "8fa0a3596f544aa596def8a20eb63cd755885458",
+      "engine": "webkit",
+      "browserVersion": "26.5",
+      "scenario": "form",
+      "sourceFingerprint": "5e198181bb135ad47396a4cbe0f030620d3adceec6525bb8eabe2919ddd1d3f1",
+      "recipeIdentity": "aa6ee4596bb371bed298a548c4852b501f168eca44c75bab7bd1013cbe81943c",
+      "buildFingerprint": "3afc864635033a38dcd100b4f33bfb2ce61f26a06292cc642801fe2cb144e8ed",
+      "startedAt": "2026-09-21T09:46:07.917Z",
+      "expected": "PASS",
+      "nativeReader": "unmeasured",
+      "verdict": "INCONCLUSIVE",
+      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#root > *').first() to be visible\u001b[22m\n\n    at runBrowserReplay (/Users/shrinivas.shah/goat/eval/mosaic/replay-review-browser.mjs:123:57)\n    at async file:///Users/shrinivas.shah/goat/eval/mosaic/replay-review-browser.mjs:157:3",
+      "pageErrors": [
+        "Maximum update depth exceeded. This can happen when a component repeatedly calls setState inside componentWillUpdate or componentDidUpdate. React limits the number of nested updates to prevent infinite loops."
+      ],
+      "finishedAt": "2026-09-21T09:46:18.016Z",
+      "screenshot": "pr1002-corrected-webkit-form.png",
+      "html": "pr1002-corrected-webkit-form.html"
+    },
+    {
+      "pr": 1002,
+      "ticket": "MOS-1929",
+      "phase": "corrected",
+      "revision": "8fa0a3596f544aa596def8a20eb63cd755885458",
+      "engine": "webkit",
+      "browserVersion": "26.5",
+      "scenario": "address",
+      "sourceFingerprint": "5e198181bb135ad47396a4cbe0f030620d3adceec6525bb8eabe2919ddd1d3f1",
+      "recipeIdentity": "aa6ee4596bb371bed298a548c4852b501f168eca44c75bab7bd1013cbe81943c",
+      "buildFingerprint": "3afc864635033a38dcd100b4f33bfb2ce61f26a06292cc642801fe2cb144e8ed",
+      "startedAt": "2026-09-21T09:46:18.222Z",
+      "expected": "PASS",
+      "nativeReader": "unmeasured",
+      "observations": [
+        {
+          "cycle": 1,
+          "state": "[{\"address1\":\"81 Sussex Gardens\",\"address2\":\"Hucclecote\",\"country\":{\"label\":\"United Kingdom\",\"value\":\"GB\"},\"city\":\"Gloucester\",\"state\":{\"label\":\"Gloucestershire\",\"value\":\"GLS\"},\"postalCode\":\"GL3 3SP\",\"types\":[{\"label\":\"Billing\",\"value\":\"billing\"}]},{\"address1\":\"81 Sussex Gardens\",\"address2\":\"Hucclecote\",\"country\":{\"label\":\"United Kingdom\",\"value\":\"GB\"},\"city\":\"Gloucester\",\"state\":{\"label\":\"Gloucestershire\",\"value\":\"GLS\"},\"postalCode\":\"GL3 3SP\",\"types\":[{\"label\":\"Physical\",\"value\":\"physical\"}]},{\"address1\":\"81 Sussex Gardens\",\"address2\":\"Hucclecote\",\"country\":{\"label\":\"United Kingdom\",\"value\":\"GB\"},\"city\":\"Gloucester\",\"state\":{\"label\":\"Gloucestershire\",\"value\":\"GLS\"},\"postalCode\":\"GL3 3SP\",\"types\":[{\"label\":\"Shipping\",\"value\":\"shipping\"}]}]",
+          "focused": true,
+          "dialog": "closed"
+        },
+        {
+          "cycle": 2,
+          "state": "[{\"address1\":\"81 Sussex Gardens\",\"address2\":\"Hucclecote\",\"country\":{\"label\":\"United Kingdom\",\"value\":\"GB\"},\"city\":\"Gloucester\",\"state\":{\"label\":\"Gloucestershire\",\"value\":\"GLS\"},\"postalCode\":\"GL3 3SP\",\"types\":[{\"label\":\"Billing\",\"value\":\"billing\"}]},{\"address1\":\"81 Sussex Gardens\",\"address2\":\"Hucclecote\",\"country\":{\"label\":\"United Kingdom\",\"value\":\"GB\"},\"city\":\"Gloucester\",\"state\":{\"label\":\"Gloucestershire\",\"value\":\"GLS\"},\"postalCode\":\"GL3 3SP\",\"types\":[{\"label\":\"Physical\",\"value\":\"physical\"}]},{\"address1\":\"81 Sussex Gardens\",\"address2\":\"Hucclecote\",\"country\":{\"label\":\"United Kingdom\",\"value\":\"GB\"},\"city\":\"Gloucester\",\"state\":{\"label\":\"Gloucestershire\",\"value\":\"GLS\"},\"postalCode\":\"GL3 3SP\",\"types\":[{\"label\":\"Shipping\",\"value\":\"shipping\"}]}]",
+          "focused": true,
+          "dialog": "closed"
+        }
+      ],
+      "verdict": "PASS",
+      "finishedAt": "2026-09-21T09:46:19.085Z",
+      "screenshot": "pr1002-corrected-webkit-address.png",
+      "html": "pr1002-corrected-webkit-address.html"
+    },
+    {
+      "pr": 1002,
+      "ticket": "MOS-1929",
+      "phase": "corrected",
+      "revision": "8fa0a3596f544aa596def8a20eb63cd755885458",
+      "engine": "webkit",
+      "browserVersion": "26.5",
+      "scenario": "coordinates",
+      "sourceFingerprint": "5e198181bb135ad47396a4cbe0f030620d3adceec6525bb8eabe2919ddd1d3f1",
+      "recipeIdentity": "aa6ee4596bb371bed298a548c4852b501f168eca44c75bab7bd1013cbe81943c",
+      "buildFingerprint": "3afc864635033a38dcd100b4f33bfb2ce61f26a06292cc642801fe2cb144e8ed",
+      "startedAt": "2026-09-21T09:46:19.292Z",
+      "expected": "PASS",
+      "nativeReader": "unmeasured",
+      "observations": [
+        {
+          "cycle": 1,
+          "state": "{\"lat\":12,\"lng\":22}",
+          "focused": true,
+          "dialog": "closed"
+        },
+        {
+          "cycle": 2,
+          "state": "{\"lat\":12,\"lng\":22}",
+          "focused": true,
+          "dialog": "closed"
+        }
+      ],
+      "verdict": "PASS",
+      "finishedAt": "2026-09-21T09:46:20.096Z",
+      "screenshot": "pr1002-corrected-webkit-coordinates.png",
+      "html": "pr1002-corrected-webkit-coordinates.html"
+    }
+  ]
+}

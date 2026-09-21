@@ -42,6 +42,7 @@ export {
   ASSERTION_KIND_DECIDED_BY,
   STANDARD_VERIFY_GATE_IDS,
   VERIFIER_VERSION,
+  readVerifierVersion,
   createStandardGates,
   gateCoverageGaps,
   gateSetCoversSpec,

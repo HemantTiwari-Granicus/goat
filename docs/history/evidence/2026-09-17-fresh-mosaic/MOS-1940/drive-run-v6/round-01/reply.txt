@@ -1,0 +1,8 @@
+REPORT
+story: components-mainmenu--playground
+args: mobileBreakpoint:0
+oracle-exit: NOTRUN
+files: packages/mosaic/src/__tests__/components/MainMenu/MainMenuPrimary.test.tsx, packages/mosaic/src/components/MainMenu/MainMenuFlyout.tsx, packages/mosaic/src/components/MainMenu/MainMenuGroup.tsx, packages/mosaic/src/components/MainMenu/MainMenuItem.tsx, packages/mosaic/src/components/MainMenu/MainMenuItems.tsx, packages/mosaic/src/components/MainMenu/MainMenuPrimary.tsx, packages/mosaic/src/components/MainMenu/MainMenuTypes.ts
+summary: Escape cleared all desktop submenu levels and focused targets using globally ambiguous item names. It now pops one level at depth greater than one and restores focus through a menu-scoped structural identity, with desktop depth, mobile, repeated Escape, pointer Back, duplicate sibling, and multi-menu regressions covered.
+siblings: MainMenu stack parent-focus identity: MainMenuItem is the sole push caller—fixed; MainMenuItems, MainMenuGroup, and MainMenuFlyout are every item-rendering path—fixed; MainMenuPrimary is the sole Escape/stack owner—fixed.
+END REPORT

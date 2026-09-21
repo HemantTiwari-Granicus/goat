@@ -1,0 +1,49 @@
+• turbo 2.10.10
+
+   • Packages in scope: @wcag-bot/a11y-verify
+   • Running test in 1 packages
+   • Remote caching disabled
+
+@wcag-bot/aria-at-data:build: cache miss, executing fb26110552acaa3e
+@wcag-bot/assertion-spec:build: cache miss, executing 1fcf29ede4b43476
+@wcag-bot/at-vocab:build: cache miss, executing d98cbf98854e8887
+@wcag-bot/aria-at-data:build: $ tsc -p tsconfig.json
+@wcag-bot/assertion-spec:build: $ tsc -p tsconfig.json
+@wcag-bot/at-vocab:build: $ tsc -p tsconfig.json
+@wcag-bot/gate0:build: cache miss, executing a66862ecb865b26d
+@wcag-bot/gate0:build: $ tsc -p tsconfig.json
+@wcag-bot/a11y-verify:build: cache miss, executing 36e99f066e7db7c9
+@wcag-bot/a11y-verify:build: $ tsc -p tsconfig.json
+@wcag-bot/a11y-verify:test: cache miss, executing bcac545c193c58ea
+@wcag-bot/a11y-verify:test: $ vitest run test/section-navigation.test.ts test/dialog-cancellation.test.ts
+@wcag-bot/a11y-verify:test: 
+@wcag-bot/a11y-verify:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/a11y-verify
+@wcag-bot/a11y-verify:test: 
+@wcag-bot/a11y-verify:test:  ✓ test/dialog-cancellation.test.ts (22 tests) 2729ms
+@wcag-bot/a11y-verify:test:  ✓ test/section-navigation.test.ts (34 tests) 20031ms
+@wcag-bot/a11y-verify:test:    ✓ chromium complete section navigation > passes collapsed navigation with the collapse button as destination  376ms
+@wcag-bot/a11y-verify:test:    ✓ chromium complete section navigation > fails when navigation reaches the other Form instance  1593ms
+@wcag-bot/a11y-verify:test:    ✓ chromium complete section navigation > fails a collapsed target when navigation leaves its panel closed  1604ms
+@wcag-bot/a11y-verify:test:    ✓ chromium complete section navigation > fails a custom navigation control that implements click but not keyboard activation  1737ms
+@wcag-bot/a11y-verify:test:    ✓ chromium complete section navigation > allows non-field help controls before the declared first field  411ms
+@wcag-bot/a11y-verify:test:    ✓ chromium complete section navigation > waits for an asynchronously rendered section destination  2621ms
+@wcag-bot/a11y-verify:test:    ✓ chromium complete section navigation > allows a sibling collapse button after an independent heading before panel fields  394ms
+@wcag-bot/a11y-verify:test:    ✓ webkit complete section navigation > passes collapsed navigation with the collapse button as destination  484ms
+@wcag-bot/a11y-verify:test:    ✓ webkit complete section navigation > passes expanded navigation with an independent heading destination  507ms
+@wcag-bot/a11y-verify:test:    ✓ webkit complete section navigation > fails when navigation reaches the other Form instance  1618ms
+@wcag-bot/a11y-verify:test:    ✓ webkit complete section navigation > fails a collapsed target when navigation leaves its panel closed  1604ms
+@wcag-bot/a11y-verify:test:    ✓ webkit complete section navigation > fails a custom navigation control that implements click but not keyboard activation  1705ms
+@wcag-bot/a11y-verify:test:    ✓ webkit complete section navigation > allows non-field help controls before the declared first field  319ms
+@wcag-bot/a11y-verify:test:    ✓ webkit complete section navigation > waits for an asynchronously rendered section destination  2452ms
+@wcag-bot/a11y-verify:test:    ✓ webkit complete section navigation > allows a sibling collapse button after an independent heading before panel fields  330ms
+@wcag-bot/a11y-verify:test: 
+@wcag-bot/a11y-verify:test:  Test Files  2 passed (2)
+@wcag-bot/a11y-verify:test:       Tests  56 passed (56)
+@wcag-bot/a11y-verify:test:    Start at  13:14:13
+@wcag-bot/a11y-verify:test:    Duration  20.68s (transform 164ms, setup 0ms, collect 797ms, tests 22.76s, environment 0ms, prepare 143ms)
+@wcag-bot/a11y-verify:test: 
+
+ Tasks:    6 successful, 6 total
+Cached:    0 cached, 6 total
+  Time:    23.142s 
+

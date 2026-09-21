@@ -1,0 +1,19 @@
+{
+  "model": "gpt-5.6-luna",
+  "verifiedAt": "2026-09-21",
+  "source": "https://developers.openai.com/api/docs/pricing",
+  "perMillion": {
+    "input": 0.2,
+    "cachedInput": 0.02,
+    "cacheWrite": 0.25,
+    "output": 1.2
+  },
+  "longContextPerMillion": {
+    "input": 0.4,
+    "cachedInput": 0.04,
+    "cacheWrite": 0.5,
+    "output": 1.8
+  },
+  "longContextThreshold": 272000,
+  "basis": "API list-price estimate, not measured Codex subscription charges; aggregate usage cannot establish per-request context regime, so report a conservative long-context estimate too."
+}

@@ -41,7 +41,7 @@
  */
 import type { BehaviorScenario } from './schema.js';
 
-export type BehaviorParamKind = 'selector' | 'key';
+export type BehaviorParamKind = 'selector' | 'text' | 'key' | 'token';
 
 export interface BehaviorParamSpec {
   readonly name: string;
@@ -49,6 +49,8 @@ export interface BehaviorParamSpec {
   /** A required param that is absent makes the scenario abstain, never default. */
   readonly required: boolean;
   readonly description: string;
+  /** Allowed literal values for a token parameter. */
+  readonly values?: readonly string[];
 }
 
 /**
@@ -90,6 +92,7 @@ const req = (name: string, description: string): BehaviorParamSpec => ({
   required: true,
   description,
 });
+const reqText = (name: string, description: string): BehaviorParamSpec => ({ name, kind: 'text', required: true, description });
 
 const arrowKey: BehaviorParamSpec = {
   name: 'key',
@@ -97,6 +100,14 @@ const arrowKey: BehaviorParamSpec = {
   required: false,
   description: `Which arrow key drives traversal. One of ${Object.keys(REVERSE_ARROW_KEY).join(', ')}; defaults to ArrowDown.`,
 };
+
+const token = (name: string, values: readonly string[], description: string): BehaviorParamSpec => ({
+  name,
+  kind: 'token',
+  required: true,
+  description,
+  values,
+});
 
 /**
  * One entry per `BehaviorScenario`, listing exactly the names the gate reads.
@@ -149,12 +160,36 @@ export const BEHAVIOR_SCENARIO_PARAMS: Readonly<
   'focus-moves-into-region-on-open': [
     req('trigger', 'The control that opens the region'),
     req('region', 'The region that opens, and that focus must land inside'),
+    sel('ready', 'Visible marker proving the opening transition and content render completed'),
+    sel('destination', 'Exact element inside the region that must receive focus after opening'),
   ],
   'activation-moves-focus-to-target': [
     within,
     sel('link', 'The in-page link being activated. Defaults to the scope.'),
     sel('target', 'Where focus must land. Derived from the link href when absent.'),
     sel('bypasses', 'The repeated block the link must skip past. Unchecked when absent.'),
+  ],
+  'section-navigation-to-collapsible-section': [
+    req('navControl', 'The explicit control that navigates to this section'),
+    req('section', 'The target form section'),
+    req('panel', 'The target section panel controlled by the collapse button'),
+    req('destination', 'The focus destination: the collapse button or an independent heading'),
+    req('firstField', 'The first eligible field reached by Tab after the destination'),
+    req('collapse', 'The collapse button controlling the target panel'),
+    token('initialState', ['collapsed', 'expanded'], 'Whether this fixture starts with the target panel collapsed or expanded'),
+  ],
+  'section-navigation-to-static-section': [
+    req('navControl', 'The explicit control that navigates to this non-collapsible section'),
+    req('section', 'The target non-collapsible form section'),
+    req('panel', 'The visible panel belonging to the target section'),
+    req('destination', 'The independent heading that receives focus'),
+    req('firstField', 'The first eligible field reached by Tab after the destination'),
+  ],
+  'escape-cancels-dialog-preserving-state': [
+    req('invoker', 'The control that opens the dialog and receives focus after cancellation'),
+    req('dialog', 'The dialog that Escape must cancel'),
+    req('data', 'An observable edited value that cancellation must preserve'),
+    req('navigation', 'An observable navigation state that cancellation must preserve'),
   ],
   'pointer-activation-reaches-target': [
     within,
@@ -180,6 +215,17 @@ export const BEHAVIOR_SCENARIO_PARAMS: Readonly<
       'actions',
       'The group of keyboard-focusable actions that must expose a non-empty accessible description on focus',
     ),
+  ],
+  'escape-navigates-parent': [
+    req('invoker', 'The unique root control that opens the closed panel'),
+    req('childInvoker', 'The unique parent-panel control that opens the child level'),
+    req('panel', 'The one flyout panel that remains visible after Escape'),
+    req('parentMarker', 'A unique visible control proving the immediately preceding panel returned'),
+    req('childMarker', 'A unique child-only control that must no longer be visible after Escape'),
+    req('destination', 'The exact control that must receive focus after returning to the parent'),
+    reqText('parentText', 'Normalized text proving the immediately preceding parent panel'),
+    reqText('childText', 'Normalized text proving the child panel before Escape'),
+    reqText('destinationText', 'Normalized text on the exact focused destination'),
   ],
 };
 
@@ -247,6 +293,7 @@ export function checkBehaviorParamValue(spec: BehaviorParamSpec, value: unknown)
   }
   switch (spec.kind) {
     case 'selector':
+    case 'text':
       // `.trim()`, not `.length` — a whitespace selector reads as absent to
       // every consumer and silently widens the scope.
       return value.trim() === '' ? 'must not be empty or whitespace-only' : null;
@@ -254,5 +301,9 @@ export function checkBehaviorParamValue(spec: BehaviorParamSpec, value: unknown)
       return REVERSE_ARROW_KEY[value] === undefined
         ? `must be one of ${Object.keys(REVERSE_ARROW_KEY).join(', ')}, got ${JSON.stringify(value)}`
         : null;
+    case 'token':
+      return spec.values?.includes(value)
+        ? null
+        : `must be one of ${(spec.values ?? []).join(', ')}, got ${JSON.stringify(value)}`;
   }
 }

@@ -1,3 +1,4 @@
+import { acceptanceManifestId, type AcceptanceManifest } from '@wcag-bot/assertion-spec';
 import type { CallCostReading } from './budget.js';
 import type { JsonValue } from './json.js';
 import type { AdjudicationPacket, JudgmentCaller, JudgmentVerdict, RefuteReport } from './judgment.js';
@@ -136,7 +137,7 @@ export class FakeOracle implements OracleRunner {
     if (next === undefined) {
       throw new Error(`FakeOracle.check() called ${this.checkCalls} times but only scripted fewer results`);
     }
-    return next;
+    return next.verdict === 'PASS' && next.acceptanceEvidence === undefined ? { ...next, acceptanceEvidence: FAKE_ACCEPTANCE_EVIDENCE } : next;
   }
 }
 
@@ -352,4 +353,17 @@ export const FAKE_SEED: {
     tickets: ['MOS-1850', 'MOS-1908', 'MOS-1917'],
     secret: 'NOBODY-SEES-THE-BATCH-HISTORY',
   },
+};
+
+/** Explicit measured task contract for state-machine test rigs. */
+export const FAKE_ACCEPTANCE_MANIFEST: AcceptanceManifest = {
+  version: 1, ticketKey: 'MOS-1917',
+  requirements: [{ id: 'name', source: 'ticket', quote: 'control has a name', assertionIds: ['nameNotEmpty'], scenarioIds: ['control'] }],
+  scenarios: [{ id: 'control', caller: 'fixture control', initialState: 'unnamed control', setup: [], actions: ['inspect control'], expectedResult: 'name present', verificationMethod: 'browser', evidenceIdentity: 'fake-spec', assertionIds: ['nameNotEmpty'] }],
+  affectedCallers: ['fixture control'], coverageGaps: [], requiredProjectChecks: ['test'],
+};
+export const FAKE_ACCEPTANCE_EVIDENCE = {
+  candidateIdentity: { candidateCommit: 'fixture-candidate', verifierVersion: 'fixture-verifier', acceptancePolicyHash: 'a'.repeat(64) }, scenarioResults: [{ phase: 'candidate', identity: { candidateCommit: 'fixture-candidate', verifierVersion: 'fixture-verifier', acceptancePolicyHash: 'a'.repeat(64) }, manifestId: acceptanceManifestId(FAKE_ACCEPTANCE_MANIFEST), scenarioId: 'control', caller: 'fixture control', evidenceIdentity: 'fake-spec', verificationMethod: 'browser', evidence: 'scripted browser observation', assertions: [{ assertionId: 'nameNotEmpty', verdict: 'PASS', evidence: 'scripted name present' }] }],
+  projectChecks: [{ phase: 'candidate', identity: { candidateCommit: 'fixture-candidate', verifierVersion: 'fixture-verifier', acceptancePolicyHash: 'a'.repeat(64) }, id: 'test', verdict: 'PASS', evidence: 'scripted project check' }],
+  nonRegression: { phase: 'candidate', identity: { candidateCommit: 'fixture-candidate', verifierVersion: 'fixture-verifier', acceptancePolicyHash: 'a'.repeat(64) }, id: 'non-regression', verdict: 'PASS', evidence: 'scripted baseline/candidate comparison' },
 };

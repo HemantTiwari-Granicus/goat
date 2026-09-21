@@ -1,0 +1,20 @@
+error_ms=8005
+browserType.launch: Timeout 8000ms exceeded.
+Call log:
+[2m  - <launching> /Users/shrinivas.shah/Library/Caches/ms-playwright/firefox-1538/firefox/Nightly.app/Contents/MacOS/firefox -no-remote -headless -profile /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/playwright_firefoxdev_profile-YhYzUS -juggler-pipe -silent[22m
+[2m  - <launched> pid=32169[22m
+[2m  - [pid=32169][err] *** You are running in headless mode.[22m
+[2m  - [pid=32169][err] sandbox_extension_issue_file_to_process failed for /Users/shrinivas.shah/Library/Caches/ms-playwright/firefox-1538/firefox/Nightly.app/Contents/MacOS/plugin-container.app: 1 (Operation not permitted)[22m
+[2m  - [pid=32169][out] Crash Annotation GraphicsCriticalError: |[0][GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt (t=0.355786) [GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt[22m
+
+    at /Users/shrinivas.shah/goat/packages/a11y-verify/[eval1]:5:27
+    at async node:internal/modules/esm/loader:230:26 {
+  log: [
+    '  - <launching> /Users/shrinivas.shah/Library/Caches/ms-playwright/firefox-1538/firefox/Nightly.app/Contents/MacOS/firefox -no-remote -headless -profile /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/playwright_firefoxdev_profile-YhYzUS -juggler-pipe -silent',
+    '  - <launched> pid=32169',
+    '  - [pid=32169][err] *** You are running in headless mode.',
+    '  - [pid=32169][err] sandbox_extension_issue_file_to_process failed for /Users/shrinivas.shah/Library/Caches/ms-playwright/firefox-1538/firefox/Nightly.app/Contents/MacOS/plugin-container.app: 1 (Operation not permitted)',
+    '  - [pid=32169][out] Crash Annotation GraphicsCriticalError: |[0][GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt (t=0.355786) [GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt'
+  ],
+  name: 'TimeoutError'
+}

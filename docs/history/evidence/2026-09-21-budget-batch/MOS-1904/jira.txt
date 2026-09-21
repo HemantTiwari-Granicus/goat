@@ -1,0 +1,19 @@
+issue:
+  key: MOS-1904
+  title: "Add aria-hidden=\"true\" to CheckboxIcon decorative spans to fix WCAG SC 1.1.1"
+  status: Ready
+  type: Story
+  project: MOS
+  assignee: unassigned
+  reporter: Anthony Glazebrook
+  priority: High
+  updated: 2026-08-31
+  comments: 2
+  labels: apex-wcag-blocker
+  description: "The CheckboxIcon component renders decorative visual spans (StyledCheckboxIcon, StyledCheckboxOutline) that are unnecessarily exposed in the accessibility tree, causing screen readers to announce them alongside the checkbox state.\n\nWhen a screen reader encounters the Checkbox component, the inner decorative spans (which represent the visual appearance of the checkbox — the outline box and checkmark) are announced aloud in addition to the actual checkbox state communicated via the native input. This creates redundant and confusing announcements for screen reader users.\n\nThe fix is to add aria-hidden=\"true\" to the StyledCheckboxIcon wrapper in CheckboxIcon.tsx. This single attribute suppresses the entire icon subtree (StyledCheckboxIcon > StyledCheckboxOutline / MUI SvgIcons) from the accessibility tree, while leaving the sibling input[type=\"checkbox\"] fully accessible. The outer span.MuiButtonBase-root (checkbox root) must NOT receive aria-hidden — doing so would hide the entire checkbox from AT.\n\nFile to change:\n  containers/mosaic/src/components/Checkbox/CheckboxIcon.tsx\n\nChange:\n  <StyledCheckboxIcon aria-hidden=\"true\">\n    ...\n  </StyledCheckboxIcon>\n\nThis fix affects every usage of the Mosaic Checkbox component — DataView row selection, Form checkbox fields, and any consumer passing Checkbox directly.\n\nReference: DMSMVR-4571"
+links[4]{id,type,direction,key,summary,status}:
+  "1870640",blocks,outward,DMSMVR-4571,"[High] Screen Reader - Accounts Decorative spans not hidden",Ready
+  "1870639",mentions,outward,DMSMVR-4571,"[High] Screen Reader - Accounts Decorative spans not hidden",Ready
+  "1878844",is mentioned by,inward,MOS-1721,Improve Accessibility of Mosaic UI components,DEFINITION
+  "2119323",relates to,inward,MOS-1906,Fix Checkbox duplicate screen reader announcement by adding aria-label to input and aria-hidden to visible label text (WCAG SC 4.1.2),Ready
+help[3]: "Run `atl-axi issue update MOS-1904 --summary \"...\"`","Run `atl-axi issue comment MOS-1904 --text \"...\"`",Run `atl-axi issue transitions MOS-1904`

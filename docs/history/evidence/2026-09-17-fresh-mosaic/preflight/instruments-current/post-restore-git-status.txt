@@ -1,0 +1,78 @@
+ M docs/INDEX.md
+ M docs/roadmap.md
+ M eval/mosaic/acceptance.mjs
+ M eval/mosaic/lib.mjs
+ M packages/a11y-verify/src/gates/behavior.ts
+ M packages/a11y-verify/src/index.ts
+ M packages/a11y-verify/src/standard-gates.ts
+ M packages/a11y-verify/test/adversarial-round9.test.ts
+ M packages/assertion-spec/src/behavior-params.ts
+ M packages/assertion-spec/src/index.ts
+ M packages/assertion-spec/src/schema.ts
+ M packages/cli/src/commands.ts
+ M packages/cli/src/drive.ts
+ M packages/cli/test/cli.test.ts
+ M packages/cli/test/drive-rounds.test.ts
+ M packages/cli/test/stub-runner-ledger.mjs
+ M packages/driver/package.json
+ M packages/driver/src/config.ts
+ M packages/driver/src/driver.ts
+ M packages/driver/src/ports.ts
+ M packages/driver/src/slots.ts
+ M packages/driver/src/states.ts
+ M packages/driver/src/testing.ts
+ M packages/driver/test/driver.test.ts
+ M packages/driver/test/states.test.ts
+ M packages/driver/test/stop-the-line.test.ts
+ M packages/fix-agent/src/fix-brief.ts
+ M packages/fix-agent/test/classify-live.test.ts
+ M packages/fix-agent/test/fix-brief.test.ts
+ M packages/fix-agent/test/skills.test.ts
+ M packages/gate0/src/patterns.ts
+ M packages/gate0/test/dead-assistive-tech-lane.test.ts
+ M packages/gate0/test/patterns.test.ts
+ M packages/inference/src/baseline.ts
+ M packages/inference/src/catalogue.ts
+ M packages/inference/src/index.ts
+ M packages/inference/src/prompt.ts
+ M packages/inference/src/runner.ts
+ M packages/inference/src/validate.ts
+ M packages/inference/test/catalogue.test.ts
+ M packages/inference/test/labels-vocabulary.test.ts
+ M packages/inference/test/prompt.test.ts
+ M packages/inference/test/runner.test.ts
+ M packages/inference/test/validate.test.ts
+ M packages/job-report/src/schema.ts
+ M packages/job-report/src/validate.ts
+ M packages/job-report/src/verdict.ts
+ M packages/job-report/test/job-report.test.ts
+ M packages/mcp-server/src/operations.ts
+ M packages/mcp-server/src/tools.ts
+ M packages/mcp-server/test/operations.test.ts
+ M packages/mcp-server/test/protocol.test.ts
+ M packages/mcp-server/test/server-process.test.ts
+ M pnpm-lock.yaml
+?? docs/history/evidence/2026-09-10-m1-live/
+?? docs/history/evidence/2026-09-17-draft-pr-review/
+?? docs/history/evidence/2026-09-17-fresh-mosaic/
+?? docs/plans/2026-09-16-grokbot-local-verification.md
+?? docs/plans/2026-09-17-draft-pr-accessibility-review.md
+?? docs/plans/2026-09-17-fresh-mosaic-voiceover.md
+?? eval/mosaic/native-voiceover-controls.html
+?? eval/mosaic/native-voiceover.applescript
+?? eval/mosaic/native-voiceover.mjs
+?? eval/mosaic/scenarios.mjs
+?? eval/mosaic/test/native-voiceover.test.mjs
+?? eval/mosaic/test/scenarios.test.mjs
+?? packages/a11y-verify/test/dialog-cancellation.test.ts
+?? packages/a11y-verify/test/escape-parent.test.ts
+?? packages/a11y-verify/test/fixtures/dialog-cancellation.html
+?? packages/a11y-verify/test/fixtures/escape-parent.html
+?? packages/a11y-verify/test/fixtures/section-navigation.html
+?? packages/a11y-verify/test/section-navigation.test.ts
+?? packages/assertion-spec/src/coverage.ts
+?? packages/assertion-spec/test/coverage.test.ts
+?? packages/cli/test/acceptance-contract.test.ts
+?? packages/cli/test/scripted-acceptance.mjs
+?? packages/mcp-server/test/acceptance.test.ts
+?? packages/mcp-server/test/run-acceptance-pin.test.ts

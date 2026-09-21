@@ -138,6 +138,201 @@ export type GateResult = z.infer<typeof GateResultSchema>;
 export type GateStatus = GateResult['status'];
 
 /**
+ * A result recorded by an observation method.
+ *
+ * `unmeasured` is deliberately a result in its own right.  In particular, a
+ * missing VoiceOver session cannot become a passing reader observation by
+ * omission or by a browser/model result being copied into its slot.
+ */
+export const ObservationStatusSchema = z.enum(['pass', 'fail', 'blocked', 'unmeasured']);
+export type ObservationStatus = z.infer<typeof ObservationStatusSchema>;
+
+const ObservationBase = {
+  /** Stable id for this observation within a submission. */
+  observationId: nonBlank('observationId'),
+  /** The user or reader action which produced this observation. */
+  action: nonBlank('action'),
+  /** ISO timestamp captured with the observation, never a report-generation time. */
+  observedAt: z.string().datetime({ offset: true }),
+  /** Evidence method, for example `browser-dom`, `cdp-ax`, or `voiceover-capture`. */
+  method: nonBlank('method'),
+  /** Version of the method/tool that produced the observation. */
+  methodVersion: nonBlank('methodVersion'),
+  /** References to raw captures. An empty list is explicit and therefore not a pass-by-default. */
+  artifactRefs: z.array(nonBlank('artifactRefs[]')),
+} as const;
+
+const MeasuredStatus = z.enum(['pass', 'fail']);
+const UnmeasuredStatus = z.enum(['blocked', 'unmeasured']);
+
+/** Methods that actually put a native VoiceOver session in front of the page. */
+function isNativeVoiceOverMethod(method: string): boolean {
+  return new Set([
+    'voiceover',
+    'voiceover-capture',
+    'voiceover-applescript',
+    'voiceover-apple-script',
+    'voiceover-caption-panel',
+    'voiceover-manual',
+    'applescript-voiceover',
+    'apple-script-voiceover',
+    'guidepup-voiceover',
+  ]).has(method.toLowerCase());
+}
+
+function observationSchema<T extends z.ZodRawShape, C extends z.ZodRawShape = z.ZodRawShape>(
+  kind: string,
+  measured: T,
+  common: C = {} as C,
+) {
+  return z.discriminatedUnion('status', [
+    z.object({ ...ObservationBase, ...common, kind: z.literal(kind), status: MeasuredStatus, ...measured }),
+    z.object({
+      ...ObservationBase,
+      ...common,
+      kind: z.literal(kind),
+      status: UnmeasuredStatus,
+      /** Why this observation cannot discharge its requirement. */
+      reason: nonBlank('reason'),
+    }),
+  ]);
+}
+
+/** DOM focus is a browser observation, and remains separate from reader cursor position. */
+export const DomFocusObservationSchema = observationSchema('dom-focus', {
+  targetSelector: nonBlank('targetSelector'),
+  focusedSelector: nonBlank('focusedSelector'),
+});
+export type DomFocusObservation = z.infer<typeof DomFocusObservationSchema>;
+
+/** The computed accessibility-tree role, name, and state at one DOM node. */
+export const AxObservationSchema = observationSchema('ax-role-name-state', {
+  selector: nonBlank('selector'),
+  /** Empty is meaningful here: it records that the node has no role/name. */
+  role: z.string(),
+  name: z.string(),
+  /** Empty is meaningful here: the node exposes no state facts. */
+  state: z.record(z.string(), z.unknown()),
+});
+export type AxObservation = z.infer<typeof AxObservationSchema>;
+
+/**
+ * Speech projected from a browser/AX snapshot or the pinned vocabulary model.
+ * `reader` identifies the modelled reader; this kind can never satisfy a
+ * `voiceover-phrase` observation because the schemas are different.
+ */
+export const PredictedSpeechObservationSchema = observationSchema('predicted-speech', {
+  reader: z.enum(['nvda', 'jaws', 'voiceover']),
+  readerVersion: nonBlank('readerVersion'),
+  readerMode: nonBlank('readerMode'),
+  phrase: nonBlank('phrase'),
+});
+export type PredictedSpeechObservation = z.infer<typeof PredictedSpeechObservationSchema>;
+
+/**
+ * A phrase actually captured from VoiceOver. Browser snapshots and vocabulary
+ * predictions must not be put here. A silent/unavailable capture is recorded
+ * with `status: 'blocked'` or `status: 'unmeasured'` and a reason; an empty
+ * phrase is never accepted as measured evidence.
+ */
+export const VoiceOverPhraseObservationSchema = observationSchema('voiceover-phrase', {
+  phrase: nonBlank('phrase'),
+}, {
+  reader: z.literal('voiceover'),
+  readerVersion: nonBlank('readerVersion'),
+  readerMode: nonBlank('readerMode'),
+}).superRefine((observation, ctx) => {
+  if ((observation.status === 'pass' || observation.status === 'fail') && !isNativeVoiceOverMethod(observation.method)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['method'],
+      message: 'measured VoiceOver evidence requires a voiceover capture method; browser or model evidence cannot satisfy it',
+    });
+  }
+});
+export type VoiceOverPhraseObservation = z.infer<typeof VoiceOverPhraseObservationSchema>;
+
+/** VoiceOver's reading cursor, recorded independently from DOM focus. */
+export const VoiceOverCursorObservationSchema = observationSchema('voiceover-cursor', {
+  cursorTarget: nonBlank('cursorTarget'),
+}, {
+  reader: z.literal('voiceover'),
+  readerVersion: nonBlank('readerVersion'),
+  readerMode: nonBlank('readerMode'),
+}).superRefine((observation, ctx) => {
+  if ((observation.status === 'pass' || observation.status === 'fail') && !isNativeVoiceOverMethod(observation.method)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['method'],
+      message: 'measured VoiceOver evidence requires a voiceover capture method; browser or model evidence cannot satisfy it',
+    });
+  }
+});
+export type VoiceOverCursorObservation = z.infer<typeof VoiceOverCursorObservationSchema>;
+
+/**
+ * The five evidence lanes for one requirement. All keys are required so an
+ * omitted lane cannot be mistaken for a successful check. The two VoiceOver
+ * lanes are intentionally separate: DOM restoration does not prove cursor
+ * restoration, and a phrase without its triggering action is not fresh speech
+ * evidence.
+ */
+export const ObservationSetSchema = z.object({
+  domFocus: DomFocusObservationSchema,
+  ax: AxObservationSchema,
+  predictedSpeech: PredictedSpeechObservationSchema,
+  observedReaderPhrase: VoiceOverPhraseObservationSchema,
+  observedReaderCursor: VoiceOverCursorObservationSchema,
+});
+export type ObservationSet = z.infer<typeof ObservationSetSchema>;
+
+/** Identity binding a future local observation handoff to the page that ran. */
+export const EvidenceIdentitySchema = z.object({
+  candidateCommit: nonBlank('candidateCommit'),
+  /** A dirty candidate is not admissible handoff evidence, but recording the bit makes that fact inspectable. */
+  dirty: z.boolean(),
+  buildFingerprint: nonBlank('buildFingerprint'),
+  requirementHash: nonBlank('requirementHash'),
+  url: z.string().url(),
+  fixture: nonBlank('fixture'),
+});
+export type EvidenceIdentity = z.infer<typeof EvidenceIdentitySchema>;
+
+/**
+ * Versioned, reusable evidence record for the local browser/reader handoff.
+ * This is only a data contract: it does not start a browser, invoke a model,
+ * or claim that a native reader was run.
+ */
+export const EvidenceReportSchema = z.object({
+  schemaVersion: z.literal(1),
+  ticketKey: nonBlank('ticketKey'),
+  taskId: nonBlank('taskId'),
+  submissionId: nonBlank('submissionId'),
+  taskRevision: z.number().int().positive(),
+  requirementId: nonBlank('requirementId'),
+  phase: z.enum(['baseline', 'candidate']),
+  identity: EvidenceIdentitySchema,
+  observer: z.object({
+    id: nonBlank('observer.id'),
+    kind: z.enum(['human', 'grokbot', 'automation']),
+  }),
+  observations: ObservationSetSchema,
+});
+export type EvidenceReport = z.infer<typeof EvidenceReportSchema>;
+
+/** Names used by callers that describe this as an observation report. */
+export const ObservationReportSchema = EvidenceReportSchema;
+export type ObservationReport = EvidenceReport;
+
+// Descriptive aliases keep the public contract readable at call sites while
+// retaining one validator and one representation for each lane.
+export const ObservedReaderPhraseSchema = VoiceOverPhraseObservationSchema;
+export const ObservedReaderCursorSchema = VoiceOverCursorObservationSchema;
+export const AxRoleNameStateObservationSchema = AxObservationSchema;
+export const PredictedSpeechEvidenceSchema = PredictedSpeechObservationSchema;
+export const ReaderEvidenceSchema = EvidenceReportSchema;
+
+/**
  * What a build job emits at the end of a run.
  *
  * Every array field below is REQUIRED with no `.optional()` and no
@@ -195,6 +390,14 @@ export const JobReportSchema = z.object({
    * same reasoning as `couldNotVerify`.
    */
   leftOpen: z.array(nonBlank('leftOpen[]')),
+  /**
+   * Native/browser observation handoffs attached to this job. Optional only
+   * for legacy jobs that predate the handoff; when present, an empty array is
+   * rejected so explicit evidence cannot mean "nothing was observed" while
+   * looking complete. Missing real-reader evidence remains unmeasured and is
+   * not promoted to a pass by this field.
+   */
+  readerEvidence: z.array(EvidenceReportSchema).min(1).optional(),
 });
 export type JobReport = z.infer<typeof JobReportSchema>;
 

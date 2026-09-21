@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { parseJobReport, type JobReport } from '../src/index.js';
+import {
+  EvidenceReportSchema,
+  ObservationReportSchema,
+  parseEvidenceReport,
+  parseObservationReport,
+  parseJobReport,
+  type EvidenceReport,
+  type JobReport,
+} from '../src/index.js';
 
 /**
  * Built from numeric code points, never typed as literal characters or `\u`
@@ -24,6 +32,95 @@ const validReport: JobReport = {
   leftOpen: [],
 };
 
+const validEvidence: EvidenceReport = {
+  schemaVersion: 1,
+  ticketKey: 'MOS-1913',
+  taskId: 'task-mos-1913-candidate',
+  submissionId: 'submission-1',
+  taskRevision: 1,
+  requirementId: 'focus-destination',
+  phase: 'candidate',
+  identity: {
+    candidateCommit: '5a5bad07',
+    dirty: false,
+    buildFingerprint: 'storybook-build-sha256:abc',
+    requirementHash: 'requirements-sha256:def',
+    url: 'http://localhost:10021/iframe.html?id=form--playground',
+    fixture: 'form--playground',
+  },
+  observer: { id: 'local-grokbot', kind: 'grokbot' },
+  observations: {
+    domFocus: {
+      kind: 'dom-focus',
+      status: 'pass',
+      observationId: 'dom-1',
+      action: 'activate the section navigation button with Enter',
+      observedAt: '2026-09-17T10:00:00Z',
+      method: 'browser-dom',
+      methodVersion: 'playwright-1.55',
+      artifactRefs: ['dom-focus.json'],
+      targetSelector: '#section-nav',
+      focusedSelector: '#section-heading',
+    },
+    ax: {
+      kind: 'ax-role-name-state',
+      status: 'pass',
+      observationId: 'ax-1',
+      action: 'inspect the focused destination after activation',
+      observedAt: '2026-09-17T10:00:01Z',
+      method: 'cdp-ax',
+      methodVersion: 'chromium-140',
+      artifactRefs: ['ax.json'],
+      selector: '#section-heading',
+      role: 'heading',
+      name: 'Details',
+      state: { level: 3 },
+    },
+    predictedSpeech: {
+      kind: 'predicted-speech',
+      status: 'pass',
+      observationId: 'prediction-1',
+      action: 'project the focused AX node through the pinned vocabulary',
+      observedAt: '2026-09-17T10:00:02Z',
+      method: 'at-vocab',
+      methodVersion: '0.0.1',
+      artifactRefs: ['prediction.json'],
+      reader: 'voiceover',
+      readerVersion: 'macOS-voiceover-pinned-data',
+      readerMode: 'default-en-US',
+      phrase: 'Details, heading',
+    },
+    observedReaderPhrase: {
+      kind: 'voiceover-phrase',
+      status: 'unmeasured',
+      observationId: 'vo-phrase-1',
+      action: 'VoiceOver capture was unavailable in this session',
+      observedAt: '2026-09-17T10:00:03Z',
+      method: 'voiceover-capture',
+      methodVersion: 'not-run',
+      artifactRefs: [],
+      reader: 'voiceover',
+      readerVersion: 'unavailable',
+      readerMode: 'unavailable',
+      reason: 'VoiceOver permission was not available; phrase remains unmeasured',
+    },
+    observedReaderCursor: {
+      kind: 'voiceover-cursor',
+      status: 'unmeasured',
+      observationId: 'vo-cursor-1',
+      action: 'VoiceOver capture was unavailable in this session',
+      observedAt: '2026-09-17T10:00:03Z',
+      method: 'voiceover-capture',
+      methodVersion: 'not-run',
+      artifactRefs: [],
+      reader: 'voiceover',
+      readerVersion: 'unavailable',
+      readerMode: 'unavailable',
+      reason: 'VoiceOver permission was not available; cursor remains unmeasured',
+    },
+  },
+};
+
 describe('parseJobReport — the round trip', () => {
   it('accepts a well-formed report and returns it unchanged', () => {
     const result = parseJobReport(validReport);
@@ -35,6 +132,133 @@ describe('parseJobReport — the round trip', () => {
     const result = parseJobReport(JSON.stringify(validReport));
     expect(result.ok).toBe(true);
     if (result.ok) expect(result.value).toEqual(validReport);
+  });
+});
+
+describe('reader evidence — each observation lane and its provenance stay distinct', () => {
+  it('accepts DOM, AX, predicted speech, and explicitly unmeasured VoiceOver lanes together', () => {
+    expect(EvidenceReportSchema.safeParse(validEvidence).success).toBe(true);
+    expect(ObservationReportSchema.safeParse(validEvidence).success).toBe(true);
+    expect(parseEvidenceReport(JSON.stringify(validEvidence))).toEqual({ ok: true, value: validEvidence });
+    expect(parseObservationReport(validEvidence)).toEqual({ ok: true, value: validEvidence });
+  });
+
+  it('does not let predicted speech or DOM focus masquerade as VoiceOver output', () => {
+    const predictedAsReal = structuredClone(validEvidence);
+    predictedAsReal.observations.observedReaderPhrase = {
+      ...predictedAsReal.observations.predictedSpeech,
+      kind: 'predicted-speech',
+    } as never;
+    expect(EvidenceReportSchema.safeParse(predictedAsReal).success).toBe(false);
+
+    const focusedAsCursor = structuredClone(validEvidence);
+    focusedAsCursor.observations.observedReaderCursor = {
+      ...focusedAsCursor.observations.domFocus,
+      kind: 'dom-focus',
+    } as never;
+    expect(EvidenceReportSchema.safeParse(focusedAsCursor).success).toBe(false);
+  });
+
+  it('rejects omitted reader evidence instead of treating browser evidence as a pass', () => {
+    const missing = structuredClone(validEvidence);
+    delete (missing.observations as Partial<typeof missing.observations>).observedReaderPhrase;
+    expect(EvidenceReportSchema.safeParse(missing).success).toBe(false);
+  });
+
+  it('requires a reason for an unmeasured reader and rejects an empty measured phrase', () => {
+    const noReason = structuredClone(validEvidence);
+    delete (noReason.observations.observedReaderPhrase as { reason?: string }).reason;
+    expect(EvidenceReportSchema.safeParse(noReason).success).toBe(false);
+
+    const emptyPhrase = structuredClone(validEvidence);
+    emptyPhrase.observations.observedReaderPhrase = {
+      ...emptyPhrase.observations.observedReaderPhrase,
+      status: 'pass',
+      reader: 'voiceover',
+      readerVersion: 'macOS-15',
+      readerMode: 'default-en-US',
+      phrase: '',
+    } as never;
+    expect(EvidenceReportSchema.safeParse(emptyPhrase).success).toBe(false);
+  });
+
+  it('rejects a non-date timestamp rather than accepting a report-generation placeholder', () => {
+    const invalidDate = structuredClone(validEvidence);
+    invalidDate.observations.domFocus = {
+      ...invalidDate.observations.domFocus,
+      observedAt: 'later',
+    } as never;
+    expect(parseEvidenceReport(invalidDate).ok).toBe(false);
+  });
+
+  it('requires action, reader mode, and reader version on a measured phrase', () => {
+    const missingAction = structuredClone(validEvidence);
+    missingAction.observations.observedReaderPhrase = {
+      ...missingAction.observations.observedReaderPhrase,
+      status: 'pass',
+      reader: 'voiceover',
+      readerVersion: 'macOS-15',
+      readerMode: 'default-en-US',
+      phrase: 'ticked tickbox',
+    } as never;
+    delete (missingAction.observations.observedReaderPhrase as { action?: string }).action;
+    expect(EvidenceReportSchema.safeParse(missingAction).success).toBe(false);
+
+    const missingMode = structuredClone(validEvidence);
+    missingMode.observations.observedReaderPhrase = {
+      ...missingMode.observations.observedReaderPhrase,
+      status: 'pass',
+      reader: 'voiceover',
+      readerVersion: 'macOS-15',
+      readerMode: 'default-en-US',
+      phrase: 'ticked tickbox',
+    } as never;
+    delete (missingMode.observations.observedReaderPhrase as { readerMode?: string }).readerMode;
+    expect(EvidenceReportSchema.safeParse(missingMode).success).toBe(false);
+
+    const measured = {
+      ...validEvidence.observations.observedReaderPhrase,
+      status: 'pass',
+      reader: 'voiceover' as const,
+      readerVersion: 'macOS-15',
+      readerMode: 'default-en-US',
+      phrase: 'ticked tickbox',
+    };
+    expect(EvidenceReportSchema.safeParse({
+      ...validEvidence,
+      observations: { ...validEvidence.observations, observedReaderPhrase: measured },
+    }).success).toBe(true);
+  });
+
+  it('rejects a measured VoiceOver phrase whose method is browser or model evidence', () => {
+    const browserClaim = {
+      ...validEvidence,
+      observations: {
+        ...validEvidence.observations,
+        observedReaderPhrase: {
+          ...validEvidence.observations.observedReaderPhrase,
+          status: 'pass',
+          method: 'voiceover-model',
+          reader: 'voiceover' as const,
+          readerVersion: 'macOS-15',
+          readerMode: 'default-en-US',
+          phrase: 'checkbox',
+        },
+      },
+    };
+    expect(EvidenceReportSchema.safeParse(browserClaim).success).toBe(false);
+  });
+});
+
+describe('readerEvidence on a job report remains an explicit handoff artifact', () => {
+  it('preserves validated evidence when the job report carries it', () => {
+    const result = parseJobReport({ ...validReport, readerEvidence: [validEvidence] });
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.value.readerEvidence).toEqual([validEvidence]);
+  });
+
+  it('rejects an explicitly empty readerEvidence list', () => {
+    expect(parseJobReport({ ...validReport, readerEvidence: [] }).ok).toBe(false);
   });
 });
 

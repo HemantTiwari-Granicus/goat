@@ -1,0 +1,30 @@
+h3. Setup
+* Draft PR: https://github.com/simpleviewinc/sv-mosaic/pull/1013
+* Branch: {{MOS-1923-section-focus}}
+{code:bash}
+git fetch fork MOS-1923-section-focus
+git checkout MOS-1923-section-focus
+pnpm install --frozen-lockfile
+pnpm host:dev
+{code}
+
+h3. Steps
+# Open Storybook > Components > Form > Varying Sections.
+# Tab until a section arrow receives focus.
+# Confirm a visible focus indicator appears on the arrow.
+# Toggle with Enter and Space.
+# Confirm the section opens/closes and VoiceOver reports the changed expanded state.
+
+h3. Regression
+* Section titles remain headings and do not add a second tab stop.
+* Error-containing sections continue to expand automatically.
+* Each toggle controls only its own panel.
+
+h3. Tests
+* 2 focused Section keyboard tests passed.
+* Mosaic ESM/CJS and Storybook builds passed.
+* Browser check confirmed focusable Expand/Collapse buttons with {{aria-expanded}} and unique {{aria-controls}}.
+* AppleScript VoiceOver launch was attempted; the unattended host returned error -1728 before cursor capture, so native speech remains for DevQA.
+
+h3. Highest risk
+* Confirm the shared Button focus ring is visible against the section heading background in all themes.

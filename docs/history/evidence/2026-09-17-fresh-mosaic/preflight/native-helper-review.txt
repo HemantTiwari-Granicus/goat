@@ -1,0 +1,7 @@
+Read-only review of eval/mosaic/native-voiceover.mjs and native-voiceover.applescript (2026-09-17).
+
+Strengths: the validator fails closed for missing identity, missing provenance, empty or repeated phrases, wrong cursor token, explicit readback, and native errors. It keeps native evidence narrow and does not certify whole-ticket readiness.
+
+Gaps: artifactRef is only checked as a nonblank string; the validator does not resolve the file, hash it, or bind its contents to the receipt. capturedAt, environment versions, phrases, bounds, and cursor text are self-reported by AppleScript with no trusted native event identity or independent freshness source. A changed last phrase can be unrelated speech; cursor-token correlation narrows this but does not prove the phrase was emitted by move-right. The validator also does not require cursor bounds to change.
+
+The AppleScript checks Safari's front document URL and reads actual VoiceOver cursor text/bounds, but does not identify the selected tab/window beyond the front document. These receipts are therefore syntactic/native-process corroboration, not an independently authenticated VoiceOver event stream.

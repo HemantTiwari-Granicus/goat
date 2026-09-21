@@ -1,0 +1,139 @@
+diff --git a/packages/mosaic/src/components/MainMenu/MainMenuContext.tsx b/packages/mosaic/src/components/MainMenu/MainMenuContext.tsx
+index 252fcd9f8..8388a14bf 100644
+--- a/packages/mosaic/src/components/MainMenu/MainMenuContext.tsx
++++ b/packages/mosaic/src/components/MainMenu/MainMenuContext.tsx
+@@ -5,6 +5,7 @@ import throws from "@root/utils/misc/throws";
+ export const MainMenuContext = createContext<MainMenuContextState>({
+ 	push: throws("push requires a MainMenuContext provider"),
+ 	clearStack: throws("clearStack requires a MainMenuContext provider"),
++	registerItem: throws("registerItem requires a MainMenuContext provider"),
+ 	active: undefined,
+ 	onNav: throws("onNav requires a MainMenuContext provider"),
+ });
+diff --git a/packages/mosaic/src/components/MainMenu/MainMenuItem.tsx b/packages/mosaic/src/components/MainMenu/MainMenuItem.tsx
+index 553d527d0..e1cac7f97 100644
+--- a/packages/mosaic/src/components/MainMenu/MainMenuItem.tsx
++++ b/packages/mosaic/src/components/MainMenu/MainMenuItem.tsx
+@@ -37,7 +37,7 @@ export function MainMenuItem({
+ 	...item
+ }: MainMenuItemProps) {
+ 	const { anchorProps, tooltipProps } = useTooltip();
+-	const { push, clearStack, active, onNav: mainMenuOnNav, collapsed } = useMainMenu();
++	const { push, clearStack, registerItem, active, onNav: mainMenuOnNav, collapsed } = useMainMenu();
+ 	const {
+ 		label,
+ 		mIcon,
+@@ -93,6 +93,7 @@ export function MainMenuItem({
+ 		<>
+ 			<StyledListItem>
+ 				<StyledListItemButton
++					ref={(element) => registerItem(item, element)}
+ 					onClick={onButtonClick}
+ 					$rootPanel={!depth}
+ 					$isActive={isActive}
+diff --git a/packages/mosaic/src/components/MainMenu/MainMenuPrimary.tsx b/packages/mosaic/src/components/MainMenu/MainMenuPrimary.tsx
+index 20f3f7824..c78859aa4 100644
+--- a/packages/mosaic/src/components/MainMenu/MainMenuPrimary.tsx
++++ b/packages/mosaic/src/components/MainMenu/MainMenuPrimary.tsx
+@@ -1,4 +1,4 @@
+-import React, { useCallback, useEffect, useMemo, useState } from "react";
++import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+ import Settings from "@mui/icons-material/Settings";
+ import Apps from "@mui/icons-material/Apps";
+ import ExitToApp from "@mui/icons-material/ExitToApp";
+@@ -21,6 +21,8 @@ export function MainMenuPrimary({
+ 	onClose,
+ }: MainMenuProps) {
+ 	const [stack, setStack] = useState<MainMenuStackPanel[]>([]);
++	const itemElements = useRef(new Map<MainMenuItemRootDef | MainMenuStackPanel["parent"], HTMLButtonElement>());
++	const pendingFocus = useRef<MainMenuItemRootDef | MainMenuStackPanel["parent"]>();
+ 	const currentPanel = stack[stack.length - 1];
+ 	const collapsed = variant === "icons_only";
+ 	const isMobileVariant = variant === "mobile";
+@@ -84,6 +86,37 @@ export function MainMenuPrimary({
+ 	}, []);
+ 
+ 	const clearStack = useCallback(() => setStack([]), []);
++	const registerItem = useCallback((item: MainMenuItemRootDef | MainMenuStackPanel["parent"], element: HTMLButtonElement | null) => {
++		if (element) {
++			itemElements.current.set(item, element);
++		} else {
++			itemElements.current.delete(item);
++		}
++	}, []);
++
++	const navigateBack = useCallback(() => {
++		if (!currentPanel) {
++			return;
++		}
++
++		pendingFocus.current = isMobileVariant ? stack[0].parent : currentPanel.parent;
++
++		if (!isMobileVariant && stack.length > 1) {
++			pop();
++		} else {
++			clearStack();
++		}
++	}, [clearStack, currentPanel, isMobileVariant, pop, stack]);
++
++	useEffect(() => {
++		const target = pendingFocus.current;
++		const element = target && itemElements.current.get(target);
++
++		if (element) {
++			element.focus();
++			pendingFocus.current = undefined;
++		}
++	}, [stack]);
+ 
+ 	useEffect(() => {
+ 		const closeOnEscape = ({ key, repeat }: KeyboardEvent) => {
+@@ -91,23 +124,24 @@ export function MainMenuPrimary({
+ 				return;
+ 			}
+ 
+-			clearStack();
++			navigateBack();
+ 		};
+ 
+ 		window.document.addEventListener("keydown", closeOnEscape);
+ 		return () => window.document.removeEventListener("keydown", closeOnEscape);
+-	}, [clearStack]);
++	}, [navigateBack]);
+ 
+ 	const mainMenuContextState = useMemo<MainMenuContextState>(() => ({
+ 		push,
+ 		clearStack,
++		registerItem,
+ 		active,
+ 		onNav,
+ 		collapsed,
+ 		hidden,
+ 		isMobileVariant,
+ 		onClose,
+-	}), [push, clearStack, active, onNav, collapsed, hidden, isMobileVariant, onClose]);
++	}), [push, clearStack, registerItem, active, onNav, collapsed, hidden, isMobileVariant, onClose]);
+ 
+ 	return (
+ 		<MainMenuContext.Provider value={mainMenuContextState}>
+@@ -151,7 +185,7 @@ export function MainMenuPrimary({
+ 							items={currentPanel.items}
+ 							title={currentPanel.parent.label}
+ 							depth={stack.length}
+-							onBack={isMobileVariant ? clearStack : stack.length > 1 ? pop : undefined}
++							onBack={isMobileVariant ? navigateBack : stack.length > 1 ? navigateBack : undefined}
+ 						/>
+ 					)}
+ 				</StyledMenuFloat>
+diff --git a/packages/mosaic/src/components/MainMenu/MainMenuTypes.ts b/packages/mosaic/src/components/MainMenu/MainMenuTypes.ts
+index c297b852e..e38b38e55 100644
+--- a/packages/mosaic/src/components/MainMenu/MainMenuTypes.ts
++++ b/packages/mosaic/src/components/MainMenu/MainMenuTypes.ts
+@@ -26,6 +26,7 @@ export interface MainMenuProps {
+ export interface MainMenuContextState extends Pick<MainMenuProps, "active" | "onNav"> {
+ 	push: MainMenuPush;
+ 	clearStack: () => void;
++	registerItem: (item: MainMenuItemDef, element: HTMLButtonElement | null) => void;
+ 	collapsed?: boolean;
+ 	hidden?: boolean;
+ 	isMobileVariant?: boolean;

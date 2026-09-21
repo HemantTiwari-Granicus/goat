@@ -1,3 +1,4 @@
+import { scriptedAcceptanceManifest, writeScriptedAcceptanceTrust } from './scripted-acceptance.mjs';
 /**
  * The terminal front end.
  *
@@ -52,7 +53,8 @@ describe('wcag keys', () => {
     expect(text).toContain('act:97a4e1');
     expect(text).toContain('pattern:bypass-block-skip-link');
     expect(text).toContain('abstain:no-key');
-    expect(text).toContain('35 keys');
+    // Escape-parent added one public catalogue key.
+    expect(text).toContain('40 keys');
   });
 });
 
@@ -80,7 +82,7 @@ describe('wcag classify', () => {
     const path = await answer({
       key: 'pattern:composite-arrow-traversal',
       params: { composite: 'the main navigation' },
-      abstained: false,
+      requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false,
       reason: null,
     });
     const { io: sink, out } = io();
@@ -92,7 +94,7 @@ describe('wcag classify', () => {
     const path = await answer({
       key: 'abstain:too-vague',
       params: {},
-      abstained: true,
+      requirements: [], abstained: true,
       reason: 'the ticket never names which composite widget it means',
     });
     const { io: sink, out } = io();
@@ -102,7 +104,7 @@ describe('wcag classify', () => {
   });
 
   it('refuses an out-of-catalogue key and exits 1', async () => {
-    const path = await answer({ key: 'act:deadbeef', params: {}, abstained: false, reason: null });
+    const path = await answer({ key: 'act:deadbeef', params: {}, requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false, reason: null });
     const { io: sink, err } = io();
     expect(await run(['classify', '--ticket-key', 'T-3', '--answer', path], sink)).toBe(1);
     expect(err.join('')).toContain('REFUSED (terminal)');
@@ -439,7 +441,7 @@ describe('wcag drive', () => {
       const spec = join(scratch, 'spec.json');
       writeFileSync(spec, '{}');
       const accepted = join(scratch, 'accepted.json');
-      writeFileSync(accepted, JSON.stringify({ key: 'act:e086e5', target: 'x', asserts: 'y' }));
+      writeFileSync(accepted, JSON.stringify({ key: 'act:e086e5', target: 'x', requirements: [{ quote: "fixture ticket outcome", covered: true }], asserts: 'y' }));
 
       const saved = { ...process.env };
       Object.assign(process.env, {
@@ -804,19 +806,31 @@ const stubFixture = (name: string): string => new URL(`./${name}`, import.meta.u
 
 describe('F3 — a ledger write failure turns a would-be success into exit 4', () => {
   let previousRunner: string | undefined;
+  let previousTrust: string | undefined;
+  let trustDir: string;
+  function installTrust(ticketKey: string): void {
+    process.env['WCAG_ACCEPTANCE_TRUST_PATH'] = writeScriptedAcceptanceTrust(trustDir, ticketKey);
+  }
   beforeEach(() => {
+    previousTrust = process.env['WCAG_ACCEPTANCE_TRUST_PATH'];
+    trustDir = mkdtempSync(join(tmpdir(), 'cli-trust-'));
     previousRunner = process.env['WCAG_BOT_RUNNER'];
     process.env['WCAG_BOT_RUNNER'] = stubFixture('stub-runner-ledger.mjs');
   });
   afterEach(() => {
+    if (previousTrust === undefined) delete process.env['WCAG_ACCEPTANCE_TRUST_PATH'];
+    else process.env['WCAG_ACCEPTANCE_TRUST_PATH'] = previousTrust;
+    rmSync(trustDir, { recursive: true, force: true });
     if (previousRunner === undefined) delete process.env['WCAG_BOT_RUNNER'];
     else process.env['WCAG_BOT_RUNNER'] = previousRunner;
   });
 
   it('an absolute componentPath makes the write fail — exit 4, not 0, despite PR-READY', async () => {
+    installTrust('T-LEDGER-1');
     const path = await tmpFile(
       'input.json',
       JSON.stringify({
+        acceptanceManifest: scriptedAcceptanceManifest('T-LEDGER-1'),
         ticket: { key: 'T-LEDGER-1', url: 'https://example.test/x', title: 't', body: '' },
         substrate: { kind: 'page', url: 'https://example.test/' },
         intendedScope: null,
@@ -843,9 +857,11 @@ describe('F3 — a ledger write failure turns a would-be success into exit 4', (
   });
 
   it('the happy path (repo-relative componentPath) still prints "ledger: on" and exits 0', async () => {
+    installTrust('T-LEDGER-2');
     const path = await tmpFile(
       'input.json',
       JSON.stringify({
+        acceptanceManifest: scriptedAcceptanceManifest('T-LEDGER-2'),
         ticket: { key: 'T-LEDGER-2', url: 'https://example.test/x', title: 't', body: '' },
         substrate: { kind: 'page', url: 'https://example.test/' },
         intendedScope: null,
@@ -873,13 +889,21 @@ describe('F3 — a ledger write failure turns a would-be success into exit 4', (
 describe('F7 — a stray WCAG_BOT_LEDGER must not abort the run', () => {
   let previousRunner: string | undefined;
   let previousTargetRepo: string | undefined;
+  let previousTrust: string | undefined;
+  let trustDir: string;
   beforeEach(() => {
+    previousTrust = process.env['WCAG_ACCEPTANCE_TRUST_PATH'];
+    trustDir = mkdtempSync(join(tmpdir(), 'cli-trust-'));
+    process.env['WCAG_ACCEPTANCE_TRUST_PATH'] = writeScriptedAcceptanceTrust(trustDir, 'T-LEDGER-3');
     previousRunner = process.env['WCAG_BOT_RUNNER'];
     previousTargetRepo = process.env['WCAG_BOT_TARGET_REPO'];
     process.env['WCAG_BOT_RUNNER'] = stubFixture('stub-runner-ledger.mjs');
     delete process.env['WCAG_BOT_TARGET_REPO'];
   });
   afterEach(() => {
+    if (previousTrust === undefined) delete process.env['WCAG_ACCEPTANCE_TRUST_PATH'];
+    else process.env['WCAG_ACCEPTANCE_TRUST_PATH'] = previousTrust;
+    rmSync(trustDir, { recursive: true, force: true });
     if (previousRunner === undefined) delete process.env['WCAG_BOT_RUNNER'];
     else process.env['WCAG_BOT_RUNNER'] = previousRunner;
     if (previousTargetRepo === undefined) delete process.env['WCAG_BOT_TARGET_REPO'];
@@ -890,6 +914,7 @@ describe('F7 — a stray WCAG_BOT_LEDGER must not abort the run', () => {
     const path = await tmpFile(
       'input.json',
       JSON.stringify({
+        acceptanceManifest: scriptedAcceptanceManifest('T-LEDGER-3'),
         ticket: { key: 'T-LEDGER-3', url: 'https://example.test/x', title: 't', body: '' },
         substrate: { kind: 'page', url: 'https://example.test/' },
         intendedScope: null,
@@ -915,9 +940,13 @@ describe('F7 — a stray WCAG_BOT_LEDGER must not abort the run', () => {
 
 describe('F8 — --ledger false is an explicit off, never inherited from the environment', () => {
   it('run: --ledger false wins over WCAG_BOT_LEDGER — the ledger stays off', async () => {
+    const previousTrust = process.env['WCAG_ACCEPTANCE_TRUST_PATH'];
+    const trustDir = mkdtempSync(join(tmpdir(), 'cli-trust-'));
+    process.env['WCAG_ACCEPTANCE_TRUST_PATH'] = writeScriptedAcceptanceTrust(trustDir, 'T-LEDGER-4');
     const path = await tmpFile(
       'input.json',
       JSON.stringify({
+        acceptanceManifest: scriptedAcceptanceManifest('T-LEDGER-4'),
         ticket: { key: 'T-LEDGER-4', url: 'https://example.test/x', title: 't', body: '' },
         substrate: { kind: 'page', url: 'https://example.test/' },
         intendedScope: null,
@@ -937,6 +966,9 @@ describe('F8 — --ledger false is an explicit off, never inherited from the env
       expect(code).toBe(0);
       expect(out.join('\n')).toMatch(/^ledger: off$/m);
     } finally {
+      if (previousTrust === undefined) delete process.env['WCAG_ACCEPTANCE_TRUST_PATH'];
+      else process.env['WCAG_ACCEPTANCE_TRUST_PATH'] = previousTrust;
+      rmSync(trustDir, { recursive: true, force: true });
       if (previousRunner === undefined) delete process.env['WCAG_BOT_RUNNER'];
       else process.env['WCAG_BOT_RUNNER'] = previousRunner;
       if (previousLedgerEnv === undefined) delete process.env['WCAG_BOT_LEDGER'];
@@ -991,5 +1023,19 @@ describe('wcag ledger stats', () => {
     expect(await run(['ledger', 'stats', '--ledger', dir, '--target-repo', 'apex'], sink)).toBe(0);
     expect(out.join('\n')).toContain('1 record');
     expect(out.join('\n')).toContain('act:97a4e1');
+  });
+});
+
+
+describe('legacy run scope cannot bypass task acceptance', () => {
+  it('retains a raw green runner result but returns partial and exits nonzero without a manifest', async () => {
+    const path = await tmpFile('input.json', JSON.stringify({ ticket: { key: 'T-NARROW', url: 'https://example.test/x', title: 't', body: '' }, substrate: { kind: 'page', url: 'https://example.test/' }, intendedScope: null, classification: { key: 'act:97a4e1', params: {} } }));
+    const previous = process.env['WCAG_BOT_RUNNER']; process.env['WCAG_BOT_RUNNER'] = stubFixture('stub-runner-ledger.mjs');
+    try {
+      const { io: sink, out } = io();
+      expect(await run(['run', '--input', path, '--fixer', stubFixture('stub-fixer.mjs'), '--ledger', 'false'], sink)).toBe(1);
+      expect(out.join('')).toContain('task acceptance: PARTIAL');
+      expect(out.join('')).toContain('narrow pipeline evidence: PR-READY');
+    } finally { if (previous === undefined) delete process.env['WCAG_BOT_RUNNER']; else process.env['WCAG_BOT_RUNNER'] = previous; }
   });
 });

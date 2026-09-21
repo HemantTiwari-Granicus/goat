@@ -27,8 +27,8 @@ import {
   type PatternParams,
 } from '../src/index.js';
 
-/** Measured 2026-09-10 after adding the failed-submit focus pattern. */
-const MEASURED_KEY_COUNT = 32;
+/** Measured 2026-09-17 after adding section navigation and cancellation patterns. */
+const MEASURED_KEY_COUNT = 40;
 const MEASURED_ACT_TEMPLATE_COUNT = 23;
 const MEASURED_COMPILE_REFUSALS_FROM_KEYS = 0;
 const MEASURED_ARIA_AT_FROM_KEYS = 0;
@@ -43,11 +43,11 @@ const MEASURED_COMPILE_REFUSALS_FROM_RULES = 0;
  * finding, and these tables are what make it a measurement.
  */
 const MEASURED_KINDS_FROM_KEYS = {
-  'ax-node': 8,
+  'ax-node': 10,
   rule: 13,
   contrast: 1,
-  behavior: 12,
-  dom: 1,
+  behavior: 18,
+  dom: 4,
 } as const;
 const MEASURED_KINDS_FROM_RULES = {
   'ax-node': 7,

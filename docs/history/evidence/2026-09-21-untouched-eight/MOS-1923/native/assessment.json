@@ -1,0 +1,24 @@
+{
+  "disposition": "unmeasured",
+  "certifies": [],
+  "doesNotCertify": [
+    "natural-action-speech",
+    "whole-ticket-ready",
+    "qe-verdict",
+    "speech-from-explicit-readback"
+  ],
+  "reasons": [
+    {
+      "code": "native-unavailable",
+      "detail": "VoiceOver got an error: Can’t get content of last phrase."
+    },
+    {
+      "code": "empty-phrase",
+      "detail": "empty phrase is unmeasured"
+    },
+    {
+      "code": "missing-cursor",
+      "detail": "actual cursor text/bounds required"
+    }
+  ]
+}

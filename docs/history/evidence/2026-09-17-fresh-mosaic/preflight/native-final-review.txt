@@ -1,0 +1,7 @@
+Native final review (read-only, after serialized attempt)
+
+- The bounded launcher currently invokes fixed `/usr/bin/osascript` with the shipped AppleScript and no extra argument separator; the offline validator still requires raw sibling path/hash and parsed observation equality.
+- Existing final-candidate Escape receipt is correctly classified `unmeasured`: AppleEvent timeout, empty measured Safari URL/environment, and empty phrase/cursor observations. It cannot support sampled-review-required evidence.
+- Later standalone probes show Safari version/URL and VoiceOver version are readable, and a clean last-phrase probe returns `Muting`; cursor text remains unavailable (`-1728`). The clean phrase is not tied to the Escape action and cannot qualify natural action speech.
+- No false-pass or supported-native claim is present. The validator disposition remains fail-closed, and explicit readback is excluded from natural-action certification. Native control qualification remains incomplete.
+- No source, browser, server, or system setting was changed during this review.

@@ -32,6 +32,7 @@ import { resolve as resolvePath } from 'node:path';
 import type { ToolCallResult, ToolDefinition } from './jsonrpc.js';
 import { SessionStore } from './sessions.js';
 import {
+  acceptTask,
   classifyTicket,
   compileSpec,
   runTicketWithSession,
@@ -41,7 +42,7 @@ import {
   type RunTicketInput,
   type VerifySpecInput,
 } from './operations.js';
-import type { AssertionSpec, Substrate } from '@wcag-bot/assertion-spec';
+import { freezeAcceptanceTrust, type AcceptanceTrust, type AssertionSpec, type Substrate } from '@wcag-bot/assertion-spec';
 import type { EngineName } from '@wcag-bot/a11y-verify';
 
 /** One text block, plus a JSON payload block when there is structure worth carrying. */
@@ -159,8 +160,16 @@ const SUBSTRATE_SCHEMA = {
  * the tools
  * ------------------------------------------------------------------------- */
 
-export function createTools(store: SessionStore): ToolDefinition[] {
+export function createTools(store: SessionStore, options: { acceptanceTrust?: AcceptanceTrust } = {}): ToolDefinition[] {
+  // Tool arguments cannot install their own trusted inventory or artifact store.
+  const acceptanceTrust = options.acceptanceTrust === undefined ? undefined : freezeAcceptanceTrust(options.acceptanceTrust);
   return [
+    {
+      name: 'wcag_accept_task',
+      description: 'Calculate task readiness from a frozen acceptance manifest, required scenario observations, project checks and non-regression evidence. A narrow spec PASS cannot establish readiness. Missing observations return PARTIAL.',
+      inputSchema: { type: 'object', properties: { candidateIdentity: { type: 'object' }, manifest: { type: 'object' }, scenarioResults: { type: 'array' }, projectChecks: { type: 'array' }, nonRegression: { type: 'object' } }, required: ['candidateIdentity', 'manifest', 'scenarioResults', 'projectChecks', 'nonRegression'] },
+      handle(args) { const result = acceptTask(args, acceptanceTrust); return text(`${result.disposition} — ${result.reasons.join('; ')}`, json(result)); },
+    },
     {
       name: 'wcag_classify_ticket',
       description: [
@@ -274,6 +283,7 @@ export function createTools(store: SessionStore): ToolDefinition[] {
               'abstention and for keys with no slots. A CSS selector in any slot is refused.',
             additionalProperties: { type: ['string', 'number'] },
           },
+          requirements: { type: 'array', items: { type: 'object', properties: { quote: { type: 'string' }, covered: { type: 'boolean' } }, required: ['quote', 'covered'] }, description: 'Every requested ticket outcome. covered is classifier scope only, never readiness evidence.' },
           abstained: {
             type: 'boolean',
             description: 'True if and only if "key" starts with "abstain:".',
@@ -286,7 +296,7 @@ export function createTools(store: SessionStore): ToolDefinition[] {
               'abstain:no-key state the property no key can express. Omit otherwise.',
           },
         },
-        required: ['ticketKey', 'key', 'abstained'],
+        required: ['ticketKey', 'key', 'abstained', 'requirements'],
       },
       handle(args) {
         const ticketKey = str(args, 'ticketKey');
@@ -297,6 +307,7 @@ export function createTools(store: SessionStore): ToolDefinition[] {
         // readable, and pre-coercing here would hide a malformed answer from the
         // one component whose job is to notice.
         const answer: Record<string, unknown> = {
+          requirements: args['requirements'],
           key: args['key'],
           params: args['params'] ?? {},
           abstained: args['abstained'],
@@ -316,6 +327,8 @@ export function createTools(store: SessionStore): ToolDefinition[] {
               ticketKey: result.ticketKey,
               key: p.key,
               abstainKey: p.abstainKey ?? null,
+              requirements: p.requirements,
+              uncoveredRequirements: p.uncoveredRequirements,
               params: p.params,
               abstained: p.abstained,
               reason: p.reason,
@@ -548,6 +561,8 @@ export function createTools(store: SessionStore): ToolDefinition[] {
           `${r.verdict} — ${r.reasons.join('; ') || 'no reasons recorded'}${tampered}`,
           json({
             status: 'verified',
+            scope: result.scope,
+            acceptance: result.acceptance,
             verdict: r.verdict,
             specId: r.specId,
             specIdMatches: result.specIdMatches,
@@ -588,6 +603,7 @@ export function createTools(store: SessionStore): ToolDefinition[] {
       inputSchema: {
         type: 'object',
         properties: {
+          acceptanceManifest: { type: 'object', description: 'Immutable required outcomes and scenarios, frozen before the fixer runs. Absence permits narrow verification only, never task readiness.' },
           ticket: TICKET_SCHEMA,
           substrate: SUBSTRATE_SCHEMA,
           intendedScope: {
@@ -699,6 +715,7 @@ export function createTools(store: SessionStore): ToolDefinition[] {
         const writeScope = obj(args, 'scope');
 
         const input: RunTicketInput = {
+          ...(args['acceptanceManifest'] === undefined ? {} : { acceptanceManifest: args['acceptanceManifest'] }),
           ticket: ticket as unknown as RunTicketInput['ticket'],
           substrate: substrate as unknown as Substrate,
           intendedScope: rawScope,
@@ -749,6 +766,7 @@ export function createTools(store: SessionStore): ToolDefinition[] {
         }
 
         const result = await runTicketWithSession(store, input, {
+          ...(acceptanceTrust ? { acceptanceTrust } : {}),
           ...(fixerModule === undefined ? {} : { fixerModule }),
           ...(ledgerSink ? { ledger: ledgerSink } : {}),
         });
@@ -777,9 +795,11 @@ export function createTools(store: SessionStore): ToolDefinition[] {
           );
         }
         return text(
-          `${ledgerLine}\n${renderRunResult(result.result)}`,
+          `${ledgerLine}\ntask acceptance: ${result.acceptance.disposition} — ${result.acceptance.reasons.join("; ")}\nnarrow pipeline evidence: ${renderRunResult(result.result)}`,
           json({
             status: 'ran',
+            scope: result.scope,
+            acceptance: result.acceptance,
             ledger: ledgerLine,
             ledgerWrites: { written: tally.written, failed: tally.failed, reason: tally.lastReason ?? null },
             fixer: result.fixer,

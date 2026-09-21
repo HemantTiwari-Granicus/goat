@@ -1,3 +1,4 @@
+import { freezeAcceptanceManifest, freezeAcceptanceTrust, type AcceptanceManifest, type AcceptanceTrust } from '@wcag-bot/assertion-spec';
 import { InvalidConfigError, UnknownConfigKeyError } from './errors.js';
 import type { GateName } from './ports.js';
 
@@ -61,6 +62,12 @@ export const DEFAULT_CALL_ESTIMATES: Readonly<Record<CallKind, number>> = {
 };
 
 export interface DriverConfig {
+  /** Operator-owned evidence pins; never supplied by the fixer/oracle result. */
+  readonly acceptanceTrust?: AcceptanceTrust;
+  readonly acceptanceManifest?: AcceptanceManifest;
+  readonly acceptanceVerifierVersion?: string;
+  readonly acceptanceHarnessIdentity?: string;
+  readonly uncoveredRequirements?: readonly string[];
   readonly ticketKey: string;
   /** Per-ticket cap. The variance alarm of cost-critique §2.10. */
   readonly budgetCapTokens: number;
@@ -90,6 +97,11 @@ export interface DriverConfig {
 }
 
 export interface ResolvedDriverConfig {
+  readonly acceptanceTrust: AcceptanceTrust | null;
+  readonly acceptanceManifest: AcceptanceManifest | null;
+  readonly acceptanceVerifierVersion: string | null;
+  readonly acceptanceHarnessIdentity: string | null;
+  readonly uncoveredRequirements: readonly string[];
   readonly ticketKey: string;
   readonly budgetCapTokens: number;
   readonly maxBudgetUsd: number;
@@ -104,6 +116,11 @@ export interface ResolvedDriverConfig {
 }
 
 const KNOWN_KEYS: ReadonlySet<string> = new Set([
+  'acceptanceTrust',
+  'acceptanceManifest',
+  'acceptanceVerifierVersion',
+  'acceptanceHarnessIdentity',
+  'uncoveredRequirements',
   'ticketKey',
   'budgetCapTokens',
   'maxBudgetUsd',
@@ -175,7 +192,23 @@ export function resolveDriverConfig(config: DriverConfig): ResolvedDriverConfig 
     throw new InvalidConfigError(`stopAfterEvidence must be a boolean, got ${String(config.stopAfterEvidence)}`);
   }
 
+  if (config.uncoveredRequirements !== undefined && (!Array.isArray(config.uncoveredRequirements) || config.uncoveredRequirements.some(q => typeof q !== 'string' || q.trim() === ''))) {
+    throw new InvalidConfigError('uncoveredRequirements must contain non-empty outcome quotes');
+  }
+  const acceptanceManifest = config.acceptanceManifest === undefined ? null : freezeAcceptanceManifest(config.acceptanceManifest);
+  if (acceptanceManifest && acceptanceManifest.ticketKey !== config.ticketKey) throw new InvalidConfigError('acceptance manifest ticketKey differs from driver ticketKey');
+  const acceptanceVerifierVersion = config.acceptanceVerifierVersion ?? null;
+  if (acceptanceManifest && (typeof acceptanceVerifierVersion !== 'string' || acceptanceVerifierVersion.trim() === '')) throw new InvalidConfigError('manifest mode requires a pre-fixer acceptanceVerifierVersion pin');
+  const acceptanceHarnessIdentity = config.acceptanceHarnessIdentity ?? null;
+  if (acceptanceManifest && (typeof acceptanceHarnessIdentity !== 'string' || acceptanceHarnessIdentity.trim() === '')) throw new InvalidConfigError('manifest mode requires a pre-fixer acceptanceHarnessIdentity pin');
+  const acceptanceTrust = config.acceptanceTrust === undefined ? null : freezeAcceptanceTrust(config.acceptanceTrust);
+  if (acceptanceTrust?.expectedAcceptancePolicyHash !== undefined && acceptanceTrust.expectedAcceptancePolicyHash !== acceptanceHarnessIdentity) throw new InvalidConfigError('trusted evidence policy differs from the pre-fixer acceptanceHarnessIdentity pin');
   return {
+    acceptanceTrust,
+    acceptanceVerifierVersion,
+    acceptanceHarnessIdentity,
+    acceptanceManifest,
+    uncoveredRequirements: Object.freeze([...(config.uncoveredRequirements ?? [])]),
     ticketKey: config.ticketKey,
     budgetCapTokens: config.budgetCapTokens,
     maxBudgetUsd,

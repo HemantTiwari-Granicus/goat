@@ -94,10 +94,12 @@ Exactly this shape:
   "key":       "<one key from the catalogue, including an abstain:* key>",
   "params":    { "<slot>": "<prose phrase from the ticket>" },
   "abstained": <true if and only if the key starts with "abstain:">,
-  "reason":    "<required when abstaining: what is broken, and why no single key states it. null otherwise>"
+  "reason":    "<required when abstaining: what is broken, and why no single key states it. null otherwise>",
+  "requirements": [{ "quote": "<verbatim ticket outcome>", "covered": true }]
 }
 \`\`\`
 
+- List every outcome the ticket requests in \`requirements\`. Mark outcomes outside the chosen key covered:false; never omit them. Abstentions may use []. This assessment cannot replace scenario evidence.
 - \`params\` is \`{}\` for every \`abstain:*\` key and for keys with no slots.
 - Use only the slot names listed for the key you chose. An unknown slot is refused.
 - Slot values are prose phrases. The one exception is \`count\`, which is a whole number —

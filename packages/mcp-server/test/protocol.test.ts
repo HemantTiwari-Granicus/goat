@@ -86,7 +86,7 @@ describe('tools/list', () => {
   it('returns every tool with a name, a description and a schema', async () => {
     const response = await createProtocol().handle({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const tools = (response?.result as { tools: { name: string; description: string; inputSchema: unknown }[] }).tools;
-    expect(tools).toHaveLength(5);
+    expect(tools).toHaveLength(6);
     for (const tool of tools) {
       expect(tool.name).toMatch(/^wcag_/);
       expect(tool.description.trim().length).toBeGreaterThan(0);
@@ -214,13 +214,13 @@ describe('stdio framing', () => {
         jsonrpc: '2.0',
         id: 2,
         method: 'tools/call',
-        params: { name: 'wcag_submit_classification', arguments: { ticketKey: 'T', key: 'act:deadbeef', abstained: false } },
+        params: { name: 'wcag_submit_classification', arguments: { ticketKey: 'T', key: 'act:deadbeef', requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false } },
       },
       {
         jsonrpc: '2.0',
         id: 3,
         method: 'tools/call',
-        params: { name: 'wcag_submit_classification', arguments: { ticketKey: 'T', key: 'act:97a4e1', abstained: false } },
+        params: { name: 'wcag_submit_classification', arguments: { ticketKey: 'T', key: 'act:97a4e1', requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false } },
       },
     ];
     const responses = await drive([`${calls.map((c) => JSON.stringify(c)).join('\n')}\n`]);

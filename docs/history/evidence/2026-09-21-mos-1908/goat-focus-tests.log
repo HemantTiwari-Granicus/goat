@@ -1,0 +1,54 @@
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/a11y-verify
+
+ ✓ test/adversarial-round9.test.ts (33 tests) 3114ms
+   ✓ the executed false-PASS: escape-closes retargeting to the spec target > still decides the same page correctly when the param the scenario reads is used  1686ms
+   ✓ the reverse key follows the axis actually being driven > passes a correct ArrowRight/ArrowLeft toolbar  321ms
+ ✓ test/composites.test.ts (23 tests) 6104ms
+   ✓ arrow-keys-traverse-composite (DMSMVR-5055, -5110) > confirms a roving-tabindex composite  316ms
+   ✓ arrow-keys-traverse-composite (DMSMVR-5055, -5110) > confirms an aria-activedescendant composite, where DOM focus never moves  314ms
+   ✓ arrow-keys-traverse-composite (DMSMVR-5055, -5110) > detects one-way traversal — forward works, back does not  321ms
+   ✓ arrow-key-stays-within-composite (DMSMVR-5192) > detects focus escaping at the boundary  316ms
+   ✓ arrow-key-stays-within-composite (DMSMVR-5192) > confirms a boundary that holds  314ms
+   ✓ arrow-key-stays-within-composite (DMSMVR-5192) > confirms a boundary that wraps — wrapping also keeps the user inside  313ms
+   ✓ arrow-key-stays-within-composite (DMSMVR-5192) > is not satisfied by the composite that traverses but leaks  631ms
+   ✓ activation-moves-focus-to-target (DMSMVR-4196) > confirms a correct skip link  330ms
+   ✓ activation-moves-focus-to-target (DMSMVR-4196) > detects the wrapper bug that actually shipped, which focus-moved alone passes  519ms
+   ✓ pointer-activation-reaches-target (DMSMVR-5071) > confirms a link a real pointer sequence reaches  501ms
+   ✓ pointer-activation-reaches-target (DMSMVR-5071) > detects an item torn down between mousedown and mouseup  508ms
+ ❯ test/open-destination.test.ts (8 tests | 1 failed) 8415ms
+   ✓ MOS-1908 exact destination through the compiled standard gates > waits past the opening animation and accepts exact heading focus  743ms
+   ✓ MOS-1908 exact destination through the compiled standard gates > rejects container focus despite an open region  447ms
+   ✓ MOS-1908 exact destination through the compiled standard gates > rejects wrong focus despite an open region  433ms
+   ✓ MOS-1908 exact destination through the compiled standard gates > rejects outside focus despite an open region  452ms
+   × MOS-1908 exact destination through the compiled standard gates > does not certify focus when content never becomes ready 5002ms
+     → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   ✓ MOS-1908 exact destination through the compiled standard gates > refuses an invalid destination #outside  428ms
+   ✓ MOS-1908 exact destination through the compiled standard gates > refuses an invalid destination h1  434ms
+   ✓ MOS-1908 exact destination through the compiled standard gates > refuses an invalid destination #missing  452ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/open-destination.test.ts > MOS-1908 exact destination through the compiled standard gates > does not certify focus when content never becomes ready
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ test/open-destination.test.ts:36:3
+     34|     expect((await run(mode))?.status).toBe('fail');
+     35|   });
+     36|   it('does not certify focus when content never becomes ready', async …
+       |   ^
+     37|     expect((await run('never-ready'))?.status).toBe('inconclusive');
+     38|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 63 passed (64)
+   Start at  16:23:55
+   Duration  9.11s (transform 274ms, setup 0ms, collect 1.41s, tests 17.63s, environment 0ms, prepare 205ms)
+
+undefined
+/Users/shrinivas.shah/goat/packages/a11y-verify:
+[ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL] Command failed with exit code 1: vitest run test/open-destination.test.ts test/composites.test.ts test/adversarial-round9.test.ts

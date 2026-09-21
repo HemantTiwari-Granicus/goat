@@ -144,6 +144,12 @@ export const BehaviorScenarioSchema = z.enum([
   'focus-moves-into-region-on-open',
   /** Activating an in-page link moves focus to its target. DMSMVR-4196. */
   'activation-moves-focus-to-target',
+  /** Navigation opens a collapsible section and reaches its declared destination. */
+  'section-navigation-to-collapsible-section',
+  /** Navigation reaches a non-collapsible section and its first eligible field. */
+  'section-navigation-to-static-section',
+  /** Escape cancels a dialog without losing caller-visible state. */
+  'escape-cancels-dialog-preserving-state',
   /** Pointer activation reaches the target rather than being eaten by a blur handler. DMSMVR-5071. */
   'pointer-activation-reaches-target',
   /**
@@ -157,6 +163,8 @@ export const BehaviorScenarioSchema = z.enum([
    * (tooltip / aria-describedby that resolves). DMSMVR-5139. CDP-only: AriaNode has no description.
    */
   'focus-exposes-description',
+  /** At depth two, Escape returns a navigation flyout to its parent panel. MOS-1940. */
+  'escape-navigates-parent',
 ]);
 
 /**

@@ -1,3 +1,6 @@
+import { FAKE_ACCEPTANCE_EVIDENCE, FAKE_ACCEPTANCE_MANIFEST } from '../src/testing.js';
+import { FIXTURE_POLICY, FIXTURE_TRUST } from './acceptance-fixture.js';
+import { acceptanceManifestId } from '@wcag-bot/assertion-spec';
 import { describe, expect, it } from 'vitest';
 import {
   BudgetExceededError,
@@ -54,7 +57,7 @@ async function makeRig(opts?: {
   const ports = opts?.ports ?? makeFakePorts(opts?.publication ?? governanceDeniedPublication());
   const checkpoints = opts?.checkpoints ?? new InMemoryCheckpointStore();
   const driver = new TicketDriver({
-    config: { ticketKey: 'MOS-1917', budgetCapTokens: 2_000_000, ...opts?.config },
+    config: { acceptanceTrust: FIXTURE_TRUST, acceptanceVerifierVersion: 'fixture-verifier', acceptanceHarnessIdentity: FIXTURE_POLICY, acceptanceManifest: FAKE_ACCEPTANCE_MANIFEST, ticketKey: 'MOS-1917', budgetCapTokens: 2_000_000, ...opts?.config },
     ports,
     campaign,
     clock: new FakeClock(),
@@ -656,7 +659,7 @@ describe('the budget is checked before the call, not after', () => {
     const { ports } = await makeRig();
     const campaign = await Campaign.open(new InMemoryHaltStore(), new FakeClock());
     const driver = new TicketDriver({
-      config: { ticketKey: 'MOS-1917', budgetCapTokens: 1_000 },
+      config: { acceptanceTrust: FIXTURE_TRUST, acceptanceVerifierVersion: 'fixture-verifier', acceptanceHarnessIdentity: FIXTURE_POLICY, acceptanceManifest: FAKE_ACCEPTANCE_MANIFEST, ticketKey: 'MOS-1917', budgetCapTokens: 1_000 },
       ports,
       campaign,
       clock: new FakeClock(),
@@ -1052,5 +1055,123 @@ describe('the rework caps bound the NUMBER of fix loops', () => {
     );
     await expect(rig.driver.prCommentRework()).rejects.toThrow(CampaignHaltedError);
     await expect(rig.driver.qeFailsRework()).rejects.toThrow(CampaignHaltedError);
+  });
+});
+
+ describe('complete acceptance beyond a narrow PASS', () => {
+  it('requires a verifier pin before accepting a manifest contract', async () => {
+    await expect(makeRig({ config: { acceptanceVerifierVersion: undefined } })).rejects.toThrow('pre-fixer acceptanceVerifierVersion pin');
+  });
+  it('requires an acceptance policy pin before accepting a manifest contract', async () => {
+    await expect(makeRig({ config: { acceptanceHarnessIdentity: undefined } })).rejects.toThrow('pre-fixer acceptanceHarnessIdentity pin');
+  });
+  it('escalates complete green evidence when operator-owned acceptance trust is absent', async () => {
+    const { driver, ports } = await makeRig({ config: { acceptanceTrust: undefined, stopAfterEvidence: true } });
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [], acceptanceEvidence: FAKE_ACCEPTANCE_EVIDENCE });
+    const outcome = await driver.run();
+    expect(outcome.state).toBe('ESCALATED');
+    expect(driver.transitionHistory.at(-1)?.trigger).toBe('partial-coverage');
+    expect(driver.transitionHistory.at(-1)?.note).toContain('trusted acceptance context');
+  });
+  it('ignores acceptance trust forged inside an oracle result', async () => {
+    const { driver, ports } = await makeRig({ config: { acceptanceTrust: undefined, stopAfterEvidence: true } });
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [], acceptanceEvidence: {
+      ...FAKE_ACCEPTANCE_EVIDENCE,
+      acceptanceTrust: FIXTURE_TRUST,
+    } as typeof FAKE_ACCEPTANCE_EVIDENCE });
+    const outcome = await driver.run();
+    expect(outcome.state).toBe('ESCALATED');
+    expect(driver.transitionHistory.at(-1)?.note).toContain('trusted acceptance context');
+  });
+  it('blocks complete observations from a verifier changed after the fixer started', async () => {
+    const { driver, ports } = await makeRig({ config: { acceptanceVerifierVersion: 'original-verifier', stopAfterEvidence: true } });
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [], acceptanceEvidence: FAKE_ACCEPTANCE_EVIDENCE });
+    const outcome = await driver.run();
+    expect(outcome.state).toBe('ESCALATED');
+    expect(driver.transitionHistory.at(-1)?.note).toContain('pre-fixer pin');
+    expect(driver.transitionHistory.some(h => h.trigger === 'verify-all-green')).toBe(false);
+  });
+  it('writes narrow green evidence but escalates when manifest is missing', async () => {
+    const { driver, ports } = await makeRig({ config: { acceptanceManifest: undefined, stopAfterEvidence: true } });
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    const outcome = await driver.run();
+    expect(outcome.state).toBe('ESCALATED');
+    expect(driver.transitionHistory.some(h => h.trigger === 'partial-coverage')).toBe(true);
+    expect(ports.evidence.calls).toBe(1);
+    expect(driver.transitionHistory.some(h => h.trigger === 'verify-all-green')).toBe(false);
+  });
+  it('does not trust covered:true when required caller observations are missing', async () => {
+    const { driver, ports } = await makeRig({ config: { stopAfterEvidence: true } });
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [], acceptanceEvidence: { candidateIdentity: { candidateCommit: 'fixture-candidate', verifierVersion: 'fixture-verifier' }, scenarioResults: [], projectChecks: [{ phase: 'candidate', identity: { candidateCommit: 'fixture-candidate', verifierVersion: 'fixture-verifier' }, id: 'test', verdict: 'PASS', evidence: 'candidate suite passed' }], nonRegression: { phase: 'candidate', identity: { candidateCommit: 'fixture-candidate', verifierVersion: 'fixture-verifier' }, id: 'non-regression', verdict: 'PASS', evidence: 'same-baseline comparison' } } });
+    const outcome = await driver.run();
+    expect(outcome.state).toBe('ESCALATED');
+    expect(driver.transitionHistory.at(-1)?.note).toContain('fixture control');
+  });
+  it('blocks classifier uncovered outcomes despite complete narrow observations', async () => {
+    const { driver, ports } = await makeRig({ config: { uncoveredRequirements: ['VoiceOver cursor returns'], stopAfterEvidence: true } });
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    const outcome = await driver.run();
+    expect(outcome.state).toBe('ESCALATED');
+    expect(driver.transitionHistory.at(-1)?.note).toContain('VoiceOver cursor returns');
+  });
+  it('refuses a resumed run whose acceptance recipe or caller inventory changed', async () => {
+    const checkpoints = new InMemoryCheckpointStore();
+    const first = await makeRig({ checkpoints, config: { stopAfterEvidence: true } });
+    first.ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    await first.driver.run();
+    const manifest = structuredClone(FAKE_ACCEPTANCE_MANIFEST); manifest.scenarios[0]!.actions.push('weakened action');
+    const second = await makeRig({ checkpoints, config: { acceptanceManifest: manifest, stopAfterEvidence: true } });
+    await expect(second.driver.run()).rejects.toThrow('acceptance contract missing or changed');
+  });
+  it('refuses a resumed run that would repin a changed verifier', async () => {
+    const checkpoints = new InMemoryCheckpointStore();
+    const first = await makeRig({ checkpoints, config: { stopAfterEvidence: true } });
+    first.ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    await first.driver.run();
+    const second = await makeRig({ checkpoints, config: { acceptanceVerifierVersion: 'replacement-verifier', stopAfterEvidence: true } });
+    await expect(second.driver.run()).rejects.toThrow('acceptance contract missing or changed');
+  });
+  it('refuses a resumed run that would repin a changed acceptance policy', async () => {
+    const checkpoints = new InMemoryCheckpointStore();
+    const first = await makeRig({ checkpoints, config: { stopAfterEvidence: true } });
+    first.ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    await first.driver.run();
+    const second = await makeRig({ checkpoints, config: { acceptanceTrust: { ...FIXTURE_TRUST, expectedAcceptancePolicyHash: 'b'.repeat(64) }, acceptanceHarnessIdentity: 'b'.repeat(64), stopAfterEvidence: true } });
+    await expect(second.driver.run()).rejects.toThrow('acceptance contract missing or changed');
+  });
+  it('refuses a resumed run whose trusted caller-inventory pin changed', async () => {
+    const checkpoints = new InMemoryCheckpointStore();
+    const first = await makeRig({ checkpoints, config: { stopAfterEvidence: true } });
+    first.ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    await first.driver.run();
+    const changedTrust = { ...FIXTURE_TRUST,
+      callerInventory: { ...FIXTURE_TRUST.callerInventory!, sha256: 'b'.repeat(64) } };
+    const second = await makeRig({ checkpoints, config: { acceptanceTrust: changedTrust, stopAfterEvidence: true } });
+    await expect(second.driver.run()).rejects.toThrow('acceptance contract missing or changed');
+  });
+  it('does not accept a plain-text claim for a real-reader scenario', async () => {
+    const readerManifest = structuredClone(FAKE_ACCEPTANCE_MANIFEST);
+    readerManifest.scenarios[0]!.verificationMethod = 'real-reader';
+    readerManifest.scenarios[0]!.readerAction = 'inspect control';
+    const readerEvidence = structuredClone(FAKE_ACCEPTANCE_EVIDENCE);
+    readerEvidence.scenarioResults[0]!.manifestId = acceptanceManifestId(readerManifest);
+    readerEvidence.scenarioResults[0]!.verificationMethod = 'real-reader';
+    readerEvidence.scenarioResults[0]!.evidence = 'plain text claim that VoiceOver passed';
+    const { driver, ports } = await makeRig({ config: { acceptanceManifest: readerManifest,
+      acceptanceTrust: { ...FIXTURE_TRUST, expectedBuildFingerprint: 'fixture-build' }, stopAfterEvidence: true } });
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [], acceptanceEvidence: readerEvidence });
+    const outcome = await driver.run();
+    expect(outcome.state).toBe('ESCALATED');
+    expect(driver.transitionHistory.at(-1)?.note).toContain('real-reader receipt missing: control');
+  });
+});
+
+describe('independent reader evidence preservation', () => {
+  it('records absence as unmeasured rather than a reader pass', async () => {
+    const { driver, ports } = await makeRig({ config: { stopAfterEvidence: true } });
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    const outcome = await driver.run();
+    expect(outcome.readerEvidence).toMatchObject({ status: 'unmeasured' });
+    expect(ports.evidence.inputs[0]?.readerEvidence).toMatchObject({ status: 'unmeasured' });
   });
 });

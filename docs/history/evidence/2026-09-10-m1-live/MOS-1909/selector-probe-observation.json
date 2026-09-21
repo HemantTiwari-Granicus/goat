@@ -1,0 +1,321 @@
+{
+  "url": "http://127.0.0.1:10003/iframe.html?id=components-dataview--playground&viewMode=story",
+  "tables": 2,
+  "hiddenArgsTables": 1,
+  "checkboxesInTable": 26,
+  "checkboxesOnPage": 26,
+  "checkboxes": [
+    {
+      "index": 0,
+      "id": "_r_c_",
+      "inHeader": true,
+      "cellClass": "sc-ggpjZP PfHRN bulk",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 1,
+      "id": "_r_n_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 2,
+      "id": "_r_v_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 3,
+      "id": "_r_17_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 4,
+      "id": "_r_1f_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 5,
+      "id": "_r_1n_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 6,
+      "id": "_r_1v_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 7,
+      "id": "_r_27_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 8,
+      "id": "_r_2f_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 9,
+      "id": "_r_2n_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 10,
+      "id": "_r_2v_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 11,
+      "id": "_r_37_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 12,
+      "id": "_r_3f_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 13,
+      "id": "_r_3n_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 14,
+      "id": "_r_3v_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 15,
+      "id": "_r_47_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 16,
+      "id": "_r_4f_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 17,
+      "id": "_r_4n_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 18,
+      "id": "_r_4v_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 19,
+      "id": "_r_57_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 20,
+      "id": "_r_5f_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 21,
+      "id": "_r_5n_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 22,
+      "id": "_r_5v_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 23,
+      "id": "_r_67_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 24,
+      "id": "_r_6f_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    },
+    {
+      "index": 25,
+      "id": "_r_6n_",
+      "inHeader": false,
+      "cellClass": "sc-kAkpmZ eUAGiH \n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "name": {
+        "source": "label[for]",
+        "value": ""
+      }
+    }
+  ],
+  "thCount": 8,
+  "thWithScope": 0,
+  "ths": [
+    {
+      "index": 0,
+      "className": "sc-ggpjZP PfHRN bulk",
+      "scope": null,
+      "text": ""
+    },
+    {
+      "index": 1,
+      "className": "sc-ggpjZP PfHRN bulk",
+      "scope": null,
+      "text": ""
+    },
+    {
+      "index": 2,
+      "className": "sc-ggpjZP PfHRN",
+      "scope": null,
+      "text": "Actions"
+    },
+    {
+      "index": 3,
+      "className": "sc-ggpjZP PfHRN \n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "scope": null,
+      "text": "Image"
+    },
+    {
+      "index": 4,
+      "className": "sc-ggpjZP PfHRN \n\t\t\t\tsortable\n\t\t\t\tactive\n\t\t\t",
+      "scope": null,
+      "text": "Title"
+    },
+    {
+      "index": 5,
+      "className": "sc-ggpjZP PfHRN \n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "scope": null,
+      "text": "Categories"
+    },
+    {
+      "index": 6,
+      "className": "sc-ggpjZP PfHRN \n\t\t\t\tsortable\n\t\t\t\t\n\t\t\t",
+      "scope": null,
+      "text": "Created"
+    },
+    {
+      "index": 7,
+      "className": "sc-ggpjZP PfHRN \n\t\t\t\t\n\t\t\t\t\n\t\t\t",
+      "scope": null,
+      "text": "Rating"
+    }
+  ]
+}

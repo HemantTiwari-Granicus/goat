@@ -1,0 +1,30 @@
+h3. Setup
+
+Draft PR: https://github.com/simpleviewinc/sv-mosaic/pull/1005
+Branch: MOS-1911-nav-label-budget
+{code}pnpm install --frozen-lockfile
+pnpm --filter @simpleview/sv-mosaic build:esm
+pnpm --filter @simpleview/sv-mosaic-storybook exec storybook dev -p 10061 --no-open{code}
+
+h3. Steps
+
+# Components/Form -> Playground, Show Sections = 3. Inspect the section sidebar: its nav has aria-label="Form sections" and appears as a navigation landmark named Form sections in the accessibility tree.
+# With VoiceOver/Safari, navigate by landmarks. Expect Form sections to distinguish this sidebar from application navigation. Native Safari 27 / VoiceOver 10 AppleScript traversal confirmed baseline "navigation" and candidate "Form sections navigation", with matching VoiceOver cursor text.
+# Focus a section button and press Enter. It still activates the section.
+# Set Show Sections = 1: the sidebar is absent.
+
+h3. Regression
+
+* Standalone SideNav accepts an optional custom label; a consumer-supplied Account sections name is covered by a unit regression.
+* Omitting label retains the existing standalone behavior. Consumers with multiple navigation landmarks should supply distinct labels.
+* This change does not address the separate Form section heading-focus ticket MOS-1913.
+
+h3. Tests
+
+726 unit tests passed, 18 skipped, including lint and type quality checks. ESM build and diff hygiene passed. Chromium and WebKit target assertions passed; browser checks covered section activation and the one-section/omitted-label cases.
+GOAT reproduced the unnamed baseline and observed the named candidate, but whole-ticket acceptance remains PARTIAL: seven persistent ambiguous color-contrast results and a missing acceptance manifest remain. This is sampled native evidence, not whole-ticket QE sign-off.
+One Codex GPT-5.6 Luna call: estimated $0.0301 standard / $0.0572 conservative long-context. Estimates exclude operator-session and historical usage; not measured billing.
+
+h3. Highest risk
+
+Multiple Form instances use the same default name. Consumers needing distinct landmarks should review their context. The sampled native landmark check passed; broader application-context review remains with QE.

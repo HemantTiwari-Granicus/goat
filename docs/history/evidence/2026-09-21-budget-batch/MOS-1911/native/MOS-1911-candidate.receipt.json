@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 2,
+  "kind": "native-voiceover-receipt",
+  "artifactRef": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-21-budget-batch/MOS-1911/native/MOS-1911-candidate.raw.json",
+  "artifactSha256": "2a7d34145d5bb144c1f5c14304ad3c80e9849038bbea2988dbd3ff732e291ab7",
+  "observation": {
+    "schemaVersion": 1,
+    "kind": "native-voiceover-capture",
+    "session": {
+      "id": "budget-batch-2026-09-21"
+    },
+    "identity": {
+      "supplied": {
+        "url": "http://localhost:10061/iframe.html?id=components-form--playground&viewMode=story&args=showSections:3",
+        "fixture": "components-form--playground",
+        "candidateCommit": "e6c2b0ddf8f21537212fe12155f26bbf31d71066",
+        "buildFingerprint": "2f26096326987f1497fb39b17fe778d05e94e400500776e79907ef552b6ad196",
+        "requirementHash": "eeea9c9284808ec0acfad18d4219d54998575925ae21f77a6f9f51e4274253c5",
+        "inputSource": "Safari with native AppleScript VoiceOver action"
+      },
+      "measured": {
+        "safariUrl": ""
+      }
+    },
+    "environment": {
+      "measured": {
+        "os": "",
+        "safari": "",
+        "voiceOver": ""
+      }
+    },
+    "capture": {
+      "id": "MOS-1911-candidate",
+      "sequence": 1,
+      "capturedAt": "2026-09-21T14:02:47Z",
+      "phase": "natural-action",
+      "action": "move-right",
+      "expectedCursorToken": "Form sections",
+      "before": {
+        "phrase": "",
+        "cursorText": "",
+        "cursorBounds": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "after": {
+        "phrase": "",
+        "cursorText": "",
+        "cursorBounds": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "error": "VoiceOver is not running"
+  }
+}

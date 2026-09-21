@@ -1,0 +1,11 @@
+{
+  "providerId": "codex-cli",
+  "model": "gpt-5.6-luna",
+  "maxFixCalls": 1,
+  "identity": {
+    "binary": "codex",
+    "absolutePath": "/opt/homebrew/Caskroom/codex/0.154.0/bin/codex",
+    "version": "codex-cli 0.154.0",
+    "capturedAt": "2026-09-21T13:48:20.932Z"
+  }
+}

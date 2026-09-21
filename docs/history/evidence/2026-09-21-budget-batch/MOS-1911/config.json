@@ -1,0 +1,11 @@
+{
+  "key": "pattern:navigation-landmark-name",
+  "params": {
+    "navigation": "nav",
+    "name": "Form sections"
+  },
+  "story": "components-form--playground",
+  "args": "showSections:3",
+  "target": "nav",
+  "contract": "Add optional SideNav label prop and forward to the nav accessible name; Form supplies Form sections. Existing consumers without a label must remain compatible. Cover direct SideNav supplied/omitted labels and Form section-nav naming; keep navigation, collapse, modifiers, styles and no-nav configurations unchanged. Do not change the story just to pass. Exact nav name is the narrow oracle; screen-reader announcements and other caller scenarios remain separate."
+}

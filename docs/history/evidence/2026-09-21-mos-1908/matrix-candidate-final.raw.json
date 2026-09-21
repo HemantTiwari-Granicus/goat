@@ -1,0 +1,170 @@
+[
+  {
+    "args": [
+      "open",
+      "http://localhost:10051/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story"
+    ],
+    "stdout": "page:\n  title: formfields-formfieldmatrix--playground\n  url: \"http://localhost:10051/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story\"\n  refs: 1\nsnapshot:\nuid=g26:26_0 RootWebArea \"formfields-formfieldmatrix--playground\" url=\"http://localhost:10051/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story\"\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,1600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "snapshot"
+    ],
+    "stdout": "page:\n  title: formfields-formfieldmatrix--playground\n  refs: 10\nsnapshot:\nuid=g27:26_0 RootWebArea \"formfields-formfieldmatrix--playground\" url=\"http://localhost:10051/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story\"\n  uid=g27:27_0 form \"Matrix Field\"\n    uid=g27:27_1 form\n      uid=g27:27_2 heading \"Matrix Field\" level=\"1\"\n      uid=g27:27_3 button \"Cancel\"\n      uid=g27:27_4 button \"Save\"\n      uid=g27:27_5 StaticText \"Label\"\n      uid=g27:27_6 button \"Add\" description=\"Instruction text\"\n      uid=g27:27_7 StaticText \"Helper text\"\n      uid=g27:27_8 StaticText \"Instruction text\"\nhelp[3]:\n  Run `chrome-devtools-axi click @g27:27_3` to click the \"Cancel\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "click",
+      "@g27:27_6"
+    ],
+    "stdout": "page:\n  title: formfields-formfieldmatrix--playground\n  refs: 4\nsnapshot:\nuid=g28:26_0 RootWebArea \"formfields-formfieldmatrix--playground\" url=\"http://localhost:10051/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story\"\n  uid=g28:28_0 generic\n  uid=g28:28_1 dialog focusable focused modal\n  uid=g28:28_2 generic\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open');const a=document.activeElement;return {heading:p?.querySelector('h1,h2')?.textContent,headingFocused:!!p && a===p.querySelector('h1,h2'),activeTag:a?.tagName,activeLabel:a?.getAttribute('aria-label'),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal'),count:document.querySelectorAll('.MuiDrawer-paper').length}; }"
+    ],
+    "stdout": "result: \"{\\\"heading\\\":\\\"Drawer Form\\\",\\\"headingFocused\\\":true,\\\"activeTag\\\":\\\"H1\\\",\\\"activeLabel\\\":null,\\\"role\\\":\\\"dialog\\\",\\\"modal\\\":\\\"true\\\",\\\"count\\\":1}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "press",
+      "Tab"
+    ],
+    "stdout": "page:\n  title: formfields-formfieldmatrix--playground\n  refs: 14\nsnapshot:\nuid=g29:26_0 RootWebArea \"formfields-formfieldmatrix--playground\" url=\"http://localhost:10051/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story\"\n  uid=g29:28_0 generic\n  uid=g29:28_1 dialog modal\n    uid=g29:29_0 form \"Drawer Form\"\n      uid=g29:29_1 form\n        uid=g29:29_2 button \"Go back\"\n        uid=g29:29_3 heading \"Drawer Form\" level=\"1\"\n        uid=g29:29_4 button \"Cancel\" focusable focused\n        uid=g29:29_5 button \"Save\"\n        uid=g29:29_6 StaticText \"Title\"\n        uid=g29:29_7 textbox \"Title\"\n        uid=g29:29_8 StaticText \"Description\"\n        uid=g29:29_9 textbox \"Description\"\n  uid=g29:28_2 generic\nhelp[4]:\n  Run `chrome-devtools-axi fill @g29:29_7 \"text\"` to fill the \"Title\" field\n  Run `chrome-devtools-axi click @g29:29_2` to click the \"Go back\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open');const a=document.activeElement;return {heading:p?.querySelector('h1,h2')?.textContent,headingFocused:!!p && a===p.querySelector('h1,h2'),activeTag:a?.tagName,activeLabel:a?.getAttribute('aria-label'),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal'),count:document.querySelectorAll('.MuiDrawer-paper').length}; }"
+    ],
+    "stdout": "result: \"{\\\"heading\\\":\\\"Drawer Form\\\",\\\"headingFocused\\\":false,\\\"activeTag\\\":\\\"BUTTON\\\",\\\"activeLabel\\\":\\\"Cancel\\\",\\\"role\\\":\\\"dialog\\\",\\\"modal\\\":\\\"true\\\",\\\"count\\\":1}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "snapshot"
+    ],
+    "stdout": "page:\n  title: formfields-formfieldmatrix--playground\n  refs: 14\nsnapshot:\nuid=g30:26_0 RootWebArea \"formfields-formfieldmatrix--playground\" url=\"http://localhost:10051/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story\"\n  uid=g30:28_0 generic\n  uid=g30:28_1 dialog modal\n    uid=g30:29_0 form \"Drawer Form\"\n      uid=g30:29_1 form\n        uid=g30:29_2 button \"Go back\"\n        uid=g30:29_3 heading \"Drawer Form\" level=\"1\"\n        uid=g30:29_4 button \"Cancel\" focusable focused\n        uid=g30:29_5 button \"Save\"\n        uid=g30:29_6 StaticText \"Title\"\n        uid=g30:29_7 textbox \"Title\"\n        uid=g30:29_8 StaticText \"Description\"\n        uid=g30:29_9 textbox \"Description\"\n  uid=g30:28_2 generic\nhelp[4]:\n  Run `chrome-devtools-axi fill @g30:29_7 \"text\"` to fill the \"Title\" field\n  Run `chrome-devtools-axi click @g30:29_2` to click the \"Go back\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "click",
+      "@g30:29_4"
+    ],
+    "stdout": "page:\n  title: formfields-formfieldmatrix--playground\n  refs: 10\nsnapshot:\nuid=g31:26_0 RootWebArea \"formfields-formfieldmatrix--playground\" url=\"http://localhost:10051/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story\"\n  uid=g31:31_0 form \"Matrix Field\"\n    uid=g31:31_1 form\n      uid=g31:31_2 heading \"Matrix Field\" level=\"1\"\n      uid=g31:31_3 button \"Cancel\"\n      uid=g31:31_4 button \"Save\"\n      uid=g31:31_5 StaticText \"Label\"\n      uid=g31:31_6 button \"Add\" description=\"Instruction text\" focusable focused\n      uid=g31:31_7 StaticText \"Helper text\"\n      uid=g31:31_8 StaticText \"Instruction text\"\nhelp[3]:\n  Run `chrome-devtools-axi click @g31:31_3` to click the \"Cancel\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open');const a=document.activeElement;return {heading:p?.querySelector('h1,h2')?.textContent,headingFocused:!!p && a===p.querySelector('h1,h2'),activeTag:a?.tagName,activeLabel:a?.getAttribute('aria-label'),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal'),count:document.querySelectorAll('.MuiDrawer-paper').length}; }"
+    ],
+    "stdout": "result: \"{\\\"headingFocused\\\":false,\\\"activeTag\\\":\\\"BUTTON\\\",\\\"activeLabel\\\":\\\"Add\\\",\\\"count\\\":0}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "press",
+      "Enter"
+    ],
+    "stdout": "page:\n  title: formfields-formfieldmatrix--playground\n  refs: 4\nsnapshot:\nuid=g32:26_0 RootWebArea \"formfields-formfieldmatrix--playground\" url=\"http://localhost:10051/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story\"\n  uid=g32:32_0 generic\n  uid=g32:32_1 dialog focusable focused modal\n  uid=g32:32_2 generic\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open');const a=document.activeElement;return {heading:p?.querySelector('h1,h2')?.textContent,headingFocused:!!p && a===p.querySelector('h1,h2'),activeTag:a?.tagName,activeLabel:a?.getAttribute('aria-label'),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal'),count:document.querySelectorAll('.MuiDrawer-paper').length}; }"
+    ],
+    "stdout": "result: \"{\\\"heading\\\":\\\"Drawer Form\\\",\\\"headingFocused\\\":true,\\\"activeTag\\\":\\\"H1\\\",\\\"activeLabel\\\":null,\\\"role\\\":\\\"dialog\\\",\\\"modal\\\":\\\"true\\\",\\\"count\\\":1}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "snapshot"
+    ],
+    "stdout": "page:\n  title: formfields-formfieldmatrix--playground\n  refs: 14\nsnapshot:\nuid=g33:26_0 RootWebArea \"formfields-formfieldmatrix--playground\" url=\"http://localhost:10051/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story\"\n  uid=g33:32_0 generic\n  uid=g33:32_1 dialog modal\n    uid=g33:33_0 form \"Drawer Form\"\n      uid=g33:33_1 form\n        uid=g33:33_2 button \"Go back\"\n        uid=g33:33_3 heading \"Drawer Form\" focusable focused level=\"1\"\n        uid=g33:33_4 button \"Cancel\"\n        uid=g33:33_5 button \"Save\"\n        uid=g33:33_6 StaticText \"Title\"\n        uid=g33:33_7 textbox \"Title\"\n        uid=g33:33_8 StaticText \"Description\"\n        uid=g33:33_9 textbox \"Description\"\n  uid=g33:32_2 generic\nhelp[4]:\n  Run `chrome-devtools-axi fill @g33:33_7 \"text\"` to fill the \"Title\" field\n  Run `chrome-devtools-axi click @g33:33_2` to click the \"Go back\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "click",
+      "@g33:33_4"
+    ],
+    "stdout": "page:\n  title: formfields-formfieldmatrix--playground\n  refs: 10\nsnapshot:\nuid=g34:26_0 RootWebArea \"formfields-formfieldmatrix--playground\" url=\"http://localhost:10051/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story\"\n  uid=g34:34_0 form \"Matrix Field\"\n    uid=g34:34_1 form\n      uid=g34:34_2 heading \"Matrix Field\" level=\"1\"\n      uid=g34:34_3 button \"Cancel\"\n      uid=g34:34_4 button \"Save\"\n      uid=g34:34_5 StaticText \"Label\"\n      uid=g34:34_6 button \"Add\" description=\"Instruction text\" focusable focused\n      uid=g34:34_7 StaticText \"Helper text\"\n      uid=g34:34_8 StaticText \"Instruction text\"\nhelp[3]:\n  Run `chrome-devtools-axi click @g34:34_3` to click the \"Cancel\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,600)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => { const p=document.querySelector('.MuiDrawer-paper.open');const a=document.activeElement;return {heading:p?.querySelector('h1,h2')?.textContent,headingFocused:!!p && a===p.querySelector('h1,h2'),activeTag:a?.tagName,activeLabel:a?.getAttribute('aria-label'),role:p?.getAttribute('role'),modal:p?.getAttribute('aria-modal'),count:document.querySelectorAll('.MuiDrawer-paper').length}; }"
+    ],
+    "stdout": "result: \"{\\\"headingFocused\\\":false,\\\"activeTag\\\":\\\"BUTTON\\\",\\\"activeLabel\\\":\\\"Add\\\",\\\"count\\\":0}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  }
+]

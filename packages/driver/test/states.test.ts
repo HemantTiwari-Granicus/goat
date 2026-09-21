@@ -121,11 +121,11 @@ describe('the ARCHITECTURE §6 state machine', () => {
     }
   });
 
-  it('measures the table: 35 edges over 11 states', () => {
+  it('measures the table: 36 edges over 11 states', () => {
     // 35 includes the started-call fixer cap (`fix-call-cap-hit`), which is
     // distinct from the completed-iteration cap and fails closed after a
     // cancelled or failed provider invocation.
-    expect(TRANSITIONS.length).toBe(35);
+    expect(TRANSITIONS.length).toBe(36);
     const froms = new Set<TicketState>(TRANSITIONS.map((e) => e.from));
     expect(froms.size).toBe(9);
   });

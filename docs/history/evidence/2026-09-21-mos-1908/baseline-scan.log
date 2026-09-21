@@ -1,0 +1,2 @@
+baseline primary FAIL opens[fail]: focus is on div
+baseline open PASS dialog-semantics[pass]: 1 element(s) matched .MuiDrawer-paper and satisfied every asserted attribute

@@ -1,0 +1,24 @@
+issue:
+  key: MOS-1909
+  title: "DataView selection checkboxes have no accessible name and column headers are missing scope attributes (WCAG 4.1.2, 1.3.1)"
+  status: Ready
+  type: Story
+  project: MOS
+  assignee: unassigned
+  reporter: Anthony Glazebrook
+  priority: High
+  updated: 2026-08-31
+  comments: 2
+  labels: apex-wcag-blocker
+  description: "The DataView component renders select-all and per-row selection checkboxes without an accessible name, and its table column headers lack scope=\"col\" attributes. Screen reader users cannot identify what the checkboxes are for, and cannot programmatically associate data cells with their column headers.\n\nWhen a screen reader encounters the select-all or row-selection checkbox it announces only \"checkbox\" with no context. When navigating table cells the screen reader cannot reliably announce the column header for each cell because no programmatic association exists.\n\nFix 1 — Checkbox accessible names (WCAG 4.1.2 Name, Role, Value — Level A):\n- DataViewTHead.tsx: add inputProps={{ \"aria-label\": \"Select all rows\" }} to the select-all <Checkbox>.\n- DataViewTr.tsx: add inputProps={{ \"aria-label\": \"Select row\" }} (or aria-labelledby referencing a row identifier) to the per-row <Checkbox>.\n- DataViewActionsRow.tsx: the select-all checkbox rendered in grid display mode needs the same treatment.\n\nFix 2 — Table column header scope (WCAG 1.3.1 Info and Relationships — Level A):\n- DataViewTHead.tsx: add scope=\"col\" to every rendered <th> for data columns and the bulk-select column header.\n\nScope: Affects every DataView instance in list display mode across the entire application. The grid display mode (DataViewDisplayGrid) does not use a <table> element so scope is not applicable there, but its selection checkbox has the same missing label issue and is covered by Fix 1 above.\n\nReference: DMSMVR-4202"
+recent_comments[2]{author,created,body}:
+  Shri GOPAL SHAH,2026-08-31,"*Backlog refinement — 2026-08-31 — Apex WCAG blocker batch*\n\n*Sequence position:* 5 of 7 — DataView bundle with MOS-1907 (5 pts combined).\n\n*Unblocks:* Contributes to DMSMVR-4202 (DEFINITION). That Apex ticket needs BOTH this and MOS-1850. MOS-1850 is already at Review Ready, but finishing it alone does not release DMSMVR-4202.\n\n*Sequencing / conflicts:* TWO OVERLAPS, both now linked as relates to"
+  Shri GOPAL SHAH,2026-08-31,"*Refinement follow-up — source verification against sv-mosaic 46.1.0*\n\nChecked against the TypeScript source at {{containers/sv-mosaic/packages/mosaic}} in the sv-kubernetes checkout (version 46.1.0, the version Apex pins). Note for anyone following the ticket body: the {{containers/mosaic/}} path quoted in some descriptions does not exist; the real root is {{containers/sv-mosaic/packages/mosaic/s"
+links[6]{id,type,direction,key,summary,status}:
+  "1870657",blocks,outward,DMSMVR-4202,"[High] Screen Reader - Accounts",DEFINITION
+  "1870656",mentions,outward,DMSMVR-4202,"[High] Screen Reader - Accounts",DEFINITION
+  "1878835",is mentioned by,inward,MOS-1721,Improve Accessibility of Mosaic UI components,DEFINITION
+  "2119326",is mentioned by,inward,MOS-1912,"DataViewTr: add aria-selected to <tr> when row is checked to fix WCAG SC 4.1.2",In Progress
+  "2119103",relates to,outward,MOS-1907,"DataView: remove aria-label from <td> cells and add scope=\"col\" to <th> headers to fix WCAG SC 1.3.1 duplicate column name announcement",Ready
+  "2119104",relates to,outward,MOS-1850,FormFieldCheckbox component has accessibility issues,In QA
+help[3]: "Run `atl-axi issue update MOS-1909 --summary \"...\"`","Run `atl-axi issue comment MOS-1909 --text \"...\"`",Run `atl-axi issue transitions MOS-1909`

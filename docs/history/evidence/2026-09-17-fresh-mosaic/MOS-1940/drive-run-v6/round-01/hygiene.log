@@ -1,0 +1,10 @@
+diff hygiene — 7 file(s) changed (7 source), bf402e0e7c023d0a5e1a820635d3337e3c7c5f96...HEAD
+
+ok    line endings — all 7 file(s) match bf402e0e7c023d0a5e1a820635d3337e3c7c5f96
+ok    diff size — 220/12, 1.01x the whitespace-ignoring size
+ok    stray artifacts — none of the 1 added file(s) is a backup, patch or OS artifact
+ok    comments — 0 added comment line(s), threshold 8
+ok    disabled code — no added line looks like commented-out code
+ok    deprecations — no added line uses a deprecated name (184 names from 4 package(s): react, @testing-library/react, @mui/material, styled-components) — styled-components reached only through a local re-export (9 hop file(s) read)
+
+PASSED — no blocking hygiene finding. Warnings above still want a human.

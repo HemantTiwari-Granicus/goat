@@ -57,7 +57,7 @@ describe('running an arm', () => {
       expect(Object.keys(p)).toEqual(expect.arrayContaining(['key', 'params', 'abstained', 'reason']));
     }
     expect(written['DEMO-1']).toMatchObject({ key: 'pattern:composite-arrow-traversal', abstained: false });
-    expect(written['DEMO-2']).toMatchObject({ key: null, abstained: true });
+    expect(written['DEMO-2']).toMatchObject({ key: null, requirements: [], abstained: true });
 
     const meta = JSON.parse(await readFile(join(dir, 'out', 'baseline.meta.json'), 'utf8')) as Record<string, unknown>;
     expect(meta['arm']).toBe('baseline-keyword');
@@ -70,13 +70,13 @@ describe('ingesting answers produced elsewhere', () => {
   it('puts a host or subagent answer through the same validator', async () => {
     await writeFile(
       join(dir, 'answers', 'DEMO-1.json'),
-      JSON.stringify({ key: 'pattern:composite-arrow-traversal', params: { composite: 'the main navigation' }, abstained: false, reason: null }),
+      JSON.stringify({ key: 'pattern:composite-arrow-traversal', params: { composite: 'the main navigation' }, requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false, reason: null }),
     );
     // A hallucinated key, and an answer that abstains correctly.
-    await writeFile(join(dir, 'answers', 'DEMO-2.json'), JSON.stringify({ key: 'act:9999zz', params: {}, abstained: false, reason: null }));
+    await writeFile(join(dir, 'answers', 'DEMO-2.json'), JSON.stringify({ key: 'act:9999zz', params: {}, requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false, reason: null }));
     await writeFile(
       join(dir, 'answers', 'DEMO-3.json'),
-      JSON.stringify({ key: 'abstain:no-key', params: {}, abstained: true, reason: 'focus indicator contrast is 1.4.11' }),
+      JSON.stringify({ key: 'abstain:no-key', params: {}, requirements: [], abstained: true, reason: 'focus indicator contrast is 1.4.11' }),
     );
 
     const run = await runFromAnswers({ arm: 'model-subagent', answersDir: join(dir, 'answers'), condition: 'full' });

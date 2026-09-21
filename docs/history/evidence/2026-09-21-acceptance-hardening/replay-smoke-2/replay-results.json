@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "method": "host-test/jsdom/actual-historical-components",
+  "nativeReader": "unmeasured",
+  "targetRepo": "/Users/Shared/sv-kubernetes/containers/sv-mosaic",
+  "scratch": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6",
+  "runs": [
+    {
+      "pr": 1002,
+      "ticket": "MOS-1929",
+      "phase": "corrected",
+      "revision": "8fa0a3596f544aa596def8a20eb63cd755885458",
+      "sourceTree": "2cd7169b646c3086dcbdb0cf447278b1cb250e9d",
+      "sourceFingerprint": "5e198181bb135ad47396a4cbe0f030620d3adceec6525bb8eabe2919ddd1d3f1",
+      "lockfileSha256": "ca0ba4baaa491cd26152f23c30d656059d9608bc9905514ce0c6e7df4ca71a46",
+      "recipeIdentity": "c7b3125d7c7e1d1549be3db5d9e245b84dad14af1f2aebfb47a01975574b7109",
+      "testSourceRevision": "8fa0a3596f544aa596def8a20eb63cd755885458",
+      "tests": [
+        {
+          "path": "components/Dialog/Dialog.test.tsx",
+          "sha256": "686c869f64e1fbcf5fc4a3333ccd3395846168de655d5d0eb31c0f5872e49b4e"
+        },
+        {
+          "path": "components/Form/Form.dialog.test.tsx",
+          "sha256": "e56ec3bff89cf1284a77170a9f49a387f0c77a683f4420c007b804d4af5b05ae"
+        },
+        {
+          "path": "components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "sha256": "4232d240ef0ff6a0ad0a85d9093599283eabf82483e0dc671e3675a2de692dc4"
+        },
+        {
+          "path": "components/Field/FormFieldMapCoordinates/MapCoordinates.test.tsx",
+          "sha256": "fec71c5b3c5b5ed9beea003e6d18b6a10e619d190edef9c4ed908d1fcca4a54d"
+        }
+      ],
+      "expected": "PASS",
+      "start": "2026-09-21T09:39:11.039Z",
+      "finish": "2026-09-21T09:39:17.462Z",
+      "exitCode": 0,
+      "verdict": "PASS",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 25,
+      "assertions": [
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Dialog/Dialog.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Dialog should render the dialog title and content",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Dialog/Dialog.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Dialog should render a list of buttons",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Dialog/Dialog.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Dialog should call onClose when the Escape key is pressed",
+          "status": "passed",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Dialog/Dialog.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Dialog should close and return focus to the invoker when Escape is pressed",
+          "status": "passed",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Form/Form.dialog.test.tsx",
+          "name": "Form unsaved changes dialog treats Escape as cancel",
+          "status": "passed",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress should render the address form field",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress should transform a non array address object into an array containing the object",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress should default type allowances to 1 of each if no type limits are provided",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress should allow up to the number of amounts per type for each type if provided",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress should allow up to the number of amounts of a specific type if provided",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress should not display redundant checkboxes if the input settings mean only one type is allowed",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress should allow varied amounts of specified address types",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress should allow specific types to be limited and default the rest to amounts per type",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress should fire the on change handler when a remove button is clicked with the corresponding address removed",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress should doing nothing except close the dialog when a remove confirmation is cancelled",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress should cancel address removal with Escape and restore focus",
+          "status": "passed",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress should fire the on change handler with correctly updated addresses",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress should fire the on blur handler when an address is removed",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress should prompt the user when they attempt to exit if unsaved changes have been made and close drawer if confirmed",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress should prevent the drawer from closing if the user cancels the close confirmation prompt",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress should close the drawer when the user saves",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress should fire the on blur handler when the user saves",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress should close the drawer immediately if the user cancels with no changes",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress should fire the on blur handler when the user cancels",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx",
+          "name": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress should render the skeleton components if skeleton is truthy",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldMapCoordinates/MapCoordinates.test.tsx",
+          "name": "MapCoordinates component without an address it should display the google maps elements",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldMapCoordinates/MapCoordinates.test.tsx",
+          "name": "MapCoordinates component without an address should remove the saved coordinates",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldMapCoordinates/MapCoordinates.test.tsx",
+          "name": "MapCoordinates component without an address should cancel coordinate removal with Escape and restore focus",
+          "status": "passed",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldMapCoordinates/MapCoordinates.test.tsx",
+          "name": "MapCoordinates component without an address should edit the saved coordinates",
+          "status": "skipped",
+          "failures": []
+        },
+        {
+          "file": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-MnLFc6/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldMapCoordinates/MapCoordinates.test.tsx",
+          "name": "MapCoordinates component without an address should reset coordinates",
+          "status": "skipped",
+          "failures": []
+        }
+      ],
+      "log": "pr1002-corrected.log",
+      "report": "pr1002-corrected.vitest.json"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+Intra-family browser Escape gate review — 2026-09-17
+
+VERDICT: APPROVE for MOS-1940 target-fixer authorization, subject to the existing full-gate bar.
+
+Focused command:
+  pnpm --filter @wcag-bot/a11y-verify exec vitest run test/escape-parent.test.ts
+Result: exit 0; 14 tests passed across Chromium and WebKit.
+
+Reviewed implementation:
+  behavior.ts:711-824 — escape-navigates-parent
+  behavior.ts:726-734 checks only the root invoker in the closed state, allowing a conditionally unmounted flyout.
+  behavior.ts:748-773 resolves panel, child invoker, and parent marker after root activation, then resolves panel and child marker after child activation.
+  behavior.ts:775-803 rejects disappearance/double matches, verifies panel and marker containment, normalized parent/child text, child-state removal, exact focused destination, and normalized destination text.
+  behavior.ts:811-824 resets and repeats the complete interaction.
+
+Public contract wiring is complete: behavior-params.ts:217-227, gate0/patterns.ts:251-275, and the inference catalogue require parentText, childText, and destinationText. Same-selector marker reuse is explicitly supported and keyed by text transition.
+
+The updated fixture dynamically mounts/removes the flyout at root activation and mutates the same parent marker from Sitemap to Primary, exercising the real conditional-mount and title-reuse shape. Tests cover dismissal, no-op, wrong parent text, missing invoker, outside parent marker, and wrong panel, on both engines.
+
+No remaining browser-gate blocker was found in this review. The scenario remains a bounded browser observation and does not claim native VoiceOver or QE evidence.

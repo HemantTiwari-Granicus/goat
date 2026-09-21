@@ -1,0 +1,2 @@
+captured_at_utc=2026-09-17T08:37:08Z
+command=pnpm exec wcag --help

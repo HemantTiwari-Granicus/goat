@@ -1,0 +1,41 @@
+captured_at=2026-09-17T09:17:34Z
+target=/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-fix
+checkpoint=/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-ledger-v2/drive-runs/MOS-1940/round-01/checkpoint-slots.fixJob.diff.patch
+commit 9bc07408aa5b22d505e792a7adc9efe3dcbac8b2
+Author:     wcag-bot <wcag-bot@invalid>
+AuthorDate: Thu Sep 17 14:40:26 2026 +0530
+Commit:     wcag-bot <wcag-bot@invalid>
+CommitDate: Thu Sep 17 14:40:26 2026 +0530
+
+    MOS-1940 round 1
+    
+    (the seat was stopped by the wall clock before it reported)
+    
+    accepted-key: pattern:escape-navigates-parent
+    baseline-ref: bf402e0e7c023d0a5e1a820635d3337e3c7c5f96
+    provider: codex-cli
+    model: gpt-5.6-terra
+commit 9bc07408aa5b22d505e792a7adc9efe3dcbac8b2
+Author:     wcag-bot <wcag-bot@invalid>
+AuthorDate: Thu Sep 17 14:40:26 2026 +0530
+Commit:     wcag-bot <wcag-bot@invalid>
+CommitDate: Thu Sep 17 14:40:26 2026 +0530
+
+    MOS-1940 round 1
+    
+    (the seat was stopped by the wall clock before it reported)
+    
+    accepted-key: pattern:escape-navigates-parent
+    baseline-ref: bf402e0e7c023d0a5e1a820635d3337e3c7c5f96
+    provider: codex-cli
+    model: gpt-5.6-terra
+
+ .../src/components/MainMenu/MainMenuContext.tsx    |  1 +
+ .../src/components/MainMenu/MainMenuItem.tsx       |  3 +-
+ .../src/components/MainMenu/MainMenuPrimary.tsx    | 44 +++++++++++++++++++---
+ .../src/components/MainMenu/MainMenuTypes.ts       |  1 +
+ 4 files changed, 43 insertions(+), 6 deletions(-)
+3ed8c9d8ddbb8a94560824ad4de4b13f64d75b05f38c88a8660bc5eeb6641b92  /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-ledger-v2/drive-runs/MOS-1940/round-01/checkpoint-slots.fixJob.diff.patch
+error: corrupt patch at /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-ledger-v2/drive-runs/MOS-1940/round-01/checkpoint-slots.fixJob.diff.patch:139
+git_apply_check_exit=128
+c9fe8c73e46972a4ef548a4a7a90707c587dbc077d4124d04fdc138b17477401  /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/round-01-machine-commit.patch

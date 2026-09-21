@@ -1,0 +1,224 @@
+{
+  "baseline": {
+    "verdict": "FAIL",
+    "specId": "0376cb3eb545879ea1d36cec6eb5671a",
+    "verifierVersion": "oracle-d9edb741d641",
+    "target": [
+      {
+        "assertionId": "opens",
+        "status": "fail",
+        "expected": "focus moves to .MuiDrawer-paper h1 after opening",
+        "actual": "focus is on div",
+        "nodes": [
+          {
+            "selector": ".MuiDrawer-paper"
+          },
+          {
+            "selector": ".MuiDrawer-paper h1"
+          }
+        ]
+      }
+    ],
+    "regression": {
+      "measured": false,
+      "newViolations": [],
+      "axTreeDiff": [],
+      "visualDiff": [],
+      "unitTests": "skipped",
+      "unresolvedIncomplete": [],
+      "baselineLimitations": []
+    },
+    "gates": {
+      "G1": {
+        "gate": "G1",
+        "status": "skipped",
+        "assertions": [],
+        "durationMs": 0,
+        "detail": {
+          "reason": "no assertions of a kind this gate can decide"
+        }
+      },
+      "G2a": {
+        "gate": "G2a",
+        "status": "skipped",
+        "assertions": [],
+        "durationMs": 0,
+        "detail": {
+          "reason": "no assertions of a kind this gate can decide"
+        }
+      },
+      "G2b": {
+        "gate": "G2b",
+        "status": "skipped",
+        "assertions": [],
+        "durationMs": 0,
+        "detail": {
+          "reason": "no assertions of a kind this gate can decide"
+        }
+      },
+      "G8": {
+        "gate": "G8",
+        "status": "skipped",
+        "assertions": [],
+        "durationMs": 0,
+        "detail": {
+          "reason": "no assertions of a kind this gate can decide"
+        }
+      },
+      "G7": {
+        "gate": "G7",
+        "status": "skipped",
+        "assertions": [],
+        "durationMs": 0,
+        "detail": {
+          "reason": "no assertions of a kind this gate can decide"
+        }
+      },
+      "G4": {
+        "gate": "G4",
+        "status": "skipped",
+        "assertions": [],
+        "durationMs": 0,
+        "detail": {
+          "reason": "no assertions of a kind this gate can decide"
+        }
+      },
+      "G6": {
+        "gate": "G6",
+        "status": "fail",
+        "assertions": [
+          {
+            "assertionId": "opens",
+            "status": "fail",
+            "expected": "focus moves to .MuiDrawer-paper h1 after opening",
+            "actual": "focus is on div",
+            "nodes": [
+              {
+                "selector": ".MuiDrawer-paper"
+              },
+              {
+                "selector": ".MuiDrawer-paper h1"
+              }
+            ]
+          }
+        ],
+        "durationMs": 750
+      },
+      "G3": {
+        "gate": "G3",
+        "status": "skipped",
+        "assertions": [],
+        "durationMs": 0,
+        "detail": {
+          "reason": "no assertions of a kind this gate can decide"
+        }
+      }
+    },
+    "reasons": [
+      "assertion opens failed: expected \"focus moves to .MuiDrawer-paper h1 after opening\", got \"focus is on div\""
+    ],
+    "durationMs": 752
+  },
+  "candidate": {
+    "verdict": "INCONCLUSIVE",
+    "specId": "54825360c653ae33cd21bad68f10303e",
+    "verifierVersion": "oracle-d9edb741d641",
+    "target": [
+      {
+        "assertionId": "opens",
+        "status": "pass",
+        "actual": "focus moved to exact destination .MuiDrawer-paper h1"
+      }
+    ],
+    "regression": {
+      "measured": false,
+      "newViolations": [],
+      "axTreeDiff": [],
+      "visualDiff": [],
+      "unitTests": "skipped",
+      "unresolvedIncomplete": [],
+      "baselineLimitations": []
+    },
+    "gates": {
+      "G1": {
+        "gate": "G1",
+        "status": "skipped",
+        "assertions": [],
+        "durationMs": 0,
+        "detail": {
+          "reason": "no assertions of a kind this gate can decide"
+        }
+      },
+      "G2a": {
+        "gate": "G2a",
+        "status": "skipped",
+        "assertions": [],
+        "durationMs": 0,
+        "detail": {
+          "reason": "no assertions of a kind this gate can decide"
+        }
+      },
+      "G2b": {
+        "gate": "G2b",
+        "status": "skipped",
+        "assertions": [],
+        "durationMs": 0,
+        "detail": {
+          "reason": "no assertions of a kind this gate can decide"
+        }
+      },
+      "G8": {
+        "gate": "G8",
+        "status": "skipped",
+        "assertions": [],
+        "durationMs": 0,
+        "detail": {
+          "reason": "no assertions of a kind this gate can decide"
+        }
+      },
+      "G7": {
+        "gate": "G7",
+        "status": "skipped",
+        "assertions": [],
+        "durationMs": 0,
+        "detail": {
+          "reason": "no assertions of a kind this gate can decide"
+        }
+      },
+      "G4": {
+        "gate": "G4",
+        "status": "skipped",
+        "assertions": [],
+        "durationMs": 0,
+        "detail": {
+          "reason": "no assertions of a kind this gate can decide"
+        }
+      },
+      "G6": {
+        "gate": "G6",
+        "status": "pass",
+        "assertions": [
+          {
+            "assertionId": "opens",
+            "status": "pass",
+            "actual": "focus moved to exact destination .MuiDrawer-paper h1"
+          }
+        ],
+        "durationMs": 1250
+      },
+      "G3": {
+        "gate": "G3",
+        "status": "skipped",
+        "assertions": [],
+        "durationMs": 0,
+        "detail": {
+          "reason": "no assertions of a kind this gate can decide"
+        }
+      }
+    },
+    "reasons": [
+      "every assertion passed, but nothing declared whether this run was verifying a patch, and no regression check ran — from silence, \"I forgot to check\" and \"there was nothing to check\" cannot be told apart, so this PASS is withheld. Declare run: 'unpatched' if no patch precedes this run, run: 'patched' plus regression evidence if one does, or waive the check explicitly with acceptUnmeasuredRegression."
+    ],
+    "durationMs": 1250
+  }
+}

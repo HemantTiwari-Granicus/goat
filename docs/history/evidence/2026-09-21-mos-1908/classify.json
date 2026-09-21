@@ -1,0 +1,111 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "requirements": [
+      {
+        "quote": "Screen reader and keyboard focus does not move into the drawer panel when it opens",
+        "covered": true
+      },
+      {
+        "quote": "Add tabIndex={-1} to PaperDiv so the container can always receive programmatic focus.",
+        "covered": false
+      },
+      {
+        "quote": "then focus the first heading (h1, h2) or first focusable element inside the drawer.",
+        "covered": true
+      },
+      {
+        "quote": "If none is present yet (async content still loading), focus the PaperDiv itself so the screen reader at minimum announces entry into the panel.",
+        "covered": false
+      },
+      {
+        "quote": "Confirm the Paper exposes role=\"dialog\" and aria-modal=\"true\" to give the ARIA structure unambiguous modal semantics.",
+        "covered": false
+      }
+    ],
+    "uncoveredRequirements": [
+      "Add tabIndex={-1} to PaperDiv so the container can always receive programmatic focus.",
+      "If none is present yet (async content still loading), focus the PaperDiv itself so the screen reader at minimum announces entry into the panel.",
+      "Confirm the Paper exposes role=\"dialog\" and aria-modal=\"true\" to give the ARIA structure unambiguous modal semantics."
+    ],
+    "key": "pattern:focus-moves-to-destination-on-open",
+    "params": {
+      "trigger": "#storybook-root > .App > button",
+      "region": ".MuiDrawer-paper",
+      "ready": ".MuiDrawer-paper.open h1",
+      "destination": ".MuiDrawer-paper h1"
+    },
+    "abstained": false,
+    "reason": null,
+    "abstainKey": null,
+    "notes": "params bound exactly from separately supplied parameter facts sha256:8dc2b209ba63272ad9c44d249ab6889de3549af3387c8c3544ef6061aa5fa9fc",
+    "parameterOrigin": "parameter-facts",
+    "parameterFactsSha256": "8dc2b209ba63272ad9c44d249ab6889de3549af3387c8c3544ef6061aa5fa9fc"
+  },
+  "attemptsUsed": 1,
+  "accounting": {
+    "kind": "model-calls",
+    "model": "codex",
+    "invocations": 1,
+    "telemetry": {
+      "rawTokens": {
+        "status": "measured",
+        "value": {
+          "inputTokens": 16070,
+          "outputTokens": 602,
+          "cacheReadTokens": 10624,
+          "cacheWriteTokens": 0
+        }
+      },
+      "costUsd": {
+        "status": "unavailable",
+        "value": "unmeasured",
+        "measuredValue": 0,
+        "unmeasuredSegments": 1,
+        "reasons": [
+          "codex CLI JSONL does not publish USD cost"
+        ]
+      }
+    }
+  },
+  "providerIdentity": {
+    "binary": "codex",
+    "absolutePath": "/opt/homebrew/Caskroom/codex/0.154.0/bin/codex",
+    "version": "codex-cli 0.154.0",
+    "capturedAt": "2026-09-21T10:54:24.043Z"
+  },
+  "parameterFacts": {
+    "ticketKey": "MOS-1908",
+    "candidateKey": "pattern:focus-moves-to-destination-on-open",
+    "params": [
+      {
+        "name": "trigger",
+        "kind": "selector",
+        "value": "#storybook-root > .App > button"
+      },
+      {
+        "name": "region",
+        "kind": "selector",
+        "value": ".MuiDrawer-paper"
+      },
+      {
+        "name": "ready",
+        "kind": "selector",
+        "value": ".MuiDrawer-paper.open h1"
+      },
+      {
+        "name": "destination",
+        "kind": "selector",
+        "value": ".MuiDrawer-paper h1"
+      }
+    ],
+    "provenance": {
+      "source": "docs/history/evidence/2026-09-21-mos-1908/selector-observation.txt",
+      "probe": "Chrome live Drawers Playground on pristine bf402e0e7. Add Form opens one drawer; after animation the unique New Form h1 exists, but focus remains on the paper. This key covers exact heading focus only; fallback, lifecycle and reader requirements stay separate.",
+      "observedAt": "2026-09-21T10:54:23.148511+00:00",
+      "evidenceSha256": "8c22aa649fe6cf5a78c952a2f339a640bbfca06e7838a8a069e5c1a0243a8ed3"
+    },
+    "factsSha256": "8dc2b209ba63272ad9c44d249ab6889de3549af3387c8c3544ef6061aa5fa9fc"
+  },
+  "parameterFactsApplied": true
+}

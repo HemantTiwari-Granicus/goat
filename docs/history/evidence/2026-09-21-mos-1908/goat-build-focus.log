@@ -1,0 +1,52 @@
+$ turbo run build
+• turbo 2.10.10
+
+   • Packages in scope: @wcag-bot/a11y-verify, @wcag-bot/aria-at-data, @wcag-bot/assertion-spec, @wcag-bot/at-vocab, @wcag-bot/cli, @wcag-bot/codemod, @wcag-bot/dossier, @wcag-bot/driver, @wcag-bot/eval-brief-lint, @wcag-bot/eval-diff-hygiene, @wcag-bot/eval-e2e, @wcag-bot/eval-fix-agent, @wcag-bot/eval-fix-round, @wcag-bot/eval-mosaic, @wcag-bot/eval-phase2, @wcag-bot/eval-phase3, @wcag-bot/eval-phase4, @wcag-bot/eval-phase5, @wcag-bot/eval-resolve-live, @wcag-bot/eval-review-ledger, @wcag-bot/eval-skills, @wcag-bot/eval-variance, @wcag-bot/fix-agent, @wcag-bot/gate0, @wcag-bot/inference, @wcag-bot/jira-adapter, @wcag-bot/job-report, @wcag-bot/ledger, @wcag-bot/mcp-server, @wcag-bot/project-profile, @wcag-bot/runner, @wcag-bot/scm-adapter, @wcag-bot/skills
+   • Running build in 33 packages
+   • Remote caching disabled
+
+@wcag-bot/aria-at-data:build: cache miss, executing cc6f798c3974494e
+@wcag-bot/at-vocab:build: cache miss, executing 0fb35f6dbd0c67f5
+@wcag-bot/project-profile:build: cache miss, executing 35957ba000d01628
+@wcag-bot/eval-review-ledger:build: cache miss, executing e692c9d68858d769
+@wcag-bot/dossier:build: cache miss, executing b293ad01d2d75fb2
+@wcag-bot/ledger:build: cache miss, executing 25df5e29b8cc5e01
+@wcag-bot/job-report:build: cache miss, executing 056a7cca0f1dd4c9
+@wcag-bot/dossier:build: $ tsc -p tsconfig.json
+@wcag-bot/eval-review-ledger:build: $ tsc -p tsconfig.json
+@wcag-bot/project-profile:build: $ tsc -p tsconfig.json
+@wcag-bot/aria-at-data:build: $ tsc -p tsconfig.json
+@wcag-bot/ledger:build: $ tsc -p tsconfig.json
+@wcag-bot/job-report:build: $ tsc -p tsconfig.json
+@wcag-bot/at-vocab:build: $ tsc -p tsconfig.json
+@wcag-bot/assertion-spec:build: cache miss, executing 67c1d094f2e962e2
+@wcag-bot/assertion-spec:build: $ tsc -p tsconfig.json
+@wcag-bot/gate0:build: cache miss, executing f7c48d5e124b03e8
+@wcag-bot/driver:build: cache miss, executing 44ecebe87d0b6184
+@wcag-bot/gate0:build: $ tsc -p tsconfig.json
+@wcag-bot/driver:build: $ tsc -p tsconfig.json
+@wcag-bot/inference:build: cache miss, executing f5e20125bfdc2ad0
+@wcag-bot/a11y-verify:build: cache miss, executing 3a968b3d9d6eb4a2
+@wcag-bot/inference:build: $ tsc -p tsconfig.json
+@wcag-bot/a11y-verify:build: $ tsc -p tsconfig.json
+@wcag-bot/mcp-server:build: cache miss, executing f0af3de4d2f5284f
+@wcag-bot/skills:build: cache miss, executing d5f8665eb9d6d76c
+@wcag-bot/runner:build: cache miss, executing 6cfbf9d0bd32228c
+@wcag-bot/mcp-server:build: $ tsc -p tsconfig.json
+@wcag-bot/runner:build: $ tsc -p tsconfig.json
+@wcag-bot/skills:build: $ tsc -p tsconfig.json
+@wcag-bot/jira-adapter:build: cache miss, executing 51640954e709ba4d
+@wcag-bot/scm-adapter:build: cache miss, executing c7523d69f6834eba
+@wcag-bot/codemod:build: cache miss, executing 33d4f72930ac127d
+@wcag-bot/jira-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/scm-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/codemod:build: $ tsc -p tsconfig.json
+@wcag-bot/fix-agent:build: cache miss, executing d90a5600d1497f31
+@wcag-bot/fix-agent:build: $ tsc -p tsconfig.json
+@wcag-bot/cli:build: cache miss, executing 9f6290e84f2a6d50
+@wcag-bot/cli:build: $ tsc -p tsconfig.json
+
+ Tasks:    20 successful, 20 total
+Cached:    0 cached, 20 total
+  Time:    5.423s 
+

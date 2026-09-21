@@ -1,0 +1,48 @@
+captured_at_utc=2026-09-17T08:40:29Z
+command=WCAG_BOT_PROVIDER=codex-cli WCAG_BOT_CODEX_MODEL=gpt-5.6-terra WCAG_BOT_PROVIDER_PROBE=1 pnpm exec wcag classify --live --ticket-key MOS-1940 --ticket docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/jira-issue-view.raw.txt --json
+{
+  "status": "accepted",
+  "prediction": {
+    "requirements": [],
+    "uncoveredRequirements": [],
+    "key": null,
+    "params": {},
+    "abstained": true,
+    "reason": "no-key: Escape in the non-dialog MainMenu flyout must pop one nested sub-navigation level when Back is available, rather than dismissing the full stack. The catalogue has no key for Escape behavior in a standalone nested navigation/flyout.",
+    "abstainKey": "abstain:no-key",
+    "abstentionCode": "no-key"
+  },
+  "attemptsUsed": 1,
+  "accounting": {
+    "kind": "model-calls",
+    "model": "codex",
+    "invocations": 2,
+    "telemetry": {
+      "rawTokens": {
+        "status": "measured",
+        "value": {
+          "inputTokens": 26541,
+          "outputTokens": 405,
+          "cacheReadTokens": 34048,
+          "cacheWriteTokens": 0
+        }
+      },
+      "costUsd": {
+        "status": "unavailable",
+        "value": "unmeasured",
+        "measuredValue": 0,
+        "unmeasuredSegments": 2,
+        "reasons": [
+          "codex CLI JSONL does not publish USD cost"
+        ]
+      }
+    }
+  },
+  "providerIdentity": {
+    "binary": "codex",
+    "absolutePath": "/opt/homebrew/Caskroom/codex/0.154.0/bin/codex",
+    "version": "codex-cli 0.154.0",
+    "capturedAt": "2026-09-17T08:40:30.271Z"
+  }
+}
+exit_code=0

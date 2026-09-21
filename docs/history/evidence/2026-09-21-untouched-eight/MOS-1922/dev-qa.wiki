@@ -1,0 +1,30 @@
+h3. Setup
+* Draft PR: https://github.com/simpleviewinc/sv-mosaic/pull/1012
+* Branch: {{MOS-1922-editor-cancel}}
+{code:bash}
+git fetch fork MOS-1922-editor-cancel
+git checkout MOS-1922-editor-cancel
+pnpm install --frozen-lockfile
+pnpm host:dev
+{code}
+
+h3. Steps
+# Open Storybook > FormFields > FormFieldTextEditor > Playground.
+# Open Link and confirm a named modal dialog contains Submit, Cancel, and Remove.
+# Press Escape and confirm the dialog closes without saving and focus returns to the editor.
+# Repeat with Cancel.
+# Repeat Cancel and Escape for Image.
+
+h3. Regression
+* Submit and Remove preserve their existing behavior.
+* Focus stays inside the open node dialog.
+* Click-away close restores editor focus.
+
+h3. Tests
+* 32 focused text-editor tests passed.
+* Mosaic ESM/CJS and Storybook builds passed.
+* Browser check confirmed the modal semantics, Cancel, Escape close, and contenteditable focus restoration.
+* AppleScript VoiceOver launch was attempted; the unattended host returned error -1728 before cursor capture, so native speech remains for DevQA.
+
+h3. Highest risk
+* Verify VoiceOver's cursor follows restored DOM focus after every close path.

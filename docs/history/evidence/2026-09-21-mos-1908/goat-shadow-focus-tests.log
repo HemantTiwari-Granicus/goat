@@ -1,0 +1,11 @@
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/a11y-verify
+
+ ✓ test/shadow-focus.test.ts (7 tests) 5591ms
+   ✓ focus-moves-into-region-on-open distinguishes a failed click from a failed component > abstains when the trigger cannot be clicked, rather than blaming the page  5022ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  16:34:51
+   Duration  7.29s (transform 556ms, setup 0ms, collect 1.27s, tests 5.59s, environment 0ms, prepare 187ms)
+

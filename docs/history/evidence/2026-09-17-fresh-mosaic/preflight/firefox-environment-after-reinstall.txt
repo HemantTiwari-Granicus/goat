@@ -1,0 +1,6 @@
+-rwxr-xr-x@ 1 shrinivas.shah  staff  71984 Sep 17 14:02 /Users/shrinivas.shah/Library/Caches/ms-playwright/firefox-1538/firefox/Nightly.app/Contents/MacOS/firefox
+-rwxr-xr-x@ 1 shrinivas.shah  staff  50544 Sep 17 14:02 /Users/shrinivas.shah/Library/Caches/ms-playwright/firefox-1538/firefox/Nightly.app/Contents/MacOS/plugin-container.app/Contents/MacOS/plugin-container
+com.apple.provenance: 
+/Users/shrinivas.shah/Library/Caches/ms-playwright/firefox-1538/firefox/Nightly.app/Contents/MacOS/firefox: code has no resources but signature indicates they must be present
+codesign_exit=1
+1.62.1

@@ -1,0 +1,28 @@
+h3. Setup
+* Draft PR: https://github.com/simpleviewinc/sv-mosaic/pull/1010
+* Branch: {{MOS-1916-reflow}}
+{code:bash}
+git fetch fork MOS-1916-reflow
+git checkout MOS-1916-reflow
+pnpm install --frozen-lockfile
+pnpm host:dev
+{code}
+
+h3. Steps
+# Set the browser to 400% zoom or a 320px CSS viewport.
+# Exercise PageHeader, DataView actions, Column Settings, multiselect filters, Advanced Selection, Map Coordinates, and Address drawers.
+# Confirm controls wrap and panels stay within the viewport.
+# Confirm no page-level horizontal scrolling is required.
+
+h3. Regression
+* At desktop widths, drawers retain their existing maximum sizes.
+* Wrapping preserves action order and all controls remain operable.
+
+h3. Tests
+* 60 focused component tests passed.
+* Mosaic ESM/CJS build passed.
+* PageHeader measured 320px wide with document scrollWidth 320px, flex-wrap enabled, and no overflow.
+* AppleScript VoiceOver launch was attempted; the unattended host returned error -1728 before cursor capture.
+
+h3. Highest risk
+* Long translated labels can create different wrap points; check at least one long-label configuration.

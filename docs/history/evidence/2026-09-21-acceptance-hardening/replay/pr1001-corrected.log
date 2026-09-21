@@ -1,0 +1,20 @@
+
+ RUN  v4.0.18 /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1001
+
+ ✓ packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx > Form section nav focus management > keeps focus on the nav control before activation is the failing state we're fixing 60ms
+ ✓ packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx > Form section nav focus management > moves focus to the target section's heading when a section nav link is activated 41ms
+ ✓ packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx > Form section nav focus management > moves focus to the target section's heading when a section nav link is activated via the keyboard 22ms
+ ✓ packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx > Form section nav focus management > moves focus when a section nav link is activated with Space 17ms
+ ✓ packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx > Form section nav focus management > expands a collapsed section before moving focus to its heading 26ms
+ ✓ packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx > Form section nav focus management > moves focus to a different heading for each section, matching the activated link 15ms
+ ✓ packages/mosaic/src/__tests__/components/Form/Form.sectionNavFocus.test.tsx > Form section nav focus management > wires each section's aria-controls to its own real, unique content id instead of the hardcoded placeholder 12ms
+ ✓ packages/mosaic/src/__tests__/components/Form/Form.sectionIdScoping.test.tsx > Form section DOM id scoping across multiple Form instances > keeps every panel/heading id unique and every aria-controls resolving to exactly one element, even when two Forms share section ids 99ms
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  09:41:12
+   Duration  3.56s (transform 971ms, setup 104ms, import 2.62s, tests 294ms, environment 376ms)
+
+JSON report written to /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-21-acceptance-hardening/replay/pr1001-corrected.vitest.json
+
+

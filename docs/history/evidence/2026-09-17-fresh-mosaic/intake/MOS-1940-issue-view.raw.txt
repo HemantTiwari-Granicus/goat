@@ -1,0 +1,29 @@
+captured_at_utc=2026-09-17T08:26:50Z
+command=/Users/shrinivas.shah/.nvm/versions/node/v24.16.0/bin/atl-axi issue view MOS-1940 --full --comments 100 --fields assignee,status,priority,labels,created,updated,description,comment,issuelinks,subtasks,resolution
+issue:
+  key: MOS-1940
+  title: "MainMenu: Escape should navigate back one sub-nav level when Back is available"
+  status: DEFINITION
+  type: Story
+  project: MOS
+  assignee: unassigned
+  reporter: Shri GOPAL SHAH
+  priority: Medium
+  updated: 2026-07-29
+  comments: 0
+  labels: Mosiac
+  description: "h2. Summary\\r\\n\\r\\nIn {{MainMenu}}, pressing *Escape* while multiple sub-nav levels are open always calls {{clearStack()}} and closes the entire flyout stack. When a *Back* control is visible (depth > 1 on desktop), *Escape* should behave like *Back* — pop one level — not dismiss the whole sub-nav.\\r\\n\\r\\nh2. Consumer / context\\r\\n\\r\\n* *Apex:* [DMSMVR-5198|https://jira.granicus.com/browse/DMSMVR-5198] — follow-up from [DMSMVR-5110|https://jira.granicus.com/browse/DMSMVR-5110] (arrow-key nav in main nav / sub-nav).\\r\\n* Apex renders mosaic {{MainMenu}} in left nav only. Stack state ({{push}} / {{pop}} / {{clearStack}}) lives inside mosaic; Apex has no API to pop one level.\\r\\n* Related: [MOS-1939|https://jira.granicus.com/browse/MOS-1939] (Enter/focus/arrow behavior in sub-menus). This ticket is scoped to *Escape dismissal only*.\\r\\n\\r\\nh2. Problem\\r\\n\\r\\n{{MainMenuPrimary}} registers a document-level {{keydown}} handler that always calls {{clearStack()}} on Escape.\\r\\n\\r\\nAt the same time, {{MainMenuFlyout}} already tiers *Back* vs *Close*:\\r\\n\\r\\n||Depth (desktop)||Back||Close||Escape (today)||\\r\\n|1|hidden|{{clearStack()}}|{{clearStack()}} ✓|\\r\\n|2+|{{pop()}}|{{clearStack()}}|{{clearStack()}} ✗|\\r\\n\\r\\nSo at depth 2+ (e.g. Admin → Configurable Fields → Modules), *Back* returns to the previous panel but *Escape* closes everything and returns focus to main nav.\\r\\n\\r\\nh2. Steps to reproduce (Apex)\\r\\n\\r\\n# Log into CRM Apex with left nav visible.\\r\\n# Open *Admin* → press *Enter*.\\r\\n# Open *Configurable Fields* → press *Enter*.\\r\\n# Open *Modules* → press *Enter*.\\r\\n# Use arrow keys inside the Modules flyout.\\r\\n# Press *Escape*.\\r\\n\\r\\n*Current:* All sub-nav panels close; focus returns to main nav.\\r\\n\\r\\n*Expected:* Flyout returns to *Configurable Fields* panel (same as clicking *Back*). Main nav stays open; only one stack level is popped.\\r\\n\\r\\n*Control case (depth 1):* Admin → *Enter* → *Escape* → sub-nav closes, focus returns to main nav (unchanged).\\r\\n\\r\\nh2. Proposed fix\\r\\n\\r\\nIn {{MainMenuPrimary}}, align Escape with existing Back logic:\\r\\n\\r\\n* *Desktop, {{stack.length > 1}}:* call internal {{pop()}} (same as Back).\\r\\n* *Desktop, {{stack.length === 1}}:* call {{clearStack()}} (same as Close).\\r\\n* *Mobile:* match existing Back behavior ({{clearStack()}} / drawer close — same as today).\\r\\n\\r\\n{code:javascript}\\r\\nif (key !== \"Escape\" || repeat) return;\\r\\n\\r\\nif (isMobileVariant) {\\r\\n  clearStack(); // keep parity with mobile Back\\r\\n  return;\\r\\n}\\r\\n\\r\\nif (stack.length > 1) {\\r\\n  pop();\\r\\n  return;\\r\\n}\\r\\n\\r\\nclearStack();\\r\\n{code}\\r\\n\\r\\nh2. Acceptance criteria\\r\\n  With multi-level sub-nav open and *Back* visible (depth > 1, desktop), *Escape* pops one level — does *not* clear the full stack.\\r\\n  With only one sub-nav level open (no Back), *Escape* closes the flyout and returns focus to the parent main-nav item.\\r\\n  *Escape* behavior matches *Back* / *Close* tiering on mobile.\\r\\n  Focus lands on a sensible element after Escape (prior panel first item or parent trigger — verify with flyout {{FocusTrap}}).\\r\\n  No regression for mouse users, Close button, backdrop dismiss, or leaf-item navigation ({{clearStack}} on navigate).\\r\\n  Unit/integration tests in sv-mosaic for depth 1 vs depth 2+ Escape behavior.\\r\\n\\r\\n_proposed fix section is a suggestion by AI_"
+recent_comments: []
+links[5]{id,type,direction,key,summary,status}:
+  "1992585",blocks,outward,DMSMVR-5272,Remove Mosaic 46 date/time picker yarn patch after upstream fix (MOS-1937),Closed
+  "2036715",blocks,outward,DMSMVR-5198,"[Medium] Accessibility / UX — Esc key behavior in nested sub-navigation",Ready
+  "1992587",mentions,outward,DMSMVR-5110,"[Medium] Arrow Up and Arrow Down keys should work in Main Nav, Sub Nav and Summary pages",Closed
+  "1992586",mentions,outward,DMSMVR-5198,"[Medium] Accessibility / UX — Esc key behavior in nested sub-navigation",Ready
+  "1992588",mentions,outward,MOS-1939,"Main Menu component: Left navigation — keyboard access to sub-menus",TRIAGE
+fields:
+  assignee: null
+  labels[1]: Mosiac
+  created: "2026-07-08T05:58:17.668+0000"
+  updated: "2026-07-29T03:45:10.011+0000"
+  subtasks: []
+  resolution: null

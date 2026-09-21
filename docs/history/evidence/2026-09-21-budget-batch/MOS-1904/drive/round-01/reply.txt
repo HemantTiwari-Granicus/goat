@@ -1,0 +1,10 @@
+Implemented the accessibility fix in `packages/mosaic/src/components/Checkbox/CheckboxIcon.tsx`. Tests passed, ESM rebuilt, and diff hygiene passed.
+
+REPORT
+story: components-checkbox--playground
+args: label=Example&controlled=true&checked=false&disabled=false&indeterminate=false
+oracle-exit: NOTRUN
+files: packages/mosaic/src/components/Checkbox/CheckboxIcon.tsx
+summary: Decorative checkbox icons were exposed to assistive technology alongside the native checkbox state. Added aria-hidden="true" to StyledCheckboxIcon while preserving the checkbox input and ancestors.
+siblings: StyledCheckboxIcon decorative subtree contract: CheckboxIcon.tsx fixed; no sibling implementations found. Checkbox.tsx, CheckboxList.tsx, and FormFieldCheckbox.tsx are callers inheriting the fix.
+END REPORT

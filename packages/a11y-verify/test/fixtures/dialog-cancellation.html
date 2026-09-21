@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8" /><title>Dialog cancellation behaviour</title><style>[hidden] { display: none; }</style></head>
+<body>
+  <label>Draft <input id="draft" value="edited value" /></label>
+  <nav><a id="current-page" href="#details" aria-current="page">Details</a></nav>
+  <button id="open-safe" type="button">Leave page</button>
+  <div id="safe-dialog" role="dialog" aria-modal="true" aria-label="Discard changes" hidden><button id="safe-cancel">Cancel</button><button id="safe-confirm">Discard</button></div>
+
+  <label>Lossy draft <input id="lossy-draft" value="keep me" /></label>
+  <nav><a id="lossy-page" href="#details" aria-current="page">Details</a></nav>
+  <button id="open-lossy" type="button">Leave lossy page</button>
+  <div id="lossy-dialog" role="dialog" aria-modal="true" aria-label="Discard changes" hidden><button>Cancel</button></div>
+
+  <label>Navigation draft <input id="nav-draft" value="keep route" /></label>
+  <nav><a id="nav-page" href="#details" aria-current="page">Details</a></nav>
+  <button id="open-nav-loss" type="button">Leave route</button>
+  <div id="nav-loss-dialog" role="dialog" aria-modal="true" aria-label="Discard changes" hidden><button>Cancel</button></div>
+
+  <label>Second-cancel draft <input id="second-cancel-draft" value="retain twice" /></label>
+  <nav><a id="second-cancel-page" href="#details" aria-current="page">Details</a></nav>
+  <button id="open-second-cancel" type="button">Leave second-cancel page</button>
+  <div id="second-cancel-dialog" role="dialog" aria-modal="true" aria-label="Discard changes" hidden><button>Cancel</button></div>
+
+  <div id="mounted-data"><label>Mounted draft <input value="nested value" /></label></div>
+  <nav><a id="mounted-page" href="#details" aria-current="page">Details</a></nav>
+  <button id="open-mounted" type="button">Open mounted dialog</button>
+
+  <div id="mounted-lossy-data"><label>Mounted lossy draft <input value="nested value" /></label></div>
+  <nav><a id="mounted-lossy-page" href="#details" aria-current="page">Details</a></nav>
+  <button id="open-mounted-lossy" type="button">Open destructive mounted dialog</button>
+
+  <label>State-only navigation draft <input id="state-nav-draft" value="keep route state" /></label>
+  <nav id="state-nav"><a href="#details" aria-current="page">Details</a><a href="#other">Other</a></nav>
+  <button id="open-state-nav-loss" type="button">Open state-changing dialog</button>
+  <div id="state-nav-loss-dialog" role="dialog" aria-modal="true" aria-label="Discard changes" hidden><button>Cancel</button></div>
+
+  <div id="multiple-select-data"><select multiple><option value="one" selected>One</option><option value="two" selected>Two</option></select></div>
+  <nav><a id="multiple-select-page" href="#details" aria-current="page">Details</a></nav>
+  <button id="open-multiple-select-loss" type="button">Open multiple-select dialog</button>
+  <div id="multiple-select-loss-dialog" role="dialog" aria-modal="true" aria-label="Discard changes" hidden><button>Cancel</button></div>
+  <script>
+    const open = (dialog, invoker) => { dialog.hidden = false; dialog.querySelector('button').focus(); };
+    const close = (dialog, invoker) => { dialog.hidden = true; invoker.focus(); };
+    const safeDialog = document.getElementById('safe-dialog'); const safeOpen = document.getElementById('open-safe');
+    safeOpen.addEventListener('click', () => open(safeDialog, safeOpen));
+    safeDialog.querySelector('#safe-cancel').addEventListener('click', () => close(safeDialog, safeOpen));
+    safeDialog.querySelector('#safe-confirm').addEventListener('click', () => { document.getElementById('draft').value = ''; location.hash = 'discarded'; close(safeDialog, safeOpen); });
+    const lossyDialog = document.getElementById('lossy-dialog'); const lossyOpen = document.getElementById('open-lossy');
+    lossyOpen.addEventListener('click', () => open(lossyDialog, lossyOpen));
+    const navDialog = document.getElementById('nav-loss-dialog'); const navOpen = document.getElementById('open-nav-loss');
+    navOpen.addEventListener('click', () => open(navDialog, navOpen));
+    const secondCancelDialog = document.getElementById('second-cancel-dialog'); const secondCancelOpen = document.getElementById('open-second-cancel');
+    let secondCancelCount = 0;
+    secondCancelOpen.addEventListener('click', () => open(secondCancelDialog, secondCancelOpen));
+    const mountDialog = (id, invoker, destructive) => {
+      const dialog = document.createElement('div');
+      dialog.id = id;
+      dialog.setAttribute('role', 'dialog');
+      dialog.setAttribute('aria-modal', 'true');
+      dialog.setAttribute('aria-label', 'Discard changes');
+      const cancel = document.createElement('button');
+      cancel.textContent = 'Cancel';
+      dialog.append(cancel);
+      document.body.append(dialog);
+      cancel.focus();
+      dialog.dataset.destructive = String(destructive);
+      dialog.dataset.invoker = invoker.id;
+    };
+    const mountedOpen = document.getElementById('open-mounted');
+    const mountedLossyOpen = document.getElementById('open-mounted-lossy');
+    mountedOpen.addEventListener('click', () => mountDialog('mounted-dialog', mountedOpen, false));
+    mountedLossyOpen.addEventListener('click', () => mountDialog('mounted-lossy-dialog', mountedLossyOpen, true));
+    const stateNavDialog = document.getElementById('state-nav-loss-dialog'); const stateNavOpen = document.getElementById('open-state-nav-loss');
+    stateNavOpen.addEventListener('click', () => open(stateNavDialog, stateNavOpen));
+    const multipleSelectDialog = document.getElementById('multiple-select-loss-dialog'); const multipleSelectOpen = document.getElementById('open-multiple-select-loss');
+    multipleSelectOpen.addEventListener('click', () => open(multipleSelectDialog, multipleSelectOpen));
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      if (!safeDialog.hidden) close(safeDialog, safeOpen);
+      if (!lossyDialog.hidden) { document.getElementById('lossy-draft').value = ''; close(lossyDialog, lossyOpen); }
+      if (!navDialog.hidden) { location.hash = 'departed'; close(navDialog, navOpen); }
+      if (!stateNavDialog.hidden) {
+        document.querySelector('#state-nav [aria-current]').removeAttribute('aria-current');
+        close(stateNavDialog, stateNavOpen);
+      }
+      if (!multipleSelectDialog.hidden) {
+        document.querySelector('#multiple-select-data option[value="two"]').selected = false;
+        close(multipleSelectDialog, multipleSelectOpen);
+      }
+      if (!secondCancelDialog.hidden) {
+        secondCancelCount++;
+        if (secondCancelCount === 2) {
+          document.getElementById('second-cancel-draft').value = '';
+          location.hash = 'discarded-on-second-cancel';
+        }
+        close(secondCancelDialog, secondCancelOpen);
+      }
+      for (const id of ['mounted-dialog', 'mounted-lossy-dialog']) {
+        const mounted = document.getElementById(id);
+        if (!mounted) continue;
+        if (mounted.dataset.destructive === 'true') {
+          document.querySelector('#mounted-lossy-data input').value = '';
+        }
+        document.getElementById(mounted.dataset.invoker).focus();
+        mounted.remove();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "key": "pattern:dialog-focus-management",
+  "target": "body",
+  "asserts": "Add optional onClose callback; only topmost MUI Drawer invokes it and only for escapeKeyDown. Wire BOTH existing callers (Drawers Playground and FormFieldMatrix) to their existing removeDrawer callback, otherwise the added API is a no-op in the real browser. Preserve optional-callback compatibility and ignore backdrop clicks. Cover nested/topmost exactly-once callbacks, actual removal, focus return, absent callback and reopening. Do not change initial focus or fold in MOS-1908, whose separate draft already exists. Do not add a new story to make the oracle pass.",
+  "requirements": [
+    {
+      "quote": "Add onClose/Escape key support to Drawers component to fix WCAG SC 2.1.1",
+      "covered": false
+    }
+  ],
+  "derivedFrom": "operator-reviewed ticket contract and live baseline DOM; not a successful live classifier call"
+}

@@ -1,0 +1,94 @@
+$ turbo run typecheck
+• turbo 2.10.10
+
+   • Packages in scope: @wcag-bot/a11y-verify, @wcag-bot/aria-at-data, @wcag-bot/assertion-spec, @wcag-bot/at-vocab, @wcag-bot/cli, @wcag-bot/codemod, @wcag-bot/dossier, @wcag-bot/driver, @wcag-bot/eval-brief-lint, @wcag-bot/eval-diff-hygiene, @wcag-bot/eval-e2e, @wcag-bot/eval-fix-agent, @wcag-bot/eval-fix-round, @wcag-bot/eval-mosaic, @wcag-bot/eval-phase2, @wcag-bot/eval-phase3, @wcag-bot/eval-phase4, @wcag-bot/eval-phase5, @wcag-bot/eval-resolve-live, @wcag-bot/eval-review-ledger, @wcag-bot/eval-skills, @wcag-bot/eval-variance, @wcag-bot/fix-agent, @wcag-bot/gate0, @wcag-bot/inference, @wcag-bot/jira-adapter, @wcag-bot/job-report, @wcag-bot/ledger, @wcag-bot/mcp-server, @wcag-bot/project-profile, @wcag-bot/runner, @wcag-bot/scm-adapter, @wcag-bot/skills
+   • Running typecheck in 33 packages
+   • Remote caching disabled
+
+@wcag-bot/eval-fix-round:typecheck: cache miss, executing 8ad98d8eb2972d65
+@wcag-bot/eval-diff-hygiene:typecheck: cache miss, executing c5e196e17fc253cb
+@wcag-bot/assertion-spec:build: cache hit, replaying logs e773694b80d547fe
+@wcag-bot/assertion-spec:build: $ tsc -p tsconfig.json
+@wcag-bot/eval-review-ledger:typecheck: cache miss, executing 659d7e7225cf0c8d
+@wcag-bot/assertion-spec:typecheck: cache miss, executing 2164d0cfced987ed
+@wcag-bot/aria-at-data:build: cache hit, replaying logs b3810a068360a872
+@wcag-bot/ledger:typecheck: cache miss, executing 123fc0b191c32fbe
+@wcag-bot/at-vocab:build: cache hit, replaying logs 4e3991a20d691b8b
+@wcag-bot/aria-at-data:typecheck: cache miss, executing d7f608ae14873e80
+@wcag-bot/at-vocab:build: $ tsc -p tsconfig.json
+@wcag-bot/aria-at-data:build: $ tsc -p tsconfig.json
+@wcag-bot/dossier:typecheck: cache miss, executing 427854d912834af9
+@wcag-bot/ledger:build: cache hit, replaying logs 45dd24246a9f3825
+@wcag-bot/ledger:build: $ tsc -p tsconfig.json
+@wcag-bot/project-profile:build: cache hit, replaying logs 561bc95b09c1239f
+@wcag-bot/project-profile:build: $ tsc -p tsconfig.json
+@wcag-bot/project-profile:typecheck: cache miss, executing f41ab0b9e771ce05
+@wcag-bot/job-report:typecheck: cache miss, executing 3bf92b69b223edc0
+@wcag-bot/eval-brief-lint:typecheck: cache miss, executing 79a2ccdf254dea4b
+@wcag-bot/aria-at-data:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/eval-fix-round:typecheck: $ node --check ../../scripts/fix-oracle.mjs && node --check ../../scripts/fix-round.mjs
+@wcag-bot/ledger:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/eval-brief-lint:typecheck: $ node --check ../../scripts/brief/boilerplate.mjs && node --check ../../scripts/brief/grounding.mjs && node --check ../../scripts/brief/lint.mjs && node --check ../../scripts/brief/placeholders.mjs && node --check ../../scripts/brief/render.mjs && node --check ../../scripts/check-brief.mjs && node --check calibrate.mjs && node --check fixtures/lazy-calibration.mjs && node --check fixtures/lazy-holdout.mjs
+@wcag-bot/project-profile:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/dossier:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/eval-review-ledger:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/assertion-spec:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/job-report:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/eval-diff-hygiene:typecheck: $ node --check ../../scripts/check-diff-hygiene.mjs && node --check ../../scripts/diff-hygiene/line-endings.mjs && node --check ../../scripts/diff-hygiene/comments.mjs && node --check ../../scripts/diff-hygiene/deprecations.mjs
+@wcag-bot/at-vocab:typecheck: cache miss, executing 7be21a1846d00642
+@wcag-bot/gate0:build: cache hit, replaying logs 720f5e2c27c5dd1d
+@wcag-bot/gate0:build: $ tsc -p tsconfig.json
+@wcag-bot/driver:typecheck: cache miss, executing 39412369e50e5737
+@wcag-bot/at-vocab:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/driver:build: cache hit, replaying logs 3ded7f156b6e6804
+@wcag-bot/driver:build: $ tsc -p tsconfig.json
+@wcag-bot/gate0:typecheck: cache miss, executing b95da8bf4ff694bc
+@wcag-bot/a11y-verify:typecheck: cache miss, executing 0b078ee15bc5c01a
+@wcag-bot/inference:typecheck: cache miss, executing 835be87e15eff424
+@wcag-bot/inference:build: cache hit, replaying logs 1921ca74afa4fbe4
+@wcag-bot/inference:build: $ tsc -p tsconfig.json
+@wcag-bot/a11y-verify:build: cache hit, replaying logs 95be6aa54115c1d0
+@wcag-bot/a11y-verify:build: $ tsc -p tsconfig.json
+@wcag-bot/runner:typecheck: cache miss, executing 12d95bbd46bc6c35
+@wcag-bot/skills:typecheck: cache miss, executing f489f90df151146a
+@wcag-bot/mcp-server:build: cache hit, replaying logs e3f2410c519a5d6f
+@wcag-bot/mcp-server:build: $ tsc -p tsconfig.json
+@wcag-bot/mcp-server:typecheck: cache miss, executing 922df50f4178be95
+@wcag-bot/skills:build: cache hit, replaying logs f1a5ec830bc88969
+@wcag-bot/skills:build: $ tsc -p tsconfig.json
+@wcag-bot/runner:build: cache hit, replaying logs f298b069cc5462e6
+@wcag-bot/runner:build: $ tsc -p tsconfig.json
+@wcag-bot/scm-adapter:build: cache hit, replaying logs 23436cfcd70bca57
+@wcag-bot/scm-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/codemod:build: cache hit, replaying logs 676bb8725725c7a9
+@wcag-bot/codemod:build: $ tsc -p tsconfig.json
+@wcag-bot/jira-adapter:typecheck: cache miss, executing ceceebdf51306c39
+@wcag-bot/scm-adapter:typecheck: cache miss, executing a1665642c824110a
+@wcag-bot/driver:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/gate0:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/inference:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/a11y-verify:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/runner:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/skills:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/jira-adapter:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/codemod:typecheck: cache miss, executing 66b3f950ff75fd65
+@wcag-bot/mcp-server:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/scm-adapter:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/jira-adapter:build: cache hit, replaying logs 044ddb57a972b783
+@wcag-bot/jira-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/eval-e2e:typecheck: cache miss, executing 3353d7b85848d629
+@wcag-bot/codemod:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/fix-agent:typecheck: cache miss, executing 500d4da014c5fb6d
+@wcag-bot/fix-agent:build: cache hit, replaying logs 71742f8e5b2601fd
+@wcag-bot/fix-agent:build: $ tsc -p tsconfig.json
+@wcag-bot/cli:typecheck: cache miss, executing 5ba6f86feaf1c97f
+@wcag-bot/eval-fix-agent:typecheck: cache miss, executing 4231387290b1e8a7
+@wcag-bot/eval-e2e:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/fix-agent:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/cli:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/eval-fix-agent:typecheck: $ tsc -p tsconfig.json --noEmit
+
+ Tasks:    41 successful, 41 total
+Cached:    16 cached, 41 total
+  Time:    2.385s 
+

@@ -1,0 +1,47 @@
+{
+  "key": "pattern:escape-navigates-parent",
+  "target": "nav > div",
+  "asserts": "At a child navigation level, Escape keeps the flyout open, returns to the immediate parent panel, removes child-only content, and focuses the declared parent destination.\n\nOperator source-review context (not Jira ticket prose or classifier output): the round-01 candidate keyed pending focus by transient MainMenu item object identity. Use a stable focus identity or DOM reference that survives rerenders; preserve the same accepted behavior contract.",
+  "requirements": [
+    {
+      "quote": "With multi-level sub-nav open and Back visible (depth > 1, desktop), Escape pops one level — does not clear the full stack.",
+      "covered": true
+    },
+    {
+      "quote": "With only one sub-nav level open (no Back), Escape closes the flyout and returns focus to the parent main-nav item.",
+      "covered": false
+    },
+    {
+      "quote": "Escape behavior matches Back / Close tiering on mobile.",
+      "covered": false
+    },
+    {
+      "quote": "Focus lands on a sensible element after Escape (prior panel first item or parent trigger — verify with flyout FocusTrap).",
+      "covered": true
+    },
+    {
+      "quote": "No regression for mouse users, Close button, backdrop dismiss, or leaf-item navigation (clearStack on navigate).",
+      "covered": false
+    },
+    {
+      "quote": "Unit/integration tests in sv-mosaic for depth 1 vs depth 2+ Escape behavior.",
+      "covered": false
+    }
+  ],
+  "derivedFrom": "codex-classify-with-facts.raw.txt",
+  "parameterOrigin": "parameter-facts",
+  "parameterFactsSha256": "bc702a47e29e7b2f30d2f01bcb1473e259935488dc0bb0ba80e2bfe8d3ef66ba",
+  "scopeCorrection": "nav has a zero-width box at closed state; unique visible `nav > div` is the MainMenu StyledMenuFloat that owns both root and conditionally mounted flyout.",
+  "acceptanceBoundary": "The compiled gate covers the desktop depth-two parent return and declared focus destination only. Depth one, mobile, pointer behavior, host test-source types, Firefox, and native VoiceOver remain explicit requirements/gaps.",
+  "operatorSourceReview": {
+    "provenance": "operator source review",
+    "scope": "round-01 candidate implementation risk",
+    "note": "Not Jira ticket prose and not classifier output."
+  },
+  "previousAttempt": {
+    "round": 1,
+    "status": "interrupted by 120000ms wall-clock timeout before REPORT",
+    "machineCommit": "9bc07408aa5b22d505e792a7adc9efe3dcbac8b2",
+    "checkpointPatchSha256": "3ed8c9d8ddbb8a94560824ad4de4b13f64d75b05f38c88a8660bc5eeb6641b92"
+  }
+}

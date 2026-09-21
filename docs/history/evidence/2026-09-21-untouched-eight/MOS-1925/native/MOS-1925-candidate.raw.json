@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "kind": "native-voiceover-capture",
+  "session": {
+    "id": "untouched-eight-2026-09-21"
+  },
+  "identity": {
+    "supplied": {
+      "url": "http://localhost:10125/iframe.html?id=formfields-formfielddropdown--playground&viewMode=story",
+      "fixture": "formfields-formfielddropdown--playground",
+      "candidateCommit": "dcb61014a0a27c0227b768d3eee17448cfa39abe",
+      "buildFingerprint": "1eca7ea08bafc923404bf09c6615136300093a1ed4c415bacc46e4aeeee818d9",
+      "requirementHash": "f6e3b494e7304284b97933779b743053d5279260862f0276f404275047b58456",
+      "inputSource": "Safari with native AppleScript VoiceOver action"
+    },
+    "measured": {
+      "safariUrl": "http://localhost:10125/iframe.html?id=formfields-formfielddropdown--playground&viewMode=story"
+    }
+  },
+  "environment": {
+    "measured": {
+      "os": "27.0 (26A428)",
+      "safari": "27.0",
+      "voiceOver": "10"
+    }
+  },
+  "capture": {
+    "id": "MOS-1925-candidate",
+    "sequence": 1,
+    "capturedAt": "2026-09-21T15:11:22Z",
+    "phase": "natural-action",
+    "action": "move-right",
+    "expectedCursorToken": "Label",
+    "before": {
+      "phrase": "",
+      "cursorText": "",
+      "cursorBounds": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "after": {
+      "phrase": "",
+      "cursorText": "",
+      "cursorBounds": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "error": "VoiceOver got an error: Can’t get content of last phrase."
+}

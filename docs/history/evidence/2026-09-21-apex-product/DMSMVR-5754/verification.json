@@ -1,0 +1,102 @@
+{
+  "ticket": "DMSMVR-5754",
+  "provider": "collaboration subagent gpt-5.6-luna (direct; outside GOAT driver)",
+  "base": "7f7ef33c8",
+  "branch": "DMSMVR-5754-url-validation",
+  "worktree": "/Users/Shared/apex-worktrees/DMSMVR-5754",
+  "site": "https://test.local.granicuscrm.com",
+  "eligibility": {
+    "status": "Ready",
+    "storyPoints": 1,
+    "assignee": null,
+    "blockingLinks": [],
+    "comments": 0,
+    "history": "Open -> TRIAGE -> Planning -> Ready",
+    "recentPRCheck": "No matching ticket among latest 100 upstream PRs; no local ticket branch/commit before this run"
+  },
+  "baselineAccountBlurObservations": [
+    {
+      "url": "https://invalid,",
+      "invalid": false,
+      "errorVisible": false
+    },
+    {
+      "url": "http://also\"\"invalid",
+      "invalid": false,
+      "errorVisible": false
+    },
+    {
+      "url": "htp://invalid",
+      "invalid": true,
+      "errorVisible": true
+    }
+  ],
+  "candidateAccountBlurObservations": [
+    {
+      "url": "https://invalid,",
+      "invalid": "true",
+      "errorVisible": true
+    },
+    {
+      "url": "http://also\"\"invalid",
+      "invalid": "true",
+      "errorVisible": true
+    },
+    {
+      "url": "https://invalid",
+      "invalid": "true",
+      "errorVisible": true
+    },
+    {
+      "url": "https://example.com/path?q=value#section",
+      "invalid": "false",
+      "errorVisible": false
+    },
+    {
+      "url": "https://example.com.",
+      "invalid": "false",
+      "errorVisible": false
+    }
+  ],
+  "candidateSiblingBlurObservations": [
+    {
+      "route": "/properties/form/",
+      "url": "https://invalid,",
+      "invalid": "true",
+      "errorVisible": true
+    },
+    {
+      "route": "/properties/form/",
+      "url": "https://example.com/path?q=value#section",
+      "invalid": "false",
+      "errorVisible": false
+    },
+    {
+      "route": "/leisure_events/form/",
+      "url": "https://invalid,",
+      "invalid": "true",
+      "errorVisible": true
+    },
+    {
+      "route": "/leisure_events/form/",
+      "url": "https://example.com/path?q=value#section",
+      "invalid": "false",
+      "errorVisible": false
+    }
+  ],
+  "validation": {
+    "validatorTests": 105,
+    "reactTypes": "pass",
+    "changedFileESLint": "pass; existing React-version warning",
+    "goatConfigTests": 6,
+    "goatDocLinks": "pass, 2 pre-existing allowlisted links",
+    "goatRepoShape": "pass"
+  },
+  "activeSourceRestored": true,
+  "originalActiveValidatorSha256": "21a123262daaa9fc662c05335099fa6b3b75466868570a5f243ff798b5101aca",
+  "limits": [
+    "Browser exercised Create forms and blur validation; local Accounts list had no records, so Summary Edit and persisted submission were not tested.",
+    "No records saved. No end-to-end GOAT product bug run. No QE verdict or measured USD cost."
+  ],
+  "review": "Root source/diff and live browser review; intra-family. Found and corrected trailing-root-dot regression."
+}

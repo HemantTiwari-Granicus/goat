@@ -3,7 +3,7 @@
  *
  * Four pieces, in dependency order:
  *
- *   catalogue.ts  the 35-key namespace (23 act, 9 pattern, 3 abstain) with the
+ *   catalogue.ts  the 39-key namespace (23 act, 13 pattern, 3 abstain) with the
  *                 discriminators that decide between near neighbours
  *   prompt.ts     the classifier prompt, RENDERED from the catalogue — the text
  *                 the MCP tool hands to the host's model

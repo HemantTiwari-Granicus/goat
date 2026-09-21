@@ -1,0 +1,57 @@
+{
+  "os": "ProductName:\t\tmacOS\nProductVersion:\t\t27.0\nBuildVersion:\t\t26A428\n",
+  "kind": "operator-reviewed-native-samples",
+  "certifies": "sampled VoiceOver cursor and last-phrase observations only",
+  "notCertified": [
+    "whole-ticket readiness",
+    "QE approval",
+    "checkbox speech defect reproduced"
+  ],
+  "artifacts": [
+    {
+      "path": "MOS-1911/native/tour-baseline.json",
+      "sha256": "c0fcc0414b8db0bcebd707fc2a17af7c2c3eae6695f4e28c7a5556a0d361afe6",
+      "sourceCommit": "bf402e0e7c023d0a5e1a820635d3337e3c7c5f96"
+    },
+    {
+      "path": "MOS-1911/native/tour-candidate.json",
+      "sha256": "d0db8a2f1ef7a9004e16902cbaaf57ba15a23226789f04af23283dce0c8813c6",
+      "sourceCommit": "e6c2b0ddf8f21537212fe12155f26bbf31d71066"
+    },
+    {
+      "path": "MOS-1904/native/tour-baseline.json",
+      "sha256": "beece7ac095999b87e8ee75aaa1b601d82c8469a0143a4de947c68d6b7399f3d",
+      "sourceCommit": "bf402e0e7c023d0a5e1a820635d3337e3c7c5f96"
+    },
+    {
+      "path": "MOS-1904/native/tour-candidate.json",
+      "sha256": "52728f1120ac4289ab838365b09f151bac3196511625bcaa76404e7d4246d0d6",
+      "sourceCommit": "8f346169803f921d812239bf0e0b46b2c4543201"
+    },
+    {
+      "path": "MOS-1905/native-tour-baseline-escape.json",
+      "sha256": "8e33fca767130b62dbb23ebf6b66c8ef14ccd71b6c696512361913117fd0bc60",
+      "sourceCommit": "bf402e0e7c023d0a5e1a820635d3337e3c7c5f96"
+    },
+    {
+      "path": "MOS-1905/native-tour-baseline.json",
+      "sha256": "f1e6f81521bd70c2f54e2435d70759a6efeeb5909367343f3020233325b4d6e0",
+      "sourceCommit": "bf402e0e7c023d0a5e1a820635d3337e3c7c5f96"
+    },
+    {
+      "path": "MOS-1905/native-tour-candidate.json",
+      "sha256": "adae5e179c4beb585fb1d6e5dffb501f0f8ab434c9600f6f73295eb507dde4f4",
+      "sourceCommit": "0093a1d8bd28d7f20d4ca9fbc2ba6e8cb421d466"
+    },
+    {
+      "path": "MOS-1905/native-tour-candidate-escape.json",
+      "sha256": "810b58e76ee5b01bb5212e5a4107cc1aa761f17a67ad99db62e39d389428c40e",
+      "sourceCommit": "0093a1d8bd28d7f20d4ca9fbc2ba6e8cb421d466"
+    },
+    {
+      "path": "MOS-1905/native-tour-candidate-open.json",
+      "sha256": "b8ae00d243eeee92505fbae4c2c55154e4c222bfe6c3f1a3b6528ce90000075b",
+      "sourceCommit": "0093a1d8bd28d7f20d4ca9fbc2ba6e8cb421d466"
+    }
+  ]
+}

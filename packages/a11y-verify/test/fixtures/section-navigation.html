@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Section navigation behaviour</title>
+  <style>[hidden] { display: none; }</style>
+</head>
+<body>
+  <nav aria-label="Form sections">
+    <button id="go-collapsed" type="button">Contact details</button>
+    <button id="go-expanded" type="button">Delivery details</button>
+    <button id="go-static" type="button">Notes</button>
+    <button id="go-bad-heading" type="button">Broken heading</button>
+    <button id="go-wrong-form" type="button">Wrong form target</button>
+    <button id="go-missing-state" type="button">Missing state</button>
+    <button id="go-non-button" type="button">Non-button collapse</button>
+    <button id="go-duplicate-id" type="button">Duplicate controlled id</button>
+    <button id="go-help-first" type="button">Help before field</button>
+    <button id="go-delayed" type="button">Delayed target</button>
+    <button id="go-skipped-earlier" type="button">Skipped earlier field</button>
+    <button id="go-stays-closed" type="button">Closed target</button>
+    <div id="go-click-only" role="button" tabindex="0">Click-only navigation</div>
+    <button id="go-heading-before-button" type="button">Heading before collapse</button>
+  </nav>
+
+  <!-- First Form instance. The collapsed and expanded paths are deliberately
+       separate so the verifier cannot borrow a field from the nearby form. -->
+  <form id="first-form">
+    <section id="collapsed-section">
+      <button id="collapsed-collapse" type="button" aria-expanded="false" aria-controls="collapsed-panel">Contact details</button>
+      <div id="collapsed-panel" hidden><input id="collapsed-first" aria-label="Name" /></div>
+    </section>
+    <section id="expanded-section">
+      <button id="expanded-collapse" type="button" aria-expanded="true" aria-controls="expanded-panel">Delivery details</button>
+      <h3 id="expanded-heading" tabindex="-1">Delivery details</h3>
+      <div id="expanded-panel"><input id="expanded-first" aria-label="Street" /></div>
+    </section>
+    <section id="missing-state-section">
+      <button id="missing-state-collapse" type="button" aria-controls="missing-state-panel">Missing state</button>
+      <div id="missing-state-panel" hidden><input id="missing-state-first" aria-label="Missing" /></div>
+    </section>
+    <section id="non-button-section">
+      <a id="non-button-collapse" href="#non-button-panel" aria-expanded="false" aria-controls="non-button-panel">Non-button collapse</a>
+      <h3 id="non-button-heading" tabindex="-1">Non-button collapse</h3>
+      <div id="non-button-panel" hidden><input id="non-button-first" aria-label="Non-button" /></div>
+    </section>
+    <section id="duplicate-id-section">
+      <button id="duplicate-id-collapse" type="button" aria-expanded="false" aria-controls="duplicate-panel">Duplicate id</button>
+      <div id="duplicate-panel" data-declared-panel hidden><input id="duplicate-id-first" aria-label="Duplicate" /></div>
+    </section>
+    <!-- Same root, same ID, but not the declared panel selector. This catches
+         an aria-controls relationship that querySelector would silently pick. -->
+    <div id="duplicate-panel" aria-hidden="true"></div>
+    <section id="help-first-section">
+      <button id="help-first-collapse" type="button" aria-expanded="false" aria-controls="help-first-panel">Help first</button>
+      <div id="help-first-panel" hidden><a id="help-first-link" href="#help">Help with this section</a><input id="help-first-field" aria-label="Help field" /></div>
+    </section>
+    <section id="delayed-section">
+      <button id="delayed-collapse" type="button" aria-expanded="false" aria-controls="delayed-panel">Delayed target</button>
+      <h3 id="delayed-heading" tabindex="-1">Delayed target</h3>
+      <div id="delayed-panel" hidden><input id="delayed-first" aria-label="Delayed field" /></div>
+    </section>
+    <section id="skipped-earlier-section">
+      <button id="skipped-earlier-collapse" type="button" aria-expanded="false" aria-controls="skipped-earlier-panel">Skipped earlier field</button>
+      <div id="skipped-earlier-panel" hidden><input id="actual-earlier-field" aria-label="Earlier field" /><input id="declared-later-field" aria-label="Declared later field" /></div>
+    </section>
+    <section id="stays-closed-section">
+      <button id="stays-closed-collapse" type="button" aria-expanded="false" aria-controls="stays-closed-panel">Closed target</button>
+      <div id="stays-closed-panel" hidden><input id="stays-closed-first" aria-label="Closed target field" /></div>
+    </section>
+    <section id="heading-before-button-section">
+      <h3 id="heading-before-button-heading" tabindex="-1">Heading before collapse</h3>
+      <button id="heading-before-button-collapse" type="button" aria-expanded="false" aria-controls="heading-before-button-panel">Heading before collapse</button>
+      <div id="heading-before-button-panel" hidden><input id="heading-before-button-first" aria-label="Heading-before field" /></div>
+    </section>
+  </form>
+
+  <!-- A second Form instance is the decoy for wrong-target navigation. -->
+  <form id="second-form">
+    <section id="static-section">
+      <h3 id="static-heading" tabindex="-1">Notes</h3>
+      <div id="static-panel"><textarea id="static-first" aria-label="Notes"></textarea></div>
+    </section>
+    <section id="bad-heading-section">
+      <button id="bad-heading-collapse" type="button" aria-expanded="false" aria-controls="bad-heading-panel">
+        <h3 id="bad-heading" tabindex="-1">Broken heading</h3>
+      </button>
+      <div id="bad-heading-panel" hidden><input id="bad-heading-first" aria-label="Broken" /></div>
+    </section>
+  </form>
+
+  <!-- MOS-1912 is a control: row selection and checkbox speech are separate
+       observations. The row deliberately exposes selection without inventing
+       a redundant checkbox announcement requirement. -->
+  <div role="row" id="selected-row" aria-selected="true"><input type="checkbox" checked aria-label="Included" /></div>
+  <div role="row" id="selected-row-omitted"><input type="checkbox" checked aria-label="Included" /></div>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const toggle = (button, panel, open = button.getAttribute('aria-expanded') !== 'true') => {
+      button.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+    };
+    for (const [buttonId, panelId] of [
+      ['collapsed-collapse', 'collapsed-panel'],
+      ['expanded-collapse', 'expanded-panel'],
+      ['bad-heading-collapse', 'bad-heading-panel'],
+      ['non-button-collapse', 'non-button-panel'],
+      ['duplicate-id-collapse', 'duplicate-panel'],
+      ['help-first-collapse', 'help-first-panel'],
+      ['delayed-collapse', 'delayed-panel'],
+      ['skipped-earlier-collapse', 'skipped-earlier-panel'],
+      ['stays-closed-collapse', 'stays-closed-panel'],
+      ['heading-before-button-collapse', 'heading-before-button-panel'],
+    ]) {
+      const button = byId(buttonId);
+      const panel = byId(panelId);
+      button.addEventListener('click', () => toggle(button, panel));
+    }
+    const go = (nav, collapse, destination) => {
+      nav.addEventListener('click', () => {
+        if (collapse) toggle(collapse, byId(collapse.getAttribute('aria-controls')), true);
+        byId(destination).focus();
+      });
+    };
+    go(byId('go-collapsed'), byId('collapsed-collapse'), 'collapsed-collapse');
+    go(byId('go-expanded'), byId('expanded-collapse'), 'expanded-heading');
+    go(byId('go-static'), null, 'static-heading');
+    go(byId('go-bad-heading'), byId('bad-heading-collapse'), 'bad-heading');
+    // The reviewed wrong-target candidate has a control and valid nearby state,
+    // but sends the user to the second Form rather than Contact details.
+    go(byId('go-wrong-form'), byId('expanded-collapse'), 'expanded-heading');
+    byId('go-missing-state').addEventListener('click', () => {
+      byId('missing-state-panel').hidden = false;
+      byId('missing-state-collapse').focus();
+    });
+    go(byId('go-non-button'), byId('non-button-collapse'), 'non-button-heading');
+    go(byId('go-duplicate-id'), byId('duplicate-id-collapse'), 'duplicate-id-collapse');
+    go(byId('go-help-first'), byId('help-first-collapse'), 'help-first-collapse');
+    byId('go-delayed').addEventListener('click', () => {
+      toggle(byId('delayed-collapse'), byId('delayed-panel'), true);
+      setTimeout(() => byId('delayed-heading').focus(), 350);
+    });
+    go(byId('go-skipped-earlier'), byId('skipped-earlier-collapse'), 'skipped-earlier-collapse');
+    byId('go-stays-closed').addEventListener('click', () => byId('stays-closed-collapse').focus());
+    // A native button would synthesize click for Enter/Space. The reviewed
+    // custom control instead proves the click path only, so keyboard activation
+    // has to be measured independently.
+    go(byId('go-click-only'), byId('collapsed-collapse'), 'collapsed-collapse');
+    go(byId('go-heading-before-button'), byId('heading-before-button-collapse'), 'heading-before-button-heading');
+  </script>
+</body>
+</html>

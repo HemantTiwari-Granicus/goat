@@ -1,0 +1,12 @@
+{
+  "key": "pattern:declared-decorative-icon-hidden",
+  "params": {
+    "icon": ".MuiCheckbox-root > input + span",
+    "control": "input[type=\"checkbox\"]",
+    "name": "Example"
+  },
+  "story": "components-checkbox--playground",
+  "args": "",
+  "target": ".MuiCheckbox-root",
+  "contract": "Add aria-hidden=true only to StyledCheckboxIcon in CheckboxIcon.tsx. Preserve the native input and its ancestors in the accessibility tree. Cover unchecked, checked, indeterminate and disabled states; label click and Space toggling must remain intact. Preserve existing CRLF line endings. The icon is explicitly declared decorative in the ticket; do not hide visible labels or change naming behavior (MOS-1906 is separate)."
+}

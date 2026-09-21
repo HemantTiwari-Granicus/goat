@@ -1,0 +1,56 @@
+• turbo 2.10.10
+
+   • Packages in scope: @wcag-bot/a11y-verify, @wcag-bot/aria-at-data, @wcag-bot/assertion-spec, @wcag-bot/at-vocab, @wcag-bot/cli, @wcag-bot/codemod, @wcag-bot/driver, @wcag-bot/eval-mosaic, @wcag-bot/fix-agent, @wcag-bot/gate0, @wcag-bot/inference, @wcag-bot/jira-adapter, @wcag-bot/ledger, @wcag-bot/mcp-server, @wcag-bot/project-profile, @wcag-bot/runner, @wcag-bot/scm-adapter, @wcag-bot/skills
+   • Running build in 18 packages
+   • Remote caching disabled
+
+@wcag-bot/at-vocab:build: cache miss, executing 69594e7d605a0512
+@wcag-bot/aria-at-data:build: cache miss, executing 2ef35b833620d2f6
+@wcag-bot/aria-at-data:build: $ tsc -p tsconfig.json
+@wcag-bot/at-vocab:build: $ tsc -p tsconfig.json
+@wcag-bot/assertion-spec:build: cache miss, executing 4af4c2090645ecd3
+@wcag-bot/ledger:build: cache miss, executing 4c0639bdde6f3d12
+@wcag-bot/assertion-spec:build: $ tsc -p tsconfig.json
+@wcag-bot/ledger:build: $ tsc -p tsconfig.json
+@wcag-bot/project-profile:build: cache miss, executing b78925150320c703
+@wcag-bot/gate0:build: cache miss, executing c5741473ead030af
+@wcag-bot/project-profile:build: $ tsc -p tsconfig.json
+@wcag-bot/gate0:build: $ tsc -p tsconfig.json
+@wcag-bot/driver:build: cache miss, executing 3ca8e196a256c5b0
+@wcag-bot/a11y-verify:build: cache miss, executing d22d845616a139e4
+@wcag-bot/driver:build: $ tsc -p tsconfig.json
+@wcag-bot/a11y-verify:build: $ tsc -p tsconfig.json
+@wcag-bot/inference:build: cache miss, executing 147f76373a0c3be0
+@wcag-bot/inference:build: $ tsc -p tsconfig.json
+@wcag-bot/skills:build: cache miss, executing 980efecbeb3fa044
+@wcag-bot/skills:build: $ tsc -p tsconfig.json
+@wcag-bot/runner:build: cache miss, executing f90b0bc581295503
+@wcag-bot/runner:build: $ tsc -p tsconfig.json
+@wcag-bot/mcp-server:build: cache miss, executing 925ac19636500237
+@wcag-bot/mcp-server:build: $ tsc -p tsconfig.json
+@wcag-bot/scm-adapter:build: cache miss, executing dc019a4f743a32f2
+@wcag-bot/jira-adapter:build: cache miss, executing c18e438396e1ab47
+@wcag-bot/scm-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/jira-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/codemod:build: cache miss, executing 5c893d1e790ef09e
+@wcag-bot/codemod:build: $ tsc -p tsconfig.json
+@wcag-bot/fix-agent:build: cache miss, executing d3eafddea77d6126
+@wcag-bot/fix-agent:build: $ tsc -p tsconfig.json
+@wcag-bot/cli:build: cache miss, executing 7685d70b149de047
+@wcag-bot/cli:build: $ tsc -p tsconfig.json
+@wcag-bot/cli:build: src/drive.ts(1841,61): error TS7006: Parameter 's' implicitly has an 'any' type.
+@wcag-bot/cli:build: src/drive.ts(1844,40): error TS7006: Parameter 'id' implicitly has an 'any' type.
+@wcag-bot/cli:build: src/drive.ts(1847,168): error TS7006: Parameter 'r' implicitly has an 'any' type.
+@wcag-bot/cli:build: src/drive.ts(1855,5): error TS2375: Type '{ key: string; target: string; asserts: string; acceptanceManifest?: { version: 1; ticketKey: string; requirements: { id: string; source: "ticket" | "review-finding" | "regression"; quote: string; assertionIds: string[]; scenarioIds: string[]; }[]; scenarios: { ...; }[]; affectedCallers: string[]; coverageGaps: stri...' is not assignable to type 'AcceptedKey' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+@wcag-bot/cli:build:   Types of property 'acceptanceScenarios' are incompatible.
+@wcag-bot/cli:build:     Type 'Readonly<{ scenarioId: any; spec: { specVersion: 1; specId: string; ticket: { key: string; url: string; title: string; body: string; }; criterion: { wcagSc: string; level: "A" | "AA"; actRuleId?: string | undefined; apgPattern?: string | undefined; }; substrate: { ...; } | { ...; }; target: { ...; }; assertions: ({ ...' is not assignable to type 'readonly { readonly scenarioId: string; readonly spec: { specVersion: 1; specId: string; ticket: { key: string; url: string; title: string; body: string; }; criterion: { wcagSc: string; level: "A" | "AA"; actRuleId?: string | undefined; apgPattern?: string | undefined; }; substrate: { ...; } | { ...; }; target: { .....'.
+@wcag-bot/cli:build:       Type 'undefined' is not assignable to type 'readonly { readonly scenarioId: string; readonly spec: { specVersion: 1; specId: string; ticket: { key: string; url: string; title: string; body: string; }; criterion: { wcagSc: string; level: "A" | "AA"; actRuleId?: string | undefined; apgPattern?: string | undefined; }; substrate: { ...; } | { ...; }; target: { .....'.
+@wcag-bot/cli:build: [ELIFECYCLE] Command failed with exit code 2.
+@wcag-bot/cli#build:  ERROR  command (/Users/shrinivas.shah/goat/packages/cli) /Users/shrinivas.shah/.nvm/versions/node/v24.16.0/bin/pnpm run build exited (2)
+
+ Tasks:    16 successful, 17 total
+Cached:    0 cached, 17 total
+  Time:    6.678s 
+Failed:    @wcag-bot/cli#build
+
+ ERROR  run failed: command  exited (2)

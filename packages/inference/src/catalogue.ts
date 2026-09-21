@@ -10,7 +10,7 @@
  * Three families:
  *
  *   act:<ruleId>      23 keys, one per template in `@wcag-bot/gate0`.
- *   pattern:<name>     9 keys, the behaviour/DOM shapes Phase 3a compiles (plus
+ *   pattern:<name>    13 keys, the behaviour/DOM shapes Phase 3a compiles (plus
  *                      keyboard-focus-exposes-tooltip for DMSMVR-5139).
  *   abstain:<code>     3 keys — **first-class answers, not an error path.**
  *
@@ -1062,6 +1062,23 @@ const PATTERN_ENTRIES: readonly CatalogueEntry[] = [
     vetoes: ['do not move', 'does not move', "don't move", "doesn't move", 'nothing happens', 'no effect', 'does nothing'],
   },
   {
+    key: 'pattern:focus-moves-to-destination-on-open',
+    family: 'pattern',
+    wcagSc: '2.4.3',
+    level: 'A',
+    asserts: 'After the opening transition renders content, focus lands on the exact declared heading or control inside the opened region.',
+    params: [
+      { name: 'trigger', required: true, names: 'the control that opens the region' },
+      { name: 'region', required: true, names: 'the region that opens' },
+      { name: 'ready', required: true, names: 'a visible marker after the opening transition and content render' },
+      { name: 'destination', required: true, names: 'the exact heading or control inside the region that must receive focus' },
+    ],
+    discriminators: [{ against: 'pattern:focus-moves-into-region-on-open', decidedBy: 'Use this for a specific heading/control after rendering; focus anywhere inside the container is insufficient. Fallback, repeated-opening and reader-speech obligations require separate evidence.' }],
+    cues: ['focus', 'heading', 'drawer', 'opens', 'animation'],
+    requires: [['focus'], ['open', 'opens', 'opening'], ['heading', 'first focusable', 'destination']],
+    vetoes: [],
+  },
+  {
     key: 'pattern:focus-moves-into-region-on-open',
     family: 'pattern',
     wcagSc: '2.4.3',
@@ -1194,6 +1211,31 @@ const PATTERN_ENTRIES: readonly CatalogueEntry[] = [
       'was NOT checked, and the assertion passes on the broken fix.',
   },
   {
+    key: 'pattern:navigation-landmark-name', family: 'pattern', wcagSc: '4.1.2', level: 'A',
+    asserts: 'One declared navigation landmark exposes the exact required accessible name.',
+    params: [
+      { name: 'navigation', required: true, names: 'the navigation landmark requiring a name' },
+      { name: 'name', required: true, names: 'the required accessible name, supplied by the caller or ticket' },
+    ],
+    discriminators: [{ against: 'act:c487ae', decidedBy: 'The navigation landmark itself, not a link within it.' }],
+    cues: ['navigation', 'landmark', 'nav', 'accessible name', 'label'],
+    requires: [['navigation', 'landmark', 'sidenav', '<nav>'], ['name', 'label']],
+    caveat: 'Requires an explicit naming contract. Does not require every single navigation landmark to be named or prove uniqueness among all landmarks. Native reader announcements remain separate.',
+  },
+  {
+    key: 'pattern:declared-decorative-icon-hidden', family: 'pattern', wcagSc: '1.1.1', level: 'A',
+    asserts: 'One explicitly declared decorative icon wrapper has aria-hidden=true and its named checkbox remains exposed.',
+    params: [
+      { name: 'icon', required: true, names: 'the icon wrapper explicitly identified as decorative' },
+      { name: 'control', required: true, names: 'the associated checkbox that must remain exposed' },
+      { name: 'name', required: true, names: 'the expected checkbox accessible name' },
+    ],
+    discriminators: [{ against: 'act:6cfa84', decidedBy: 'An explicit instruction to hide a decorative checkbox icon while preserving its control, not whether already hidden content can receive focus.' }],
+    cues: ['decorative', 'checkbox', 'icon', 'aria-hidden'],
+    requires: [['decorative'], ['checkbox'], ['aria-hidden', 'hide', 'hidden', 'suppress']],
+    caveat: 'Never infers whether content is decorative from pixels. Only use when that judgment is explicitly provided. Checks markup and control accessibility, not whether a native reader produces redundant speech.',
+  },
+  {
     key: 'pattern:generic-wrapper-has-no-aria-label',
     family: 'pattern',
     wcagSc: '1.3.1',
@@ -1324,6 +1366,113 @@ const PATTERN_ENTRIES: readonly CatalogueEntry[] = [
       'reason. SC alternative readings: Understanding 1.4.13 Additional Notes points hover/' +
       'focus *trigger* parity at 2.1.1 Keyboard; if the tooltip is the control\'s only name, ' +
       'that is 4.1.2 and act:97a4e1 already owns it.',
+  },
+  {
+    key: 'pattern:dialog-cancellation-preserves-state',
+    family: 'pattern',
+    wcagSc: '2.4.3',
+    level: 'A',
+    asserts:
+      'Escape cancels the named dialog without changing the declared edited data or navigation state, returns focus to its invoker, and permits reopening.',
+    params: [
+      { name: 'invoker', required: true, names: 'the control that opens the confirmation dialog' },
+      { name: 'dialog', required: true, names: 'the confirmation dialog cancelled by Escape' },
+      { name: 'data', required: true, names: 'the edited field or observable value cancellation must retain' },
+      { name: 'navigation', required: true, names: 'the current navigation state or route cancellation must retain' },
+    ],
+    discriminators: [
+      {
+        against: 'pattern:dialog-focus-management',
+        decidedBy:
+          'Both prove dialog focus/close behaviour. Choose this key when the defect is that cancel takes the affirmative path, loses edits, or changes route; choose dialog-focus-management when containment, Escape dismissal, or focus return itself is broken.',
+      },
+    ],
+    cues: ['dialog', 'modal', 'escape', 'cancel', 'discard', 'unsaved', 'retain', 'keep', 'preserve', 'changes lost', 'navigation'],
+    requires: [
+      ['dialog', 'modal', 'confirmation', 'confirm'],
+      ['cancel', 'escape', 'esc', 'discard'],
+      ['retain', 'keep', 'preserve', 'lost', 'loss', 'navigation', 'route', 'leave'],
+    ],
+    caveat:
+      'This key is for an observable cancellation effect. It requires one data selector and one navigation selector because a dialog merely disappearing does not prove that the caller did not take its affirmative action.',
+  },
+  {
+    key: 'pattern:section-navigation-collapsed',
+    family: 'pattern',
+    wcagSc: '2.4.3',
+    level: 'A',
+    asserts:
+      'Pointer and keyboard section navigation opens an initially collapsed form section, focuses its declared collapse button or independent heading, and Tabs to its first eligible field.',
+    params: [
+      { name: 'navControl', required: true, names: 'the explicit control that navigates to the section' },
+      { name: 'section', required: true, names: 'the target form section' },
+      { name: 'panel', required: true, names: 'the target section panel' },
+      { name: 'destination', required: true, names: 'the declared focus destination in the target section' },
+      { name: 'firstField', required: true, names: 'the target section’s first eligible field' },
+      { name: 'collapse', required: true, names: 'the button that expands and collapses the target panel' },
+    ],
+    discriminators: [{ against: 'pattern:section-navigation-expanded', decidedBy: 'Choose this key only when the target panel starts collapsed. The expanded key is a separate observable state, not a retry of the same assertion.' }],
+    cues: ['section', 'form', 'collapsed', 'expand', 'navigation', 'jump', 'focus', 'first field'],
+    requires: [['section', 'form'], ['collapsed', 'collapse', 'expand'], ['navigation', 'jump', 'focus']],
+  },
+  {
+    key: 'pattern:section-navigation-expanded',
+    family: 'pattern',
+    wcagSc: '2.4.3',
+    level: 'A',
+    asserts:
+      'Pointer and keyboard section navigation reaches an initially expanded collapsible form section, preserves its declared focus destination, and Tabs to its first eligible field.',
+    params: [
+      { name: 'navControl', required: true, names: 'the explicit control that navigates to the section' },
+      { name: 'section', required: true, names: 'the target form section' },
+      { name: 'panel', required: true, names: 'the target section panel' },
+      { name: 'destination', required: true, names: 'the declared focus destination in the target section' },
+      { name: 'firstField', required: true, names: 'the target section’s first eligible field' },
+      { name: 'collapse', required: true, names: 'the button that expands and collapses the target panel' },
+    ],
+    discriminators: [{ against: 'pattern:section-navigation-collapsed', decidedBy: 'Choose this key only when the target panel starts expanded; collapsed targets use the companion key.' }],
+    cues: ['section', 'form', 'expanded', 'collapse', 'navigation', 'jump', 'focus', 'first field'],
+    requires: [['section', 'form'], ['expanded', 'open'], ['navigation', 'jump', 'focus']],
+  },
+  {
+    key: 'pattern:section-navigation-static',
+    family: 'pattern',
+    wcagSc: '2.4.3',
+    level: 'A',
+    asserts:
+      'Pointer and keyboard section navigation reaches a non-collapsible form section’s independent heading and first eligible field.',
+    params: [
+      { name: 'navControl', required: true, names: 'the explicit control that navigates to the section' },
+      { name: 'section', required: true, names: 'the target non-collapsible form section' },
+      { name: 'panel', required: true, names: 'the visible panel in that target section' },
+      { name: 'destination', required: true, names: 'the independent heading that receives focus' },
+      { name: 'firstField', required: true, names: 'the target section’s first eligible field' },
+    ],
+    discriminators: [{ against: 'pattern:section-navigation-collapsed', decidedBy: 'Use this key when the target has no collapse control at all; collapsed sections require aria-expanded and aria-controls checks.' }],
+    cues: ['section', 'form', 'navigation', 'jump', 'heading', 'focus', 'first field'],
+    requires: [['section', 'form'], ['navigation', 'jump', 'focus'], ['heading']],
+  },
+  {
+    key: 'pattern:escape-navigates-parent',
+    family: 'pattern',
+    wcagSc: '2.4.3',
+    level: 'A',
+    asserts: 'At a child navigation level, Escape keeps the flyout open, returns to the immediate parent panel, removes child-only content, and focuses the declared parent destination.',
+    params: [
+      { name: 'invoker', required: true, names: 'the root control that opens the closed flyout' },
+      { name: 'childInvoker', required: true, names: 'the parent-panel control that opens the child level' },
+      { name: 'panel', required: true, names: 'the flyout that must remain open' },
+      { name: 'parentMarker', required: true, names: 'a unique visible control proving the immediate parent panel' },
+      { name: 'childMarker', required: true, names: 'a unique child-only control that must disappear' },
+      { name: 'destination', required: true, names: 'the exact parent control that receives focus' },
+      { name: 'parentText', required: true, names: 'the visible parent-panel title or marker text' },
+      { name: 'childText', required: true, names: 'the visible child-panel title or marker text' },
+      { name: 'destinationText', required: true, names: 'the text on the exact focused destination' },
+    ],
+    discriminators: [{ against: 'pattern:composite-arrow-boundary', decidedBy: 'Choose this key when Escape must pop a visible child panel. Arrow-boundary is for arrow keys that leave a composite.' }],
+    cues: ['escape', 'esc', 'back', 'parent', 'sub-navigation', 'submenu', 'flyout'],
+    requires: [['escape', 'esc'], ['back', 'parent', 'previous'], ['navigation', 'submenu', 'flyout']],
+    caveat: 'Use only for the depth-two return path. Depth-one dismissal, mobile dismissal, pointer, and leaf-navigation behaviour need separate ticket evidence.',
   },
   {
     key: 'pattern:dialog-focus-management',

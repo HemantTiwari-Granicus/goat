@@ -1,0 +1,3 @@
+result: "{\"moduleUrl\":\"http://localhost:10051/@fs/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1908-focus-on-open/packages/mosaic/dist/esm/components/Drawers/Drawers.js?t=1789988434704\",\"reactUrl\":\"http://localhost:10051/node_modules/.cache/storybook/0939e341e12a677cbc7f1a0a4ae041731c83c13040a10157ca27fb27733d5857/sb-vite/deps/react.js?v=319ef53d\",\"ready\":true}"
+help[1]:
+  Run `chrome-devtools-axi snapshot` to see current page state

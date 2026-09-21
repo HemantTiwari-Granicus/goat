@@ -1,0 +1,5 @@
+updated:
+  key: MOS-1911
+  fields[1]: customfield_26666
+  result: ok
+help[1]: Run `atl-axi issue view MOS-1911`

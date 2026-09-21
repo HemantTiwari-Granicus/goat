@@ -1,0 +1,24 @@
+
+ RUN  v4.0.18 /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-iXiWbA/harness-1002
+
+
+ Test Files  4 failed (4)
+      Tests  no tests
+   Start at  09:38:45
+   Duration  1.27s (transform 0ms, setup 0ms, import 0ms, tests 0ms, environment 945ms)
+
+JSON report written to /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-21-acceptance-hardening/replay-smoke/pr1002-corrected.vitest.json
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/mosaic/src/__tests__/components/Dialog/Dialog.test.tsx [ packages/mosaic/src/__tests__/components/Dialog/Dialog.test.tsx ]
+ FAIL  packages/mosaic/src/__tests__/components/Form/Form.dialog.test.tsx [ packages/mosaic/src/__tests__/components/Form/Form.dialog.test.tsx ]
+ FAIL  packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx [ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx ]
+ FAIL  packages/mosaic/src/__tests__/components/Field/FormFieldMapCoordinates/MapCoordinates.test.tsx [ packages/mosaic/src/__tests__/components/Field/FormFieldMapCoordinates/MapCoordinates.test.tsx ]
+Error: Cannot find module '/@fs/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-iXiWbA/harness-1002/packages/mosaic/src/__tests__/setup.mts'
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'ERR_MODULE_NOT_FOUND' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+

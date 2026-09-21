@@ -1,0 +1,15 @@
+{
+  "sessionId": "mos1940-candidate-20260917",
+  "captureId": "candidate-escape-1",
+  "sequence": 1,
+  "action": "press-escape",
+  "cursorToken": "Primary",
+  "identity": {
+    "url": "http://127.0.0.1:10043/iframe.html?id=components-mainmenu--playground&viewMode=story",
+    "fixture": "components-mainmenu--playground",
+    "candidateCommit": "69185daa14624eb789d41bd6934d1c56c96e2181",
+    "buildFingerprint": "b43f739cc836f6df6ec147e4b5a2d066212de41fa06d085b0e5ffa0024a92f4b",
+    "requirementHash": "263077faad78b0beccb0039fc9e9d93698efb90609254406b4432ac6895be406",
+    "inputSource": "keyboard"
+  }
+}

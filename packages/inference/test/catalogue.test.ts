@@ -16,12 +16,12 @@ import {
  * namespace is a key the prompt advertises and the validator accepts.
  */
 describe('the namespace', () => {
-  it('is 23 act + 9 pattern + 3 abstain = 35', () => {
+  it('is 23 act + 17 pattern + 3 abstain = 43', () => {
     const by = (f: string) => CATALOGUE.filter((e) => e.family === f).length;
     expect(by('act')).toBe(23);
-    expect(by('pattern')).toBe(9);
+    expect(by('pattern')).toBe(17);
     expect(by('abstain')).toBe(3);
-    expect(CATALOGUE).toHaveLength(35);
+    expect(CATALOGUE).toHaveLength(43);
   });
 
   it('has no duplicate keys', () => {
@@ -61,18 +61,26 @@ describe('the namespace', () => {
     expect(disagreements).toEqual([]);
   });
 
-  it('carries exactly the nine pattern keys (PHASE3 §1 plus tooltip and failed-submit focus)', () => {
+  it('carries exactly the fifteen public pattern keys', () => {
     expect(CATALOGUE.filter((e) => e.family === 'pattern').map((e) => e.key).sort()).toEqual(
       [
         'pattern:bypass-block-skip-link',
         'pattern:composite-arrow-boundary',
         'pattern:composite-arrow-traversal',
+        'pattern:declared-decorative-icon-hidden',
+        'pattern:navigation-landmark-name',
         'pattern:dialog-focus-management',
+        'pattern:dialog-cancellation-preserves-state',
+        'pattern:escape-navigates-parent',
         'pattern:focus-moves-into-region-on-open',
+        'pattern:focus-moves-to-destination-on-open',
         'pattern:failed-submit-focuses-first-error',
         'pattern:generic-wrapper-has-no-aria-label',
         'pattern:keyboard-focus-exposes-tooltip',
         'pattern:pointer-activation-reaches-target',
+        'pattern:section-navigation-collapsed',
+        'pattern:section-navigation-expanded',
+        'pattern:section-navigation-static',
       ].sort(),
     );
   });
@@ -89,7 +97,7 @@ describe('the namespace', () => {
     // that seam is unbuilt. Names and requiredness are pinned here so the seam
     // stays exactly one conversion wide.
     const patterns = listPatterns();
-    expect(patterns).toHaveLength(9);
+    expect(patterns).toHaveLength(17);
     for (const p of patterns) {
       const entry = getEntry(`pattern:${p.name}`);
       expect(entry, `pattern:${p.name} missing from the catalogue`).toBeDefined();
@@ -117,6 +125,11 @@ describe('the namespace', () => {
     expect(slots('pattern:pointer-activation-reaches-target')).toEqual(['item']);
     expect(slots('pattern:dialog-focus-management')).toEqual(['dialog', 'invoker', 'within']);
     expect(slots('pattern:keyboard-focus-exposes-tooltip')).toEqual(['actions']);
+    expect(slots('pattern:dialog-cancellation-preserves-state')).toEqual(['data', 'dialog', 'invoker', 'navigation']);
+    expect(slots('pattern:section-navigation-collapsed')).toEqual(['collapse', 'destination', 'firstField', 'navControl', 'panel', 'section']);
+    expect(slots('pattern:section-navigation-expanded')).toEqual(['collapse', 'destination', 'firstField', 'navControl', 'panel', 'section']);
+    expect(slots('pattern:section-navigation-static')).toEqual(['destination', 'firstField', 'navControl', 'panel', 'section']);
+    expect(slots('pattern:escape-navigates-parent')).toEqual(['childInvoker', 'childMarker', 'childText', 'destination', 'destinationText', 'invoker', 'panel', 'parentMarker', 'parentText']);
   });
 
   it('pins the tooltip key as detect-only (HUMAN fix) against the two near-miss keys', () => {

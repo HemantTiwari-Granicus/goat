@@ -1,0 +1,11 @@
+69185daa14624eb789d41bd6934d1c56c96e2181
+3f67e0659d72dacf972f61022f42390d254fdd213dc71ee0a038293b9247f7e4  /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-fix-v2/packages/mosaic/dist/esm/components/MainMenu/MainMenu.js
+38e08ba5a5659b1db4b34f2cff7edfef815511631218a3f51665380b83adac93  /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-fix-v2/packages/mosaic/dist/esm/components/MainMenu/MainMenu.styled.js
+fb3cbba41bcf44332ec414d699228f49f9a1df0448cdf46408b751ae96633de4  /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-fix-v2/packages/mosaic/dist/esm/components/MainMenu/MainMenuContext.js
+9609d5f3f83acba747f47f4ef98a6926575e83800fe9b3bc841c6692a04a0062  /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-fix-v2/packages/mosaic/dist/esm/components/MainMenu/MainMenuFlyout.js
+17b47ebe589a659ccce0427ea06a022c94a521b7bf54bf3894a8eca95d2b95dc  /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-fix-v2/packages/mosaic/dist/esm/components/MainMenu/MainMenuGroup.js
+9d7a44727ef9d6e4618cc2c9acd6820109a9127e35212cae7b2064f2198b478c  /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-fix-v2/packages/mosaic/dist/esm/components/MainMenu/MainMenuItem.js
+681835c96ead50143d1b286fef9475f25d962eff8039be26ab4b8d7fc5ee6398  /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-fix-v2/packages/mosaic/dist/esm/components/MainMenu/MainMenuItems.js
+c46e30a8f0dced0af28a070494ddbe0b764aa83e8b32c9d16d5fed19dbb997ff  /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-fix-v2/packages/mosaic/dist/esm/components/MainMenu/MainMenuPrimary.js
+8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881  /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-fix-v2/packages/mosaic/dist/esm/components/MainMenu/MainMenuTypes.js
+095729951c01352b112a8d1a769eca53c7e4901dc0d5b5ac0eacd5bcbc0ce3ad  /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-fix-v2/packages/mosaic/dist/esm/components/MainMenu/index.js

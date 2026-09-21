@@ -1,0 +1,41 @@
+corpus 1134 · Gate 0 can compile 319
+serving corpus at http://127.0.0.1:64863
+  50/319
+  100/319
+  150/319
+  200/319
+  250/319
+  300/319
+
+========== PHASE 0c — FULL ORACLE CALIBRATION ==========
+Gate 0 compiled 319/1134 cases (28.13% of corpus)
+  scored 319/319 — every compiled case produced a verdict
+  failed 106 · passed 123 · inapplicable 90 · unscoreable 0
+
+--- GATE: false-PASS on cases known to FAIL ---
+  0/106 = 0.00%   (must be < 1%)
+  -> PASS
+
+--- other classes ---
+  correctly FAILed        : 92/106 = 86.79%
+  abstained on a failure  : 14/106 = 13.21%  (safe, costs an escalation)
+  false-FAIL on `passed`  : 9/123 = 7.32%
+  correctly PASSed        : 98/123 = 79.67%
+
+--- abstained on a `failed` case (the bucket that moves between runs) ---
+  afw4f7  11ec274fc1fd
+  e086e5  1547b7ef694c
+  6cfa84  237081473ffc
+  e086e5  5891d23a51ac
+  afw4f7  6f8fa71c663c
+  afw4f7  71886cad3662
+  afw4f7  732a99485735
+  c487ae  7453d6a6491d
+  afw4f7  76cfbf9680b3
+  23a2a8  7bf5216283e6
+  e086e5  a9ff16fec8b9
+  23a2a8  b4d009c69c53
+  23a2a8  d08f71c9a0b6
+  afw4f7  e1094dcd0697
+
+wrote derived/calibration-full.json

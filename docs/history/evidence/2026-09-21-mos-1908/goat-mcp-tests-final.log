@@ -1,0 +1,11 @@
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/mcp-server
+
+ ✓ test/operations.test.ts (32 tests) 502ms
+   ✓ the pipeline binding > reports a missing runner as unavailable rather than inventing an outcome  480ms
+
+ Test Files  1 passed (1)
+      Tests  32 passed (32)
+   Start at  16:41:44
+   Duration  2.56s (transform 372ms, setup 0ms, collect 731ms, tests 502ms, environment 0ms, prepare 103ms)
+

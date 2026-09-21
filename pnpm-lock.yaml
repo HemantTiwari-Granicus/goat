@@ -237,6 +237,9 @@ importers:
 
   packages/assertion-spec:
     dependencies:
+      '@wcag-bot/job-report':
+        specifier: workspace:*
+        version: link:../job-report
       picomatch:
         specifier: ^4.0.5
         version: 4.0.5
@@ -322,6 +325,10 @@ importers:
         version: 5.9.3
 
   packages/driver:
+    dependencies:
+      '@wcag-bot/assertion-spec':
+        specifier: workspace:*
+        version: link:../assertion-spec
     devDependencies:
       typescript:
         specifier: ^5.7.2

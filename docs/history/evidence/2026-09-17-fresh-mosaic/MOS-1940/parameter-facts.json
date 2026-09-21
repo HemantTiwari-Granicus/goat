@@ -1,0 +1,21 @@
+{
+  "ticketKey": "MOS-1940",
+  "candidateKey": "pattern:escape-navigates-parent",
+  "params": [
+    { "name": "invoker", "kind": "selector", "value": "nav > div > div > ul > li:nth-child(2) > button" },
+    { "name": "childInvoker", "kind": "selector", "value": "[data-testid=\"mos:MainMenu:flyout\"] > div > ul > li:first-child > button" },
+    { "name": "panel", "kind": "selector", "value": "[data-testid=\"mos:MainMenu:flyout\"]" },
+    { "name": "parentMarker", "kind": "selector", "value": "[data-testid=\"mos:MainMenu:flyoutTitle\"]" },
+    { "name": "childMarker", "kind": "selector", "value": "[data-testid=\"mos:MainMenu:flyoutTitle\"]" },
+    { "name": "destination", "kind": "selector", "value": "[data-testid=\"mos:MainMenu:flyout\"] > div > ul > li:first-child > button" },
+    { "name": "parentText", "kind": "text", "value": "Sitemap" },
+    { "name": "childText", "kind": "text", "value": "Primary" },
+    { "name": "destinationText", "kind": "text", "value": "Primary" }
+  ],
+  "provenance": {
+    "source": "docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/selector-resolution.raw.txt",
+    "probe": "Desktop Storybook MainMenu closed state: unique Sitemap invoker; activate Sitemap then unique first flyout item Primary; depth-two title is Primary and first item is Main Navigation. The same title selector is intentionally checked against phase-specific normalized text. After a conforming parent return, the first item is Primary and is the exact focus destination.",
+    "observedAt": "2026-09-17T08:48:10Z",
+    "evidenceSha256": "0b203ed454cb14fbf5cd6b071baf99445c7a9dddad431b4fb6fb6edfed8ce6ae"
+  }
+}

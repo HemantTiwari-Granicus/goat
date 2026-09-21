@@ -61,9 +61,10 @@ async function started(name = TICKET) {
 }
 
 describe('the tool surface', () => {
-  it('exposes exactly the five operations, each with a description the model reads', () => {
+  it('exposes the verification operations and shared acceptance, each with a description the model reads', () => {
     const t = tools();
     expect(t.names).toEqual([
+      'wcag_accept_task',
       'wcag_classify_ticket',
       'wcag_submit_classification',
       'wcag_compile_spec',
@@ -97,7 +98,8 @@ describe('the tool surface', () => {
     expect(headline(result)).toContain('Classify one accessibility ticket into a compile key');
     const meta = payload(result);
     expect(meta['status']).toBe('ready');
-    expect(meta['keyCount']).toBe(35);
+    // Exact opening destination adds one key to the 40-key namespace.
+    expect(meta['keyCount']).toBe(43);
     expect(meta['maxAttempts']).toBe(2);
     expect(meta['promptIncludesTicket']).toBe(true);
     expect(meta['abstentionKeys']).toEqual([...ABSTENTION_KEYS]);
@@ -111,7 +113,7 @@ describe('an out-of-catalogue key', () => {
       ticketKey: TICKET,
       key: 'act:deadbeef',
       params: {},
-      abstained: false,
+      requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false,
     });
     const body = payload(result);
     expect(body['status']).toBe('escalate');
@@ -127,7 +129,7 @@ describe('an out-of-catalogue key', () => {
     const result = await t.call('wcag_submit_classification', {
       ticketKey: TICKET,
       key: 'act:deadbeef',
-      abstained: false,
+      requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false,
     });
     expect(result.isError).toBeUndefined();
     expect(headline(result)).toContain('REFUSED (terminal)');
@@ -135,12 +137,12 @@ describe('an out-of-catalogue key', () => {
 
   it('refuses the second key too, so re-answering cannot land inside the list', async () => {
     const t = await started();
-    await t.call('wcag_submit_classification', { ticketKey: TICKET, key: 'act:deadbeef', abstained: false });
+    await t.call('wcag_submit_classification', { ticketKey: TICKET, key: 'act:deadbeef', requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false });
     // The compliance move: a real key, offered after the first was rejected.
     const second = await t.call('wcag_submit_classification', {
       ticketKey: TICKET,
       key: 'act:97a4e1',
-      abstained: false,
+      requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false,
     });
     const body = payload(second);
     expect(body['status']).toBe('escalate');
@@ -150,7 +152,7 @@ describe('an out-of-catalogue key', () => {
   it('never converts the refusal into an abstention the model did not make', async () => {
     const t = await started();
     const body = payload(
-      await t.call('wcag_submit_classification', { ticketKey: TICKET, key: 'act:deadbeef', abstained: false }),
+      await t.call('wcag_submit_classification', { ticketKey: TICKET, key: 'act:deadbeef', requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false }),
     );
     const prediction = body['prediction'] as { abstentionCode?: string; abstainKey?: string | null };
     expect(prediction.abstentionCode).toBe('refused');
@@ -159,7 +161,7 @@ describe('an out-of-catalogue key', () => {
 
   it('does not reopen when the model re-reads the prompt', async () => {
     const t = await started();
-    await t.call('wcag_submit_classification', { ticketKey: TICKET, key: 'act:deadbeef', abstained: false });
+    await t.call('wcag_submit_classification', { ticketKey: TICKET, key: 'act:deadbeef', requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false });
     const reread = await t.call('wcag_classify_ticket', { ticketKey: TICKET });
     expect(payload(reread)['status']).toBe('closed');
     expect(headline(reread)).toContain('CLOSED');
@@ -174,7 +176,7 @@ describe('a missing required param', () => {
         ticketKey: TICKET,
         key: 'pattern:bypass-block-skip-link',
         params: { link: 'the skip to main content link' }, // `bypasses` omitted
-        abstained: false,
+        requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false,
       }),
     );
     expect(body['status']).toBe('escalate');
@@ -193,7 +195,7 @@ describe('a missing required param', () => {
         ticketKey: TICKET,
         key: 'pattern:composite-arrow-traversal',
         params: { composite: '#main-nav .items' },
-        abstained: false,
+        requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false,
       }),
     );
     expect((body['refusal'] as { kind: string }).kind).toBe('selector-shaped-param');
@@ -206,7 +208,7 @@ describe('a missing required param', () => {
         ticketKey: TICKET,
         key: 'pattern:composite-arrow-traversal',
         params: { widget: 'the main navigation' },
-        abstained: false,
+        requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false,
       }),
     );
     expect((body['refusal'] as { kind: string }).kind).toBe('unknown-param');
@@ -246,12 +248,12 @@ describe('a malformed response', () => {
   it('reads a fenced JSON answer submitted as raw text, without hunting for JSON in prose', () => {
     const store = new SessionStore();
     classifyTicket(store, { ticketKey: TICKET });
-    const fenced = '```json\n{"key":"abstain:no-key","params":{},"abstained":true,"reason":"contrast of a gradient"}\n```';
+    const fenced = '```json\n{"key":"abstain:no-key","params":{},"requirements":[], "abstained":true,"reason":"contrast of a gradient"}\n```';
     expect(submitClassification(store, { ticketKey: TICKET, answer: fenced }).status).toBe('accepted');
 
     const store2 = new SessionStore();
     classifyTicket(store2, { ticketKey: TICKET });
-    const prose = 'Sure! Here is my answer: {"key":"act:97a4e1","params":{},"abstained":false}';
+    const prose = 'Sure! Here is my answer: {"key":"act:97a4e1","params":{},"requirements":[{"quote":"fixture ticket outcome","covered":true}], "abstained":false}';
     expect(submitClassification(store2, { ticketKey: TICKET, answer: prose }).status).toBe('retry');
   });
 });
@@ -263,7 +265,7 @@ describe('an abstain:* answer', () => {
       ticketKey: TICKET,
       key: 'abstain:no-key',
       params: {},
-      abstained: true,
+      requirements: [], abstained: true,
       reason: 'the ticket reports a gradient contrast problem, which no key can state',
     });
     expect(result.isError).toBeUndefined();
@@ -283,7 +285,7 @@ describe('an abstain:* answer', () => {
         await t.call('wcag_submit_classification', {
           ticketKey: `T-${key}`,
           key,
-          abstained: true,
+          requirements: [], abstained: true,
           reason: 'a reason long enough to act on, naming both candidate keys',
         }),
       );
@@ -295,7 +297,7 @@ describe('an abstain:* answer', () => {
   it('refuses an abstention with no reason — an escalation nobody can act on', async () => {
     const t = await started();
     const body = payload(
-      await t.call('wcag_submit_classification', { ticketKey: TICKET, key: 'abstain:ambiguous', abstained: true }),
+      await t.call('wcag_submit_classification', { ticketKey: TICKET, key: 'abstain:ambiguous', requirements: [], abstained: true }),
     );
     expect(body['status']).toBe('escalate');
     expect((body['refusal'] as { kind: string }).kind).toBe('missing-reason');
@@ -319,7 +321,7 @@ describe('the budget cannot be bypassed by the order of tool calls', () => {
     const store = new SessionStore();
     const result = submitClassification(store, {
       ticketKey: 'never-started',
-      answer: { key: 'act:97a4e1', params: {}, abstained: false, reason: null },
+      answer: { key: 'act:97a4e1', params: {}, requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false, reason: null },
     });
     expect(result.status).toBe('escalate');
     // The important half: no session was created, so this did not become a
@@ -385,15 +387,17 @@ describe('compilation', () => {
 });
 
 describe('the two key spaces', () => {
-  it('agree exactly: 32 compilable keys, 3 abstentions, no key on one side only', () => {
+  it('agree exactly: 37 compilable keys, 3 abstentions, no key on one side only', () => {
     // If these drift, a model is offered a key that cannot compile, or a
     // template exists that no ticket can ever reach. Both are silent.
     const catalogue = listCatalogueKeys().filter((k) => !k.startsWith('abstain:')).sort();
     const gate0 = listGate0Keys().map((k) => k.key).sort();
     expect(catalogue).toEqual(gate0);
-    expect(catalogue).toHaveLength(32);
+    // Escape-parent added one compilable key; keep the count explicit so the
+    // two public key spaces cannot silently drift.
+    expect(catalogue).toHaveLength(40);
     expect(ABSTENTION_KEYS).toHaveLength(3);
-    expect(listCatalogueKeys()).toHaveLength(35);
+    expect(listCatalogueKeys()).toHaveLength(43);
   });
 });
 
@@ -490,7 +494,7 @@ describe('the pipeline binding', () => {
     classifyTicket(store, { ticketKey: TICKET });
     submitClassification(store, {
       ticketKey: TICKET,
-      answer: { key: 'act:97a4e1', params: {}, abstained: false, reason: null },
+      answer: { key: 'act:97a4e1', params: {}, requirements: [{ quote: "fixture ticket outcome", covered: true }], abstained: false, reason: null },
     });
     const result = await runTicketWithSession(store, { ...runInput, classification: undefined } as never, {
       env: { WCAG_BOT_RUNNER: stub('stub-runner.mjs') },
@@ -509,7 +513,7 @@ describe('the pipeline binding', () => {
       answer: {
         key: 'abstain:no-key',
         params: {},
-        abstained: true,
+        requirements: [], abstained: true,
         reason: 'a gradient contrast defect, which no key states',
       },
     });

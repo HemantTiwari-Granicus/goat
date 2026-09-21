@@ -1,0 +1,174 @@
+• turbo 2.10.10
+
+   • Packages in scope: @wcag-bot/assertion-spec, @wcag-bot/cli, @wcag-bot/driver, @wcag-bot/eval-mosaic, @wcag-bot/job-report, @wcag-bot/mcp-server
+   • Running test in 6 packages
+   • Remote caching disabled
+
+@wcag-bot/job-report:build: cache miss, executing 13da8b7efffd61b7
+@wcag-bot/at-vocab:build: cache miss, executing d6577d328cf3127c
+@wcag-bot/aria-at-data:build: cache miss, executing 93176de7ebe48fe0
+@wcag-bot/project-profile:build: cache miss, executing cfd7c333a14a2692
+@wcag-bot/ledger:build: cache miss, executing 3300cb92ac2b7764
+@wcag-bot/job-report:build: $ tsc -p tsconfig.json
+@wcag-bot/at-vocab:build: $ tsc -p tsconfig.json
+@wcag-bot/aria-at-data:build: $ tsc -p tsconfig.json
+@wcag-bot/project-profile:build: $ tsc -p tsconfig.json
+@wcag-bot/ledger:build: $ tsc -p tsconfig.json
+@wcag-bot/assertion-spec:build: cache miss, executing e3755e44d350e0aa
+@wcag-bot/job-report:test: cache miss, executing 605c335aed4af504
+@wcag-bot/assertion-spec:build: $ tsc -p tsconfig.json
+@wcag-bot/job-report:test: $ vitest run
+@wcag-bot/job-report:test: 
+@wcag-bot/job-report:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/job-report
+@wcag-bot/job-report:test: 
+@wcag-bot/driver:build: cache miss, executing 5dbc9c5f6fcd578d
+@wcag-bot/assertion-spec:test: cache miss, executing dda5ec2b77aacfc8
+@wcag-bot/gate0:build: cache miss, executing 32d0ae72e6e516a8
+@wcag-bot/job-report:test:  ✓ test/verdict.test.ts (27 tests) 3ms
+@wcag-bot/job-report:test:  ✓ test/refute-report.test.ts (21 tests) 4ms
+@wcag-bot/job-report:test:  ✓ test/job-report.test.ts (70 tests) 12ms
+@wcag-bot/job-report:test: 
+@wcag-bot/job-report:test:  Test Files  3 passed (3)
+@wcag-bot/job-report:test:       Tests  118 passed (118)
+@wcag-bot/job-report:test:    Start at  15:16:44
+@wcag-bot/job-report:test:    Duration  395ms (transform 90ms, setup 0ms, collect 273ms, tests 20ms, environment 0ms, prepare 322ms)
+@wcag-bot/job-report:test: 
+@wcag-bot/driver:build: $ tsc -p tsconfig.json
+@wcag-bot/assertion-spec:test: $ vitest run
+@wcag-bot/gate0:build: $ tsc -p tsconfig.json
+@wcag-bot/assertion-spec:test: 
+@wcag-bot/assertion-spec:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/assertion-spec
+@wcag-bot/assertion-spec:test: 
+@wcag-bot/driver:test: cache miss, executing 82a02796c323d7cc
+@wcag-bot/inference:build: cache miss, executing 34edd7d0045ea8e9
+@wcag-bot/a11y-verify:build: cache miss, executing e049e05ea7ae6e67
+@wcag-bot/driver:test: $ vitest run
+@wcag-bot/inference:build: $ tsc -p tsconfig.json
+@wcag-bot/a11y-verify:build: $ tsc -p tsconfig.json
+@wcag-bot/assertion-spec:test:  ✓ test/provenance-skills.test.ts (5 tests) 2ms
+@wcag-bot/assertion-spec:test:  ✓ test/readiness.test.ts (6 tests) 3ms
+@wcag-bot/assertion-spec:test:  ✓ test/refusal.test.ts (17 tests) 4ms
+@wcag-bot/assertion-spec:test:  ✓ test/scope.test.ts (9 tests) 5ms
+@wcag-bot/assertion-spec:test:  ✓ test/defect-ax-empty-state.test.ts (6 tests) 5ms
+@wcag-bot/assertion-spec:test:  ✓ test/defect-d4.test.ts (6 tests) 9ms
+@wcag-bot/assertion-spec:test:  ✓ test/spec.test.ts (34 tests) 26ms
+@wcag-bot/assertion-spec:test:  ✓ test/coverage.test.ts (20 tests) 178ms
+@wcag-bot/assertion-spec:test: 
+@wcag-bot/assertion-spec:test:  Test Files  8 passed (8)
+@wcag-bot/assertion-spec:test:       Tests  103 passed (103)
+@wcag-bot/assertion-spec:test:    Start at  15:16:45
+@wcag-bot/assertion-spec:test:    Duration  819ms (transform 202ms, setup 0ms, collect 1.68s, tests 233ms, environment 2ms, prepare 955ms)
+@wcag-bot/assertion-spec:test: 
+@wcag-bot/driver:test: 
+@wcag-bot/driver:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/driver
+@wcag-bot/driver:test: 
+@wcag-bot/driver:test:  ✓ test/judgment.test.ts (14 tests) 4ms
+@wcag-bot/driver:test:  ✓ test/states.test.ts (14 tests) 4ms
+@wcag-bot/driver:test:  ✓ test/context-contract.test.ts (11 tests) 4ms
+@wcag-bot/driver:test:  ✓ test/budget.test.ts (14 tests) 4ms
+@wcag-bot/driver:test:  ✓ test/publication-unreachable.test.ts (7 tests) 17ms
+@wcag-bot/driver:test:  ✓ test/stop-the-line.test.ts (10 tests) 6ms
+@wcag-bot/driver:test:  ✓ test/checkpoint.test.ts (23 tests) 40ms
+@wcag-bot/driver:test:  ✓ test/driver.test.ts (82 tests) 121ms
+@wcag-bot/driver:test: 
+@wcag-bot/driver:test:  Test Files  8 passed (8)
+@wcag-bot/driver:test:       Tests  175 passed (175)
+@wcag-bot/driver:test:    Start at  15:16:46
+@wcag-bot/driver:test:    Duration  990ms (transform 406ms, setup 0ms, collect 2.56s, tests 199ms, environment 1ms, prepare 1.16s)
+@wcag-bot/driver:test: 
+@wcag-bot/mcp-server:build: cache miss, executing 5393e695c7528ea6
+@wcag-bot/runner:build: cache miss, executing 8b569adbd3d34c9c
+@wcag-bot/skills:build: cache miss, executing 4fb548a9085ffb78
+@wcag-bot/eval-mosaic:test: cache miss, executing 40964e42c0af7a1e
+@wcag-bot/runner:build: $ tsc -p tsconfig.json
+@wcag-bot/skills:build: $ tsc -p tsconfig.json
+@wcag-bot/mcp-server:build: $ tsc -p tsconfig.json
+@wcag-bot/eval-mosaic:test: $ vitest run
+@wcag-bot/eval-mosaic:test: 
+@wcag-bot/eval-mosaic:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/eval/mosaic
+@wcag-bot/eval-mosaic:test: 
+@wcag-bot/mcp-server:test: cache miss, executing a30c6b38b92b82ec
+@wcag-bot/eval-mosaic:test:  ✓ test/replay-review.test.mjs (3 tests) 2ms
+@wcag-bot/eval-mosaic:test:  ✓ test/native-voiceover.test.mjs (4 tests) 22ms
+@wcag-bot/jira-adapter:build: cache miss, executing 5047d92d15f2a052
+@wcag-bot/codemod:build: cache miss, executing c40d1f0da28ae483
+@wcag-bot/scm-adapter:build: cache miss, executing cfbfdc9d873b8e58
+@wcag-bot/mcp-server:test: $ vitest run
+@wcag-bot/jira-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/scm-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/codemod:build: $ tsc -p tsconfig.json
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/mcp-server
+@wcag-bot/mcp-server:test: 
+@wcag-bot/eval-mosaic:test:  ✓ test/scenarios.test.mjs (14 tests) 835ms
+@wcag-bot/eval-mosaic:test:    ✓ required production scenarios through the acceptance harness > executes all four callers against both arms and returns shared READY  532ms
+@wcag-bot/fix-agent:build: cache miss, executing 265e00728688663e
+@wcag-bot/fix-agent:build: $ tsc -p tsconfig.json
+@wcag-bot/mcp-server:test:  ✓ test/server.test.ts (6 tests) 2ms
+@wcag-bot/mcp-server:test:  ✓ test/server-process.test.ts (3 tests) 851ms
+@wcag-bot/mcp-server:test:    ✓ the built server, spawned > completes a full session: initialize → tools/list → classify → abstain accepted  415ms
+@wcag-bot/mcp-server:test:    ✓ the built server, spawned > survives garbage on stdin without taking the connection down  435ms
+@wcag-bot/mcp-server:test:  ✓ test/protocol.test.ts (17 tests) 10ms
+@wcag-bot/mcp-server:test:  ✓ test/ledger-tools.test.ts (3 tests) 87ms
+@wcag-bot/eval-mosaic:test:  ✓ test/acceptance.test.mjs (80 tests) 1920ms
+@wcag-bot/eval-mosaic:test:    ✓ runAcceptance (end-to-end over fakes) > SUCCESS: baseline FAIL, fix PASS, using the same spec for both arms  484ms
+@wcag-bot/eval-mosaic:test:    ✓ cross-arm regression scans from a real browser > rejects the recorded name-fix plus same-target contrast regression  431ms
+@wcag-bot/eval-mosaic:test:    ✓ cross-arm regression scans from a real browser > does not turn a newly introduced gradient incomplete into measured-clean  338ms
+@wcag-bot/eval-mosaic:test: 
+@wcag-bot/eval-mosaic:test:  Test Files  4 passed (4)
+@wcag-bot/eval-mosaic:test:       Tests  101 passed (101)
+@wcag-bot/eval-mosaic:test:    Start at  15:16:48
+@wcag-bot/eval-mosaic:test:    Duration  2.60s (transform 336ms, setup 0ms, collect 544ms, tests 2.78s, environment 0ms, prepare 404ms)
+@wcag-bot/eval-mosaic:test: 
+@wcag-bot/mcp-server:test:  ✓ test/operations.test.ts (32 tests) 387ms
+@wcag-bot/mcp-server:test:    ✓ the pipeline binding > reports a missing runner as unavailable rather than inventing an outcome  351ms
+@wcag-bot/mcp-server:test:  ✓ test/acceptance.test.ts (6 tests) 353ms
+@wcag-bot/mcp-server:test:  ✓ test/run-acceptance-pin.test.ts (3 tests) 523ms
+@wcag-bot/cli:build: cache miss, executing b428fea23a6e8f92
+@wcag-bot/cli:build: $ tsc -p tsconfig.json
+@wcag-bot/mcp-server:test:  ✓ test/verify.test.ts (5 tests) 1352ms
+@wcag-bot/mcp-server:test:    ✓ wcag_verify_spec, against a real page > FAILs the unnamed button and PASSes the named one  544ms
+@wcag-bot/mcp-server:test:    ✓ wcag_verify_spec, against a real page > reports a spec whose hash no longer matches, rather than verifying it silently  422ms
+@wcag-bot/cli:test: cache miss, executing 9a86efeb5527ed23
+@wcag-bot/cli:test: $ vitest run
+@wcag-bot/cli:test: 
+@wcag-bot/cli:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/cli
+@wcag-bot/cli:test: 
+@wcag-bot/mcp-server:test:  ✓ test/resolve-fixer-real-codemod.test.ts (2 tests) 2652ms
+@wcag-bot/mcp-server:test:    ✓ resolveFixer, against the real built @wcag-bot/codemod module > drives a stably identified DMSMVR-4569 fixture to PR-READY end to end  1831ms
+@wcag-bot/mcp-server:test:    ✓ resolveFixer, against the real built @wcag-bot/codemod module > does not claim readiness when required findings have no stable identity  821ms
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test:  Test Files  9 passed (9)
+@wcag-bot/mcp-server:test:       Tests  77 passed (77)
+@wcag-bot/mcp-server:test:    Start at  15:16:49
+@wcag-bot/mcp-server:test:    Duration  4.02s (transform 753ms, setup 0ms, collect 6.59s, tests 6.22s, environment 2ms, prepare 1.36s)
+@wcag-bot/mcp-server:test: 
+@wcag-bot/cli:test:  ✓ test/acceptance-contract.test.ts (6 tests) 84ms
+@wcag-bot/cli:test:  ✓ test/acceptance-policy-identity.test.ts (2 tests) 1227ms
+@wcag-bot/cli:test:    ✓ acceptance policy identity > covers each acceptance front end, source and emitted runtime, and tree additions/deletions  816ms
+@wcag-bot/cli:test:    ✓ acceptance policy identity > fails closed when a required acceptance input is missing  411ms
+@wcag-bot/cli:test:  ✓ test/telemetry.test.ts (19 tests) 9ms
+@wcag-bot/cli:test:  ✓ test/cli.test.ts (55 tests) 874ms
+@wcag-bot/cli:test:  ✓ test/drive-rounds.test.ts (36 tests) 12294ms
+@wcag-bot/cli:test:    ✓ round 1’s hygiene verdict reaches round 2’s prompt > the gate really fails on line-ending churn — otherwise this file proves nothing  453ms
+@wcag-bot/cli:test:    ✓ round 1’s hygiene verdict reaches round 2’s prompt > carries the transcript into round 2 verbatim, not summarised  477ms
+@wcag-bot/cli:test:    ✓ round 1’s hygiene verdict reaches round 2’s prompt > derives the instruction the failure implies, rather than leaving the seat to infer it  481ms
+@wcag-bot/cli:test:    ✓ round 1’s hygiene verdict reaches round 2’s prompt > writes each round’s prompt beside that round’s transcripts  416ms
+@wcag-bot/cli:test:    ✓ the oracle verdict reaches the next round too > says so when the seat never ran the oracle at all  384ms
+@wcag-bot/cli:test:    ✓ a round whose seat breaks line endings fails its own gate > routes the real worktree fixer through Codex with explicit model and sandbox  817ms
+@wcag-bot/cli:test:    ✓ a round whose seat breaks line endings fails its own gate > records the gate’s real verdict and replays it into round 2  884ms
+@wcag-bot/cli:test:    ✓ a round whose seat breaks line endings fails its own gate > carries the seat’s own output when it exits non-zero, not just the exit code  581ms
+@wcag-bot/cli:test:    ✓ a round whose seat breaks line endings fails its own gate > records an answered class question as a claim, not as a gap  806ms
+@wcag-bot/cli:test:    ✓ a seat killed by the wall clock survives as a committed, escalated round > persists the bytes, commits the tree, and escalates — never a silent PASS  2588ms
+@wcag-bot/cli:test:    ✓ the round log survives a restart > resumes at the right round instead of overwriting round 1  371ms
+@wcag-bot/cli:test: 
+@wcag-bot/cli:test:  Test Files  5 passed (5)
+@wcag-bot/cli:test:       Tests  118 passed (118)
+@wcag-bot/cli:test:    Start at  15:16:52
+@wcag-bot/cli:test:    Duration  13.98s (transform 775ms, setup 0ms, collect 5.89s, tests 14.49s, environment 1ms, prepare 402ms)
+@wcag-bot/cli:test: 
+
+ Tasks:    24 successful, 24 total
+Cached:    0 cached, 24 total
+  Time:    23.271s 
+

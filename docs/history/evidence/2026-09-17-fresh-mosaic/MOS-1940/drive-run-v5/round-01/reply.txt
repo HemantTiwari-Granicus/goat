@@ -1,0 +1,8 @@
+REPORT
+story: components-mainmenu--playground
+args: mobileBreakpoint=0
+oracle-exit: NOTRUN
+files: packages/mosaic/src/components/MainMenu/MainMenuPrimary.tsx, packages/mosaic/src/components/MainMenu/MainMenuItem.tsx, packages/mosaic/src/__tests__/components/MainMenu/MainMenuPrimary.test.tsx
+summary: Escape always cleared MainMenu’s stack, including desktop child panels where Back was available. It now pops one level at desktop depth 2+, restores focus using the stable item name, and has tests for desktop and mobile Escape behavior.
+siblings: Contract: MainMenu stack Escape/focus behavior; MainMenuPrimary is the sole Escape and pop implementation (fixed), MainMenuFlyout delegates Back to MainMenuPrimary (inherits fixed pop focus), and MainMenuItem is the sole producer of stack-entry buttons (fixed with stable focus identity).
+END REPORT

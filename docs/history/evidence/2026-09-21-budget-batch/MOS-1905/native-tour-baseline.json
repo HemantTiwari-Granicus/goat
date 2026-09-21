@@ -1,0 +1,74 @@
+{
+  "url": "http://localhost:10063/iframe.html?id=components-drawers--playground&viewMode=story",
+  "safari": "27.0",
+  "voiceOver": "10",
+  "samples": [
+    {
+      "action": "loaded",
+      "phrase": "[redacted unrelated system notification]",
+      "cursor": "components-drawers--playground web content",
+      "bounds": [
+        3765,
+        408,
+        5168,
+        1440
+      ]
+    },
+    {
+      "action": "interact",
+      "phrase": "In components-drawers--playground web content heading level 1 Drawer Demo",
+      "cursor": "Drawer Demo heading level 1",
+      "bounds": [
+        3765,
+        426,
+        5168,
+        469
+      ]
+    },
+    {
+      "action": "first",
+      "phrase": "heading level 1 Drawer Demo",
+      "cursor": "Drawer Demo heading level 1",
+      "bounds": [
+        3765,
+        426,
+        5168,
+        469
+      ]
+    },
+    {
+      "action": "right",
+      "phrase": "From Form:{}",
+      "cursor": "From Form:{}",
+      "bounds": [
+        3765,
+        489,
+        3847,
+        507
+      ]
+    },
+    {
+      "action": "activate",
+      "phrase": "",
+      "cursor": "From Form:{}",
+      "bounds": [
+        3765,
+        489,
+        3847,
+        507
+      ]
+    },
+    {
+      "action": "escape",
+      "phrase": "",
+      "cursor": "From Form:{}",
+      "bounds": [
+        3765,
+        489,
+        3847,
+        507
+      ]
+    }
+  ],
+  "redaction": "Unrelated notification content removed from initial sample."
+}

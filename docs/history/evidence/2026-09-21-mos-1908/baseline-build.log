@@ -1,0 +1,8 @@
+
+> @simpleview/sv-mosaic@46.1.0 build:esm /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1908-focus-on-open/packages/mosaic
+> rm -rf ./dist/esm ./dist/types && tspc --project ./tsconfig.esm.json && pnpm copy-assets:esm
+
+
+> @simpleview/sv-mosaic@46.1.0 copy-assets:esm /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1908-focus-on-open/packages/mosaic
+> copyfiles -u 1 './src/**/*.css' ./dist/esm
+

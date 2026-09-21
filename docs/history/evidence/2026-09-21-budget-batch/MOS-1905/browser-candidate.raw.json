@@ -1,0 +1,278 @@
+[
+  {
+    "args": [
+      "open",
+      "http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story"
+    ],
+    "stdout": "page:\n  title: Storybook\n  url: \"http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story\"\n  refs: 1\nsnapshot:\nuid=g34:34_0 RootWebArea \"Storybook\" url=\"http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story\"\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,900)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "snapshot"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 5\nsnapshot:\nuid=g35:34_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g35:35_0 heading \"Drawer Demo\" level=\"1\"\n  uid=g35:35_1 StaticText \"From Form:\"\n  uid=g35:35_2 StaticText \"{}\"\n  uid=g35:35_3 button \"Add Form\"\nhelp[2]:\n  Run `chrome-devtools-axi click @g35:35_3` to click the \"Add Form\" button\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "click",
+      "@g35:35_3"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 4\nsnapshot:\nuid=g36:34_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g36:36_0 generic\n  uid=g36:36_1 dialog focusable focused modal\n  uid=g36:36_2 generic\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,900)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => ({url:location.href,\n      navs:[...document.querySelectorAll('nav')].map(n=>({name:n.getAttribute('aria-label'),text:n.textContent})),\n      checkboxes:[...document.querySelectorAll('input[type=checkbox]')].map(n=>({checked:n.checked,disabled:n.disabled,indeterminate:n.getAttribute('data-indeterminate'),hidden:n.closest('[aria-hidden=\"true\"]')!==null,iconHidden:n.nextElementSibling?.getAttribute('aria-hidden')})),\n      drawers:document.querySelectorAll('.MuiDrawer-paper').length,\n      activeTag:document.activeElement?.tagName,activeText:document.activeElement?.textContent?.trim().slice(0,80),activeLabel:document.activeElement?.getAttribute('aria-label')})"
+    ],
+    "stdout": "result: \"{\\\"url\\\":\\\"http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story\\\",\\\"navs\\\":[],\\\"checkboxes\\\":[],\\\"drawers\\\":1,\\\"activeTag\\\":\\\"DIV\\\",\\\"activeText\\\":\\\"New FormCancelSaveOpen new formFoo\u200bBar\u200bBaz\u200bFrom Parent\u200bData:{}\\\",\\\"activeLabel\\\":null}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "snapshot"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 21\nsnapshot:\nuid=g37:34_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g37:36_0 generic\n  uid=g37:36_1 dialog focusable focused modal\n    uid=g37:37_0 form \"New Form\"\n      uid=g37:37_1 form\n        uid=g37:37_2 button \"Go back\"\n        uid=g37:37_3 heading \"New Form\" level=\"1\"\n        uid=g37:37_4 button \"Cancel\"\n        uid=g37:37_5 button \"Save\"\n        uid=g37:37_6 button \"Open new form\"\n        uid=g37:37_7 StaticText \"Foo\"\n        uid=g37:37_8 textbox \"Foo\"\n        uid=g37:37_9 StaticText \"Bar\"\n        uid=g37:37_10 textbox \"Bar\"\n        uid=g37:37_11 StaticText \"Baz\"\n        uid=g37:37_12 textbox \"Baz\"\n        uid=g37:37_13 StaticText \"From Parent\"\n        uid=g37:37_14 textbox \"From Parent\"\n    uid=g37:37_15 StaticText \"Data:\"\n    uid=g37:37_16 StaticText \"{}\"\n  uid=g37:36_2 generic\nhelp[4]:\n  Run `chrome-devtools-axi fill @g37:37_8 \"text\"` to fill the \"Foo\" field\n  Run `chrome-devtools-axi click @g37:37_2` to click the \"Go back\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "click",
+      "@g37:37_6"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 4\nsnapshot:\nuid=g38:34_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g38:38_0 generic\n  uid=g38:38_1 dialog focusable focused modal\n  uid=g38:38_2 generic\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,900)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => ({url:location.href,\n      navs:[...document.querySelectorAll('nav')].map(n=>({name:n.getAttribute('aria-label'),text:n.textContent})),\n      checkboxes:[...document.querySelectorAll('input[type=checkbox]')].map(n=>({checked:n.checked,disabled:n.disabled,indeterminate:n.getAttribute('data-indeterminate'),hidden:n.closest('[aria-hidden=\"true\"]')!==null,iconHidden:n.nextElementSibling?.getAttribute('aria-hidden')})),\n      drawers:document.querySelectorAll('.MuiDrawer-paper').length,\n      activeTag:document.activeElement?.tagName,activeText:document.activeElement?.textContent?.trim().slice(0,80),activeLabel:document.activeElement?.getAttribute('aria-label')})"
+    ],
+    "stdout": "result: \"{\\\"url\\\":\\\"http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story\\\",\\\"navs\\\":[],\\\"checkboxes\\\":[],\\\"drawers\\\":2,\\\"activeTag\\\":\\\"DIV\\\",\\\"activeText\\\":\\\"Sub-FormCancelSaveOpen new formWut\u200bIs\u200bThis\u200bFrom Parent\u200bData:{}\\\",\\\"activeLabel\\\":null}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "press",
+      "Escape"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 19\nsnapshot:\nuid=g39:34_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g39:39_0 dialog modal\n    uid=g39:39_1 form \"New Form\"\n      uid=g39:39_2 form\n        uid=g39:39_3 button \"Go back\"\n        uid=g39:39_4 heading \"New Form\" level=\"1\"\n        uid=g39:39_5 button \"Cancel\"\n        uid=g39:39_6 button \"Save\"\n        uid=g39:39_7 button \"Open new form\" focusable focused\n        uid=g39:39_8 StaticText \"Foo\"\n        uid=g39:39_9 textbox \"Foo\"\n        uid=g39:39_10 StaticText \"Bar\"\n        uid=g39:39_11 textbox \"Bar\"\n        uid=g39:39_12 StaticText \"Baz\"\n        uid=g39:39_13 textbox \"Baz\"\n        uid=g39:39_14 StaticText \"From Parent\"\n        uid=g39:39_15 textbox \"From Parent\"\n    uid=g39:39_16 StaticText \"Data:\"\n    uid=g39:39_17 StaticText \"{}\"\nhelp[4]:\n  Run `chrome-devtools-axi fill @g39:39_9 \"text\"` to fill the \"Foo\" field\n  Run `chrome-devtools-axi click @g39:39_3` to click the \"Go back\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,900)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => ({url:location.href,\n      navs:[...document.querySelectorAll('nav')].map(n=>({name:n.getAttribute('aria-label'),text:n.textContent})),\n      checkboxes:[...document.querySelectorAll('input[type=checkbox]')].map(n=>({checked:n.checked,disabled:n.disabled,indeterminate:n.getAttribute('data-indeterminate'),hidden:n.closest('[aria-hidden=\"true\"]')!==null,iconHidden:n.nextElementSibling?.getAttribute('aria-hidden')})),\n      drawers:document.querySelectorAll('.MuiDrawer-paper').length,\n      activeTag:document.activeElement?.tagName,activeText:document.activeElement?.textContent?.trim().slice(0,80),activeLabel:document.activeElement?.getAttribute('aria-label')})"
+    ],
+    "stdout": "result: \"{\\\"url\\\":\\\"http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story\\\",\\\"navs\\\":[],\\\"checkboxes\\\":[],\\\"drawers\\\":1,\\\"activeTag\\\":\\\"BUTTON\\\",\\\"activeText\\\":\\\"Open new form\\\",\\\"activeLabel\\\":\\\"Open new form\\\"}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "press",
+      "Escape"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 5\nsnapshot:\nuid=g40:34_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g40:40_0 heading \"Drawer Demo\" level=\"1\"\n  uid=g40:40_1 StaticText \"From Form:\"\n  uid=g40:40_2 StaticText \"{}\"\n  uid=g40:40_3 button \"Add Form\" focusable focused\nhelp[2]:\n  Run `chrome-devtools-axi click @g40:40_3` to click the \"Add Form\" button\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,900)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => ({url:location.href,\n      navs:[...document.querySelectorAll('nav')].map(n=>({name:n.getAttribute('aria-label'),text:n.textContent})),\n      checkboxes:[...document.querySelectorAll('input[type=checkbox]')].map(n=>({checked:n.checked,disabled:n.disabled,indeterminate:n.getAttribute('data-indeterminate'),hidden:n.closest('[aria-hidden=\"true\"]')!==null,iconHidden:n.nextElementSibling?.getAttribute('aria-hidden')})),\n      drawers:document.querySelectorAll('.MuiDrawer-paper').length,\n      activeTag:document.activeElement?.tagName,activeText:document.activeElement?.textContent?.trim().slice(0,80),activeLabel:document.activeElement?.getAttribute('aria-label')})"
+    ],
+    "stdout": "result: \"{\\\"url\\\":\\\"http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story\\\",\\\"navs\\\":[],\\\"checkboxes\\\":[],\\\"drawers\\\":0,\\\"activeTag\\\":\\\"BUTTON\\\",\\\"activeText\\\":\\\"Add Form\\\",\\\"activeLabel\\\":null}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "press",
+      "Enter"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 4\nsnapshot:\nuid=g41:34_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g41:41_0 generic\n  uid=g41:41_1 dialog focusable focused modal\n  uid=g41:41_2 generic\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,900)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => ({url:location.href,\n      navs:[...document.querySelectorAll('nav')].map(n=>({name:n.getAttribute('aria-label'),text:n.textContent})),\n      checkboxes:[...document.querySelectorAll('input[type=checkbox]')].map(n=>({checked:n.checked,disabled:n.disabled,indeterminate:n.getAttribute('data-indeterminate'),hidden:n.closest('[aria-hidden=\"true\"]')!==null,iconHidden:n.nextElementSibling?.getAttribute('aria-hidden')})),\n      drawers:document.querySelectorAll('.MuiDrawer-paper').length,\n      activeTag:document.activeElement?.tagName,activeText:document.activeElement?.textContent?.trim().slice(0,80),activeLabel:document.activeElement?.getAttribute('aria-label')})"
+    ],
+    "stdout": "result: \"{\\\"url\\\":\\\"http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story\\\",\\\"navs\\\":[],\\\"checkboxes\\\":[],\\\"drawers\\\":1,\\\"activeTag\\\":\\\"DIV\\\",\\\"activeText\\\":\\\"New FormCancelSaveOpen new formFoo\u200bBar\u200bBaz\u200bFrom Parent\u200bData:{}\\\",\\\"activeLabel\\\":null}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "press",
+      "Escape"
+    ],
+    "stdout": "page:\n  title: components-drawers--playground\n  refs: 5\nsnapshot:\nuid=g42:34_0 RootWebArea \"components-drawers--playground\" url=\"http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story\"\n  uid=g42:42_0 heading \"Drawer Demo\" level=\"1\"\n  uid=g42:42_1 StaticText \"From Form:\"\n  uid=g42:42_2 StaticText \"{}\"\n  uid=g42:42_3 button \"Add Form\" focusable focused\nhelp[2]:\n  Run `chrome-devtools-axi click @g42:42_3` to click the \"Add Form\" button\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,900)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => ({url:location.href,\n      navs:[...document.querySelectorAll('nav')].map(n=>({name:n.getAttribute('aria-label'),text:n.textContent})),\n      checkboxes:[...document.querySelectorAll('input[type=checkbox]')].map(n=>({checked:n.checked,disabled:n.disabled,indeterminate:n.getAttribute('data-indeterminate'),hidden:n.closest('[aria-hidden=\"true\"]')!==null,iconHidden:n.nextElementSibling?.getAttribute('aria-hidden')})),\n      drawers:document.querySelectorAll('.MuiDrawer-paper').length,\n      activeTag:document.activeElement?.tagName,activeText:document.activeElement?.textContent?.trim().slice(0,80),activeLabel:document.activeElement?.getAttribute('aria-label')})"
+    ],
+    "stdout": "result: \"{\\\"url\\\":\\\"http://localhost:10064/iframe.html?id=components-drawers--playground&viewMode=story\\\",\\\"navs\\\":[],\\\"checkboxes\\\":[],\\\"drawers\\\":0,\\\"activeTag\\\":\\\"BUTTON\\\",\\\"activeText\\\":\\\"Add Form\\\",\\\"activeLabel\\\":null}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "open",
+      "http://localhost:10064/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story"
+    ],
+    "stdout": "page:\n  title: formfields-formfieldmatrix--playground\n  url: \"http://localhost:10064/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story\"\n  refs: 1\nsnapshot:\nuid=g43:43_0 RootWebArea \"formfields-formfieldmatrix--playground\" url=\"http://localhost:10064/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story\"\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,900)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "snapshot"
+    ],
+    "stdout": "page:\n  title: formfields-formfieldmatrix--playground\n  refs: 10\nsnapshot:\nuid=g44:43_0 RootWebArea \"formfields-formfieldmatrix--playground\" url=\"http://localhost:10064/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story\"\n  uid=g44:44_0 form \"Matrix Field\"\n    uid=g44:44_1 form\n      uid=g44:44_2 heading \"Matrix Field\" level=\"1\"\n      uid=g44:44_3 button \"Cancel\"\n      uid=g44:44_4 button \"Save\"\n      uid=g44:44_5 StaticText \"Label\"\n      uid=g44:44_6 button \"Add\" description=\"Instruction text\"\n      uid=g44:44_7 StaticText \"Helper text\"\n      uid=g44:44_8 StaticText \"Instruction text\"\nhelp[3]:\n  Run `chrome-devtools-axi click @g44:44_3` to click the \"Cancel\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "click",
+      "@g44:44_6"
+    ],
+    "stdout": "page:\n  title: formfields-formfieldmatrix--playground\n  refs: 4\nsnapshot:\nuid=g45:43_0 RootWebArea \"formfields-formfieldmatrix--playground\" url=\"http://localhost:10064/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story\"\n  uid=g45:45_0 generic\n  uid=g45:45_1 dialog focusable focused modal\n  uid=g45:45_2 generic\nhelp[1]:\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,900)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => ({url:location.href,\n      navs:[...document.querySelectorAll('nav')].map(n=>({name:n.getAttribute('aria-label'),text:n.textContent})),\n      checkboxes:[...document.querySelectorAll('input[type=checkbox]')].map(n=>({checked:n.checked,disabled:n.disabled,indeterminate:n.getAttribute('data-indeterminate'),hidden:n.closest('[aria-hidden=\"true\"]')!==null,iconHidden:n.nextElementSibling?.getAttribute('aria-hidden')})),\n      drawers:document.querySelectorAll('.MuiDrawer-paper').length,\n      activeTag:document.activeElement?.tagName,activeText:document.activeElement?.textContent?.trim().slice(0,80),activeLabel:document.activeElement?.getAttribute('aria-label')})"
+    ],
+    "stdout": "result: \"{\\\"url\\\":\\\"http://localhost:10064/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story\\\",\\\"navs\\\":[],\\\"checkboxes\\\":[],\\\"drawers\\\":1,\\\"activeTag\\\":\\\"DIV\\\",\\\"activeText\\\":\\\"Drawer FormCancelSaveTitle\u200bDescription\u200b\\\",\\\"activeLabel\\\":null}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "press",
+      "Escape"
+    ],
+    "stdout": "page:\n  title: formfields-formfieldmatrix--playground\n  refs: 10\nsnapshot:\nuid=g46:43_0 RootWebArea \"formfields-formfieldmatrix--playground\" url=\"http://localhost:10064/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story\"\n  uid=g46:46_0 form \"Matrix Field\"\n    uid=g46:46_1 form\n      uid=g46:46_2 heading \"Matrix Field\" level=\"1\"\n      uid=g46:46_3 button \"Cancel\"\n      uid=g46:46_4 button \"Save\"\n      uid=g46:46_5 StaticText \"Label\"\n      uid=g46:46_6 button \"Add\" description=\"Instruction text\" focusable focused\n      uid=g46:46_7 StaticText \"Helper text\"\n      uid=g46:46_8 StaticText \"Instruction text\"\nhelp[3]:\n  Run `chrome-devtools-axi click @g46:46_3` to click the \"Cancel\" button\n  Run `chrome-devtools-axi scroll down` to scroll down\n  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval \"() => { ...; return result }\"`\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "async () => { await new Promise(r=>setTimeout(r,900)); return true; }"
+    ],
+    "stdout": "result: \"true\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "args": [
+      "eval",
+      "() => ({url:location.href,\n      navs:[...document.querySelectorAll('nav')].map(n=>({name:n.getAttribute('aria-label'),text:n.textContent})),\n      checkboxes:[...document.querySelectorAll('input[type=checkbox]')].map(n=>({checked:n.checked,disabled:n.disabled,indeterminate:n.getAttribute('data-indeterminate'),hidden:n.closest('[aria-hidden=\"true\"]')!==null,iconHidden:n.nextElementSibling?.getAttribute('aria-hidden')})),\n      drawers:document.querySelectorAll('.MuiDrawer-paper').length,\n      activeTag:document.activeElement?.tagName,activeText:document.activeElement?.textContent?.trim().slice(0,80),activeLabel:document.activeElement?.getAttribute('aria-label')})"
+    ],
+    "stdout": "result: \"{\\\"url\\\":\\\"http://localhost:10064/iframe.html?id=formfields-formfieldmatrix--playground&viewMode=story\\\",\\\"navs\\\":[],\\\"checkboxes\\\":[],\\\"drawers\\\":0,\\\"activeTag\\\":\\\"BUTTON\\\",\\\"activeText\\\":\\\"Add\\\",\\\"activeLabel\\\":\\\"Add\\\"}\"\nhelp[1]:\n  Run `chrome-devtools-axi snapshot` to see current page state\n",
+    "stderr": "",
+    "exit": 0
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "disposition": "unmeasured",
+  "certifies": [],
+  "doesNotCertify": [
+    "natural-action-speech",
+    "whole-ticket-ready",
+    "qe-verdict",
+    "speech-from-explicit-readback"
+  ],
+  "reasons": [
+    {
+      "code": "ambiguous-stale-phrase",
+      "detail": "equal last phrase cannot establish fresh output"
+    },
+    {
+      "code": "wrong-cursor",
+      "detail": "cursor does not identify selected control"
+    }
+  ]
+}

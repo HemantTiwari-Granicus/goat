@@ -1,0 +1,13 @@
+{
+  "capturedAtUtc": "2026-09-17T09:44:56Z",
+  "purpose": "Read-only baseline server identity for a later native diagnostic; not rendered-browser proof.",
+  "worktree": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-baseline",
+  "commit": "bf402e0e7c023d0a5e1a820635d3337e3c7c5f96",
+  "fixture": "components-mainmenu--playground",
+  "servedUrl": "http://localhost:10041/iframe.html?id=components-mainmenu--playground&viewMode=story",
+  "port": 10041,
+  "storybookIndexSha256": "1eca7ea08bafc923404bf09c6615136300093a1ed4c415bacc46e4aeeee818d9",
+  "mosaicEsmAggregateSha256": "c47b4a49c91958553c88ffe7c4f438e18887a726b5af3129a2fa57d30294e6ef",
+  "hostConstraint": "Use localhost. The 127.0.0.1 iframe bootstrap rejects its hostname under the current Vite host policy.",
+  "limit": "The static iframe response contains Storybook's generic hidden No Preview shell; HTTP alone does not establish a rendered story. Preserved baseline browser evidence supplies the prior rendered observation."
+}

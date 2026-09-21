@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "status": "FINAL_CANDIDATE_NATIVE_ATTEMPT_UNMEASURED",
+  "purpose": "Supplemental execution contract for user-requested native diagnostics; not the driver's missing formal acceptance manifest and not ticket readiness.",
+  "ticket": "MOS-1940",
+  "originalRequirementManifest": {
+    "path": "../MOS-1940/frozen-requirement-manifest.json",
+    "sha256": "22448430e95ef03a2b08cc8a2247ceb44e94e47d3dd8b37779c37b423c146e4e",
+    "requirements": ["desktop-depth-2", "native-voiceover"]
+  },
+  "candidateSource": {
+    "commit": "b805309d590b3acffeef70b9b8d7d443411771ac",
+    "base": "bf402e0e7c023d0a5e1a820635d3337e3c7c5f96",
+    "changedFiles": [
+      "packages/mosaic/src/components/MainMenu/MainMenuItem.tsx",
+      "packages/mosaic/src/components/MainMenu/MainMenuPrimary.tsx",
+      "packages/mosaic/src/__tests__/components/MainMenu/MainMenuPrimary.test.tsx"
+    ]
+  },
+  "servedBuild": {
+    "url": "http://127.0.0.1:10044/iframe.html?id=components-mainmenu--playground&viewMode=story",
+    "fixture": "components-mainmenu--playground",
+    "buildFingerprint": "7f40bb2f90239de59e6599c63c1b354ff8f40cd2c8f438f182df928735a8dbd9",
+    "acceptedRequirementInputSha256": "b30b7382f9681d4325934ad4b23fcb044633f49fa1fefc4f55e9b3e833a6b433"
+  },
+  "inputSource": "keyboard (operator-declared; not a macOS-measured value)",
+  "nativeHelper": {
+    "launcherSha256": "fe11fee71f7e4bde73d15ce6216bbc55396e97743740997e8db9c0cfbb00b615",
+    "appleScriptSha256": "94db6ab94b27f5a74ca84d8f0eee9b6b733c9342bdd0fafae8b416dd38d8de6d",
+    "capability": "Sample one selected Safari document's VoiceOver last phrase and actual cursor text/bounds; press-escape is guarded to frontmost Safari; read-current-item is an explicit separate probe.",
+    "limits": [
+      "No VoiceOver phrase event identity or phrase history is available.",
+      "A changed last phrase and matching cursor are sampled-review-required only.",
+      "No receipt certifies natural action speech, whole-ticket readiness, or QE."
+    ]
+  },
+  "plannedCaptures": [
+    {"action": "press-escape", "phase": "natural-action", "expectedCursorToken": "Primary", "flow": "Sitemap root -> Primary child -> Escape"},
+    {"action": "read-current-item", "phase": "cursor-readback", "expectedCursorToken": "Primary", "flow": "optional separate probe with a distinct capture id"}
+  ]
+}

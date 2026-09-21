@@ -1,0 +1,25 @@
+started_at_utc=2026-09-17T09:04:52Z
+fix_calls_started_before=0 max=3
+command=pnpm exec wcag drive --ticket MOS-1940 --ledger <evidence>/drive-ledger --profile sv-mosaic --provider codex-cli --model gpt-5.6-terra --max-fix-calls 3
+provider: codex-cli, model gpt-5.6-terra, binary /opt/homebrew/Caskroom/codex/0.154.0/bin/codex, fix-call cap 3
+baseline project tests: exit 0; evidence /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-ledger/drive-runs/MOS-1940/baseline-project-tests.log
+--spec substrate.harnessUrl (http://127.0.0.1:10041/iframe.html?id=components-mainmenu--playground&viewMode=story) does not match the URL computed from --port/--story/--args (http://localhost:10021/iframe.html?id=components-mainmenu--playground&viewMode=story) — recompile the spec against these exact flags (eval/mosaic/compile-spec.mjs takes the same --port/--story/--args), or change the flags to match.
+exit_code=1
+finished_at_utc=2026-09-17T09:05:26Z
+retry_started_at_utc=2026-09-17T09:05:54Z
+fix_calls_started_before=0 max=3
+provider: codex-cli, model gpt-5.6-terra, binary /opt/homebrew/Caskroom/codex/0.154.0/bin/codex, fix-call cap 3
+baseline project tests: exit 0; evidence /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-ledger/drive-runs/MOS-1940/baseline-project-tests.log
+--spec substrate.harnessUrl (http://127.0.0.1:10041/iframe.html?id=components-mainmenu--playground&viewMode=story) does not match the URL computed from --port/--story/--args (http://localhost:10021/iframe.html?id=components-mainmenu--playground&viewMode=story) — recompile the spec against these exact flags (eval/mosaic/compile-spec.mjs takes the same --port/--story/--args), or change the flags to match.
+exit_code=1
+retry_finished_at_utc=2026-09-17T09:06:22Z
+clean_ledger_started_at_utc=2026-09-17T09:06:40Z
+fix_calls_started_before=0 max=3
+spec=compiled-spec-drive.json specId=4a44686e4cdb119e70d0b75f81e23d16 url=http://localhost:10021/iframe.html?id=components-mainmenu--playground&viewMode=story
+provider: codex-cli, model gpt-5.6-terra, binary /opt/homebrew/Caskroom/codex/0.154.0/bin/codex, fix-call cap 3
+baseline project tests: exit 0; evidence /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-ledger-v2/drive-runs/MOS-1940/baseline-project-tests.log
+drive escalated — state ESCALATED, accounting INCOMPLETE
+reason: admitted-gap: the job listed something it could not verify — an abstention the driver refuses to grade
+accounting is INCOMPLETE: at least one model call’s cost could not be read. Do not publish this run’s spend as a measurement.
+exit_code=1
+clean_ledger_finished_at_utc=2026-09-17T09:10:27Z

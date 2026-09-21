@@ -61,7 +61,7 @@ describe('the built server, spawned', () => {
             ticketKey: 'DMSMVR-5192',
             key: 'abstain:no-key',
             params: {},
-            abstained: true,
+            requirements: [], abstained: true,
             reason: 'contrast against a gradient is not statable by any key in this catalogue',
           },
         },
@@ -75,6 +75,7 @@ describe('the built server, spawned', () => {
 
     const tools = (frames[1]?.result as { tools: { name: string }[] }).tools.map((t) => t.name);
     expect(tools).toEqual([
+      'wcag_accept_task',
       'wcag_classify_ticket',
       'wcag_submit_classification',
       'wcag_compile_spec',

@@ -1,0 +1,11 @@
+Bounded invocation diagnosis (2026-09-17).
+
+Provider metadata: codex-cli 0.154.0 at /opt/homebrew/Caskroom/codex/0.154.0/bin/codex, model gpt-5.6-terra (provider.json).
+
+The raw envelope starts with thread 01a0ae9f-da00-7033-9c7b-4de3db3aae00 and ends at item_9 file_change completed. It contains no turn.completed or turn.failed event. reply.txt is only 248 bytes of interim commentary and contains no REPORT / END REPORT. The last envelope item is a completed file_change; there is no provider completion envelope.
+
+Wall-clock evidence: fix-prompt.txt modified 14:38:26 +0530; reply.txt, envelope.json, and the committed round-1 HEAD (9bc07408aa5b22d505e792a7adc9efe3dcbac8b2) modified 14:40:26 +0530. This is an exact 120 second bounded call. The process therefore ended by the host/driver timeout, before model turn completion; the artifacts do not prove whether the provider emitted a signal versus the host killed it, and no invocation result with killedWith was persisted.
+
+Driver behavior: drive.ts:912-928 routes a non-ok timeout to #surviveTimeout; drive.ts:1063-1125 explicitly handles a missing REPORT as an interrupted run, commits surviving files, and stores couldNotVerify=[timeoutGap]. The checkpoint transition at 09:10:27.873Z is FIXING -admitted-gap-> ESCALATED, with state ESCALATED and accounting INCOMPLETE. Thus admitted-gap is the driver's typed timeout fallback, not a parsed model admission. The surviving diff is recoverable from checkpoint-slots.fixJob.diff.patch; this run made no completed REPORT claim.
+
+Separate issue: fix-prompt.txt supplies Jira example.invalid URL, ticket title MOS-1940, and empty body because the drive invocation did not supply ticket metadata; this is prompt construction/default metadata and must be corrected in the next contract before judging the fixer.

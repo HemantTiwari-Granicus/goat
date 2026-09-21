@@ -17,6 +17,24 @@ acceptance rate. Every sequencing decision below remains provisional until that 
 
 ## Now
 
+**Draft PR review follow-up — Shri, 2026-09-17:** the
+[GOAT repair plan](./plans/2026-09-17-draft-pr-accessibility-review.md) turns the supplied review
+of Mosaic #1000–#1002 into acceptance cases for M1: complete section-navigation behavior,
+production dialog caller coverage and safe cancellation, with separate DOM/AX/VoiceOver
+evidence. The [implementation record](./history/evidence/2026-09-17-draft-pr-review/RESULT.md)
+now records frozen coverage contracts, shared readiness, caller scenario execution, stronger
+section/cancellation checks, and preserved #1000 controls. Four calibration instruments have
+unchanged outcomes. Live Mosaic/VoiceOver qualification and automatic caller discovery remain
+unperformed; the supplied reader results were not rerun and the Mosaic PRs were not changed.
+
+**Grokbot local verification plan — Shri, 2026-09-16:** the
+[handoff plan](./plans/2026-09-16-grokbot-local-verification.md) describes how grokbot can perform
+remaining checks on the local computer and return evidence to GOAT. Start with a local browser
+and VoiceOver capability demonstration, then compose with M1 requirement coverage and shared
+acceptance, add durable waiting/resume and CLI submission, and qualify supported methods before
+automatic readiness. This is a planning addition; native-reader setup has not been performed
+and the existing permission deferral remains recorded. M1 and M2/M3 remain its dependencies.
+
 **Screen-reader goal amendment — Shri, 2026-09-10:** explicitly target eliminating routine
 manual screen-reader verification, including QE checks for qualified scenarios, through
 source/artifact reconstruction plus independent automated reader calibration. This extends

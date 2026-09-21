@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "kind": "native-voiceover-capture",
+  "session": {
+    "id": "budget-batch-2026-09-21"
+  },
+  "identity": {
+    "supplied": {
+      "url": "http://localhost:10061/iframe.html?id=components-form--playground&viewMode=story&args=showSections:3",
+      "fixture": "components-form--playground",
+      "candidateCommit": "e6c2b0ddf8f21537212fe12155f26bbf31d71066",
+      "buildFingerprint": "2f26096326987f1497fb39b17fe778d05e94e400500776e79907ef552b6ad196",
+      "requirementHash": "eeea9c9284808ec0acfad18d4219d54998575925ae21f77a6f9f51e4274253c5",
+      "inputSource": "Safari with native AppleScript VoiceOver action"
+    },
+    "measured": {
+      "safariUrl": "http://localhost:10061/iframe.html?id=components-form--playground&viewMode=story&args=showSections%3A3"
+    }
+  },
+  "environment": {
+    "measured": {
+      "os": "",
+      "safari": "",
+      "voiceOver": ""
+    }
+  },
+  "capture": {
+    "id": "MOS-1911-candidate-native-v2",
+    "sequence": 1,
+    "capturedAt": "2026-09-21T14:04:11Z",
+    "phase": "natural-action",
+    "action": "move-right",
+    "expectedCursorToken": "Form sections",
+    "before": {
+      "phrase": "",
+      "cursorText": "",
+      "cursorBounds": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "after": {
+      "phrase": "",
+      "cursorText": "",
+      "cursorBounds": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "error": "Safari front document does not match the selected exact URL"
+}

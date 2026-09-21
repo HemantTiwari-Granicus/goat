@@ -1,0 +1,26 @@
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/cli
+
+ ✓ test/acceptance-policy-identity.test.ts (2 tests) 759ms
+   ✓ acceptance policy identity > covers each acceptance front end, source and emitted runtime, and tree additions/deletions  455ms
+   ✓ acceptance policy identity > fails closed when a required acceptance input is missing  304ms
+ ✓ test/acceptance-contract.test.ts (6 tests) 52ms
+ ✓ test/cli.test.ts (55 tests) 680ms
+ ✓ test/drive-rounds.test.ts (36 tests) 10880ms
+   ✓ round 1’s hygiene verdict reaches round 2’s prompt > the gate really fails on line-ending churn — otherwise this file proves nothing  313ms
+   ✓ round 1’s hygiene verdict reaches round 2’s prompt > carries the transcript into round 2 verbatim, not summarised  311ms
+   ✓ round 1’s hygiene verdict reaches round 2’s prompt > derives the instruction the failure implies, rather than leaving the seat to infer it  303ms
+   ✓ round 1’s hygiene verdict reaches round 2’s prompt > writes each round’s prompt beside that round’s transcripts  320ms
+   ✓ the oracle verdict reaches the next round too > says so when the seat never ran the oracle at all  312ms
+   ✓ a round whose seat breaks line endings fails its own gate > routes the real worktree fixer through Codex with explicit model and sandbox  773ms
+   ✓ a round whose seat breaks line endings fails its own gate > records the gate’s real verdict and replays it into round 2  873ms
+   ✓ a round whose seat breaks line endings fails its own gate > carries the seat’s own output when it exits non-zero, not just the exit code  582ms
+   ✓ a round whose seat breaks line endings fails its own gate > records an answered class question as a claim, not as a gap  833ms
+   ✓ a seat killed by the wall clock survives as a committed, escalated round > persists the bytes, commits the tree, and escalates — never a silent PASS  2566ms
+   ✓ the round log survives a restart > resumes at the right round instead of overwriting round 1  325ms
+
+ Test Files  4 passed (4)
+      Tests  99 passed (99)
+   Start at  15:19:29
+   Duration  12.09s (transform 505ms, setup 0ms, collect 3.18s, tests 12.37s, environment 0ms, prepare 216ms)
+

@@ -1,0 +1,150 @@
+captured_at_utc=2026-09-17T09:00:02Z
+provider=codex-cli model=gpt-5.6-terra
+command=pnpm exec wcag classify --live --ticket-key MOS-1940 --ticket jira-issue-view.raw.txt --param-facts parameter-facts.json --json
+{
+  "status": "accepted",
+  "prediction": {
+    "requirements": [
+      {
+        "quote": "With multi-level sub-nav open and Back visible (depth > 1, desktop), Escape pops one level — does not clear the full stack.",
+        "covered": true
+      },
+      {
+        "quote": "With only one sub-nav level open (no Back), Escape closes the flyout and returns focus to the parent main-nav item.",
+        "covered": false
+      },
+      {
+        "quote": "Escape behavior matches Back / Close tiering on mobile.",
+        "covered": false
+      },
+      {
+        "quote": "Focus lands on a sensible element after Escape (prior panel first item or parent trigger — verify with flyout FocusTrap).",
+        "covered": true
+      },
+      {
+        "quote": "No regression for mouse users, Close button, backdrop dismiss, or leaf-item navigation (clearStack on navigate).",
+        "covered": false
+      },
+      {
+        "quote": "Unit/integration tests in sv-mosaic for depth 1 vs depth 2+ Escape behavior.",
+        "covered": false
+      }
+    ],
+    "uncoveredRequirements": [
+      "With only one sub-nav level open (no Back), Escape closes the flyout and returns focus to the parent main-nav item.",
+      "Escape behavior matches Back / Close tiering on mobile.",
+      "No regression for mouse users, Close button, backdrop dismiss, or leaf-item navigation (clearStack on navigate).",
+      "Unit/integration tests in sv-mosaic for depth 1 vs depth 2+ Escape behavior."
+    ],
+    "key": "pattern:escape-navigates-parent",
+    "params": {
+      "invoker": "nav > div > div > ul > li:nth-child(2) > button",
+      "childInvoker": "[data-testid=\"mos:MainMenu:flyout\"] > div > ul > li:first-child > button",
+      "panel": "[data-testid=\"mos:MainMenu:flyout\"]",
+      "parentMarker": "[data-testid=\"mos:MainMenu:flyoutTitle\"]",
+      "childMarker": "[data-testid=\"mos:MainMenu:flyoutTitle\"]",
+      "destination": "[data-testid=\"mos:MainMenu:flyout\"] > div > ul > li:first-child > button",
+      "parentText": "Sitemap",
+      "childText": "Primary",
+      "destinationText": "Primary"
+    },
+    "abstained": false,
+    "reason": null,
+    "abstainKey": null,
+    "notes": "params bound exactly from separately supplied parameter facts sha256:bc702a47e29e7b2f30d2f01bcb1473e259935488dc0bb0ba80e2bfe8d3ef66ba",
+    "parameterOrigin": "parameter-facts",
+    "parameterFactsSha256": "bc702a47e29e7b2f30d2f01bcb1473e259935488dc0bb0ba80e2bfe8d3ef66ba"
+  },
+  "attemptsUsed": 1,
+  "accounting": {
+    "kind": "model-calls",
+    "model": "codex",
+    "invocations": 2,
+    "telemetry": {
+      "rawTokens": {
+        "status": "measured",
+        "value": {
+          "inputTokens": 28332,
+          "outputTokens": 542,
+          "cacheReadTokens": 48128,
+          "cacheWriteTokens": 0
+        }
+      },
+      "costUsd": {
+        "status": "unavailable",
+        "value": "unmeasured",
+        "measuredValue": 0,
+        "unmeasuredSegments": 2,
+        "reasons": [
+          "codex CLI JSONL does not publish USD cost"
+        ]
+      }
+    }
+  },
+  "providerIdentity": {
+    "binary": "codex",
+    "absolutePath": "/opt/homebrew/Caskroom/codex/0.154.0/bin/codex",
+    "version": "codex-cli 0.154.0",
+    "capturedAt": "2026-09-17T09:00:03.625Z"
+  },
+  "parameterFacts": {
+    "ticketKey": "MOS-1940",
+    "candidateKey": "pattern:escape-navigates-parent",
+    "params": [
+      {
+        "name": "invoker",
+        "kind": "selector",
+        "value": "nav > div > div > ul > li:nth-child(2) > button"
+      },
+      {
+        "name": "childInvoker",
+        "kind": "selector",
+        "value": "[data-testid=\"mos:MainMenu:flyout\"] > div > ul > li:first-child > button"
+      },
+      {
+        "name": "panel",
+        "kind": "selector",
+        "value": "[data-testid=\"mos:MainMenu:flyout\"]"
+      },
+      {
+        "name": "parentMarker",
+        "kind": "selector",
+        "value": "[data-testid=\"mos:MainMenu:flyoutTitle\"]"
+      },
+      {
+        "name": "childMarker",
+        "kind": "selector",
+        "value": "[data-testid=\"mos:MainMenu:flyoutTitle\"]"
+      },
+      {
+        "name": "destination",
+        "kind": "selector",
+        "value": "[data-testid=\"mos:MainMenu:flyout\"] > div > ul > li:first-child > button"
+      },
+      {
+        "name": "parentText",
+        "kind": "text",
+        "value": "Sitemap"
+      },
+      {
+        "name": "childText",
+        "kind": "text",
+        "value": "Primary"
+      },
+      {
+        "name": "destinationText",
+        "kind": "text",
+        "value": "Primary"
+      }
+    ],
+    "provenance": {
+      "source": "docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/selector-resolution.raw.txt",
+      "probe": "Desktop Storybook MainMenu closed state: unique Sitemap invoker; activate Sitemap then unique first flyout item Primary; depth-two title is Primary and first item is Main Navigation. The same title selector is intentionally checked against phase-specific normalized text. After a conforming parent return, the first item is Primary and is the exact focus destination.",
+      "observedAt": "2026-09-17T08:48:10Z",
+      "evidenceSha256": "0b203ed454cb14fbf5cd6b071baf99445c7a9dddad431b4fb6fb6edfed8ce6ae"
+    },
+    "factsSha256": "bc702a47e29e7b2f30d2f01bcb1473e259935488dc0bb0ba80e2bfe8d3ef66ba"
+  },
+  "parameterFactsApplied": true
+}
+exit_code=0

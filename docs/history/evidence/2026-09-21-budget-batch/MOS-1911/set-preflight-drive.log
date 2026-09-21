@@ -1,0 +1,3 @@
+provider: codex-cli, model gpt-5.6-luna, binary /opt/homebrew/Caskroom/codex/0.154.0/bin/codex, fix-call cap 1
+baseline project tests: exit 0; evidence /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-21-budget-batch/MOS-1911/drive/baseline-project-tests.log
+slot value at 'slot.baselineOracle.failing[0].nodes[0].axSubtree.capabilities' is a Set, which is not plain JSON. Slots are the only inter-stage channel and they carry data, never live references.

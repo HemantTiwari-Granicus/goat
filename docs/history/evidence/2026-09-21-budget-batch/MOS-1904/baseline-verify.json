@@ -1,0 +1,182 @@
+{
+  "verdict": "FAIL",
+  "specId": "a3d8303e99bce15d1041b5b6846a2a71",
+  "verifierVersion": "oracle-d9edb741d641",
+  "target": [
+    {
+      "assertionId": "control-exposed",
+      "status": "pass",
+      "expected": {
+        "role": "checkbox",
+        "name": "Example"
+      },
+      "actual": {
+        "role": "checkbox",
+        "name": "Example"
+      },
+      "nodes": [
+        {
+          "selector": "input[type=\"checkbox\"] >> nth=0",
+          "axSubtree": {
+            "role": "checkbox",
+            "name": "Example",
+            "states": {},
+            "source": "aria-snapshot",
+            "capabilities": {}
+          }
+        }
+      ]
+    },
+    {
+      "assertionId": "icon-hidden",
+      "status": "fail",
+      "expected": "aria-hidden on .MuiCheckbox-root > input + span",
+      "actual": "span[0] is missing aria-hidden",
+      "nodes": [
+        {
+          "selector": ".MuiCheckbox-root > input + span"
+        }
+      ]
+    },
+    {
+      "assertionId": "one-control",
+      "status": "pass",
+      "actual": "1 element(s) matched input[type=\"checkbox\"] and satisfied every asserted attribute"
+    }
+  ],
+  "regression": {
+    "measured": false,
+    "newViolations": [],
+    "axTreeDiff": [],
+    "visualDiff": [],
+    "unitTests": "skipped",
+    "unresolvedIncomplete": [],
+    "baselineLimitations": []
+  },
+  "gates": {
+    "G1": {
+      "gate": "G1",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G2a": {
+      "gate": "G2a",
+      "status": "pass",
+      "assertions": [
+        {
+          "assertionId": "control-exposed",
+          "status": "pass",
+          "expected": {
+            "role": "checkbox",
+            "name": "Example"
+          },
+          "actual": {
+            "role": "checkbox",
+            "name": "Example"
+          },
+          "nodes": [
+            {
+              "selector": "input[type=\"checkbox\"] >> nth=0",
+              "axSubtree": {
+                "role": "checkbox",
+                "name": "Example",
+                "states": {},
+                "source": "aria-snapshot",
+                "capabilities": {}
+              }
+            }
+          ]
+        }
+      ],
+      "detail": {
+        "engine": "chromium"
+      },
+      "durationMs": 20
+    },
+    "G2b": {
+      "gate": "G2b",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G8": {
+      "gate": "G8",
+      "status": "fail",
+      "assertions": [
+        {
+          "assertionId": "icon-hidden",
+          "status": "fail",
+          "expected": "aria-hidden on .MuiCheckbox-root > input + span",
+          "actual": "span[0] is missing aria-hidden",
+          "nodes": [
+            {
+              "selector": ".MuiCheckbox-root > input + span"
+            }
+          ]
+        },
+        {
+          "assertionId": "one-control",
+          "status": "pass",
+          "actual": "1 element(s) matched input[type=\"checkbox\"] and satisfied every asserted attribute"
+        }
+      ],
+      "durationMs": 8
+    },
+    "G7": {
+      "gate": "G7",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G4": {
+      "gate": "G4",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G6": {
+      "gate": "G6",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G3": {
+      "gate": "G3",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    }
+  },
+  "reasons": [
+    "assertion icon-hidden failed: expected \"aria-hidden on .MuiCheckbox-root > input + span\", got \"span[0] is missing aria-hidden\""
+  ],
+  "durationMs": 29,
+  "scope": "narrow-verification",
+  "acceptance": {
+    "disposition": "PARTIAL",
+    "ready": false,
+    "manifestId": null,
+    "reasons": [
+      "required acceptance manifest missing or malformed: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+    ]
+  }
+}

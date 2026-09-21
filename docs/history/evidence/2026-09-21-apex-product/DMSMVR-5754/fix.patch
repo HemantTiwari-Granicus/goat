@@ -1,0 +1,119 @@
+diff --git a/containers/react/src/callbacks/test/callbacks_validators.test.tsx b/containers/react/src/callbacks/test/callbacks_validators.test.tsx
+index c75672d12..f3e929f59 100644
+--- a/containers/react/src/callbacks/test/callbacks_validators.test.tsx
++++ b/containers/react/src/callbacks/test/callbacks_validators.test.tsx
+@@ -462,6 +462,69 @@ describe(__filename, function () {
+ 					data: "ftp://www.google.com",
+ 					errorMessage: "This field should begin with https:// or http:// and be followed by a host name."
+ 				}
++			},
++			{
++				name: "URL with a single-label host should fail",
++				args: {
++					data: "https://invalid",
++					errorMessage: "This field should begin with https:// or http:// and be followed by a host name."
++				}
++			},
++			{
++				name: "URL with punctuation in the host should fail",
++				args: {
++					data: "https://invalid,",
++					errorMessage: "This field should begin with https:// or http:// and be followed by a host name."
++				}
++			},
++			{
++				name: "URL with quotes in the host should fail",
++				args: {
++					data: "http://also\"\"invalid",
++					errorMessage: "This field should begin with https:// or http:// and be followed by a host name."
++				}
++			},
++			{
++				name: "URL with a path, query, and fragment should be valid",
++				args: {
++					data: "https://www.google.com/path?q=value#section",
++					errorMessage: undefined
++				}
++			},
++			{
++				name: "URL with a trailing DNS root dot should be valid",
++				args: {
++					data: "https://example.com.",
++					errorMessage: undefined
++				}
++			},
++			{
++				name: "Valid IPv4 URL should be valid",
++				args: {
++					data: "https://127.0.0.1:8080/",
++					errorMessage: undefined
++				}
++			},
++			{
++				name: "Valid IPv6 URL should be valid",
++				args: {
++					data: "https://[::1]/",
++					errorMessage: undefined
++				}
++			},
++			{
++				name: "Valid internationalized domain URL should be valid",
++				args: {
++					data: "https://münich.com/",
++					errorMessage: undefined
++				}
++			},
++			{
++				name: "URL missing the scheme separator should fail",
++				args: {
++					data: "http:example.com",
++					errorMessage: "This field should begin with https:// or http:// and be followed by a host name."
++				}
+ 			}
+ 		]
+ 
+diff --git a/containers/react/src/callbacks/validators/url.ts b/containers/react/src/callbacks/validators/url.ts
+index 0bfc43041..082fbbc60 100644
+--- a/containers/react/src/callbacks/validators/url.ts
++++ b/containers/react/src/callbacks/validators/url.ts
+@@ -1,3 +1,21 @@
++const HOSTNAME_PATTERN = /^(?:[a-z\d](?:[a-z\d-]*[a-z\d])?\.)+(?:[a-z]{2,}|xn--[a-z\d](?:[a-z\d-]*[a-z\d])?)$/i;
++const IPV4_PATTERN = /^(?:\d{1,3}\.){3}\d{1,3}$/;
++
++function hasValidHostname(hostname: string): boolean {
++	if (hostname.startsWith("[") && hostname.endsWith("]")) {
++		// URL already validates the contents of bracketed IPv6 hosts.
++		return true;
++	}
++	// A fully qualified DNS name may have one trailing root label separator.
++	const normalizedHostname = hostname.endsWith(".") ? hostname.slice(0, -1) : hostname;
++
++	if (IPV4_PATTERN.test(normalizedHostname)) {
++		return normalizedHostname.split(".").every(part => Number(part) <= 255);
++	}
++
++	return HOSTNAME_PATTERN.test(normalizedHostname);
++}
++
+ export default function url() {
+ 	return function validateURL(val: string | undefined | null): string | undefined {
+ 		if (val === null || val === undefined) {
+@@ -6,12 +24,16 @@ export default function url() {
+ 
+ 		try {
+ 			const test = new URL(val);
+-			if (['https:', 'http:'].includes(test.protocol)) {
++			if (
++				["https:", "http:"].includes(test.protocol) &&
++				/^https?:\/\//i.test(val) &&
++				hasValidHostname(test.hostname)
++			) {
+ 				return;
+ 			}
+ 		} catch {
+ 			// Just return the text following the try/catch so we have one place to edit
+ 		}
+ 		return `This field should begin with https:// or http:// and be followed by a host name.`;
+-	}
++	};
+ }

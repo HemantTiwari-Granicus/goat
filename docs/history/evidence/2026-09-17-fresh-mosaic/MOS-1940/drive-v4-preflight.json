@@ -1,0 +1,40 @@
+{
+  "capturedAt": "2026-09-17T09:22:46.436Z",
+  "restartReason": "v3 current-HEAD pre-fixer guard found round-01 model TS2554; new target begins at verified bf402 baseline",
+  "ledger": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-ledger-v4",
+  "runDir": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-run-v4",
+  "target": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-fix-v2",
+  "branch": "MOS-1940-escape-parent-v2",
+  "head": "bf402e0e7c023d0a5e1a820635d3337e3c7c5f96",
+  "status": "",
+  "spec": {
+    "path": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/compiled-spec-drive.json",
+    "id": "4a44686e4cdb119e70d0b75f81e23d16",
+    "url": "http://localhost:10021/iframe.html?id=components-mainmenu--playground&viewMode=story"
+  },
+  "accepted": {
+    "path": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/accepted-drive-input-v4.json",
+    "sha256": "263077faad78b0beccb0039fc9e9d93698efb90609254406b4432ac6895be406",
+    "key": "pattern:escape-navigates-parent",
+    "target": "nav > div"
+  },
+  "ticket": {
+    "title": "MainMenu: Escape should navigate back one sub-nav level when Back is available",
+    "url": "https://jira.granicus.com/browse/MOS-1940",
+    "bodySha256": "524aaaedaa304268666f765a2837be0050ada080a289ead2364cc5cdcd9d8f0a"
+  },
+  "profileUrl": "http://localhost:10021/iframe.html?id=components-mainmenu--playground&viewMode=story",
+  "baselineTest": {
+    "path": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/v4-baseline-project-tests.raw.txt",
+    "exit": 0,
+    "tests": "725 passed; 18 skipped"
+  },
+  "provider": "codex-cli",
+  "model": "gpt-5.6-terra",
+  "timeoutMs": 600000,
+  "fixCalls": {
+    "startedPrior": 1,
+    "v4Max": 2,
+    "cumulativeMax": 3
+  }
+}

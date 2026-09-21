@@ -1,0 +1,55 @@
+captured_at_utc=2026-09-17T08:47:55Z
+state=desktop-depth-2-after-Sitemap-then-Primary
+npm warn Unknown project config "public-hoist-pattern". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown project config "strict-peer-dependencies". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+error: "Error: Unexpected identifier 'mos'"
+code: UNKNOWN
+npm warn Unknown project config "public-hoist-pattern". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown project config "strict-peer-dependencies". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+page:
+  title: components-mainmenu--playground
+  refs: 32
+snapshot:
+uid=g25:19_0 RootWebArea "components-mainmenu--playground" url="http://127.0.0.1:10041/iframe.html?id=components-mainmenu--playground&viewMode=story"
+  uid=g25:19_1 navigation
+    uid=g25:19_2 button "Home"
+    uid=g25:19_3 button "Sitemap"
+    uid=g25:19_4 button "Assets"
+    uid=g25:19_5 button "Long menu labels that have no business being so long"
+    uid=g25:19_6 StaticText "Action Types"
+    uid=g25:19_7 button "Default"
+    uid=g25:19_8 link "Default with href" url="https://www.google.com/"
+      uid=g25:19_9 StaticText "Default with href"
+    uid=g25:19_10 link "Href, default prevented" url="https://www.google.com/"
+      uid=g25:19_11 StaticText "Href, default prevented"
+    uid=g25:19_12 link "Href, new window" url="https://www.google.com/"
+      uid=g25:19_13 StaticText "Href, new window"
+    uid=g25:19_14 button "Custom Handler"
+    uid=g25:19_15 button "Pinned Bottom"
+    uid=g25:19_16 button "Menu Display"
+    uid=g25:21_0 generic
+    uid=g25:21_1 generic "Back Primary Close Main Navigation Secondary Navigation Footer Navigation Landing Pages System Microsites" focusable focused
+      uid=g25:23_0 button "Back"
+      uid=g25:21_2 StaticText "Primary"
+      uid=g25:21_3 button "Close"
+      uid=g25:23_1 button "Main Navigation"
+      uid=g25:23_2 button "Secondary Navigation"
+      uid=g25:23_3 button "Footer Navigation"
+      uid=g25:23_4 button "Landing Pages"
+      uid=g25:23_5 button "System"
+      uid=g25:23_6 button "Microsites"
+    uid=g25:21_9 generic
+  uid=g25:19_17 heading "Home" level="1"
+  uid=g25:19_18 heading "home" level="2"
+  uid=g25:19_19 StaticText "Lorem ipsum odor amet, consectetuer adipiscing elit. Pellentesque placerat praesent dignissim iaculis eget fusce. Aliquet praesent quis purus id iaculis est himenaeos. Eu mi luctus pellentesque id magnis natoque placerat. Aenean erat semper dolor, luctus libero tellus convallis. Parturient eros nisi feugiat malesuada augue hendrerit nulla. Venenatis pharetra taciti aptent pretium et. Habitasse id egestas platea eu; himenaeos ex nec gravida. Suspendisse habitasse eget varius neque; taciti sociosqu sem auctor. Arcu justo odio proin cursus tempus sem. Ac viverra inceptos lacinia congue lectus. Iaculis litora tempor eget non quam euismod nascetur. Fringilla ultrices erat convallis lobortis augue ullamcorper amet. Ac lobortis taciti facilisis proin duis tortor elit. Taciti viverra nostra hac dapibus himenaeos ac. Etiam faucibus tortor praesent sollicitudin penatibus vulputate ipsum nullam. Suscipit nostra penatibus venenatis pulvinar ac. Erat massa commodo elit nulla tellus lectus sollicitudin. Cubilia fames potenti lacus posuere; tortor fusce! Sagittis pellentesque at class pulvinar vivamus; justo hac habitant. Diam vitae consequat est nullam vitae proin rutrum porta. Per cubilia ante tempor; sollicitudin aenean platea neque purus. Suspendisse hendrerit ultricies finibus magnis lacinia natoque fames. Conubia neque felis torquent iaculis diam eros. Massa sit imperdiet dictum, cubilia orci adipiscing. Quisque quam commodo elementum, proin duis sit? Interdum ante cursus iaculis amet dui cubilia; arcu est. Vel vivamus potenti dui vivamus nulla egestas rhoncus amet neque. Commodo ex dapibus a; odio conubia quisque magnis. Ornare massa quam volutpat euismod convallis commodo netus rhoncus. Mus magnis praesent sem integer vivamus maecenas donec. Ultricies dui vivamus viverra pretium eros parturient parturient non. Torquent neque in sociosqu adipiscing, vitae montes. Lacinia metus laoreet ante nunc orci."
+help[4]:
+  Run `chrome-devtools-axi click @g25:19_2` to click the "Home" button
+  Run `chrome-devtools-axi click @g25:19_8` to click the "Default with href" link
+  Run `chrome-devtools-axi scroll down` to scroll down
+  Use `chrome-devtools-axi eval <expr>` for JS expressions. For multi-statement code, pass a function: `eval "() => { ...; return result }"`
+retry_captured_at_utc=2026-09-17T08:48:10Z
+npm warn Unknown project config "public-hoist-pattern". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown project config "strict-peer-dependencies". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+result: "{\"root\":{\"selector\":\"nav > div > div > ul > li:nth-child(2) > button\",\"count\":1,\"text\":[\"Sitemap\"]},\"flyout\":{\"selector\":\"[data-testid=\\\"mos:MainMenu:flyout\\\"]\",\"count\":1,\"text\":[\"PrimaryMain NavigationSecondary NavigationFooter NavigationLanding PagesSystemMicrosites\"]},\"title\":{\"selector\":\"[data-testid=\\\"mos:MainMenu:flyoutTitle\\\"]\",\"count\":1,\"text\":[\"Primary\"]},\"firstFlyout\":{\"selector\":\"[data-testid=\\\"mos:MainMenu:flyout\\\"] > div > ul > li:first-child > button\",\"count\":1,\"text\":[\"Main Navigation\"]},\"back\":{\"selector\":\"[data-testid=\\\"mos:MainMenu:flyout\\\"] button[aria-label=\\\"Back\\\"]\",\"count\":1,\"text\":[\"\"]}}"
+help[1]:
+  Run `chrome-devtools-axi snapshot` to see current page state

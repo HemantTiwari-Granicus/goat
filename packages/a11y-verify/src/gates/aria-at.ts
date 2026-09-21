@@ -7,7 +7,7 @@ import {
 import type { Gate, GateContext, GateResult, AssertionOutcome } from '../types.js';
 import type { PageSession } from '../substrate/playwright.js';
 import { readAccessibleNodes } from '../ax/read.js';
-import { evaluateExpectation } from '../ax/node.js';
+import { accessibleNodeEvidence, evaluateExpectation } from '../ax/node.js';
 import { RETARGET_REASON } from '../ax/retarget.js';
 import { collapseNodes } from './collapse.js';
 import { needsCdp } from './cdp-ax-tree.js';
@@ -247,7 +247,7 @@ async function resolve(
           (read.downgradeReason ? ` — ${read.downgradeReason}` : '') +
           `. The snapshot cannot express what this assertion asks about, so a pass from it ` +
           `would be vacuous.`,
-        nodes: [{ selector: nodeSelector, axSubtree: entry.node }],
+        nodes: [{ selector: nodeSelector, axSubtree: accessibleNodeEvidence(entry.node) }],
       });
       continue;
     }
@@ -280,7 +280,7 @@ async function resolve(
         : evaluation.reason
           ? { reason: evaluation.reason }
           : {}),
-      nodes: [{ selector: nodeSelector, axSubtree: entry.node }],
+      nodes: [{ selector: nodeSelector, axSubtree: accessibleNodeEvidence(entry.node) }],
     });
   }
 

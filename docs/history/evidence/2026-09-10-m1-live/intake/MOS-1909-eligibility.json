@@ -1,0 +1,53 @@
+{
+  "capturedAt": "2026-09-10T05:25:35Z",
+  "ticket": "MOS-1909",
+  "selectedBy": "Fable (session plan owner), after the read-only intake below",
+  "liveJira": {
+    "status": "Ready",
+    "statusCategory": "To Do",
+    "assignee": null,
+    "resolution": null,
+    "priority": "High",
+    "labels": ["apex-wcag-blocker"],
+    "updated": "2026-08-31T09:12:41.869+0000",
+    "comments": 2,
+    "changelogEvents": 16,
+    "statusHistory": ["Open -> DEFINITION (2026-04-16)", "DEFINITION -> Planning (2026-08-31, Shri)", "Planning -> Ready (2026-08-31, Shri)"],
+    "everInProgressOrReview": false,
+    "source": "intake/MOS-1909-live-jira-view.txt, intake/MOS-1909-live-jira-changelog.txt"
+  },
+  "historyExclusionChecks": {
+    "solved": false,
+    "inProgressOrReview": false,
+    "priorFixAttempt": false,
+    "priorClassification": true,
+    "classificationResult": "accepted abstain:ambiguous on 2026-09-09 because the ticket bundles two defects (docs/bottlenecks.md B4)",
+    "githubPRCount": 0,
+    "matchingTargetBranches": 0,
+    "matchingTargetWorktreesBeforeThisRun": 0,
+    "evidence": [
+      "gh-axi search prs \"MOS-1909 repo:simpleviewinc/sv-mosaic\" returned count 0",
+      "git -C sv-mosaic log --all --grep=MOS-1909 returned nothing",
+      "git -C sv-mosaic branch -a --list '*MOS-1909*' returned nothing",
+      "docs/history/evidence/2026-09-10-codex-calibration/intake/mosaic-ticket-history-inventory.json lists MOS-1909 as attempted-classification-only"
+    ]
+  },
+  "overlap": {
+    "MOS-1907": "Its local branch MOS-1907-dataview-td-aria-label (unmerged, in sv-mosaic-worktrees/MOS-1907-live) already adds scope=\"col\" to DataViewTh and the THead bulk columns. develop at d088 does not carry that change. MOS-1909 is worked from develop, so the two branches overlap on Fix 2 and must be reconciled by a human before either merges.",
+    "MOS-1850": "Merged as PR #996 (develop d088 is that merge). The Checkbox component now accepts aria-label and aria-labelledby props directly, so MOS-1909 Fix 1 does not need inputProps."
+  },
+  "ticketRequirements": [
+    { "quote": "select-all and per-row selection checkboxes without an accessible name", "expectedKey": "act:e086e5", "expectedCoverage": "covered" },
+    { "quote": "table column headers lack scope=\"col\" attributes", "expectedKey": null, "expectedCoverage": "uncovered — the catalogue has no key for header scope (ACT d0f69e is deliberately excluded)" }
+  ],
+  "whyThisTicket": "It is the repo's own B4 example: two requested outcomes, one statable key. It exercises the M1 requirement-coverage contract end to end (a green oracle on the checkbox name must end as a partial outcome, not awaiting-pr-authorization), the profile-driven harness, the pinned candidate arm, the verifier identity check, and the write-scope gate.",
+  "baseline": {
+    "defaultBranch": "develop",
+    "sha": "d088069214f0b70e2fdd34b506132b81d180d401",
+    "worktree": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1909-m1-live-2026-09-10",
+    "branch": "MOS-1909-m1-live-2026-09-10",
+    "story": "components-dataview--playground",
+    "storySource": "packages/storybook/stories/components/DataView/DataView.stories.tsx",
+    "measurement": "MOS-1909/selector-probe-observation.json (written by probe-selector-contract.mjs)"
+  }
+}

@@ -1,3 +1,5 @@
+import { readVerifierVersion } from '@wcag-bot/mcp-server';
+import { freezeAcceptanceManifest, freezeAcceptanceTrust, readAcceptanceHarnessIdentity, RequirementCoverageListSchema, parseSpec, verifySpecId, type AcceptanceInput, type AcceptanceManifest, type AcceptanceTrust, type AssertionSpec } from '@wcag-bot/assertion-spec';
 /**
  * `wcag drive` — the driver, wired to real ports.
  *
@@ -38,9 +40,9 @@
 import { execFile, spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve as resolvePath } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve as resolvePath } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import {
@@ -110,6 +112,7 @@ import {
 
 const execFileAsync = promisify(execFile);
 const REPO_ROOT = resolvePath(dirname(fileURLToPath(import.meta.url)), '../../..');
+export { readAcceptanceHarnessIdentity } from '@wcag-bot/assertion-spec';
 const ORACLE_SCRIPT = join(REPO_ROOT, 'scripts', 'fix-oracle.mjs');
 const HYGIENE_SCRIPT = join(REPO_ROOT, 'scripts', 'check-diff-hygiene.mjs');
 
@@ -307,6 +310,10 @@ export interface DriveInputs {
 }
 
 export interface DriveContext {
+  readonly acceptanceTrust?: AcceptanceTrust;
+  /** Captured once before baseline/authoring; checked against every later oracle. */
+  readonly acceptanceVerifierVersion?: string;
+  readonly acceptanceHarnessIdentity?: string;
   readonly ticketKey: string;
   readonly ledgerDir: string;
   readonly runDir: string;
@@ -337,6 +344,7 @@ export interface DriveContext {
 }
 
 interface AcceptanceOutcome {
+  readonly acceptanceEvidence?: Omit<AcceptanceInput, 'manifest'>;
   readonly baseline: AcceptanceArm;
   readonly fix: AcceptanceArm;
   readonly code: number;
@@ -347,6 +355,7 @@ interface AcceptanceOutcome {
 }
 
 interface AcceptanceArm {
+  readonly scenarios?: readonly { readonly scenarioId: string; readonly verdict: string; readonly evidence?: string; readonly raw?: unknown }[];
   readonly ok: boolean;
   readonly verdict?: string;
   readonly evidence?: string;
@@ -357,7 +366,7 @@ interface AcceptanceArm {
 interface AcceptanceModule {
   readonly EXIT_CODES: Readonly<Record<string, number>>;
   runAcceptance(opts: Record<string, unknown>, deps: unknown): Promise<AcceptanceOutcome>;
-  createDefaultDeps(options: { readonly log: (line: string) => void }): unknown;
+  createDefaultDeps(options: { readonly log: (line: string) => void; readonly profile: ProjectProfile }): unknown;
 }
 
 export class DriveTelemetry implements TelemetrySink {
@@ -491,7 +500,15 @@ export class InMemoryJobReports implements JobReportReader {
   readonly #rows = new Map<string, JobReport>();
 
   store(jobId: string, report: JobReport): void {
-    this.#rows.set(jobId, report);
+    // Copy JSON values so a later adapter mutation cannot rewrite stored evidence.
+    this.#rows.set(jobId, JSON.parse(JSON.stringify(report)) as JobReport);
+  }
+
+  /** Trusted adapters can preserve validated observations without using model REPORT prose. */
+  attachReaderEvidence(jobId: string, evidence: readonly JsonValue[]): void {
+    const report = this.#rows.get(jobId);
+    if (!report) throw new Error(`job report missing for ${jobId}`);
+    this.store(jobId, { ...report, readerEvidence: evidence });
   }
 
   async read(_ticketKey: string, jobId: string): Promise<JobReport> {
@@ -619,6 +636,7 @@ class FilesystemEvidenceWriter implements EvidenceWriter {
       ['spec.json', input.spec],
       ['baseline.json', input.baseline],
       ['verification.json', input.verification],
+      ['reader-evidence.json', input.readerEvidence],
       ['fix.json', input.fix],
       [
         'accounting.json',
@@ -687,7 +705,7 @@ class MosaicOracleRunner implements OracleRunner {
     });
     const demonstrated = baselineFailureDemonstratesAcceptedKey(
       this.#context.accepted.key,
-      run.baseline.raw,
+      { target: mapped.failing },
     );
     if (mapped.verdict === 'FAIL' && !demonstrated.ok) {
       return {
@@ -704,7 +722,8 @@ class MosaicOracleRunner implements OracleRunner {
   }
 
   async check(spec: JsonValue): Promise<OracleResult> {
-    const run = await this.#runAcceptance(spec, undefined);
+    const fixRef = await gitText(this.#context.targetRepo, ['rev-parse', 'HEAD']);
+    const run = await this.#runAcceptance(spec, fixRef);
     // The verify verdict is what round N+1 has to answer for, so it is recorded
     // under the gate name `nextInstructions` reads. Its transcript is the
     // harness's own evidence string, unedited.
@@ -714,7 +733,7 @@ class MosaicOracleRunner implements OracleRunner {
       exitCode: run.code,
       transcript: describeAcceptanceRun(run),
     });
-    return mapOracleArm({
+    const mapped = mapOracleArm({
       armName: 'fix',
       arm: run.fix,
       code: run.code,
@@ -722,12 +741,14 @@ class MosaicOracleRunner implements OracleRunner {
       forCheck: true,
       message: run.message,
     });
+    return { ...mapped, ...(run.acceptanceEvidence ? { acceptanceEvidence: run.acceptanceEvidence } : {}) };
   }
 
   async #runAcceptance(
     spec: JsonValue,
     fixRef: string | undefined,
   ): Promise<{
+    readonly acceptanceEvidence?: Omit<AcceptanceInput, 'manifest'>;
     readonly baseline: AcceptanceArm;
     readonly fix: AcceptanceArm;
     readonly code: number;
@@ -736,6 +757,10 @@ class MosaicOracleRunner implements OracleRunner {
   }> {
     // @ts-expect-error eval/mosaic is a JS harness with no .d.ts.
     const module = (await import('../../../eval/mosaic/lib.mjs')) as unknown as AcceptanceModule;
+    if (this.#context.accepted.acceptanceManifest && (this.#context.acceptanceVerifierVersion !== readVerifierVersion() || this.#context.acceptanceHarnessIdentity !== readAcceptanceHarnessIdentity(REPO_ROOT, this.#context.profile))) {
+      const error = 'verifier-identity-changed: the current verifier or acceptance policy differs from the sources pinned before the fixer';
+      return { baseline: { ok: false, error }, fix: { ok: false, error }, code: module.EXIT_CODES['INCONCLUSIVE']!, exitCodes: module.EXIT_CODES, message: error };
+    }
     const tmpDir = await mkdtemp(join(tmpdir(), 'wcag-drive-spec-'));
     const specPath = join(tmpDir, 'spec.json');
     try {
@@ -748,13 +773,24 @@ class MosaicOracleRunner implements OracleRunner {
         // question the profile already answers, and the two would drift.
         port: this.#context.profile.ui.port,
         specPath,
+        profile: this.#context.profile,
+        acceptanceManifest: this.#context.accepted.acceptanceManifest,
+        acceptanceScenarios: this.#context.accepted.acceptanceScenarios,
+        acceptanceTrust: this.#context.acceptanceTrust,
       };
       if (this.#context.storyArgs !== null) opts['args'] = this.#context.storyArgs;
       if (fixRef !== undefined) opts['fixRef'] = fixRef;
 
-      const deps = module.createDefaultDeps({ log: () => {} });
+      const deps = module.createDefaultDeps({ log: () => {}, profile: this.#context.profile });
       const result = await module.runAcceptance(opts, deps);
+      // Teardown and result aggregation execute after the harness's final
+      // candidate capture. Recheck the pre-fixer pins before publishing results.
+      if (this.#context.accepted.acceptanceManifest && (this.#context.acceptanceVerifierVersion !== readVerifierVersion() || this.#context.acceptanceHarnessIdentity !== readAcceptanceHarnessIdentity(REPO_ROOT, this.#context.profile))) {
+        const error = 'verifier-identity-changed: verifier or acceptance policy changed during the acceptance run';
+        return { baseline: { ok: false, error }, fix: { ok: false, error }, code: module.EXIT_CODES['INCONCLUSIVE']!, exitCodes: module.EXIT_CODES, message: error };
+      }
       return {
+        ...(result.acceptanceEvidence ? { acceptanceEvidence: result.acceptanceEvidence } : {}),
         baseline: result.baseline,
         fix: result.fix,
         code: result.code,
@@ -952,6 +988,12 @@ export class ClaudeWorktreeFixer implements FixerPort {
           ]
         : [];
     const gateGaps = [
+      ...(c.accepted.acceptanceManifest && c.acceptanceVerifierVersion !== readVerifierVersion()
+        ? ['verifier identity changed during the fixer round; the pre-fixer verification contract is no longer trusted']
+        : []),
+      ...(c.accepted.acceptanceManifest && c.acceptanceHarnessIdentity !== readAcceptanceHarnessIdentity(REPO_ROOT, c.profile)
+        ? ['acceptance policy identity changed during the fixer round; the pre-fixer acceptance contract is no longer trusted']
+        : []),
       ...(hygiene.exitCode === 0 ? [] : [`diff hygiene exited ${hygiene.exitCode}`]),
       ...(functional === null || functional.exitCode === 0
         ? []
@@ -1244,6 +1286,7 @@ export async function runDrive(inputs: DriveInputs, io: DriveIo): Promise<number
       `drive ${result.outcome.status} — state ${result.outcome.state}, accounting ${result.outcome.accountingStatus}`,
     );
     io.out(`reason: ${result.outcome.reason}`);
+    if (result.outcome.acceptance) io.out(`task acceptance: ${result.outcome.acceptance.disposition} — ${result.outcome.acceptance.reasons.join("; ")}`);
     if (result.evidenceDirectory !== null) {
       io.out(`evidence: ${result.evidenceDirectory}`);
     }
@@ -1503,6 +1546,11 @@ async function runDriver(
       maxBudgetUsd: context.maxBudgetUsd,
       maxFixCalls: context.maxFixCalls,
       stopAfterEvidence: true,
+      ...(context.acceptanceVerifierVersion ? { acceptanceVerifierVersion: context.acceptanceVerifierVersion } : {}),
+      ...(context.acceptanceHarnessIdentity ? { acceptanceHarnessIdentity: context.acceptanceHarnessIdentity } : {}),
+      ...(context.acceptanceTrust ? { acceptanceTrust: context.acceptanceTrust } : {}),
+      ...(context.accepted.acceptanceManifest ? { acceptanceManifest: context.accepted.acceptanceManifest } : {}),
+      uncoveredRequirements: context.accepted.requirements.filter(r => !r.covered).map(r => r.quote),
     },
     ports,
     campaign,
@@ -1570,6 +1618,26 @@ function hygieneCommand(context: DriveContext): string {
 }
 
 type ContextResult = { ok: true; value: DriveContext } | { ok: false; reason: string };
+
+/** Resolve existing ancestors too: a not-yet-created checkpoint under a symlink is writable there. */
+export async function acceptanceControlPathViolation(targetRepo: string, controls: Readonly<Record<string, string>>): Promise<string | null> {
+  const canonicalPath = async (path: string): Promise<string> => {
+    try { return await realpath(path); }
+    catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      const parent = dirname(path);
+      if (parent === path) throw error;
+      return join(await canonicalPath(parent), relative(parent, path));
+    }
+  };
+  const target = await canonicalPath(resolvePath(targetRepo));
+  for (const [label, path] of Object.entries(controls)) {
+    const location = relative(target, await canonicalPath(resolvePath(path)));
+    if (location === '' || (!isAbsolute(location) && location !== '..' && !location.startsWith(`..${process.platform === 'win32' ? '\\' : '/'}`)))
+      return `manifest mode requires ${label} outside the writable target repository`;
+  }
+  return null;
+}
 
 async function resolveDriveContext(inputs: DriveInputs): Promise<ContextResult> {
   if (inputs.ticketKey.trim().length === 0) {
@@ -1737,6 +1805,21 @@ async function resolveDriveContext(inputs: DriveInputs): Promise<ContextResult> 
   const runDir = process.env['WCAG_DRIVE_RUN_DIR']?.trim()
     ? resolvePath(process.env['WCAG_DRIVE_RUN_DIR']!.trim())
     : join(ledgerDir, 'drive-runs', inputs.ticketKey);
+  // Operator evidence pins are separate from model input and oracle results.
+  const trustPath = process.env['WCAG_ACCEPTANCE_TRUST_PATH']?.trim();
+  let acceptanceTrust: AcceptanceTrust | undefined;
+  if (trustPath) {
+    const raw = await readJson(resolvePath(trustPath), 'WCAG_ACCEPTANCE_TRUST_PATH');
+    if (!raw.ok) return raw;
+    try { acceptanceTrust = freezeAcceptanceTrust(raw.value); }
+    catch (error) { return { ok: false, reason: `invalid acceptance trust: ${error instanceof Error ? error.message : String(error)}` }; }
+  }
+  if (accepted.value.acceptanceManifest) {
+    try {
+      const violation = await acceptanceControlPathViolation(targetRepo, { 'accepted manifest input': acceptedPath.value, 'primary spec input': specPath, 'ledger and checkpoints': ledgerDir, 'run evidence': runDir, ...(trustPath ? { 'acceptance trust': trustPath } : {}), ...(acceptanceTrust?.artifactRoot ? { 'trusted artifacts': acceptanceTrust.artifactRoot } : {}) });
+      if (violation) return { ok: false, reason: violation };
+    } catch (error) { return { ok: false, reason: `acceptance control path check failed: ${error instanceof Error ? error.message : String(error)}` }; }
+  }
   await mkdir(runDir, { recursive: true });
 
   return {
@@ -1749,6 +1832,8 @@ async function resolveDriveContext(inputs: DriveInputs): Promise<ContextResult> 
       goatRepo: REPO_ROOT,
       baselineRef: baselineRef.value,
       profile,
+      ...(accepted.value.acceptanceManifest ? { acceptanceVerifierVersion: readVerifierVersion(), acceptanceHarnessIdentity: readAcceptanceHarnessIdentity(REPO_ROOT, profile) } : {}),
+      ...(acceptanceTrust ? { acceptanceTrust } : {}),
       accepted: accepted.value,
       candidates,
       story: story.value,
@@ -1802,7 +1887,7 @@ async function readJson(
   }
 }
 
-function parseAccepted(
+export function parseAccepted(
   raw: unknown,
 ): { ok: true; value: AcceptedKey } | { ok: false; reason: string } {
   const row = asObject(raw);
@@ -1815,9 +1900,36 @@ function parseAccepted(
       };
     }
   }
+  const coverage = RequirementCoverageListSchema.safeParse(row['requirements']);
+  if (!coverage.success || coverage.data.length === 0) return { ok: false, reason: 'WCAG_DRIVE_ACCEPTED_PATH needs a non-empty requirements array of {quote,covered}; covered:true alone cannot establish readiness' };
+  let acceptanceManifest: AcceptanceManifest | undefined;
+  let acceptanceScenarios: readonly { scenarioId: string; spec: AssertionSpec }[] | undefined;
+  try {
+    if (row['acceptanceManifest'] !== undefined) {
+      acceptanceManifest = freezeAcceptanceManifest(row['acceptanceManifest']);
+      const rawScenarios = row['acceptanceScenarios'];
+      if (!Array.isArray(rawScenarios)) throw new Error('acceptanceScenarios must bind each scenario to a compiled spec');
+      acceptanceScenarios = rawScenarios.map((raw: unknown) => {
+        const item = asObject(raw);
+        const spec = parseSpec(item['spec']);
+        const scenario = acceptanceManifest!.scenarios.find(s => s.id === item['scenarioId']);
+        if (!scenario || scenario.evidenceIdentity !== spec.specId || !verifySpecId(spec)) throw new Error('scenario spec identity does not match frozen manifest');
+        if (spec.ticket.key !== acceptanceManifest!.ticketKey) throw new Error('scenario spec ticket differs from manifest');
+        if (scenario.assertionIds.some(id => !spec.assertions.some(a => a.id === id))) throw new Error('scenario names an assertion absent from its compiled spec');
+        return Object.freeze({ scenarioId: scenario.id, spec });
+      });
+      if (new Set(acceptanceScenarios.map(s => s.scenarioId)).size !== acceptanceScenarios.length || acceptanceManifest.scenarios.some(s => !acceptanceScenarios!.some(r => r.scenarioId === s.id))) throw new Error('each required scenario needs exactly one compiled spec');
+      for (const requirement of coverage.data) {
+        if (!acceptanceManifest.requirements.some(r => r.source === 'ticket' && r.quote === requirement.quote)) throw new Error('ticket outcome missing from acceptance manifest');
+      }
+    }
+  } catch (error) { return { ok: false, reason: `acceptance manifest refused: ${error instanceof Error ? error.message : String(error)}` }; }
   return {
     ok: true,
     value: {
+      requirements: coverage.data,
+      ...(acceptanceManifest ? { acceptanceManifest } : {}),
+      ...(acceptanceScenarios ? { acceptanceScenarios } : {}),
       key: String(row['key']).trim(),
       target: String(row['target']).trim(),
       asserts: String(row['asserts']).trim(),
@@ -1921,7 +2033,15 @@ export function mapOracleArm(args: {
       ],
     };
   }
-  const failing = extractStructuredFailing(arm, armName);
+  const scenarioFailing = (arm.scenarios ?? [])
+    .filter(scenario => scenario.verdict === 'FAIL' || scenario.verdict === 'INCONCLUSIVE')
+    .flatMap(scenario => extractStructuredFailing({ ok: true, verdict: scenario.verdict, ...(scenario.raw === undefined ? {} : { raw: scenario.raw }), ...(scenario.evidence === undefined ? {} : { evidence: scenario.evidence }) }, `${armName}/${scenario.scenarioId}`)
+      .map(outcome => ({ ...asObject(outcome), scenarioId: scenario.scenarioId }) as JsonValue));
+  const primaryRaw = asObject(arm.raw);
+  const primaryFailing = Array.isArray(primaryRaw['target']) && primaryRaw['target'].some(outcome => asObject(outcome)['status'] === 'fail' || asObject(outcome)['status'] === 'inconclusive')
+    ? extractStructuredFailing(arm, armName) : [];
+  const combined = [...primaryFailing, ...scenarioFailing];
+  const failing = combined.length > 0 ? combined : extractStructuredFailing(arm, armName);
   return { verdict: 'FAIL', failing };
 }
 

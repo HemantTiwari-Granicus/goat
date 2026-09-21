@@ -65,6 +65,7 @@ export const TRANSITION_TRIGGERS = [
   'fix-attempted',
   'verify-failed',
   'verify-all-green',
+  'partial-coverage',
   'verify-inconclusive',
   'iteration-cap-hit',
   'fix-call-cap-hit',
@@ -130,6 +131,7 @@ export const TRANSITIONS: readonly TransitionEdge[] = [
   { from: 'FIXING', trigger: 'budget-exhausted', to: 'ESCALATED', source: A6E, meaning: 'per-ticket budget cap reached' },
 
   { from: 'VERIFYING', trigger: 'verify-failed', to: 'FIXING', source: A6, meaning: 'still failing, and strictly fewer than last time' },
+  { from: 'VERIFYING', trigger: 'partial-coverage', to: 'ESCALATED', source: 'M1 acceptance contract / draft PR review step 2', meaning: 'narrow assertions pass but required acceptance outcomes remain unresolved' },
   { from: 'VERIFYING', trigger: 'verify-all-green', to: 'REVIEWING', source: A6, meaning: 'all target assertions pass and no regression' },
   { from: 'VERIFYING', trigger: 'verify-inconclusive', to: 'ESCALATED', source: A5, meaning: 'the oracle could not decide — never burns an iteration' },
   { from: 'VERIFYING', trigger: 'iteration-cap-hit', to: 'ESCALATED', source: A6E, meaning: 'iteration cap 3 reached' },

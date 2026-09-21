@@ -24,7 +24,14 @@
  * `test/job-report.test.ts` and `test/refute-report.test.ts`'s "never
  * throws — even for a hostile object" blocks.
  */
-import { JobReportSchema, RefuteReportSchema, type JobReport, type RefuteReport } from './schema.js';
+import {
+  EvidenceReportSchema,
+  JobReportSchema,
+  RefuteReportSchema,
+  type EvidenceReport,
+  type JobReport,
+  type RefuteReport,
+} from './schema.js';
 import type { ParseFailure, ParseResult } from './errors.js';
 
 /**
@@ -86,6 +93,22 @@ export function parseRefuteReport(input: unknown): ParseResult<RefuteReport> {
     return toResult(RefuteReportSchema.safeParse(parsed.value));
   });
 }
+
+/**
+ * Validate a local browser/reader evidence handoff. The envelope is kept
+ * separate from {@link JobReport}: legacy job reports can remain useful while
+ * an observation task still requires all five explicitly labelled lanes.
+ */
+export function parseEvidenceReport(input: unknown): ParseResult<EvidenceReport> {
+  return safely(() => {
+    const parsed = coerceToUnknownRecord(input);
+    if (!parsed.ok) return parsed.failure;
+    return toResult(EvidenceReportSchema.safeParse(parsed.value));
+  });
+}
+
+/** Alias for callers that name the envelope an observation report. */
+export const parseObservationReport = parseEvidenceReport;
 
 /**
  * Turns a JSON string into a value for zod to judge, without ever guessing at

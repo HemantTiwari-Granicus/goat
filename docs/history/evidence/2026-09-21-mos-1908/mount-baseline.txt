@@ -1,0 +1,2 @@
+error: "Error: createRoot is not a function\npptr:evaluateHandle;performEvaluation%20(file%3A%2F%2F%2FUsers%2Fshrinivas.shah%2F.npm%2F_npx%2F15c61037b1978c83%2Fnode_modules%2Fchrome-devtools-mcp%2Fbuild%2Fsrc%2Ftools%2Fscript.js%3A182%3A69):13:16"
+code: UNKNOWN

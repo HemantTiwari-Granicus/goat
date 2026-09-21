@@ -1,0 +1,21 @@
+{
+  "capturedAt": "2026-09-17T09:38:55.810Z",
+  "ledger": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-ledger-v6",
+  "runDir": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-run-v6",
+  "target": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-fix-v2",
+  "head": "69185daa14624eb789d41bd6934d1c56c96e2181",
+  "status": "",
+  "baseline": "bf402e0e7c023d0a5e1a820635d3337e3c7c5f96",
+  "specId": "4a44686e4cdb119e70d0b75f81e23d16",
+  "port10021Free": true,
+  "acceptedSha256": "b30b7382f9681d4325934ad4b23fcb044633f49fa1fefc4f55e9b3e833a6b433",
+  "ticketBodySha256": "524aaaedaa304268666f765a2837be0050ada080a289ead2364cc5cdcd9d8f0a",
+  "provider": "codex-cli",
+  "model": "gpt-5.6-terra",
+  "timeoutMs": 600000,
+  "fixCalls": {
+    "priorStarted": 2,
+    "v6Max": 1,
+    "cumulativeMax": 3
+  }
+}

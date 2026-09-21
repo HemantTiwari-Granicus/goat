@@ -1,3 +1,4 @@
+import { calculateAcceptance, type AcceptanceDecision } from '@wcag-bot/assertion-spec';
 import { BudgetLedger, type BudgetSnapshot, type CallCostReading } from './budget.js';
 import {
   CHECKPOINT_SCHEMA_VERSION,
@@ -62,6 +63,8 @@ export type DriverStatus =
   | 'closed';
 
 export interface DriverOutcome {
+  readonly acceptance: AcceptanceDecision | null;
+  readonly readerEvidence: JsonValue;
   readonly state: TicketState;
   readonly status: DriverStatus;
   readonly reason: string;
@@ -321,6 +324,7 @@ export class TicketDriver {
     if (this.#loaded) return;
     const raw = await this.#checkpoints.read(this.#config.ticketKey);
     if (raw === null) {
+      putSlot(this.#slots, 'acceptanceContract', JSON.parse(JSON.stringify({ manifest: this.#config.acceptanceManifest, trust: this.#config.acceptanceTrust, verifierVersion: this.#config.acceptanceVerifierVersion, harnessIdentity: this.#config.acceptanceHarnessIdentity, uncoveredRequirements: this.#config.uncoveredRequirements })));
       putSlot(this.#slots, 'ticket', this.#seed.ticket);
       putSlot(this.#slots, 'catalogue', this.#seed.catalogue);
       putSlot(this.#slots, 'charter', this.#seed.charter);
@@ -330,6 +334,10 @@ export class TicketDriver {
       return;
     }
     const cp = parseCheckpoint(raw);
+    const expectedContract = JSON.stringify({ manifest: this.#config.acceptanceManifest, trust: this.#config.acceptanceTrust, verifierVersion: this.#config.acceptanceVerifierVersion, harnessIdentity: this.#config.acceptanceHarnessIdentity, uncoveredRequirements: this.#config.uncoveredRequirements });
+    if (JSON.stringify(cp.slots.acceptanceContract) !== expectedContract) {
+      throw new InvalidConfigError('acceptance contract missing or changed on resume; start a fresh run with the complete frozen manifest');
+    }
     this.#state = cp.state;
     this.#completed = new Set(cp.completedStages);
     this.#iteration = cp.iteration;
@@ -457,8 +465,14 @@ export class TicketDriver {
         ? reviewRan
           ? 'G8 clean — waiting for a human to authorize the PR (NORTH-STAR §9)'
           : 'stopped after evidence — G8 was NOT run: no gates, no refutation, no adjudication (stopAfterEvidence)'
-        : (last === undefined ? 'no transitions recorded' : `${last.trigger}: ${transition(last.from, last.trigger).meaning}`);
+        : (last === undefined ? 'no transitions recorded' : `${last.trigger}: ${transition(last.from, last.trigger).meaning}${last.note ? `; ${last.note}` : ''}`);
+    const verification = this.#slots.verifyOracle;
+    const acceptance = verification && typeof verification === 'object' && !Array.isArray(verification)
+      ? verification['acceptance'] as unknown as AcceptanceDecision | undefined
+      : undefined;
     return {
+      acceptance: acceptance ?? null,
+      readerEvidence: this.#slots.readerEvidence === undefined ? { status: 'unmeasured', reason: 'no trusted reader observation reports supplied' } : cloneJson(this.#slots.readerEvidence),
       state: this.#state,
       status,
       reason,
@@ -637,6 +651,7 @@ export class TicketDriver {
     const report = await this.#jobReports.read(this.#config.ticketKey, result.jobId);
     const admittedGap = report.couldNotVerify.length > 0;
     this.#assertFixerWriteGuard(result, await this.#diff.changedPaths(), admittedGap);
+    putSlot(this.#slots, 'readerEvidence', report.readerEvidence === undefined || report.readerEvidence.length === 0 ? { status: 'unmeasured', reason: 'no trusted reader observation reports supplied' } : { status: 'recorded', reports: cloneJson(report.readerEvidence) });
     putSlot(this.#slots, 'diff', result.diff);
     putSlot(this.#slots, 'diffStat', result.diffStat);
     putSlot(this.#slots, 'fixJob', {
@@ -717,7 +732,19 @@ export class TicketDriver {
   async #stepVerify(): Promise<void> {
     const spec = this.#requireSlot('spec');
     const result = await this.#withStage('verify', async () => this.#oracle.check(spec));
-    putSlot(this.#slots, 'verifyOracle', { verdict: result.verdict, failing: result.failing });
+    const measuredAcceptance = calculateAcceptance({ ...result.acceptanceEvidence, manifest: this.#config.acceptanceManifest }, this.#config.acceptanceTrust ?? undefined);
+    const uncovered = this.#config.uncoveredRequirements.filter(quote => !this.#config.acceptanceManifest?.requirements.some(r => r.source === 'ticket' && r.quote === quote));
+    const candidateIdentity = result.acceptanceEvidence?.candidateIdentity;
+    const identityVersion = candidateIdentity && typeof candidateIdentity === 'object' ? (candidateIdentity as { verifierVersion?: unknown }).verifierVersion : undefined;
+    const pinMismatch = this.#config.acceptanceManifest && identityVersion !== this.#config.acceptanceVerifierVersion;
+    const blockers = [...(pinMismatch ? ['verifier identity differs from the pre-fixer pin'] : []), ...uncovered.map(q => `uncovered requirement: ${q}`), ...(result.verdict === 'PASS' ? [] : [`narrow oracle ${result.verdict}`])];
+    const acceptance: AcceptanceDecision = blockers.length === 0 ? measuredAcceptance : {
+      ...measuredAcceptance,
+      ready: false,
+      disposition: result.verdict === 'FAIL' || measuredAcceptance.disposition === 'BLOCKED' ? 'BLOCKED' : 'PARTIAL',
+      reasons: [...measuredAcceptance.reasons, ...blockers],
+    };
+    putSlot(this.#slots, 'verifyOracle', JSON.parse(JSON.stringify({ verdict: result.verdict, failing: result.failing, acceptance, acceptanceEvidence: result.acceptanceEvidence ?? null })));
 
     if (result.verdict === 'INCONCLUSIVE') {
       // Never a retry. Infrastructure failure must not be laundered into a FAIL
@@ -730,6 +757,10 @@ export class TicketDriver {
       this.#lastFailingCount = 0;
       this.#completed.add('verify');
       await this.#writeEvidence();
+      if (!acceptance.ready) {
+        await this.#transition('partial-coverage', acceptance.reasons.join('; '));
+        return;
+      }
       await this.#transition('verify-all-green');
       return;
     }
@@ -755,6 +786,7 @@ export class TicketDriver {
     const fixJob = this.#readFixJob();
     const receipt = await this.#evidence.write({
       ticketKey: this.#config.ticketKey,
+      readerEvidence: this.#requireSlot('readerEvidence'),
       generatedAt: this.#clock.now(),
       ticket: this.#requireSlot('ticket'),
       spec: this.#requireSlot('spec'),

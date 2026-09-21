@@ -1,0 +1,69 @@
+{
+  "capturedAt": "2026-09-17T09:55:48.232Z",
+  "method": "chrome-devtools-axi isolated session mos1940-leaf",
+  "candidate": {
+    "commit": "b805309d590b3acffeef70b9b8d7d443411771ac",
+    "url": "http://127.0.0.1:10044/iframe.html?id=components-mainmenu--playground&viewMode=story",
+    "staticFileListSha256": "7f40bb2f90239de59e6599c63c1b354ff8f40cd2c8f438f182df928735a8dbd9"
+  },
+  "observations": [
+    {
+      "scenario": "leaf navigation",
+      "steps": [
+        "Sitemap",
+        "Primary",
+        "Main Navigation"
+      ],
+      "result": {
+        "flyoutPanels": 0,
+        "focus": "Sitemap",
+        "heading": "Main Navigation"
+      },
+      "status": "pass",
+      "meaning": "terminal leaf clears stack and returns focus to root trigger"
+    },
+    {
+      "scenario": "reopen after leaf",
+      "steps": [
+        "click Sitemap after leaf navigation"
+      ],
+      "result": {
+        "flyoutPanels": 1,
+        "title": "Sitemap"
+      },
+      "status": "pass"
+    },
+    {
+      "scenario": "desktop depth-two Escape then repeat keydown",
+      "steps": [
+        "Sitemap",
+        "Primary",
+        "press Escape",
+        "dispatch keydown Escape with repeat:true"
+      ],
+      "result": {
+        "afterEscape": {
+          "flyoutPanels": 1,
+          "title": "Sitemap",
+          "focusItemId": "top-1-0"
+        },
+        "afterRepeat": {
+          "flyoutPanels": 1,
+          "title": "Sitemap",
+          "focusItemId": "top-1-0"
+        }
+      },
+      "status": "pass"
+    },
+    {
+      "scenario": "depth three",
+      "status": "inconclusive",
+      "reason": "the immutable Playground fixture has root -> Primary -> terminal Main Navigation; no third open flyout level is reachable from this fixture. Source host test covers a constructed three-level case, but it is not browser evidence."
+    }
+  ],
+  "limits": [
+    "No native speech claim",
+    "No Firefox result",
+    "Static candidate only"
+  ]
+}

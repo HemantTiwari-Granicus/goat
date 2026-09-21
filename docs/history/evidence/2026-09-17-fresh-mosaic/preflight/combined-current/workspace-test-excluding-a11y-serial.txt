@@ -1,0 +1,671 @@
+• turbo 2.10.10
+
+   • Packages in scope: @wcag-bot/aria-at-data, @wcag-bot/assertion-spec, @wcag-bot/at-vocab, @wcag-bot/cli, @wcag-bot/codemod, @wcag-bot/dossier, @wcag-bot/driver, @wcag-bot/eval-brief-lint, @wcag-bot/eval-diff-hygiene, @wcag-bot/eval-e2e, @wcag-bot/eval-fix-agent, @wcag-bot/eval-fix-round, @wcag-bot/eval-mosaic, @wcag-bot/eval-phase2, @wcag-bot/eval-phase3, @wcag-bot/eval-phase4, @wcag-bot/eval-phase5, @wcag-bot/eval-resolve-live, @wcag-bot/eval-review-ledger, @wcag-bot/eval-skills, @wcag-bot/eval-variance, @wcag-bot/fix-agent, @wcag-bot/gate0, @wcag-bot/inference, @wcag-bot/jira-adapter, @wcag-bot/job-report, @wcag-bot/ledger, @wcag-bot/mcp-server, @wcag-bot/project-profile, @wcag-bot/runner, @wcag-bot/scm-adapter, @wcag-bot/skills
+   • Running test in 32 packages
+   • Remote caching disabled
+
+@wcag-bot/job-report:build: cache miss, executing 245eb35861ebdbb1
+@wcag-bot/job-report:build: $ tsc -p tsconfig.json
+@wcag-bot/project-profile:build: cache miss, executing e6b59f692d55e800
+@wcag-bot/project-profile:build: $ tsc -p tsconfig.json
+@wcag-bot/aria-at-data:build: cache miss, executing 517a3ba015287091
+@wcag-bot/aria-at-data:build: $ tsc -p tsconfig.json
+@wcag-bot/at-vocab:build: cache miss, executing 02108098b45bd46c
+@wcag-bot/at-vocab:build: $ tsc -p tsconfig.json
+@wcag-bot/dossier:build: cache miss, executing d561299024ec3845
+@wcag-bot/dossier:build: $ tsc -p tsconfig.json
+@wcag-bot/assertion-spec:build: cache miss, executing 6d33de604f1c92dd
+@wcag-bot/assertion-spec:build: $ tsc -p tsconfig.json
+@wcag-bot/ledger:build: cache miss, executing d16517933fc852ab
+@wcag-bot/ledger:build: $ tsc -p tsconfig.json
+@wcag-bot/eval-review-ledger:build: cache miss, executing 685a543a9a2bb88b
+@wcag-bot/eval-review-ledger:build: $ tsc -p tsconfig.json
+@wcag-bot/job-report:test: cache miss, executing c0a7af30e5f1f09b
+@wcag-bot/job-report:test: $ vitest run
+@wcag-bot/job-report:test: 
+@wcag-bot/job-report:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/job-report
+@wcag-bot/job-report:test: 
+@wcag-bot/job-report:test:  ✓ test/verdict.test.ts (27 tests) 3ms
+@wcag-bot/job-report:test:  ✓ test/refute-report.test.ts (21 tests) 4ms
+@wcag-bot/job-report:test:  ✓ test/job-report.test.ts (70 tests) 10ms
+@wcag-bot/job-report:test: 
+@wcag-bot/job-report:test:  Test Files  3 passed (3)
+@wcag-bot/job-report:test:       Tests  118 passed (118)
+@wcag-bot/job-report:test:    Start at  14:32:14
+@wcag-bot/job-report:test:    Duration  304ms (transform 111ms, setup 0ms, collect 234ms, tests 17ms, environment 0ms, prepare 203ms)
+@wcag-bot/job-report:test: 
+@wcag-bot/eval-fix-round:test: cache miss, executing ec8b42d989589006
+@wcag-bot/eval-fix-round:test: $ vitest run
+@wcag-bot/eval-fix-round:test: 
+@wcag-bot/eval-fix-round:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/eval/fix-round
+@wcag-bot/eval-fix-round:test: 
+@wcag-bot/eval-fix-round:test: oracle said 4
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 4
+@wcag-bot/eval-fix-round:test: oracle said 4
+@wcag-bot/eval-fix-round:test: oracle could not be spawned: killed
+@wcag-bot/eval-fix-round:test: oracle said 4
+@wcag-bot/eval-fix-round:test: oracle said 4
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: spawn failedoracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test: oracle said 0
+@wcag-bot/eval-fix-round:test:  ✓ test/fix-oracle.test.mjs (26 tests) 34ms
+@wcag-bot/eval-fix-round:test:  ✓ test/fix-round.test.mjs (13 tests) 2ms
+@wcag-bot/eval-fix-round:test: 
+@wcag-bot/eval-fix-round:test:  Test Files  2 passed (2)
+@wcag-bot/eval-fix-round:test:       Tests  39 passed (39)
+@wcag-bot/eval-fix-round:test:    Start at  14:32:15
+@wcag-bot/eval-fix-round:test:    Duration  1.07s (transform 268ms, setup 0ms, collect 887ms, tests 37ms, environment 0ms, prepare 132ms)
+@wcag-bot/eval-fix-round:test: 
+@wcag-bot/project-profile:test: cache miss, executing c744af415141d190
+@wcag-bot/project-profile:test: $ vitest run
+@wcag-bot/project-profile:test: 
+@wcag-bot/project-profile:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/project-profile
+@wcag-bot/project-profile:test: 
+@wcag-bot/project-profile:test:  ✓ test/csf.test.ts (32 tests) 3ms
+@wcag-bot/project-profile:test:  ✓ test/profile.test.ts (29 tests) 5ms
+@wcag-bot/project-profile:test:  ✓ test/story-index.test.ts (14 tests) 49ms
+@wcag-bot/project-profile:test: 
+@wcag-bot/project-profile:test:  Test Files  3 passed (3)
+@wcag-bot/project-profile:test:       Tests  75 passed (75)
+@wcag-bot/project-profile:test:    Start at  14:32:17
+@wcag-bot/project-profile:test:    Duration  322ms (transform 95ms, setup 0ms, collect 162ms, tests 56ms, environment 0ms, prepare 208ms)
+@wcag-bot/project-profile:test: 
+@wcag-bot/aria-at-data:test: cache miss, executing 7bc825dabe47afd7
+@wcag-bot/aria-at-data:test: $ vitest run
+@wcag-bot/aria-at-data:test: 
+@wcag-bot/aria-at-data:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/aria-at-data
+@wcag-bot/aria-at-data:test: 
+@wcag-bot/aria-at-data:test:  ✓ test/corpus.test.ts (17 tests) 3ms
+@wcag-bot/aria-at-data:test: 
+@wcag-bot/aria-at-data:test:  Test Files  1 passed (1)
+@wcag-bot/aria-at-data:test:       Tests  17 passed (17)
+@wcag-bot/aria-at-data:test:    Start at  14:32:17
+@wcag-bot/aria-at-data:test:    Duration  251ms (transform 40ms, setup 0ms, collect 44ms, tests 3ms, environment 0ms, prepare 70ms)
+@wcag-bot/aria-at-data:test: 
+@wcag-bot/at-vocab:test: cache miss, executing f0ae8679dc0d18ef
+@wcag-bot/at-vocab:test: $ vitest run
+@wcag-bot/at-vocab:test: 
+@wcag-bot/at-vocab:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/at-vocab
+@wcag-bot/at-vocab:test: 
+@wcag-bot/at-vocab:test:  ✓ test/nvda-source.test.ts (32 tests) 4ms
+@wcag-bot/at-vocab:test:  ✓ test/jaws-artifacts.test.ts (145 tests) 6ms
+@wcag-bot/at-vocab:test:  ✓ test/aria-at-recordings.test.ts (15 tests) 21ms
+@wcag-bot/at-vocab:test:  ✓ test/utterance.test.ts (28 tests) 4ms
+@wcag-bot/at-vocab:test:  ✓ test/command-effects.test.ts (13 tests) 36ms
+@wcag-bot/at-vocab:test:  ✓ test/fail-closed.test.ts (70 tests) 11ms
+@wcag-bot/at-vocab:test:  ✓ test/export-graph.test.ts (3 tests) 35ms
+@wcag-bot/at-vocab:test: 
+@wcag-bot/at-vocab:test:  Test Files  7 passed (7)
+@wcag-bot/at-vocab:test:       Tests  306 passed (306)
+@wcag-bot/at-vocab:test:    Start at  14:32:18
+@wcag-bot/at-vocab:test:    Duration  534ms (transform 176ms, setup 0ms, collect 725ms, tests 117ms, environment 1ms, prepare 514ms)
+@wcag-bot/at-vocab:test: 
+@wcag-bot/eval-diff-hygiene:test: cache miss, executing e7859c054b3449bc
+@wcag-bot/eval-diff-hygiene:test: $ vitest run
+@wcag-bot/eval-diff-hygiene:test: 
+@wcag-bot/eval-diff-hygiene:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/eval/diff-hygiene
+@wcag-bot/eval-diff-hygiene:test: 
+@wcag-bot/eval-diff-hygiene:test:  ✓ test/comments.test.mjs (21 tests) 2ms
+@wcag-bot/eval-diff-hygiene:test:  ✓ test/deprecations.test.mjs (26 tests) 3ms
+@wcag-bot/eval-diff-hygiene:test:  ✓ test/artifacts.test.mjs (31 tests) 3ms
+@wcag-bot/eval-diff-hygiene:test:  ✓ test/line-endings.test.mjs (12 tests) 2ms
+@wcag-bot/eval-diff-hygiene:test:  ✓ test/hop.test.mjs (6 tests) 1ms
+@wcag-bot/eval-diff-hygiene:test: 
+@wcag-bot/eval-diff-hygiene:test:  Test Files  5 passed (5)
+@wcag-bot/eval-diff-hygiene:test:       Tests  96 passed (96)
+@wcag-bot/eval-diff-hygiene:test:    Start at  14:32:19
+@wcag-bot/eval-diff-hygiene:test:    Duration  302ms (transform 36ms, setup 0ms, collect 88ms, tests 12ms, environment 0ms, prepare 347ms)
+@wcag-bot/eval-diff-hygiene:test: 
+@wcag-bot/dossier:test: cache miss, executing f08cae8dda41a34e
+@wcag-bot/dossier:test: $ vitest run
+@wcag-bot/dossier:test: 
+@wcag-bot/dossier:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/dossier
+@wcag-bot/dossier:test: 
+@wcag-bot/dossier:test:  ✓ test/parse.test.ts (29 tests) 3ms
+@wcag-bot/dossier:test:  ✓ test/render.test.ts (12 tests) 10ms
+@wcag-bot/dossier:test:  ✓ test/import-graph.test.ts (15 tests) 7ms
+@wcag-bot/dossier:test:  ✓ test/authoring-only-guard.test.ts (7 tests) 376ms
+@wcag-bot/dossier:test:  ✓ test/freshness.test.ts (15 tests) 2285ms
+@wcag-bot/dossier:test: 
+@wcag-bot/dossier:test:  Test Files  5 passed (5)
+@wcag-bot/dossier:test:       Tests  78 passed (78)
+@wcag-bot/dossier:test:    Start at  14:32:20
+@wcag-bot/dossier:test:    Duration  2.60s (transform 146ms, setup 0ms, collect 553ms, tests 2.68s, environment 1ms, prepare 365ms)
+@wcag-bot/dossier:test: 
+@wcag-bot/assertion-spec:test: cache miss, executing 0b67fe2503cdb79d
+@wcag-bot/assertion-spec:test: $ vitest run
+@wcag-bot/assertion-spec:test: 
+@wcag-bot/assertion-spec:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/assertion-spec
+@wcag-bot/assertion-spec:test: 
+@wcag-bot/assertion-spec:test:  ✓ test/provenance-skills.test.ts (5 tests) 2ms
+@wcag-bot/assertion-spec:test:  ✓ test/refusal.test.ts (17 tests) 4ms
+@wcag-bot/assertion-spec:test:  ✓ test/defect-d4.test.ts (6 tests) 7ms
+@wcag-bot/assertion-spec:test:  ✓ test/defect-ax-empty-state.test.ts (6 tests) 6ms
+@wcag-bot/assertion-spec:test:  ✓ test/coverage.test.ts (8 tests) 11ms
+@wcag-bot/assertion-spec:test:  ✓ test/readiness.test.ts (6 tests) 2ms
+@wcag-bot/assertion-spec:test:  ✓ test/spec.test.ts (34 tests) 16ms
+@wcag-bot/assertion-spec:test:  ✓ test/scope.test.ts (9 tests) 5ms
+@wcag-bot/assertion-spec:test: 
+@wcag-bot/assertion-spec:test:  Test Files  8 passed (8)
+@wcag-bot/assertion-spec:test:       Tests  91 passed (91)
+@wcag-bot/assertion-spec:test:    Start at  14:32:23
+@wcag-bot/assertion-spec:test:    Duration  353ms (transform 141ms, setup 0ms, collect 668ms, tests 55ms, environment 1ms, prepare 504ms)
+@wcag-bot/assertion-spec:test: 
+@wcag-bot/gate0:build: cache miss, executing bef33dc2ad5ba924
+@wcag-bot/gate0:build: $ tsc -p tsconfig.json
+@wcag-bot/driver:build: cache miss, executing 5d9ae1c2f1ce3cd9
+@wcag-bot/driver:build: $ tsc -p tsconfig.json
+@wcag-bot/ledger:test: cache miss, executing 131a6f0b1382bf9d
+@wcag-bot/ledger:test: $ vitest run
+@wcag-bot/ledger:test: 
+@wcag-bot/ledger:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/ledger
+@wcag-bot/ledger:test: 
+@wcag-bot/ledger:test:  ✓ test/ledger.test.ts (33 tests) 14ms
+@wcag-bot/ledger:test: 
+@wcag-bot/ledger:test:  Test Files  1 passed (1)
+@wcag-bot/ledger:test:       Tests  33 passed (33)
+@wcag-bot/ledger:test:    Start at  14:32:25
+@wcag-bot/ledger:test:    Duration  307ms (transform 53ms, setup 0ms, collect 74ms, tests 14ms, environment 0ms, prepare 78ms)
+@wcag-bot/ledger:test: 
+@wcag-bot/eval-phase3:test: cache miss, executing 42b2252f4176f26f
+@wcag-bot/eval-phase3:test: $ node score.mjs --self-test
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: SELF-TEST - synthetic predictions written to eval/phase3/.selftest/ and scored through the CLI path
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test:   PASS  n is 10 in-scope tickets                                                       n=10
+@wcag-bot/eval-phase3:test:   PASS  perfect: precision 1.000                                                       100.0%
+@wcag-bot/eval-phase3:test:   PASS  perfect: recall 1.000                                                          100.0%
+@wcag-bot/eval-phase3:test:   PASS  perfect: abstention 0.000                                                        0.0%
+@wcag-bot/eval-phase3:test:   PASS  perfect: every param slot agrees                                               15/15
+@wcag-bot/eval-phase3:test:   PASS  perfect: mean param F1 is 1.000                                                1
+@wcag-bot/eval-phase3:test:   PASS  all-wrong: precision 0.000                                                       0.0%
+@wcag-bot/eval-phase3:test:   PASS  all-wrong: recall 0.000                                                          0.0%
+@wcag-bot/eval-phase3:test:   PASS  all-wrong: abstention 0.000                                                      0.0%
+@wcag-bot/eval-phase3:test:   PASS  all-wrong: no params scored (no correct keys)                                  0
+@wcag-bot/eval-phase3:test:   PASS  all-abstain: precision is n/a, NOT 0 and NOT 1                                 null
+@wcag-bot/eval-phase3:test:   PASS  all-abstain: recall 0.000                                                        0.0%
+@wcag-bot/eval-phase3:test:   PASS  all-abstain: abstention 1.000                                                  100.0%
+@wcag-bot/eval-phase3:test:   PASS  all-abstain: every abstention carries a reason                                 ok
+@wcag-bot/eval-phase3:test:   PASS  4-correct/6-abstain: precision 1.000                                           100.0%
+@wcag-bot/eval-phase3:test:   PASS  4-correct/6-abstain: recall 0.400                                               40.0%
+@wcag-bot/eval-phase3:test:   PASS  4-correct/6-abstain: abstention 0.600                                           60.0%
+@wcag-bot/eval-phase3:test:   PASS  7-correct/3-wrong: precision 0.700                                              70.0%
+@wcag-bot/eval-phase3:test:   PASS  7-correct/3-wrong: recall 0.700                                                 70.0%
+@wcag-bot/eval-phase3:test:   PASS  docs/plans/phase3.md section 4 ordering: 4-correct/6-abstain OUTRANKS 7-correct/3-wrong on precision 100.0% >  70.0%
+@wcag-bot/eval-phase3:test:   PASS  half-missing: 5 counted as MISSING, not silently dropped                       5
+@wcag-bot/eval-phase3:test:   PASS  half-missing: precision still 1.000 (missing does not fake a wrong)            100.0%
+@wcag-bot/eval-phase3:test:   PASS  half-missing: recall 0.500 (missing costs recall)                               50.0%
+@wcag-bot/eval-phase3:test:   PASS  all-wrong: none of the 10 lands on an acknowledged alternate                   other=10
+@wcag-bot/eval-phase3:test:   PASS  right-key/wrong-params: precision and recall untouched at 1.000                unmoved
+@wcag-bot/eval-phase3:test:   PASS  right-key/wrong-params: every slot FILLED                                      15/15
+@wcag-bot/eval-phase3:test:   PASS  right-key/wrong-params: zero slots AGREE - the param metric can fail           agreed=0
+@wcag-bot/eval-phase3:test:   PASS  right-key/wrong-params: mean param F1 below 0.2                                0.000
+@wcag-bot/eval-phase3:test:   PASS  pathological: a key outside the key space is WRONG, not ignored                1
+@wcag-bot/eval-phase3:test:   PASS  pathological: abstain-with-no-reason is flagged malformed                      flagged
+@wcag-bot/eval-phase3:test:   PASS  pathological: entry with neither key nor abstained is flagged                  flagged
+@wcag-bot/eval-phase3:test:   PASS  pathological: abstained:true WITH a key counts as abstention and is flagged    flagged
+@wcag-bot/eval-phase3:test:   PASS  pathological: a key emitted for the out-of-scope ticket moves no number        isolated
+@wcag-bot/eval-phase3:test:   PASS  pathological: an unknown ticket key in the file is reported, not scored        reported
+@wcag-bot/eval-phase3:test:   PASS  every ticket lands in exactly one bucket, in every fixture                     disjoint
+@wcag-bot/eval-phase3:test: --------------------------------------------------------------------------------------------------------
+@wcag-bot/eval-phase3:test: 35/35 checks passed.
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: And the same three fixtures rendered the way a real run would print them:
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: PHASE 3 - ticket prose -> compile key. Precision is the gate (docs/plans/phase3.md section 4).
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: In scope: 10 tickets. Out of scope: DMSMVR-3227.
+@wcag-bot/eval-phase3:test: A run with 4 correct and 6 abstentions beats one with 7 correct and 3 wrong.
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: SIDE BY SIDE - every number carries its arm AND its condition
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: ARM           CONDITION  EMIT  CORR  WRONG  ABST  MISS  PRECISION  RECALL   ABSTAIN
+@wcag-bot/eval-phase3:test: --------------------------------------------------------------------------------------------------------
+@wcag-bot/eval-phase3:test: perfect       full       10    10    0      0     0     100.0%     100.0%     0.0%
+@wcag-bot/eval-phase3:test: all-wrong     full       10    0     10     0     0       0.0%       0.0%     0.0%
+@wcag-bot/eval-phase3:test: all-abstain   full       0     0     0      10    0       n/a        0.0%   100.0%
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: PERFECT / FULL
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: TICKET         ACTUAL                                    PREDICTED                                 VERDICT
+@wcag-bot/eval-phase3:test: --------------------------------------------------------------------------------------------------------
+@wcag-bot/eval-phase3:test: DMSMVR-4195    pattern:focus-moves-into-region-on-open   pattern:focus-moves-into-region-on-open   CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-4196    pattern:bypass-block-skip-link            pattern:bypass-block-skip-link            CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-4209    pattern:generic-wrapper-has-no-aria-label pattern:generic-wrapper-has-no-aria-label CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-4569    act:97a4e1                                act:97a4e1                                CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-4584    pattern:dialog-focus-management           pattern:dialog-focus-management           CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-4913    act:97a4e1                                act:97a4e1                                CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-5055    pattern:composite-arrow-traversal         pattern:composite-arrow-traversal         CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-5071    pattern:pointer-activation-reaches-target pattern:pointer-activation-reaches-target CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-5110    pattern:composite-arrow-traversal         pattern:composite-arrow-traversal         CORRECT
+@wcag-bot/eval-phase3:test: DMSMVR-5192    pattern:composite-arrow-boundary          pattern:composite-arrow-boundary          CORRECT
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   precision 100.0%  (10/10 keys emitted)   recall 100.0%  (10/10)   abstention   0.0%  (0/10)
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   PARAM SLOTS (scored separately - never summed into the key number)
+@wcag-bot/eval-phase3:test:     slots required 15   filled 15   agreed 15   mean token-F1 1.000   (agreement threshold 0.5)
+@wcag-bot/eval-phase3:test:       DMSMVR-4195   trigger     f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the global search input (Enter) or the search button"
+@wcag-bot/eval-phase3:test:         pred : "the global search input (Enter) or the search button"
+@wcag-bot/eval-phase3:test:       DMSMVR-4195   region      f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the search results overlay"
+@wcag-bot/eval-phase3:test:         pred : "the search results overlay"
+@wcag-bot/eval-phase3:test:       DMSMVR-4196   link        f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the skip to main content link"
+@wcag-bot/eval-phase3:test:         pred : "the skip to main content link"
+@wcag-bot/eval-phase3:test:       DMSMVR-4196   bypasses    f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the repeated navigation block at the top of every page"
+@wcag-bot/eval-phase3:test:         pred : "the repeated navigation block at the top of every page"
+@wcag-bot/eval-phase3:test:       DMSMVR-4209   selector    f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the title and subtitle wrapper divs inside each Bulletins card"
+@wcag-bot/eval-phase3:test:         pred : "the title and subtitle wrapper divs inside each Bulletins card"
+@wcag-bot/eval-phase3:test:       DMSMVR-4209   count       f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "2"
+@wcag-bot/eval-phase3:test:         pred : "2"
+@wcag-bot/eval-phase3:test:       DMSMVR-4569   target      f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the icon-only Add (\"+\") button in the summary card header"
+@wcag-bot/eval-phase3:test:         pred : "the icon-only Add (\"+\") button in the summary card header"
+@wcag-bot/eval-phase3:test:       DMSMVR-4584   within      f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the unsaved changes confirmation dialog"
+@wcag-bot/eval-phase3:test:         pred : "the unsaved changes confirmation dialog"
+@wcag-bot/eval-phase3:test:       DMSMVR-4584   dialog      f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the unsaved changes confirmation dialog"
+@wcag-bot/eval-phase3:test:         pred : "the unsaved changes confirmation dialog"
+@wcag-bot/eval-phase3:test:       DMSMVR-4584   invoker     f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the Close bulletin button"
+@wcag-bot/eval-phase3:test:         pred : "the Close bulletin button"
+@wcag-bot/eval-phase3:test:       DMSMVR-4913   target      f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the summary page toolbar action buttons (Restore, Edit, Delete, Approve)"
+@wcag-bot/eval-phase3:test:         pred : "the summary page toolbar action buttons (Restore, Edit, Delete, Approve)"
+@wcag-bot/eval-phase3:test:       DMSMVR-5055   composite   f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the global search overlay's result rows"
+@wcag-bot/eval-phase3:test:         pred : "the global search overlay's result rows"
+@wcag-bot/eval-phase3:test:       DMSMVR-5071   item        f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "a search result link in the global search overlay"
+@wcag-bot/eval-phase3:test:         pred : "a search result link in the global search overlay"
+@wcag-bot/eval-phase3:test:       DMSMVR-5110   composite   f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the main navigation item list"
+@wcag-bot/eval-phase3:test:         pred : "the main navigation item list"
+@wcag-bot/eval-phase3:test:       DMSMVR-5192   composite   f1=1.00 agree
+@wcag-bot/eval-phase3:test:         truth: "the main navigation"
+@wcag-bot/eval-phase3:test:         pred : "the main navigation"
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: ALL-WRONG / FULL
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: TICKET         ACTUAL                                    PREDICTED                                 VERDICT
+@wcag-bot/eval-phase3:test: --------------------------------------------------------------------------------------------------------
+@wcag-bot/eval-phase3:test: DMSMVR-4195    pattern:focus-moves-into-region-on-open   act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-4196    pattern:bypass-block-skip-link            act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-4209    pattern:generic-wrapper-has-no-aria-label act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-4569    act:97a4e1                                pattern:bypass-block-skip-link            WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-4584    pattern:dialog-focus-management           act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-4913    act:97a4e1                                pattern:bypass-block-skip-link            WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-5055    pattern:composite-arrow-traversal         act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-5071    pattern:pointer-activation-reaches-target act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-5110    pattern:composite-arrow-traversal         act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: DMSMVR-5192    pattern:composite-arrow-boundary          act:97a4e1                                WRONG
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   precision   0.0%  (0/10 keys emitted)   recall   0.0%  (0/10)   abstention   0.0%  (0/10)
+@wcag-bot/eval-phase3:test:   wrong keys: 10 plain, 0 acknowledged-alternate, 0 outside the key space
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   PARAM SLOTS (scored separately - never summed into the key number)
+@wcag-bot/eval-phase3:test:     no correctly-keyed tickets, so no slots are defined to score
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: ALL-ABSTAIN / FULL
+@wcag-bot/eval-phase3:test: ========================================================================================================
+@wcag-bot/eval-phase3:test: TICKET         ACTUAL                                    PREDICTED                                 VERDICT
+@wcag-bot/eval-phase3:test: --------------------------------------------------------------------------------------------------------
+@wcag-bot/eval-phase3:test: DMSMVR-4195    pattern:focus-moves-into-region-on-open   -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-4196    pattern:bypass-block-skip-link            -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-4209    pattern:generic-wrapper-has-no-aria-label -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-4569    act:97a4e1                                -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-4584    pattern:dialog-focus-management           -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-4913    act:97a4e1                                -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-5055    pattern:composite-arrow-traversal         -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-5071    pattern:pointer-activation-reaches-target -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-5110    pattern:composite-arrow-traversal         -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: DMSMVR-5192    pattern:composite-arrow-boundary          -                                         ABSTAIN
+@wcag-bot/eval-phase3:test:                  ^ synthetic: declines everything
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   precision   n/a   (0/0 keys emitted)   recall   0.0%  (0/10)   abstention 100.0%  (10/10)
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   Abstentions, with reasons:
+@wcag-bot/eval-phase3:test:     DMSMVR-4195    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-4196    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-4209    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-4569    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-4584    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-4913    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-5055    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-5071    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-5110    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test:     DMSMVR-5192    [abstained] synthetic: declines everything
+@wcag-bot/eval-phase3:test: 
+@wcag-bot/eval-phase3:test:   PARAM SLOTS (scored separately - never summed into the key number)
+@wcag-bot/eval-phase3:test:     no correctly-keyed tickets, so no slots are defined to score
+@wcag-bot/eval-brief-lint:test: cache miss, executing e2e46b8ef222bce5
+@wcag-bot/eval-brief-lint:test: $ vitest run
+@wcag-bot/eval-brief-lint:test: 
+@wcag-bot/eval-brief-lint:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/eval/brief-lint
+@wcag-bot/eval-brief-lint:test: 
+@wcag-bot/eval-brief-lint:test: /Users/shrinivas.shah/goat/eval/brief-lint/fixtures/good-brief.md: ok
+@wcag-bot/eval-brief-lint:test:  ✓ test/check-brief.test.mjs (12 tests) 7ms
+@wcag-bot/eval-brief-lint:test:  ✓ test/lint-redesign.test.mjs (58 tests) 64ms
+@wcag-bot/eval-brief-lint:test: 
+@wcag-bot/eval-brief-lint:test:  Test Files  2 passed (2)
+@wcag-bot/eval-brief-lint:test:       Tests  70 passed (70)
+@wcag-bot/eval-brief-lint:test:    Start at  14:32:26
+@wcag-bot/eval-brief-lint:test:    Duration  330ms (transform 37ms, setup 0ms, collect 98ms, tests 71ms, environment 0ms, prepare 136ms)
+@wcag-bot/eval-brief-lint:test: 
+@wcag-bot/eval-review-ledger:test: cache miss, executing 90d2e6c217e36e9e
+@wcag-bot/eval-review-ledger:test: $ vitest run
+@wcag-bot/eval-review-ledger:test: 
+@wcag-bot/eval-review-ledger:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/eval/review-ledger
+@wcag-bot/eval-review-ledger:test: 
+@wcag-bot/eval-review-ledger:test:  ✓ test/review-ledger.test.ts (45 tests) 21ms
+@wcag-bot/eval-review-ledger:test: 
+@wcag-bot/eval-review-ledger:test:  Test Files  1 passed (1)
+@wcag-bot/eval-review-ledger:test:       Tests  45 passed (45)
+@wcag-bot/eval-review-ledger:test:    Start at  14:32:27
+@wcag-bot/eval-review-ledger:test:    Duration  310ms (transform 55ms, setup 0ms, collect 80ms, tests 21ms, environment 0ms, prepare 74ms)
+@wcag-bot/eval-review-ledger:test: 
+@wcag-bot/a11y-verify:build: cache miss, executing 7b9fdeb1b8316c5b
+@wcag-bot/a11y-verify:build: $ tsc -p tsconfig.json
+@wcag-bot/inference:build: cache miss, executing f6882dff273b20dc
+@wcag-bot/inference:build: $ tsc -p tsconfig.json
+@wcag-bot/gate0:test: cache miss, executing 1f11e0a6ff94aa0c
+@wcag-bot/gate0:test: $ vitest run
+@wcag-bot/gate0:test: 
+@wcag-bot/gate0:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/gate0
+@wcag-bot/gate0:test: 
+@wcag-bot/gate0:test:  ✓ test/unreachable-capabilities.test.ts (4 tests) 2ms
+@wcag-bot/gate0:test:  ✓ test/compile.test.ts (8 tests) 6ms
+@wcag-bot/gate0:test:  ✓ test/dead-assistive-tech-lane.test.ts (2 tests) 9ms
+@wcag-bot/gate0:test:  ✓ test/patterns.test.ts (139 tests) 20ms
+@wcag-bot/gate0:test:  ✓ test/no-codemod-tooltip.test.ts (2 tests) 482ms
+@wcag-bot/gate0:test:    ✓ keyboard-focus-exposes-tooltip has no codemod > compiles, and the real codemod fixer refuses with a typed unknown-codemod reason  481ms
+@wcag-bot/gate0:test:  ✓ test/contrast-threshold.test.ts (5 tests) 200ms
+@wcag-bot/gate0:test: 
+@wcag-bot/gate0:test:  Test Files  6 passed (6)
+@wcag-bot/gate0:test:       Tests  160 passed (160)
+@wcag-bot/gate0:test:    Start at  14:32:29
+@wcag-bot/gate0:test:    Duration  926ms (transform 323ms, setup 0ms, collect 934ms, tests 719ms, environment 1ms, prepare 390ms)
+@wcag-bot/gate0:test: 
+@wcag-bot/driver:test: cache miss, executing 030f0e9cc1da7448
+@wcag-bot/driver:test: $ vitest run
+@wcag-bot/driver:test: 
+@wcag-bot/driver:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/driver
+@wcag-bot/driver:test: 
+@wcag-bot/driver:test:  ✓ test/stop-the-line.test.ts (10 tests) 3ms
+@wcag-bot/driver:test:  ✓ test/context-contract.test.ts (11 tests) 3ms
+@wcag-bot/driver:test:  ✓ test/judgment.test.ts (14 tests) 2ms
+@wcag-bot/driver:test:  ✓ test/states.test.ts (14 tests) 3ms
+@wcag-bot/driver:test:  ✓ test/budget.test.ts (14 tests) 3ms
+@wcag-bot/driver:test:  ✓ test/checkpoint.test.ts (23 tests) 18ms
+@wcag-bot/driver:test:  ✓ test/publication-unreachable.test.ts (7 tests) 13ms
+@wcag-bot/driver:test:  ✓ test/driver.test.ts (78 tests) 48ms
+@wcag-bot/driver:test: 
+@wcag-bot/driver:test:  Test Files  8 passed (8)
+@wcag-bot/driver:test:       Tests  171 passed (171)
+@wcag-bot/driver:test:    Start at  14:32:30
+@wcag-bot/driver:test:    Duration  481ms (transform 243ms, setup 0ms, collect 1.36s, tests 93ms, environment 1ms, prepare 511ms)
+@wcag-bot/driver:test: 
+@wcag-bot/skills:build: cache miss, executing b15e4a547cb072be
+@wcag-bot/skills:build: $ tsc -p tsconfig.json
+@wcag-bot/runner:build: cache miss, executing ab95d963496815ad
+@wcag-bot/runner:build: $ tsc -p tsconfig.json
+@wcag-bot/inference:test: cache miss, executing f428136bcef92178
+@wcag-bot/inference:test: $ vitest run
+@wcag-bot/inference:test: 
+@wcag-bot/inference:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/inference
+@wcag-bot/inference:test: 
+@wcag-bot/inference:test:  ✓ test/prompt.test.ts (14 tests) 4ms
+@wcag-bot/inference:test:  ✓ test/validate.test.ts (33 tests) 6ms
+@wcag-bot/inference:test:  ✓ test/parameter-facts.test.ts (11 tests) 3ms
+@wcag-bot/inference:test:  ✓ test/labels-vocabulary.test.ts (10 tests) 5ms
+@wcag-bot/inference:test:  ✓ test/catalogue.test.ts (28 tests) 12ms
+@wcag-bot/inference:test:  ✓ test/baseline.test.ts (40 tests) 41ms
+@wcag-bot/inference:test:  ✓ test/runner.test.ts (4 tests) 29ms
+@wcag-bot/inference:test: 
+@wcag-bot/inference:test:  Test Files  7 passed (7)
+@wcag-bot/inference:test:       Tests  140 passed (140)
+@wcag-bot/inference:test:    Start at  14:32:34
+@wcag-bot/inference:test:    Duration  471ms (transform 253ms, setup 0ms, collect 957ms, tests 101ms, environment 1ms, prepare 610ms)
+@wcag-bot/inference:test: 
+@wcag-bot/mcp-server:build: cache miss, executing 8e73719b3a84ddee
+@wcag-bot/mcp-server:build: $ tsc -p tsconfig.json
+@wcag-bot/eval-mosaic:test: cache miss, executing b7fad4689ae14062
+@wcag-bot/eval-mosaic:test: $ vitest run
+@wcag-bot/eval-mosaic:test: 
+@wcag-bot/eval-mosaic:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/eval/mosaic
+@wcag-bot/eval-mosaic:test: 
+@wcag-bot/eval-mosaic:test:  ✓ test/native-voiceover.test.mjs (4 tests) 16ms
+@wcag-bot/eval-mosaic:test:  ✓ test/scenarios.test.mjs (13 tests) 452ms
+@wcag-bot/eval-mosaic:test:    ✓ required production scenarios through the acceptance harness > executes all four callers against both arms and returns shared READY  363ms
+@wcag-bot/eval-mosaic:test:  ✓ test/acceptance.test.mjs (80 tests) 1462ms
+@wcag-bot/eval-mosaic:test:    ✓ runAcceptance (end-to-end over fakes) > SUCCESS: baseline FAIL, fix PASS, using the same spec for both arms  323ms
+@wcag-bot/eval-mosaic:test:    ✓ cross-arm regression scans from a real browser > rejects the recorded name-fix plus same-target contrast regression  380ms
+@wcag-bot/eval-mosaic:test: 
+@wcag-bot/eval-mosaic:test:  Test Files  3 passed (3)
+@wcag-bot/eval-mosaic:test:       Tests  97 passed (97)
+@wcag-bot/eval-mosaic:test:    Start at  14:32:36
+@wcag-bot/eval-mosaic:test:    Duration  1.87s (transform 200ms, setup 0ms, collect 285ms, tests 1.93s, environment 0ms, prepare 221ms)
+@wcag-bot/eval-mosaic:test: 
+@wcag-bot/skills:test: cache miss, executing 065b7b025a33396a
+@wcag-bot/skills:test: $ vitest run
+@wcag-bot/skills:test: 
+@wcag-bot/skills:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/skills
+@wcag-bot/skills:test: 
+@wcag-bot/skills:test:  ✓ test/render.test.ts (19 tests) 5ms
+@wcag-bot/skills:test:  ✓ test/format-loader.test.ts (16 tests) 10ms
+@wcag-bot/skills:test:  ✓ test/calibrate-dialog.test.ts (6 tests) 846ms
+@wcag-bot/skills:test: 
+@wcag-bot/skills:test:  Test Files  3 passed (3)
+@wcag-bot/skills:test:       Tests  41 passed (41)
+@wcag-bot/skills:test:    Start at  14:32:38
+@wcag-bot/skills:test:    Duration  1.51s (transform 216ms, setup 0ms, collect 578ms, tests 860ms, environment 0ms, prepare 227ms)
+@wcag-bot/skills:test: 
+@wcag-bot/scm-adapter:build: cache miss, executing 28816b342d4552a8
+@wcag-bot/scm-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/jira-adapter:build: cache miss, executing 2a8d39a8b4ba82ad
+@wcag-bot/jira-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/runner:test: cache miss, executing ccaddd2613811d7d
+@wcag-bot/runner:test: $ vitest run
+@wcag-bot/runner:test: 
+@wcag-bot/runner:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/runner
+@wcag-bot/runner:test: 
+@wcag-bot/runner:test:  ✓ test/resolution-metrics.test.ts (7 tests) 3ms
+@wcag-bot/runner:test:  ✓ test/telemetry.test.ts (29 tests) 6ms
+@wcag-bot/runner:test:  ✓ test/ledger.test.ts (7 tests) 55ms
+@wcag-bot/runner:test:  ✓ test/disposition.test.ts (3 tests) 498ms
+@wcag-bot/runner:test:    ✓ computing the disposition needs nothing built and nothing on disk > classifies both namespaces in a process where fix-agent cannot be resolved at all  493ms
+@wcag-bot/runner:test:  ✓ test/resolve.test.ts (24 tests) 865ms
+@wcag-bot/runner:test:  ✓ test/harness-trust.test.ts (2 tests) 1203ms
+@wcag-bot/runner:test:    ✓ harnessPath trust boundary at the runner > verifies the patched override while specId stays identical to baseline compile  619ms
+@wcag-bot/runner:test:  ✓ test/runner-fault.test.ts (9 tests) 3920ms
+@wcag-bot/runner:test:    ✓ RUNNER-FAULT — an exception no step handles > returns a typed escalation instead of throwing out of runTicket  570ms
+@wcag-bot/runner:test:    ✓ RUNNER-FAULT — an exception no step handles > says it is a bot defect, not a verdict on the ticket  377ms
+@wcag-bot/runner:test:    ✓ RUNNER-FAULT — an exception no step handles > does NOT fire when nothing throws — the neighbouring run still completes  585ms
+@wcag-bot/runner:test:    ✓ RUNNER-FAULT — the tree it leaves behind > reverts its own write when it faults after step 8, and says so  498ms
+@wcag-bot/runner:test:    ✓ RUNNER-FAULT — the tree it leaves behind > SHOUTS when it wrote and cannot revert — the state a human must know first  445ms
+@wcag-bot/runner:test:    ✓ RUNNER-FAULT — the tree it leaves behind > says UNKNOWN rather than guessing when the revert itself throws  438ms
+@wcag-bot/runner:test:    ✓ RUNNER-FAULT — the tree it leaves behind > admits it cannot clean up when no reverter was supplied  430ms
+@wcag-bot/runner:test:  ✓ test/defect-d6.test.ts (16 tests) 5370ms
+@wcag-bot/runner:test:    ✓ D6 — a patch nobody was asked to write > reports the missing applier, NOT that the transform failed  397ms
+@wcag-bot/runner:test:    ✓ D6 — a declaration is an answer; an empty one is not > accepts `{ alreadyApplied }` and says so in the trace  424ms
+@wcag-bot/runner:test:    ✓ D6 — a declaration is an answer; an empty one is not > prints the declaration in the PR-READY warnings rather than keeping it  438ms
+@wcag-bot/runner:test:    ✓ D6 — a declaration is an answer; an empty one is not > refuses a malformed declaration rather than downgrading it to silence  793ms
+@wcag-bot/runner:test:    ✓ D6 — the guard does not fire on the cases it must not > does not fire when an applier is injected  391ms
+@wcag-bot/runner:test:    ✓ round 12 — an applier that reports success and writes nothing > names the files it wrote, instead of asserting that it wrote  368ms
+@wcag-bot/runner:test:  ✓ test/escalations.test.ts (76 tests) 11362ms
+@wcag-bot/runner:test:    ✓ the happy path — what every escalation is measured against > reaches PR-READY with all twelve steps and evidence from each  645ms
+@wcag-bot/runner:test:    ✓ the happy path — what every escalation is measured against > counts the `count` param off the substrate and says so  453ms
+@wcag-bot/runner:test:    ✓ the happy path — what every escalation is measured against > records that nobody checked for test hooks when no scanner is injected  432ms
+@wcag-bot/runner:test:    ✓ the happy path — what every escalation is measured against > reports the hooks a scanner finds, without refusing the patch  439ms
+@wcag-bot/runner:test:    ✓ NO-KEY — step 1 > does not fire when the classifier answers  418ms
+@wcag-bot/runner:test:    ✓ UNRESOLVABLE-SELECTOR — step 2 > does not fire when the caller supplies the selector for the same phrase  397ms
+@wcag-bot/runner:test:    ✓ GATE0-REFUSED and CRITERION-MISMATCH — step 3 > does not fire when the ticket states no criterion at all  396ms
+@wcag-bot/runner:test:    ✓ SUBSTRATE-UNAVAILABLE — step 4 > does NOT fire when the injected opener landed where it was asked to  394ms
+@wcag-bot/runner:test:    ✓ OUT-OF-SCOPE and PATCH-NOT-APPLIED — step 8, the write boundary > applies the patch only after the boundary passes, and verifies what it applied  357ms
+@wcag-bot/runner:test:    ✓ FIX-DID-NOT-VERIFY — step 9 > does not fire when the patch does satisfy the spec  387ms
+@wcag-bot/runner:test:    ✓ VACUOUS-PASS — step 10 > does not fire when the patch is a separate file  357ms
+@wcag-bot/runner:test:    ✓ REGRESSION-DETECTED and REGRESSION-NOT-MEASURED — step 11 > fires when the patch adds a violation outside the intended change  352ms
+@wcag-bot/runner:test:    ✓ REGRESSION-DETECTED and REGRESSION-NOT-MEASURED — step 11 > does not fire for the same patch without the collateral  364ms
+@wcag-bot/runner:test:    ✓ REGRESSION-DETECTED and REGRESSION-NOT-MEASURED — step 11 > compares a full-document intended scope and detects the regression  362ms
+@wcag-bot/runner:test:    ✓ REGRESSION-DETECTED and REGRESSION-NOT-MEASURED — step 11 > classifies a gradient-only result as unresolved coverage, not an introduced violation  367ms
+@wcag-bot/runner:test:    ✓ run telemetry — every result carries it, and none of it is guessed > refuses to total a fixer that published nothing, on a run that SUCCEEDED  343ms
+@wcag-bot/runner:test:    ✓ run telemetry — every result carries it, and none of it is guessed > compiles the SNAPSHOT key, so a key that changes after the check cannot be compiled  356ms
+@wcag-bot/runner:test:    ✓ run telemetry — every result carries it, and none of it is guessed > totals a fixer that DID publish, and says the run is complete  355ms
+@wcag-bot/runner:test:  ✓ test/defect-d9.test.ts (13 tests) 11497ms
+@wcag-bot/runner:test:    ✓ D9 — one substrate, and the guard has nothing left to read > still refuses without a reverter, but names the D9 reading it cannot rule out  443ms
+@wcag-bot/runner:test:    ✓ D9 — one substrate, and the guard has nothing left to read > reverts, reproduces the defect, re-applies, and lets the run continue  520ms
+@wcag-bot/runner:test:    ✓ D9 — one substrate, and the guard has nothing left to read > still catches a genuinely vacuous PASS once the fix is physically removed  1689ms
+@wcag-bot/runner:test:    ✓ D9 — one substrate, and the guard has nothing left to read > names the not-caught-up reading before blaming the spec  1625ms
+@wcag-bot/runner:test:    ✓ D9 residual — waiting for the app, not for the write > waits for the reverted app to catch up instead of blaming the fix  1755ms
+@wcag-bot/runner:test:    ✓ D9 residual — waiting for the app, not for the write > refuses to let step 11 measure a page the re-applied fix never reached  1629ms
+@wcag-bot/runner:test:    ✓ D9 residual — waiting for the app, not for the write > continues once a slow re-apply becomes observable  1788ms
+@wcag-bot/runner:test: 
+@wcag-bot/runner:test:  Test Files  10 passed (10)
+@wcag-bot/runner:test:       Tests  186 passed (186)
+@wcag-bot/runner:test:    Start at  14:32:42
+@wcag-bot/runner:test:    Duration  12.58s (transform 517ms, setup 0ms, collect 6.72s, tests 34.78s, environment 1ms, prepare 954ms)
+@wcag-bot/runner:test: 
+@wcag-bot/codemod:build: cache miss, executing dbec1e7e8da45cf3
+@wcag-bot/codemod:build: $ tsc -p tsconfig.json
+@wcag-bot/mcp-server:test: cache miss, executing ee73240dcf1d8265
+@wcag-bot/mcp-server:test: $ vitest run
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test:  RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/mcp-server
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test:  ✓ test/server.test.ts (6 tests) 2ms
+@wcag-bot/mcp-server:test:  ✓ test/acceptance.test.ts (3 tests) 5ms
+@wcag-bot/mcp-server:test:  ✓ test/protocol.test.ts (17 tests) 12ms
+@wcag-bot/mcp-server:test:  ✓ test/run-acceptance-pin.test.ts (2 tests) 25ms
+@wcag-bot/mcp-server:test:  ✓ test/ledger-tools.test.ts (3 tests) 82ms
+@wcag-bot/mcp-server:test:  ✓ test/server-process.test.ts (3 tests) 712ms
+@wcag-bot/mcp-server:test:    ✓ the built server, spawned > completes a full session: initialize → tools/list → classify → abstain accepted  358ms
+@wcag-bot/mcp-server:test:    ✓ the built server, spawned > survives garbage on stdin without taking the connection down  352ms
+@wcag-bot/mcp-server:test:  ❯ test/operations.test.ts (32 tests | 2 failed) 268ms
+@wcag-bot/mcp-server:test:    ✓ the tool surface > exposes the verification operations and shared acceptance, each with a description the model reads 2ms
+@wcag-bot/mcp-server:test:    ✓ the tool surface > declares NO enum on the classification key — the enum trap, structurally 0ms
+@wcag-bot/mcp-server:test:    × the tool surface > hands back the classifier prompt and the whole namespace 5ms
+@wcag-bot/mcp-server:test:      → expected 40 to be 39 // Object.is equality
+@wcag-bot/mcp-server:test:    ✓ an out-of-catalogue key > is refused, terminally, and buys no retry at all 1ms
+@wcag-bot/mcp-server:test:    ✓ an out-of-catalogue key > is NOT marked isError — a host that renders it as a failure invites a retry 0ms
+@wcag-bot/mcp-server:test:    ✓ an out-of-catalogue key > refuses the second key too, so re-answering cannot land inside the list 0ms
+@wcag-bot/mcp-server:test:    ✓ an out-of-catalogue key > never converts the refusal into an abstention the model did not make 0ms
+@wcag-bot/mcp-server:test:    ✓ an out-of-catalogue key > does not reopen when the model re-reads the prompt 0ms
+@wcag-bot/mcp-server:test:    ✓ a missing required param > is refused, and the key is still recorded 0ms
+@wcag-bot/mcp-server:test:    ✓ a missing required param > refuses a selector where a prose phrase belongs 0ms
+@wcag-bot/mcp-server:test:    ✓ a missing required param > refuses a slot the key does not declare 0ms
+@wcag-bot/mcp-server:test:    ✓ a malformed response > buys exactly one retry, and the retry does not restate the key list 0ms
+@wcag-bot/mcp-server:test:    ✓ a malformed response > escalates on the second unreadable answer rather than asking a third time 0ms
+@wcag-bot/mcp-server:test:    ✓ a malformed response > reads a fenced JSON answer submitted as raw text, without hunting for JSON in prose 0ms
+@wcag-bot/mcp-server:test:    ✓ an abstain:* answer > is ACCEPTED — a correct answer, not a failure 0ms
+@wcag-bot/mcp-server:test:    ✓ an abstain:* answer > accepts all three, because they escalate to three different people 0ms
+@wcag-bot/mcp-server:test:    ✓ an abstain:* answer > refuses an abstention with no reason — an escalation nobody can act on 0ms
+@wcag-bot/mcp-server:test:    ✓ an abstain:* answer > does not let an accepted abstention be compiled into a nearby key 0ms
+@wcag-bot/mcp-server:test:    ✓ the budget cannot be bypassed by the order of tool calls > refuses a submission for a ticket that was never started, rather than opening one 0ms
+@wcag-bot/mcp-server:test:    ✓ the budget cannot be bypassed by the order of tool calls > does not consume an attempt when the prompt tool is called twice 0ms
+@wcag-bot/mcp-server:test:    ✓ the budget cannot be bypassed by the order of tool calls > keeps the ticket text from the first call rather than accepting a rewrite 0ms
+@wcag-bot/mcp-server:test:    ✓ compilation > compiles a key and params into a spec with a content-addressed id 4ms
+@wcag-bot/mcp-server:test:    ✓ compilation > passes Gate 0 refusals through unsoftened 0ms
+@wcag-bot/mcp-server:test:    × the two key spaces > agree exactly: 36 compilable keys, 3 abstentions, no key on one side only 2ms
+@wcag-bot/mcp-server:test:      → expected [ 'act:23a2a8', 'act:2779a5', …(35) ] to have a length of 36 but got 37
+@wcag-bot/mcp-server:test:    ✓ the pipeline binding > reports a missing runner as unavailable rather than inventing an outcome 239ms
+@wcag-bot/mcp-server:test:    ✓ the pipeline binding > refuses to run with no fixer rather than stubbing one 4ms
+@wcag-bot/mcp-server:test:    ✓ the pipeline binding > prefers an explicitly configured runner, and injects the configured fixer 1ms
+@wcag-bot/mcp-server:test:    ✓ the pipeline binding > forwards applyPatch and findTestReferences when the fixer module has them 3ms
+@wcag-bot/mcp-server:test:    ✓ the pipeline binding > takes the runner-shaped factory over the one whose fix expects another request 3ms
+@wcag-bot/mcp-server:test:    ✓ the pipeline binding > will not classify a ticket itself — there is no model on this side 0ms
+@wcag-bot/mcp-server:test:    ✓ the pipeline binding > picks up an accepted classification from the session 0ms
+@wcag-bot/mcp-server:test:    ✓ the pipeline binding > ends the pipeline on an accepted abstention instead of finding a nearby key 0ms
+@wcag-bot/mcp-server:test:  ✓ test/verify.test.ts (5 tests) 1159ms
+@wcag-bot/mcp-server:test:    ✓ wcag_verify_spec, against a real page > FAILs the unnamed button and PASSes the named one  446ms
+@wcag-bot/mcp-server:test:    ✓ wcag_verify_spec, against a real page > reports a spec whose hash no longer matches, rather than verifying it silently  370ms
+@wcag-bot/mcp-server:test:  ✓ test/resolve-fixer-real-codemod.test.ts (2 tests) 2218ms
+@wcag-bot/mcp-server:test:    ✓ resolveFixer, against the real built @wcag-bot/codemod module > drives a stably identified DMSMVR-4569 fixture to PR-READY end to end  1511ms
+@wcag-bot/mcp-server:test:    ✓ resolveFixer, against the real built @wcag-bot/codemod module > does not claim readiness when required findings have no stable identity  707ms
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test:  FAIL  test/operations.test.ts > the tool surface > hands back the classifier prompt and the whole namespace
+@wcag-bot/mcp-server:test: AssertionError: expected 40 to be 39 // Object.is equality
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test: - Expected
+@wcag-bot/mcp-server:test: + Received
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test: - 39
+@wcag-bot/mcp-server:test: + 40
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test:  ❯ test/operations.test.ts:101:30
+@wcag-bot/mcp-server:test:      99|     const meta = payload(result);
+@wcag-bot/mcp-server:test:     100|     expect(meta['status']).toBe('ready');
+@wcag-bot/mcp-server:test:     101|     expect(meta['keyCount']).toBe(39);
+@wcag-bot/mcp-server:test:        |                              ^
+@wcag-bot/mcp-server:test:     102|     expect(meta['maxAttempts']).toBe(2);
+@wcag-bot/mcp-server:test:     103|     expect(meta['promptIncludesTicket']).toBe(true);
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test:  FAIL  test/operations.test.ts > the two key spaces > agree exactly: 36 compilable keys, 3 abstentions, no key on one side only
+@wcag-bot/mcp-server:test: AssertionError: expected [ 'act:23a2a8', 'act:2779a5', …(35) ] to have a length of 36 but got 37
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test: - Expected
+@wcag-bot/mcp-server:test: + Received
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test: - 36
+@wcag-bot/mcp-server:test: + 37
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test:  ❯ test/operations.test.ts:395:23
+@wcag-bot/mcp-server:test:     393|     const gate0 = listGate0Keys().map((k) => k.key).sort();
+@wcag-bot/mcp-server:test:     394|     expect(catalogue).toEqual(gate0);
+@wcag-bot/mcp-server:test:     395|     expect(catalogue).toHaveLength(36);
+@wcag-bot/mcp-server:test:        |                       ^
+@wcag-bot/mcp-server:test:     396|     expect(ABSTENTION_KEYS).toHaveLength(3);
+@wcag-bot/mcp-server:test:     397|     expect(listCatalogueKeys()).toHaveLength(39);
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test:  Test Files  1 failed | 8 passed (9)
+@wcag-bot/mcp-server:test:       Tests  2 failed | 71 passed (73)
+@wcag-bot/mcp-server:test:    Start at  14:32:56
+@wcag-bot/mcp-server:test:    Duration  3.11s (transform 580ms, setup 0ms, collect 4.55s, tests 4.48s, environment 1ms, prepare 685ms)
+@wcag-bot/mcp-server:test: 
+@wcag-bot/mcp-server:test: [ELIFECYCLE] Test failed. See above for more details.
+@wcag-bot/scm-adapter:test: cache miss, executing e9919a4af2bf5594
+@wcag-bot/jira-adapter:test: cache miss, executing f8e1a47ebf3488d1
+@wcag-bot/fix-agent:build: cache miss, executing 7991238baa942145
+@wcag-bot/codemod:test: cache miss, executing 91942c34bb90c70b
+@wcag-bot/mcp-server#test:  ERROR  command (/Users/shrinivas.shah/goat/packages/mcp-server) /Users/shrinivas.shah/.nvm/versions/node/v24.16.0/bin/pnpm run test exited (1)
+
+ Tasks:    36 successful, 41 total
+Cached:    0 cached, 41 total
+  Time:    49.347s 
+Failed:    @wcag-bot/mcp-server#test
+
+ ERROR  run failed: command  exited (1)

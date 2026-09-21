@@ -1,0 +1,12 @@
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat
+
+ ✓ eval/mosaic/test/native-voiceover.test.mjs (4 tests) 12ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  14:33:17
+   Duration  642ms (transform 23ms, setup 0ms, collect 29ms, tests 12ms, environment 0ms, prepare 99ms)
+
+exit_code=0
+osacompile_exit_code=0

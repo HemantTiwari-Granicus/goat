@@ -1,0 +1,1213 @@
+
+ RUN  v4.0.18 /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002
+
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldMapCoordinates/MapCoordinates.test.tsx > MapCoordinates component without an address > it should display the google maps elements
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldMapCoordinates/MapCoordinates.test.tsx > MapCoordinates component without an address > should remove the saved coordinates
+ × packages/mosaic/src/__tests__/components/Field/FormFieldMapCoordinates/MapCoordinates.test.tsx > MapCoordinates component without an address > should cancel coordinate removal with Escape and restore focus 1099ms
+   → expect(element).not.toBeInTheDocument()
+
+expected document not to contain element, found <div
+  aria-labelledby="_r_3_"
+  aria-modal="true"
+  class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation24 sc-bmzYkV fXhpcE MuiDialog-paper MuiDialog-paperScrollPaper MuiDialog-paperWidthSm css-10d30g3-MuiPaper-root-MuiDialog-paper"
+  role="dialog"
+  style="--Paper-shadow: 0px 11px 15px -7px rgba(0,0,0,0.2),0px 24px 38px 3px rgba(0,0,0,0.14),0px 9px 46px 8px rgba(0,0,0,0.12);"
+>
+  <h3
+    class="sc-dLMFT cOZTVn sc-iXzfSJ lfncMu"
+    title="Are you sure you want to remove these coordinates?"
+  >
+    Are you sure you want to remove these coordinates?
+  </h3>
+  <div
+    class="MuiDialogContent-root css-kw13he-MuiDialogContent-root"
+  >
+    All data for these coordinates will be lost. This action is irreversible.
+  </div>
+  <div
+    class="MuiDialogActions-root MuiDialogActions-spacing css-15fu35s-MuiDialogActions-root"
+  >
+    <div
+      buttons="[object Object],[object Object]"
+      class="sc-fhzFiN hZfmHM"
+      data-testid="mos:ButtonRow:row"
+      role="toolbar"
+    >
+      <div
+        class="sc-jxOSlu hnrpsE"
+      >
+        <span
+          class="sc-aXZVf epuiIZ button normalButton size_medium variant_contained"
+        >
+          <button
+            aria-label="No, keep it"
+            class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary sc-gEvEes dUiZYb css-1uent87-MuiButtonBase-root-MuiButton-root"
+            tabindex="0"
+            type="button"
+          >
+            <span
+              class="sc-fqkvVO iqJTLA Mos-ButtonGradient"
+            />
+            <div
+              class="sc-dcJsrX cAptkf Mos-ButtonContent"
+            >
+              <div
+                class="sc-iGgWBk jfpkkh Mos-ButtonLabel"
+              >
+                No, keep it
+              </div>
+            </div>
+          </button>
+        </span>
+      </div>
+      <div
+        class="sc-jxOSlu hnrpsE"
+      >
+        <span
+          class="sc-aXZVf epuiIZ button normalButton size_medium variant_contained"
+        >
+          <button
+            aria-label="Yes, remove it"
+            class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary sc-gEvEes cggnQY css-1uent87-MuiButtonBase-root-MuiButton-root"
+            tabindex="0"
+            type="button"
+          >
+            <span
+              class="sc-fqkvVO iqJTLA Mos-ButtonGradient"
+            />
+            <div
+              class="sc-dcJsrX cAptkf Mos-ButtonContent"
+            >
+              <div
+                class="sc-iGgWBk jfpkkh Mos-ButtonLabel"
+              >
+                Yes, remove it
+              </div>
+            </div>
+          </button>
+        </span>
+      </div>
+    </div>
+  </div>
+</div> instead
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head>[39m
+    [36m<meta[39m
+      [33mcontent[39m=[32m""[39m
+      [33mname[39m=[32m"emotion-insertion-point"[39m
+    [36m/>[39m
+  [36m</head>[39m
+  [36m<body[39m
+    [33mstyle[39m=[32m"padding-right: 1024px; overflow: hidden;"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33maria-hidden[39m=[32m"true"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-busy[39m=[32m"false"[39m
+        [33maria-label[39m=[32m"Form Title"[39m
+        [33mclass[39m=[32m"sc-eldPxw kRgGTX Mos-Form"[39m
+        [33mdata-testid[39m=[32m"form-test-id"[39m
+        [33mrole[39m=[32m"form"[39m
+      [36m>[39m
+        [36m<form[39m
+          [33mautocomplete[39m=[32m"off"[39m
+          [33mclass[39m=[32m"sc-fPXMVh bvAoOK"[39m
+          [33mnovalidate[39m=[32m""[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-pKqrn haPZEV"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-gvPdwM kzQfsD"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-djVXDY iKSPhu"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"sc-fsvrbO cjWDVp"[39m
+                [36m>[39m
+                  [36m<h1[39m
+                    [33mclass[39m=[32m"sc-dLMFT gxPKRf"[39m
+                    [33mtitle[39m=[32m"Form Title"[39m
+                  [36m>[39m
+                    [0mForm Title[0m
+                  [36m</h1>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-jOnpCn sc-gFnajp hOQwmt cDiVYH"[39m
+              [36m>[39m
+                [0mThis is a description example[0m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-dBFDNt iorAWK"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mbuttons[39m=[32m"[object Object]"[39m
+                  [33mclass[39m=[32m"sc-fhzFiN hZfmHM"[39m
+                  [33mdata-testid[39m=[32m"mos:ButtonRow:row"[39m
+                  [33mrole[39m=[32m"toolbar"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-jxOSlu hnrpsE"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"sc-aXZVf epuiIZ button normalButton size_medium variant_contained"[39m
+                    [36m>[39m
+                      [36m<button[39m
+                        [33maria-label[39m=[32m"Save"[39m
+                        [33mclass[39m=[32m"MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary sc-gEvEes cggnQY css-1uent87-MuiButtonBase-root-MuiButton-root"[39m
+                        [33mtabindex[39m=[32m"0"[39m
+                        [33mtype[39m=[32m"button"[39m
+                      [36m>[39m
+                        [36m<span[39m
+                          [33mclass[39m=[32m"sc-fqkvVO iqJTLA Mos-ButtonGradient"[39m
+                        [36m/>[39m
+                        [36m<div[39m
+                          [33mclass[39m=[32m"sc-dcJsrX cAptkf Mos-ButtonContent"[39m
+                        [36m>[39m
+                          [36m<div[39m
+                            [33mclass[39m=[32m"sc-iGgWBk jfpkkh Mos-ButtonLabel"[39m
+                          [36m>[39m
+                            [0mSave[0m
+                          [36m</div>[39m
+                        [36m</div>[39m
+                      [36m</button>[39m
+                    [36m</span>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-jOnpCn sc-btwKTa hOQwmt gHmVtO"[39m
+            [36m>[39m
+              [0mThis is a description example[0m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-ikkxIz ehsHoD form-primary"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-gFqAkO jTeiec"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-fatcLE giJJSc"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"sc-lcIPJf dKYrmx Mos-FormRow"[39m
+                  [33mdata-layout[39m=[32m"row"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-kdBSHE elzSSP Mos-FormColumn"[39m
+                    [33mdata-layout[39m=[32m"column"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33maria-disabled[39m=[32m"false"[39m
+                      [33mclass[39m=[32m"sc-eyvILF bXdWVk Mos-Field Mos-Field--mapCoordinates"[39m
+                      [33mdata-testid[39m=[32m"field-test-id"[39m
+                      [33mid[39m=[32m"map"[39m
+                    [36m>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"sc-gfoqjU gnfOF"[39m
+                      [36m>[39m
+                        [36m<div[39m
+                          [33mclass[39m=[32m"sc-kbousD kshazU"[39m
+                        [36m>[39m
+                          [36m<div[39m
+                            [33mclass[39m=[32m"sc-dBmztB fLWhEh"[39m
+                          [36m>[39m
+                            [36m<div[39m
+                              [33mclass[39m=[32m"sc-fifgRQ erfMit sc-dkmUuy iJJjRD Mos-FieldLabel"[39m
+                              [33mdata-testid[39m=[32m"mos:Field:label:map"[39m
+                              [33mtitle[39m=[32m"Map"[39m
+                            [36m>[39m
+                              [0mMap[0m
+                            [36m</div>[39m
+                          [36m</div>[39m
+                          [36m<div[39m
+                            [33mclass[39m=[32m"sc-sLsrW eaZnBq Mos-FieldControl"[39m
+                          [36m>[39m
+                            [36m<div[39m
+                              [33mclass[39m=[32m"sc-cWSHoS sc-cMa-dbK ivbUWJ faEOaS"[39m
+                            [36m>[39m
+                              [36m<div[39m
+                                [33mclass[39m=[32m"sc-kOPcWA ikNtGj"[39m
+                              [36m>[39m
+                                [36m<div[39m
+                                  [33mclass[39m=[32m"sc-fUBkdp hWviaz"[39m
+                                [36m>[39m
+                                  [36m<img[39...
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldMapCoordinates/MapCoordinates.test.tsx > MapCoordinates component without an address > should edit the saved coordinates
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldMapCoordinates/MapCoordinates.test.tsx > MapCoordinates component without an address > should reset coordinates
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should render the address form field
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should transform a non array address object into an array containing the object
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should default type allowances to 1 of each if no type limits are provided
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should allow up to the number of amounts per type for each type if provided
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should allow up to the number of amounts of a specific type if provided
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should not display redundant checkboxes if the input settings mean only one type is allowed
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should allow varied amounts of specified address types
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should allow specific types to be limited and default the rest to amounts per type
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should fire the on change handler when a remove button is clicked with the corresponding address removed
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should doing nothing except close the dialog when a remove confirmation is cancelled
+ × packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should cancel address removal with Escape and restore focus 1088ms
+   → expect(element).not.toBeInTheDocument()
+
+expected document not to contain element, found <div
+  aria-labelledby="_r_6_"
+  aria-modal="true"
+  class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation24 sc-bmzYkV fXhpcE MuiDialog-paper MuiDialog-paperScrollPaper MuiDialog-paperWidthSm css-10d30g3-MuiPaper-root-MuiDialog-paper"
+  role="dialog"
+  style="--Paper-shadow: 0px 11px 15px -7px rgba(0,0,0,0.2),0px 24px 38px 3px rgba(0,0,0,0.14),0px 9px 46px 8px rgba(0,0,0,0.12);"
+>
+  <h3
+    class="sc-dLMFT cOZTVn sc-eoVZPJ hkltOu"
+    title="Are you sure you want to remove this address?"
+  >
+    Are you sure you want to remove this address?
+  </h3>
+  <div
+    class="MuiDialogContent-root css-kw13he-MuiDialogContent-root"
+  >
+    All data for this address will be lost. This action is irreversible.
+  </div>
+  <div
+    class="MuiDialogActions-root MuiDialogActions-spacing css-15fu35s-MuiDialogActions-root"
+  >
+    <div
+      buttons="[object Object],[object Object]"
+      class="sc-fhzFiN hZfmHM"
+      data-testid="mos:ButtonRow:row"
+      role="toolbar"
+    >
+      <div
+        class="sc-jxOSlu hnrpsE"
+      >
+        <span
+          class="sc-aXZVf epuiIZ button normalButton size_medium variant_contained"
+        >
+          <button
+            aria-label="No, keep it"
+            class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary sc-gEvEes dUiZYb css-1uent87-MuiButtonBase-root-MuiButton-root"
+            tabindex="0"
+            type="button"
+          >
+            <span
+              class="sc-fqkvVO iqJTLA Mos-ButtonGradient"
+            />
+            <div
+              class="sc-dcJsrX cAptkf Mos-ButtonContent"
+            >
+              <div
+                class="sc-iGgWBk jfpkkh Mos-ButtonLabel"
+              >
+                No, keep it
+              </div>
+            </div>
+          </button>
+        </span>
+      </div>
+      <div
+        class="sc-jxOSlu hnrpsE"
+      >
+        <span
+          class="sc-aXZVf epuiIZ button normalButton size_medium variant_contained"
+        >
+          <button
+            aria-label="Yes, remove it"
+            class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary sc-gEvEes cggnQY css-1uent87-MuiButtonBase-root-MuiButton-root"
+            tabindex="0"
+            type="button"
+          >
+            <span
+              class="sc-fqkvVO iqJTLA Mos-ButtonGradient"
+            />
+            <div
+              class="sc-dcJsrX cAptkf Mos-ButtonContent"
+            >
+              <div
+                class="sc-iGgWBk jfpkkh Mos-ButtonLabel"
+              >
+                Yes, remove it
+              </div>
+            </div>
+          </button>
+        </span>
+      </div>
+    </div>
+  </div>
+</div> instead
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head>[39m
+    [36m<meta[39m
+      [33mcontent[39m=[32m""[39m
+      [33mname[39m=[32m"emotion-insertion-point"[39m
+    [36m/>[39m
+  [36m</head>[39m
+  [36m<body[39m
+    [33mstyle[39m=[32m"padding-right: 1024px; overflow: hidden;"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33maria-hidden[39m=[32m"true"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"sc-btwKTa eaHwC"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sc-cWSHoS sc-djVXDY ivbUWJ bOcSVP"[39m
+          [33mdata-testid[39m=[32m"address-card-test"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-kOPcWA ikNtGj"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Address types"[39m
+              [33mclass[39m=[32m"sc-epRvzb cYqsOg"[39m
+            [36m>[39m
+              [36m<strong>[39m
+                [0mBilling Address[0m
+              [36m</strong>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Mailing address"[39m
+              [33mrole[39m=[32m"group"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-label[39m=[32m"Address 1"[39m
+                [33mclass[39m=[32m"sc-epRvzb cYqsOg"[39m
+              [36m>[39m
+                [0m81 Sussex Gardens[0m
+              [36m</div>[39m
+              [36m<div[39m
+                [33maria-label[39m=[32m"Address 2"[39m
+                [33mclass[39m=[32m"sc-epRvzb cYqsOg"[39m
+              [36m>[39m
+                [0mHucclecote[0m
+              [36m</div>[39m
+              [36m<div[39m
+                [33maria-label[39m=[32m"City, State and Postal Code"[39m
+                [33mclass[39m=[32m"sc-epRvzb cYqsOg"[39m
+              [36m>[39m
+                [0mGloucester[0m
+                [0m, [0m
+                [0mGloucestershire[0m
+                [0m [0m
+                [0mGL3 3SP[0m
+              [36m</div>[39m
+              [36m<div[39m
+                [33maria-label[39m=[32m"Country"[39m
+                [33mclass[39m=[32m"sc-epRvzb cYqsOg"[39m
+              [36m>[39m
+                [0mUnited Kingdom[0m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-hmdomR sc-dCFHLc kqufHT dQgmMi"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mbuttons[39m=[32m"[object Object],[object Object]"[39m
+              [33mclass[39m=[32m"sc-fhzFiN hZfmHM"[39m
+              [33mdata-testid[39m=[32m"mos:ButtonRow:row"[39m
+              [33mrole[39m=[32m"toolbar"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-jxOSlu hnrpsE"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"sc-aXZVf epuiIZ button normalButton size_small variant_text"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33maria-label[39m=[32m"Edit"[39m
+                    [33mclass[39m=[32m"MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeSmall MuiButton-textSizeSmall MuiButton-colorPrimary MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeSmall MuiButton-textSizeSmall MuiButton-colorPrimary sc-gEvEes dXHqfh css-1ccsd5i-MuiButtonBase-root-MuiButton-root"[39m
+                    [33mtabindex[39m=[32m"0"[39m
+                    [33mtype[39m=[32m"button"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"sc-fqkvVO iqJTLA Mos-ButtonGradient"[39m
+                    [36m/>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"sc-dcJsrX cAptkf Mos-ButtonContent"[39m
+                    [36m>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"sc-iGgWBk jfpkkh Mos-ButtonLabel"[39m
+                      [36m>[39m
+                        [0mEdit[0m
+                      [36m</div>[39m
+                    [36m</div>[39m
+                  [36m</button>[39m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-jxOSlu hnrpsE"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"sc-aXZVf epuiIZ button normalButton size_small variant_text"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33maria-label[39m=[32m"Remove"[39m
+                    [33mclass[39m=[32m"MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeSmall MuiButton-textSizeSmall MuiButton-colorPrimary MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeSmall MuiButton-textSizeSmall MuiButton-colorPrimary sc-gEvEes ftMyew css-1ccsd5i-MuiButtonBase-root-MuiButton-root"[39m
+                    [33mtabindex[39m=[32m"0"[39m
+                    [33mtype[39m=[32m"button"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"sc-fqkvVO iqJTLA Mos-ButtonGradient"[39m
+                    [36m/>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"sc-dcJsrX cAptkf Mos-ButtonContent"[39m
+                    [36m>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"sc-iGgWBk jfpkkh Mos-ButtonLabel"[39m
+                      [36m>[39m
+                        [0mRemove[0m
+                      [36m</div>[39m
+                    [36m</div>[39m
+                  [36m</button>[39m
+                [36m</span>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sc-cWSHoS sc-djVXDY ivbUWJ bOcSVP"[39m
+          [33mdata-testid[39m=[32m"address-card-test"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-kOPcWA ikNtGj"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Address types"[39m
+              [33mclass[39m=[32m"sc-epRvzb cYqsOg"[39m
+            [36m>[39m
+              [36m<strong>[39m
+                [0mPhysical Address[0m
+              [36m</strong>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Mailing address"[39m
+              [33mrole[39m=[32m"group"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-label[39m=[32m"Address 1"[39m
+                [33mclass[39m=[32m"sc-epRvzb cYqsOg"[39m
+              [36m>[39m
+                [0m81 Sussex Gardens[0m
+              [36m</d...
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should fire the on change handler with correctly updated addresses
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should fire the on blur handler when an address is removed
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should prompt the user when they attempt to exit if unsaved changes have been made and close drawer if confirmed
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should prevent the drawer from closing if the user cancels the close confirmation prompt
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should close the drawer when the user saves
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should fire the on blur handler when the user saves
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should close the drawer immediately if the user cancels with no changes
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should fire the on blur handler when the user cancels
+ ↓ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should render the skeleton components if skeleton is truthy
+ ↓ packages/mosaic/src/__tests__/components/Dialog/Dialog.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Dialog > should render the dialog title and content
+ ↓ packages/mosaic/src/__tests__/components/Dialog/Dialog.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Dialog > should render a list of buttons
+ × packages/mosaic/src/__tests__/components/Dialog/Dialog.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Dialog > should call onClose when the Escape key is pressed 42ms
+   → expected "vi.fn()" to be called with arguments: []
+
+Received: 
+
+  1st vi.fn() call:
+
+- []
++ [
++   SyntheticBaseEvent {
++     "_reactName": "onKeyDown",
++     "_targetInst": null,
++     "altKey": false,
++     "bubbles": true,
++     "cancelable": true,
++     "charCode": 0,
++     "code": "Escape",
++     "ctrlKey": false,
++     "currentTarget": null,
++     "defaultPrevented": false,
++     "detail": 0,
++     "eventPhase": 3,
++     "getModifierState": [Function modifierStateGetter],
++     "isDefaultPrevented": [Function functionThatReturnsFalse],
++     "isPropagationStopped": [Function functionThatReturnsTrue],
++     "isTrusted": false,
++     "key": "Escape",
++     "keyCode": 0,
++     "locale": undefined,
++     "location": 0,
++     "metaKey": false,
++     "nativeEvent": KeyboardEvent {
++       "isTrusted": false,
++     },
++     "repeat": false,
++     "shiftKey": false,
++     "target": <div
++       class="MuiDialog-container MuiDialog-scrollPaper css-19do60a-MuiDialog-container"
++       role="presentation"
++       style="opacity: 1; transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;"
++       tabindex="-1"
++     >
++       <div
++         aria-labelledby="_r_0_"
++         aria-modal="true"
++         class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation24 sc-dhKdcy gBRESU MuiDialog-paper MuiDialog-paperScrollPaper MuiDialog-paperWidthSm css-10d30g3-MuiPaper-root-MuiDialog-paper"
++         role="dialog"
++         style="--Paper-shadow: 0px 11px 15px -7px rgba(0,0,0,0.2),0px 24px 38px 3px rgba(0,0,0,0.14),0px 9px 46px 8px rgba(0,0,0,0.12);"
++       >
++         <h3
++           class="sc-aXZVf kJRsDj sc-eqUAAB hohajN"
++           title="My Dialog"
++         >
++           My Dialog
++         </h3>
++         <div
++           class="MuiDialogContent-root css-kw13he-MuiDialogContent-root"
++         >
++           My Content
++         </div>
++         <div
++           class="MuiDialogActions-root MuiDialogActions-spacing css-15fu35s-MuiDialogActions-root"
++         />
++       </div>
++     </div>,
++     "timeStamp": 1789983690716,
++     "type": "keydown",
++     "view": null,
++     "which": 0,
++   },
++   "escapeKeyDown",
++ ]
+
+
+Number of calls: 1
+
+ ✓ packages/mosaic/src/__tests__/components/Dialog/Dialog.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Dialog > should close and return focus to the invoker when Escape is pressed 222ms
+ × packages/mosaic/src/__tests__/components/Form/Form.dialog.test.tsx > Form unsaved changes dialog > treats Escape as cancel 70ms
+   → expected "vi.fn()" to be called with arguments: [ false ]
+
+Number of calls: 0
+
+
+ Test Files  4 failed (4)
+      Tests  4 failed | 1 passed | 25 skipped (30)
+   Start at  09:41:24
+   Duration  7.37s (transform 877ms, setup 192ms, import 3.56s, tests 2.52s, environment 748ms)
+
+JSON report written to /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-21-acceptance-hardening/replay/pr1002-reviewed.vitest.json
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/mosaic/src/__tests__/components/Dialog/Dialog.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Dialog > should call onClose when the Escape key is pressed
+AssertionError: expected "vi.fn()" to be called with arguments: []
+
+Received: 
+
+  1st vi.fn() call:
+
+- []
++ [
++   SyntheticBaseEvent {
++     "_reactName": "onKeyDown",
++     "_targetInst": null,
++     "altKey": false,
++     "bubbles": true,
++     "cancelable": true,
++     "charCode": 0,
++     "code": "Escape",
++     "ctrlKey": false,
++     "currentTarget": null,
++     "defaultPrevented": false,
++     "detail": 0,
++     "eventPhase": 3,
++     "getModifierState": [Function modifierStateGetter],
++     "isDefaultPrevented": [Function functionThatReturnsFalse],
++     "isPropagationStopped": [Function functionThatReturnsTrue],
++     "isTrusted": false,
++     "key": "Escape",
++     "keyCode": 0,
++     "locale": undefined,
++     "location": 0,
++     "metaKey": false,
++     "nativeEvent": KeyboardEvent {
++       "isTrusted": false,
++     },
++     "repeat": false,
++     "shiftKey": false,
++     "target": <div
++       class="MuiDialog-container MuiDialog-scrollPaper css-19do60a-MuiDialog-container"
++       role="presentation"
++       style="opacity: 1; transition: opacity 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;"
++       tabindex="-1"
++     >
++       <div
++         aria-labelledby="_r_0_"
++         aria-modal="true"
++         class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation24 sc-dhKdcy gBRESU MuiDialog-paper MuiDialog-paperScrollPaper MuiDialog-paperWidthSm css-10d30g3-MuiPaper-root-MuiDialog-paper"
++         role="dialog"
++         style="--Paper-shadow: 0px 11px 15px -7px rgba(0,0,0,0.2),0px 24px 38px 3px rgba(0,0,0,0.14),0px 9px 46px 8px rgba(0,0,0,0.12);"
++       >
++         <h3
++           class="sc-aXZVf kJRsDj sc-eqUAAB hohajN"
++           title="My Dialog"
++         >
++           My Dialog
++         </h3>
++         <div
++           class="MuiDialogContent-root css-kw13he-MuiDialogContent-root"
++         >
++           My Content
++         </div>
++         <div
++           class="MuiDialogActions-root MuiDialogActions-spacing css-15fu35s-MuiDialogActions-root"
++         />
++       </div>
++     </div>,
++     "timeStamp": 1789983690716,
++     "type": "keydown",
++     "view": null,
++     "which": 0,
++   },
++   "escapeKeyDown",
++ ]
+
+
+Number of calls: 1
+
+ ❯ packages/mosaic/src/__tests__/components/Dialog/Dialog.test.tsx:73:23
+     71|   await user.keyboard("{Escape}");
+     72| 
+     73|   expect(onCloseMock).toHaveBeenCalledWith();
+       |                       ^
+     74|  });
+     75| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  packages/mosaic/src/__tests__/components/Form/Form.dialog.test.tsx > Form unsaved changes dialog > treats Escape as cancel
+AssertionError: expected "vi.fn()" to be called with arguments: [ false ]
+
+Number of calls: 0
+
+ ❯ packages/mosaic/src/__tests__/components/Form/Form.dialog.test.tsx:30:29
+     28|   await user.keyboard("{Escape}");
+     29| 
+     30|   expect(handleDialogClose).toHaveBeenCalledWith(false);
+       |                             ^
+     31|  });
+     32| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1002/packages/mosaic/src/__tests__/components/Field/FormFieldAddress > should cancel address removal with Escape and restore focus
+Error: expect(element).not.toBeInTheDocument()
+
+expected document not to contain element, found <div
+  aria-labelledby="_r_6_"
+  aria-modal="true"
+  class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation24 sc-bmzYkV fXhpcE MuiDialog-paper MuiDialog-paperScrollPaper MuiDialog-paperWidthSm css-10d30g3-MuiPaper-root-MuiDialog-paper"
+  role="dialog"
+  style="--Paper-shadow: 0px 11px 15px -7px rgba(0,0,0,0.2),0px 24px 38px 3px rgba(0,0,0,0.14),0px 9px 46px 8px rgba(0,0,0,0.12);"
+>
+  <h3
+    class="sc-dLMFT cOZTVn sc-eoVZPJ hkltOu"
+    title="Are you sure you want to remove this address?"
+  >
+    Are you sure you want to remove this address?
+  </h3>
+  <div
+    class="MuiDialogContent-root css-kw13he-MuiDialogContent-root"
+  >
+    All data for this address will be lost. This action is irreversible.
+  </div>
+  <div
+    class="MuiDialogActions-root MuiDialogActions-spacing css-15fu35s-MuiDialogActions-root"
+  >
+    <div
+      buttons="[object Object],[object Object]"
+      class="sc-fhzFiN hZfmHM"
+      data-testid="mos:ButtonRow:row"
+      role="toolbar"
+    >
+      <div
+        class="sc-jxOSlu hnrpsE"
+      >
+        <span
+          class="sc-aXZVf epuiIZ button normalButton size_medium variant_contained"
+        >
+          <button
+            aria-label="No, keep it"
+            class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary sc-gEvEes dUiZYb css-1uent87-MuiButtonBase-root-MuiButton-root"
+            tabindex="0"
+            type="button"
+          >
+            <span
+              class="sc-fqkvVO iqJTLA Mos-ButtonGradient"
+            />
+            <div
+              class="sc-dcJsrX cAptkf Mos-ButtonContent"
+            >
+              <div
+                class="sc-iGgWBk jfpkkh Mos-ButtonLabel"
+              >
+                No, keep it
+              </div>
+            </div>
+          </button>
+        </span>
+      </div>
+      <div
+        class="sc-jxOSlu hnrpsE"
+      >
+        <span
+          class="sc-aXZVf epuiIZ button normalButton size_medium variant_contained"
+        >
+          <button
+            aria-label="Yes, remove it"
+            class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary sc-gEvEes cggnQY css-1uent87-MuiButtonBase-root-MuiButton-root"
+            tabindex="0"
+            type="button"
+          >
+            <span
+              class="sc-fqkvVO iqJTLA Mos-ButtonGradient"
+            />
+            <div
+              class="sc-dcJsrX cAptkf Mos-ButtonContent"
+            >
+              <div
+                class="sc-iGgWBk jfpkkh Mos-ButtonLabel"
+              >
+                Yes, remove it
+              </div>
+            </div>
+          </button>
+        </span>
+      </div>
+    </div>
+  </div>
+</div> instead
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head>[39m
+    [36m<meta[39m
+      [33mcontent[39m=[32m""[39m
+      [33mname[39m=[32m"emotion-insertion-point"[39m
+    [36m/>[39m
+  [36m</head>[39m
+  [36m<body[39m
+    [33mstyle[39m=[32m"padding-right: 1024px; overflow: hidden;"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33maria-hidden[39m=[32m"true"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"sc-btwKTa eaHwC"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sc-cWSHoS sc-djVXDY ivbUWJ bOcSVP"[39m
+          [33mdata-testid[39m=[32m"address-card-test"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-kOPcWA ikNtGj"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Address types"[39m
+              [33mclass[39m=[32m"sc-epRvzb cYqsOg"[39m
+            [36m>[39m
+              [36m<strong>[39m
+                [0mBilling Address[0m
+              [36m</strong>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Mailing address"[39m
+              [33mrole[39m=[32m"group"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-label[39m=[32m"Address 1"[39m
+                [33mclass[39m=[32m"sc-epRvzb cYqsOg"[39m
+              [36m>[39m
+                [0m81 Sussex Gardens[0m
+              [36m</div>[39m
+              [36m<div[39m
+                [33maria-label[39m=[32m"Address 2"[39m
+                [33mclass[39m=[32m"sc-epRvzb cYqsOg"[39m
+              [36m>[39m
+                [0mHucclecote[0m
+              [36m</div>[39m
+              [36m<div[39m
+                [33maria-label[39m=[32m"City, State and Postal Code"[39m
+                [33mclass[39m=[32m"sc-epRvzb cYqsOg"[39m
+              [36m>[39m
+                [0mGloucester[0m
+                [0m, [0m
+                [0mGloucestershire[0m
+                [0m [0m
+                [0mGL3 3SP[0m
+              [36m</div>[39m
+              [36m<div[39m
+                [33maria-label[39m=[32m"Country"[39m
+                [33mclass[39m=[32m"sc-epRvzb cYqsOg"[39m
+              [36m>[39m
+                [0mUnited Kingdom[0m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-hmdomR sc-dCFHLc kqufHT dQgmMi"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mbuttons[39m=[32m"[object Object],[object Object]"[39m
+              [33mclass[39m=[32m"sc-fhzFiN hZfmHM"[39m
+              [33mdata-testid[39m=[32m"mos:ButtonRow:row"[39m
+              [33mrole[39m=[32m"toolbar"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-jxOSlu hnrpsE"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"sc-aXZVf epuiIZ button normalButton size_small variant_text"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33maria-label[39m=[32m"Edit"[39m
+                    [33mclass[39m=[32m"MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeSmall MuiButton-textSizeSmall MuiButton-colorPrimary MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeSmall MuiButton-textSizeSmall MuiButton-colorPrimary sc-gEvEes dXHqfh css-1ccsd5i-MuiButtonBase-root-MuiButton-root"[39m
+                    [33mtabindex[39m=[32m"0"[39m
+                    [33mtype[39m=[32m"button"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"sc-fqkvVO iqJTLA Mos-ButtonGradient"[39m
+                    [36m/>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"sc-dcJsrX cAptkf Mos-ButtonContent"[39m
+                    [36m>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"sc-iGgWBk jfpkkh Mos-ButtonLabel"[39m
+                      [36m>[39m
+                        [0mEdit[0m
+                      [36m</div>[39m
+                    [36m</div>[39m
+                  [36m</button>[39m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-jxOSlu hnrpsE"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"sc-aXZVf epuiIZ button normalButton size_small variant_text"[39m
+                [36m>[39m
+                  [36m<button[39m
+                    [33maria-label[39m=[32m"Remove"[39m
+                    [33mclass[39m=[32m"MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeSmall MuiButton-textSizeSmall MuiButton-colorPrimary MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeSmall MuiButton-textSizeSmall MuiButton-colorPrimary sc-gEvEes ftMyew css-1ccsd5i-MuiButtonBase-root-MuiButton-root"[39m
+                    [33mtabindex[39m=[32m"0"[39m
+                    [33mtype[39m=[32m"button"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"sc-fqkvVO iqJTLA Mos-ButtonGradient"[39m
+                    [36m/>[39m
+                    [36m<div[39m
+                      [33mclass[39m=[32m"sc-dcJsrX cAptkf Mos-ButtonContent"[39m
+                    [36m>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"sc-iGgWBk jfpkkh Mos-ButtonLabel"[39m
+                      [36m>[39m
+                        [0mRemove[0m
+                      [36m</div>[39m
+                    [36m</div>[39m
+                  [36m</button>[39m
+                [36m</span>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"sc-cWSHoS sc-djVXDY ivbUWJ bOcSVP"[39m
+          [33mdata-testid[39m=[32m"address-card-test"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-kOPcWA ikNtGj"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Address types"[39m
+              [33mclass[39m=[32m"sc-epRvzb cYqsOg"[39m
+            [36m>[39m
+              [36m<strong>[39m
+                [0mPhysical Address[0m
+              [36m</strong>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33maria-label[39m=[32m"Mailing address"[39m
+              [33mrole[39m=[32m"group"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33maria-label[39m=[32m"Address 1"[39m
+                [33mclass[39m=[32m"sc-epRvzb cYqsOg"[39m
+              [36m>[39m
+                [0m81 Sussex Gardens[0m
+              [36m</d...
+ ❯ packages/mosaic/src/__tests__/components/Field/FormFieldAddress/FormFieldAddress.test.tsx:271:64
+    269|   await user.keyboard("{Escape}");
+    270| 
+    271|   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInT…
+       |                                                                ^
+    272|   expect(onChangeMock).not.toBeCalled();
+    273|   expect(remove).toHaveFocus();
+ ❯ runWithExpensiveErrorDiagnosticsDisabled ../../../../../../../../Users/Shared/sv-kubernetes/containers/sv-mosaic/node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback ../../../../../../../../Users/Shared/sv-kubernetes/containers/sv-mosaic/node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback ../../../../../../../../Users/Shared/sv-kubernetes/containers/sv-mosaic/node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  packages/mosaic/src/__tests__/components/Field/FormFieldMapCoordinates/MapCoordinates.test.tsx > MapCoordinates component without an address > should cancel coordinate removal with Escape and restore focus
+Error: expect(element).not.toBeInTheDocument()
+
+expected document not to contain element, found <div
+  aria-labelledby="_r_3_"
+  aria-modal="true"
+  class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation24 sc-bmzYkV fXhpcE MuiDialog-paper MuiDialog-paperScrollPaper MuiDialog-paperWidthSm css-10d30g3-MuiPaper-root-MuiDialog-paper"
+  role="dialog"
+  style="--Paper-shadow: 0px 11px 15px -7px rgba(0,0,0,0.2),0px 24px 38px 3px rgba(0,0,0,0.14),0px 9px 46px 8px rgba(0,0,0,0.12);"
+>
+  <h3
+    class="sc-dLMFT cOZTVn sc-iXzfSJ lfncMu"
+    title="Are you sure you want to remove these coordinates?"
+  >
+    Are you sure you want to remove these coordinates?
+  </h3>
+  <div
+    class="MuiDialogContent-root css-kw13he-MuiDialogContent-root"
+  >
+    All data for these coordinates will be lost. This action is irreversible.
+  </div>
+  <div
+    class="MuiDialogActions-root MuiDialogActions-spacing css-15fu35s-MuiDialogActions-root"
+  >
+    <div
+      buttons="[object Object],[object Object]"
+      class="sc-fhzFiN hZfmHM"
+      data-testid="mos:ButtonRow:row"
+      role="toolbar"
+    >
+      <div
+        class="sc-jxOSlu hnrpsE"
+      >
+        <span
+          class="sc-aXZVf epuiIZ button normalButton size_medium variant_contained"
+        >
+          <button
+            aria-label="No, keep it"
+            class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary sc-gEvEes dUiZYb css-1uent87-MuiButtonBase-root-MuiButton-root"
+            tabindex="0"
+            type="button"
+          >
+            <span
+              class="sc-fqkvVO iqJTLA Mos-ButtonGradient"
+            />
+            <div
+              class="sc-dcJsrX cAptkf Mos-ButtonContent"
+            >
+              <div
+                class="sc-iGgWBk jfpkkh Mos-ButtonLabel"
+              >
+                No, keep it
+              </div>
+            </div>
+          </button>
+        </span>
+      </div>
+      <div
+        class="sc-jxOSlu hnrpsE"
+      >
+        <span
+          class="sc-aXZVf epuiIZ button normalButton size_medium variant_contained"
+        >
+          <button
+            aria-label="Yes, remove it"
+            class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary sc-gEvEes cggnQY css-1uent87-MuiButtonBase-root-MuiButton-root"
+            tabindex="0"
+            type="button"
+          >
+            <span
+              class="sc-fqkvVO iqJTLA Mos-ButtonGradient"
+            />
+            <div
+              class="sc-dcJsrX cAptkf Mos-ButtonContent"
+            >
+              <div
+                class="sc-iGgWBk jfpkkh Mos-ButtonLabel"
+              >
+                Yes, remove it
+              </div>
+            </div>
+          </button>
+        </span>
+      </div>
+    </div>
+  </div>
+</div> instead
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head>[39m
+    [36m<meta[39m
+      [33mcontent[39m=[32m""[39m
+      [33mname[39m=[32m"emotion-insertion-point"[39m
+    [36m/>[39m
+  [36m</head>[39m
+  [36m<body[39m
+    [33mstyle[39m=[32m"padding-right: 1024px; overflow: hidden;"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33maria-hidden[39m=[32m"true"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-busy[39m=[32m"false"[39m
+        [33maria-label[39m=[32m"Form Title"[39m
+        [33mclass[39m=[32m"sc-eldPxw kRgGTX Mos-Form"[39m
+        [33mdata-testid[39m=[32m"form-test-id"[39m
+        [33mrole[39m=[32m"form"[39m
+      [36m>[39m
+        [36m<form[39m
+          [33mautocomplete[39m=[32m"off"[39m
+          [33mclass[39m=[32m"sc-fPXMVh bvAoOK"[39m
+          [33mnovalidate[39m=[32m""[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-pKqrn haPZEV"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-gvPdwM kzQfsD"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-djVXDY iKSPhu"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"sc-fsvrbO cjWDVp"[39m
+                [36m>[39m
+                  [36m<h1[39m
+                    [33mclass[39m=[32m"sc-dLMFT gxPKRf"[39m
+                    [33mtitle[39m=[32m"Form Title"[39m
+                  [36m>[39m
+                    [0mForm Title[0m
+                  [36m</h1>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-jOnpCn sc-gFnajp hOQwmt cDiVYH"[39m
+              [36m>[39m
+                [0mThis is a description example[0m
+              [36m</div>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-dBFDNt iorAWK"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mbuttons[39m=[32m"[object Object]"[39m
+                  [33mclass[39m=[32m"sc-fhzFiN hZfmHM"[39m
+                  [33mdata-testid[39m=[32m"mos:ButtonRow:row"[39m
+                  [33mrole[39m=[32m"toolbar"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-jxOSlu hnrpsE"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"sc-aXZVf epuiIZ button normalButton size_medium variant_contained"[39m
+                    [36m>[39m
+                      [36m<button[39m
+                        [33maria-label[39m=[32m"Save"[39m
+                        [33mclass[39m=[32m"MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary MuiButton-root MuiButton-text MuiButton-textPrimary MuiButton-sizeMedium MuiButton-textSizeMedium MuiButton-colorPrimary sc-gEvEes cggnQY css-1uent87-MuiButtonBase-root-MuiButton-root"[39m
+                        [33mtabindex[39m=[32m"0"[39m
+                        [33mtype[39m=[32m"button"[39m
+                      [36m>[39m
+                        [36m<span[39m
+                          [33mclass[39m=[32m"sc-fqkvVO iqJTLA Mos-ButtonGradient"[39m
+                        [36m/>[39m
+                        [36m<div[39m
+                          [33mclass[39m=[32m"sc-dcJsrX cAptkf Mos-ButtonContent"[39m
+                        [36m>[39m
+                          [36m<div[39m
+                            [33mclass[39m=[32m"sc-iGgWBk jfpkkh Mos-ButtonLabel"[39m
+                          [36m>[39m
+                            [0mSave[0m
+                          [36m</div>[39m
+                        [36m</div>[39m
+                      [36m</button>[39m
+                    [36m</span>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-jOnpCn sc-btwKTa hOQwmt gHmVtO"[39m
+            [36m>[39m
+              [0mThis is a description example[0m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"sc-ikkxIz ehsHoD form-primary"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"sc-gFqAkO jTeiec"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"sc-fatcLE giJJSc"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"sc-lcIPJf dKYrmx Mos-FormRow"[39m
+                  [33mdata-layout[39m=[32m"row"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"sc-kdBSHE elzSSP Mos-FormColumn"[39m
+                    [33mdata-layout[39m=[32m"column"[39m
+                  [36m>[39m
+                    [36m<div[39m
+                      [33maria-disabled[39m=[32m"false"[39m
+                      [33mclass[39m=[32m"sc-eyvILF bXdWVk Mos-Field Mos-Field--mapCoordinates"[39m
+                      [33mdata-testid[39m=[32m"field-test-id"[39m
+                      [33mid[39m=[32m"map"[39m
+                    [36m>[39m
+                      [36m<div[39m
+                        [33mclass[39m=[32m"sc-gfoqjU gnfOF"[39m
+                      [36m>[39m
+                        [36m<div[39m
+                          [33mclass[39m=[32m"sc-kbousD kshazU"[39m
+                        [36m>[39m
+                          [36m<div[39m
+                            [33mclass[39m=[32m"sc-dBmztB fLWhEh"[39m
+                          [36m>[39m
+                            [36m<div[39m
+                              [33mclass[39m=[32m"sc-fifgRQ erfMit sc-dkmUuy iJJjRD Mos-FieldLabel"[39m
+                              [33mdata-testid[39m=[32m"mos:Field:label:map"[39m
+                              [33mtitle[39m=[32m"Map"[39m
+                            [36m>[39m
+                              [0mMap[0m
+                            [36m</div>[39m
+                          [36m</div>[39m
+                          [36m<div[39m
+                            [33mclass[39m=[32m"sc-sLsrW eaZnBq Mos-FieldControl"[39m
+                          [36m>[39m
+                            [36m<div[39m
+                              [33mclass[39m=[32m"sc-cWSHoS sc-cMa-dbK ivbUWJ faEOaS"[39m
+                            [36m>[39m
+                              [36m<div[39m
+                                [33mclass[39m=[32m"sc-kOPcWA ikNtGj"[39m
+                              [36m>[39m
+                                [36m<div[39m
+                                  [33mclass[39m=[32m"sc-fUBkdp hWviaz"[39m
+                                [36m>[39m
+                                  [36m<img[39...
+ ❯ packages/mosaic/src/__tests__/components/Field/FormFieldMapCoordinates/MapCoordinates.test.tsx:203:64
+    201|   await user.keyboard("{Escape}");
+    202| 
+    203|   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInT…
+       |                                                                ^
+    204|   expect(remove).toHaveFocus();
+    205|  });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled ../../../../../../../../Users/Shared/sv-kubernetes/containers/sv-mosaic/node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback ../../../../../../../../Users/Shared/sv-kubernetes/containers/sv-mosaic/node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback ../../../../../../../../Users/Shared/sv-kubernetes/containers/sv-mosaic/node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+

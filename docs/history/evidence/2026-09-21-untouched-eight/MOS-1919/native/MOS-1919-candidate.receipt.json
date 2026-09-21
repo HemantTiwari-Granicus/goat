@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 2,
+  "kind": "native-voiceover-receipt",
+  "artifactRef": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-21-untouched-eight/MOS-1919/native/MOS-1919-candidate.raw.json",
+  "artifactSha256": "ee4073ceb1ae490253200cc2bed26f1c3812ccef0b61e0bdfa312e4f72f16c24",
+  "observation": {
+    "schemaVersion": 1,
+    "kind": "native-voiceover-capture",
+    "session": {
+      "id": "untouched-eight-2026-09-21"
+    },
+    "identity": {
+      "supplied": {
+        "url": "http://localhost:10119/iframe.html?id=components-form--playground&viewMode=story",
+        "fixture": "components-form--playground",
+        "candidateCommit": "4bd23d32ea4b51f4ccbd9821e6c33abc85c122f2",
+        "buildFingerprint": "1eca7ea08bafc923404bf09c6615136300093a1ed4c415bacc46e4aeeee818d9",
+        "requirementHash": "01b3aaf35263b4a35d71f24572111cf0e1ce9d35e578a2cbb841db7d94823b4e",
+        "inputSource": "Safari with native AppleScript VoiceOver action"
+      },
+      "measured": {
+        "safariUrl": "http://localhost:10119/iframe.html?id=components-form--playground&viewMode=story"
+      }
+    },
+    "environment": {
+      "measured": {
+        "os": "27.0 (26A428)",
+        "safari": "27.0",
+        "voiceOver": "10"
+      }
+    },
+    "capture": {
+      "id": "MOS-1919-candidate",
+      "sequence": 1,
+      "capturedAt": "2026-09-21T15:18:03Z",
+      "phase": "natural-action",
+      "action": "move-right",
+      "expectedCursorToken": "Save",
+      "before": {
+        "phrase": "",
+        "cursorText": "",
+        "cursorBounds": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "after": {
+        "phrase": "",
+        "cursorText": "",
+        "cursorBounds": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "error": "VoiceOver got an error: Can’t get content of last phrase."
+  }
+}

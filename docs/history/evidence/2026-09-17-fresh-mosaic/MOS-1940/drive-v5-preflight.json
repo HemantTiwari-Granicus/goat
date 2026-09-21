@@ -1,0 +1,22 @@
+{
+  "capturedAt": "2026-09-17T09:26:59.627Z",
+  "restartReason": "v4 baseline inconclusive caused by operator-started Storybook occupying harness-owned port; stopped owned PID19831, v5 lets harness own lifecycle",
+  "ledger": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-ledger-v5",
+  "runDir": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/drive-run-v5",
+  "target": "/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-fix-v2",
+  "head": "bf402e0e7c023d0a5e1a820635d3337e3c7c5f96",
+  "status": "",
+  "specId": "4a44686e4cdb119e70d0b75f81e23d16",
+  "profileUrl": "http://localhost:10021/iframe.html?id=components-mainmenu--playground&viewMode=story",
+  "port10021Free": true,
+  "acceptedSha256": "263077faad78b0beccb0039fc9e9d93698efb90609254406b4432ac6895be406",
+  "ticketBodySha256": "524aaaedaa304268666f765a2837be0050ada080a289ead2364cc5cdcd9d8f0a",
+  "provider": "codex-cli",
+  "model": "gpt-5.6-terra",
+  "timeoutMs": 600000,
+  "fixCalls": {
+    "priorStarted": 1,
+    "v5Max": 2,
+    "cumulativeMax": 3
+  }
+}

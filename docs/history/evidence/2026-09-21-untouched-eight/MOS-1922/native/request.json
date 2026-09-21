@@ -1,0 +1,15 @@
+{
+  "sessionId": "untouched-eight-2026-09-21",
+  "captureId": "MOS-1922-candidate",
+  "sequence": 1,
+  "action": "move-right",
+  "cursorToken": "Link",
+  "identity": {
+    "url": "http://localhost:10122/iframe.html?id=formfields-formfieldtexteditor--playground&viewMode=story",
+    "fixture": "formfields-formfieldtexteditor--playground",
+    "candidateCommit": "8781e49350efc9579c56675d95360e2d944ae393",
+    "buildFingerprint": "1eca7ea08bafc923404bf09c6615136300093a1ed4c415bacc46e4aeeee818d9",
+    "requirementHash": "7b87b23ff5702e3dd6232352b6879872be7e351036c94507e1279a57ea250e3d",
+    "inputSource": "Safari with native AppleScript VoiceOver action"
+  }
+}

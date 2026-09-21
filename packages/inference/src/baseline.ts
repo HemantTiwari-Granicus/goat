@@ -607,7 +607,7 @@ export function createKeywordBaseline(name = 'baseline-keyword'): InferenceClien
     name,
     classify(req) {
       const { answer } = decide(req.text);
-      const result = validateAnswer(answer);
+      const result = validateAnswer({ ...answer, requirements: answer.abstained ? [] : [{ quote: req.text, covered: true }] });
       const prediction: Prediction = result.ok ? result.prediction : refusalPrediction(result);
       return Promise.resolve(prediction);
     },

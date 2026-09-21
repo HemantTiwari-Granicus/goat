@@ -1,0 +1,2 @@
+2026-09-21T13:51:40.334175Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"Failed to create unified exec process: No such file or directory (os error 2)\")" }
+

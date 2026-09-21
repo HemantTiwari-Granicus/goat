@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><title>Modal reset control</title></head><body tabindex="-1">
+<button id="open">Open modal</button>
+<div id="dialog" role="dialog" aria-modal="true" aria-label="Edit" hidden style="position:fixed;inset:0;background:white;z-index:10">
+  <button id="inside">Edit field</button>
+</div>
+<script>
+const mode = new URLSearchParams(location.search).get('mode');
+const dialog = document.querySelector('#dialog');
+const opener = document.querySelector('#open');
+opener.onclick = () => { dialog.hidden = false; document.querySelector('#inside').focus(); };
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || dialog.hidden || mode === 'stuck') return;
+  dialog.hidden = true;
+  (mode === 'stranded' ? document.body : opener).focus();
+});
+</script></body></html>

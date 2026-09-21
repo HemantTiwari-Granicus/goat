@@ -18,7 +18,7 @@ describe('the prompt is self-contained', () => {
   });
 
   it('states the key count so the reader can tell if the list was truncated', () => {
-    expect(CLASSIFIER_PROMPT).toContain('35 keys');
+    expect(CLASSIFIER_PROMPT).toContain(`${CATALOGUE.length} keys`);
   });
 
   it('assumes no conversation context and points at no file the host cannot open', () => {

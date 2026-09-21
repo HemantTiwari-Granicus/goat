@@ -1,0 +1,20 @@
+
+ RUN  v4.0.18 /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1000
+
+ ↓ packages/mosaic/src/__tests__/components/DataView/DataViewTr/DataViewTr.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1000/packages/mosaic/src/__tests__/components/DataView/DataViewTr > should render the data view table row
+ ↓ packages/mosaic/src/__tests__/components/DataView/DataViewTr/DataViewTr.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1000/packages/mosaic/src/__tests__/components/DataView/DataViewTr > should render the row with an additional class name when checked
+ ↓ packages/mosaic/src/__tests__/components/DataView/DataViewTr/DataViewTr.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1000/packages/mosaic/src/__tests__/components/DataView/DataViewTr > should render the row with an additional cell for dragging when reorder handler is provided
+ ↓ packages/mosaic/src/__tests__/components/DataView/DataViewTr/DataViewTr.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1000/packages/mosaic/src/__tests__/components/DataView/DataViewTr > should render the row with an additional cell for a checkbox if a checkbox click handler is provided
+ ✓ packages/mosaic/src/__tests__/components/DataView/DataViewTr/DataViewTr.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1000/packages/mosaic/src/__tests__/components/DataView/DataViewTr > should expose aria-selected=true on the row when checkbox selection is enabled and the row is checked 34ms
+ ✓ packages/mosaic/src/__tests__/components/DataView/DataViewTr/DataViewTr.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1000/packages/mosaic/src/__tests__/components/DataView/DataViewTr > should expose aria-selected=false on the row when checkbox selection is enabled and the row is not checked 5ms
+ ✓ packages/mosaic/src/__tests__/components/DataView/DataViewTr/DataViewTr.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1000/packages/mosaic/src/__tests__/components/DataView/DataViewTr > should not expose aria-selected on the row when checkbox selection is not enabled 2ms
+ ↓ packages/mosaic/src/__tests__/components/DataView/DataViewTr/DataViewTr.test.tsx > /private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-p5Bj2U/harness-1000/packages/mosaic/src/__tests__/components/DataView/DataViewTr > should render the row with an additional cell containing a button row if the data view has actions
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 5 skipped (8)
+   Start at  09:41:00
+   Duration  681ms (transform 125ms, setup 52ms, import 339ms, tests 42ms, environment 173ms)
+
+JSON report written to /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-21-acceptance-hardening/replay/pr1000-reviewed.vitest.json
+
+

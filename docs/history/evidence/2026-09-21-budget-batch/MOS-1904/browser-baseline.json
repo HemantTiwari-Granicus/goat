@@ -1,0 +1,112 @@
+{
+  "observations": [
+    {
+      "step": "unchecked",
+      "url": "http://localhost:10063/iframe.html?id=components-checkbox--playground&viewMode=story&args=controlled%3Afalse",
+      "navs": [],
+      "checkboxes": [
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        }
+      ],
+      "drawers": 0,
+      "activeTag": "BODY",
+      "activeText": "Name\n        Description\n        Default\n        Control \n      \n    \n    \n     ",
+      "activeLabel": null
+    },
+    {
+      "step": "pointer-checked",
+      "url": "http://localhost:10063/iframe.html?id=components-checkbox--playground&viewMode=story&args=controlled%3Afalse",
+      "navs": [],
+      "checkboxes": [
+        {
+          "checked": true,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        }
+      ],
+      "drawers": 0,
+      "activeTag": "INPUT",
+      "activeText": "",
+      "activeLabel": null
+    },
+    {
+      "step": "keyboard-unchecked",
+      "url": "http://localhost:10063/iframe.html?id=components-checkbox--playground&viewMode=story&args=controlled%3Afalse",
+      "navs": [],
+      "checkboxes": [
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        }
+      ],
+      "drawers": 0,
+      "activeTag": "INPUT",
+      "activeText": "",
+      "activeLabel": null
+    },
+    {
+      "step": "controlled-checked",
+      "url": "http://localhost:10063/iframe.html?id=components-checkbox--playground&viewMode=story&args=checked%3Atrue",
+      "navs": [],
+      "checkboxes": [
+        {
+          "checked": true,
+          "disabled": false,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        }
+      ],
+      "drawers": 0,
+      "activeTag": "BODY",
+      "activeText": "Name\n        Description\n        Default\n        Control \n      \n    \n    \n     ",
+      "activeLabel": null
+    },
+    {
+      "step": "indeterminate",
+      "url": "http://localhost:10063/iframe.html?id=components-checkbox--playground&viewMode=story&args=indeterminate%3Atrue",
+      "navs": [],
+      "checkboxes": [
+        {
+          "checked": false,
+          "disabled": false,
+          "indeterminate": "true",
+          "hidden": false,
+          "iconHidden": null
+        }
+      ],
+      "drawers": 0,
+      "activeTag": "BODY",
+      "activeText": "Name\n        Description\n        Default\n        Control \n      \n    \n    \n     ",
+      "activeLabel": null
+    },
+    {
+      "step": "disabled",
+      "url": "http://localhost:10063/iframe.html?id=components-checkbox--playground&viewMode=story&args=disabled%3Atrue",
+      "navs": [],
+      "checkboxes": [
+        {
+          "checked": false,
+          "disabled": true,
+          "indeterminate": "false",
+          "hidden": false,
+          "iconHidden": null
+        }
+      ],
+      "drawers": 0,
+      "activeTag": "BODY",
+      "activeText": "Name\n        Description\n        Default\n        Control \n      \n    \n    \n     ",
+      "activeLabel": null
+    }
+  ]
+}

@@ -20,6 +20,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@wcag-bot/job-report": "workspace:*",
     "picomatch": "^4.0.5",
     "zod": "^4.0.5"
   },

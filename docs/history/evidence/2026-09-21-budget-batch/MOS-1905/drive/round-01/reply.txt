@@ -1,0 +1,10 @@
+Implemented Escape dismissal for topmost Drawers and wired both Storybook callers to remove it. Added unit coverage; build, lint, and full tests pass. Browser oracle was not run.
+
+REPORT
+story: components-drawers--playground
+args: NONE
+oracle-exit: NOTRUN
+files: packages/mosaic/src/components/Drawers/DrawersTypes.ts, packages/mosaic/src/components/Drawers/Drawers.tsx, packages/mosaic/src/__tests__/components/Drawers/Drawers.test.tsx, packages/storybook/stories/components/Drawers/Drawers.stories.tsx, packages/storybook/stories/components/Field/FormFieldMatrix/FormFieldMatrix.stories.tsx
+summary: Drawers had no usable Escape-key dismissal callback. Added optional onClose support for only the topmost Drawer, filtered to escapeKeyDown, and wired both real callers.
+siblings: onClose contract: DrawersProps/Drawers is the sole implementation and is fixed; Drawers Playground and FormFieldMatrix callers are wired; Drawers.mdx is documentation-only.
+END REPORT

@@ -1,0 +1,168 @@
+{
+  "verdict": "PASS",
+  "specId": "1584e2fa3cf0dcdf3736580bec142639",
+  "verifierVersion": "oracle-b7bca1e5d102",
+  "target": [
+    {
+      "assertionId": "navigation-name",
+      "status": "pass",
+      "expected": {
+        "role": "navigation",
+        "name": "Form sections"
+      },
+      "actual": {
+        "role": "navigation",
+        "name": "Form sections"
+      },
+      "nodes": [
+        {
+          "selector": "nav >> nth=0",
+          "axSubtree": {
+            "role": "navigation",
+            "name": "Form sections",
+            "states": {},
+            "source": "aria-snapshot",
+            "capabilities": [
+              "name",
+              "role",
+              "state"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "assertionId": "one-navigation",
+      "status": "pass",
+      "actual": "1 element(s) matched nav and satisfied every asserted attribute"
+    }
+  ],
+  "regression": {
+    "measured": false,
+    "newViolations": [],
+    "axTreeDiff": [],
+    "visualDiff": [],
+    "unitTests": "skipped",
+    "unresolvedIncomplete": [],
+    "baselineLimitations": []
+  },
+  "gates": {
+    "G1": {
+      "gate": "G1",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G2a": {
+      "gate": "G2a",
+      "status": "pass",
+      "assertions": [
+        {
+          "assertionId": "navigation-name",
+          "status": "pass",
+          "expected": {
+            "role": "navigation",
+            "name": "Form sections"
+          },
+          "actual": {
+            "role": "navigation",
+            "name": "Form sections"
+          },
+          "nodes": [
+            {
+              "selector": "nav >> nth=0",
+              "axSubtree": {
+                "role": "navigation",
+                "name": "Form sections",
+                "states": {},
+                "source": "aria-snapshot",
+                "capabilities": [
+                  "name",
+                  "role",
+                  "state"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "detail": {
+        "engine": "webkit"
+      },
+      "durationMs": 11
+    },
+    "G2b": {
+      "gate": "G2b",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G8": {
+      "gate": "G8",
+      "status": "pass",
+      "assertions": [
+        {
+          "assertionId": "one-navigation",
+          "status": "pass",
+          "actual": "1 element(s) matched nav and satisfied every asserted attribute"
+        }
+      ],
+      "durationMs": 9
+    },
+    "G7": {
+      "gate": "G7",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G4": {
+      "gate": "G4",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G6": {
+      "gate": "G6",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G3": {
+      "gate": "G3",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    }
+  },
+  "reasons": [
+    "2 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress"
+  ],
+  "durationMs": 21,
+  "scope": "narrow-verification",
+  "acceptance": {
+    "disposition": "PARTIAL",
+    "ready": false,
+    "manifestId": null,
+    "reasons": [
+      "required acceptance manifest missing or malformed: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+    ]
+  }
+}

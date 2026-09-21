@@ -1,0 +1,30 @@
+h3. Setup
+* Draft PR: https://github.com/simpleviewinc/sv-mosaic/pull/1011
+* Branch: {{MOS-1925-dropdown-remove-keyboard}}
+{code:bash}
+git fetch fork MOS-1925-dropdown-remove-keyboard
+git checkout MOS-1925-dropdown-remove-keyboard
+pnpm install --frozen-lockfile
+pnpm host:dev
+{code}
+
+h3. Steps
+# Open Storybook > FormFields > FormFieldDropdown > Playground.
+# Select a value with the keyboard.
+# Press Tab and confirm focus moves to the Clear button.
+# Activate Clear with Enter and confirm the value is removed.
+# Repeat with Space.
+
+h3. Regression
+* The popup indicator remains in its existing keyboard order.
+* Clear is absent when there is no selected value.
+* Disabled/read-only fields do not expose an actionable Clear control.
+
+h3. Tests
+* 12 focused Dropdown tests passed.
+* Mosaic ESM/CJS and Storybook builds passed.
+* Browser check selected Cat, tabbed to Clear with {{tabindex="0"}}, and cleared it with Enter.
+* AppleScript VoiceOver launch was attempted; the unattended host returned error -1728 before cursor capture.
+
+h3. Highest risk
+* Confirm the Clear button remains visible while keyboard-focused in Safari.

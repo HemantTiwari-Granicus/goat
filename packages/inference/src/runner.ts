@@ -157,6 +157,8 @@ export async function runFromAnswers(opts: {
         reason: `refused: no answer file for ${k} in ${opts.answersDir}`,
         abstainKey: null,
         abstentionCode: 'refused',
+        requirements: [],
+        uncoveredRequirements: [],
       };
     }
   }

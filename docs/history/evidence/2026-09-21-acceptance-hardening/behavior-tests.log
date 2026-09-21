@@ -1,0 +1,35 @@
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/a11y-verify
+
+ ✓ test/dialog-cancellation.test.ts (22 tests) 3321ms
+ ✓ test/escape-parent.test.ts (16 tests) 7619ms
+   ✓ chromium escape parent navigation > passes a repeated exact parent return  1208ms
+   ✓ chromium escape parent navigation > fails dismissal, no-op, and wrong parent: #open-dismiss  541ms
+   ✓ chromium escape parent navigation > fails dismissal, no-op, and wrong parent: #open-noop  556ms
+   ✓ chromium escape parent navigation > fails dismissal, no-op, and wrong parent: #open-wrong  560ms
+   ✓ webkit escape parent navigation > passes a repeated exact parent return  1180ms
+   ✓ webkit escape parent navigation > fails dismissal, no-op, and wrong parent: #open-dismiss  554ms
+   ✓ webkit escape parent navigation > fails dismissal, no-op, and wrong parent: #open-noop  551ms
+   ✓ webkit escape parent navigation > fails dismissal, no-op, and wrong parent: #open-wrong  590ms
+ ✓ test/section-navigation.test.ts (34 tests) 20263ms
+   ✓ chromium complete section navigation > passes collapsed navigation with the collapse button as destination  668ms
+   ✓ chromium complete section navigation > passes expanded navigation with an independent heading destination  463ms
+   ✓ chromium complete section navigation > fails when navigation reaches the other Form instance  1637ms
+   ✓ chromium complete section navigation > fails a collapsed target when navigation leaves its panel closed  1735ms
+   ✓ chromium complete section navigation > fails a custom navigation control that implements click but not keyboard activation  1707ms
+   ✓ chromium complete section navigation > allows non-field help controls before the declared first field  388ms
+   ✓ chromium complete section navigation > waits for an asynchronously rendered section destination  2504ms
+   ✓ webkit complete section navigation > passes collapsed navigation with the collapse button as destination  429ms
+   ✓ webkit complete section navigation > passes expanded navigation with an independent heading destination  409ms
+   ✓ webkit complete section navigation > fails when navigation reaches the other Form instance  1614ms
+   ✓ webkit complete section navigation > fails a collapsed target when navigation leaves its panel closed  1621ms
+   ✓ webkit complete section navigation > fails a custom navigation control that implements click but not keyboard activation  1671ms
+   ✓ webkit complete section navigation > allows non-field help controls before the declared first field  335ms
+   ✓ webkit complete section navigation > waits for an asynchronously rendered section destination  2524ms
+   ✓ webkit complete section navigation > allows a sibling collapse button after an independent heading before panel fields  357ms
+
+ Test Files  3 passed (3)
+      Tests  72 passed (72)
+   Start at  15:16:44
+   Duration  21.46s (transform 375ms, setup 0ms, collect 2.50s, tests 31.20s, environment 0ms, prepare 395ms)
+

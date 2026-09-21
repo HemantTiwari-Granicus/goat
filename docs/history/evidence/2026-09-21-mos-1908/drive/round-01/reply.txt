@@ -1,0 +1,10 @@
+Implemented the systemic `Drawers` focus fix. The package’s full 730-test suite passes, ESM was rebuilt, and diff hygiene passed. Browser verification remains pending, and without the frozen acceptance manifest this cannot be certified complete.
+
+REPORT
+story: components-drawers--playground
+args: NONE
+oracle-exit: NOTRUN
+files: packages/mosaic/src/components/Drawers/Drawers.tsx, packages/mosaic/src/__tests__/components/Drawers/Drawers.test.tsx
+summary: Drawer content rendered after its opening transition without receiving focus. The shared Drawers implementation now focuses the first visible heading, eligible control, or dialog paper fallback while preserving topmost, cancellation, rerender, and modal-semantics behavior.
+siblings: Contract: delayed-content Drawers paper initial focus; packages/mosaic/src/components/Drawers/Drawers.tsx is the sole implementation and was fixed, while standalone MUI Drawer consumers render content during entry and do not implement this delayed-content contract.
+END REPORT

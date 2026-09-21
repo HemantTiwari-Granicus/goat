@@ -1,0 +1,112 @@
+• turbo 2.10.10
+
+   • Packages in scope: @wcag-bot/a11y-verify, @wcag-bot/aria-at-data, @wcag-bot/assertion-spec, @wcag-bot/at-vocab, @wcag-bot/cli, @wcag-bot/codemod, @wcag-bot/dossier, @wcag-bot/driver, @wcag-bot/eval-brief-lint, @wcag-bot/eval-diff-hygiene, @wcag-bot/eval-e2e, @wcag-bot/eval-fix-agent, @wcag-bot/eval-fix-round, @wcag-bot/eval-mosaic, @wcag-bot/eval-phase2, @wcag-bot/eval-phase3, @wcag-bot/eval-phase4, @wcag-bot/eval-phase5, @wcag-bot/eval-resolve-live, @wcag-bot/eval-review-ledger, @wcag-bot/eval-skills, @wcag-bot/eval-variance, @wcag-bot/fix-agent, @wcag-bot/gate0, @wcag-bot/inference, @wcag-bot/jira-adapter, @wcag-bot/job-report, @wcag-bot/ledger, @wcag-bot/mcp-server, @wcag-bot/project-profile, @wcag-bot/runner, @wcag-bot/scm-adapter, @wcag-bot/skills
+   • Running build, typecheck in 33 packages
+   • Remote caching disabled
+
+@wcag-bot/project-profile:typecheck: cache miss, executing 237b7d7d411e45ad
+@wcag-bot/eval-review-ledger:build: cache miss, executing 9578b984fd219c26
+@wcag-bot/project-profile:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/eval-review-ledger:build: $ tsc -p tsconfig.json
+@wcag-bot/dossier:typecheck: cache miss, executing 07dc09488a80386a
+@wcag-bot/eval-diff-hygiene:typecheck: cache miss, executing a9a8085ea1067198
+@wcag-bot/dossier:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/eval-diff-hygiene:typecheck: $ node --check ../../scripts/check-diff-hygiene.mjs && node --check ../../scripts/diff-hygiene/line-endings.mjs && node --check ../../scripts/diff-hygiene/comments.mjs && node --check ../../scripts/diff-hygiene/deprecations.mjs
+@wcag-bot/project-profile:build: cache miss, executing 99cb76f6696524a2
+@wcag-bot/project-profile:build: $ tsc -p tsconfig.json
+@wcag-bot/job-report:typecheck: cache miss, executing 9691c656a9d1a037
+@wcag-bot/ledger:typecheck: cache miss, executing 3e532eb14c785e22
+@wcag-bot/job-report:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/ledger:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/eval-brief-lint:typecheck: cache miss, executing c503caebf9fe61b8
+@wcag-bot/ledger:build: cache miss, executing bf3e077bcae24dde
+@wcag-bot/eval-brief-lint:typecheck: $ node --check ../../scripts/brief/boilerplate.mjs && node --check ../../scripts/brief/grounding.mjs && node --check ../../scripts/brief/lint.mjs && node --check ../../scripts/brief/placeholders.mjs && node --check ../../scripts/brief/render.mjs && node --check ../../scripts/check-brief.mjs && node --check calibrate.mjs && node --check fixtures/lazy-calibration.mjs && node --check fixtures/lazy-holdout.mjs
+@wcag-bot/ledger:build: $ tsc -p tsconfig.json
+@wcag-bot/dossier:build: cache miss, executing be67d461d8984352
+@wcag-bot/assertion-spec:build: cache miss, executing a7229b50750d816a
+@wcag-bot/dossier:build: $ tsc -p tsconfig.json
+@wcag-bot/assertion-spec:build: $ tsc -p tsconfig.json
+@wcag-bot/assertion-spec:typecheck: cache miss, executing d0ed5ffe38c2a92f
+@wcag-bot/at-vocab:typecheck: cache miss, executing 2764cce4c2c75078
+@wcag-bot/assertion-spec:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/at-vocab:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/aria-at-data:build: cache miss, executing 18cd7a6e14cc697d
+@wcag-bot/aria-at-data:typecheck: cache miss, executing b44d58156d2be9e5
+@wcag-bot/aria-at-data:build: $ tsc -p tsconfig.json
+@wcag-bot/aria-at-data:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/job-report:build: cache miss, executing a43fb6bdafcd8a66
+@wcag-bot/job-report:build: $ tsc -p tsconfig.json
+@wcag-bot/at-vocab:build: cache miss, executing 57a1620c1784442d
+@wcag-bot/at-vocab:build: $ tsc -p tsconfig.json
+@wcag-bot/eval-review-ledger:typecheck: cache miss, executing f952a08cd4500e82
+@wcag-bot/eval-fix-round:typecheck: cache miss, executing 187f16de03c5945f
+@wcag-bot/eval-review-ledger:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/eval-fix-round:typecheck: $ node --check ../../scripts/fix-oracle.mjs && node --check ../../scripts/fix-round.mjs
+@wcag-bot/gate0:build: cache miss, executing b6903cb899ee9f64
+@wcag-bot/gate0:typecheck: cache miss, executing 1b92b8b0d76a8ac2
+@wcag-bot/gate0:build: $ tsc -p tsconfig.json
+@wcag-bot/gate0:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/driver:build: cache miss, executing 3777077753eb3b9e
+@wcag-bot/driver:typecheck: cache miss, executing 8286e1d434f93d21
+@wcag-bot/driver:build: $ tsc -p tsconfig.json
+@wcag-bot/driver:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/a11y-verify:build: cache miss, executing ceeb166c9bd80972
+@wcag-bot/a11y-verify:typecheck: cache miss, executing 40e051c75cf57712
+@wcag-bot/a11y-verify:build: $ tsc -p tsconfig.json
+@wcag-bot/a11y-verify:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/inference:build: cache miss, executing f5944dfea0f9d07b
+@wcag-bot/inference:typecheck: cache miss, executing 47105926670bb30e
+@wcag-bot/inference:build: $ tsc -p tsconfig.json
+@wcag-bot/inference:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/runner:build: cache miss, executing ed2487ef4e353b56
+@wcag-bot/runner:typecheck: cache miss, executing 1c2538eb1300c67d
+@wcag-bot/runner:build: $ tsc -p tsconfig.json
+@wcag-bot/runner:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/skills:build: cache miss, executing b22e1c1259fdc92c
+@wcag-bot/skills:typecheck: cache miss, executing 8428837cda351196
+@wcag-bot/skills:build: $ tsc -p tsconfig.json
+@wcag-bot/skills:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/mcp-server:typecheck: cache miss, executing 6864ec7ef8dbc121
+@wcag-bot/mcp-server:build: cache miss, executing d5c554875163ddd7
+@wcag-bot/mcp-server:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/mcp-server:build: $ tsc -p tsconfig.json
+@wcag-bot/codemod:typecheck: cache miss, executing 73ff8034a0343ac4
+@wcag-bot/jira-adapter:build: cache miss, executing 6f047e8d0e2cd8ca
+@wcag-bot/codemod:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/jira-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/jira-adapter:typecheck: cache miss, executing 6e784b796fb5b535
+@wcag-bot/scm-adapter:typecheck: cache miss, executing 2e56c2eb6fff829b
+@wcag-bot/jira-adapter:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/scm-adapter:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/codemod:build: cache miss, executing 77456948a4ea95e3
+@wcag-bot/codemod:build: $ tsc -p tsconfig.json
+@wcag-bot/scm-adapter:build: cache miss, executing 6958c45541e1f6e9
+@wcag-bot/scm-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/fix-agent:typecheck: cache miss, executing dd2172e73f06bde5
+@wcag-bot/fix-agent:build: cache miss, executing f8307674bdbf3b3d
+@wcag-bot/fix-agent:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/fix-agent:build: $ tsc -p tsconfig.json
+@wcag-bot/eval-e2e:typecheck: cache miss, executing 446c767d41c14f7f
+@wcag-bot/cli:build: cache miss, executing 82ca96d710d1f502
+@wcag-bot/eval-e2e:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/cli:build: $ tsc -p tsconfig.json
+@wcag-bot/cli:typecheck: cache miss, executing 140e84258996aad9
+@wcag-bot/cli:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/cli:build: src/drive.ts(1841,61): error TS7006: Parameter 's' implicitly has an 'any' type.
+@wcag-bot/cli:build: src/drive.ts(1844,40): error TS7006: Parameter 'id' implicitly has an 'any' type.
+@wcag-bot/cli:build: src/drive.ts(1847,168): error TS7006: Parameter 'r' implicitly has an 'any' type.
+@wcag-bot/cli:build: src/drive.ts(1855,5): error TS2375: Type '{ key: string; target: string; asserts: string; acceptanceManifest?: { version: 1; ticketKey: string; requirements: { id: string; source: "ticket" | "review-finding" | "regression"; quote: string; assertionIds: string[]; scenarioIds: string[]; }[]; scenarios: { ...; }[]; affectedCallers: string[]; coverageGaps: stri...' is not assignable to type 'AcceptedKey' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+@wcag-bot/cli:build:   Types of property 'acceptanceScenarios' are incompatible.
+@wcag-bot/cli:build:     Type 'Readonly<{ scenarioId: any; spec: { specVersion: 1; specId: string; ticket: { key: string; url: string; title: string; body: string; }; criterion: { wcagSc: string; level: "A" | "AA"; actRuleId?: string | undefined; apgPattern?: string | undefined; }; substrate: { ...; } | { ...; }; target: { ...; }; assertions: ({ ...' is not assignable to type 'readonly { readonly scenarioId: string; readonly spec: { specVersion: 1; specId: string; ticket: { key: string; url: string; title: string; body: string; }; criterion: { wcagSc: string; level: "A" | "AA"; actRuleId?: string | undefined; apgPattern?: string | undefined; }; substrate: { ...; } | { ...; }; target: { .....'.
+@wcag-bot/cli:build:       Type 'undefined' is not assignable to type 'readonly { readonly scenarioId: string; readonly spec: { specVersion: 1; specId: string; ticket: { key: string; url: string; title: string; body: string; }; criterion: { wcagSc: string; level: "A" | "AA"; actRuleId?: string | undefined; apgPattern?: string | undefined; }; substrate: { ...; } | { ...; }; target: { .....'.
+@wcag-bot/cli:build: [ELIFECYCLE] Command failed with exit code 2.
+@wcag-bot/eval-fix-agent:typecheck: cache miss, executing c8cb9c3692f8fb9d
+@wcag-bot/cli:typecheck: [ELIFECYCLE] Command failed.
+@wcag-bot/cli#build:  ERROR  command (/Users/shrinivas.shah/goat/packages/cli) /Users/shrinivas.shah/.nvm/versions/node/v24.16.0/bin/pnpm run build exited (2)
+
+ Tasks:    42 successful, 45 total
+Cached:    0 cached, 45 total
+  Time:    13.211s 
+Failed:    @wcag-bot/cli#build
+
+ ERROR  run failed: command  exited (2)

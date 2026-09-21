@@ -160,7 +160,7 @@ function context(): DriveContext {
     accepted: {
       key: 'act:e086e5',
       target: 'the checkboxes',
-      asserts: 'Every form field exposes a non-empty accessible name.',
+      requirements: [{ quote: "fixture ticket outcome", covered: true }], asserts: 'Every form field exposes a non-empty accessible name.',
     },
     candidates: candidatesFromText(index, 'FormFieldCheckbox the checkboxes'),
     story: 'components-checkbox--playground',
@@ -964,5 +964,28 @@ describe('the oracle consumer never launders a cross-arm regression into a PASS'
     });
     expect(result.verdict).toBe('INCONCLUSIVE');
     expect((result.failing[0] as { reason?: string }).reason).toBe(message);
+  });
+});
+
+describe('aggregate caller results retain real assertion failures', () => {
+  const exitCodes = { USAGE: 2, INCONCLUSIVE: 3, CLEANUP_FAILED: 6, FIX_STILL_FAILS: 4 };
+  it('reproduces an unpatched production caller even when primary Playground was green', () => {
+    const result = mapOracleArm({ armName: 'baseline', arm: { ok: true, verdict: 'FAIL', raw: { verdict: 'PASS', target: [] }, scenarios: [{ scenarioId: 'form', verdict: 'FAIL', raw: { verdict: 'FAIL', target: [{ assertionId: 'cancel-preserves-state', status: 'fail', actual: 'dialog remained open' }] } }] }, code: 4, exitCodes, forCheck: false });
+    expect(result).toEqual({ verdict: 'FAIL', failing: [{ scenarioId: 'form', assertionId: 'cancel-preserves-state', status: 'fail', actual: 'dialog remained open' }] });
+  });
+  it('does not advance all-green primary evidence past a missing required caller observation', () => {
+    const result = mapOracleArm({ armName: 'fix', arm: { ok: true, verdict: 'INCONCLUSIVE', raw: { verdict: 'PASS', target: [] }, scenarios: [{ scenarioId: 'form', verdict: 'INCONCLUSIVE', evidence: 'caller setup unavailable' }] }, code: 3, exitCodes, forCheck: true });
+    expect(result.verdict).toBe('INCONCLUSIVE');
+  });
+});
+
+describe('trusted observation report store', () => {
+  it('preserves reader observations separately from model prose and copies them', async () => {
+    const reports = new InMemoryJobReports();
+    reports.store('job', { gates: [], claims: ['fixed'], couldNotVerify: [], filesTouched: [], prose: 'model REPORT claims nothing about a real reader' });
+    const observations = [{ kind: 'dom-focus', focusedSelector: '#open' }];
+    reports.attachReaderEvidence('job', observations);
+    observations[0]!.focusedSelector = '#changed';
+    expect((await reports.read('MOS-1929', 'job')).readerEvidence).toEqual([{ kind: 'dom-focus', focusedSelector: '#open' }]);
   });
 });

@@ -102,7 +102,7 @@ export function createBehaviorGate(session: PageSession, opts: BehaviorGateOptio
         const scope =
           typeof params['within'] === 'string' ? params['within'] : ctx.spec.target.selector;
         outcomes.push(
-          await runScenario(session, assertion.id, assertion.scenario, scope, params),
+          await runScenario(session, assertion.id, assertion.scenario, scope, params, opts.reset),
         );
       }
 
@@ -122,6 +122,7 @@ async function runScenario(
   scenario: BehaviorScenario,
   scope: string,
   params: Record<string, unknown>,
+  reset: () => Promise<void>,
 ): Promise<AssertionOutcome> {
   const page = session.page;
   // Refuse before touching the page. A name this scenario does not read used to
@@ -349,6 +350,15 @@ async function runScenario(
       // string "undefined", which matches nothing and reads as a working spec.
       if (!invoker) return undecided(id, 'scenario requires params.invoker');
       const target = need('target') ?? scope;
+
+      // Shared setup may already have opened the modal for trap/Escape checks.
+      // Its backdrop blocks the invoker, so establish the closed state first.
+      if (await isVisible(page, target)) {
+        await page.keyboard.press('Escape');
+        if (!(await waitForDismissed(page, target))) {
+          return failed(id, `${target} closes before testing reopen and focus return`, 'still open after Escape');
+        }
+      }
 
       const clickErr = await tryClick(page, invoker);
       if (clickErr) return undecided(id, `could not click ${invoker} (${clickErr})`);
@@ -689,6 +699,17 @@ async function runScenario(
       }
       await settle(page);
 
+      const ready = need('ready');
+      const destination = need('destination');
+      if (ready) {
+        try {
+          await page.locator(ready).waitFor({ state: 'visible', timeout: 5_000 });
+          await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(null)))));
+        } catch {
+          return undecided(id, `opening readiness marker ${ready} was not uniquely visible; destination focus was not observed`);
+        }
+      }
+
       if (!(await isVisible(page, region))) {
         return failed(
           id,
@@ -696,6 +717,18 @@ async function runScenario(
           `${region} did not become visible`,
           [trigger, region],
         );
+      }
+      if (destination) {
+        const observed = await page.evaluate(({ region, destination }) => {
+          const regions = document.querySelectorAll(region);
+          const targets = document.querySelectorAll(destination);
+          if (regions.length !== 1 || targets.length !== 1 || !regions[0]!.contains(targets[0]!)) return null;
+          return document.activeElement === targets[0];
+        }, { region, destination }).catch(() => null);
+        if (observed === null) return undecided(id, `destination ${destination} must identify exactly one element inside the unique region ${region}`);
+        return observed
+          ? passed(id, `focus moved to exact destination ${destination}`)
+          : failed(id, `focus moves to ${destination} after opening`, await describeActiveElement(page), [region, destination]);
       }
       return (await isInside(page, region))
         ? passed(id, `focus moved into ${region} (${await describeActiveElement(page)})`)
@@ -705,6 +738,123 @@ async function runScenario(
             `${region} opened but ${await describeActiveElement(page)}`,
             [region],
           );
+    }
+
+    case 'escape-navigates-parent': {
+      const invoker = need('invoker');
+      const childInvoker = need('childInvoker');
+      const panel = need('panel');
+      const parentMarker = need('parentMarker');
+      const childMarker = need('childMarker');
+      const destination = need('destination');
+      const parentText = need('parentText');
+      const childText = need('childText');
+      const destinationText = need('destinationText');
+      if (!invoker || !childInvoker || !panel || !parentMarker || !childMarker || !destination || !parentText || !childText || !destinationText)
+        return undecided(id, 'escape parent navigation requires selectors and text identities');
+      const normalizeText = (value: string) => value.replace(/\s+/g, ' ').trim();
+      if (![parentText, childText, destinationText].every((value) => normalizeText(value) !== ''))
+        return undecided(id, 'escape parent navigation requires nonblank literal text identities');
+      if (normalizeText(parentText) === normalizeText(childText))
+        return undecided(id, 'parentText and childText must identify different navigation states');
+
+      // The selected flyout may be conditionally mounted.  Only the closed
+      // state invoker exists before this scenario opens it; resolve every
+      // other selector in the state in which it is actually observable.
+      const one = async (selector: string, phase: string): Promise<string | undefined> => {
+        const count = await page.locator(selector).count().catch(() => -1);
+        return count === 1 ? undefined : `${phase}: ${selector} matched ${count} elements; the navigation observation is not unique`;
+      };
+      const invokerProblem = await one(invoker, 'closed state');
+      if (invokerProblem) return undecided(id, invokerProblem);
+      const contained = async (child: string) => page.locator(panel).evaluate(
+        (root, selector) => {
+          const node = document.querySelector(selector as string);
+          return node !== null && root.contains(node);
+        },
+        child,
+      ).catch(() => false);
+      const sameNode = async (a: string, b: string) => page.evaluate(
+        ([left, right]: [string, string]) => document.querySelector(left) === document.querySelector(right), [a, b] as [string, string],
+      ).catch(() => false);
+      const hasText = async (selector: string, expected: string) => normalizeText(await page.locator(selector).textContent().catch(() => null) ?? '') === normalizeText(expected);
+
+      const attempt = async (round: number): Promise<AssertionOutcome> => {
+        const closedPanelCount = await page.locator(panel).count().catch(() => -1);
+        if (closedPanelCount > 1) return undecided(id, `round ${round}: closed state: ${panel} matched ${closedPanelCount} elements`);
+        if (closedPanelCount === 1 && await isVisible(page, panel)) return undecided(id, `round ${round}: ${panel} was already visible; reset did not establish a closed panel`);
+        if (await tryClick(page, invoker)) return undecided(id, `round ${round}: could not activate ${invoker}`);
+        await settle(page);
+        for (const selector of [panel, childInvoker, parentMarker]) {
+          const problem = await one(selector, `round ${round}: parent state`);
+          if (problem) return undecided(id, problem);
+        }
+        if ((await sameNode(panel, childInvoker)) || (await sameNode(panel, parentMarker)))
+          return undecided(id, `round ${round}: panel and parent controls must name distinct elements`);
+        if (!(await isVisible(page, panel))) return undecided(id, `round ${round}: ${invoker} did not establish the selected panel`);
+        if (!(await isVisible(page, childInvoker)) || !(await isVisible(page, parentMarker)) ||
+          !(await contained(childInvoker)) || !(await contained(parentMarker)) || !(await hasText(parentMarker, parentText)))
+          return undecided(id, `round ${round}: parent controls were not visibly contained by the declared panel`);
+        if (await tryClick(page, childInvoker)) return undecided(id, `round ${round}: could not activate ${childInvoker}`);
+        await settle(page);
+        for (const selector of [panel, childMarker]) {
+          const problem = await one(selector, `round ${round}: child state`);
+          if (problem) return undecided(id, problem);
+        }
+        if ((await sameNode(panel, childMarker)) || (await sameNode(childInvoker, childMarker)))
+          return undecided(id, `round ${round}: panel and child marker must name distinct elements`);
+        const markerReused = await sameNode(parentMarker, childMarker);
+        if (!(await isVisible(page, childMarker)) || !(await contained(childMarker)) || !(await isInside(page, panel)) || !(await hasText(childMarker, childText)))
+          return undecided(id, `round ${round}: child level or its focus was not established before Escape`);
+
+        await page.keyboard.press('Escape');
+        await settle(page);
+        for (const selector of [panel, parentMarker, destination]) {
+          const count = await page.locator(selector).count().catch(() => -1);
+          // These controls were established in the preceding phases.  Their
+          // disappearance after Escape is the whole-dismiss behavior this
+          // contract rejects; multiple nodes remain an ambiguous observation.
+          if (count === 0) return failed(
+            id,
+            `Escape keeps ${panel} open and restores the declared parent controls`,
+            `round ${round}: ${selector} disappeared after Escape`,
+            [panel, parentMarker, destination],
+          );
+          if (count !== 1) return undecided(id, `round ${round}: returned parent state: ${selector} matched ${count} elements; the navigation observation is not unique`);
+        }
+        if ((await sameNode(panel, parentMarker)) || (await sameNode(panel, destination)))
+          return undecided(id, `round ${round}: panel and returned parent controls must name distinct elements`);
+        const panelVisible = await isVisible(page, panel);
+        const parentVisible = await isVisible(page, parentMarker);
+        const childVisible = await isVisible(page, childMarker);
+        const exactDestination = await isFocused(page, destination);
+        const parentContained = await contained(parentMarker);
+        const destinationContained = await contained(destination);
+        const parentTextReturned = await hasText(parentMarker, parentText);
+        const childTextGone = !(await hasText(parentMarker, childText));
+        const destinationTextMatches = await hasText(destination, destinationText);
+        const childStateGone = markerReused ? childTextGone : !childVisible;
+        if (panelVisible && parentVisible && parentContained && parentTextReturned && childStateGone && destinationContained && exactDestination && destinationTextMatches)
+          return passed(id, `round ${round}: Escape returned to the declared parent panel and focused ${destination}`);
+        return failed(
+          id,
+          `Escape keeps ${panel} open, returns the immediate parent marker, hides the child marker, and focuses ${destination}`,
+          `round ${round}: panel=${panelVisible}, parent=${parentVisible}/${parentContained}, child=${childVisible}, destination=${exactDestination}/${destinationContained} (${await describeActiveElement(page)})`,
+          [panel, parentMarker, childMarker, destination],
+        );
+      };
+
+      const first = await attempt(1);
+      if (first.status !== 'pass') return first;
+      try {
+        await reset();
+      } catch (error) {
+        return undecided(id, `could not reset before stale-state repeat (${error instanceof Error ? error.message : String(error)})`);
+      }
+      const second = await attempt(2);
+      return second.status === 'pass'
+        ? passed(id, 'Escape returned from the child to the declared parent in two independently reset runs')
+        : second;
     }
 
     case 'activation-moves-focus-to-target': {
@@ -780,6 +930,62 @@ async function runScenario(
         id,
         `focus moved to ${target} and the next tab stop was outside ${bypassed}`,
       );
+    }
+
+    case 'section-navigation-to-collapsible-section': {
+      const navControl = need('navControl');
+      const section = need('section');
+      const panel = need('panel');
+      const destination = need('destination');
+      const firstField = need('firstField');
+      const collapse = need('collapse');
+      const initialState = need('initialState');
+      if (!navControl || !section || !panel || !destination || !firstField || !collapse || !initialState) {
+        return undecided(id, 'scenario requires every section-navigation selector');
+      }
+      return verifySectionNavigation(
+        session,
+        id,
+        {
+          navControl,
+          section,
+          panel,
+          destination,
+          firstField,
+          collapse,
+          initialState: initialState as 'collapsed' | 'expanded',
+          collapsible: true,
+        },
+        reset,
+      );
+    }
+
+    case 'section-navigation-to-static-section': {
+      const navControl = need('navControl');
+      const section = need('section');
+      const panel = need('panel');
+      const destination = need('destination');
+      const firstField = need('firstField');
+      if (!navControl || !section || !panel || !destination || !firstField) {
+        return undecided(id, 'scenario requires every section-navigation selector');
+      }
+      return verifySectionNavigation(
+        session,
+        id,
+        { navControl, section, panel, destination, firstField, collapsible: false },
+        reset,
+      );
+    }
+
+    case 'escape-cancels-dialog-preserving-state': {
+      const invoker = need('invoker');
+      const dialog = need('dialog');
+      const data = need('data');
+      const navigation = need('navigation');
+      if (!invoker || !dialog || !data || !navigation) {
+        return undecided(id, 'scenario requires invoker, dialog, data and navigation selectors');
+      }
+      return verifyDialogCancellation(session, id, { invoker, dialog, data, navigation }, reset);
     }
 
     case 'pointer-activation-reaches-target': {
@@ -2071,12 +2277,618 @@ async function settle(page: Page): Promise<void> {
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(null))));
 }
 
+/**
+ * Scenario contracts own an observable deadline rather than assuming that a
+ * single animation frame (or a framework's transition duration) is the point
+ * at which an interaction is complete.  The ordinary `settle` helper remains
+ * useful for older, local probes; composed section and cancellation scenarios
+ * use the waiters below because their result depends on rendered state.
+ */
+const SCENARIO_OBSERVATION_TIMEOUT_MS = 1_500;
+
+async function waitForFocus(
+  page: Page,
+  selector: string,
+  timeoutMs = SCENARIO_OBSERVATION_TIMEOUT_MS,
+): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    if (await isFocused(page, selector)) return true;
+    if (Date.now() >= deadline) return false;
+    await page.waitForTimeout(50);
+  }
+}
+
+async function pressTabAndWaitForFocusChange(
+  page: Page,
+  timeoutMs = SCENARIO_OBSERVATION_TIMEOUT_MS,
+): Promise<boolean> {
+  const before = await page.evaluateHandle(() => document.activeElement).catch(() => undefined);
+  if (!before) return false;
+  const deadline = Date.now() + timeoutMs;
+  try {
+    await page.keyboard.press('Tab');
+    for (;;) {
+      const changed = await page.evaluate((prior) => document.activeElement !== prior, before).catch(() => false);
+      if (changed) return true;
+      if (Date.now() >= deadline) return false;
+      await page.waitForTimeout(50);
+    }
+  } finally {
+    await before.dispose();
+  }
+}
+
 async function isVisible(page: Page, selector: string): Promise<boolean> {
   return page
     .locator(selector)
     .first()
     .isVisible()
     .catch(() => false);
+}
+
+type SectionNavigationContract = {
+  readonly navControl: string;
+  readonly section: string;
+  readonly panel: string;
+  readonly destination: string;
+  readonly firstField: string;
+  readonly collapse?: string;
+  readonly initialState?: 'collapsed' | 'expanded';
+  readonly collapsible: boolean;
+};
+
+type DialogCancellationContract = {
+  readonly invoker: string;
+  readonly dialog: string;
+  readonly data: string;
+  readonly navigation: string;
+};
+
+type ContractProblem = { readonly status: 'fail' | 'inconclusive'; readonly message: string };
+
+/**
+ * The composed section scenario deliberately owns the relationship between a
+ * navigation control, a section and its fields. The generic open-region and
+ * expanded-state checks remain generic: neither can tell which of two Forms a
+ * section link reached, or whether Tab then skips to the next section.
+ */
+async function verifySectionNavigation(
+  session: PageSession,
+  id: string,
+  contract: SectionNavigationContract,
+  reset: () => Promise<void>,
+): Promise<AssertionOutcome> {
+  const initial = await inspectSectionContract(session, contract);
+  if (initial) return sectionProblem(id, contract, initial);
+
+  const nav = await readAccessibleSingle(session, contract.navControl);
+  if ('problem' in nav) return sectionProblem(id, contract, nav.problem);
+  if (!['button', 'link'].includes(nav.node.role) || nav.node.name.trim() === '') {
+    return failed(
+      id,
+      `${contract.navControl} is a named button or link navigation control`,
+      `accessible role/name was ${JSON.stringify(nav.node.role)} / ${JSON.stringify(nav.node.name)}`,
+      [contract.navControl],
+    );
+  }
+
+  const methods: ('click' | 'Enter' | 'Space')[] = ['click', 'Enter'];
+  // Space is a keyboard activation requirement for button semantics. Links
+  // intentionally receive Enter only; Space scrolls a normal link's page.
+  if (nav.node.role === 'button') methods.push('Space');
+  for (const method of methods) {
+    try {
+      await reset();
+    } catch (err) {
+      return undecided(id, `could not reset before ${method} navigation (${shortError(err)})`);
+    }
+    const before = await inspectSectionContract(session, contract);
+    if (before) return sectionProblem(id, contract, before);
+    const activation = await activateSectionNav(session.page, contract.navControl, method);
+    if (activation) return undecided(id, activation);
+    const landed = await assertSectionLanding(session.page, contract);
+    if (landed) return sectionProblem(id, contract, landed);
+
+    // A dynamic section can replace its heading/panel after the first visit.
+    // Exercise the same control again against the new rendered nodes; a stale
+    // reference that happened to receive the first focus cannot satisfy this.
+    const repeated = await tryClick(session.page, contract.navControl);
+    if (repeated) return undecided(id, `could not repeat navigation (${repeated})`);
+    const repeatedLanding = await waitForSectionDestination(session.page, contract);
+    if (repeatedLanding) return sectionProblem(id, contract, repeatedLanding);
+  }
+
+  if (contract.collapsible && contract.collapse) {
+    try {
+      await reset();
+    } catch (err) {
+      return undecided(id, `could not reset before collapse keyboard checks (${shortError(err)})`);
+    }
+    const open = await activateSectionNav(session.page, contract.navControl, 'Enter');
+    if (open) return undecided(id, open);
+    const opened = await waitForCollapseState(session.page, contract, true);
+    if (opened) return sectionProblem(id, contract, opened);
+    const collapse = session.page.locator(contract.collapse).first();
+    await collapse.focus().catch(() => undefined);
+    if (!(await isFocused(session.page, contract.collapse))) {
+      return undecided(id, `${contract.collapse} could not receive focus for its Enter/Space check`);
+    }
+    await session.page.keyboard.press('Enter');
+    const closed = await waitForCollapseState(session.page, contract, false);
+    if (closed) return sectionProblem(id, contract, closed);
+    await session.page.keyboard.press('Space');
+    const reopened = await waitForCollapseState(session.page, contract, true);
+    if (reopened) return sectionProblem(id, contract, reopened);
+  }
+
+  return passed(
+    id,
+    `${methods.join(', ')} navigation reached ${contract.destination}; Tab reached ${contract.firstField}` +
+      (contract.collapsible ? ' and the collapse control exposed both states' : ''),
+  );
+}
+
+function sectionProblem(id: string, contract: SectionNavigationContract, problem: ContractProblem): AssertionOutcome {
+  return problem.status === 'inconclusive'
+    ? undecided(id, problem.message)
+    : failed(id, 'a complete section-navigation relationship', problem.message, [
+        contract.navControl,
+        contract.section,
+        contract.panel,
+        contract.destination,
+        contract.firstField,
+        ...(contract.collapse ? [contract.collapse] : []),
+      ]);
+}
+
+async function inspectSectionContract(
+  session: PageSession,
+  contract: SectionNavigationContract,
+): Promise<ContractProblem | undefined> {
+  const page = session.page;
+  for (const selector of [
+    contract.navControl,
+    contract.section,
+    contract.panel,
+    contract.destination,
+    contract.firstField,
+    ...(contract.collapse ? [contract.collapse] : []),
+  ]) {
+    const count = await page.locator(selector).count().catch(() => -1);
+    if (count < 0) return { status: 'inconclusive', message: `could not query ${selector}` };
+    if (count !== 1) {
+      return {
+        status: count === 0 ? 'inconclusive' : 'fail',
+        message:
+          count === 0
+            ? `${selector} matched no element`
+            : `${selector} matched ${count} elements; the declared section relationship is not unique`,
+      };
+    }
+  }
+
+  const structure = await page
+    .locator(contract.section)
+    .first()
+    .evaluate(
+      (section, selectors) => {
+        const panel = document.querySelector(selectors.panel);
+        const destination = document.querySelector(selectors.destination);
+        const field = document.querySelector(selectors.firstField);
+        if (!panel || !destination || !field) return null;
+        return {
+          panelInSection: section === panel || section.contains(panel),
+          destinationInSection: section === destination || section.contains(destination),
+          fieldInPanel: panel === field || panel.contains(field),
+          collapseInSection: !selectors.collapse || !!section.querySelector(selectors.collapse),
+          fieldEligible:
+            field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement ||
+            field instanceof HTMLSelectElement || field.getAttribute('contenteditable') === 'true',
+          destinationTag: destination.tagName.toLowerCase(),
+          destinationInsideButton: !!destination.closest('button, [role="button"]'),
+        };
+      },
+      {
+        panel: contract.panel,
+        destination: contract.destination,
+        firstField: contract.firstField,
+        collapse: contract.collapse,
+      },
+    )
+    .catch(() => null);
+  if (!structure) {
+    return { status: 'inconclusive', message: 'could not inspect the section’s rendered DOM relationship' };
+  }
+  if (!structure.panelInSection || !structure.destinationInSection || !structure.fieldInPanel || !structure.collapseInSection) {
+    return { status: 'fail', message: 'panel, destination and first field do not belong to the declared target section' };
+  }
+  if (!structure.fieldEligible) {
+    return { status: 'fail', message: `${contract.firstField} is not an eligible form field in the target panel` };
+  }
+  // This is a rendered-DOM rule, deliberately before the AX read. A heading
+  // nested inside a button can be flattened or retargeted differently by AX
+  // implementations, but the invalid interactive nesting is deterministic.
+  if (/^h[1-6]$/.test(structure.destinationTag) && structure.destinationInsideButton) {
+    return { status: 'fail', message: 'a focusable heading nested inside a button cannot be a section destination' };
+  }
+
+  const destination = await readAccessibleSingle(session, contract.destination);
+  if ('problem' in destination) return destination.problem;
+  if (contract.collapsible && contract.collapse) {
+    const collapse = await readAccessibleSingle(session, contract.collapse);
+    if ('problem' in collapse) return collapse.problem;
+    const isCollapseDestination = await sameElement(page, contract.destination, contract.collapse);
+    const independentHeading = destination.node.role === 'heading' && !structure.destinationInsideButton;
+    if (!isCollapseDestination && !independentHeading) {
+      return {
+        status: 'fail',
+        message:
+          'destination must be the declared collapse button or an independent accessible heading; a heading nested in a button is invalid',
+      };
+    }
+    if (collapse.node.role !== 'button') {
+      return { status: 'fail', message: `${contract.collapse} is not exposed as a button` };
+    }
+    if (destination.node.name.trim() === '' || collapse.node.name.trim() === '') {
+      return { status: 'fail', message: 'destination and collapse button need non-empty accessible names' };
+    }
+    const initial = await page.locator(contract.collapse).first().getAttribute('aria-expanded');
+    if (initial !== 'true' && initial !== 'false') {
+      return { status: 'fail', message: `${contract.collapse} must expose aria-expanded="true" or "false"` };
+    }
+    const state = await assertCollapseState(page, contract, initial === 'true');
+    if (state) return state;
+    if (contract.initialState && (initial === 'true' ? 'expanded' : 'collapsed') !== contract.initialState) {
+      return {
+        status: 'fail',
+        message: `${contract.collapse} started ${initial === 'true' ? 'expanded' : 'collapsed'}, expected ${contract.initialState}`,
+      };
+    }
+  } else {
+    if (destination.node.role !== 'heading' || structure.destinationInsideButton) {
+      return { status: 'fail', message: 'a non-collapsible section requires an independent accessible heading destination' };
+    }
+    if (!(await isVisible(page, contract.panel))) {
+      return { status: 'fail', message: `${contract.panel} is hidden although this section is declared non-collapsible` };
+    }
+  }
+  return undefined;
+}
+
+async function activateSectionNav(page: Page, selector: string, method: 'click' | 'Enter' | 'Space'): Promise<string | undefined> {
+  if (method === 'click') {
+    const err = await tryClick(page, selector);
+    if (err) return `could not click ${selector} (${err})`;
+  } else {
+    await page.locator(selector).first().focus().catch(() => undefined);
+    if (!(await isFocused(page, selector))) return `${selector} could not receive focus for ${method}`;
+    await page.keyboard.press(method);
+  }
+  return undefined;
+}
+
+async function assertSectionLanding(page: Page, contract: SectionNavigationContract): Promise<ContractProblem | undefined> {
+  const destination = await waitForSectionDestination(page, contract);
+  if (destination) return destination;
+  for (let press = 0; press < 12; press++) {
+    if (!(await pressTabAndWaitForFocusChange(page))) {
+      return { status: 'fail', message: 'Tab did not move focus to another element' };
+    }
+    if (await isFocused(page, contract.firstField)) return undefined;
+    if (await activeElementIsEligibleField(page)) {
+      return {
+        status: 'fail',
+        message: `Tab reached an eligible field before declared first field ${contract.firstField}`,
+      };
+    }
+    // A separate heading can precede its sibling collapse button in a section
+    // header. Both are legitimate non-field stops before panel content; only
+    // leaving the declared section proves the field was skipped.
+    if (!(await isInside(page, contract.panel)) && !(await isInside(page, contract.section))) {
+      return { status: 'fail', message: `Tab skipped ${contract.firstField} and left ${contract.section}` };
+    }
+  }
+  return { status: 'inconclusive', message: `Tab did not reach ${contract.firstField} within the bounded traversal` };
+}
+
+async function activeElementIsEligibleField(page: Page): Promise<boolean> {
+  return page
+    .evaluate(() => {
+      const active = document.activeElement;
+      return active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement ||
+        active instanceof HTMLSelectElement || active?.getAttribute('contenteditable') === 'true';
+    })
+    .catch(() => false);
+}
+
+async function waitForSectionDestination(
+  page: Page,
+  contract: SectionNavigationContract,
+): Promise<ContractProblem | undefined> {
+  const deadline = Date.now() + SCENARIO_OBSERVATION_TIMEOUT_MS;
+  let last: ContractProblem | undefined;
+  for (;;) {
+    last = await assertSectionDestination(page, contract);
+    if (!last) return undefined;
+    if (Date.now() >= deadline) return last;
+    await page.waitForTimeout(50);
+  }
+}
+
+async function assertSectionDestination(page: Page, contract: SectionNavigationContract): Promise<ContractProblem | undefined> {
+  if (!(await isVisible(page, contract.panel))) {
+    return { status: 'fail', message: `${contract.panel} was not visible after navigation` };
+  }
+  if (contract.collapsible) {
+    const state = await assertCollapseState(page, contract, true);
+    if (state) return state;
+  }
+  if (!(await isFocused(page, contract.destination))) {
+    return { status: 'fail', message: `focus did not land on ${contract.destination} after navigation (${await describeActiveElement(page)})` };
+  }
+  return undefined;
+}
+
+async function assertCollapseState(
+  page: Page,
+  contract: SectionNavigationContract,
+  expectedOpen: boolean,
+): Promise<ContractProblem | undefined> {
+  const collapse = contract.collapse;
+  if (!collapse) return { status: 'inconclusive', message: 'no collapse selector was supplied' };
+  const locator = page.locator(collapse).first();
+  const expanded = await locator.getAttribute('aria-expanded').catch(() => null);
+  if (expanded !== String(expectedOpen)) {
+    return { status: 'fail', message: `${collapse} reported aria-expanded=${JSON.stringify(expanded)}, expected ${JSON.stringify(String(expectedOpen))}` };
+  }
+  const controls = await locator.getAttribute('aria-controls').catch(() => null);
+  const panelId = await page.locator(contract.panel).first().getAttribute('id').catch(() => null);
+  if (!panelId || !controls || controls.trim().split(/\s+/).length !== 1 || controls.trim() !== panelId) {
+    return { status: 'fail', message: `${collapse} must uniquely aria-controls the declared panel ${contract.panel}` };
+  }
+  const resolved = await locator
+    .evaluate((element, id) => {
+      const root = element.getRootNode() as Document | ShadowRoot;
+      const all = root.querySelectorAll(`[id="${CSS.escape(id)}"]`);
+      return { count: all.length };
+    }, panelId)
+    .catch(() => null);
+  // The page-context identity comparison above cannot safely use a selector
+  // across a shadow boundary. Count within the collapse root is the scoped ID
+  // guarantee; locator equality supplies the remaining identity check.
+  if (!resolved) {
+    return { status: 'inconclusive', message: `${collapse} aria-controls target ${JSON.stringify(panelId)} could not be resolved in its root` };
+  }
+  if (resolved.count !== 1) {
+    return { status: 'fail', message: `${collapse} aria-controls target ${JSON.stringify(panelId)} resolved to ${resolved.count} elements in its root, not one scoped panel` };
+  }
+  const same = await sameElementByIdInRoot(page, collapse, contract.panel, panelId);
+  if (!same) return { status: 'fail', message: `${collapse} aria-controls resolves to a different panel than ${contract.panel}` };
+  const visible = await isVisible(page, contract.panel);
+  if (visible !== expectedOpen) {
+    return { status: 'fail', message: `${contract.panel} was ${visible ? 'visible' : 'hidden'} while aria-expanded was ${JSON.stringify(expanded)}` };
+  }
+  return undefined;
+}
+
+async function waitForCollapseState(
+  page: Page,
+  contract: SectionNavigationContract,
+  expectedOpen: boolean,
+): Promise<ContractProblem | undefined> {
+  const deadline = Date.now() + SCENARIO_OBSERVATION_TIMEOUT_MS;
+  let last: ContractProblem | undefined;
+  for (;;) {
+    last = await assertCollapseState(page, contract, expectedOpen);
+    if (!last) return undefined;
+    if (Date.now() >= deadline) return last;
+    await page.waitForTimeout(50);
+  }
+}
+
+async function sameElement(page: Page, left: string, right: string): Promise<boolean> {
+  const a = await page.locator(left).elementHandle();
+  const b = await page.locator(right).elementHandle();
+  try {
+    return !!a && !!b && (await a.evaluate((el, other) => el === other, b));
+  } catch {
+    return false;
+  } finally {
+    await a?.dispose();
+    await b?.dispose();
+  }
+}
+
+async function sameElementByIdInRoot(page: Page, trigger: string, panel: string, id: string): Promise<boolean> {
+  const panelHandle = await page.locator(panel).elementHandle();
+  try {
+    return !!panelHandle && (await page.locator(trigger).first().evaluate((el, args) => {
+      const root = el.getRootNode() as Document | ShadowRoot;
+      return root.querySelector(`[id="${CSS.escape(args.id)}"]`) === args.panel;
+    }, { id, panel: panelHandle }));
+  } catch {
+    return false;
+  } finally {
+    await panelHandle?.dispose();
+  }
+}
+
+async function readAccessibleSingle(
+  session: PageSession,
+  selector: string,
+): Promise<{ readonly node: NonNullable<Awaited<ReturnType<typeof readAccessibleNodes>>['nodes'][number]['node']> } | { readonly problem: ContractProblem }> {
+  const result = await readAccessibleNodes(session, selector);
+  if (result.matched !== 1) {
+    return { problem: { status: 'inconclusive', message: `${selector} matched ${result.matched} accessible-node candidate(s)` } };
+  }
+  const read = result.nodes[0];
+  if (!read || read.retargeted || !read.node) {
+    return { problem: { status: 'inconclusive', message: `${selector} could not be read as its own accessible node` } };
+  }
+  return { node: read.node };
+}
+
+async function verifyDialogCancellation(
+  session: PageSession,
+  id: string,
+  contract: DialogCancellationContract,
+  reset: () => Promise<void>,
+): Promise<AssertionOutcome> {
+  try {
+    await reset();
+  } catch (err) {
+    return undecided(id, `could not reset before dialog cancellation (${shortError(err)})`);
+  }
+  for (const selector of [contract.invoker, contract.data, contract.navigation]) {
+    const count = await session.page.locator(selector).count().catch(() => -1);
+    if (count !== 1) return undecided(id, `${selector} matched ${count < 0 ? 'an unobservable number of' : count} elements`);
+  }
+  const initialDialogCount = await session.page.locator(contract.dialog).count().catch(() => -1);
+  if (initialDialogCount < 0) return undecided(id, `could not query ${contract.dialog} before opening it`);
+  if (initialDialogCount > 1) {
+    return failed(id, `${contract.dialog} has one dialog instance when opened`, `found ${initialDialogCount} dialog candidates before opening`, [contract.dialog]);
+  }
+  if (initialDialogCount === 1 && (await isVisible(session.page, contract.dialog))) {
+    return failed(id, `${contract.dialog} starts closed before cancellation is measured`, 'dialog was already visible before its declared invoker was activated', [contract.dialog]);
+  }
+  const dataBefore = await observableSnapshot(session.page, contract.data);
+  const navigationBefore = await observableSnapshot(session.page, contract.navigation);
+  if (dataBefore === undefined || navigationBefore === undefined) {
+    return undecided(id, 'the declared data or navigation state could not be observed before opening the dialog');
+  }
+  const urlBefore = session.page.url();
+  const open = await tryClick(session.page, contract.invoker);
+  if (open) return undecided(id, `could not click ${contract.invoker} (${open})`);
+  const opened = await waitForDialogOpened(session.page, contract.dialog);
+  if (opened) return dialogProblem(id, contract, opened);
+  if (!(await waitForFocusInside(session.page, contract.dialog))) {
+    return failed(id, `opening ${contract.dialog} moves focus into it`, await describeActiveElement(session.page), [contract.dialog]);
+  }
+  await session.page.keyboard.press('Escape');
+  if (!(await waitForDismissed(session.page, contract.dialog))) {
+    return failed(id, `${contract.dialog} closes on Escape`, 'dialog remained visible after Escape', [contract.dialog]);
+  }
+  if (session.page.url() !== urlBefore) {
+    return failed(id, 'Escape cancellation preserves the exact URL', `URL changed from ${urlBefore} to ${session.page.url()}`);
+  }
+  const dataAfter = await observableSnapshot(session.page, contract.data);
+  const navigationAfter = await observableSnapshot(session.page, contract.navigation);
+  if (dataAfter === undefined || navigationAfter === undefined) {
+    return undecided(id, 'the declared data or navigation state could not be observed after Escape');
+  }
+  if (dataAfter !== dataBefore) return failed(id, 'Escape cancellation preserves observable data', 'declared data state changed', [contract.data]);
+  if (navigationAfter !== navigationBefore) return failed(id, 'Escape cancellation preserves observable navigation', 'declared navigation state changed', [contract.navigation]);
+  if (!(await waitForFocus(session.page, contract.invoker))) {
+    return failed(id, `focus returns to ${contract.invoker} after cancellation`, await describeActiveElement(session.page), [contract.invoker]);
+  }
+  const reopen = await tryClick(session.page, contract.invoker);
+  if (reopen) return undecided(id, `could not reopen ${contract.dialog} (${reopen})`);
+  const reopened = await waitForDialogOpened(session.page, contract.dialog);
+  if (reopened) return dialogProblem(id, contract, reopened);
+  if (!(await waitForFocusInside(session.page, contract.dialog))) {
+    return failed(id, 'the dialog reopens with focus inside it after cancellation', await describeActiveElement(session.page), [contract.dialog]);
+  }
+  const dataReopened = await observableSnapshot(session.page, contract.data);
+  if (dataReopened !== dataBefore) return failed(id, 'reopening preserves cancelled data', 'declared data state changed on reopen', [contract.data]);
+  await session.page.keyboard.press('Escape');
+  if (!(await waitForDismissed(session.page, contract.dialog)) || !(await waitForFocus(session.page, contract.invoker))) {
+    return failed(id, 'the reopened dialog cancels and restores focus again', await describeActiveElement(session.page), [contract.dialog, contract.invoker]);
+  }
+  if (session.page.url() !== urlBefore) {
+    return failed(id, 'the reopened dialog cancellation preserves the exact URL', `URL changed from ${urlBefore} to ${session.page.url()}`);
+  }
+  const dataAfterSecondCancel = await observableSnapshot(session.page, contract.data);
+  const navigationAfterSecondCancel = await observableSnapshot(session.page, contract.navigation);
+  if (dataAfterSecondCancel === undefined || navigationAfterSecondCancel === undefined) {
+    return undecided(id, 'the declared data or navigation state could not be observed after the reopened dialog was cancelled');
+  }
+  if (dataAfterSecondCancel !== dataBefore) {
+    return failed(id, 'the reopened dialog cancellation preserves observable data', 'declared data state changed after the second Escape', [contract.data]);
+  }
+  if (navigationAfterSecondCancel !== navigationBefore) {
+    return failed(id, 'the reopened dialog cancellation preserves observable navigation', 'declared navigation state changed after the second Escape', [contract.navigation]);
+  }
+  return passed(id, 'Escape cancelled the dialog, preserved data and navigation, restored focus, and reopened safely');
+}
+
+function dialogProblem(
+  id: string,
+  contract: DialogCancellationContract,
+  problem: ContractProblem,
+): AssertionOutcome {
+  return problem.status === 'inconclusive'
+    ? undecided(id, problem.message)
+    : failed(id, `${contract.invoker} opens exactly one visible ${contract.dialog}`, problem.message, [contract.invoker, contract.dialog]);
+}
+
+async function waitForDialogOpened(page: Page, selector: string): Promise<ContractProblem | undefined> {
+  const deadline = Date.now() + SCENARIO_OBSERVATION_TIMEOUT_MS;
+  let count = -1;
+  for (;;) {
+    count = await page.locator(selector).count().catch(() => -1);
+    if (count < 0) return { status: 'inconclusive', message: `could not query ${selector} after its invoker was activated` };
+    if (count > 1) return { status: 'fail', message: `${selector} matched ${count} visible-or-hidden dialog candidates after opening` };
+    if (count === 1 && (await isVisible(page, selector))) return undefined;
+    if (Date.now() >= deadline) {
+      return { status: 'fail', message: count === 0 ? `${selector} was never mounted by its invoker` : `${selector} did not become visible` };
+    }
+    await page.waitForTimeout(50);
+  }
+}
+
+async function waitForFocusInside(page: Page, selector: string): Promise<boolean> {
+  const deadline = Date.now() + SCENARIO_OBSERVATION_TIMEOUT_MS;
+  for (;;) {
+    if (await isInside(page, selector)) return true;
+    if (Date.now() >= deadline) return false;
+    await page.waitForTimeout(50);
+  }
+}
+
+async function observableSnapshot(page: Page, selector: string): Promise<string | undefined> {
+  return page
+    .locator(selector)
+    .first()
+    .evaluate((element) => {
+      if (element instanceof HTMLInputElement) return JSON.stringify({ type: 'input', value: element.value, checked: element.checked });
+      if (element instanceof HTMLTextAreaElement) return JSON.stringify({ type: 'textarea', value: element.value });
+      if (element instanceof HTMLSelectElement) {
+        return JSON.stringify({
+          type: 'select',
+          value: element.value,
+          selectedIndex: element.selectedIndex,
+          selectedValues: Array.from(element.selectedOptions, (option) => option.value),
+        });
+      }
+      const descendants = Array.from(element.querySelectorAll('input, textarea, select, [contenteditable="true"]')).map((control) => {
+        if (control instanceof HTMLInputElement) return { type: 'input', value: control.value, checked: control.checked };
+        if (control instanceof HTMLTextAreaElement) return { type: 'textarea', value: control.value };
+        if (control instanceof HTMLSelectElement) {
+          return {
+            type: 'select',
+            value: control.value,
+            selectedIndex: control.selectedIndex,
+            selectedValues: Array.from(control.selectedOptions, (option) => option.value),
+          };
+        }
+        return { type: 'contenteditable', text: control.textContent ?? '' };
+      });
+      const navigationStates = [element, ...Array.from(element.querySelectorAll('*'))]
+        .filter((node) => node.hasAttribute('href') || node.hasAttribute('aria-current') || node.hasAttribute('aria-selected'))
+        .map((node) => ({
+          type: node.tagName.toLowerCase(),
+          href: node.getAttribute('href'),
+          ariaCurrent: node.getAttribute('aria-current'),
+          ariaSelected: node.getAttribute('aria-selected'),
+        }));
+      return JSON.stringify({ type: element.tagName.toLowerCase(), text: element.textContent ?? '', descendants, navigationStates });
+    })
+    .catch(() => undefined);
+}
+
+function shortError(err: unknown): string {
+  return err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err);
 }
 
 type FailedSubmitContract =

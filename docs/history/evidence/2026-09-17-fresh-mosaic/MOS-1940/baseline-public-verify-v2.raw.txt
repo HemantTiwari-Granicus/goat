@@ -1,0 +1,139 @@
+captured_at_utc=2026-09-17T09:03:40Z
+baseline_ref=bf402e0e7c023d0a5e1a820635d3337e3c7c5f96 worktree=/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1940-baseline
+command=pnpm exec wcag verify --spec compiled-spec-v2.json --engine chromium --json
+{
+  "verdict": "FAIL",
+  "specId": "c054aa928c29f5804277512426b39468",
+  "verifierVersion": "oracle-64a7382a375b",
+  "target": [
+    {
+      "assertionId": "escape-parent",
+      "status": "fail",
+      "expected": "Escape keeps [data-testid=\"mos:MainMenu:flyout\"] open and restores the declared parent controls",
+      "actual": "round 1: [data-testid=\"mos:MainMenu:flyout\"] disappeared after Escape",
+      "nodes": [
+        {
+          "selector": "[data-testid=\"mos:MainMenu:flyout\"]"
+        },
+        {
+          "selector": "[data-testid=\"mos:MainMenu:flyoutTitle\"]"
+        },
+        {
+          "selector": "[data-testid=\"mos:MainMenu:flyout\"] > div > ul > li:first-child > button"
+        }
+      ]
+    }
+  ],
+  "regression": {
+    "measured": false,
+    "newViolations": [],
+    "axTreeDiff": [],
+    "visualDiff": [],
+    "unitTests": "skipped",
+    "unresolvedIncomplete": [],
+    "baselineLimitations": []
+  },
+  "gates": {
+    "G1": {
+      "gate": "G1",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G2a": {
+      "gate": "G2a",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G2b": {
+      "gate": "G2b",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G8": {
+      "gate": "G8",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G7": {
+      "gate": "G7",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G4": {
+      "gate": "G4",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G6": {
+      "gate": "G6",
+      "status": "fail",
+      "assertions": [
+        {
+          "assertionId": "escape-parent",
+          "status": "fail",
+          "expected": "Escape keeps [data-testid=\"mos:MainMenu:flyout\"] open and restores the declared parent controls",
+          "actual": "round 1: [data-testid=\"mos:MainMenu:flyout\"] disappeared after Escape",
+          "nodes": [
+            {
+              "selector": "[data-testid=\"mos:MainMenu:flyout\"]"
+            },
+            {
+              "selector": "[data-testid=\"mos:MainMenu:flyoutTitle\"]"
+            },
+            {
+              "selector": "[data-testid=\"mos:MainMenu:flyout\"] > div > ul > li:first-child > button"
+            }
+          ]
+        }
+      ],
+      "durationMs": 715
+    },
+    "G3": {
+      "gate": "G3",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    }
+  },
+  "reasons": [
+    "assertion escape-parent failed: expected \"Escape keeps [data-testid=\\\"mos:MainMenu:flyout\\\"] open and restores the declared parent controls\", got \"round 1: [data-testid=\\\"mos:MainMenu:flyout\\\"] disappeared after Escape\""
+  ],
+  "durationMs": 716,
+  "scope": "narrow-verification",
+  "acceptance": {
+    "disposition": "PARTIAL",
+    "ready": false,
+    "manifestId": null,
+    "reasons": [
+      "required acceptance manifest missing or malformed: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+    ]
+  }
+}
+exit_code=1

@@ -1,3 +1,4 @@
+import { calculateAcceptance, freezeAcceptanceManifest, freezeAcceptanceTrust, readAcceptanceHarnessIdentity, withReadinessSetup, type AcceptanceInput, type AcceptanceDecision, type AcceptanceTrust } from '@wcag-bot/assertion-spec';
 /**
  * The five operations, as plain functions.
  *
@@ -57,6 +58,7 @@ import {
   gateCoverageGaps,
   substrateUrl,
   verify,
+  readVerifierVersion,
   type EngineName,
   type GateCoverageGap,
   type VerifyResult,
@@ -354,7 +356,7 @@ export function compileSpec(input: CompileSpecInput): CompileSpecResult {
     if (compiled.ok) {
       // Unreachable while the two key spaces agree, and pinned by a test that
       // asserts they do. If it ever fires, the catalogue and Gate 0 have drifted.
-      return { status: 'compiled', spec: compiled.spec, specId: compiled.spec.specId };
+      return { status: 'compiled', spec: withReadinessSetup(compiled.spec), specId: withReadinessSetup(compiled.spec).specId };
     }
     return {
       status: 'refused',
@@ -374,13 +376,31 @@ export function compileSpec(input: CompileSpecInput): CompileSpecResult {
   });
 
   return compiled.ok
-    ? { status: 'compiled', spec: compiled.spec, specId: compiled.spec.specId }
+    ? { status: 'compiled', spec: withReadinessSetup(compiled.spec), specId: withReadinessSetup(compiled.spec).specId }
     : { status: 'refused', refusal: compiled.refusal, reason: compiled.reason };
 }
 
 /* ------------------------------------------------------------------------- *
  * 4. verify — run the oracle against a live substrate
  * ------------------------------------------------------------------------- */
+
+/** The same readiness calculation the driver uses; raw gate verdicts remain scoped. */
+export function acceptTask(input: AcceptanceInput, trust?: AcceptanceTrust): AcceptanceDecision {
+  const calculated = calculateAcceptance(input, trust);
+  if (trust === undefined) return calculated;
+  try {
+    const expected = readAcceptanceHarnessIdentity();
+    if (trust.expectedAcceptancePolicyHash === expected) return calculated;
+  } catch {
+    // An unavailable policy identity is deliberately treated as untrusted.
+  }
+  return {
+    ...calculated,
+    ready: false,
+    disposition: calculated.disposition === 'BLOCKED' ? 'BLOCKED' : 'PARTIAL',
+    reasons: [...calculated.reasons, 'acceptance policy identity differs from the trusted pin'],
+  };
+}
 
 export interface VerifySpecInput {
   readonly spec: unknown;
@@ -391,6 +411,8 @@ export interface VerifySpecInput {
 export type VerifySpecResult =
   | {
       readonly status: 'verified';
+      readonly acceptance: AcceptanceDecision;
+      readonly scope: 'narrow-verification';
       readonly result: VerifyResult;
       readonly url: string;
       readonly engine: EngineName;
@@ -477,7 +499,7 @@ export async function verifySpec(input: VerifySpecInput): Promise<VerifySpecResu
       // to measure. Declaring it keeps "nothing to check" distinct from "nobody
       // said" — the pipeline's own regression step is runTicket's, not this tool's.
       const result = await verify({ spec, run: 'unpatched', gates });
-      return { status: 'verified', result, url, engine, specIdMatches: verifySpecId(spec) };
+      return { status: 'verified', result, url, engine, specIdMatches: verifySpecId(spec), scope: 'narrow-verification', acceptance: acceptTask({}) };
     } finally {
       await session.close();
     }
@@ -500,6 +522,7 @@ export async function verifySpec(input: VerifySpecInput): Promise<VerifySpecResu
  * ------------------------------------------------------------------------- */
 
 export interface RunTicketInput {
+  readonly acceptanceManifest?: unknown;
   /** `RunnerTicket`: {key, url, title, body, wcagSc?}. Structural, by design — see below. */
   readonly ticket: AssertionSpec['ticket'] & { readonly wcagSc?: string };
   readonly substrate: Substrate;
@@ -536,11 +559,15 @@ export interface RunTicketOptions {
    * not import `@wcag-bot/ledger`. Absent means off; the CLI prints `ledger: off`.
    */
   readonly ledger?: (result: unknown) => void | Promise<void>;
+  /** Operator-owned acceptance pin, frozen before the fixer is invoked. */
+  readonly acceptanceTrust?: unknown;
 }
 
 export type RunTicketResult =
   | {
       readonly status: 'ran';
+      readonly scope: 'narrow-verification';
+      readonly acceptance: AcceptanceDecision;
       readonly specifier: string;
       readonly fixer: string;
       /**
@@ -576,6 +603,33 @@ export async function runTicket(
   input: RunTicketInput,
   opts: RunTicketOptions = {},
 ): Promise<RunTicketResult> {
+  const manifest = input.acceptanceManifest === undefined ? undefined : freezeAcceptanceManifest(input.acceptanceManifest);
+  if (manifest && manifest.ticketKey !== input.ticket.key) return { status: 'runner-error', specifier: 'acceptance-contract', reason: 'acceptance manifest ticketKey differs from the run ticket' };
+  const verifierPin = manifest ? readVerifierVersion() : null;
+  let acceptanceTrust: AcceptanceTrust | undefined;
+  if (opts.acceptanceTrust !== undefined) {
+    try {
+      acceptanceTrust = freezeAcceptanceTrust(opts.acceptanceTrust);
+    } catch (error) {
+      return {
+        status: 'runner-error',
+        specifier: 'acceptance-contract',
+        reason: `acceptance trust refused: ${error instanceof Error ? error.message : String(error)}`,
+      };
+    }
+  }
+  let policyPin: string | null = null;
+  if (manifest) {
+    try {
+      policyPin = readAcceptanceHarnessIdentity();
+    } catch (error) {
+      return {
+        status: 'runner-error',
+        specifier: 'acceptance-contract',
+        reason: `acceptance policy identity unavailable: ${error instanceof Error ? error.message : String(error)}`,
+      };
+    }
+  }
   const env = opts.env ?? process.env;
   const resolved = await resolveRunner(env);
   if (!resolved.available) {
@@ -596,9 +650,30 @@ export async function runTicket(
       opts.ledger === undefined
         ? fixer.deps
         : { ...fixer.deps, ledger: opts.ledger };
-    const result = await resolved.runner.runTicket(input, deps);
+    const result = await resolved.runner.runTicket(manifest ? { ...input, acceptanceManifest: manifest } : input, deps);
+    const evidence = (result as { acceptanceEvidence?: Omit<AcceptanceInput, 'manifest'> })?.acceptanceEvidence;
+    const calculated = acceptTask({ ...evidence, manifest }, acceptanceTrust);
+    const observedIdentity = evidence?.candidateIdentity as { verifierVersion?: unknown } | undefined;
+    const verifierChanged = verifierPin !== null && (readVerifierVersion() !== verifierPin || observedIdentity?.verifierVersion !== verifierPin);
+    const policyChanged = policyPin !== null && readAcceptanceHarnessIdentity() !== policyPin;
+    const identityChanged = verifierChanged || policyChanged;
+    const identityReasons = [
+      ...(verifierChanged ? ['verifier identity differs from the pre-fixer pin'] : []),
+      ...(policyChanged ? ['acceptance policy identity differs from the pre-fixer pin'] : []),
+    ];
+    const decision: AcceptanceDecision = identityChanged ? {
+      ...calculated, ready: false, disposition: calculated.disposition === 'BLOCKED' ? 'BLOCKED' : 'PARTIAL',
+      reasons: [...calculated.reasons, ...identityReasons],
+    } : calculated;
+    const outcome = (result as { outcome?: { kind?: string } })?.outcome?.kind;
+    const acceptance: AcceptanceDecision = outcome === 'PR-READY' ? decision : {
+      ...decision, ready: false, disposition: decision.disposition === 'BLOCKED' ? 'BLOCKED' : 'PARTIAL',
+      reasons: [...decision.reasons, `narrow pipeline did not complete: ${outcome ?? 'missing outcome'}`],
+    };
     return {
       status: 'ran',
+      scope: 'narrow-verification',
+      acceptance,
       specifier: resolved.specifier,
       fixer: fixer.specifier,
       fixerProvides: fixer.provides,
@@ -680,3 +755,5 @@ export function catalogueSummary(): readonly {
 // `sessions.ts`'s, and two star-exports of one name make it ambiguous.
 export { abstentionCodeOf };
 export type { Prediction, CompileKey, CatalogueEntry, AssertionSpec, VerifyResult, EngineName };
+
+export { readVerifierVersion } from '@wcag-bot/a11y-verify';

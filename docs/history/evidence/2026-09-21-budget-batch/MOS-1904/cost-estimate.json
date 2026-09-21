@@ -1,0 +1,15 @@
+{
+  "status": "estimated",
+  "completedTurns": 1,
+  "tokens": {
+    "input": 33332,
+    "cachedInput": 380928,
+    "cacheWrite": 0,
+    "output": 2701
+  },
+  "shortContextUsd": 0.01752616,
+  "conservativeLongContextUsd": 0.033431720000000005,
+  "model": "gpt-5.6-luna",
+  "pricingSource": "https://developers.openai.com/api/docs/pricing",
+  "basis": "API list prices; assumes standard service. Aggregate usage cannot identify per-request context regime. Not a measured subscription charge."
+}

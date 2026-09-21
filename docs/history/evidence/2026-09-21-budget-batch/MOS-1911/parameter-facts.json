@@ -1,0 +1,22 @@
+{
+  "ticketKey": "MOS-1911",
+  "candidateKey": "pattern:navigation-landmark-name",
+  "params": [
+    {
+      "name": "navigation",
+      "value": "nav",
+      "kind": "selector"
+    },
+    {
+      "name": "name",
+      "value": "Form sections",
+      "kind": "text"
+    }
+  ],
+  "provenance": {
+    "source": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-21-budget-batch/MOS-1911/selector-observation.txt",
+    "probe": "Live pristine Storybook DOM and AX observation; expected accessible name comes from the ticket/Form contract or visible checkbox label.",
+    "observedAt": "2026-09-21T13:32:50.885Z",
+    "evidenceSha256": "472429ba1f76db33676785a71b99d3808b31ce34b312e215283ef86dce1b178c"
+  }
+}

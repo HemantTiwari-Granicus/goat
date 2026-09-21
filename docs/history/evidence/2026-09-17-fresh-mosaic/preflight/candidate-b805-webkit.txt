@@ -1,0 +1,13 @@
+! specId does not match this spec's contents — it was edited after Gate 0 compiled it.
+scope: narrow-verification; task acceptance: PARTIAL
+PASS — specId 4a44686e4cdb119e70d0b75f81e23d16 (1446ms, webkit, http://127.0.0.1:10044/iframe.html?id=components-mainmenu--playground&viewMode=story)
+  G1   skipped      0 assertion(s)
+  G2a  skipped      0 assertion(s)
+  G2b  skipped      0 assertion(s)
+  G8   skipped      0 assertion(s)
+  G7   skipped      0 assertion(s)
+  G4   skipped      0 assertion(s)
+  G6   pass         1 assertion(s)
+  G3   skipped      0 assertion(s)
+  pass         escape-parent
+  · 1 assertion(s) passed; regression was NOT measured on this run — the caller declared it unpatched, so there was nothing to regress

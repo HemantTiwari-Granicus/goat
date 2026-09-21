@@ -1,0 +1,4 @@
+captured_at_utc=2026-09-17T09:00:57Z
+command=wcag compile pattern:escape-navigates-parent with measured params; stable closed-state target nav
+COMPILED — specId a7ccb59827e33c5f2c6e46e10547d00b → /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-17-fresh-mosaic/MOS-1940/compiled-spec.json
+exit_code=0

@@ -1,0 +1,31 @@
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/a11y-verify
+
+ ✓ test/adversarial-round7.test.ts (24 tests) 30550ms
+   ✓ G1 does not launder an unscannable frame into a PASS > abstains when part of the page was never scanned  29987ms
+ ✓ test/section-navigation.test.ts (34 tests) 22276ms
+   ✓ chromium complete section navigation > passes collapsed navigation with the collapse button as destination  364ms
+   ✓ chromium complete section navigation > fails when navigation reaches the other Form instance  1591ms
+   ✓ chromium complete section navigation > fails a collapsed target when navigation leaves its panel closed  1591ms
+   ✓ chromium complete section navigation > fails a custom navigation control that implements click but not keyboard activation  1659ms
+   ✓ chromium complete section navigation > allows non-field help controls before the declared first field  319ms
+   ✓ chromium complete section navigation > waits for an asynchronously rendered section destination  2422ms
+   ✓ chromium complete section navigation > allows a sibling collapse button after an independent heading before panel fields  305ms
+   ✓ webkit complete section navigation > passes collapsed navigation with the collapse button as destination  374ms
+   ✓ webkit complete section navigation > passes expanded navigation with an independent heading destination  349ms
+   ✓ webkit complete section navigation > fails when navigation reaches the other Form instance  1603ms
+   ✓ webkit complete section navigation > fails a collapsed target when navigation leaves its panel closed  1603ms
+   ✓ webkit complete section navigation > fails a custom navigation control that implements click but not keyboard activation  1712ms
+   ✓ webkit complete section navigation > allows non-field help controls before the declared first field  368ms
+   ✓ webkit complete section navigation > waits for an asynchronously rendered section destination  2491ms
+   ✓ webkit complete section navigation > allows a sibling collapse button after an independent heading before panel fields  388ms
+ ✓ test/failed-submit-focus.test.ts (15 tests) 13599ms
+   ✓ failed-submit-focuses-first-error > fails when validation exposes errors but focus stays on Save  1537ms
+   ✓ failed-submit-focuses-first-error > fails when focus lands on a later invalid field  1538ms
+   ✓ failed-submit-focuses-first-error > fails when a wrapper rather than the exact invalid field receives focus  1533ms
+   ✓ failed-submit-focuses-first-error > waits for delayed validation and focus instead of sampling once  418ms
+   ✓ failed-submit-focuses-first-error > fails when focus only visits the first error briefly and escapes  1554ms
+   ✓ failed-submit-focuses-first-error > fails rather than passing a no-error submit arm  1532ms
+   ✓ failed-submit-focuses-first-error > fails when the nominated target is hidden and therefore not eligible  1532ms
+   ✓ failed-submit-focuses-first-error > is inconclusive when orderedFields omits an earlier visible invalid field  1522ms
+   ✓ failed-submit-focuses-first-error > fails when Enter moves focus over stale invalid state without activating Save  1524ms
