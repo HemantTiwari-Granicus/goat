@@ -53,7 +53,7 @@ const patternParams: Readonly<Record<string, Readonly<Record<string, string | nu
 };
 
 const ticket = { key: 'catalogue-fixture', url: 'https://example.test/catalogue', title: 'catalogue', body: '' };
-const substrate: Substrate = { kind: 'component', harnessUrl: 'http://localhost:6006/iframe.html?id=catalogue', component: 'Catalogue', fixture: 'default' };
+const substrate = { kind: 'component', harnessUrl: 'http://localhost:6006/iframe.html?id=catalogue', component: 'Catalogue', fixture: 'default' } satisfies Substrate;
 
 function sink(): { io: Io; out: string[]; err: string[] } {
   const out: string[] = [];
