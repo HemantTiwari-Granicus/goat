@@ -1,0 +1,3 @@
+result: "{\"input\":{\"id\":\"_r_1_-0-0\",\"checked\":false,\"ariaLabel\":null,\"ariaLabelledBy\":null},\"label\":{\"for\":\"_r_1_-0-0\",\"text\":\"Dog\",\"visibleLabelText\":[{\"node\":\"SPAN\",\"text\":\"\",\"ariaHidden\":null},{\"node\":\"SPAN\",\"text\":\"Dog\",\"ariaHidden\":null}]}}"
+help[1]:
+  Run `chrome-devtools-axi snapshot` to see current page state

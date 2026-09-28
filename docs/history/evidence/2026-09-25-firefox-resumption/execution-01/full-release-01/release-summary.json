@@ -1,0 +1,228 @@
+{
+  "schemaVersion": "wcag-bot.release-check/v1",
+  "requestedScope": "full",
+  "releaseScope": "full",
+  "lanes": [
+    {
+      "name": "build",
+      "status": "pass",
+      "exitCode": 0,
+      "processGroupId": 36249,
+      "processGroupIds": [],
+      "raw": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01/raw/build.log",
+      "timeoutMs": 600000
+    },
+    {
+      "name": "source-typecheck",
+      "status": "pass",
+      "exitCode": 0,
+      "processGroupId": 36897,
+      "processGroupIds": [],
+      "raw": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01/raw/source-typecheck.log",
+      "timeoutMs": 600000
+    },
+    {
+      "name": "test-typecheck",
+      "status": "pass",
+      "exitCode": 0,
+      "processGroupId": 38195,
+      "processGroupIds": [],
+      "raw": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01/raw/test-typecheck.log",
+      "timeoutMs": 600000
+    },
+    {
+      "name": "release-contract-controls",
+      "status": "pass",
+      "exitCode": 0,
+      "processGroupId": 38238,
+      "processGroupIds": [],
+      "raw": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01/raw/release-contract-controls.log",
+      "timeoutMs": 600000
+    },
+    {
+      "name": "offline-provider-resolution",
+      "status": "pass",
+      "exitCode": 0,
+      "processGroupId": 38364,
+      "processGroupIds": [],
+      "raw": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01/raw/offline-provider-resolution.log",
+      "timeoutMs": 600000
+    },
+    {
+      "name": "offline-provider-guard",
+      "status": "pass",
+      "exitCode": 0,
+      "processGroupId": 38380,
+      "processGroupIds": [],
+      "raw": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01/raw/offline-provider-guard.log",
+      "timeoutMs": 600000
+    },
+    {
+      "name": "workspace-tests",
+      "status": "pass",
+      "exitCode": 0,
+      "processGroupId": 38389,
+      "processGroupIds": [],
+      "raw": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01/raw/workspace-tests.log",
+      "timeoutMs": 1200000
+    },
+    {
+      "name": "docs-links",
+      "status": "pass",
+      "exitCode": 0,
+      "processGroupId": 58936,
+      "processGroupIds": [],
+      "raw": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01/raw/docs-links.log",
+      "timeoutMs": 600000
+    },
+    {
+      "name": "repo-shape",
+      "status": "pass",
+      "exitCode": 0,
+      "processGroupId": 58942,
+      "processGroupIds": [],
+      "raw": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01/raw/repo-shape.log",
+      "timeoutMs": 600000
+    },
+    {
+      "name": "package-boundaries",
+      "status": "pass",
+      "exitCode": 0,
+      "processGroupId": 58948,
+      "processGroupIds": [],
+      "raw": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01/raw/package-boundaries.log",
+      "timeoutMs": 600000
+    },
+    {
+      "name": "package-boundary-controls",
+      "status": "pass",
+      "exitCode": 0,
+      "processGroupId": 58983,
+      "processGroupIds": [],
+      "raw": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01/raw/package-boundary-controls.log",
+      "timeoutMs": 600000
+    },
+    {
+      "name": "diff-check",
+      "status": "pass",
+      "exitCode": 0,
+      "processGroupId": 59000,
+      "processGroupIds": [],
+      "raw": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01/raw/diff-check.log",
+      "timeoutMs": 600000
+    },
+    {
+      "name": "phase2",
+      "status": "pass",
+      "exitCode": 0,
+      "processGroupId": 59006,
+      "processGroupIds": [],
+      "raw": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01/raw/phase2.log",
+      "timeoutMs": 600000,
+      "errors": []
+    },
+    {
+      "name": "phase4",
+      "status": "pass",
+      "exitCode": 0,
+      "processGroupId": 59019,
+      "processGroupIds": [],
+      "raw": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01/raw/phase4.log",
+      "timeoutMs": 600000,
+      "errors": []
+    },
+    {
+      "name": "phase5",
+      "status": "pass",
+      "exitCode": 0,
+      "processGroupId": 59187,
+      "processGroupIds": [],
+      "raw": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01/raw/phase5.log",
+      "timeoutMs": 600000,
+      "errors": []
+    },
+    {
+      "name": "calibrate-full",
+      "status": "pass",
+      "exitCode": 0,
+      "processGroupId": 59270,
+      "processGroupIds": [],
+      "raw": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01/raw/calibrate-full.log",
+      "timeoutMs": 600000,
+      "errors": []
+    },
+    {
+      "name": "browser-regressions",
+      "status": "pass",
+      "exitCode": 0,
+      "processGroupId": 59756,
+      "processGroupIds": [],
+      "raw": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01/raw/browser-regressions.log",
+      "timeoutMs": 600000,
+      "errors": []
+    },
+    {
+      "name": "historical-host",
+      "status": "pass",
+      "exitCode": 0,
+      "processGroupId": 60306,
+      "processGroupIds": [],
+      "raw": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01/raw/historical-host.log",
+      "timeoutMs": 1200000
+    },
+    {
+      "name": "historical-browser",
+      "status": "pass",
+      "exitCode": 0,
+      "processGroupId": 61580,
+      "processGroupIds": [],
+      "raw": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01/raw/historical-browser.log",
+      "timeoutMs": 1200000
+    }
+  ],
+  "cleanCompilerOutputs": [
+    "eval/review-ledger/dist",
+    "eval/review-ledger/tsconfig.tsbuildinfo",
+    "packages/a11y-verify/dist",
+    "packages/a11y-verify/tsconfig.tsbuildinfo",
+    "packages/acceptance/dist",
+    "packages/acceptance/tsconfig.tsbuildinfo",
+    "packages/aria-at-data/dist",
+    "packages/aria-at-data/tsconfig.tsbuildinfo",
+    "packages/assertion-spec/dist",
+    "packages/assertion-spec/tsconfig.tsbuildinfo",
+    "packages/at-vocab/dist",
+    "packages/at-vocab/tsconfig.tsbuildinfo",
+    "packages/cli/dist",
+    "packages/cli/tsconfig.tsbuildinfo",
+    "packages/codemod/dist",
+    "packages/codemod/tsconfig.tsbuildinfo",
+    "packages/dossier/dist",
+    "packages/dossier/tsconfig.tsbuildinfo",
+    "packages/driver/dist",
+    "packages/driver/tsconfig.tsbuildinfo",
+    "packages/fix-agent/dist",
+    "packages/fix-agent/tsconfig.tsbuildinfo",
+    "packages/gate0/dist",
+    "packages/gate0/tsconfig.tsbuildinfo",
+    "packages/inference/dist",
+    "packages/inference/tsconfig.tsbuildinfo",
+    "packages/jira-adapter/dist",
+    "packages/jira-adapter/tsconfig.tsbuildinfo",
+    "packages/job-report/dist",
+    "packages/job-report/tsconfig.tsbuildinfo",
+    "packages/ledger/dist",
+    "packages/ledger/tsconfig.tsbuildinfo",
+    "packages/mcp-server/dist",
+    "packages/mcp-server/tsconfig.tsbuildinfo",
+    "packages/project-profile/dist",
+    "packages/project-profile/tsconfig.tsbuildinfo",
+    "packages/runner/dist",
+    "packages/runner/tsconfig.tsbuildinfo",
+    "packages/scm-adapter/dist",
+    "packages/scm-adapter/tsconfig.tsbuildinfo",
+    "packages/skills/dist",
+    "packages/skills/tsconfig.tsbuildinfo"
+  ],
+  "ok": true
+}

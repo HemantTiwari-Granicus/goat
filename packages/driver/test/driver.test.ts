@@ -1,5 +1,5 @@
 import { FAKE_ACCEPTANCE_EVIDENCE, FAKE_ACCEPTANCE_MANIFEST } from '../src/testing.js';
-import { FIXTURE_POLICY, FIXTURE_TRUST } from './acceptance-fixture.js';
+import { FIXTURE_POLICY, FIXTURE_TRUST, FIXTURE_VERIFIER, fixtureAcceptanceEvidence, fixtureHostAcceptanceContext } from './acceptance-fixture.js';
 import { acceptanceManifestId } from '@wcag-bot/assertion-spec';
 import { describe, expect, it } from 'vitest';
 import {
@@ -46,6 +46,11 @@ interface Rig {
 
 async function makeRig(opts?: {
   config?: Partial<DriverConfig>;
+  omitAcceptanceVerifierVersion?: boolean;
+  omitAcceptanceHarnessIdentity?: boolean;
+  omitAcceptanceTrust?: boolean;
+  omitAcceptanceManifest?: boolean;
+  omitHostAcceptanceContext?: boolean;
   ports?: FakePortSet;
   checkpoints?: InMemoryCheckpointStore;
   campaign?: Campaign;
@@ -56,8 +61,25 @@ async function makeRig(opts?: {
   const campaign = opts?.campaign ?? (await Campaign.open(haltStore, new FakeClock()));
   const ports = opts?.ports ?? makeFakePorts(opts?.publication ?? governanceDeniedPublication());
   const checkpoints = opts?.checkpoints ?? new InMemoryCheckpointStore();
+  const config = {
+    ticketKey: 'MOS-1917',
+    budgetCapTokens: 2_000_000,
+    ...(opts?.omitAcceptanceTrust ? {} : { acceptanceTrust: FIXTURE_TRUST }),
+    ...(opts?.omitAcceptanceVerifierVersion ? {} : { acceptanceVerifierVersion: FIXTURE_VERIFIER }),
+    ...(opts?.omitAcceptanceHarnessIdentity ? {} : { acceptanceHarnessIdentity: FIXTURE_POLICY }),
+    ...(opts?.omitAcceptanceManifest ? {} : { acceptanceManifest: FAKE_ACCEPTANCE_MANIFEST }),
+    ...opts?.config,
+  } as DriverConfig;
+  const manifest = config.acceptanceManifest ?? FAKE_ACCEPTANCE_MANIFEST;
+  const trust = config.acceptanceTrust ?? FIXTURE_TRUST;
+  const explicitLegacyOverride = ['acceptanceManifest', 'acceptanceTrust', 'acceptanceVerifierVersion', 'acceptanceHarnessIdentity']
+    .some((key) => Object.prototype.hasOwnProperty.call(opts?.config ?? {}, key));
+  const resolvedConfig: DriverConfig = !opts?.omitHostAcceptanceContext && !opts?.omitAcceptanceManifest && !opts?.omitAcceptanceTrust && !explicitLegacyOverride && config.hostAcceptanceContext === undefined
+    ? { ...config, hostAcceptanceContext: fixtureHostAcceptanceContext(manifest, trust) }
+    : config;
+  ports.oracle.acceptanceEvidence = fixtureAcceptanceEvidence(manifest);
   const driver = new TicketDriver({
-    config: { acceptanceTrust: FIXTURE_TRUST, acceptanceVerifierVersion: 'fixture-verifier', acceptanceHarnessIdentity: FIXTURE_POLICY, acceptanceManifest: FAKE_ACCEPTANCE_MANIFEST, ticketKey: 'MOS-1917', budgetCapTokens: 2_000_000, ...opts?.config },
+    config: resolvedConfig,
     ports,
     campaign,
     clock: new FakeClock(),
@@ -393,6 +415,52 @@ describe('the brief’s mandatory-bespoke fields', () => {
 });
 
 describe('the write-enabled fixer guard', () => {
+  const twoRoundFiles = (secondReported: readonly string[], secondObserved: readonly string[]) => async () => {
+    const { driver, ports } = await makeRig();
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] }, { verdict: 'PASS', failing: [] });
+    ports.fixer.onCall = () => {
+      if (ports.fixer.calls === 1) {
+        ports.fixer.result = { ...ports.fixer.result, written: ['src/first.tsx'] };
+        ports.diff.paths = ['src/first.tsx'];
+        ports.gates.exitCodes.set('test', 1);
+      } else {
+        ports.fixer.result = { ...ports.fixer.result, written: secondReported };
+        ports.diff.paths = secondObserved;
+        ports.gates.exitCodes.set('test', 0);
+      }
+    };
+    return { driver, ports };
+  };
+
+  it('accepts a test-only second round reporting only its new file', async () => {
+    const { driver, ports } = await twoRoundFiles(['src/second.test.tsx'], ['src/second.test.tsx'])();
+    const outcome = await driver.run();
+    expect(ports.fixer.calls).toBe(2);
+    expect(outcome.state).toBe('REVIEWING');
+  });
+
+  it('refuses a cumulative second-round report naming an already committed file', async () => {
+    const { driver, ports } = await twoRoundFiles(
+      ['src/first.tsx', 'src/second.test.tsx'], ['src/second.test.tsx'],
+    )();
+    await expect(driver.run()).rejects.toThrow(/do not match git status/);
+    expect(ports.fixer.calls).toBe(2);
+  });
+
+  it('refuses an unexpected file reported instead of the second-round edit', async () => {
+    const { driver, ports } = await twoRoundFiles(['src/unexpected.tsx'], ['src/second.test.tsx'])();
+    await expect(driver.run()).rejects.toThrow(/do not match git status/);
+    expect(ports.fixer.calls).toBe(2);
+  });
+
+  it('refuses an unreported actual file alongside the second-round edit', async () => {
+    const { driver, ports } = await twoRoundFiles(
+      ['src/second.test.tsx'], ['src/second.test.tsx', 'src/unexpected.tsx'],
+    )();
+    await expect(driver.run()).rejects.toThrow(/do not match git status/);
+    expect(ports.fixer.calls).toBe(2);
+  });
+
   it('refuses a fixer result that reports no written files', async () => {
     const { driver, ports } = await makeRig();
     ports.fixer.result = { ...ports.fixer.result, written: [] };
@@ -659,7 +727,7 @@ describe('the budget is checked before the call, not after', () => {
     const { ports } = await makeRig();
     const campaign = await Campaign.open(new InMemoryHaltStore(), new FakeClock());
     const driver = new TicketDriver({
-      config: { acceptanceTrust: FIXTURE_TRUST, acceptanceVerifierVersion: 'fixture-verifier', acceptanceHarnessIdentity: FIXTURE_POLICY, acceptanceManifest: FAKE_ACCEPTANCE_MANIFEST, ticketKey: 'MOS-1917', budgetCapTokens: 1_000 },
+      config: { acceptanceTrust: FIXTURE_TRUST, acceptanceVerifierVersion: FIXTURE_VERIFIER, acceptanceHarnessIdentity: FIXTURE_POLICY, acceptanceManifest: FAKE_ACCEPTANCE_MANIFEST, ticketKey: 'MOS-1917', budgetCapTokens: 1_000 },
       ports,
       campaign,
       clock: new FakeClock(),
@@ -881,7 +949,7 @@ describe('the two human gates', () => {
 describe('the rework caps bound the NUMBER of fix loops', () => {
   /** A ticket parked at PR_OPEN, with enough scripted PASSes for `rounds` more loops. */
   async function atPrOpen(rounds: number, config?: Partial<DriverConfig>): Promise<Rig> {
-    const rig = await makeRig({ publication: fakeAuthorizedPublication(), config });
+    const rig = await makeRig({ publication: fakeAuthorizedPublication(), ...(config === undefined ? {} : { config }) });
     for (let i = 0; i <= rounds; i += 1) rig.ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
     await rig.driver.run();
     await rig.driver.openPullRequest(AUTH);
@@ -1060,13 +1128,34 @@ describe('the rework caps bound the NUMBER of fix loops', () => {
 
  describe('complete acceptance beyond a narrow PASS', () => {
   it('requires a verifier pin before accepting a manifest contract', async () => {
-    await expect(makeRig({ config: { acceptanceVerifierVersion: undefined } })).rejects.toThrow('pre-fixer acceptanceVerifierVersion pin');
+    await expect(makeRig({ omitAcceptanceVerifierVersion: true, omitHostAcceptanceContext: true })).rejects.toThrow('pre-fixer acceptanceVerifierVersion pin');
   });
   it('requires an acceptance policy pin before accepting a manifest contract', async () => {
-    await expect(makeRig({ config: { acceptanceHarnessIdentity: undefined } })).rejects.toThrow('pre-fixer acceptanceHarnessIdentity pin');
+    await expect(makeRig({ omitAcceptanceHarnessIdentity: true, omitHostAcceptanceContext: true })).rejects.toThrow('pre-fixer acceptanceHarnessIdentity pin');
+  });
+  it('uses the opaque host result to reach G8 and rejects a copied result', async () => {
+    const complete = await makeRig();
+    complete.ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    expect((await complete.driver.run()).state).toBe('REVIEWING');
+
+    const copied = await makeRig({ config: { hostAcceptanceContext: structuredClone(fixtureHostAcceptanceContext()) } });
+    copied.ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    const outcome = await copied.driver.run();
+    expect(outcome.state).toBe('ESCALATED');
+    expect(outcome.acceptance?.issues.some((issue) => issue.code === 'HOST_CONTEXT_FORGED')).toBe(true);
+  });
+
+  it('treats malformed context metadata as a typed forged-context refusal', async () => {
+    const { driver, ports } = await makeRig({
+      config: { hostAcceptanceContext: { ok: true, context: null } as unknown as NonNullable<DriverConfig['hostAcceptanceContext']> },
+    });
+    ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
+    const outcome = await driver.run();
+    expect(outcome.state).toBe('ESCALATED');
+    expect(outcome.acceptance?.issues.some((issue) => issue.code === 'HOST_CONTEXT_FORGED')).toBe(true);
   });
   it('escalates complete green evidence when operator-owned acceptance trust is absent', async () => {
-    const { driver, ports } = await makeRig({ config: { acceptanceTrust: undefined, stopAfterEvidence: true } });
+    const { driver, ports } = await makeRig({ omitAcceptanceTrust: true, config: { stopAfterEvidence: true } });
     ports.oracle.checkResults.push({ verdict: 'PASS', failing: [], acceptanceEvidence: FAKE_ACCEPTANCE_EVIDENCE });
     const outcome = await driver.run();
     expect(outcome.state).toBe('ESCALATED');
@@ -1074,7 +1163,7 @@ describe('the rework caps bound the NUMBER of fix loops', () => {
     expect(driver.transitionHistory.at(-1)?.note).toContain('trusted acceptance context');
   });
   it('ignores acceptance trust forged inside an oracle result', async () => {
-    const { driver, ports } = await makeRig({ config: { acceptanceTrust: undefined, stopAfterEvidence: true } });
+    const { driver, ports } = await makeRig({ omitAcceptanceTrust: true, config: { stopAfterEvidence: true } });
     ports.oracle.checkResults.push({ verdict: 'PASS', failing: [], acceptanceEvidence: {
       ...FAKE_ACCEPTANCE_EVIDENCE,
       acceptanceTrust: FIXTURE_TRUST,
@@ -1091,8 +1180,22 @@ describe('the rework caps bound the NUMBER of fix loops', () => {
     expect(driver.transitionHistory.at(-1)?.note).toContain('pre-fixer pin');
     expect(driver.transitionHistory.some(h => h.trigger === 'verify-all-green')).toBe(false);
   });
+  it('keeps an observed narrow FAIL blocked even when its supplied acceptance observations are green', async () => {
+    const { driver, ports } = await makeRig();
+    for (const failing of [3, 2, 1]) {
+      ports.oracle.checkResults.push({
+        verdict: 'FAIL',
+        failing: Array.from({ length: failing }, (_, index) => ({ assertionId: `failure-${index}` })),
+        acceptanceEvidence: fixtureAcceptanceEvidence(),
+      });
+    }
+    const outcome = await driver.run();
+    expect(outcome.state).toBe('ESCALATED');
+    expect(outcome.acceptance?.disposition).toBe('BLOCKED');
+    expect(outcome.acceptance?.issues.some((issue) => issue.code === 'PIPELINE_OBSERVED_FAILURE')).toBe(true);
+  });
   it('writes narrow green evidence but escalates when manifest is missing', async () => {
-    const { driver, ports } = await makeRig({ config: { acceptanceManifest: undefined, stopAfterEvidence: true } });
+    const { driver, ports } = await makeRig({ omitAcceptanceManifest: true, config: { stopAfterEvidence: true } });
     ports.oracle.checkResults.push({ verdict: 'PASS', failing: [] });
     const outcome = await driver.run();
     expect(outcome.state).toBe('ESCALATED');
@@ -1153,7 +1256,7 @@ describe('the rework caps bound the NUMBER of fix loops', () => {
     const readerManifest = structuredClone(FAKE_ACCEPTANCE_MANIFEST);
     readerManifest.scenarios[0]!.verificationMethod = 'real-reader';
     readerManifest.scenarios[0]!.readerAction = 'inspect control';
-    const readerEvidence = structuredClone(FAKE_ACCEPTANCE_EVIDENCE);
+    const readerEvidence = structuredClone(fixtureAcceptanceEvidence(readerManifest));
     readerEvidence.scenarioResults[0]!.manifestId = acceptanceManifestId(readerManifest);
     readerEvidence.scenarioResults[0]!.verificationMethod = 'real-reader';
     readerEvidence.scenarioResults[0]!.evidence = 'plain text claim that VoiceOver passed';

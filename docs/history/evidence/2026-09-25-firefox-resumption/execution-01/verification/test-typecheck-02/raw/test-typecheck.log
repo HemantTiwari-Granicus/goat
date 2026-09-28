@@ -1,0 +1,27 @@
+$ node scripts/typecheck-tests.mjs
+TypeScript test files checked: 190
+JavaScript test/eval files excluded by policy: 24
+  eval/brief-lint/test/check-brief.test.mjs
+  eval/brief-lint/test/lint-redesign.test.mjs
+  eval/diff-hygiene/test/artifacts.test.mjs
+  eval/diff-hygiene/test/comments.test.mjs
+  eval/diff-hygiene/test/deprecations.test.mjs
+  eval/diff-hygiene/test/hop.test.mjs
+  eval/diff-hygiene/test/line-endings.test.mjs
+  eval/fix-round/test/fix-oracle.test.mjs
+  eval/fix-round/test/fix-round.test.mjs
+  eval/mosaic/test/acceptance.test.mjs
+  eval/mosaic/test/native-voiceover.test.mjs
+  eval/mosaic/test/replay-review.test.mjs
+  eval/mosaic/test/scenarios.test.mjs
+  eval/mosaic/test/token-cost.test.mjs
+  eval/phase5/test/live-ticket-config.test.mjs
+  packages/cli/test/acceptance-parity-runner.mjs
+  packages/cli/test/scripted-acceptance.mjs
+  packages/cli/test/stub-fixer.mjs
+  packages/cli/test/stub-runner-ledger.mjs
+  packages/mcp-server/test/stub-fixer.mjs
+  packages/mcp-server/test/stub-full-fixer.mjs
+  packages/mcp-server/test/stub-runner-ledger.mjs
+  packages/mcp-server/test/stub-runner.mjs
+  packages/mcp-server/test/stub-two-factories.mjs

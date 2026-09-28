@@ -1,0 +1,50 @@
+name: reliability
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  contained-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.21.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @wcag-bot/a11y-verify exec playwright install --with-deps chromium webkit firefox
+      - name: Build, typecheck, tests, docs, boundaries, and provider guard
+        run: node scripts/release-check.mjs --ci --lane core --out-dir release-results/contained-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: contained-release
+          path: release-results/contained-${{ github.run_id }}-${{ github.run_attempt }}
+
+  browser-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.21.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @wcag-bot/a11y-verify exec playwright install --with-deps chromium webkit firefox
+      - name: Fresh contained browser qualification
+        run: node scripts/release-check.mjs --ci --lane browser --out-dir release-results/browser-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-release
+          path: release-results/browser-${{ github.run_id }}-${{ github.run_attempt }}

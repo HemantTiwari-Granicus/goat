@@ -1,0 +1,24 @@
+{
+  "command": [
+    "pnpm",
+    "exec",
+    "turbo",
+    "run",
+    "typecheck",
+    "--force",
+    "--concurrency=2"
+  ],
+  "executionContext": "Codex workspace-write sandbox",
+  "providerPolicy": "createOfflineGuardedEnvironment from scripts/release-check.mjs",
+  "processPolicy": "runReleaseLane from scripts/release-check.mjs",
+  "startedAt": "2026-09-25T10:12:47.108Z",
+  "finishedAt": "2026-09-25T10:12:59.963Z",
+  "elapsedMs": 12855,
+  "name": "source-typecheck",
+  "status": "pass",
+  "exitCode": 0,
+  "processGroupId": 34607,
+  "processGroupIds": [],
+  "raw": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-25-firefox-resumption/execution-01/verification/source-typecheck-02/raw/source-typecheck.log",
+  "timeoutMs": 600000
+}

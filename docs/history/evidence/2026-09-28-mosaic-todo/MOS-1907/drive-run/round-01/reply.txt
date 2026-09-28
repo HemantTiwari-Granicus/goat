@@ -1,0 +1,12 @@
+The remaining DataView repair is in the working tree. Reorder and selection headers now have visually hidden names, and the Playwright data cell locator uses the existing 1-based column position. The earlier removal of data cell `aria-label` attributes and addition of column scope remain in place.
+
+The source suite passed (728 tests), the ESM build succeeded, and diff hygiene passed. The edited e2e files passed lint; the full e2e lint and type checks have existing errors elsewhere. The browser oracle was not run here, and the missing frozen acceptance manifest means this ticket cannot yet be certified complete.
+
+REPORT
+story: components-dataview--playground
+args: NONE
+oracle-exit: NOTRUN
+files: packages/e2e/pages/Components/DataView/DataViewPage.ts, packages/e2e/tests/Components/DataView/DataView.spec.ts, packages/mosaic/src/__tests__/components/DataView/DataViewTHead/DataViewTHead.test.tsx, packages/mosaic/src/__tests__/components/DataView/DataViewTr/DataViewTr.test.tsx, packages/mosaic/src/components/DataView/DataViewLocales.json, packages/mosaic/src/components/DataView/DataViewTHead/DataViewTHead.tsx
+summary: Data cells repeated column names, while conditional headers lacked accessible names and the e2e locator skipped one column. This round named the conditional headers, corrected the locator index, and added focused coverage.
+siblings: DataView list table contract: DataViewTr data cells and DataViewTh column headers were fixed in the prior round; DataViewTHead reorder, select, bulk-action, and actions headers are now named or verified; DataViewDisplayList is the sole table caller, while the grid display does not render this table.
+END REPORT

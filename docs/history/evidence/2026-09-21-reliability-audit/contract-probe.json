@@ -1,0 +1,26 @@
+{
+  "note": "Contract-layer synthetic probe; no live ticket, browser, reader, or QE verdict.",
+  "completeManifestMissingDataObservation": {
+    "disposition": "PARTIAL",
+    "ready": false,
+    "manifestId": "5f6665ca409b8fc40807104778854098e214091bdfbae00835ff93f17fa4847d",
+    "reasons": [
+      "required assertion untested: Form-escape/data"
+    ]
+  },
+  "omittedRequirementAndObservation": {
+    "disposition": "READY",
+    "ready": true,
+    "manifestId": "0fa6decd6c2ec4dbf7766f52a398733a1ac904728c36c249fde1605c12e80ade",
+    "reasons": []
+  },
+  "mcpAdjudicationOfProfileBoundEvidence": {
+    "disposition": "PARTIAL",
+    "ready": false,
+    "manifestId": "0fa6decd6c2ec4dbf7766f52a398733a1ac904728c36c249fde1605c12e80ade",
+    "reasons": [
+      "acceptance policy identity differs from the trusted pin"
+    ]
+  },
+  "profileHashDiffersFromProfilelessHash": true
+}

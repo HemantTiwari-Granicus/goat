@@ -1,0 +1,50 @@
+Screen readers announce DataView table column names twice for every data cell — once from the native <th> header association and again from aria-label on the <td> — meaning a user hears e.g. "Name Name 101 Riverviews" instead of "Name 101 Riverviews".
+
+The duplication is caused by DataViewTd.tsx setting aria-label={column.label} on every <td>. When a semantic table already has <th> headers, the AT announces the header as context and then announces the cell's aria-label as the accessible name, producing the duplicate. Separately, the <th> elements in DataViewTHead.tsx lack a scope="col" attribute, which means some AT/browser combinations (NVDA+Firefox, VoiceOver+Safari) may not reliably associate headers with cells if aria-label is removed without also adding scope.
+
+The fix requires two changes together:
+1. DataViewTHead.tsx — add scope="col" to the StyledTh rendered for each column in the loop (lines 141-177).
+2. DataViewTr.tsx — remove ariaLabel={column.label} from the DataViewTd call in the column-mapping loop (line 80).
+3. DataViewTd.tsx — remove aria-label={ariaLabel} from StyledTd (line 30). Review all other call sites before removing the ariaLabel prop from DataViewTdTypes.ts; keep the prop if it is still needed on non-data cells (e.g. action cells).
+4. Update the four Playwright locators in containers/e2e-tests/pages/Components/DataView/DataViewPage.ts (lines 82-85) that use [aria-label='Title'] div etc. to select cells — replace with data-testid (DATA_VIEW_TD_INNER is already present on the inner div) or positional selectors.
+
+The empty header cells for reorder and bulk-action columns should also receive a visually-hidden label with scope="col" (e.g. "Select", "Drag to reorder") to avoid a related SC 1.3.1 advisory.
+
+Reference: DMSMVR-4572
+
+
+CURRENT REVIEW FINDINGS AND FULL ACCEPTANCE (must address all before claiming ready):
+# MOS-1907 frozen acceptance on canonical develop
+
+Story, 3 points, Ready on MOSAIC Kanban board 2183. Current canonical base:
+`d4fc3a766`. Prior Goat-authored patch `c6fe0add8` was transplanted without
+conflict as `5735cf039`; it is a starting candidate, not an accepted ticket.
+
+Required behavior across list DataView callers:
+
+1. Every data cell must retain its visible content and native table header
+   association, without a duplicate `aria-label` from the column label. The
+   DataViewTd prop must be removed only if its callers have no remaining need;
+   non-data/action cells must not silently lose a name.
+2. Every normal and conditional list column header must have `scope="col"`.
+   This includes data columns, reorder, select-all, actions, and the bulk
+   action replacement/spanning variants.
+3. Reorder and bulk/select header cells need a programmatically available
+   visually hidden label. Names must remain meaningful in normal and selected
+   states without adding visible duplicate text.
+4. The four e2e page-object cell locators must use stable data cell selectors
+   after `aria-label` removal. `getPositionOfColumn(..., true)` already returns
+   a CSS 1-based column position (first data cell is 3), so no extra +1 is
+   allowed. Preserve filtering/sorting/row-value behavior.
+5. Focused host tests should establish absent redundant data-cell attribute,
+   exact header scope and hidden names including conditional branches, and
+   e2e locator indexing. Preserve existing selection/sort behavior.
+
+Prior patch covers (1) and the scope portion of (2). It leaves the empty
+header names in (3) and has an off-by-one e2e locator in (4). MOS-1909 draft
+PR #1016 independently carries the same `scope="col"` lines; these branches
+must be reconciled after one PR merges. DOM/browser checks can establish cell
+attributes, header relationships, and selectors; native NVDA/JAWS/VoiceOver
+speech remains unobserved until exercised on platform readers.
+
+REPAIR PRIOR GOAT PATCH, CURRENT HEAD 5735cf039. Do not replace it blindly. The existing e2e `getPositionOfColumn(..., true)` is already 1-based; remove the extra +1. Add visually hidden accessible text to reorder and bulk/select column headers in both normal and bulk-action states, preserving selection controls and scope. Add meaningful focused tests for cell absence, header names/scope, and e2e column locator index. Check real callers and `DataViewTd` spread props; do not make native speech claims without observation. Report ONLY THIS ROUND changed file paths in REPORT.

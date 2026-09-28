@@ -86,6 +86,17 @@ const EVAL_SET: readonly {
     ],
   },
   {
+    key: 'pattern:checkbox-visible-label-hidden',
+    params: { root: 'label[data-testid="label-test-id"]', name: 'Dog' },
+    expected: [
+      { kind: 'dom', id: 'one-checkbox-label-root', selector: ':is(label[data-testid="label-test-id"])', expect: { count: 1 } },
+      { kind: 'dom', id: 'one-outer-label-visible', selector: ':is(label[data-testid="label-test-id"]) > span:last-child', expect: { count: 1, attributeAbsent: ['aria-hidden'] } },
+      { kind: 'dom', id: 'visible-label-hidden', selector: ':is(label[data-testid="label-test-id"]) > span:last-child > span[data-checkbox-visible-label]', expect: { count: 1, attributePresent: { 'aria-hidden': 'true' } } },
+      { kind: 'dom', id: 'checkbox-explicit-name', selector: ':is(label[data-testid="label-test-id"]) input[type="checkbox"]', expect: { count: 1, attributePresent: { 'aria-label': 'Dog' } } },
+      { kind: 'ax-node', id: 'checkbox-exposed-with-name', selector: ':is(label[data-testid="label-test-id"]) input[type="checkbox"]', expect: { role: 'checkbox', name: 'Dog' }, mustExist: true },
+    ],
+  },
+  {
     key: 'pattern:escape-navigates-parent',
     params: { invoker: '#root', childInvoker: '#parent', panel: '#flyout', parentMarker: '#parent-marker', childMarker: '#child-marker', destination: '#parent', parentText: 'Root', childText: 'Child', destinationText: 'Parent' },
     expected: [{ kind: 'behavior', id: 'escape-parent', scenario: 'escape-navigates-parent', params: { invoker: '#root', childInvoker: '#parent', panel: '#flyout', parentMarker: '#parent-marker', childMarker: '#child-marker', destination: '#parent', parentText: 'Root', childText: 'Child', destinationText: 'Parent' } }],
@@ -131,6 +142,13 @@ const EVAL_SET: readonly {
     params: { selector: '#t4209 .nutshell > div', count: 2 },
     expected: [
       { kind: 'dom', id: 'noname', selector: '#t4209 .nutshell > div', expect: { attributeAbsent: ['aria-label'], count: 2 } },
+    ],
+  },
+  {
+    key: 'pattern:table-column-header-scope',
+    params: { headers: 'table thead th', count: 3 },
+    expected: [
+      { kind: 'dom', id: 'column-header-scope', selector: 'table thead th', expect: { attributePresent: { scope: 'col' }, count: 3 } },
     ],
   },
   {
@@ -228,16 +246,17 @@ function validParams(name: string): PatternParams {
 }
 
 describe('the key space', () => {
-  it('carries exactly 23 act keys and 17 pattern keys', () => {
+  it('carries exactly 23 act keys and 19 pattern keys', () => {
     const keys = listKeys();
     expect(keys.filter((k) => k.key.startsWith('act:'))).toHaveLength(23);
-    expect(keys.filter((k) => k.key.startsWith('pattern:'))).toHaveLength(17);
-    expect(keys).toHaveLength(40);
+    expect(keys.filter((k) => k.key.startsWith('pattern:'))).toHaveLength(19);
+    expect(keys).toHaveLength(42);
   });
 
   it('names every pattern, and nothing else', () => {
     expect(listPatterns().map((p) => p.name).sort()).toEqual([
       'bypass-block-skip-link',
+      'checkbox-visible-label-hidden',
       'composite-arrow-boundary',
       'composite-arrow-traversal',
       'declared-decorative-icon-hidden',
@@ -254,6 +273,7 @@ describe('the key space', () => {
       'section-navigation-collapsed',
       'section-navigation-expanded',
       'section-navigation-static',
+      'table-column-header-scope',
     ]);
   });
 
@@ -329,9 +349,9 @@ describe('compiles — the eval set, verbatim', () => {
     expect(assertionsOf(key, params)).toEqual(expected);
   });
 
-  it('covers all seventeen patterns, so none is silently untested', () => {
-    expect(new Set(EVAL_SET.map((e) => e.key)).size).toBe(17);
-    expect(EVAL_SET).toHaveLength(17);
+  it('covers all nineteen patterns, so none is silently untested', () => {
+    expect(new Set(EVAL_SET.map((e) => e.key)).size).toBe(19);
+    expect(EVAL_SET).toHaveLength(19);
     expect(EVAL_SET.map((e) => e.key).sort()).toEqual(
       listPatterns().map((p) => `pattern:${p.name}`).sort(),
     );
@@ -351,6 +371,7 @@ describe('compiles — the eval set, verbatim', () => {
     expect(sc).toEqual({
       'navigation-landmark-name': '4.1.2',
       'declared-decorative-icon-hidden': '1.1.1',
+      'checkbox-visible-label-hidden': '4.1.2',
       'composite-arrow-traversal': '2.1.1',
       'composite-arrow-boundary': '2.4.3',
       'focus-moves-into-region-on-open': '2.4.3',
@@ -360,6 +381,7 @@ describe('compiles — the eval set, verbatim', () => {
       'escape-navigates-parent': '2.4.3',
       'bypass-block-skip-link': '2.4.1',
       'generic-wrapper-has-no-aria-label': '1.3.1',
+      'table-column-header-scope': '1.3.1',
       'pointer-activation-reaches-target': '2.1.1',
       'keyboard-focus-exposes-tooltip': '1.4.13',
       'dialog-cancellation-preserves-state': '2.4.3',
@@ -528,6 +550,21 @@ describe('refuses — params the key does not declare, and values it cannot use'
     { count: Number.POSITIVE_INFINITY, why: 'infinite' },
   ])('refuses count that is $why', ({ count }) => {
     const r = compile('pattern:generic-wrapper-has-no-aria-label', { selector: '.w', count });
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.refusal).toMatchObject({ kind: 'missing-param', param: 'count' });
+  });
+
+  it('refuses zero matched headers for the scope assertion', () => {
+    const r = compile('pattern:table-column-header-scope', { headers: 'table thead th', count: 0 });
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.refusal).toMatchObject({ kind: 'missing-param', param: 'count' });
+    expect(r.reason).toMatch(/greater than or equal to 1/);
+  });
+
+  it('refuses the scope assertion when the measured header count is missing', () => {
+    const r = compile('pattern:table-column-header-scope', { headers: 'table thead th' });
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(r.refusal).toMatchObject({ kind: 'missing-param', param: 'count' });

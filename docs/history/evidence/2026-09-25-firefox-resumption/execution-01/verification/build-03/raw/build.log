@@ -1,0 +1,53 @@
+• turbo 2.10.10
+
+   • Packages in scope: @wcag-bot/a11y-verify, @wcag-bot/acceptance, @wcag-bot/aria-at-data, @wcag-bot/assertion-spec, @wcag-bot/at-vocab, @wcag-bot/cli, @wcag-bot/codemod, @wcag-bot/dossier, @wcag-bot/driver, @wcag-bot/eval-brief-lint, @wcag-bot/eval-diff-hygiene, @wcag-bot/eval-e2e, @wcag-bot/eval-fix-agent, @wcag-bot/eval-fix-round, @wcag-bot/eval-mosaic, @wcag-bot/eval-phase2, @wcag-bot/eval-phase3, @wcag-bot/eval-phase4, @wcag-bot/eval-phase5, @wcag-bot/eval-resolve-live, @wcag-bot/eval-review-ledger, @wcag-bot/eval-skills, @wcag-bot/eval-variance, @wcag-bot/fix-agent, @wcag-bot/gate0, @wcag-bot/inference, @wcag-bot/jira-adapter, @wcag-bot/job-report, @wcag-bot/ledger, @wcag-bot/mcp-server, @wcag-bot/project-profile, @wcag-bot/runner, @wcag-bot/scm-adapter, @wcag-bot/skills
+   • Running build in 34 packages
+   • Remote caching disabled
+
+@wcag-bot/eval-review-ledger:build: cache bypass, force executing c41fe63132f0a01b
+@wcag-bot/ledger:build: cache bypass, force executing 062e3f0faec2e29f
+@wcag-bot/eval-review-ledger:build: $ tsc -p tsconfig.json
+@wcag-bot/ledger:build: $ tsc -p tsconfig.json
+@wcag-bot/dossier:build: cache bypass, force executing e764447340f67257
+@wcag-bot/job-report:build: cache bypass, force executing 7d6eec7f9d1cb27e
+@wcag-bot/dossier:build: $ tsc -p tsconfig.json
+@wcag-bot/job-report:build: $ tsc -p tsconfig.json
+@wcag-bot/at-vocab:build: cache bypass, force executing e6e0cba1b4808796
+@wcag-bot/project-profile:build: cache bypass, force executing f024c200e16ce9c0
+@wcag-bot/at-vocab:build: $ tsc -p tsconfig.json
+@wcag-bot/project-profile:build: $ tsc -p tsconfig.json
+@wcag-bot/aria-at-data:build: cache bypass, force executing 7f2a67291cbe6183
+@wcag-bot/assertion-spec:build: cache bypass, force executing bef93037329cb495
+@wcag-bot/aria-at-data:build: $ tsc -p tsconfig.json
+@wcag-bot/assertion-spec:build: $ tsc -p tsconfig.json
+@wcag-bot/gate0:build: cache bypass, force executing 22814a3463a5ece0
+@wcag-bot/gate0:build: $ tsc -p tsconfig.json
+@wcag-bot/a11y-verify:build: cache bypass, force executing e3cee3eaab1892be
+@wcag-bot/inference:build: cache bypass, force executing 6c6c0c15512dfd5c
+@wcag-bot/a11y-verify:build: $ tsc -p tsconfig.json
+@wcag-bot/inference:build: $ tsc -p tsconfig.json
+@wcag-bot/skills:build: cache bypass, force executing 551b36db898dbd07
+@wcag-bot/runner:build: cache bypass, force executing ec115f4220e7ab2f
+@wcag-bot/skills:build: $ tsc -p tsconfig.json
+@wcag-bot/runner:build: $ tsc -p tsconfig.json
+@wcag-bot/acceptance:build: cache bypass, force executing 5520afa1821301a4
+@wcag-bot/scm-adapter:build: cache bypass, force executing 7dc50f667b1ea2df
+@wcag-bot/acceptance:build: $ tsc -p tsconfig.json
+@wcag-bot/scm-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/codemod:build: cache bypass, force executing 32c4a10d41a9ae4f
+@wcag-bot/jira-adapter:build: cache bypass, force executing 8e229ac7cc31d964
+@wcag-bot/codemod:build: $ tsc -p tsconfig.json
+@wcag-bot/jira-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/mcp-server:build: cache bypass, force executing 845cb658f525646e
+@wcag-bot/driver:build: cache bypass, force executing afa0e6ca36385282
+@wcag-bot/mcp-server:build: $ tsc -p tsconfig.json
+@wcag-bot/driver:build: $ tsc -p tsconfig.json
+@wcag-bot/fix-agent:build: cache bypass, force executing 94efbe9b4dc9a25d
+@wcag-bot/fix-agent:build: $ tsc -p tsconfig.json
+@wcag-bot/cli:build: cache bypass, force executing 2384efffa8482d9b
+@wcag-bot/cli:build: $ tsc -p tsconfig.json
+
+ Tasks:    21 successful, 21 total
+Cached:    0 cached, 21 total
+  Time:    7.248s 
+

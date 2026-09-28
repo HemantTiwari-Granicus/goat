@@ -1,0 +1,128 @@
+{
+  "schemaVersion": "wcag-bot.release-instrument/v1",
+  "instrument": "phase2",
+  "cases": [
+    {
+      "id": "DMSMVR-4195:pattern:focus-moves-into-region-on-open",
+      "outcome": "SOLVED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "baseline": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "DMSMVR-4196:pattern:bypass-block-skip-link",
+      "outcome": "SOLVED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "baseline": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "DMSMVR-4209:pattern:generic-wrapper-has-no-aria-label",
+      "outcome": "SOLVED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "baseline": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "DMSMVR-4569:act:97a4e1",
+      "outcome": "SOLVED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "baseline": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "DMSMVR-4584:pattern:dialog-focus-management",
+      "outcome": "REFUSED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "baseline": "FAIL",
+        "after": null
+      }
+    },
+    {
+      "id": "DMSMVR-4913:act:97a4e1",
+      "outcome": "SOLVED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "baseline": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "DMSMVR-5055:pattern:composite-arrow-traversal",
+      "outcome": "SOLVED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "baseline": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "DMSMVR-5071:pattern:pointer-activation-reaches-target",
+      "outcome": "REFUSED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "baseline": "FAIL",
+        "after": null
+      }
+    },
+    {
+      "id": "DMSMVR-5110:pattern:composite-arrow-traversal",
+      "outcome": "SOLVED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "baseline": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "DMSMVR-5192:pattern:composite-arrow-boundary",
+      "outcome": "FIX-REFUSED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "baseline": "FAIL",
+        "after": null
+      }
+    }
+  ],
+  "denominators": {
+    "total": 10,
+    "required": 10,
+    "measured": 10,
+    "unmeasured": 0,
+    "falsePasses": 0,
+    "outcomes": {
+      "SOLVED": 7,
+      "REFUSED": 2,
+      "FIX-REFUSED": 1
+    }
+  }
+}

@@ -1,0 +1,7 @@
+MOS-1906 live classifier result with baseline parameter facts, 2026-09-28
+
+Model/provider: gpt-6-luna through Codex CLI 0.157.0 (one invocation; 17,671 input tokens, 277 output tokens; USD cost unavailable).
+Outcome: accepted abstention `abstain:no-key`; no candidate key or params were accepted. `parameterFactsApplied=false` because the model abstained.
+Facts offered: `pattern:checkbox-visible-label-hidden`, root selector `label[data-testid=label-test-id]:has(input[value=dog])`, name `Dog`; facts SHA-256 `0933902febfb73fbc31e07af09ac07a2e6ead56361de32cb3af31bcded901eff`.
+
+The model's reason: the key checks DOM attributes and checkbox name but does not prove that screen readers stop announcing text separately during browse-mode navigation. Preserve this abstention as classifier evidence. An operator selected the key only as a bounded DOM/ARIA-snapshot sub-contract, using the public compiler and frozen parameter facts. It does not represent a classifier acceptance or complete MOS-1906 resolution.

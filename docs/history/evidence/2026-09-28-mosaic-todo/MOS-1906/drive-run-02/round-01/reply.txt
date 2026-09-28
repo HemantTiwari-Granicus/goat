@@ -1,0 +1,12 @@
+The Checkbox fix is in the working tree. The visible label text now has its own marked `aria-hidden` span, while the outer label and description tooltip anchor remain outside it. A regression test covers that structure and the anchor’s `aria-describedby` link.
+
+The focused tests passed (26/26), the full source suite passed (734 passed, 18 skipped), and source typecheck, lint, ESM build, and diff hygiene passed. The browser oracle was not run here. With no frozen acceptance manifest supplied, this is a tested candidate, not a certified ticket completion.
+
+REPORT
+story: components-checkboxlist--playground
+args: NONE
+oracle-exit: NOTRUN
+files: packages/mosaic/src/components/Checkbox/Checkbox.tsx, packages/mosaic/src/components/common/StyledOptionLabel.tsx, packages/mosaic/src/__tests__/components/Checkbox/Checkbox.test.tsx
+summary: Hiding the entire Checkbox label span also hid the description tooltip anchor from its accessible path. I hid only the visible text, restored the shared outer label, and added a description regression test.
+siblings: Contract: Checkbox visible label and native input name; CheckboxList, FormFieldCheckbox, PickerPanel, and the four DataView Checkbox callers use the fixed Checkbox component; Toggle and RadioButton also use StyledOptionLabel but do not use this Checkbox naming behavior, so their labels remain unhidden.
+END REPORT

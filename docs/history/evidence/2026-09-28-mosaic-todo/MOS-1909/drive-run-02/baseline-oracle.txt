@@ -1,0 +1,24 @@
+story:   components-dataview--playground
+args:    NONE
+ref:     d4fc3a766d6f722659847575b7c1d9ae26cb3030 (both arms — this run asks only whether the defect reproduces)
+
+acceptance exit 4
+
+FIX-STILL-FAILS — baseline FAILed as expected, but the fix arm FAILs too; task acceptance BLOCKED: coverage gap: Native NVDA/JAWS/VoiceOver speech not observed; coverage gap: External Apex consumer and version uptake not verified; trusted acceptance context missing or malformed; required assertion FAIL: list-names/hasAccessibleName; required assertion FAIL: grid-names/hasAccessibleName; required assertion FAIL: list-header-scope/column-header-scope; required assertion FAIL: bulk-header-scope/column-header-scope; required project check UNSUPPORTED: mosaic-tests; non-regression INCONCLUSIVE; host acceptance trust is invalid: [
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected object, received undefined"
+  }
+]
+
+baseline arm:
+  ok:       true
+  verdict:  FAIL
+  evidence: hasAccessibleName[fail]: [object Object]
+
+fix arm:
+  ok:       true
+  verdict:  FAIL
+  evidence: hasAccessibleName[fail]: [object Object]

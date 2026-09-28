@@ -1,0 +1,115 @@
+{
+  "command": [
+    "pnpm",
+    "release:check",
+    "--",
+    "--mosaic-repo",
+    "/Users/Shared/sv-kubernetes/containers/sv-mosaic",
+    "--out-dir",
+    ".release/firefox-resumption-20260925-attempt-01"
+  ],
+  "executionContext": "approved host execution; default release environment with no ambient MOZ_APP_DATA or MOZ_LOCAL_APP_DATA override",
+  "rawOutputDirectory": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01",
+  "summary": "/Users/shrinivas.shah/goat/.release/firefox-resumption-20260925-attempt-01/release-summary.json",
+  "result": {
+    "exitCode": 0,
+    "ok": true,
+    "requestedScope": "full",
+    "releaseScope": "full",
+    "lanes": 19,
+    "allLanesPassed": true
+  },
+  "instrumentCounts": {
+    "browserRegressions": {
+      "required": 12,
+      "measured": 12,
+      "falsePasses": 0,
+      "pass": 12
+    },
+    "phase2": {
+      "required": 10,
+      "measured": 10,
+      "falsePasses": 0,
+      "solved": 7,
+      "refused": 2,
+      "fixRefused": 1
+    },
+    "phase4": {
+      "required": 48,
+      "measured": 48,
+      "falsePasses": 0,
+      "fixed": 26,
+      "oracleAbstains": 10,
+      "fixedRuleInapplicable": 8,
+      "correctlyRefused": 4
+    },
+    "phase5": {
+      "required": 10,
+      "measured": 10,
+      "falsePasses": 0,
+      "prReady": 6,
+      "regressionNotMeasured": 1,
+      "fixRefused": 3
+    },
+    "calibrateFull": {
+      "required": 319,
+      "measured": 319,
+      "falsePasses": 0
+    }
+  },
+  "historicalReplay": {
+    "host": {
+      "rows": 9,
+      "complete": true,
+      "matchesExpected": true,
+      "missing": 0,
+      "unexpected": 0,
+      "mismatches": 0
+    },
+    "browser": {
+      "rows": 36,
+      "complete": true,
+      "matchesExpected": true,
+      "missing": 0,
+      "unexpected": 0,
+      "mismatches": 0
+    }
+  },
+  "firefoxQualification": {
+    "exactEngine": "pass; final named Firefox identity control recorded in verification/exact-engine-02/result.json",
+    "tabDelivery": "pass; 57-test cross-engine matrix completed in the full workspace-test lane",
+    "isolatedSmoke": "two concurrent, disjoint automation-owned app-data/local-app-data lifecycle probes passed; see verification/firefox-isolated-01 and -02",
+    "cleanupObservation": "All 19 release lanes exited normally without timeout or forced termination. Empty processGroupIds means the wrapper captured no groups for forced cleanup; no successful-run descendant census was performed. The focused lifecycle smoke observed browser close, and managed owned-root cleanup is covered by tests."
+  },
+  "candidateIdentity": {
+    "before": "candidate-input-identity.json",
+    "after": "All four scope-manifest hashes, all six required input hashes, HEAD, and git-status digest matched the pre-release candidate exactly. Ignored build outputs are excluded by the recorded manifest method."
+  },
+  "mosaicPreservation": {
+    "path": "/Users/Shared/sv-kubernetes/containers/sv-mosaic",
+    "headAfter": "e821ba23e0d72ad61ac88fd4632573a08f3d5c50",
+    "statusAfter": [
+      " M .gitignore",
+      "?? .ignore",
+      "?? draft-pr-accessibility-review.md"
+    ],
+    "result": "Matches the captured pre-release Mosaic identity and dirty/untracked state."
+  },
+  "retainedCleanupArtifacts": {
+    "historicalHostScratch": "/private/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/goat-review-replay-fCUXZa",
+    "existsAfter": true,
+    "note": "The historical host replay records this scratch location and it remains available as raw replay evidence. It was not altered during this check."
+  },
+  "limits": [
+    "Phase5 REGRESSION-NOT-MEASURED and FIX-REFUSED outcomes are intentional measured controls; they are not release-lane failures and do not establish a product release for those tickets.",
+    "This full local release does not establish native screen-reader speech/cursor evidence or resolve the separate MOS-1940 acceptance and contrast-identity limits."
+  ],
+  "retainedSummary": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-25-firefox-resumption/execution-01/full-release-01/release-summary.json",
+  "retainedInstrumentResults": {
+    "phase2": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-25-firefox-resumption/execution-01/full-release-01/phase2/release-result.json",
+    "phase4": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-25-firefox-resumption/execution-01/full-release-01/phase4/release-result.json",
+    "phase5": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-25-firefox-resumption/execution-01/full-release-01/phase5/release-result.json",
+    "calibrate-full": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-25-firefox-resumption/execution-01/full-release-01/calibrate-full/release-result.json",
+    "browser-regressions": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-25-firefox-resumption/execution-01/full-release-01/browser-regressions/release-result.json"
+  }
+}

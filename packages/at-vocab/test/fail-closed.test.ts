@@ -70,6 +70,7 @@ function node(overrides: Partial<AxNodeFacts> & Pick<AxNodeFacts, 'role'>): AxNo
     level: null,
     posInSet: null,
     setSize: null,
+    orientation: null,
     states: [],
     selectable: false,
     focusable: false,

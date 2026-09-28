@@ -87,6 +87,7 @@ describe('skills in the fix prompt', () => {
     );
     expect(outcome.ok).toBe(true);
     if (!outcome.ok) return;
+    if (!outcome.patch.provenance) throw new Error('fixture patch has no provenance');
     expect(skillIdsFromProvenance(outcome.patch.provenance)).toEqual(['dialog-modal-focus']);
     expect(outcome.patch.provenance).toBe('model:cursor-agent+skills:dialog-modal-focus');
     expect(seen[0]).toContain('<<<SKILL');
@@ -128,6 +129,7 @@ describe('skills in the fix prompt', () => {
     );
     expect(outcome.ok).toBe(true);
     if (!outcome.ok) return;
+    if (!outcome.patch.provenance) throw new Error('fixture patch has no provenance');
     expect(outcome.patch.provenance).toBe('model:bedrock+skills:dialog-modal-focus');
     // Both halves stay independently readable: the classifier's `model:` prefix
     // and provider id on one side, the skill ids on the other.

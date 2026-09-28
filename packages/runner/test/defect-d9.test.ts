@@ -68,6 +68,7 @@ afterAll(async () => {
 const resetLive = (): void => writeFileSync(live, BROKEN_HTML);
 
 const sharedOpener = () => async () => ({ session, dispose: async () => {} });
+const summaryOf = (result: RunResult): string => 'summary' in result.outcome ? result.outcome.summary : JSON.stringify(result.outcome);
 
 const KEY = 'pattern:generic-wrapper-has-no-aria-label';
 
@@ -151,10 +152,10 @@ describe('D9 — one substrate, and the guard has nothing left to read', () => {
     // fixer that clobbered the baseline — a real oracle defect — into "inject a
     // dependency". What must change is the diagnosis: the third reading has to be on
     // the page, with the remedy, or a triager rewrites a correct fix.
-    const result = await run({ revertPatch: undefined });
+    const result = await run({});
 
     expect(result.outcome.kind).toBe('VACUOUS-PASS');
-    if (result.outcome.kind !== 'VACUOUS-PASS') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'VACUOUS-PASS') throw new Error(summaryOf(result));
 
     // Both original readings survive — this is still an oracle defect until proven otherwise.
     expect(result.outcome.action).toContain('Do not ship');
@@ -190,7 +191,7 @@ describe('D9 — one substrate, and the guard has nothing left to read', () => {
     });
 
     expect(result.outcome.kind).toBe('REVERT-FAILED');
-    if (result.outcome.kind !== 'REVERT-FAILED') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'REVERT-FAILED') throw new Error(summaryOf(result));
 
     expect(result.outcome.substrateLeft).toBe('patched');
     expect(result.outcome.reason).toContain('read-only mount');
@@ -207,7 +208,7 @@ describe('D9 — one substrate, and the guard has nothing left to read', () => {
     const result = await run({ revertPatch: () => ({ ok: true, restored: [] }) });
 
     expect(result.outcome.kind).toBe('REVERT-FAILED');
-    if (result.outcome.kind !== 'REVERT-FAILED') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'REVERT-FAILED') throw new Error(summaryOf(result));
     expect(result.outcome.reason).toContain('restored no file');
     expect(result.outcome.substrateLeft).toBe('patched');
   }, 60_000);
@@ -230,7 +231,7 @@ describe('D9 — one substrate, and the guard has nothing left to read', () => {
     });
 
     expect(result.outcome.kind).toBe('VACUOUS-PASS');
-    if (result.outcome.kind !== 'VACUOUS-PASS') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'VACUOUS-PASS') throw new Error(summaryOf(result));
 
     // And it is the *stronger* reading, so it says so and states where it left things.
     expect(result.outcome.afterRevert?.substrateLeft).toBe('reverted');
@@ -251,7 +252,7 @@ describe('D9 — one substrate, and the guard has nothing left to read', () => {
     });
 
     expect(result.outcome.kind).toBe('REVERT-FAILED');
-    if (result.outcome.kind !== 'REVERT-FAILED') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'REVERT-FAILED') throw new Error(summaryOf(result));
     expect(result.outcome.reason).toContain('threw rather than refusing');
     expect(result.outcome.reason).toContain('read-only filesystem');
     expect(result.outcome.substrateLeft).toBe('patched');
@@ -275,7 +276,7 @@ describe('D9 — one substrate, and the guard has nothing left to read', () => {
     const result = await run({ applyPatch: throwsSecondTime, revertPatch: reverter });
 
     expect(result.outcome.kind).toBe('SUBSTRATE-LEFT-REVERTED');
-    if (result.outcome.kind !== 'SUBSTRATE-LEFT-REVERTED') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'SUBSTRATE-LEFT-REVERTED') throw new Error(summaryOf(result));
     expect(result.outcome.reason).toContain('threw while re-applying');
     expect(result.outcome.vacuity.verdict).toBe('FAIL');
     expect(readFileSync(live, 'utf8')).toBe(BROKEN_HTML);
@@ -294,7 +295,7 @@ describe('D9 — one substrate, and the guard has nothing left to read', () => {
     });
 
     expect(result.outcome.kind).toBe('VACUOUS-PASS');
-    if (result.outcome.kind !== 'VACUOUS-PASS') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'VACUOUS-PASS') throw new Error(summaryOf(result));
     expect(result.outcome.action).toContain('caught up');
     expect(result.outcome.action).toContain('rebuilds on its own schedule');
 
@@ -304,7 +305,7 @@ describe('D9 — one substrate, and the guard has nothing left to read', () => {
     // rebuild against, and what to raise if it is slower.
     expect(result.outcome.action).toMatch(/re-run \d+ time\(s\) over \d+ms/);
     expect(result.outcome.action).toContain('substrateSettleMs');
-    expect(result.outcome.summary).toMatch(/after \d+ re-check\(s\)/);
+    expect(summaryOf(result)).toMatch(/after \d+ re-check\(s\)/);
   }, 60_000);
 
   it('reports SUBSTRATE-LEFT-REVERTED when the guard passed and the re-apply failed', async () => {
@@ -324,7 +325,7 @@ describe('D9 — one substrate, and the guard has nothing left to read', () => {
     const result = await run({ applyPatch: failsSecondTime, revertPatch: reverter });
 
     expect(result.outcome.kind).toBe('SUBSTRATE-LEFT-REVERTED');
-    if (result.outcome.kind !== 'SUBSTRATE-LEFT-REVERTED') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'SUBSTRATE-LEFT-REVERTED') throw new Error(summaryOf(result));
 
     expect(result.outcome.substrateLeft).toBe('reverted');
     expect(result.outcome.reason).toContain('disk full');
@@ -392,7 +393,7 @@ describe("D9 residual — waiting for the app, not for the write", () => {
     });
 
     expect(result.outcome.kind).toBe('REAPPLY-NOT-OBSERVED');
-    if (result.outcome.kind !== 'REAPPLY-NOT-OBSERVED') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'REAPPLY-NOT-OBSERVED') throw new Error(summaryOf(result));
 
     // The finding is good news and must survive: the defect DID come back once
     // the fix was off disk, so the patch is real and worth opening by hand.
@@ -464,7 +465,7 @@ describe('D9 — a reverter with no applier to undo it', () => {
     });
 
     expect(result.outcome.kind).toBe('SUBSTRATE-LEFT-REVERTED');
-    if (result.outcome.kind !== 'SUBSTRATE-LEFT-REVERTED') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'SUBSTRATE-LEFT-REVERTED') throw new Error(summaryOf(result));
 
     // The guard did its job first — this is a proven fix, not a failed one.
     expect(result.outcome.vacuity.verdict).toBe('FAIL');

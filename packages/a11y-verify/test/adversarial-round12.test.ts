@@ -16,6 +16,7 @@ import {
   type Gate,
   type GateContext,
   type PageSession,
+  type GateId,
 } from '../src/index.js';
 
 /**
@@ -60,7 +61,7 @@ afterAll(async () => {
  * ------------------------------------------------------------------------- */
 
 /** Wrap a gate so the order it actually ran in is observable. */
-function observed(gate: Gate, log: string[]): Gate {
+function observed(gate: Gate, log: GateId[]): Gate {
   return {
     ...gate,
     run: async (ctx: GateContext) => {
@@ -106,7 +107,7 @@ describe('gate order is what the declarations imply — by observation, not by r
   }
 
   it('runs every read-only gate before every mutating one, whatever order it is given', async () => {
-    const log: string[] = [];
+    const log: GateId[] = [];
     const gates = allGates().map((g) => observed(g, log));
     const readOnly = new Set(gates.filter((g) => g.mutatesPage === false).map((g) => g.id));
     const mutating = new Set(gates.filter((g) => g.mutatesPage === true).map((g) => g.id));

@@ -33,7 +33,7 @@ async function run(
       orderedFields,
     },
     ticket: { key: 'MOS-1910', url: 'https://t.example.com/MOS-1910', title: 'failed submit focus', body: '' },
-    substrate: { kind: 'component', harnessUrl: fixture, component: 'FailedSubmitFocus', fixture: 'default', setup },
+    substrate: { kind: 'component', harnessUrl: fixture, component: 'FailedSubmitFocus', fixture: 'default', setup: [...setup] },
   });
   if (!compiled.ok) throw new Error(JSON.stringify(compiled));
   const reset = async () => {

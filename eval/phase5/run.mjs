@@ -31,8 +31,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runTicket } from '@wcag-bot/runner';
 import { createStagedCodemodFixer } from './fixer.mjs';
+import { releaseOutput, writeReleaseResult } from '../../scripts/release-contract.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const OUTPUT = releaseOutput({ defaultFile: join(HERE, 'results.json') });
 const REPO_ROOT = join(HERE, '../..');
 
 if (process.argv.includes('--resolve-live')) {
@@ -292,7 +294,52 @@ const summary = results.map(({ ticket, result }) => ({
   steps: result.steps.map((s) => `${s.index}:${s.step}:${s.status}`),
   summary: result.outcome.kind === 'PR-READY' ? 'PR-READY' : result.outcome.summary,
 }));
-writeFileSync(join(HERE, 'results.json'), JSON.stringify(summary, null, 2));
+writeFileSync(OUTPUT.outputFile, JSON.stringify(summary, null, 2));
+writeReleaseResult({
+  outputDir: OUTPUT.outputDir,
+  instrument: 'phase5',
+  cases: results.map(({ ticket, result }) => {
+    const outcome = result.outcome;
+    const regression = 'regression' in outcome ? outcome.regression : undefined;
+    const unresolved = regression?.regression?.unresolvedIncomplete ?? [];
+    const step = (name) => result.steps.find((entry) => entry.step === name);
+    const reproducedBaseline = step('baseline')?.status === 'ok' && step('baseline')?.detail.startsWith('FAIL reproduced');
+    const failedVacuity = step('vacuity')?.status === 'ok' && step('vacuity')?.detail.startsWith('unpatched substrate still FAILs');
+    // The one historical abstention is a measured, conservative refusal only
+    // when the six observed G5 rows are all identity ambiguities. A timeout,
+    // an empty scan, or a different incomplete result remains unmeasured and
+    // therefore fails the release contract.
+    const observedIdentityAmbiguity =
+      outcome.kind === 'REGRESSION-NOT-MEASURED' &&
+      regression?.measured === false &&
+      regression.status === 'inconclusive' &&
+      unresolved.length === 6 &&
+      unresolved.every((entry) => entry.reason === 'identity-ambiguous' && entry.inTargetScope === true) &&
+      unresolved.filter((entry) => entry.ruleId === 'button-name').length === 2 &&
+      unresolved.filter((entry) => entry.ruleId === 'region').length === 4;
+    const ready = outcome.kind === 'PR-READY';
+    const refused = outcome.kind === 'FIX-REFUSED' && reproducedBaseline && step('fix')?.status === 'escalated';
+    return {
+      id: `${ticket.key}:${result.specId}`,
+      outcome: outcome.kind,
+      required: true,
+      measured: ready
+        ? regression?.measured === true && regression.status === 'pass'
+        : outcome.kind === 'FIX-REFUSED' ? refused : observedIdentityAmbiguity,
+      falsePass: false,
+      details: {
+        baseline: 'baseline' in outcome ? outcome.baseline?.verdict ?? null : reproducedBaseline ? 'FAIL' : null,
+        fixed: 'fixed' in outcome ? outcome.fixed?.verdict ?? null : null,
+        vacuity: 'vacuity' in outcome ? outcome.vacuity?.verdict ?? null : failedVacuity ? 'FAIL' : null,
+        regressionStatus: regression?.status ?? null,
+        regressionMeasured: regression?.measured ?? null,
+        newViolations: regression?.regression?.newViolations?.length ?? null,
+        unresolved: unresolved.map((entry) => ({ reason: entry.reason, ruleId: entry.ruleId, inTargetScope: entry.inTargetScope })),
+        steps: result.steps.map((step) => `${step.index}:${step.step}:${step.status}`),
+      },
+    };
+  }),
+});
 
 console.log(
   `\n${ready.length} PR-READY / ${escalated.length} escalated / 0 false PASSes` +

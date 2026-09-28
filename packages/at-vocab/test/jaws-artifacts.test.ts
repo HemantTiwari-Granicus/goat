@@ -262,8 +262,10 @@ describe('verbosity conveyance matches [VirtualCursorVerbosity]', () => {
   it.each([...JAWS_STRUCTURE_CONVEYANCE.entries()])('%s', (key, conveyance) => {
     const shippedKey = KEYS[key];
     expect(shippedKey, `${key} has no Default.JCF key mapped`).toBeTruthy();
+    if (!shippedKey) throw new Error(`missing mapped key for ${key}`);
     const row = snapshot.jcf.virtualCursorVerbosity.rows[shippedKey];
     expect(row, `${shippedKey} is not in the shipped file`).toBeTruthy();
+    if (!row) throw new Error(`missing shipped row for ${shippedKey}`);
 
     if (conveyance.state === 'conveyed') {
       expect(row.medium, `${key} is modelled as conveyed but is off at Medium`).toBe(true);
@@ -281,6 +283,7 @@ describe('the master verbosity matrix matches [OutputModes]', () => {
   it.each(JAWS_DROPPED_AT_ADVANCED.map((k) => [k]))('%s is off at Advanced but on at Beginner', (key) => {
     const row = snapshot.jcf.outputModes[key];
     expect(row, `${key} is not an [OutputModes] key`).toBeTruthy();
+    if (!row) throw new Error(`missing output mode row for ${key}`);
     expect(row.advanced).toBe(0);
     expect(row.beginner).toBeGreaterThan(0);
   });
@@ -288,13 +291,14 @@ describe('the master verbosity matrix matches [OutputModes]', () => {
   it.each(JAWS_NEVER_SPOKEN_AT_ANY_VERBOSITY.map((k) => [k]))('%s is off at every level', (key) => {
     const row = snapshot.jcf.outputModes[key];
     expect(row, `${key} is not an [OutputModes] key`).toBeTruthy();
+    if (!row) throw new Error(`missing output mode row for ${key}`);
     expect([row.beginner, row.intermediate, row.advanced]).toEqual([0, 0, 0]);
   });
 
   it('does not claim POSITION is dropped at Advanced', () => {
     // It ships 1|2|2 — shorter, not silent. The row that actually drops is
     // ANNOUNCE_POSITION_AND_COUNT, and conflating them was the recorded defect.
-    expect(snapshot.jcf.outputModes.POSITION.advanced).toBe(2);
+    expect(snapshot.jcf.outputModes.POSITION?.advanced).toBe(2);
     expect(JAWS_DROPPED_AT_ADVANCED).not.toContain('POSITION');
     expect(JAWS_DROPPED_AT_ADVANCED).toContain('ANNOUNCE_POSITION_AND_COUNT');
   });
@@ -320,7 +324,7 @@ describe('shipped scalar defaults', () => {
     // different sections — so this is an override across files, not a later
     // line winning within one.
     expect(snapshot.jcf.html.SayAllOnDocumentLoad).toBe('0');
-    expect(snapshot.shippedUserLayer['virtual.jsi']['Virtual Options'].SayAllOnDocumentLoad).toBe('1');
+    expect(snapshot.shippedUserLayer['virtual.jsi']?.['Virtual Options']?.SayAllOnDocumentLoad).toBe('1');
   });
 
   it('names no punctuation level or speech scheme, because none is shipped', () => {

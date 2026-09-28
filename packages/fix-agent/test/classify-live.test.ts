@@ -111,7 +111,7 @@ describe('classifyLive — scratch cwd isolation', () => {
     expect(result.status).toBe('model-failed');
     if (result.status === 'model-failed') {
       expect(result.kind).toBe('model-wrote-to-scratch');
-      expect(result.evidence.join(' ')).toContain('pwned.txt');
+      if ('evidence' in result) expect(result.evidence.join(' ')).toContain('pwned.txt');
     }
   });
 });

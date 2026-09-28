@@ -1,0 +1,299 @@
+result:
+  expand: "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations"
+  id: "1520751"
+  self: "https://jira.granicus.com/rest/api/2/issue/1520751"
+  key: MOS-1906
+  fields:
+    summary: Fix Checkbox duplicate screen reader announcement by adding aria-label to input and aria-hidden to visible label text (WCAG SC 4.1.2)
+    issuetype:
+      self: "https://jira.granicus.com/rest/api/2/issuetype/7"
+      id: "7"
+      description: Created by Jira Software - do not edit or delete. Issue type for a user story.
+      iconUrl: "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype"
+      name: Story
+      subtask: false
+      avatarId: 15005
+    description: "The Checkbox component renders a MUI FormControlLabel that wraps both the <input> and the visible label text inside a <label> element. Screen readers announce the label text twice: once as the checkbox's accessible name (derived from the <label> association) and again as a traversable text node when navigating the page in browse mode.\n\nThis causes a confusing double-announcement, for example \"Abbey Harwell, checkbox, unchecked\" followed by \"Abbey Harwell\" again, affecting any screen reader user navigating through checkbox lists such as the Assigned Users filter in Accounts.\n\nThe fix is to:\n1. Add inputProps={{ \"aria-label\": props.label }} to the StyledCheckbox in Checkbox.tsx so the <input> element carries an explicit aria-label (highest-priority accessible name source, overriding the label-derived computation).\n2. Wrap the StyledOptionLabel in <span aria-hidden=\"true\"> so the visible text is removed from the accessibility tree and not traversed separately by screen readers.\n3. Retain the <label> wrapper (StyledOptionFormControl / htmlFor) so clicking the visible text continues to toggle the checkbox.\n\nFile to change: containers/mosaic/src/components/Checkbox/Checkbox.tsx\n\nScope: This pattern affects every Checkbox rendered via CheckboxList (all multi-select filter dropdowns, checkbox-group form fields) — fixing it in Checkbox.tsx resolves all instances.\n\nReference: DMSMVR-4574"
+    comment:
+      comments[2]:
+        - self: "https://jira.granicus.com/rest/api/2/issue/1520751/comment/3293188"
+          id: "3293188"
+          author:
+            self: "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com"
+            name: shrinivas.shah@granicus.com
+            key: JIRAUSER43921
+            emailAddress: shrinivas.shah@granicus.com
+            avatarUrls:
+              "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093"
+              "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093"
+              "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093"
+              "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+            displayName: Shri GOPAL SHAH
+            active: true
+            timeZone: America/Chicago
+          body: "*Backlog refinement — 2026-08-31 — Apex WCAG blocker batch*\n\n*Sequence position:* 3 of 7 — Checkbox bundle, one branch with MOS-1904 (4 pts combined, releases two Apex tickets).\n\n*Unblocks:* Releases DMSMVR-4574 (Ready, 1 pt).\n\n*Sequencing / conflicts:* Pairs with MOS-1904 (now linked as relates to). Same branch. Verify the combined result announces the checkbox exactly once.\n\n*Acceptance criteria*\n# StyledCheckbox in Checkbox.tsx passes {{inputProps={{ \"aria-label\": props.label }}}}.\n# StyledOptionLabel is wrapped in {{<span aria-hidden=\"true\">}}.\n# The {{<label>}} wrapper is kept, so clicking the visible text still toggles the checkbox.\n# A screen reader announces the label once, not twice (currently: \"Abbey Harwell, checkbox, unchecked\" followed by \"Abbey Harwell\").\n# Regression-checked across CheckboxList — every multi-select filter dropdown and checkbox-group form field.\n\nBatch context: this ticket is one of 12 sv-mosaic tickets that block a [High] severity Apex (DMSMVR) accessibility ticket. None can be worked around on the Apex side; the fix reaches Apex only through a version bump of @simpleview/sv-mosaic (Apex currently pins 46.1.0).\nQuery the whole batch with: {{project = MOS AND labels = apex-wcag-blocker}}\nPriority raised Medium -> High to reflect the blocked Apex work. Epic: MOS-1721."
+          updateAuthor:
+            self: "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com"
+            name: shrinivas.shah@granicus.com
+            key: JIRAUSER43921
+            emailAddress: shrinivas.shah@granicus.com
+            avatarUrls:
+              "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093"
+              "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093"
+              "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093"
+              "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+            displayName: Shri GOPAL SHAH
+            active: true
+            timeZone: America/Chicago
+          created: "2026-08-31T08:41:21.773+0000"
+          updated: "2026-08-31T08:41:21.773+0000"
+        - self: "https://jira.granicus.com/rest/api/2/issue/1520751/comment/3293410"
+          id: "3293410"
+          author:
+            self: "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com"
+            name: shrinivas.shah@granicus.com
+            key: JIRAUSER43921
+            emailAddress: shrinivas.shah@granicus.com
+            avatarUrls:
+              "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093"
+              "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093"
+              "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093"
+              "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+            displayName: Shri GOPAL SHAH
+            active: true
+            timeZone: America/Chicago
+          body: "*Refinement follow-up — source verification against sv-mosaic 46.1.0*\n\nChecked against the TypeScript source at {{containers/sv-mosaic/packages/mosaic}} in the sv-kubernetes checkout (version 46.1.0, the version Apex pins). Note for anyone following the ticket body: the {{containers/mosaic/}} path quoted in some descriptions does not exist; the real root is {{containers/sv-mosaic/packages/mosaic/src}}.\n*Correction to my earlier comment.* I said this and MOS-1904 must share a branch. Verified: *they do not collide.* This ticket changes {{src/components/Checkbox/Checkbox.tsx}} (the {{StyledCheckbox}} props, lines 34-52); MOS-1904 changes {{CheckboxIcon.tsx}} and {{Checkbox.styled.ts}}. Different files — *safe to work in parallel.*\n\nStill verify the combined screen-reader output: MOS-1904 hides the icon subtree while this ticket hides the visible label text, and the two together decide whether the checkbox is announced exactly once.\n\nConfirmed as described: {{StyledCheckbox}} passes no {{inputProps}} and no {{aria-label}} today, and the {{<div>}} wrapper inside {{label}} (lines 16-26) is the same invalid-HTML structure MOS-1850 targets — coordinate if both land in the same release."
+          updateAuthor:
+            self: "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com"
+            name: shrinivas.shah@granicus.com
+            key: JIRAUSER43921
+            emailAddress: shrinivas.shah@granicus.com
+            avatarUrls:
+              "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093"
+              "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093"
+              "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093"
+              "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+            displayName: Shri GOPAL SHAH
+            active: true
+            timeZone: America/Chicago
+          created: "2026-08-31T08:48:55.653+0000"
+          updated: "2026-08-31T08:48:55.653+0000"
+      maxResults: 1000
+      total: 2
+      startAt: 0
+    issuelinks[5]:
+      - id: "1870645"
+        self: "https://jira.granicus.com/rest/api/2/issueLink/1870645"
+        outwardIssue:
+          id: "1476598"
+          key: DMSMVR-4574
+          self: "https://jira.granicus.com/rest/api/2/issue/1476598"
+          fields:
+            summary: "[High] Screen Reader - Accounts Assigned Users Filter"
+            status:
+              self: "https://jira.granicus.com/rest/api/2/status/10015"
+              description: "The work item's scope, requirements and UACs is/are defined and the work item is ready to be picked up for work in an active sprint or from the backlog."
+              iconUrl: "https://jira.granicus.com/images/icons/statuses/generic.png"
+              name: Ready
+              id: "10015"
+              statusCategory:
+                self: "https://jira.granicus.com/rest/api/2/statuscategory/2"
+                id: 2
+                key: new
+                colorName: default
+                name: To Do
+            priority:
+              self: "https://jira.granicus.com/rest/api/2/priority/4"
+              iconUrl: "https://jira.granicus.com/images/icons/priorities/medium.svg"
+              name: Medium
+              id: "4"
+            issuetype:
+              self: "https://jira.granicus.com/rest/api/2/issuetype/7"
+              id: "7"
+              description: Created by Jira Software - do not edit or delete. Issue type for a user story.
+              iconUrl: "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype"
+              name: Story
+              subtask: false
+              avatarId: 15005
+        type:
+          id: "10000"
+          name: Blocks
+          inward: is blocked by
+          outward: blocks
+          self: "https://jira.granicus.com/rest/api/2/issueLinkType/10000"
+      - id: "1870644"
+        self: "https://jira.granicus.com/rest/api/2/issueLink/1870644"
+        outwardIssue:
+          id: "1476598"
+          key: DMSMVR-4574
+          self: "https://jira.granicus.com/rest/api/2/issue/1476598"
+          fields:
+            summary: "[High] Screen Reader - Accounts Assigned Users Filter"
+            status:
+              self: "https://jira.granicus.com/rest/api/2/status/10015"
+              description: "The work item's scope, requirements and UACs is/are defined and the work item is ready to be picked up for work in an active sprint or from the backlog."
+              iconUrl: "https://jira.granicus.com/images/icons/statuses/generic.png"
+              name: Ready
+              id: "10015"
+              statusCategory:
+                self: "https://jira.granicus.com/rest/api/2/statuscategory/2"
+                id: 2
+                key: new
+                colorName: default
+                name: To Do
+            priority:
+              self: "https://jira.granicus.com/rest/api/2/priority/4"
+              iconUrl: "https://jira.granicus.com/images/icons/priorities/medium.svg"
+              name: Medium
+              id: "4"
+            issuetype:
+              self: "https://jira.granicus.com/rest/api/2/issuetype/7"
+              id: "7"
+              description: Created by Jira Software - do not edit or delete. Issue type for a user story.
+              iconUrl: "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype"
+              name: Story
+              subtask: false
+              avatarId: 15005
+        type:
+          id: "10420"
+          name: Mention
+          inward: is mentioned by
+          outward: mentions
+          self: "https://jira.granicus.com/rest/api/2/issueLinkType/10420"
+      - id: "2119116"
+        self: "https://jira.granicus.com/rest/api/2/issueLink/2119116"
+        outwardIssue:
+          id: "1471312"
+          key: MOS-1850
+          self: "https://jira.granicus.com/rest/api/2/issue/1471312"
+          fields:
+            summary: FormFieldCheckbox component has accessibility issues
+            status:
+              self: "https://jira.granicus.com/rest/api/2/status/16448"
+              description: All associated work is complete.  All reviewers have accepted the work that was done.  All that remains is to release the code to the production environment.
+              iconUrl: "https://jira.granicus.com/images/icons/statuses/generic.png"
+              name: RELEASE READY
+              id: "16448"
+              statusCategory:
+                self: "https://jira.granicus.com/rest/api/2/statuscategory/3"
+                id: 3
+                key: done
+                colorName: success
+                name: Done
+            priority:
+              self: "https://jira.granicus.com/rest/api/2/priority/3"
+              iconUrl: "https://jira.granicus.com/images/icons/priorities/high.svg"
+              name: High
+              id: "3"
+            issuetype:
+              self: "https://jira.granicus.com/rest/api/2/issuetype/7"
+              id: "7"
+              description: Created by Jira Software - do not edit or delete. Issue type for a user story.
+              iconUrl: "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype"
+              name: Story
+              subtask: false
+              avatarId: 15005
+        type:
+          id: "10420"
+          name: Mention
+          inward: is mentioned by
+          outward: mentions
+          self: "https://jira.granicus.com/rest/api/2/issueLinkType/10420"
+      - id: "1878842"
+        self: "https://jira.granicus.com/rest/api/2/issueLink/1878842"
+        inwardIssue:
+          id: "1206543"
+          key: MOS-1721
+          self: "https://jira.granicus.com/rest/api/2/issue/1206543"
+          fields:
+            summary: Improve Accessibility of Mosaic UI components
+            status:
+              self: "https://jira.granicus.com/rest/api/2/status/16447"
+              description: "The work item requires detailed information on the requirements, scope of work and UACs."
+              iconUrl: "https://jira.granicus.com/images/icons/statuses/generic.png"
+              name: DEFINITION
+              id: "16447"
+              statusCategory:
+                self: "https://jira.granicus.com/rest/api/2/statuscategory/2"
+                id: 2
+                key: new
+                colorName: default
+                name: To Do
+            priority:
+              self: "https://jira.granicus.com/rest/api/2/priority/4"
+              iconUrl: "https://jira.granicus.com/images/icons/priorities/medium.svg"
+              name: Medium
+              id: "4"
+            issuetype:
+              self: "https://jira.granicus.com/rest/api/2/issuetype/6"
+              id: "6"
+              description: Created by Jira Software - do not edit or delete. Issue type for a big user story that needs to be broken down.
+              iconUrl: "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=14997&avatarType=issuetype"
+              name: Epic
+              subtask: false
+              avatarId: 14997
+        type:
+          id: "10420"
+          name: Mention
+          inward: is mentioned by
+          outward: mentions
+          self: "https://jira.granicus.com/rest/api/2/issueLinkType/10420"
+      - id: "2119323"
+        self: "https://jira.granicus.com/rest/api/2/issueLink/2119323"
+        outwardIssue:
+          id: "1520748"
+          key: MOS-1904
+          self: "https://jira.granicus.com/rest/api/2/issue/1520748"
+          fields:
+            summary: "Add aria-hidden=\"true\" to CheckboxIcon decorative spans to fix WCAG SC 1.1.1"
+            status:
+              self: "https://jira.granicus.com/rest/api/2/status/16146"
+              description: The work item is ready for review by a lead or peer.  For SE projects this means ready for code review.
+              iconUrl: "https://jira.granicus.com/images/icons/statuses/generic.png"
+              name: Review Ready
+              id: "16146"
+              statusCategory:
+                self: "https://jira.granicus.com/rest/api/2/statuscategory/2"
+                id: 2
+                key: new
+                colorName: default
+                name: To Do
+            priority:
+              self: "https://jira.granicus.com/rest/api/2/priority/3"
+              iconUrl: "https://jira.granicus.com/images/icons/priorities/high.svg"
+              name: High
+              id: "3"
+            issuetype:
+              self: "https://jira.granicus.com/rest/api/2/issuetype/7"
+              id: "7"
+              description: Created by Jira Software - do not edit or delete. Issue type for a user story.
+              iconUrl: "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype"
+              name: Story
+              subtask: false
+              avatarId: 15005
+        type:
+          id: "10003"
+          name: Relates
+          inward: relates to
+          outward: relates to
+          self: "https://jira.granicus.com/rest/api/2/issueLinkType/10003"
+    assignee: null
+    priority:
+      self: "https://jira.granicus.com/rest/api/2/priority/3"
+      iconUrl: "https://jira.granicus.com/images/icons/priorities/high.svg"
+      name: High
+      id: "3"
+    customfield_10003: 2
+    status:
+      self: "https://jira.granicus.com/rest/api/2/status/10015"
+      description: "The work item's scope, requirements and UACs is/are defined and the work item is ready to be picked up for work in an active sprint or from the backlog."
+      iconUrl: "https://jira.granicus.com/images/icons/statuses/generic.png"
+      name: Ready
+      id: "10015"
+      statusCategory:
+        self: "https://jira.granicus.com/rest/api/2/statuscategory/2"
+        id: 2
+        key: new
+        colorName: default
+        name: To Do
+  renderedFields: null

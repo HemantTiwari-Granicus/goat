@@ -126,6 +126,8 @@ export class FakeOracle implements OracleRunner {
   baselineResult: OracleResult = { verdict: 'FAIL', failing: [{ assertionId: 'nameNotEmpty', node: 2 }] };
   /** Consumed in order. Running out is an error, not a silent repeat. */
   readonly checkResults: OracleResult[] = [];
+  /** Test rigs may replace this with observations matching a real host context. */
+  acceptanceEvidence = FAKE_ACCEPTANCE_EVIDENCE;
 
   async baseline(): Promise<OracleResult> {
     this.baselineCalls += 1;
@@ -137,7 +139,7 @@ export class FakeOracle implements OracleRunner {
     if (next === undefined) {
       throw new Error(`FakeOracle.check() called ${this.checkCalls} times but only scripted fewer results`);
     }
-    return next.verdict === 'PASS' && next.acceptanceEvidence === undefined ? { ...next, acceptanceEvidence: FAKE_ACCEPTANCE_EVIDENCE } : next;
+    return next.verdict === 'PASS' && next.acceptanceEvidence === undefined ? { ...next, acceptanceEvidence: this.acceptanceEvidence } : next;
   }
 }
 

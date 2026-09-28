@@ -1,0 +1,10 @@
+I added accessible names to all four DataView selection checkbox locations and `scope="col"` to every list header branch. The package tests, type check, lint, ESM build, and working-diff check passed. Browser and screen reader behavior remain unverified; the host oracle has not run, and no frozen acceptance manifest was supplied.
+
+REPORT
+story: components-dataview--playground
+args: showCheckboxes:true;displayList:true;displayGrid:true
+oracle-exit: NOTRUN
+files: packages/mosaic/src/components/DataView/DataViewTHead/DataViewTHead.tsx, packages/mosaic/src/components/DataView/DataViewTh/DataViewTh.tsx, packages/mosaic/src/components/DataView/DataViewTr/DataViewTr.tsx, packages/mosaic/src/components/DataView/DataViewActionsRow/DataViewActionsRow.tsx, packages/mosaic/src/components/DataView/DataViewDisplayGrid/DataViewDisplayGrid.tsx
+summary: DataView selection checkboxes lacked accessible names, and list headers lacked explicit column scope. I named the list and grid selection inputs and added scope="col" to every list header branch.
+siblings: DataView selection input names: DataViewTHead, DataViewTr, DataViewActionsRow, and DataViewDisplayGrid fixed; list header scope: DataViewTh and all direct DataViewTHead headers fixed.
+END REPORT

@@ -34,6 +34,8 @@ export interface PatternParam {
   readonly kind: PatternParamKind;
   /** Prose the classifier (Phase 3b) and a triager both read. */
   readonly description: string;
+  /** A count may require at least one match when zero would make the check vacuous. */
+  readonly minimum?: number;
 }
 
 export type PatternParamValue = string | number;
@@ -82,7 +84,11 @@ export function checkParamValue(param: PatternParam, value: unknown): string | n
       return null;
     case 'count':
       if (typeof value !== 'number') return `must be a number, got ${typeof value}`;
-      if (!Number.isInteger(value) || value < 0) return `must be a non-negative integer`;
+      if (!Number.isInteger(value) || value < (param.minimum ?? 0)) {
+        return param.minimum !== undefined
+          ? `must be an integer greater than or equal to ${param.minimum}`
+          : `must be a non-negative integer`;
+      }
       return null;
   }
 }
@@ -110,8 +116,8 @@ const sel = (params: PatternParams, name: string): string =>
   readParam(params, selector(name, '')) as string;
 
 /** Reader for a `count` param, validated on the way out. */
-const cnt = (params: PatternParams, name: string): number =>
-  readParam(params, { name, kind: 'count', description: '' }) as number;
+const cnt = (params: PatternParams, name: string, minimum?: number): number =>
+  readParam(params, { name, kind: 'count', description: '', ...(minimum === undefined ? {} : { minimum }) }) as number;
 
 
 export const PATTERNS: readonly PatternTemplate[] = [
@@ -137,6 +143,29 @@ export const PATTERNS: readonly PatternTemplate[] = [
       { kind: 'dom', id: 'one-control', selector: sel(p, 'control'), expect: { count: 1 } },
       { kind: 'ax-node', id: 'control-exposed', selector: sel(p, 'control'), expect: { role: 'checkbox', name: txt(p, 'name') }, mustExist: true },
     ],
+  },
+  {
+    name: 'checkbox-visible-label-hidden',
+    description: 'Within one explicitly identified Checkbox label root, only the marked visible-label text is aria-hidden; the outer label container remains exposed and its contained input retains its explicit accessible name and checkbox role.',
+    wcagSc: '4.1.2', level: 'A', scope: 'component',
+    params: [
+      selector('root', 'The rendered label root that contains both this Checkbox visible text and its native input'),
+      text('name', 'The expected explicit accessible name of the checkbox'),
+    ],
+    targetParam: 'root',
+    build: (p) => {
+      const root = `:is(${sel(p, 'root')})`;
+      const outerLabel = `${root} > span:last-child`;
+      const visibleLabel = `${outerLabel} > span[data-checkbox-visible-label]`;
+      const input = `${root} input[type="checkbox"]`;
+      return [
+        { kind: 'dom', id: 'one-checkbox-label-root', selector: root, expect: { count: 1 } },
+        { kind: 'dom', id: 'one-outer-label-visible', selector: outerLabel, expect: { count: 1, attributeAbsent: ['aria-hidden'] } },
+        { kind: 'dom', id: 'visible-label-hidden', selector: visibleLabel, expect: { count: 1, attributePresent: { 'aria-hidden': 'true' } } },
+        { kind: 'dom', id: 'checkbox-explicit-name', selector: input, expect: { count: 1, attributePresent: { 'aria-label': txt(p, 'name') } } },
+        { kind: 'ax-node', id: 'checkbox-exposed-with-name', selector: input, expect: { role: 'checkbox', name: txt(p, 'name') }, mustExist: true },
+      ];
+    },
   },
   // ---- composites (DMSMVR-5055, -5110, -5192) --------------------------------
   {
@@ -524,6 +553,35 @@ export const PATTERNS: readonly PatternTemplate[] = [
         id: 'noname',
         selector: sel(p, 'selector'),
         expect: { attributeAbsent: ['aria-label'], count: cnt(p, 'count') },
+      },
+    ],
+  },
+
+  // ---- table column header scope (MOS-1909) ----------------------------------
+  {
+    name: 'table-column-header-scope',
+    description:
+      'Every measured rendered table column header, including a bulk-selection header, ' +
+      'has the exact scope="col" value.',
+    wcagSc: '1.3.1',
+    level: 'A',
+    scope: 'component',
+    params: [
+      selector('headers', 'Every rendered <th> column header that must carry scope="col", including a bulk-selection header'),
+      {
+        name: 'count',
+        kind: 'count',
+        minimum: 1,
+        description: 'The positive number of matching column headers measured on the baseline page',
+      },
+    ],
+    targetParam: 'headers',
+    build: (p) => [
+      {
+        kind: 'dom',
+        id: 'column-header-scope',
+        selector: sel(p, 'headers'),
+        expect: { attributePresent: { scope: 'col' }, count: cnt(p, 'count', 1) },
       },
     ],
   },

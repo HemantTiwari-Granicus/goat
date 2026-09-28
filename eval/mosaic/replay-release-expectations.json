@@ -1,0 +1,17 @@
+{
+  "instrument": "browser-regressions",
+  "cases": [
+    { "id": "historical-host-assertion-coverage", "file": "eval/mosaic/test/replay-review.test.mjs", "title": "requires each frozen host assertion exactly once before a cell can match", "count": 1 },
+    { "id": "historical-browser-matrix-36", "file": "eval/mosaic/test/replay-review.test.mjs", "title": "requires all 36 browser cases and preserves the generic Dialog control beside its callers", "count": 1 },
+    { "id": "mos1001-section-review-defect", "file": "packages/a11y-verify/test/section-navigation.test.ts", "title": "fails the reviewed focusable heading nested inside a button", "count": 2 },
+    { "id": "mos1002-cancel-second-cycle", "file": "packages/a11y-verify/test/dialog-cancellation.test.ts", "title": "fails a handler that becomes destructive only when the reopened dialog is cancelled", "count": 2 },
+    { "id": "mos1002-caller-forwarding", "file": "packages/a11y-verify/test/dialog-caller-forwarding.test.ts", "title": "shows a generic Dialog PASS cannot conceal destructive Form, Address and Coordinates callbacks", "count": 2 },
+    { "id": "mos1908-open-destination", "file": "packages/a11y-verify/test/open-destination.test.ts", "title": "waits past the opening animation and accepts exact heading focus", "count": 1 },
+    { "id": "mos1908-candidate-defects", "file": "packages/a11y-verify/test/drawer-focus-candidates.test.ts", "title": "rejects disabled and hidden candidates while recording the initial/action/observation states", "count": 2 },
+    { "id": "mos1908-unavailable-opening", "file": "packages/a11y-verify/test/drawer-focus-candidates.test.ts", "title": "reports an unavailable opening observation as inconclusive, never as a passing candidate defect", "count": 2 },
+    { "id": "mos1908-disappearing-opening", "file": "packages/a11y-verify/test/drawer-focus-candidates.test.ts", "title": "reports a drawer that disappears during the opening observation as inconclusive", "count": 2 },
+    { "id": "mos1908-corrected-candidates", "file": "packages/a11y-verify/test/drawer-focus-candidates.test.ts", "title": "accepts the corrected eligible focus choice for each candidate filter", "count": 2 },
+    { "id": "mos1908-disappearing-scope", "file": "packages/a11y-verify/test/drawer-focus-candidates.test.ts", "title": "distinguishes a stable drawer regression scope from a drawer that disappears before the scan", "count": 2 },
+    { "id": "mos1908-reverse-order", "file": "packages/a11y-verify/test/drawer-focus-candidates.test.ts", "title": "resets every scenario and produces the same results in reverse order", "count": 1 }
+  ]
+}

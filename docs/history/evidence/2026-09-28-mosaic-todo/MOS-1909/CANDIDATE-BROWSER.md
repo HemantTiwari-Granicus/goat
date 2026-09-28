@@ -1,0 +1,9 @@
+# MOS-1909 candidate browser check after Goat round 1
+
+Candidate commit `e118d85fb5ea5c2111adbbff48f1439e8d5eb940` was clean in the dedicated worktree. The built ESM DataView files contained the new attributes. Storybook 8.6.15 served the candidate at `http://localhost:10109/iframe.html?id=components-dataview--playground&viewMode=story`; isolated Chrome DevTools session `mos1909` reopened that story after the build.
+
+The list accessibility snapshot showed `checkbox "Select all rows"` and repeated `checkbox "Select row"`. DOM inspection of the DataView list table found 26 checkbox inputs, none missing an `aria-label`, and eight rendered header cells, none missing exact `scope="col"`. This includes reorder, selection, actions, and five data headers in the initial scene.
+
+I clicked the first row checkbox. It became checked and the bulk-action controls appeared. In that conditional scene, all three visible table headers had exact `scope="col"`, including the bulk-action replacement header; the select-all input retained `Select all rows`. I switched to Grid through the visible display menu. The accessibility snapshot showed `checkbox "Select all rows"`, `checkbox "Select row" checked` for the previously selected row, and named checkboxes on later rows. DOM inspection found 26 grid checkbox inputs with only the two expected labels, one checked row, and no DataView table.
+
+This is direct DOM/accessibility-tree and interaction evidence. It does not establish actual NVDA, JAWS, or VoiceOver speech. The Goat aggregate oracle remained INCONCLUSIVE because seven contrast findings had ambiguous regression identity; the candidate's narrow name assertion passed while the pristine baseline failed. Formal acceptance still lacked the supplemental header-scope scenario and trusted caller evidence at this checkpoint.

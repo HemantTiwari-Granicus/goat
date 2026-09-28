@@ -1,0 +1,22 @@
+{
+  "capturedAt": "2026-09-25",
+  "head": "14f770f932842e1f1e288b6092614ae070a12aa0",
+  "scope": "Current tracked and untracked, non-ignored runtime inputs in packages/, scripts/, eval/, and .github/, plus root release configuration. docs/ and evidence outputs are excluded.",
+  "manifestMethod": "For each scope, lexically sort the union of `git ls-files -- <scope>` and `git ls-files --others --exclude-standard -- <scope>`, calculate SHA-256 for every file, then SHA-256 the resulting ordered sha256sum manifest. Counts are the number of files in that manifest.",
+  "scopeManifests": {
+    "packages": { "files": 1821, "sha256": "c6e87a70018eb091bc8c49f6f7496a7bb1077364871439d1fd1fc4a3081399a0" },
+    "scripts": { "files": 46, "sha256": "a5bdbe42221d1e8914a9ce9fb80558001f55e8db2d5f2aec947ee3166e2ff6ba" },
+    "eval": { "files": 254, "sha256": "fa16bfccc80600212bd7d37a67b5dccf78e2d7a41265a4165d67bd0c6903bc4e" },
+    ".github": { "files": 1, "sha256": "b27f19cef240411701f5580f2ab2b40426efbb313d311b451c206f383e312019" }
+  },
+  "requiredInputHashes": {
+    "pnpm-lock.yaml": "16c1fd896b8c6fd912ef5d2f021153a553e51745ed80ba5be58aefcdc96a12f2",
+    "package.json": "628914ad01a997c3ff4366fc055db3a7dd04a96d178d64852712147bb040fb69",
+    "turbo.json": "afec9d64d587a8078caa5aaef57d6c2766622f36980df6f16687830ee992cb8b",
+    "packages/a11y-verify/src/substrate/playwright.ts": "ee1e5e22e6edabe5448d0ec835df9419b714876e45a62497bb39dbd7b823848f",
+    "packages/a11y-verify/test/firefox-appdata.test.ts": "051b0496bd2fa4c28f28cfd4e54ee11d0a43f4315d60becd0ad1b21036a0d73a",
+    "scripts/release-check.mjs": "ab90a6d94e06e11dbaac441edc7cd665850586c6ec3f677192e877488f0516d9"
+  },
+  "gitStatusPorcelainV1Sha256": "ef5901d9f6c368dd0a6372524bce4df69536604fc3493e2f32ededd0a9dc52f6",
+  "comparisonRule": "Recalculate this same manifest after the release. Ignored build outputs are outside the input set; any change to a recorded scope manifest, required hash, HEAD, or status digest invalidates direct attribution of that release summary to this candidate."
+}

@@ -1,0 +1,3 @@
+result: "\"{\\\"selector\\\":\\\"label[data-testid=label-test-id]:has(input[value=dog])\\\",\\\"count\\\":1,\\\"rows\\\":[{\\\"text\\\":\\\"Dog\\\",\\\"lastTag\\\":\\\"SPAN\\\",\\\"lastText\\\":\\\"Dog\\\",\\\"lastAriaHidden\\\":null,\\\"containedCheckboxes\\\":1,\\\"inputAriaLabel\\\":null}]}\""
+help[1]:
+  Run `chrome-devtools-axi snapshot` to see current page state

@@ -1,0 +1,2385 @@
+{
+  "engine": {
+    "name": "axe-core",
+    "version": "4.13.0",
+    "sourceSha256": "21f1c9ce363ff394c7064446c787b99d21a7bb5332422cb6a5fda6bbfaff5be5"
+  },
+  "findings": [
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "f03db9f1140e1714",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "button-name",
+      "identity": {
+        "key": "cdb7ccdea6b897ba",
+        "nodeIdentifiable": true,
+        "descriptor": "button[type=button] (button-name)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "image-alt",
+      "identity": {
+        "key": "102c261823b55058",
+        "nodeIdentifiable": false,
+        "descriptor": "img (image-alt)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "3d7cf9e27c369643",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_c_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "456e51d4cb1c9566",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_n_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "fbab2224571db3c2",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_v_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "a1a012317d0df561",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_17_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "a86b534a36eff6ca",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_1f_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "aa5bea9870a3150a",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_1n_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "8384be4647cf2207",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_1v_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "6aada19379549277",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_27_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "d08be438305a1fbc",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_2f_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "84c6030d24e9d2c5",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_2n_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "27fde014acc6d1c9",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_2v_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "550da3e324094208",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_37_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "ac18f40aff3ff014",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_3f_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "6bdd27851883c167",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_3n_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "d7501ee051c6e021",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_3v_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "8ee30441360832e2",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_47_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "05d6ff8b1b834e0f",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_4f_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "12fc7beefd15644f",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_4n_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "ccf489ad6fba840e",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_4v_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "eea91eaee467d40f",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_57_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "7e4feb36260c1b62",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_5f_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "a1ce8981db2074ad",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_5n_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "5657735c18fb26eb",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_5v_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "2055e036e2862a85",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_67_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "d6ab40feed932bed",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_6f_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "label",
+      "identity": {
+        "key": "26f2418b8c976df6",
+        "nodeIdentifiable": true,
+        "descriptor": "input[id=_r_6n_][type=checkbox] (label)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "landmark-one-main",
+      "identity": {
+        "key": "46a224ecf67faa94",
+        "nodeIdentifiable": false,
+        "descriptor": "html (landmark-one-main)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "6b3e72b31451a0e5",
+        "nodeIdentifiable": false,
+        "descriptor": "div (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "0b02f9d3af353273",
+        "nodeIdentifiable": false,
+        "descriptor": "thead (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "1cae53f63b19f508",
+        "nodeIdentifiable": true,
+        "descriptor": "td[data-testid=mos:DataView:cellCheck] (region)"
+      },
+      "inTargetScope": false
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    },
+    {
+      "ruleId": "region",
+      "identity": {
+        "key": "fbd9de9d8c7f129f",
+        "nodeIdentifiable": false,
+        "descriptor": "td (region)"
+      },
+      "inTargetScope": true
+    }
+  ],
+  "incomplete": [
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": false,
+      "reason": "axe-incomplete"
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": false,
+      "reason": "axe-incomplete"
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": false,
+      "reason": "axe-incomplete"
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": false,
+      "reason": "axe-incomplete"
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": false,
+      "reason": "axe-incomplete"
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": false,
+      "reason": "axe-incomplete"
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "59dfcdcd58476f2d",
+        "nodeIdentifiable": false,
+        "descriptor": "div (color-contrast)"
+      },
+      "inTargetScope": false,
+      "reason": "axe-incomplete"
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "b6f1ba6da9ec2727",
+        "nodeIdentifiable": false,
+        "descriptor": "span (color-contrast)"
+      },
+      "inTargetScope": false,
+      "reason": "axe-incomplete"
+    },
+    {
+      "ruleId": "color-contrast",
+      "identity": {
+        "key": "b6f1ba6da9ec2727",
+        "nodeIdentifiable": false,
+        "descriptor": "span (color-contrast)"
+      },
+      "inTargetScope": false,
+      "reason": "axe-incomplete"
+    }
+  ],
+  "scanError": null,
+  "allIdentifiable": false,
+  "intendedScope": "tbody[data-testid=\"mos:DataView:tableBody\"] td.expandCell",
+  "coversDocument": false,
+  "scopeMatched": 125,
+  "outsideElements": 1310,
+  "totalElements": 1660
+}

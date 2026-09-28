@@ -10,8 +10,7 @@
  * Three families:
  *
  *   act:<ruleId>      23 keys, one per template in `@wcag-bot/gate0`.
- *   pattern:<name>    13 keys, the behaviour/DOM shapes Phase 3a compiles (plus
- *                      keyboard-focus-exposes-tooltip for DMSMVR-5139).
+ *   pattern:<name>    the behaviour/DOM shapes Gate 0 can compile.
  *   abstain:<code>     3 keys — **first-class answers, not an error path.**
  *
  * The third family is the load-bearing design decision. The obvious shape is a
@@ -942,7 +941,7 @@ const ACT_ENTRIES: readonly CatalogueEntry[] = [
 ];
 
 /* ------------------------------------------------------------------------- *
- * pattern:*  — 9 keys, the behaviour/DOM shapes Phase 3a compiles
+ * pattern:*  — behaviour/DOM shapes Gate 0 compiles
  * ------------------------------------------------------------------------- */
 
 const ARROW_CUES = [
@@ -1236,6 +1235,21 @@ const PATTERN_ENTRIES: readonly CatalogueEntry[] = [
     caveat: 'Never infers whether content is decorative from pixels. Only use when that judgment is explicitly provided. Checks markup and control accessibility, not whether a native reader produces redundant speech.',
   },
   {
+    key: 'pattern:checkbox-visible-label-hidden', family: 'pattern', wcagSc: '4.1.2', level: 'A',
+    asserts: 'Within one explicitly identified Checkbox label root, only the marked visible-label text is aria-hidden; the outer label remains exposed while its contained native input carries the exact explicit aria-label and remains an exposed checkbox with that accessible name.',
+    params: [
+      { name: 'root', required: true, names: 'the rendered label root in prose that contains both this Checkbox visible text and its native input — NOT a CSS selector or separate unrelated text and input selectors' },
+      { name: 'name', required: true, names: 'the expected accessible name taken from the visible Checkbox label or explicit ticket requirement' },
+    ],
+    discriminators: [
+      { against: 'act:e086e5', decidedBy: 'That rule checks only that an input has a non-empty accessible name. This key separately requires the selected visible-label surface to be hidden while the paired input keeps the exact explicit name and remains exposed.' },
+      { against: 'pattern:declared-decorative-icon-hidden', decidedBy: 'This ticket explicitly hides duplicate visible label text, not a decorative icon wrapper.' },
+    ],
+    cues: ['checkbox', 'visible label', 'label text', 'aria-hidden'],
+    requires: [['checkbox'], ['visible label', 'label text', 'visible text'], ['aria-hidden', 'hidden', 'hide', 'suppress']],
+    caveat: 'Use only when exactly one Checkbox label root is selected on the component story. Gate 0 requires exactly one root, exactly one unhidden outer label span, exactly one marked text-only child span, and exactly one contained native input, then checks exact DOM attributes and the input role/name through the ARIA snapshot gate. Compile separate specs for separate Checkbox cases. This does not establish naming relationships for other controls, reader browse-mode speech, or native assistive-technology output.',
+  },
+  {
     key: 'pattern:generic-wrapper-has-no-aria-label',
     family: 'pattern',
     wcagSc: '1.3.1',
@@ -1284,6 +1298,42 @@ const PATTERN_ENTRIES: readonly CatalogueEntry[] = [
       'patched one, which is the only non-tautological source for it. An answer that names this ' +
       'key with `selector` alone is COMPLETE; DMSMVR-4996 was lost because that answer used to ' +
       'be refused for the empty slot.',
+  },
+  {
+    key: 'pattern:table-column-header-scope',
+    family: 'pattern',
+    wcagSc: '1.3.1',
+    level: 'A',
+    asserts:
+      'Every measured rendered `<th>` column header, including a bulk-selection header, has ' +
+      'the exact `scope="col"` attribute, and the positive expected number of headers exists.',
+    params: [
+      { name: 'headers', required: true, names: 'all rendered table column headers that require scope="col", including a bulk-selection header — NOT a CSS selector' },
+      { name: 'count', required: true, probedFromSubstrate: true, names: 'the positive number of these headers measured on the pristine page (not a CSS selector); the compiled check refuses zero so an empty or wrong selector cannot pass' },
+    ],
+    discriminators: [
+      {
+        against: 'no-key:act-d0f69e-table-header-cells',
+        decidedBy:
+          'This key checks the exact DOM value `scope="col"` on a measured set of rendered ' +
+          'column headers. The ACT rule checks table-header relationships through axe, whose ' +
+          '`th-has-data-cells` result is an intentional engine gap and cannot supply this check.',
+      },
+      {
+        against: 'pattern:generic-wrapper-has-no-aria-label',
+        decidedBy: 'Column header scope is a required present value on table headers; generic-wrapper-has-no-aria-label asserts absence of aria-label on non-interactive wrappers.',
+      },
+    ],
+    cues: ['scope="col"', 'scope=col', 'column header', 'table header', '<th>', 'scope attribute'],
+    requires: [
+      ['scope="col"', 'scope=col', 'column scope'],
+      ['column header', 'table header', '<th>', 'header cell'],
+    ],
+    vetoes: ['scope="row"', 'row header'],
+    caveat:
+      'Checks only that every measured rendered column-header element carries `scope="col"` ' +
+      'and that the measured set is non-empty. It does not prove header/cell association, ' +
+      'scope for row headers, accessible names, or actual screen-reader speech.',
   },
   {
     key: 'pattern:pointer-activation-reaches-target',

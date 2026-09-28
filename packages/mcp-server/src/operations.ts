@@ -1,4 +1,5 @@
-import { calculateAcceptance, freezeAcceptanceManifest, freezeAcceptanceTrust, readAcceptanceHarnessIdentity, withReadinessSetup, type AcceptanceInput, type AcceptanceDecision, type AcceptanceTrust } from '@wcag-bot/assertion-spec';
+import { freezeAcceptanceManifest, freezeAcceptanceTrust, readAcceptanceHarnessIdentity, withReadinessSetup, type AcceptanceInput, type AcceptanceDecision, type AcceptanceTrust } from '@wcag-bot/assertion-spec';
+import { acceptWithoutHostContext, adjudicateAcceptance, capAcceptanceDecision, getTrustedAcceptanceContext, type HostAcceptanceContextResult } from '@wcag-bot/acceptance';
 /**
  * The five operations, as plain functions.
  *
@@ -384,22 +385,25 @@ export function compileSpec(input: CompileSpecInput): CompileSpecResult {
  * 4. verify — run the oracle against a live substrate
  * ------------------------------------------------------------------------- */
 
-/** The same readiness calculation the driver uses; raw gate verdicts remain scoped. */
-export function acceptTask(input: AcceptanceInput, trust?: AcceptanceTrust): AcceptanceDecision {
-  const calculated = calculateAcceptance(input, trust);
-  if (trust === undefined) return calculated;
-  try {
-    const expected = readAcceptanceHarnessIdentity();
-    if (trust.expectedAcceptancePolicyHash === expected) return calculated;
-  } catch {
-    // An unavailable policy identity is deliberately treated as untrusted.
-  }
-  return {
-    ...calculated,
-    ready: false,
-    disposition: calculated.disposition === 'BLOCKED' ? 'BLOCKED' : 'PARTIAL',
-    reasons: [...calculated.reasons, 'acceptance policy identity differs from the trusted pin'],
-  };
+/**
+ * Whole-task readiness can only come from host-owned authority. The legacy
+ * runner and one-state verifier retain their scoped calculation, explicitly
+ * capped by the shared package until an adapter has a host context.
+ */
+export function acceptTask(
+  input: AcceptanceInput,
+  trust?: AcceptanceTrust,
+): AcceptanceDecision {
+  return acceptWithoutHostContext(input, trust);
+}
+
+/** Host-configured front ends pass the opaque factory result through intact. */
+export function acceptTaskWithHostContext(
+  input: AcceptanceInput,
+  hostContext: HostAcceptanceContextResult,
+  additionalManifestClaims: readonly unknown[] = [],
+): AcceptanceDecision {
+  return adjudicateAcceptance(hostContext, input, additionalManifestClaims);
 }
 
 export interface VerifySpecInput {
@@ -561,12 +565,14 @@ export interface RunTicketOptions {
   readonly ledger?: (result: unknown) => void | Promise<void>;
   /** Operator-owned acceptance pin, frozen before the fixer is invoked. */
   readonly acceptanceTrust?: unknown;
+  /** Opaque authority created by the host, never reconstructed from tool input. */
+  readonly hostAcceptanceContext?: HostAcceptanceContextResult;
 }
 
 export type RunTicketResult =
   | {
       readonly status: 'ran';
-      readonly scope: 'narrow-verification';
+      readonly scope: 'narrow-verification' | 'whole-task-acceptance';
       readonly acceptance: AcceptanceDecision;
       readonly specifier: string;
       readonly fixer: string;
@@ -603,9 +609,19 @@ export async function runTicket(
   input: RunTicketInput,
   opts: RunTicketOptions = {},
 ): Promise<RunTicketResult> {
-  const manifest = input.acceptanceManifest === undefined ? undefined : freezeAcceptanceManifest(input.acceptanceManifest);
+  // A supplied factory result owns manifest validation, including a typed
+  // failure. Keep the raw claim only for adjudication; re-freezing it here
+  // would turn a malformed host input into a runner exception before that
+  // failure can be reported.
+  const { acceptanceManifest: rawAcceptanceManifest, ...inputWithoutManifest } = input;
+  const hostContextProvided = opts.hostAcceptanceContext !== undefined;
+  const hostContext = getTrustedAcceptanceContext(opts.hostAcceptanceContext);
+  const hostManifest = hostContext?.manifest;
+  const manifest = hostContextProvided
+    ? hostManifest
+    : rawAcceptanceManifest === undefined ? undefined : freezeAcceptanceManifest(rawAcceptanceManifest);
   if (manifest && manifest.ticketKey !== input.ticket.key) return { status: 'runner-error', specifier: 'acceptance-contract', reason: 'acceptance manifest ticketKey differs from the run ticket' };
-  const verifierPin = manifest ? readVerifierVersion() : null;
+  const verifierPin = opts.hostAcceptanceContext === undefined && manifest ? readVerifierVersion() : null;
   let acceptanceTrust: AcceptanceTrust | undefined;
   if (opts.acceptanceTrust !== undefined) {
     try {
@@ -619,7 +635,7 @@ export async function runTicket(
     }
   }
   let policyPin: string | null = null;
-  if (manifest) {
+  if (opts.hostAcceptanceContext === undefined && manifest) {
     try {
       policyPin = readAcceptanceHarnessIdentity();
     } catch (error) {
@@ -650,9 +666,22 @@ export async function runTicket(
       opts.ledger === undefined
         ? fixer.deps
         : { ...fixer.deps, ledger: opts.ledger };
-    const result = await resolved.runner.runTicket(manifest ? { ...input, acceptanceManifest: manifest } : input, deps);
-    const evidence = (result as { acceptanceEvidence?: Omit<AcceptanceInput, 'manifest'> })?.acceptanceEvidence;
-    const calculated = acceptTask({ ...evidence, manifest }, acceptanceTrust);
+    const runnerInput = manifest === undefined
+      ? inputWithoutManifest
+      : { ...inputWithoutManifest, acceptanceManifest: manifest };
+    const result = await resolved.runner.runTicket(runnerInput, deps);
+    const evidence = (result as { acceptanceEvidence?: AcceptanceInput })?.acceptanceEvidence;
+    const manifestClaims = [
+      ...(evidence !== undefined && Object.prototype.hasOwnProperty.call(evidence, 'manifest') ? [evidence.manifest] : []),
+      ...(rawAcceptanceManifest === undefined ? [] : [rawAcceptanceManifest]),
+    ];
+    const calculated = opts.hostAcceptanceContext === undefined
+      ? acceptTask({ ...evidence, manifest }, acceptanceTrust)
+      : acceptTaskWithHostContext(
+        evidence ?? {},
+        opts.hostAcceptanceContext,
+        manifestClaims,
+      );
     const observedIdentity = evidence?.candidateIdentity as { verifierVersion?: unknown } | undefined;
     const verifierChanged = verifierPin !== null && (readVerifierVersion() !== verifierPin || observedIdentity?.verifierVersion !== verifierPin);
     const policyChanged = policyPin !== null && readAcceptanceHarnessIdentity() !== policyPin;
@@ -661,18 +690,17 @@ export async function runTicket(
       ...(verifierChanged ? ['verifier identity differs from the pre-fixer pin'] : []),
       ...(policyChanged ? ['acceptance policy identity differs from the pre-fixer pin'] : []),
     ];
-    const decision: AcceptanceDecision = identityChanged ? {
-      ...calculated, ready: false, disposition: calculated.disposition === 'BLOCKED' ? 'BLOCKED' : 'PARTIAL',
-      reasons: [...calculated.reasons, ...identityReasons],
-    } : calculated;
+    const decision: AcceptanceDecision = identityChanged
+      ? capAcceptanceDecision(calculated, identityReasons.map(message => ({ code: 'HOST_CONTEXT_STALE', message })))
+      : calculated;
     const outcome = (result as { outcome?: { kind?: string } })?.outcome?.kind;
-    const acceptance: AcceptanceDecision = outcome === 'PR-READY' ? decision : {
-      ...decision, ready: false, disposition: decision.disposition === 'BLOCKED' ? 'BLOCKED' : 'PARTIAL',
-      reasons: [...decision.reasons, `narrow pipeline did not complete: ${outcome ?? 'missing outcome'}`],
-    };
+    const pipelineMessage = `narrow pipeline did not complete: ${outcome ?? 'missing outcome'}`;
+    const acceptance: AcceptanceDecision = outcome === 'PR-READY'
+      ? decision
+      : capAcceptanceDecision(decision, [{ code: 'PIPELINE_INCOMPLETE', message: pipelineMessage }]);
     return {
       status: 'ran',
-      scope: 'narrow-verification',
+      scope: hostContext === null ? 'narrow-verification' : 'whole-task-acceptance',
       acceptance,
       specifier: resolved.specifier,
       fixer: fixer.specifier,

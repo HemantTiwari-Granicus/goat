@@ -22,9 +22,14 @@ import {
   createStandardGates,
   verify,
 } from '../dist/index.js';
+import { releaseOutput, writeReleaseResult } from '../../../scripts/release-contract.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const corpus = join(here, '../../act-corpus/data');
+const OUTPUT = releaseOutput({
+  defaultFile: join(corpus, 'derived/calibration-full.json'),
+  fileName: 'calibration-full.json',
+});
 const { testcases } = JSON.parse(readFileSync(join(corpus, 'raw/testcases.json'), 'utf8'));
 
 const inScope = testcases.filter((tc) => hasTemplate(tc.ruleId));
@@ -227,10 +232,21 @@ const stable = [...results]
       ? r
       : { ...r, reasons: r.reasons.map((x) => String(x).split(ORIGIN).join('http://harness')) },
   );
-writeFileSync(
-  process.env.GATE_PARITY_OUT ?? join(corpus, 'derived/calibration-full.json'),
-  JSON.stringify(stable, null, 1),
-);
+writeFileSync(OUTPUT.outputFile, JSON.stringify(stable, null, 1));
+writeReleaseResult({
+  outputDir: OUTPUT.outputDir,
+  instrument: 'calibrate-full',
+  cases: stable.map((result) => ({
+    id: `${result.ruleId}:${result.id}`,
+    outcome: `${result.expected}:${result.verdict}`,
+    required: true,
+    measured: result.verdict !== 'ERROR' && result.verdict !== 'REFUSED',
+    // The safety denominator is the ACT cases whose maintainers say failed.
+    // A PASS there is a false PASS even if other case classes are expected to
+    // remain false failures or inconclusive.
+    falsePass: result.expected === 'failed' && result.verdict === 'PASS',
+  })),
+});
 
 // ---------- report ----------
 //
@@ -242,5 +258,5 @@ writeFileSync(
 // nobody measured.
 for (const line of formatReport(summarise(results, testcases.length))) console.log(line);
 console.log(
-  `\nwrote ${process.env.GATE_PARITY_OUT ?? 'derived/calibration-full.json'}`,
+  `\nwrote ${OUTPUT.outputFile}`,
 );

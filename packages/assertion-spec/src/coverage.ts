@@ -105,11 +105,46 @@ export interface AcceptanceInput {
   readonly projectChecks?: unknown;
   readonly nonRegression?: unknown;
 }
+export const ACCEPTANCE_ISSUE_CODES = [
+  'MANIFEST_INVALID', 'COVERAGE_GAP', 'CANDIDATE_IDENTITY_INVALID',
+  'CANDIDATE_POLICY_MISMATCH', 'TRUST_INVALID', 'TRUST_INCOMPLETE',
+  'CALLER_INVENTORY_TICKET_MISMATCH', 'CALLER_INVENTORY_CANDIDATE_MISMATCH',
+  'CALLER_INVENTORY_POLICY_MISMATCH', 'CALLER_UNCOVERED_BY_MANIFEST',
+  'MANIFEST_CALLER_ABSENT_FROM_INVENTORY', 'CALLER_INVENTORY_UNRESOLVED_EDGE',
+  'CALLER_INVENTORY_UNVERIFIABLE', 'READER_ACTION_MISSING', 'READER_TRUST_MISSING',
+  'READER_RECEIPT_MISSING', 'READER_RECEIPT_UNVERIFIABLE',
+  'READER_RECEIPT_IDENTITY_MISMATCH', 'READER_OBSERVED_FAILURE',
+  'READER_OBSERVATION_INCOMPLETE', 'READER_RAW_PHRASE_MISMATCH',
+  'READER_RAW_CURSOR_MISMATCH', 'READER_RAW_ARTIFACT_UNVERIFIABLE',
+  'SCENARIO_RESULTS_INVALID', 'SCENARIO_RESULT_DUPLICATE', 'SCENARIO_RESULT_UNKNOWN',
+  'SCENARIO_UNTESTED', 'SCENARIO_CANDIDATE_IDENTITY_MISMATCH',
+  'SCENARIO_EVIDENCE_IDENTITY_MISMATCH', 'ASSERTION_RESULT_DUPLICATE',
+  'ASSERTION_UNTESTED', 'ASSERTION_NOT_PASS', 'PROJECT_CHECKS_INVALID',
+  'PROJECT_CHECK_DUPLICATE', 'PROJECT_CHECK_UNTESTED',
+  'PROJECT_CHECK_CANDIDATE_IDENTITY_MISMATCH', 'PROJECT_CHECK_NOT_PASS',
+  'NON_REGRESSION_INVALID', 'NON_REGRESSION_IDENTITY_MISMATCH',
+  'NON_REGRESSION_NOT_PASS',
+  'HOST_CONTEXT_REQUIRED', 'HOST_CONTEXT_FORGED', 'HOST_PROFILE_INVALID',
+  'HOST_MANIFEST_INVALID', 'HOST_MANIFEST_AUTHORITY_INVALID', 'HOST_TRUST_INVALID',
+  'HOST_TRUST_INCOMPLETE', 'HOST_ARTIFACT_UNVERIFIABLE', 'HOST_POLICY_MISMATCH',
+  'HOST_VERIFIER_UNAVAILABLE', 'HOST_VERIFIER_MISMATCH', 'HOST_CANDIDATE_MISMATCH', 'HOST_MANIFEST_MISMATCH',
+  'HOST_CONTEXT_STALE', 'PIPELINE_INCOMPLETE', 'PIPELINE_OBSERVED_FAILURE',
+] as const;
+export type AcceptanceIssueCode = typeof ACCEPTANCE_ISSUE_CODES[number];
+export interface AcceptanceIssue {
+  readonly code: AcceptanceIssueCode;
+  /** Existing human-readable explanation, retained for compatibility. */
+  readonly message: string;
+  /** Stable case/scenario/assertion/check identity when one exists. */
+  readonly subject?: string;
+}
 export interface AcceptanceDecision {
   readonly disposition: 'READY' | 'PARTIAL' | 'BLOCKED';
   readonly ready: boolean;
   readonly manifestId: string | null;
   readonly reasons: readonly string[];
+  /** Machine-readable causes emitted at the calculation site. */
+  readonly issues: readonly AcceptanceIssue[];
 }
 function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
@@ -131,13 +166,22 @@ export function freezeAcceptanceManifest(raw: unknown): AcceptanceManifest {
 /** Shared task readiness. A narrow oracle PASS is separate evidence, never a default here. */
 export function calculateAcceptance(input: AcceptanceInput, trustInput?: AcceptanceTrust): AcceptanceDecision {
   const parsed = AcceptanceManifestSchema.safeParse(input.manifest);
-  if (!parsed.success) return { disposition: 'PARTIAL', ready: false, manifestId: null, reasons: [`required acceptance manifest missing or malformed: ${parsed.error.message}`] };
+  if (!parsed.success) {
+    const message = `required acceptance manifest missing or malformed: ${parsed.error.message}`;
+    return { disposition: 'PARTIAL', ready: false, manifestId: null, reasons: [message], issues: [{ code: 'MANIFEST_INVALID', message }] };
+  }
   const manifest = parsed.data;
   const manifestId = acceptanceManifestId(manifest);
-  const reasons: string[] = [...manifest.coverageGaps.map(g => `coverage gap: ${g}`)];
+  const reasons: string[] = [];
+  const issues: AcceptanceIssue[] = [];
+  const issue = (code: AcceptanceIssueCode, message: string, subject?: string): void => {
+    reasons.push(message);
+    issues.push({ code, message, ...(subject === undefined ? {} : { subject }) });
+  };
+  for (const gap of manifest.coverageGaps) issue('COVERAGE_GAP', `coverage gap: ${gap}`, gap);
   let failed = false;
   const candidate = CandidateIdentitySchema.safeParse(input.candidateIdentity);
-  if (!candidate.success) reasons.push('expected candidate source/verifier identity missing or malformed');
+  if (!candidate.success) issue('CANDIDATE_IDENTITY_INVALID', 'expected candidate source/verifier identity missing or malformed');
   const trust = AcceptanceTrustSchema.safeParse(trustInput);
   const expectedPolicyHash = trust.success ? trust.data.expectedAcceptancePolicyHash : undefined;
   const identityMatches = (identity: CandidateIdentity): boolean => candidate.success
@@ -145,11 +189,11 @@ export function calculateAcceptance(input: AcceptanceInput, trustInput?: Accepta
     && identity.verifierVersion === candidate.data.verifierVersion
     && (expectedPolicyHash === undefined || identity.acceptancePolicyHash === expectedPolicyHash);
   if (expectedPolicyHash !== undefined && (!candidate.success || candidate.data.acceptancePolicyHash !== expectedPolicyHash)) {
-    reasons.push('candidate acceptance-policy identity missing or mismatched');
+    issue('CANDIDATE_POLICY_MISMATCH', 'candidate acceptance-policy identity missing or mismatched');
   }
-  if (!trust.success) reasons.push('trusted acceptance context missing or malformed');
+  if (!trust.success) issue('TRUST_INVALID', 'trusted acceptance context missing or malformed');
   else if (!trust.data.artifactRoot || !trust.data.callerInventory || !trust.data.expectedAcceptancePolicyHash) {
-    reasons.push('trusted caller inventory root, pin, or acceptance-policy identity missing');
+    issue('TRUST_INCOMPLETE', 'trusted caller inventory root, pin, or acceptance-policy identity missing');
   } else {
     try {
       const inventory = loadAcceptanceArtifact(
@@ -157,34 +201,34 @@ export function calculateAcceptance(input: AcceptanceInput, trustInput?: Accepta
         trust.data.callerInventory,
         CallerInventoryArtifactSchema,
       ).value;
-      if (inventory.ticketKey !== manifest.ticketKey) reasons.push('caller inventory ticket identity mismatch');
+      if (inventory.ticketKey !== manifest.ticketKey) issue('CALLER_INVENTORY_TICKET_MISMATCH', 'caller inventory ticket identity mismatch', inventory.ticketKey);
       if (!candidate.success || inventory.candidateCommit !== candidate.data.candidateCommit || inventory.verifierVersion !== candidate.data.verifierVersion) {
-        reasons.push('caller inventory candidate identity mismatch');
+        issue('CALLER_INVENTORY_CANDIDATE_MISMATCH', 'caller inventory candidate identity mismatch', inventory.candidateCommit);
       }
-      if (inventory.acceptancePolicyHash !== trust.data.expectedAcceptancePolicyHash) reasons.push('caller inventory acceptance-policy identity mismatch');
+      if (inventory.acceptancePolicyHash !== trust.data.expectedAcceptancePolicyHash) issue('CALLER_INVENTORY_POLICY_MISMATCH', 'caller inventory acceptance-policy identity mismatch');
       for (const caller of inventory.discoveredCallers) {
-        if (!manifest.affectedCallers.includes(caller)) reasons.push(`caller inventory uncovered by manifest: ${caller}`);
+        if (!manifest.affectedCallers.includes(caller)) issue('CALLER_UNCOVERED_BY_MANIFEST', `caller inventory uncovered by manifest: ${caller}`, caller);
       }
       for (const caller of manifest.affectedCallers) {
-        if (!inventory.discoveredCallers.includes(caller)) reasons.push(`manifest caller absent from independent inventory: ${caller}`);
+        if (!inventory.discoveredCallers.includes(caller)) issue('MANIFEST_CALLER_ABSENT_FROM_INVENTORY', `manifest caller absent from independent inventory: ${caller}`, caller);
       }
-      for (const edge of inventory.unresolvedEdges) reasons.push(`caller inventory unresolved edge: ${edge.from}: ${edge.reason}`);
+      for (const edge of inventory.unresolvedEdges) issue('CALLER_INVENTORY_UNRESOLVED_EDGE', `caller inventory unresolved edge: ${edge.from}: ${edge.reason}`, edge.from);
     } catch (error) {
-      reasons.push(`trusted caller inventory could not be verified: ${error instanceof Error ? error.message : String(error)}`);
+      issue('CALLER_INVENTORY_UNVERIFIABLE', `trusted caller inventory could not be verified: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
   const verifyReaderReceipt = (scenario: AcceptanceManifest['scenarios'][number], result: ScenarioResult): void => {
     if (!scenario.readerAction) {
-      reasons.push(`real-reader consequential action missing: ${scenario.id}`);
+      issue('READER_ACTION_MISSING', `real-reader consequential action missing: ${scenario.id}`, scenario.id);
       return;
     }
     if (!trust.success || !trust.data.artifactRoot || !trust.data.expectedBuildFingerprint || !trust.data.expectedAcceptancePolicyHash) {
-      reasons.push(`real-reader receipt trust missing: ${scenario.id}`);
+      issue('READER_TRUST_MISSING', `real-reader receipt trust missing: ${scenario.id}`, scenario.id);
       return;
     }
     if (!result.readerReceipt) {
-      reasons.push(`real-reader receipt missing: ${scenario.id}`);
+      issue('READER_RECEIPT_MISSING', `real-reader receipt missing: ${scenario.id}`, scenario.id);
       return;
     }
     let receipt: ReaderReceiptArtifact;
@@ -195,7 +239,7 @@ export function calculateAcceptance(input: AcceptanceInput, trustInput?: Accepta
         ReaderReceiptArtifactSchema,
       ).value;
     } catch (error) {
-      reasons.push(`real-reader receipt could not be verified: ${scenario.id}: ${error instanceof Error ? error.message : String(error)}`);
+      issue('READER_RECEIPT_UNVERIFIABLE', `real-reader receipt could not be verified: ${scenario.id}: ${error instanceof Error ? error.message : String(error)}`, scenario.id);
       return;
     }
     const receiptIdentityMatches = candidate.success
@@ -215,16 +259,16 @@ export function calculateAcceptance(input: AcceptanceInput, trustInput?: Accepta
       || JSON.stringify(receiptAssertions) !== JSON.stringify(expectedAssertions)
       || receipt.action !== scenario.readerAction
     ) {
-      reasons.push(`real-reader receipt identity mismatch: ${scenario.id}`);
+      issue('READER_RECEIPT_IDENTITY_MISMATCH', `real-reader receipt identity mismatch: ${scenario.id}`, scenario.id);
       return;
     }
 
     for (const observation of [receipt.phraseObservation, receipt.cursorObservation]) {
       if (observation.status === 'fail') {
         failed = true;
-        reasons.push(`real-reader observed failure: ${scenario.id}/${observation.kind}`);
+        issue('READER_OBSERVED_FAILURE', `real-reader observed failure: ${scenario.id}/${observation.kind}`, `${scenario.id}/${observation.kind}`);
       } else if (observation.status !== 'pass') {
-        reasons.push(`real-reader ${observation.status}: ${scenario.id}/${observation.kind}`);
+        issue('READER_OBSERVATION_INCOMPLETE', `real-reader ${observation.status}: ${scenario.id}/${observation.kind}`, `${scenario.id}/${observation.kind}`);
       }
     }
 
@@ -249,39 +293,39 @@ export function calculateAcceptance(input: AcceptanceInput, trustInput?: Accepta
         && raw.manifestId === manifestId
         && raw.scenarioId === scenario.id;
       if (!rawIdentityMatches(phrase) || canonical(phrase.observation) !== canonical(receipt.phraseObservation)) {
-        reasons.push(`real-reader raw phrase mismatch: ${scenario.id}`);
+        issue('READER_RAW_PHRASE_MISMATCH', `real-reader raw phrase mismatch: ${scenario.id}`, scenario.id);
       }
       if (!rawIdentityMatches(cursor) || canonical(cursor.observation) !== canonical(receipt.cursorObservation)) {
-        reasons.push(`real-reader raw cursor mismatch: ${scenario.id}`);
+        issue('READER_RAW_CURSOR_MISMATCH', `real-reader raw cursor mismatch: ${scenario.id}`, scenario.id);
       }
     } catch (error) {
-      reasons.push(`real-reader raw artifact could not be verified: ${scenario.id}: ${error instanceof Error ? error.message : String(error)}`);
+      issue('READER_RAW_ARTIFACT_UNVERIFIABLE', `real-reader raw artifact could not be verified: ${scenario.id}: ${error instanceof Error ? error.message : String(error)}`, scenario.id);
     }
   };
 
   const results = z.array(ScenarioResultSchema).safeParse(input.scenarioResults);
-  if (!results.success) reasons.push('required scenario results missing or malformed');
+  if (!results.success) issue('SCENARIO_RESULTS_INVALID', 'required scenario results missing or malformed');
   else {
     const seen = new Set<string>();
     for (const result of results.data) {
-      if (seen.has(result.scenarioId)) reasons.push(`duplicate scenario result: ${result.scenarioId}`);
+      if (seen.has(result.scenarioId)) issue('SCENARIO_RESULT_DUPLICATE', `duplicate scenario result: ${result.scenarioId}`, result.scenarioId);
       seen.add(result.scenarioId);
-      if (!manifest.scenarios.some(s => s.id === result.scenarioId)) reasons.push(`unknown scenario result: ${result.scenarioId}`);
+      if (!manifest.scenarios.some(s => s.id === result.scenarioId)) issue('SCENARIO_RESULT_UNKNOWN', `unknown scenario result: ${result.scenarioId}`, result.scenarioId);
     }
     for (const scenario of manifest.scenarios) {
       const result = results.data.find(r => r.scenarioId === scenario.id);
-      if (!result) { reasons.push(`required scenario untested: ${scenario.id} (${scenario.caller})`); continue; }
-      if (!identityMatches(result.identity)) { reasons.push(`candidate evidence identity mismatch: ${scenario.id}`); continue; }
+      if (!result) { issue('SCENARIO_UNTESTED', `required scenario untested: ${scenario.id} (${scenario.caller})`, scenario.id); continue; }
+      if (!identityMatches(result.identity)) { issue('SCENARIO_CANDIDATE_IDENTITY_MISMATCH', `candidate evidence identity mismatch: ${scenario.id}`, scenario.id); continue; }
       if (result.manifestId !== manifestId || result.caller !== scenario.caller || result.evidenceIdentity !== scenario.evidenceIdentity || result.verificationMethod !== scenario.verificationMethod) {
-        reasons.push(`scenario evidence identity mismatch: ${scenario.id}`); continue;
+        issue('SCENARIO_EVIDENCE_IDENTITY_MISMATCH', `scenario evidence identity mismatch: ${scenario.id}`, scenario.id); continue;
       }
       const ids = result.assertions.map(a => a.assertionId);
-      if (new Set(ids).size !== ids.length) reasons.push(`duplicate assertion result: ${scenario.id}`);
+      if (new Set(ids).size !== ids.length) issue('ASSERTION_RESULT_DUPLICATE', `duplicate assertion result: ${scenario.id}`, scenario.id);
       for (const assertionId of scenario.assertionIds) {
         const assertion = result.assertions.find(a => a.assertionId === assertionId);
-        if (!assertion) reasons.push(`required assertion untested: ${scenario.id}/${assertionId}`);
+        if (!assertion) issue('ASSERTION_UNTESTED', `required assertion untested: ${scenario.id}/${assertionId}`, `${scenario.id}/${assertionId}`);
         else if (assertion.verdict !== 'PASS') {
-          reasons.push(`required assertion ${assertion.verdict}: ${scenario.id}/${assertionId}`);
+          issue('ASSERTION_NOT_PASS', `required assertion ${assertion.verdict}: ${scenario.id}/${assertionId}`, `${scenario.id}/${assertionId}`);
           failed ||= assertion.verdict === 'FAIL';
         }
       }
@@ -289,19 +333,19 @@ export function calculateAcceptance(input: AcceptanceInput, trustInput?: Accepta
     }
   }
   const checks = z.array(AcceptanceCheckSchema).safeParse(input.projectChecks);
-  if (!checks.success) reasons.push('required project check evidence missing or malformed');
+  if (!checks.success) issue('PROJECT_CHECKS_INVALID', 'required project check evidence missing or malformed');
   else {
-    if (new Set(checks.data.map(c => c.id)).size !== checks.data.length) reasons.push('duplicate project check evidence');
+    if (new Set(checks.data.map(c => c.id)).size !== checks.data.length) issue('PROJECT_CHECK_DUPLICATE', 'duplicate project check evidence');
     for (const id of manifest.requiredProjectChecks) {
       const check = checks.data.find(c => c.id === id);
-      if (!check) reasons.push(`required project check untested: ${id}`);
-      else if (!identityMatches(check.identity)) reasons.push(`candidate project check identity mismatch: ${id}`);
-      else if (check.verdict !== 'PASS') { reasons.push(`required project check ${check.verdict}: ${id}`); failed ||= check.verdict === 'FAIL'; }
+      if (!check) issue('PROJECT_CHECK_UNTESTED', `required project check untested: ${id}`, id);
+      else if (!identityMatches(check.identity)) issue('PROJECT_CHECK_CANDIDATE_IDENTITY_MISMATCH', `candidate project check identity mismatch: ${id}`, id);
+      else if (check.verdict !== 'PASS') { issue('PROJECT_CHECK_NOT_PASS', `required project check ${check.verdict}: ${id}`, id); failed ||= check.verdict === 'FAIL'; }
     }
   }
   const regression = AcceptanceCheckSchema.safeParse(input.nonRegression);
-  if (!regression.success) reasons.push('non-regression evidence missing or malformed');
-  else if (regression.data.id !== 'non-regression' || !identityMatches(regression.data.identity)) reasons.push('non-regression evidence identity mismatch');
-  else if (regression.data.verdict !== 'PASS') { reasons.push(`non-regression ${regression.data.verdict}`); failed ||= regression.data.verdict === 'FAIL'; }
-  return { disposition: reasons.length === 0 ? 'READY' : failed ? 'BLOCKED' : 'PARTIAL', ready: reasons.length === 0, manifestId, reasons };
+  if (!regression.success) issue('NON_REGRESSION_INVALID', 'non-regression evidence missing or malformed');
+  else if (regression.data.id !== 'non-regression' || !identityMatches(regression.data.identity)) issue('NON_REGRESSION_IDENTITY_MISMATCH', 'non-regression evidence identity mismatch', regression.data.id);
+  else if (regression.data.verdict !== 'PASS') { issue('NON_REGRESSION_NOT_PASS', `non-regression ${regression.data.verdict}`, regression.data.id); failed ||= regression.data.verdict === 'FAIL'; }
+  return { disposition: reasons.length === 0 ? 'READY' : failed ? 'BLOCKED' : 'PARTIAL', ready: reasons.length === 0, manifestId, reasons, issues };
 }

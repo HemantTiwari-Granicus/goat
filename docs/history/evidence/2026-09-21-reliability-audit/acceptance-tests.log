@@ -1,0 +1,244 @@
+Scope: 6 of 34 workspace projects
+$ vitest run
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/job-report
+
+ ✓ test/refute-report.test.ts (21 tests) 4ms
+ ✓ test/verdict.test.ts (27 tests) 3ms
+ ✓ test/job-report.test.ts (70 tests) 11ms
+
+ Test Files  3 passed (3)
+      Tests  118 passed (118)
+   Start at  23:32:18
+   Duration  355ms (transform 76ms, setup 0ms, collect 214ms, tests 18ms, environment 0ms, prepare 231ms)
+
+$ vitest run
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/assertion-spec
+
+ ✓ test/provenance-skills.test.ts (5 tests) 2ms
+ ✓ test/readiness.test.ts (6 tests) 2ms
+ ✓ test/refusal.test.ts (17 tests) 4ms
+ ✓ test/scope.test.ts (9 tests) 4ms
+ ✓ test/defect-d4.test.ts (6 tests) 7ms
+ ✓ test/defect-ax-empty-state.test.ts (6 tests) 6ms
+ ✓ test/spec.test.ts (34 tests) 15ms
+ ✓ test/coverage.test.ts (20 tests) 90ms
+
+ Test Files  8 passed (8)
+      Tests  103 passed (103)
+   Start at  23:32:18
+   Duration  456ms (transform 132ms, setup 0ms, collect 769ms, tests 130ms, environment 1ms, prepare 451ms)
+
+$ vitest run
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/driver
+
+ ✓ test/judgment.test.ts (14 tests) 3ms
+ ✓ test/budget.test.ts (14 tests) 3ms
+ ✓ test/context-contract.test.ts (11 tests) 3ms
+ ✓ test/states.test.ts (14 tests) 4ms
+ ✓ test/publication-unreachable.test.ts (7 tests) 13ms
+ ✓ test/stop-the-line.test.ts (10 tests) 5ms
+ ✓ test/checkpoint.test.ts (23 tests) 19ms
+ ✓ test/driver.test.ts (82 tests) 79ms
+
+ Test Files  8 passed (8)
+      Tests  175 passed (175)
+   Start at  23:32:19
+   Duration  528ms (transform 268ms, setup 0ms, collect 1.54s, tests 128ms, environment 1ms, prepare 561ms)
+
+$ vitest run
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/mcp-server
+
+ ✓ test/server.test.ts (6 tests) 1ms
+ ✓ test/protocol.test.ts (17 tests) 11ms
+ ✓ test/ledger-tools.test.ts (3 tests) 66ms
+ ✓ test/server-process.test.ts (3 tests) 587ms
+   ✓ the built server, spawned > survives garbage on stdin without taking the connection down  307ms
+ ✓ test/operations.test.ts (32 tests) 255ms
+ ✓ test/acceptance.test.ts (6 tests) 226ms
+ ✓ test/run-acceptance-pin.test.ts (3 tests) 354ms
+ ✓ test/verify.test.ts (5 tests) 1055ms
+   ✓ wcag_verify_spec, against a real page > FAILs the unnamed button and PASSes the named one  421ms
+   ✓ wcag_verify_spec, against a real page > reports a spec whose hash no longer matches, rather than verifying it silently  345ms
+ ✓ test/resolve-fixer-real-codemod.test.ts (2 tests) 2044ms
+   ✓ resolveFixer, against the real built @wcag-bot/codemod module > drives a stably identified DMSMVR-4569 fixture to PR-READY end to end  1383ms
+   ✓ resolveFixer, against the real built @wcag-bot/codemod module > does not claim readiness when required findings have no stable identity  661ms
+
+ Test Files  9 passed (9)
+      Tests  77 passed (77)
+   Start at  23:32:20
+   Duration  2.79s (transform 533ms, setup 0ms, collect 4.09s, tests 4.60s, environment 1ms, prepare 598ms)
+
+$ vitest run
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/eval/mosaic
+
+ ✓ test/token-cost.test.mjs (3 tests) 2ms
+ ✓ test/native-voiceover.test.mjs (4 tests) 16ms
+ ✓ test/replay-review.test.mjs (3 tests) 1ms
+ ✓ test/scenarios.test.mjs (14 tests) 342ms
+ ✓ test/acceptance.test.mjs (80 tests) 1090ms
+   ✓ cross-arm regression scans from a real browser > rejects the recorded name-fix plus same-target contrast regression  303ms
+
+ Test Files  5 passed (5)
+      Tests  104 passed (104)
+   Start at  23:32:23
+   Duration  1.46s (transform 191ms, setup 0ms, collect 379ms, tests 1.45s, environment 0ms, prepare 329ms)
+
+$ vitest run
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/cli
+
+ ✓ test/acceptance-policy-identity.test.ts (2 tests) 948ms
+   ✓ acceptance policy identity > covers each acceptance front end, source and emitted runtime, and tree additions/deletions  593ms
+   ✓ acceptance policy identity > fails closed when a required acceptance input is missing  354ms
+ ✓ test/acceptance-contract.test.ts (6 tests) 62ms
+ ✓ test/telemetry.test.ts (19 tests) 8ms
+ ❯ test/cli.test.ts (55 tests | 1 failed) 683ms
+   ✓ argument parsing > reads --flag value, --flag=value and repeated --param 1ms
+   × wcag keys > lists the whole namespace, abstentions included 6ms
+     → expected 'act:97a4e1                           …' to contain '40 keys'
+   ✓ wcag prompt > prints the shipped classifier prompt 0ms
+   ✓ wcag prompt > fences the ticket as data, not as instructions 1ms
+   ✓ wcag classify > accepts a valid key and exits 0 2ms
+   ✓ wcag classify > accepts an abstention and exits 0 — it is a correct answer 1ms
+   ✓ wcag classify > refuses an out-of-catalogue key and exits 1 1ms
+   ✓ wcag classify > treats an unreadable answer as unreadable, not as a wrong key 1ms
+   ✓ wcag classify > rejects a call with no --answer rather than guessing one 0ms
+   ✓ wcag classify > rejects --live without --ticket 0ms
+   ✓ wcag classify > rejects --param-facts outside --live instead of silently ignoring it 1ms
+   ✓ wcag classify > rejects --param-facts without a path as a usage error 1ms
+   ✓ wcag classify > refuses invalid facts before resolving or invoking a provider 2ms
+   ✓ wcag compile > compiles from flags and writes the spec 3ms
+   ✓ wcag compile > emits a readiness step for a component substrate, so the spec is safe to run 1ms
+   ✓ wcag compile > exits 1 on a Gate 0 refusal, with the refusal text 0ms
+   ✓ wcag compile > refuses to compile an abstention 0ms
+   ✓ wcag compile > will not compile without ticket provenance 0ms
+   ✓ wcag run > will not run without a classification — this CLI has no model 1ms
+   ✓ wcag run > will not run without intendedScope — it has no safe default 1ms
+   ✓ wcag drive > requires --ticket 0ms
+   ✓ wcag drive > requires --ledger and never defaults it 0ms
+   ✓ wcag drive > requires --profile, because the project profile is never guessed 0ms
+   ✓ wcag drive > refuses a profile id that names no shipped profile 12ms
+   ✓ wcag drive > fails closed when required drive context is missing 1ms
+   ✓ wcag drive > requires an explicit Codex model and does not require Claude permission mode 0ms
+   ✓ wcag drive > rejects a valueless drive control before starting any work 0ms
+   ✓ wcag drive > rejects a valueless fixer-call ceiling before starting any work 0ms
+   ✓ wcag drive > refuses a target worktree that is already dirty, naming the paths 133ms
+   ✓ wcag drive > names each missing required variable, one refusal at a time 1ms
+   ✓ wcag jira-pull > exits 2 with no arguments, printing the DELEGATE's usage — not this file's 0ms
+   ✓ wcag jira-pull > emits {ticket, rawRef} to stdout and exits 0 — full argv reaches the real transport 1ms
+   ✓ wcag jira-pull > exits 1, not 2, when the key has no fixture — a refusal, not a usage error 1ms
+   ✓ wcag jira-pull > honours --out, including flags this file has no special knowledge of 1ms
+   ✓ wcag prepare-pr > exits 2 with no arguments 0ms
+   ✓ wcag prepare-pr > exits 1, not 0, on a non-PR-READY outcome, without touching any repo 1ms
+   ✓ wcag prepare-pr > branches, commits, and writes the local PR artifact; exits 0 — real git, real delegate 226ms
+   ✓ usage > exits 2 on an unknown command and prints the usage 0ms
+   ✓ usage > documents the four exit codes, because 3 is not 1 0ms
+   ✓ usage > documents provider-probe (the read-only regression detector) 0ms
+   ✓ wcag provider-probe > rejects a non-positive --timeout rather than hanging 0ms
+   ✓ wcag provider > exits 1 for a known-but-unbuilt provider, and says it did not fall back 0ms
+   ✓ wcag provider > exits 1 for an unknown provider id and lists the ones that exist 0ms
+   ✓ wcag provider > always prints what it did NOT verify, so a pass is not read as a clean bill 0ms
+   ✓ wcag provider > --json carries the readiness and the provider table 0ms
+   ✓ wcag provider > is documented in the usage, including that it costs no model call 0ms
+   ✓ wcag provider > documents ledger activation as never defaulted on 0ms
+   ✓ F3 — a ledger write failure turns a would-be success into exit 4 > an absolute componentPath makes the write fail — exit 4, not 0, despite PR-READY 77ms
+   ✓ F3 — a ledger write failure turns a would-be success into exit 4 > the happy path (repo-relative componentPath) still prints "ledger: on" and exits 0 66ms
+   ✓ F7 — a stray WCAG_BOT_LEDGER must not abort the run > WCAG_BOT_LEDGER with no target repo: the run proceeds, exit is the outcome's, stderr names it 67ms
+   ✓ F8 — --ledger false is an explicit off, never inherited from the environment > run: --ledger false wins over WCAG_BOT_LEDGER — the ledger stays off 66ms
+   ✓ F8 — --ledger false is an explicit off, never inherited from the environment > ledger stats --ledger false is a usage error, exit 2 — never an empty store named "false" 0ms
+   ✓ wcag ledger stats > exits 2 when no store is named (never invents ./ledger) 0ms
+   ✓ wcag ledger stats > reports counts from a store 1ms
+   ✓ legacy run scope cannot bypass task acceptance > retains a raw green runner result but returns partial and exits nonzero without a manifest 1ms
+ ✓ test/drive-rounds.test.ts (36 tests) 11529ms
+   ✓ round 1’s hygiene verdict reaches round 2’s prompt > the gate really fails on line-ending churn — otherwise this file proves nothing  325ms
+   ✓ round 1’s hygiene verdict reaches round 2’s prompt > carries the transcript into round 2 verbatim, not summarised  316ms
+   ✓ round 1’s hygiene verdict reaches round 2’s prompt > derives the instruction the failure implies, rather than leaving the seat to infer it  324ms
+   ✓ round 1’s hygiene verdict reaches round 2’s prompt > writes each round’s prompt beside that round’s transcripts  314ms
+   ✓ the oracle verdict reaches the next round too > says so when the seat never ran the oracle at all  316ms
+   ✓ a round whose seat breaks line endings fails its own gate > records the selected Codex executable and model before a drive call  506ms
+   ✓ a round whose seat breaks line endings fails its own gate > routes the real worktree fixer through Codex with explicit model and sandbox  829ms
+   ✓ a round whose seat breaks line endings fails its own gate > records the gate’s real verdict and replays it into round 2  861ms
+   ✓ a round whose seat breaks line endings fails its own gate > carries the seat’s own output when it exits non-zero, not just the exit code  705ms
+   ✓ a round whose seat breaks line endings fails its own gate > records an answered class question as a claim, not as a gap  910ms
+   ✓ a seat killed by the wall clock survives as a committed, escalated round > persists the bytes, commits the tree, and escalates — never a silent PASS  2571ms
+   ✓ the round log survives a restart > resumes at the right round instead of overwriting round 1  365ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/cli.test.ts > wcag keys > lists the whole namespace, abstentions included
+AssertionError: expected 'act:97a4e1                           …' to contain '40 keys'
+
+- Expected
++ Received
+
+- 40 keys
++ act:97a4e1                             [target?] Every element with a button role exposes a non-empty accessible name.
++ act:c487ae                             [target?] Every link exposes a non-empty accessible name.
++ act:e086e5                             [target?] Every form field (textbox, checkbox, radio, combobox, listbox, searchbox, slider, spinbutton, switch, menuitemcheckbox, menuitemradio) exposes a non-empty accessible name.
++ act:23a2a8                             [target?] Every content image exposes a non-empty accessible name.
++ act:59796f                             [target?] Every `input[type="image"]` exposes an accessible name that is neither empty nor the browser default ("Submit Query").
++ act:cae760                             [target?] Every focusable iframe exposes a non-empty accessible name.
++ act:m6b1q3                             [target?] Every menuitem exposes a non-empty accessible name.
++ act:ffd0e9                             [target?] Every heading exposes a non-empty accessible name.
++ act:5f99a7                             [target?] Every `aria-*` attribute in scope is one that WAI-ARIA actually defines.
++ act:5c01ea                             [target?] Every ARIA state or property present is global, or supported by the element's role, or allowed on that HTML element.
++ act:674b10                             [target?] Every `role` attribute contains at least one valid non-abstract WAI-ARIA role.
++ act:4e8ab6                             [target?] Every element with an explicit role sets the states and properties that role requires.
++ act:bc4a75                             [target?] Every element with a role that requires owned elements owns only elements of the required roles.
++ act:6cfa84                             [target?] No element with `aria-hidden="true"` contains anything reachable by sequential focus navigation.
++ act:a25f45                             [target?] Every `headers` attribute on a cell refers only to cells in the same table.
++ act:afw4f7                             [target?] Every visible text node meets the WCAG contrast floor against its background (4.5:1, or 3:1 for large text).
++ act:oj04fd                             [target?] Every element in the sequential focus order changes what is painted when it receives focus.
++ act:80af7b                             [target?] Focus can leave the region by keyboard — a proven focus cycle is a trap.
++ act:b5c3f8                             The document element has a non-empty `lang` attribute.
++ act:bf051a                             The document element's `lang` attribute is a known primary language tag.
++ act:2779a5                             The document has a `<title>` element whose text is not only whitespace.
++ act:b4f0c3                             The viewport meta tag does not set `user-scalable=no` or a `maximum-scale` below 2.
++ act:bc659a                             Any `<meta http-equiv="refresh">` has a delay of 0 or more than 20 hours — no timed auto-refresh.
++ pattern:composite-arrow-traversal      [composite] Inside the composite, the traversal key moves focus to a DIFFERENT item that is still inside the composite, and the reverse key returns focus to where it started.
++ pattern:composite-arrow-boundary       [composite] At the composite's last or first item, the traversal key does not carry focus out of the composite — holding at the boundary and wrapping both satisfy it.
++ pattern:focus-moves-to-destination-on-open [trigger, region, ready, destination] After the opening transition renders content, focus lands on the exact declared heading or control inside the opened region.
++ pattern:focus-moves-into-region-on-open [trigger, region] Activating the trigger makes the region visible AND leaves focus inside that region.
++ pattern:failed-submit-focuses-first-error [form, submit, errorTarget, orderedFields] After the named form fails validation on submit, the first invalid field in the named ordered field set receives programmatic focus.
++ pattern:bypass-block-skip-link         [link, bypasses] A skip link exists in the accessibility tree, activating it moves focus to its target, and the next tab stop after that is past the block being bypassed.
++ pattern:navigation-landmark-name       [navigation, name] One declared navigation landmark exposes the exact required accessible name.
++ pattern:declared-decorative-icon-hidden [icon, control, name] One explicitly declared decorative icon wrapper has aria-hidden=true and its named checkbox remains exposed.
++ pattern:generic-wrapper-has-no-aria-label [selector, count] The named non-interactive wrappers carry no `aria-label`/`aria-labelledby`, so a screen reader announces their content rather than a machine string, and the expected number of such wrappers is present.
++ pattern:pointer-activation-reaches-target [item] A full mousedown/mouseup sequence aimed at the item produces a click event ON the item — nothing tears it down or swallows the pointer in between.
++ pattern:keyboard-focus-exposes-tooltip [actions] Keyboard focus on each action in the named group exposes a non-empty accessible description (a tooltip that resolves in the accessibility tree).
++ pattern:dialog-cancellation-preserves-state [invoker, dialog, data, navigation] Escape cancels the named dialog without changing the declared edited data or navigation state, returns focus to its invoker, and permits reopening.
++ pattern:section-navigation-collapsed   [navControl, section, panel, destination, firstField, collapse] Pointer and keyboard section navigation opens an initially collapsed form section, focuses its declared collapse button or independent heading, and Tabs to its first eligible field.
++ pattern:section-navigation-expanded    [navControl, section, panel, destination, firstField, collapse] Pointer and keyboard section navigation reaches an initially expanded collapsible form section, preserves its declared focus destination, and Tabs to its first eligible field.
++ pattern:section-navigation-static      [navControl, section, panel, destination, firstField] Pointer and keyboard section navigation reaches a non-collapsible form section’s independent heading and first eligible field.
++ pattern:escape-navigates-parent        [invoker, childInvoker, panel, parentMarker, childMarker, destination, parentText, childText, destinationText] At a child navigation level, Escape keeps the flyout open, returns to the immediate parent panel, removes child-only content, and focuses the declared parent destination.
++ pattern:dialog-focus-management        [within, dialog, invoker] While the dialog is open focus cycles within it and never escapes, Escape dismisses it in place, AND focus returns to the invoker that opened it.
++ abstain:no-key                         The ticket describes a specific, real accessibility defect, and this namespace has no key that states it. Nothing is wrong with the ticket.
++ abstain:too-vague                      The ticket does not identify a specific defect at all — no element, no observable behaviour, or only a criterion number with no symptom. Nothing can be keyed from it.
++ abstain:ambiguous                      The ticket identifies a real defect, two or more keys could state it, and the text does not contain the evidence that decides between them.
++
++ 43 keys. An abstain:* key is a correct answer, not an error path.
+
+ ❯ test/cli.test.ts:57:18
+     55|     expect(text).toContain('abstain:no-key');
+     56|     // Escape-parent added one public catalogue key.
+     57|     expect(text).toContain('40 keys');
+       |                  ^
+     58|   });
+     59| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 117 passed (118)
+   Start at  23:32:25
+   Duration  12.93s (transform 623ms, setup 0ms, collect 4.90s, tests 13.23s, environment 1ms, prepare 372ms)
+
+/Users/shrinivas.shah/goat/packages/cli:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @wcag-bot/cli@0.0.1 test: `vitest run`
+Exit status 1

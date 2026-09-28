@@ -1,0 +1,333 @@
+{
+  "schemaVersion": "wcag-bot.release-instrument/v1",
+  "instrument": "phase5",
+  "cases": [
+    {
+      "id": "DMSMVR-4195:fa809ade8dc0f490924b6ebb0b717bd8",
+      "outcome": "PR-READY",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "baseline": "FAIL",
+        "fixed": "PASS",
+        "vacuity": "FAIL",
+        "regressionStatus": "pass",
+        "regressionMeasured": true,
+        "newViolations": 0,
+        "unresolved": [],
+        "steps": [
+          "1:classify:ok",
+          "2:resolve:ok",
+          "3:compile:ok",
+          "4:open:ok",
+          "5:baseline:ok",
+          "6:scan:ok",
+          "7:fix:ok",
+          "8:scope:ok",
+          "9:verify:ok",
+          "10:vacuity:ok",
+          "11:regression:ok",
+          "12:outcome:ok"
+        ]
+      }
+    },
+    {
+      "id": "DMSMVR-4196:68fd5125afffa3101c892818e2eeed6d",
+      "outcome": "PR-READY",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "baseline": "FAIL",
+        "fixed": "PASS",
+        "vacuity": "FAIL",
+        "regressionStatus": "pass",
+        "regressionMeasured": true,
+        "newViolations": 0,
+        "unresolved": [],
+        "steps": [
+          "1:classify:ok",
+          "2:resolve:ok",
+          "3:compile:ok",
+          "4:open:ok",
+          "5:baseline:ok",
+          "6:scan:ok",
+          "7:fix:ok",
+          "8:scope:ok",
+          "9:verify:ok",
+          "10:vacuity:ok",
+          "11:regression:ok",
+          "12:outcome:ok"
+        ]
+      }
+    },
+    {
+      "id": "DMSMVR-4209:d5c85cea2269789c86581765a9169529",
+      "outcome": "PR-READY",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "baseline": "FAIL",
+        "fixed": "PASS",
+        "vacuity": "FAIL",
+        "regressionStatus": "pass",
+        "regressionMeasured": true,
+        "newViolations": 0,
+        "unresolved": [],
+        "steps": [
+          "1:classify:ok",
+          "4:open:ok",
+          "2:resolve:ok",
+          "3:compile:ok",
+          "5:baseline:ok",
+          "6:scan:ok",
+          "7:fix:ok",
+          "8:scope:ok",
+          "9:verify:ok",
+          "10:vacuity:ok",
+          "11:regression:ok",
+          "12:outcome:ok"
+        ]
+      }
+    },
+    {
+      "id": "DMSMVR-4569:8da0214dba0fdcc2bd78f2d397757b9d",
+      "outcome": "REGRESSION-NOT-MEASURED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "baseline": "FAIL",
+        "fixed": "PASS",
+        "vacuity": "FAIL",
+        "regressionStatus": "inconclusive",
+        "regressionMeasured": false,
+        "newViolations": 0,
+        "unresolved": [
+          {
+            "reason": "identity-ambiguous",
+            "ruleId": "button-name",
+            "inTargetScope": true
+          },
+          {
+            "reason": "identity-ambiguous",
+            "ruleId": "button-name",
+            "inTargetScope": true
+          },
+          {
+            "reason": "identity-ambiguous",
+            "ruleId": "region",
+            "inTargetScope": true
+          },
+          {
+            "reason": "identity-ambiguous",
+            "ruleId": "region",
+            "inTargetScope": true
+          },
+          {
+            "reason": "identity-ambiguous",
+            "ruleId": "region",
+            "inTargetScope": true
+          },
+          {
+            "reason": "identity-ambiguous",
+            "ruleId": "region",
+            "inTargetScope": true
+          }
+        ],
+        "steps": [
+          "1:classify:ok",
+          "2:resolve:ok",
+          "3:compile:ok",
+          "4:open:ok",
+          "5:baseline:ok",
+          "6:scan:ok",
+          "7:fix:ok",
+          "8:scope:ok",
+          "9:verify:ok",
+          "10:vacuity:ok",
+          "11:regression:escalated"
+        ]
+      }
+    },
+    {
+      "id": "DMSMVR-4584:302d32f007d7d2167fac48bff517eab6",
+      "outcome": "FIX-REFUSED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "baseline": "FAIL",
+        "fixed": null,
+        "vacuity": null,
+        "regressionStatus": null,
+        "regressionMeasured": null,
+        "newViolations": null,
+        "unresolved": [],
+        "steps": [
+          "1:classify:ok",
+          "2:resolve:ok",
+          "3:compile:ok",
+          "4:open:ok",
+          "5:baseline:ok",
+          "6:scan:ok",
+          "7:fix:escalated"
+        ]
+      }
+    },
+    {
+      "id": "DMSMVR-4913:fb3c1e3ebcbcb354b75661b7a60b1403",
+      "outcome": "PR-READY",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "baseline": "FAIL",
+        "fixed": "PASS",
+        "vacuity": "FAIL",
+        "regressionStatus": "pass",
+        "regressionMeasured": true,
+        "newViolations": 0,
+        "unresolved": [],
+        "steps": [
+          "1:classify:ok",
+          "2:resolve:ok",
+          "3:compile:ok",
+          "4:open:ok",
+          "5:baseline:ok",
+          "6:scan:ok",
+          "7:fix:ok",
+          "8:scope:ok",
+          "9:verify:ok",
+          "10:vacuity:ok",
+          "11:regression:ok",
+          "12:outcome:ok"
+        ]
+      }
+    },
+    {
+      "id": "DMSMVR-5055:0cc6aeb637cf8f3aaa93ec057e8b82ff",
+      "outcome": "PR-READY",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "baseline": "FAIL",
+        "fixed": "PASS",
+        "vacuity": "FAIL",
+        "regressionStatus": "pass",
+        "regressionMeasured": true,
+        "newViolations": 0,
+        "unresolved": [],
+        "steps": [
+          "1:classify:ok",
+          "2:resolve:ok",
+          "3:compile:ok",
+          "4:open:ok",
+          "5:baseline:ok",
+          "6:scan:ok",
+          "7:fix:ok",
+          "8:scope:ok",
+          "9:verify:ok",
+          "10:vacuity:ok",
+          "11:regression:ok",
+          "12:outcome:ok"
+        ]
+      }
+    },
+    {
+      "id": "DMSMVR-5071:7ef7bcef66731b22feeb35417a71df3f",
+      "outcome": "FIX-REFUSED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "baseline": "FAIL",
+        "fixed": null,
+        "vacuity": null,
+        "regressionStatus": null,
+        "regressionMeasured": null,
+        "newViolations": null,
+        "unresolved": [],
+        "steps": [
+          "1:classify:ok",
+          "2:resolve:ok",
+          "3:compile:ok",
+          "4:open:ok",
+          "5:baseline:ok",
+          "6:scan:ok",
+          "7:fix:escalated"
+        ]
+      }
+    },
+    {
+      "id": "DMSMVR-5110:3c462ad74fe1f922b3a90cd31c9e193d",
+      "outcome": "PR-READY",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "baseline": "FAIL",
+        "fixed": "PASS",
+        "vacuity": "FAIL",
+        "regressionStatus": "pass",
+        "regressionMeasured": true,
+        "newViolations": 0,
+        "unresolved": [],
+        "steps": [
+          "1:classify:ok",
+          "2:resolve:ok",
+          "3:compile:ok",
+          "4:open:ok",
+          "5:baseline:ok",
+          "6:scan:ok",
+          "7:fix:ok",
+          "8:scope:ok",
+          "9:verify:ok",
+          "10:vacuity:ok",
+          "11:regression:ok",
+          "12:outcome:ok"
+        ]
+      }
+    },
+    {
+      "id": "DMSMVR-5192:40a34ec384700aae51bb2871d6220911",
+      "outcome": "FIX-REFUSED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "baseline": "FAIL",
+        "fixed": null,
+        "vacuity": null,
+        "regressionStatus": null,
+        "regressionMeasured": null,
+        "newViolations": null,
+        "unresolved": [],
+        "steps": [
+          "1:classify:ok",
+          "2:resolve:ok",
+          "3:compile:ok",
+          "4:open:ok",
+          "5:baseline:ok",
+          "6:scan:ok",
+          "7:fix:escalated"
+        ]
+      }
+    }
+  ],
+  "denominators": {
+    "total": 10,
+    "required": 10,
+    "measured": 10,
+    "unmeasured": 0,
+    "falsePasses": 0,
+    "outcomes": {
+      "PR-READY": 6,
+      "REGRESSION-NOT-MEASURED": 1,
+      "FIX-REFUSED": 3
+    }
+  }
+}

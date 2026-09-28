@@ -15,6 +15,7 @@ import { setAttribute } from '../src/html/attrs.js';
 import { TRANSFORMS, type TransformResult } from '../src/transforms/index.js';
 import { measureHouseStyle } from '../src/house-style.js';
 import { PLAIN_FORM } from '../src/house-style.js';
+const PLAIN_STYLE = { mechanism: PLAIN_FORM, measured: false, counts: { ariaLabel: 0, visuallyHidden: 0 }, filesScanned: 0, note: 'test fixture' } as const;
 import type { Refusal, SourceFile } from '../src/types.js';
 
 function run(name: string, files: readonly SourceFile[], params: Record<string, string>): TransformResult {
@@ -246,7 +247,7 @@ describe('post-transform re-parse guard', () => {
       specId: 'spec-test',
       edits: [{ path: 'x.tsx', before: '<section id="tb"><button onClick={() => go()}>x</button></section>', after }],
       changes: ['deliberately broken'],
-      houseStyle: PLAIN_FORM,
+      houseStyle: PLAIN_STYLE,
     });
     expect(built.ok).toBe(false);
     if (built.ok) return;
@@ -293,7 +294,7 @@ describe('post-transform re-parse guard', () => {
       specId: 'spec-test',
       edits: [{ path: 'form.erb', before: '<button>x</button>', after }],
       changes: ['would have been silent'],
-      houseStyle: PLAIN_FORM,
+      houseStyle: PLAIN_STYLE,
     });
     expect(built.ok).toBe(false);
     if (built.ok) return;

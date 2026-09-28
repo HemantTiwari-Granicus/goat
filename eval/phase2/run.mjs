@@ -27,8 +27,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { compileFromKey } from '@wcag-bot/gate0';
 import { PlaywrightSubstrate, applySetup, createStandardGates, verify } from '@wcag-bot/a11y-verify';
 import { applyPatch, checkPatchScope, createCodemodFixer } from '@wcag-bot/codemod';
+import { releaseOutput, writeReleaseResult } from '../../scripts/release-contract.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const OUTPUT = releaseOutput({ defaultFile: join(HERE, 'results.json') });
 const BASELINE = join(HERE, 'fixtures/tickets.html');
 const WORK = join(HERE, '.work');
 mkdirSync(WORK, { recursive: true });
@@ -421,7 +423,16 @@ if (other.length) {
   for (const r of other) console.log(`  ${r.key} [${r.outcome}]: ${r.detail}`);
 }
 
-writeFileSync(
-  process.env.GATE_PARITY_OUT ?? join(HERE, 'results.json'),
-  JSON.stringify(results, null, 2),
-);
+writeFileSync(OUTPUT.outputFile, JSON.stringify(results, null, 2));
+writeReleaseResult({
+  outputDir: OUTPUT.outputDir,
+  instrument: 'phase2',
+  cases: results.map((result) => ({
+    id: `${result.key}:${result.compileKey}`,
+    outcome: result.outcome,
+    required: true,
+    measured: result.baseline === 'FAIL' && (result.outcome !== 'SOLVED' || result.after === 'PASS'),
+    falsePass: result.outcome === 'VACUOUS-PASS',
+    details: { baseline: result.baseline ?? null, after: result.after ?? null },
+  })),
+});

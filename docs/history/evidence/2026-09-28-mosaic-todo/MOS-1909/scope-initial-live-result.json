@@ -1,0 +1,134 @@
+{
+  "verdict": "FAIL",
+  "specId": "6e340df35104c98a7edcaf8ab95fb5bb",
+  "verifierVersion": "oracle-bdcbbc6af2d2",
+  "target": [
+    {
+      "assertionId": "column-header-scope",
+      "status": "fail",
+      "expected": "8 element(s) matching table[data-testid=\"mos:DataView:displayList\"] thead tr.row-header th",
+      "actual": "7 found",
+      "nodes": [
+        {
+          "selector": "table[data-testid=\"mos:DataView:displayList\"] thead tr.row-header th"
+        }
+      ]
+    }
+  ],
+  "regression": {
+    "measured": false,
+    "newViolations": [],
+    "axTreeDiff": [],
+    "visualDiff": [],
+    "unitTests": "skipped",
+    "unresolvedIncomplete": [],
+    "baselineLimitations": []
+  },
+  "gates": {
+    "G1": {
+      "gate": "G1",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G2a": {
+      "gate": "G2a",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G2b": {
+      "gate": "G2b",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G8": {
+      "gate": "G8",
+      "status": "fail",
+      "assertions": [
+        {
+          "assertionId": "column-header-scope",
+          "status": "fail",
+          "expected": "8 element(s) matching table[data-testid=\"mos:DataView:displayList\"] thead tr.row-header th",
+          "actual": "7 found",
+          "nodes": [
+            {
+              "selector": "table[data-testid=\"mos:DataView:displayList\"] thead tr.row-header th"
+            }
+          ]
+        }
+      ],
+      "durationMs": 24
+    },
+    "G7": {
+      "gate": "G7",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G4": {
+      "gate": "G4",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G6": {
+      "gate": "G6",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G3": {
+      "gate": "G3",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    }
+  },
+  "reasons": [
+    "assertion column-header-scope failed: expected \"8 element(s) matching table[data-testid=\\\"mos:DataView:displayList\\\"] thead tr.row-header th\", got \"7 found\""
+  ],
+  "durationMs": 26,
+  "scope": "narrow-verification",
+  "acceptance": {
+    "disposition": "PARTIAL",
+    "ready": false,
+    "manifestId": null,
+    "reasons": [
+      "required acceptance manifest missing or malformed: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]",
+      "complete trusted host acceptance context is required for whole-task readiness"
+    ],
+    "issues": [
+      {
+        "code": "MANIFEST_INVALID",
+        "message": "required acceptance manifest missing or malformed: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+      },
+      {
+        "code": "HOST_CONTEXT_REQUIRED",
+        "message": "complete trusted host acceptance context is required for whole-task readiness"
+      }
+    ]
+  }
+}

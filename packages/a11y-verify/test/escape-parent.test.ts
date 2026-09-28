@@ -12,7 +12,7 @@ describe.each(['chromium', 'webkit'] as const)('%s escape parent navigation', (e
   let substrate: PlaywrightSubstrate; let session: PageSession;
   beforeAll(async () => { substrate = new PlaywrightSubstrate(); session = await substrate.open(specFor('#open-good'), { engine }); }, 60_000);
   afterAll(async () => { await session?.close(); await substrate?.dispose(); });
-  async function run(invoker: string, overrides: Record<string, string> = {}) { const spec = specFor(invoker); spec.assertions[0] = { ...spec.assertions[0], params: { ...params(invoker), ...overrides } }; return verify({ spec, run: 'unpatched', gates: [createBehaviorGate(session, { reset: () => session.page.goto(fixture).then(() => undefined) })] }); }
+  async function run(invoker: string, overrides: Record<string, string> = {}) { const spec = specFor(invoker); const assertion = spec.assertions[0]; if (!assertion || assertion.kind !== 'behavior') throw new Error('fixture assertion must be behavior'); spec.assertions[0] = { ...assertion, params: { ...params(invoker), ...overrides } }; return verify({ spec, run: 'unpatched', gates: [createBehaviorGate(session, { reset: () => session.page.goto(fixture).then(() => undefined) })] }); }
   it('passes a repeated exact parent return', async () => { const result = await run('#open-good'); expect(result.verdict, JSON.stringify(result, null, 2)).toBe('PASS'); });
   it.each(['#open-dismiss', '#open-noop', '#open-wrong'])('fails dismissal, no-op, and wrong parent: %s', async invoker => expect((await run(invoker)).verdict).toBe('FAIL'));
   it('is inconclusive when the required child marker is ambiguous', async () => { const result = await run('#missing'); expect(result.verdict).toBe('INCONCLUSIVE'); });

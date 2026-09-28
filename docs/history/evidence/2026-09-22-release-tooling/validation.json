@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "wcag-bot.release-tooling-validation/v1",
+  "date": "2026-09-22",
+  "scope": "final composed release attempt; implementation and review are complete, but release qualification is blocked",
+  "primaryAttempt": {
+    "command": "pnpm release:check -- --mosaic-repo /Users/Shared/sv-kubernetes/containers/sv-mosaic --out-dir .release/final-20260922-20260922-141214",
+    "summary": ".release/final-20260922-20260922-141214/release-summary.json",
+    "console": ".release/final-console-20260922-141214/console.log",
+    "result": "blocked",
+    "ok": false,
+    "requestedScope": "full",
+    "releaseScope": "partial",
+    "passed": [
+      "fresh build and source typecheck",
+      "strict test typecheck: 189 TypeScript files; 24 documented JavaScript exclusions",
+      "release-contract, provider-resolution, provider-guard, documentation, repository-shape, package-boundary, and package-boundary negative controls",
+      "phase2 10/10; phase4 48/48; phase5 10/10; calibration 319/319; contained browser regressions 12/12",
+      "historical Mosaic host replay 9/9 and browser replay 36/36, complete and matching expectations"
+    ],
+    "failed": {
+      "lane": "workspace-tests",
+      "turboTasks": "48 successful / 49 total",
+      "observed": "@wcag-bot/a11y-verify test/adversarial-round12.test.ts timed out at 180002ms in the Firefox exact-engine control, then the package task remained alive until the wrapper's 20-minute lane timeout",
+      "cleanup": {
+        "capturedProcessGroupIds": [28217, 31686, 31798, 49444, 49477],
+        "result": "wrapper sent TERM then KILL only to captured descendant groups; all were absent afterward",
+        "preservedForeignProcessGroupIds": [3037, 11197]
+      }
+    },
+    "instrumentDenominators": {
+      "phase2": { "total": 10, "required": 10, "measured": 10, "unmeasured": 0, "falsePasses": 0, "outcomes": { "SOLVED": 7, "REFUSED": 2, "FIX-REFUSED": 1 } },
+      "phase4": { "total": 48, "required": 48, "measured": 48, "unmeasured": 0, "falsePasses": 0, "outcomes": { "FIXED": 26, "FIXED-RULE-INAPPLICABLE": 8, "CORRECTLY-REFUSED": 4, "ORACLE-ABSTAINS": 10 } },
+      "phase5": { "total": 10, "required": 10, "measured": 10, "unmeasured": 0, "falsePasses": 0, "outcomes": { "PR-READY": 6, "FIX-REFUSED": 3, "REGRESSION-NOT-MEASURED": 1 }, "note": "the outer case is measured; DMSMVR-4569 retains its reviewed inner G5 identity-ambiguous non-measurement" },
+      "calibrate-full": { "total": 319, "required": 319, "measured": 319, "unmeasured": 0, "falsePasses": 0 },
+      "browser-regressions": { "total": 12, "required": 12, "measured": 12, "unmeasured": 0, "falsePasses": 0 }
+    }
+  },
+  "negativeValidation": {
+    "record": ".release/final-console-20260922-141214/negative-validation.json",
+    "result": "pass",
+    "cases": ["syntactically valid Phase2 SOLVED-to-FIX-REFUSED outcome drift rejected", "same-total Phase2 case-id replacement rejected as both missing and unexpected"]
+  },
+  "priorAttempts": [
+    {
+      "summary": ".release/baseline-20260922-121257/release-summary.json",
+      "result": "blocked",
+      "observed": "workspace task ended exit 137 after task-owned manual cleanup before the wrapper timeout hardening; it must not be described as current-wrapper cleanup"
+    },
+    {
+      "summary": ".release/final-20260922-20260922-134121/release-summary.json",
+      "result": "blocked",
+      "observed": "automatic workspace timeout at 48/49 plus a then-unreviewed test-only CLI/Mosaic boundary import; all instruments and historical replays passed"
+    }
+  ],
+  "configuredButNotExecuted": ["two contained CI jobs are configured; no remote CI run is claimed"],
+  "outsideScope": ["native reader speech/cursor behavior", "QE acceptance denominator, which remains zero"],
+  "environmentBlockers": ["pinned Firefox v1538 fails locally before newPage with plugin-container sandbox/SWGL framebuffer errors; the retained debug log at .release/final-20260922-20260922-141214/raw/firefox-sandbox-off-debug.log is a prior 06:58 diagnostic copied post-run without reprobe", "Linux-container fallback was not available: Docker daemon was stopped and Podman absent; no daemon was started or configured"]
+}

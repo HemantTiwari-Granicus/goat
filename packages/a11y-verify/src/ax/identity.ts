@@ -45,6 +45,8 @@ export interface FindingIdentity {
    * exactly the precision ADR 0002 refuses to fake.
    */
   readonly nodeIdentifiable: boolean;
+  /** Why this node was identifiable; absent on legacy scan fixtures. */
+  readonly basis?: 'stable-attribute' | 'accessible-name' | 'shape';
   /** Human-readable, for the feedback the fixer actually reads. */
   readonly descriptor: string;
 }
@@ -100,6 +102,7 @@ export function identifyFinding(input: FindingInput): FindingIdentity {
   return {
     key: createHash('sha256').update(parts.join('|')).digest('hex').slice(0, 16),
     nodeIdentifiable: identifiable,
+    basis: filtered.length > 0 ? 'stable-attribute' : name ? 'accessible-name' : 'shape',
     descriptor:
       `${input.tag.toLowerCase()}` +
       (filtered.length > 0 ? `[${filtered.join('][')}]` : name ? ` "${name}"` : '') +

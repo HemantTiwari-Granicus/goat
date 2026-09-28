@@ -1,0 +1,99 @@
+• turbo 2.10.10
+
+   • Packages in scope: @wcag-bot/a11y-verify, @wcag-bot/acceptance, @wcag-bot/aria-at-data, @wcag-bot/assertion-spec, @wcag-bot/at-vocab, @wcag-bot/cli, @wcag-bot/codemod, @wcag-bot/dossier, @wcag-bot/driver, @wcag-bot/eval-brief-lint, @wcag-bot/eval-diff-hygiene, @wcag-bot/eval-e2e, @wcag-bot/eval-fix-agent, @wcag-bot/eval-fix-round, @wcag-bot/eval-mosaic, @wcag-bot/eval-phase2, @wcag-bot/eval-phase3, @wcag-bot/eval-phase4, @wcag-bot/eval-phase5, @wcag-bot/eval-resolve-live, @wcag-bot/eval-review-ledger, @wcag-bot/eval-skills, @wcag-bot/eval-variance, @wcag-bot/fix-agent, @wcag-bot/gate0, @wcag-bot/inference, @wcag-bot/jira-adapter, @wcag-bot/job-report, @wcag-bot/ledger, @wcag-bot/mcp-server, @wcag-bot/project-profile, @wcag-bot/runner, @wcag-bot/scm-adapter, @wcag-bot/skills
+   • Running typecheck in 34 packages
+   • Remote caching disabled
+
+@wcag-bot/project-profile:typecheck: cache bypass, force executing 621cbefdf4fe60d8
+@wcag-bot/eval-diff-hygiene:typecheck: cache bypass, force executing db698a89e5997b9a
+@wcag-bot/eval-diff-hygiene:typecheck: $ node --check ../../scripts/check-diff-hygiene.mjs && node --check ../../scripts/diff-hygiene/line-endings.mjs && node --check ../../scripts/diff-hygiene/comments.mjs && node --check ../../scripts/diff-hygiene/deprecations.mjs
+@wcag-bot/project-profile:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/aria-at-data:build: cache bypass, force executing 7f2a67291cbe6183
+@wcag-bot/ledger:typecheck: cache bypass, force executing c0ff5ae121727f03
+@wcag-bot/aria-at-data:build: $ tsc -p tsconfig.json
+@wcag-bot/ledger:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/ledger:build: cache bypass, force executing 062e3f0faec2e29f
+@wcag-bot/ledger:build: $ tsc -p tsconfig.json
+@wcag-bot/at-vocab:typecheck: cache bypass, force executing c4c40387ac47e0fb
+@wcag-bot/at-vocab:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/eval-fix-round:typecheck: cache bypass, force executing 47a8cd116a2c05bc
+@wcag-bot/eval-review-ledger:typecheck: cache bypass, force executing c40c29bd60e0c601
+@wcag-bot/eval-fix-round:typecheck: $ node --check ../../scripts/fix-oracle.mjs && node --check ../../scripts/fix-round.mjs
+@wcag-bot/dossier:typecheck: cache bypass, force executing e0dfe3237e74624c
+@wcag-bot/eval-review-ledger:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/dossier:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/job-report:build: cache bypass, force executing 7d6eec7f9d1cb27e
+@wcag-bot/aria-at-data:typecheck: cache bypass, force executing 5b9beb9032d1bd3d
+@wcag-bot/job-report:build: $ tsc -p tsconfig.json
+@wcag-bot/aria-at-data:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/job-report:typecheck: cache bypass, force executing 6a30d548ccfd489a
+@wcag-bot/at-vocab:build: cache bypass, force executing e6e0cba1b4808796
+@wcag-bot/job-report:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/at-vocab:build: $ tsc -p tsconfig.json
+@wcag-bot/project-profile:build: cache bypass, force executing f024c200e16ce9c0
+@wcag-bot/eval-brief-lint:typecheck: cache bypass, force executing e78c7a70d43d7aae
+@wcag-bot/eval-brief-lint:typecheck: $ node --check ../../scripts/brief/boilerplate.mjs && node --check ../../scripts/brief/grounding.mjs && node --check ../../scripts/brief/lint.mjs && node --check ../../scripts/brief/placeholders.mjs && node --check ../../scripts/brief/render.mjs && node --check ../../scripts/check-brief.mjs && node --check calibrate.mjs && node --check fixtures/lazy-calibration.mjs && node --check fixtures/lazy-holdout.mjs
+@wcag-bot/project-profile:build: $ tsc -p tsconfig.json
+@wcag-bot/assertion-spec:typecheck: cache bypass, force executing 243901b3c1f97f05
+@wcag-bot/assertion-spec:build: cache bypass, force executing bef93037329cb495
+@wcag-bot/assertion-spec:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/assertion-spec:build: $ tsc -p tsconfig.json
+@wcag-bot/gate0:build: cache bypass, force executing 22814a3463a5ece0
+@wcag-bot/gate0:typecheck: cache bypass, force executing 8336702a870c03ca
+@wcag-bot/gate0:build: $ tsc -p tsconfig.json
+@wcag-bot/gate0:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/inference:build: cache bypass, force executing 6c6c0c15512dfd5c
+@wcag-bot/a11y-verify:typecheck: cache bypass, force executing 7a1a8f500086d0ba
+@wcag-bot/inference:build: $ tsc -p tsconfig.json
+@wcag-bot/a11y-verify:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/inference:typecheck: cache bypass, force executing a68e3c80e2565b54
+@wcag-bot/a11y-verify:build: cache bypass, force executing e3cee3eaab1892be
+@wcag-bot/inference:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/a11y-verify:build: $ tsc -p tsconfig.json
+@wcag-bot/skills:typecheck: cache bypass, force executing 5fb086339239a02f
+@wcag-bot/acceptance:typecheck: cache bypass, force executing 9e345d279a888bc5
+@wcag-bot/skills:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/acceptance:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/runner:typecheck: cache bypass, force executing 245a6218ba418422
+@wcag-bot/skills:build: cache bypass, force executing 551b36db898dbd07
+@wcag-bot/runner:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/skills:build: $ tsc -p tsconfig.json
+@wcag-bot/runner:build: cache bypass, force executing ec115f4220e7ab2f
+@wcag-bot/acceptance:build: cache bypass, force executing 5520afa1821301a4
+@wcag-bot/runner:build: $ tsc -p tsconfig.json
+@wcag-bot/acceptance:build: $ tsc -p tsconfig.json
+@wcag-bot/scm-adapter:build: cache bypass, force executing 7dc50f667b1ea2df
+@wcag-bot/scm-adapter:typecheck: cache bypass, force executing 01b149088571510a
+@wcag-bot/scm-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/scm-adapter:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/jira-adapter:typecheck: cache bypass, force executing c08bb9221582168f
+@wcag-bot/codemod:typecheck: cache bypass, force executing c68ded106b95b61a
+@wcag-bot/jira-adapter:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/codemod:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/jira-adapter:build: cache bypass, force executing 8e229ac7cc31d964
+@wcag-bot/codemod:build: cache bypass, force executing 32c4a10d41a9ae4f
+@wcag-bot/jira-adapter:build: $ tsc -p tsconfig.json
+@wcag-bot/codemod:build: $ tsc -p tsconfig.json
+@wcag-bot/driver:build: cache bypass, force executing afa0e6ca36385282
+@wcag-bot/mcp-server:typecheck: cache bypass, force executing ce1ad089d8c5e114
+@wcag-bot/driver:build: $ tsc -p tsconfig.json
+@wcag-bot/mcp-server:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/mcp-server:build: cache bypass, force executing 845cb658f525646e
+@wcag-bot/mcp-server:build: $ tsc -p tsconfig.json
+@wcag-bot/driver:typecheck: cache bypass, force executing f8ff6b5202b8bae3
+@wcag-bot/driver:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/eval-e2e:typecheck: cache bypass, force executing b3eb9349dd344220
+@wcag-bot/fix-agent:typecheck: cache bypass, force executing 3a4db4c27733eec1
+@wcag-bot/eval-e2e:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/fix-agent:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/fix-agent:build: cache bypass, force executing 94efbe9b4dc9a25d
+@wcag-bot/fix-agent:build: $ tsc -p tsconfig.json
+@wcag-bot/eval-fix-agent:typecheck: cache bypass, force executing 5ef0a76611b17858
+@wcag-bot/cli:typecheck: cache bypass, force executing 6dd8a717ec728535
+@wcag-bot/eval-fix-agent:typecheck: $ tsc -p tsconfig.json --noEmit
+@wcag-bot/cli:typecheck: $ tsc -p tsconfig.json --noEmit
+
+ Tasks:    44 successful, 44 total
+Cached:    0 cached, 44 total
+  Time:    12.534s 
+

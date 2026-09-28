@@ -27,8 +27,8 @@ import {
   type PatternParams,
 } from '../src/index.js';
 
-/** Measured 2026-09-17 after adding section navigation and cancellation patterns. */
-const MEASURED_KEY_COUNT = 40;
+/** Measured 2026-09-28 after adding table-column-header-scope and the bounded Checkbox text-surface contract. */
+const MEASURED_KEY_COUNT = 42;
 const MEASURED_ACT_TEMPLATE_COUNT = 23;
 const MEASURED_COMPILE_REFUSALS_FROM_KEYS = 0;
 const MEASURED_ARIA_AT_FROM_KEYS = 0;
@@ -43,11 +43,11 @@ const MEASURED_COMPILE_REFUSALS_FROM_RULES = 0;
  * finding, and these tables are what make it a measurement.
  */
 const MEASURED_KINDS_FROM_KEYS = {
-  'ax-node': 10,
+  'ax-node': 11,
   rule: 13,
   contrast: 1,
   behavior: 18,
-  dom: 4,
+  dom: 9,
 } as const;
 const MEASURED_KINDS_FROM_RULES = {
   'ax-node': 7,

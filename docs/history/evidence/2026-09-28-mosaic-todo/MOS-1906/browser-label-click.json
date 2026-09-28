@@ -1,0 +1,13 @@
+{
+  "url": "http://localhost:10113/iframe.html?id=components-checkboxlist--playground&viewMode=story",
+  "selector": "label[data-testid=label-test-id]:has(input[value=dog]) > span:last-child > span[data-checkbox-visible-label]",
+  "before": {
+    "checked": false,
+    "selection": "[]"
+  },
+  "after": {
+    "checked": true,
+    "selection": "[{\"label\":\"Dog\",\"value\":\"dog\"}]"
+  },
+  "passed": true
+}

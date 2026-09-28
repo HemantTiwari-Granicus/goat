@@ -1,0 +1,32 @@
+{
+  "key": "pattern:checkbox-visible-label-hidden",
+  "target": "the single measured CheckboxList Dog label root in components-checkboxlist--playground",
+  "asserts": "Exactly one Checkbox label root contains an unhidden outer label surface and exactly one marked text-only child with aria-hidden=true; its native checkbox retains exact explicit aria-label=Dog and exposed AX role/name checkbox/Dog.",
+  "requirements": [
+    {
+      "quote": "Add an explicit aria-label to the native input equal to the visible Checkbox label.",
+      "covered": true
+    },
+    {
+      "quote": "Hide only the duplicate visible Checkbox label text with aria-hidden=true while retaining the outer label surface.",
+      "covered": true
+    },
+    {
+      "quote": "Preserve the supported Checkbox description tooltip anchor outside hidden text.",
+      "covered": false
+    },
+    {
+      "quote": "A native screen reader announces the visible label only once in browse mode.",
+      "covered": false
+    },
+    {
+      "quote": "Clicking the visible label continues to toggle the checkbox.",
+      "covered": false
+    },
+    {
+      "quote": "The shared Checkbox fix works at every CheckboxList, filter and checkbox-group caller.",
+      "covered": false
+    }
+  ],
+  "provenance": "Operator-selected partial contract after live Luna classify abstained no-key; public key-v2 source review and external described-Checkbox regression control retained separately."
+}

@@ -1,4 +1,5 @@
-import { calculateAcceptance, type AcceptanceDecision } from '@wcag-bot/assertion-spec';
+import { type AcceptanceDecision } from '@wcag-bot/assertion-spec';
+import { acceptWithoutHostContext, adjudicateAcceptance, capAcceptanceDecision, getTrustedAcceptanceContext } from '@wcag-bot/acceptance';
 import { BudgetLedger, type BudgetSnapshot, type CallCostReading } from './budget.js';
 import {
   CHECKPOINT_SCHEMA_VERSION,
@@ -732,18 +733,35 @@ export class TicketDriver {
   async #stepVerify(): Promise<void> {
     const spec = this.#requireSlot('spec');
     const result = await this.#withStage('verify', async () => this.#oracle.check(spec));
-    const measuredAcceptance = calculateAcceptance({ ...result.acceptanceEvidence, manifest: this.#config.acceptanceManifest }, this.#config.acceptanceTrust ?? undefined);
-    const uncovered = this.#config.uncoveredRequirements.filter(quote => !this.#config.acceptanceManifest?.requirements.some(r => r.source === 'ticket' && r.quote === quote));
+    // The oracle can report observations only. Whole-task authority is an opaque
+    // host result built before the fixer runs; it is deliberately neither
+    // supplied by nor reconstructed from these observations.
+    const measuredAcceptance = this.#config.hostAcceptanceContext
+      ? adjudicateAcceptance(this.#config.hostAcceptanceContext, result.acceptanceEvidence ?? {})
+      : acceptWithoutHostContext(
+        { ...result.acceptanceEvidence, manifest: this.#config.acceptanceManifest },
+        this.#config.acceptanceTrust ?? undefined,
+      );
+    const acceptanceManifest = getTrustedAcceptanceContext(this.#config.hostAcceptanceContext)?.manifest
+      ?? this.#config.acceptanceManifest;
+    const uncovered = this.#config.uncoveredRequirements.filter(quote => !acceptanceManifest?.requirements.some(r => r.source === 'ticket' && r.quote === quote));
     const candidateIdentity = result.acceptanceEvidence?.candidateIdentity;
     const identityVersion = candidateIdentity && typeof candidateIdentity === 'object' ? (candidateIdentity as { verifierVersion?: unknown }).verifierVersion : undefined;
-    const pinMismatch = this.#config.acceptanceManifest && identityVersion !== this.#config.acceptanceVerifierVersion;
-    const blockers = [...(pinMismatch ? ['verifier identity differs from the pre-fixer pin'] : []), ...uncovered.map(q => `uncovered requirement: ${q}`), ...(result.verdict === 'PASS' ? [] : [`narrow oracle ${result.verdict}`])];
-    const acceptance: AcceptanceDecision = blockers.length === 0 ? measuredAcceptance : {
-      ...measuredAcceptance,
-      ready: false,
-      disposition: result.verdict === 'FAIL' || measuredAcceptance.disposition === 'BLOCKED' ? 'BLOCKED' : 'PARTIAL',
-      reasons: [...measuredAcceptance.reasons, ...blockers],
-    };
+    const legacyPinMismatch = !this.#config.hostAcceptanceContext
+      && this.#config.acceptanceManifest
+      && identityVersion !== this.#config.acceptanceVerifierVersion;
+    const adapterIssues = [
+      ...(legacyPinMismatch ? [{ code: 'HOST_CONTEXT_STALE' as const, message: 'verifier identity differs from the pre-fixer pin' }] : []),
+      ...uncovered.map(subject => ({ code: 'COVERAGE_GAP' as const, message: `uncovered requirement: ${subject}`, subject })),
+      ...(result.verdict === 'PASS' ? [] : result.verdict === 'FAIL'
+        ? [{ code: 'PIPELINE_OBSERVED_FAILURE' as const, message: `narrow oracle ${result.verdict}` }]
+        : [{ code: 'PIPELINE_INCOMPLETE' as const, message: `narrow oracle ${result.verdict}` }]),
+    ];
+    const acceptance: AcceptanceDecision = capAcceptanceDecision(
+      measuredAcceptance,
+      adapterIssues,
+      result.verdict === 'FAIL' ? 'failed' : 'incomplete',
+    );
     putSlot(this.#slots, 'verifyOracle', JSON.parse(JSON.stringify({ verdict: result.verdict, failing: result.failing, acceptance, acceptanceEvidence: result.acceptanceEvidence ?? null })));
 
     if (result.verdict === 'INCONCLUSIVE') {

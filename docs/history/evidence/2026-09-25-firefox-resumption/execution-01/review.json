@@ -1,0 +1,32 @@
+{
+  "date": "2026-09-25",
+  "reviewer": "intra-family independent review",
+  "scope": [
+    "packages/a11y-verify/src/substrate/playwright.ts",
+    "packages/a11y-verify/test/firefox-appdata.test.ts"
+  ],
+  "verdict": "approved",
+  "findings": [
+    "Firefox receives fresh automation-owned MOZ_APP_DATA and MOZ_LOCAL_APP_DATA roots per cached browser; Chromium and WebKit retain their default { headless } launch options.",
+    "The pending-promise cache prevents concurrent same-key opens from orphaning a browser or owned root.",
+    "Launch, directory-creation, browser-close, and owned-root cleanup failures preserve primary errors; combined failures use AggregateError.",
+    "A connected browser whose close fails retains its owned root for retry. A disconnected close failure removes the owned root but remains observable.",
+    "The dispose promise and epoch prevent opens from returning a session during or after disposal."
+  ],
+  "independentValidation": {
+    "command": [
+      "pnpm",
+      "--filter",
+      "@wcag-bot/a11y-verify",
+      "exec",
+      "vitest",
+      "run",
+      "test/firefox-appdata.test.ts",
+      "--maxWorkers=1",
+      "--minWorkers=1"
+    ],
+    "result": "pass",
+    "tests": "10/10"
+  },
+  "limit": "This review approves the substrate ownership and lifecycle change. Full-release qualification remains contingent on the required fresh exact-engine and full cross-engine tab-delivery results."
+}

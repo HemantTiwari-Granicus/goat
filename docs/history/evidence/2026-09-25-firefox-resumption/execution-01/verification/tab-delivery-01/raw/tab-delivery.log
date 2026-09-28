@@ -1,0 +1,15 @@
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/a11y-verify
+
+ ✓ test/engine-tab-delivery.test.ts (57 tests) 9883ms
+   ✓ chromium > launches  333ms
+   ✓ chromium > measures clean/body exactly as recorded  363ms
+   ✓ chromium > never reports a trap in correct markup: clean/body  355ms
+   ✓ firefox > launches  1004ms
+   ✓ webkit > launches  2578ms
+
+ Test Files  1 passed (1)
+      Tests  57 passed (57)
+   Start at  15:40:51
+   Duration  10.52s (transform 195ms, setup 0ms, collect 466ms, tests 9.88s, environment 0ms, prepare 47ms)
+

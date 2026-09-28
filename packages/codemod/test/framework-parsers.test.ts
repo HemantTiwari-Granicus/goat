@@ -15,6 +15,7 @@ import {
   refuseIfUnparseable,
 } from '../src/parse-guard.js';
 import { PLAIN_FORM } from '../src/house-style.js';
+const PLAIN_STYLE = { mechanism: PLAIN_FORM, measured: false, counts: { ariaLabel: 0, visuallyHidden: 0 }, filesScanned: 0, note: 'test fixture' } as const;
 
 const PACKAGE_JSON = join(dirname(fileURLToPath(import.meta.url)), '..', 'package.json');
 
@@ -243,7 +244,7 @@ describe('buildPatch end-to-end', () => {
       specId: 'spec-test',
       edits: [{ path: 'src/Card.vue', before, after }],
       changes: ['rename label'],
-      houseStyle: PLAIN_FORM,
+      houseStyle: PLAIN_STYLE,
     });
     expect(built.ok).toBe(true);
     if (!built.ok) return;
@@ -262,7 +263,7 @@ const go = () => { if (n >
       specId: 'spec-test',
       edits: [{ path: 'src/Card.vue', before, after }],
       changes: ['would truncate'],
-      houseStyle: PLAIN_FORM,
+      houseStyle: PLAIN_STYLE,
     });
     expect(built.ok).toBe(false);
     if (built.ok) return;
@@ -283,7 +284,7 @@ const go = () => { if (n >
         },
       ],
       changes: ['name'],
-      houseStyle: PLAIN_FORM,
+      houseStyle: PLAIN_STYLE,
     });
     expect(built.ok).toBe(false);
     if (built.ok) return;

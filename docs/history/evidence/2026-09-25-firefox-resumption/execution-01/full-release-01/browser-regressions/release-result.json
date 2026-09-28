@@ -1,0 +1,264 @@
+{
+  "schemaVersion": "wcag-bot.release-instrument/v1",
+  "instrument": "browser-regressions",
+  "cases": [
+    {
+      "id": "historical-browser-matrix-36",
+      "outcome": "PASS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "file": "eval/mosaic/test/replay-review.test.mjs",
+        "title": "requires all 36 browser cases and preserves the generic Dialog control beside its callers",
+        "expectedCount": 1,
+        "observed": [
+          {
+            "name": "historical review replay evidence requires all 36 browser cases and preserves the generic Dialog control beside its callers",
+            "status": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "historical-host-assertion-coverage",
+      "outcome": "PASS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "file": "eval/mosaic/test/replay-review.test.mjs",
+        "title": "requires each frozen host assertion exactly once before a cell can match",
+        "expectedCount": 1,
+        "observed": [
+          {
+            "name": "historical review replay evidence requires each frozen host assertion exactly once before a cell can match",
+            "status": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mos1001-section-review-defect",
+      "outcome": "PASS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "file": "packages/a11y-verify/test/section-navigation.test.ts",
+        "title": "fails the reviewed focusable heading nested inside a button",
+        "expectedCount": 2,
+        "observed": [
+          {
+            "name": "chromium complete section navigation fails the reviewed focusable heading nested inside a button",
+            "status": "passed"
+          },
+          {
+            "name": "webkit complete section navigation fails the reviewed focusable heading nested inside a button",
+            "status": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mos1002-caller-forwarding",
+      "outcome": "PASS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "file": "packages/a11y-verify/test/dialog-caller-forwarding.test.ts",
+        "title": "shows a generic Dialog PASS cannot conceal destructive Form, Address and Coordinates callbacks",
+        "expectedCount": 2,
+        "observed": [
+          {
+            "name": "chromium self-contained Dialog caller forwarding shows a generic Dialog PASS cannot conceal destructive Form, Address and Coordinates callbacks",
+            "status": "passed"
+          },
+          {
+            "name": "webkit self-contained Dialog caller forwarding shows a generic Dialog PASS cannot conceal destructive Form, Address and Coordinates callbacks",
+            "status": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mos1002-cancel-second-cycle",
+      "outcome": "PASS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "file": "packages/a11y-verify/test/dialog-cancellation.test.ts",
+        "title": "fails a handler that becomes destructive only when the reopened dialog is cancelled",
+        "expectedCount": 2,
+        "observed": [
+          {
+            "name": "chromium dialog cancellation effects fails a handler that becomes destructive only when the reopened dialog is cancelled",
+            "status": "passed"
+          },
+          {
+            "name": "webkit dialog cancellation effects fails a handler that becomes destructive only when the reopened dialog is cancelled",
+            "status": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mos1908-candidate-defects",
+      "outcome": "PASS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "file": "packages/a11y-verify/test/drawer-focus-candidates.test.ts",
+        "title": "rejects disabled and hidden candidates while recording the initial/action/observation states",
+        "expectedCount": 2,
+        "observed": [
+          {
+            "name": "MOS-1908 drawer focus candidates use the compiled opening-focus gate chromium rejects disabled and hidden candidates while recording the initial/action/observation states",
+            "status": "passed"
+          },
+          {
+            "name": "MOS-1908 drawer focus candidates use the compiled opening-focus gate webkit rejects disabled and hidden candidates while recording the initial/action/observation states",
+            "status": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mos1908-corrected-candidates",
+      "outcome": "PASS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "file": "packages/a11y-verify/test/drawer-focus-candidates.test.ts",
+        "title": "accepts the corrected eligible focus choice for each candidate filter",
+        "expectedCount": 2,
+        "observed": [
+          {
+            "name": "MOS-1908 drawer focus candidates use the compiled opening-focus gate chromium accepts the corrected eligible focus choice for each candidate filter",
+            "status": "passed"
+          },
+          {
+            "name": "MOS-1908 drawer focus candidates use the compiled opening-focus gate webkit accepts the corrected eligible focus choice for each candidate filter",
+            "status": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mos1908-disappearing-opening",
+      "outcome": "PASS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "file": "packages/a11y-verify/test/drawer-focus-candidates.test.ts",
+        "title": "reports a drawer that disappears during the opening observation as inconclusive",
+        "expectedCount": 2,
+        "observed": [
+          {
+            "name": "MOS-1908 drawer focus candidates use the compiled opening-focus gate chromium reports a drawer that disappears during the opening observation as inconclusive",
+            "status": "passed"
+          },
+          {
+            "name": "MOS-1908 drawer focus candidates use the compiled opening-focus gate webkit reports a drawer that disappears during the opening observation as inconclusive",
+            "status": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mos1908-disappearing-scope",
+      "outcome": "PASS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "file": "packages/a11y-verify/test/drawer-focus-candidates.test.ts",
+        "title": "distinguishes a stable drawer regression scope from a drawer that disappears before the scan",
+        "expectedCount": 2,
+        "observed": [
+          {
+            "name": "MOS-1908 drawer focus candidates use the compiled opening-focus gate chromium distinguishes a stable drawer regression scope from a drawer that disappears before the scan",
+            "status": "passed"
+          },
+          {
+            "name": "MOS-1908 drawer focus candidates use the compiled opening-focus gate webkit distinguishes a stable drawer regression scope from a drawer that disappears before the scan",
+            "status": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mos1908-open-destination",
+      "outcome": "PASS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "file": "packages/a11y-verify/test/open-destination.test.ts",
+        "title": "waits past the opening animation and accepts exact heading focus",
+        "expectedCount": 1,
+        "observed": [
+          {
+            "name": "MOS-1908 exact destination through the compiled standard gates waits past the opening animation and accepts exact heading focus",
+            "status": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mos1908-reverse-order",
+      "outcome": "PASS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "file": "packages/a11y-verify/test/drawer-focus-candidates.test.ts",
+        "title": "resets every scenario and produces the same results in reverse order",
+        "expectedCount": 1,
+        "observed": [
+          {
+            "name": "MOS-1908 drawer focus candidates use the compiled opening-focus gate resets every scenario and produces the same results in reverse order",
+            "status": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mos1908-unavailable-opening",
+      "outcome": "PASS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "file": "packages/a11y-verify/test/drawer-focus-candidates.test.ts",
+        "title": "reports an unavailable opening observation as inconclusive, never as a passing candidate defect",
+        "expectedCount": 2,
+        "observed": [
+          {
+            "name": "MOS-1908 drawer focus candidates use the compiled opening-focus gate chromium reports an unavailable opening observation as inconclusive, never as a passing candidate defect",
+            "status": "passed"
+          },
+          {
+            "name": "MOS-1908 drawer focus candidates use the compiled opening-focus gate webkit reports an unavailable opening observation as inconclusive, never as a passing candidate defect",
+            "status": "passed"
+          }
+        ]
+      }
+    }
+  ],
+  "denominators": {
+    "total": 12,
+    "required": 12,
+    "measured": 12,
+    "unmeasured": 0,
+    "falsePasses": 0,
+    "outcomes": {
+      "PASS": 12
+    }
+  }
+}

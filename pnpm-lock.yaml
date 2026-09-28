@@ -96,6 +96,9 @@ importers:
       '@wcag-bot/a11y-verify':
         specifier: workspace:*
         version: link:../../packages/a11y-verify
+      '@wcag-bot/acceptance':
+        specifier: workspace:*
+        version: link:../../packages/acceptance
       '@wcag-bot/assertion-spec':
         specifier: workspace:*
         version: link:../../packages/assertion-spec
@@ -233,6 +236,18 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
+  packages/acceptance:
+    dependencies:
+      '@wcag-bot/a11y-verify':
+        specifier: workspace:*
+        version: link:../a11y-verify
+      '@wcag-bot/assertion-spec':
+        specifier: workspace:*
+        version: link:../assertion-spec
+      '@wcag-bot/project-profile':
+        specifier: workspace:*
+        version: link:../project-profile
+
   packages/aria-at-data: {}
 
   packages/assertion-spec:
@@ -259,6 +274,9 @@ importers:
 
   packages/cli:
     dependencies:
+      '@wcag-bot/acceptance':
+        specifier: workspace:*
+        version: link:../acceptance
       '@wcag-bot/assertion-spec':
         specifier: workspace:*
         version: link:../assertion-spec
@@ -326,10 +344,16 @@ importers:
 
   packages/driver:
     dependencies:
+      '@wcag-bot/acceptance':
+        specifier: workspace:*
+        version: link:../acceptance
       '@wcag-bot/assertion-spec':
         specifier: workspace:*
         version: link:../assertion-spec
     devDependencies:
+      '@wcag-bot/a11y-verify':
+        specifier: workspace:*
+        version: link:../a11y-verify
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
@@ -397,6 +421,9 @@ importers:
       '@wcag-bot/a11y-verify':
         specifier: workspace:*
         version: link:../a11y-verify
+      '@wcag-bot/acceptance':
+        specifier: workspace:*
+        version: link:../acceptance
       '@wcag-bot/assertion-spec':
         specifier: workspace:*
         version: link:../assertion-spec

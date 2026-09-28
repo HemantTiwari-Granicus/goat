@@ -563,6 +563,10 @@ export function renderFixBrief(input: FixBriefInput): string {
   out.push(`- Keep the repository's own tests passing: \`${profile.commands.test}\`.`);
   out.push('- Clean up after yourself. `git status` must show nothing you did not intend, and that');
   out.push('  includes editor and `sed` backup files.');
+  out.push('- On a rework round, the host has already committed earlier rounds. Report only files');
+  out.push('  edited in THIS round, relative to the repository root. Do not list files changed');
+  out.push('  only in an earlier committed round, even when they are part of the final fix.');
+  out.push('  The host checks your `files:` line against the current round\'s actual diff.');
   out.push(
     '- Keep this run local. Do not commit or push, do not open or merge a pull request, and do not',
     '  change Jira or any other tracker. Leave the change in the working tree.',
@@ -577,7 +581,7 @@ export function renderFixBrief(input: FixBriefInput): string {
   out.push('story: <the storybook story id the oracle should load, or NONE>');
   out.push('args: <the storybook args string that reproduces the defect on unfixed code, or NONE>');
   out.push('oracle-exit: <the exit code of your LAST oracle run, or NOTRUN>');
-  out.push('files: <comma-separated repo-relative paths you changed>');
+  out.push('files: <comma-separated repo-relative paths edited in THIS round only; exclude earlier committed rounds>');
   out.push('summary: <two sentences: what was broken, what you changed>');
   out.push('siblings: <the contract you changed, then every other implementation of it and its state>');
   out.push('unreachable-reason: <only if story is NONE — see below>');

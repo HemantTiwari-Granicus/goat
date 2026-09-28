@@ -1,0 +1,10 @@
+Added regression tests for selection checkbox names, checked and disabled states, callbacks, and explicit header scope across list and grid DataView. The full Mosaic suite passed (744 tests), the package build passed, and diff hygiene passed. The separate test typecheck still reports 83 existing errors; none are in the new accessibility test file. The host browser oracle has not run.
+
+REPORT
+story: components-dataview--playground
+args: showCheckboxes:true;displayList:true;displayGrid:true
+oracle-exit: NOTRUN
+files: packages/mosaic/src/components/DataView/DataViewTHead/DataViewTHead.tsx, packages/mosaic/src/components/DataView/DataViewTh/DataViewTh.tsx, packages/mosaic/src/components/DataView/DataViewTr/DataViewTr.tsx, packages/mosaic/src/components/DataView/DataViewActionsRow/DataViewActionsRow.tsx, packages/mosaic/src/components/DataView/DataViewDisplayGrid/DataViewDisplayGrid.tsx, packages/mosaic/src/__tests__/components/DataView/DataViewTr/DataViewTr.test.tsx, packages/mosaic/src/__tests__/components/DataView/DataViewSelectionAccessibility.test.tsx
+summary: DataView selection inputs lacked accessible names, and list headers lacked explicit column scope. The existing source fix covers those elements, and this round added tests for their states and selection behavior.
+siblings: DataView selection Checkbox name and list header scope contract: DataViewTHead select-all and direct headers fixed; DataViewTh data headers fixed; DataViewTr list rows fixed; DataViewActionsRow grid select-all fixed; DataViewDisplayGrid grid rows fixed.
+END REPORT

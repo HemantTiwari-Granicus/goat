@@ -1,0 +1,26 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@wcag-bot/a11y-verify",
+    "exec",
+    "vitest",
+    "run",
+    "test/engine-tab-delivery.test.ts",
+    "--maxWorkers=2",
+    "--minWorkers=1"
+  ],
+  "executionContext": "approved host execution",
+  "providerPolicy": "createOfflineGuardedEnvironment from scripts/release-check.mjs",
+  "processPolicy": "runReleaseLane from scripts/release-check.mjs",
+  "startedAt": "2026-09-25T10:10:51.324Z",
+  "finishedAt": "2026-09-25T10:11:02.445Z",
+  "elapsedMs": 11121,
+  "name": "tab-delivery",
+  "status": "pass",
+  "exitCode": 0,
+  "processGroupId": 34392,
+  "processGroupIds": [],
+  "raw": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-25-firefox-resumption/execution-01/verification/tab-delivery-01/raw/tab-delivery.log",
+  "timeoutMs": 300000
+}

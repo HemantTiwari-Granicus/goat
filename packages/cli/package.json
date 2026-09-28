@@ -14,6 +14,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@wcag-bot/acceptance": "workspace:*",
     "@wcag-bot/assertion-spec": "workspace:*",
     "@wcag-bot/driver": "workspace:*",
     "@wcag-bot/fix-agent": "workspace:*",

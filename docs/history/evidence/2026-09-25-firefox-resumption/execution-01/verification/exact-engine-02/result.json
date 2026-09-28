@@ -1,0 +1,28 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@wcag-bot/a11y-verify",
+    "exec",
+    "vitest",
+    "run",
+    "test/adversarial-round12.test.ts",
+    "--testNamePattern",
+    "does not hand back a firefox-labelled session running on chromium",
+    "--maxWorkers=2",
+    "--minWorkers=1"
+  ],
+  "executionContext": "approved host execution",
+  "providerPolicy": "createOfflineGuardedEnvironment from scripts/release-check.mjs",
+  "processPolicy": "runReleaseLane from scripts/release-check.mjs",
+  "startedAt": "2026-09-25T10:06:20.613Z",
+  "finishedAt": "2026-09-25T10:06:23.346Z",
+  "elapsedMs": 2733,
+  "name": "exact-engine",
+  "status": "pass",
+  "exitCode": 0,
+  "processGroupId": 29436,
+  "processGroupIds": [],
+  "raw": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-25-firefox-resumption/execution-01/verification/exact-engine-02/raw/exact-engine.log",
+  "timeoutMs": 210000
+}

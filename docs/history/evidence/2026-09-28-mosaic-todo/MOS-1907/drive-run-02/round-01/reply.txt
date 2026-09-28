@@ -1,0 +1,12 @@
+I corrected the focused Playwright test: the default DataView story places Title in CSS column 5 and Categories in column 6. The test now checks both locators against first-row content, including the known Title value, “Accessibility.”
+
+The mosaic source suite passed (728 tests), targeted e2e lint passed, and diff hygiene passed. The full e2e lint and type checks still fail on errors outside this edit. Browser validation remains unrun, and no frozen acceptance manifest was supplied, so I cannot certify the ticket complete.
+
+REPORT
+story: components-dataview--playground
+args: default Playground args (draggableRows=true, showCheckboxes=true, primaryActions=true, secondaryActions=true)
+oracle-exit: NOTRUN
+files: packages/e2e/tests/Components/DataView/DataView.spec.ts
+summary: The focused test expected Title at column 3, although the default story renders it at column 5. I corrected the index expectation and added independent first-row checks for Title and Categories extraction.
+siblings: DataView list-cell locator contract — DataViewPage.getAllRowData shares the corrected selector across Title, Category, Created, and Updated; getRowLocators accepts an already 1-based CSS position and needs no change; DataViewTr/DataViewTd are the single list-cell render path addressed in the prior round.
+END REPORT

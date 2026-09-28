@@ -58,6 +58,7 @@ afterAll(async () => {
 
 /** One browser for the whole file; `runTicket` never owns this session's life. */
 const sharedOpener = () => async () => ({ session, dispose: async () => {} });
+const summaryOf = (result: RunResult): string => 'summary' in result.outcome ? result.outcome.summary : JSON.stringify(result.outcome);
 
 const KEY = 'pattern:generic-wrapper-has-no-aria-label';
 
@@ -123,7 +124,7 @@ describe('the happy path — what every escalation is measured against', () => {
   it('reaches PR-READY with all twelve steps and evidence from each', async () => {
     const result = await run(baseInput());
     expect(result.outcome.kind).toBe('PR-READY');
-    if (result.outcome.kind !== 'PR-READY') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'PR-READY') throw new Error(summaryOf(result));
 
     expect(result.outcome.baseline.verdict).toBe('FAIL');
     expect(result.outcome.fixed.verdict).toBe('PASS');
@@ -154,7 +155,7 @@ describe('the happy path — what every escalation is measured against', () => {
 
   it('counts the `count` param off the substrate and says so', async () => {
     const result = await run(baseInput());
-    if (result.outcome.kind !== 'PR-READY') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'PR-READY') throw new Error(summaryOf(result));
     expect(result.outcome.params['count']).toMatchObject({ value: 1, source: 'substrate' });
   }, 120_000);
 
@@ -162,7 +163,7 @@ describe('the happy path — what every escalation is measured against', () => {
     // "No references found" and "nothing looked" must not read alike — the same
     // laundering `Regression.measured` exists to stop.
     const result = await run(baseInput());
-    if (result.outcome.kind !== 'PR-READY') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'PR-READY') throw new Error(summaryOf(result));
     expect(result.outcome.testHooks.checked).toBe(false);
     expect(result.outcome.testHooks.references).toHaveLength(0);
     // Two warnings, not one: the second is D6's, and it is a *new fact* rather
@@ -179,7 +180,7 @@ describe('the happy path — what every escalation is measured against', () => {
         { file: 'containers/test-ui/src/pages/Nutshell.ts', line: 7, hook: 'record-title', detail: 'getByLabel' },
       ],
     });
-    if (result.outcome.kind !== 'PR-READY') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'PR-READY') throw new Error(summaryOf(result));
     expect(result.outcome.testHooks.checked).toBe(true);
     expect(result.outcome.testHooks.references).toHaveLength(1);
     expect(result.outcome.warnings[0]).toContain('1 test(s) locate an element by a string this patch changes');
@@ -302,6 +303,7 @@ describe('SUBSTRATE-UNAVAILABLE — step 4', () => {
   it('fires when the substrate will not open, and reports it as infrastructure', async () => {
     const result = await runTicket(baseInput(), {
       fix: fixerServing(FIXED),
+      applyPatch: { alreadyApplied: 'fixture' },
       openSession: () => Promise.reject(new Error('net::ERR_CONNECTION_REFUSED at http://localhost:6006')),
     });
     if (result.outcome.kind !== 'SUBSTRATE-UNAVAILABLE') throw new Error('expected SUBSTRATE-UNAVAILABLE');
@@ -313,6 +315,7 @@ describe('SUBSTRATE-UNAVAILABLE — step 4', () => {
   it('does not swallow the failure into a ticket outcome', async () => {
     const result = await runTicket(baseInput(), {
       fix: fixerServing(FIXED),
+      applyPatch: { alreadyApplied: 'fixture' },
       openSession: () => Promise.reject(new Error('boom')),
     });
     // Nothing about the code was measured, so no verdict is claimed.
@@ -337,6 +340,7 @@ describe('SUBSTRATE-UNAVAILABLE — step 4', () => {
       baseInput({ substrate: { kind: 'page', url: 'https://apex.local.granicuscrm.com/inquiries' } }),
       {
         fix: fixerServing(FIXED),
+        applyPatch: { alreadyApplied: 'fixture' },
         // An opener that does its own goto and never compares where it landed —
         // exactly the forty hand-rolled lines the live-Apex harness used.
         openSession: async () => ({
@@ -433,7 +437,7 @@ describe('GATE-SET-INCOMPLETE — undecidable spec, not a reproduction failure',
       },
     );
     if (result.outcome.kind !== 'GATE-SET-INCOMPLETE') {
-      throw new Error(`expected GATE-SET-INCOMPLETE, got ${result.outcome.kind}: ${result.outcome.summary}`);
+      throw new Error(`expected GATE-SET-INCOMPLETE, got ${result.outcome.kind}: ${summaryOf(result)}`);
     }
     expect(result.outcome.gaps.some((g) => g.missingGate === 'G1' && g.assertionKind === 'rule')).toBe(
       true,
@@ -577,10 +581,9 @@ describe('FIX-REFUSED — step 7, the load-bearing refusal', () => {
     // disposition the prose happens to bracket. It also must not grow the
     // vocabulary by inventing a disposition for it.
     const result = await run(baseInput(), {
+      // @ts-expect-error deliberate malformed refusal from an untyped producer.
       fix: () => ({
         ok: false,
-        // @ts-expect-error — deliberately outside `AnyRefusalCause`, the way an
-        // untyped `.mjs` producer (no compiler enforcing the union) could send one.
         cause: 'not-a-real-cause',
         reason: '[patch-empty] a reason that WOULD parse as ticket if `cause` were ignored',
       }),
@@ -626,7 +629,7 @@ describe('OUT-OF-SCOPE and PATCH-NOT-APPLIED — step 8, the write boundary', ()
       fix: fixerServing(FIXED, [{ path: 'docs/notes.md', linesChanged: 1 }]),
       applyPatch: () => {
         applied += 1;
-        return { ok: true };
+        return { ok: true, written: [] };
       },
     });
     if (result.outcome.kind !== 'OUT-OF-SCOPE') throw new Error('expected OUT-OF-SCOPE');
@@ -755,7 +758,7 @@ describe('VACUOUS-PASS — step 10', () => {
 
   it('does not fire when the patch is a separate file', async () => {
     const result = await run(baseInput());
-    if (result.outcome.kind !== 'PR-READY') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'PR-READY') throw new Error(summaryOf(result));
     expect(result.outcome.vacuity.verdict).toBe('FAIL');
   }, 120_000);
 });
@@ -775,7 +778,7 @@ describe('REGRESSION-DETECTED and REGRESSION-NOT-MEASURED — step 11', () => {
 
   it('does not fire for the same patch without the collateral', async () => {
     const result = await run(baseInput());
-    if (result.outcome.kind !== 'PR-READY') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'PR-READY') throw new Error(summaryOf(result));
     expect(result.outcome.regression.status).toBe('pass');
     expect(result.outcome.regression.regression?.newViolations).toHaveLength(0);
   }, 120_000);
@@ -801,8 +804,8 @@ describe('REGRESSION-DETECTED and REGRESSION-NOT-MEASURED — step 11', () => {
     expect(result.outcome.regression.regression?.unresolvedIncomplete).toMatchObject([
       { reason: 'axe-incomplete', ruleId: 'color-contrast' },
     ]);
-    expect(result.outcome.summary).toMatch(/remain unresolved/);
-    expect(result.outcome.summary).not.toMatch(/introduced .* violation/);
+    expect(summaryOf(result)).toMatch(/remain unresolved/);
+    expect(summaryOf(result)).not.toMatch(/introduced .* violation/);
     expect(result.outcome.action).toMatch(/not a proven violation/i);
   }, 120_000);
 });
@@ -1112,7 +1115,7 @@ describe('run telemetry — every result carries it, and none of it is guessed',
       expect(result.outcome.kind).toBe('RUNNER-FAULT');
       if (result.outcome.kind !== 'RUNNER-FAULT') throw new Error('unreachable');
       expect(result.outcome.errorName).toBe('ClassifierContractViolation');
-      expect(result.outcome.summary).toContain('broke the ClassifierResult contract');
+      expect(summaryOf(result)).toContain('broke the ClassifierResult contract');
     }, 60_000);
   }
 

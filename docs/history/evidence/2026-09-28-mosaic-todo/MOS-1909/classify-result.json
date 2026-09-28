@@ -1,0 +1,57 @@
+{
+  "status": "accepted",
+  "prediction": {
+    "requirements": [
+      {
+        "quote": "The DataView component renders select-all and per-row selection checkboxes without an accessible name",
+        "covered": true
+      },
+      {
+        "quote": "its table column headers lack scope=\"col\" attributes",
+        "covered": false
+      }
+    ],
+    "uncoveredRequirements": [
+      "its table column headers lack scope=\"col\" attributes"
+    ],
+    "key": "act:e086e5",
+    "params": {
+      "target": "DataView selection checkboxes"
+    },
+    "abstained": false,
+    "reason": null,
+    "abstainKey": null
+  },
+  "attemptsUsed": 1,
+  "accounting": {
+    "kind": "model-calls",
+    "model": "codex",
+    "invocations": 1,
+    "telemetry": {
+      "rawTokens": {
+        "status": "measured",
+        "value": {
+          "inputTokens": 16783,
+          "outputTokens": 295,
+          "cacheReadTokens": 11776,
+          "cacheWriteTokens": 0
+        }
+      },
+      "costUsd": {
+        "status": "unavailable",
+        "value": "unmeasured",
+        "measuredValue": 0,
+        "unmeasuredSegments": 1,
+        "reasons": [
+          "codex CLI JSONL does not publish USD cost"
+        ]
+      }
+    }
+  },
+  "providerIdentity": {
+    "binary": "codex",
+    "absolutePath": "/opt/homebrew/Caskroom/codex/0.157.0/bin/codex",
+    "version": "codex-cli 0.157.0",
+    "capturedAt": "2026-09-28T10:14:33.754Z"
+  }
+}

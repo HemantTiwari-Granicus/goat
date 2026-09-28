@@ -1,0 +1,60 @@
+{
+  "capturedAt": "2026-09-25",
+  "scope": "Read-only open-directory permission check and process-name ancestry only. No Firefox directory entries or other application data were read; no TCC settings or browser processes were changed.",
+  "target": "~/Library/Application Support/Firefox",
+  "checks": [
+    {
+      "executionContext": "Codex workspace-write sandbox",
+      "operation": "node fs.opendirSync(target); dir.closeSync()",
+      "opened": false,
+      "errorCode": "EPERM"
+    },
+    {
+      "executionContext": "approved host execution outside the sandbox",
+      "operation": "node fs.opendirSync(target); dir.closeSync()",
+      "opened": false,
+      "errorCode": "EPERM"
+    }
+  ],
+  "processNameObservations": [
+    {
+      "pid": 10956,
+      "ppid": 10950,
+      "commandName": "/Users/shrinivas.shah/.codex/packages/app-server-daemon/releases/0.157.0-aarch64-apple-darwin/bin/codex"
+    },
+    {
+      "pid": 10950,
+      "ppid": 9940,
+      "commandName": "codex"
+    },
+    {
+      "pid": 1,
+      "ppid": 0,
+      "commandName": "/sbin/launchd"
+    }
+  ],
+  "processNameLimit": "Only executable names and PID/PPID values were requested. The observations identify Codex in the launch chain but do not prove every intermediate parent or establish the macOS TCC responsible-app identity.",
+  "independentReview": {
+    "reviewer": "intra-family",
+    "result": "The host EPERM rules out the Codex workspace sandbox as the sole cause. It supports a macOS privacy-protection/environment blocker affecting the Firefox application-data directory, consistent with the retained host Firefox launch observation. Process names alone do not formally establish the TCC responsible-app identity."
+  },
+  "releaseEvidenceReview": {
+    "inventory": "Records macOS 27.0 arm64, Node v24.16.0, Playwright 1.62.1, and pinned Firefox revision 1538/browser 153.0; it also records a dirty worktree.",
+    "verifiedPasses": [
+      "build-01: pnpm exec turbo run build --force --concurrency=2 exited 0",
+      "source-typecheck-01: pnpm exec turbo run typecheck --force --concurrency=2 exited 0",
+      "test-typecheck-01: pnpm run typecheck:test exited 0"
+    ],
+    "limit": "These are successful build and typecheck controls only. They do not qualify the blocked Firefox browser lifecycle, exact-engine test, or a full release."
+  },
+  "conclusion": "The repeated EPERM is strong evidence that access is denied beyond the sandbox. It should be presented as support for a macOS privacy-protection diagnosis, alongside the separately documented Firefox host-launch failure and applicable upstream guidance, without claiming formal proof of TCC responsible-app attribution from process names."
+  ,
+  "conditionalAlternativeConfigurationReview": {
+    "configuration": "Set MOZ_APP_DATA and MOZ_LOCAL_APP_DATA to newly created, absolute, automation-owned directories after the default launch remains blocked. Do not read, copy, or modify the protected Firefox directory.",
+    "isolation": "An output-directory child is reviewable and tied to a release attempt. The wrapper must create both directories before launch and record their paths, effective values, Firefox identity, and cleanup result. Fresh paths are required for every attempt.",
+    "turboPropagation": "Add both variables to Turbo test passThroughEnv and set their values in createOfflineGuardedEnvironment so browser-backed package tasks inherit the controlled roots. The values must remain in the release environment only and must not be presented as a browser-version or security-setting change.",
+    "concurrencyRisk": "One root shared by all concurrently launched Firefox processes can introduce profile/global-state locking, contamination, or nondeterministic cache behavior. A single-launch probe may use one pair of roots, but release qualification requires isolation per browser-owning lane or process. If the test harness cannot assign roots per browser process, serialize the affected lifecycle controls and document that bound before treating results as evidence.",
+    "minimalMeaningfulProbe": "With a fresh owned pair of roots, run the existing pinned Playwright Firefox lifecycle: launch, create context and page, navigate local content, verify actual browser name and version, then close page, context, and browser. Capture exit status, elapsed time, browser stderr, roots, and an owned-process cleanup observation. A launch-only success is insufficient.",
+    "adoptionThreshold": "Only after the lifecycle probe succeeds should the release wrapper be changed and the actual parallel Firefox exact-engine control plus the complete cross-engine tab-delivery matrix be run. Unit-only configuration tests do not establish browser isolation or release qualification."
+  }
+}

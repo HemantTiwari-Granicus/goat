@@ -1,0 +1,2 @@
+provider: codex-cli, model gpt-6-sol, binary /opt/homebrew/Caskroom/codex/0.157.0/bin/codex, fix-call cap 2
+baseline project tests: exit 0; evidence /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-28-mosaic-todo/MOS-1909/drive-run-02/baseline-project-tests.log

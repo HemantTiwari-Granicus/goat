@@ -23,32 +23,32 @@ function SectionExample() {
 function FormExample() {
   const controller = useForm(formInitial);
   const [open, setOpen] = useState(false);
-  const [departed, setDeparted] = useState(false);
+  const [route, setRoute] = useState('form-editor');
   return <>
     <Button label="Request departure" muiAttrs={{ id: 'invoker' }} intent="primary" variant="contained" onClick={() => setOpen(true)} />
-    <output id="state">{JSON.stringify({ departed })}</output>
+    <output id="state">{JSON.stringify({ data: controller.data, route })}</output><output id="route">{route}</output>
     <Form {...controller} title="Historical form" fields={formFields} dialogOpen={open}
-      handleDialogClose={leave => { if (leave) setDeparted(true); setOpen(false); }} />
+      handleDialogClose={leave => { if (leave) setRoute('departed'); setOpen(false); }} />
   </>;
 }
 
 function DialogExample() {
   const [open, setOpen] = useState(false);
   return <><Button label="Open Dialog" muiAttrs={{ id: 'invoker' }} intent="primary" variant="contained" onClick={() => setOpen(true)} />
-    <output id="state">retained data</output>
+    <output id="state">retained data</output><output id="route">dialog-control</output>
     <Dialog dialogTitle="Historical Dialog" open={open} onClose={() => setOpen(false)}>Content</Dialog></>;
 }
 
 function AddressExample() {
   const [value, setValue] = useState(mockAddresses);
-  return <><output id="state">{JSON.stringify(value)}</output>
+  return <><output id="state">{JSON.stringify({ data: value, route: 'address-editor' })}</output><output id="route">address-editor</output>
     <FormFieldAddress value={value} onChange={setValue} onBlur={async () => {}}
       fieldDef={{ name: 'address', label: 'Address', type: 'address', inputSettings: {} }} /></>;
 }
 
 function CoordinatesExample() {
   const [value, setValue] = useState({ lat: 12, lng: 22 });
-  return <><output id="state">{JSON.stringify(value)}</output>
+  return <><output id="state">{JSON.stringify({ data: value, route: 'coordinates-editor' })}</output><output id="route">coordinates-editor</output>
     <FormFieldMapCoordinates value={value} onChange={setValue} onBlur={async () => {}}
       fieldDef={{ name: 'map', label: 'Map', type: 'mapCoordinates', inputSettings: { googleMapsApiKey: 'offline-replay' } }} /></>;
 }

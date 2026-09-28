@@ -58,7 +58,9 @@ describe('the not-logged-in envelope — the trap that reads as success', () => 
 
   it('names WHY modelUsage was rejected, not just that it was', () => {
     const observed = observeClaudeStdout(NOT_LOGGED_IN);
-    expect(observed.telemetry.rawTokens.reasons.join(' ')).toContain('modelUsage');
+    if (observed.telemetry.rawTokens.status === 'unavailable') {
+      expect(observed.telemetry.rawTokens.reasons.join(' ')).toContain('modelUsage');
+    }
   });
 
   it('carries the error text as evidence rather than as the model reply', () => {

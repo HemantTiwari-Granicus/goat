@@ -1,0 +1,16 @@
+▲ [WARNING] Cannot find base config file "@tsconfig/node20/tsconfig.json" [tsconfig.json]
+
+    ../../../../../jsconfig.json:2:12:
+      2 │   "extends": "@tsconfig/node20/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+ RUN  v4.0.18 /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1906-baseline-2026-09-28/packages/mosaic
+
+ ✓ src/__tests__/components/Checkbox/description-regression-control.test.tsx (1 test) 31ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:25:39
+   Duration  794ms (transform 83ms, setup 72ms, import 316ms, tests 31ms, environment 251ms)
+

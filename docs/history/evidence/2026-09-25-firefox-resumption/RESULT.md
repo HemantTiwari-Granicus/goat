@@ -1,0 +1,31 @@
+# Firefox resumption execution — 2026-09-25
+
+Status: **full local release qualified**. The [fresh composed result](./execution-01/full-release-01.json) reports exit 0, `ok:true`, `requestedScope:"full"`, `releaseScope:"full"`, and all 19 required lanes passed. The retained [machine summary](./execution-01/full-release-01/release-summary.json) and [raw lane logs](../../../../.release/firefox-resumption-20260925-attempt-01/raw/workspace-tests.log) support that result.
+
+The starting default Playwright Firefox launch timed out before creating a page. The [frozen execution inventory](./execution-01/inventory.json) records GOAT HEAD `14f770f932842e1f1e288b6092614ae070a12aa0`, Mosaic HEAD `e821ba23e0d72ad61ac88fd4632573a08f3d5c50`, dirty and untracked paths, current-byte hashes, macOS 27.0 build 26A428 on arm64, Node 24.16.0, and Playwright 1.62.1. Playwright uses its own Firefox revision 1538 (browser version 153.0); desktop Firefox is 156.0. All pre-existing work was preserved.
+
+The [initial approved-host probe](./probe-host.json) timed out after 25 seconds. A [post-permission default-host probe](./execution-01/verification/firefox-smoke-01/result.json) also timed out before `newContext`. A read-only approved-host check could not open `~/Library/Application Support/Firefox` (`EPERM`); the [diagnosis snapshot](./execution-01/diagnosis.json) records that boundary. [Playwright issue 42768](https://github.com/microsoft/playwright/issues/42768) reports the same macOS/build/Playwright/browser combination and protected app-data symptom. [Mozilla bug 2068208](https://bugzilla.mozilla.org/show_bug.cgi?id=2068208) confirms the macOS 27 Firefox directory protection. The two browser log warnings about `plugin-container.app` and SWGL are not established as the root cause.
+
+A controlled [comparison](./execution-01/verification/firefox-isolated-01/result.json) passed with the same pinned executable and default browser security: only `MOZ_APP_DATA` and `MOZ_LOCAL_APP_DATA` pointed to fresh automation-owned directories. It opened a context and page, read title `Firefox pinned smoke`, reported browser type `firefox` and version `153.0`, then closed. This supports app-data access as the blocker without changing the browser pin or desktop installation.
+
+The substrate now creates separate Firefox app-data roots per managed browser, passes them only to that Firefox launch, and removes owned roots after close or launch failure. It shares a pending launch across concurrent opens and rejects opens interrupted by disposal. Chromium and WebKit launch options are unchanged. The [focused tests](../../../../packages/a11y-verify/test/firefox-appdata.test.ts) cover private roots, concurrency, cleanup and error reporting. Terra's [independent intra-family review](./execution-01/review.json) approved the change and repeated 10/10 focused tests with no remaining findings.
+
+Current verification, using the default repository entry points and no ambient `MOZ_*` override:
+
+| Check | Result | Evidence |
+|---|---:|---|
+| Forced build | 21/21, uncached | [build-03](./execution-01/verification/build-03/result.json) |
+| Source typecheck | 44/44, uncached | [source-typecheck-02](./execution-01/verification/source-typecheck-02/result.json) |
+| Strict test typecheck | pass; 190 TypeScript test files, 24 JavaScript exclusions | [test-typecheck-02](./execution-01/verification/test-typecheck-02/result.json) |
+| Firefox app-data focused tests | 10/10 | local Vitest run; reviewer repeated 10/10 |
+| Exact Chromium→Firefox engine identity | 1/1 named test; 10 intentionally skipped by filter | [exact-engine-02](./execution-01/verification/exact-engine-02/result.json) |
+| Cross-engine Tab-delivery matrix | 57/57 | [tab-delivery-01](./execution-01/verification/tab-delivery-01/result.json) |
+| Full workspace tests | 49/49 tasks; a11y-verify 706/706 tests | [workspace log](../../../../.release/firefox-resumption-20260925-attempt-01/raw/workspace-tests.log) |
+| Contained browser regressions | 12/12 required and measured; zero false passes | [release result](./execution-01/full-release-01/browser-regressions/release-result.json) |
+| Phase 2, Phase 4, Phase 5 | 10/10, 48/48, 10/10 required and measured; zero false passes | [Phase 2](./execution-01/full-release-01/phase2/release-result.json), [Phase 4](./execution-01/full-release-01/phase4/release-result.json), [Phase 5](./execution-01/full-release-01/phase5/release-result.json) |
+| Full calibration | 319/319 required and measured; zero false passes | [release result](./execution-01/full-release-01/calibrate-full/release-result.json) |
+| Historical Mosaic replay | host 9/9 and browser 36/36 complete, exact expected outcomes | [full result](./execution-01/full-release-01.json) |
+
+The current-byte SHA256 values are `ee1e5e22e6edabe5448d0ec835df9419b714876e45a62497bb39dbd7b823848f` for `packages/a11y-verify/src/substrate/playwright.ts`, `051b0496bd2fa4c28f28cfd4e54ee11d0a43f4315d60becd0ad1b21036a0d73a` for `packages/a11y-verify/test/firefox-appdata.test.ts`, and `16c1fd896b8c6fd912ef5d2f021153a553e51745ed80ba5be58aefcdc96a12f2` for `pnpm-lock.yaml`. The [candidate input manifest](./execution-01/candidate-input-identity.json) and post-run comparison found the same GOAT HEAD, dirty/untracked status digest, four scope-manifest hashes, and six required input hashes. Mosaic HEAD and its pre-existing dirty/untracked paths also remained unchanged. All 19 release lanes exited normally without a timeout or forced termination. Empty `processGroupIds` in the summary mean no groups were captured for forced cleanup; there was no descendant census after successful lanes. The focused lifecycle smoke observed browser close, and the managed root cleanup is covered by tests.
+
+Phase 5 deliberately includes 6 `PR-READY`, 1 `REGRESSION-NOT-MEASURED`, and 3 `FIX-REFUSED` controls; those outcomes do not constitute product releases for the affected tickets. This local qualification does not provide native VoiceOver speech/cursor evidence, resolve MOS-1940's missing formal acceptance manifest or contrast-identity uncertainty, or change the QE denominator of zero. The [September 22 partial result](../2026-09-22-release-tooling/RESULT.md) and the failed initial Firefox probes remain historical evidence.

@@ -124,6 +124,38 @@ describe('G8 — attributeAbsent (DMSMVR-4209)', () => {
 });
 
 describe('G8 — count and attributePresent', () => {
+  it('checks every measured table column header for the exact scope value and count', async () => {
+    await session.page.evaluate(() => {
+      const table = document.createElement('table');
+      table.id = 'g8-column-scope';
+      const head = table.createTHead();
+      const row = head.insertRow();
+      for (let index = 0; index < 3; index += 1) {
+        const th = document.createElement('th');
+        th.textContent = `Column ${index + 1}`;
+        th.setAttribute('scope', 'col');
+        row.appendChild(th);
+      }
+      document.body.appendChild(table);
+    });
+    const expected = {
+      kind: 'dom' as const,
+      id: 'column-header-scope',
+      selector: '#g8-column-scope th',
+      expect: { attributePresent: { scope: 'col' }, count: 3 },
+    };
+    expect((await runDom(expected)).status).toBe('pass');
+
+    await session.page.locator('#g8-column-scope th').nth(2).evaluate((element) => element.setAttribute('scope', 'row'));
+    const wrongValue = await runDom(expected);
+    expect(wrongValue.status).toBe('fail');
+    expect(wrongValue.actual).toMatch(/expected "col"/);
+
+    const wrongCount = await runDom({ ...expected, expect: { ...expected.expect, count: 4 } });
+    expect(wrongCount.status).toBe('fail');
+    expect(wrongCount.actual).toMatch(/3 found/);
+  });
+
   it('fails when a required element is absent, rather than abstaining', async () => {
     const o = await runDom({
       kind: 'dom',

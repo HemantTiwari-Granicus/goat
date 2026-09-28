@@ -16,6 +16,7 @@ import { AXE_ENGINE, assertPinnedAxeResult, createPinnedAxeBuilder } from '../ax
 import {
   identifyFinding,
   newFindings,
+  rulesThatGrew,
   type FindingIdentity,
 } from '../ax/identity.js';
 
@@ -335,6 +336,7 @@ function validFinding(value: unknown, incomplete: boolean): boolean {
     typeof i['descriptor'] !== 'string' ||
     i['descriptor'].trim() === ''
   ) return false;
+  if (i['basis'] !== undefined && !['stable-attribute', 'accessible-name', 'shape'].includes(String(i['basis']))) return false;
   return !incomplete || v['reason'] === 'axe-incomplete' || v['reason'] === 'coverage-gap';
 }
 
@@ -498,6 +500,41 @@ export function compareRegressionScans(beforeValue: unknown, afterValue: unknown
   // missed a fixed named target being replaced by a broken unnamed sibling of
   // the same rule and count.
   const added = newFindings(before.findings, after.findings);
+  // A required change can remove the only fallback name from an otherwise
+  // unidentifiable node. Its violation then has a different key even though
+  // the rule did not gain a finding (MOS-1907: td aria-label removal). Do not
+  // call that a new violation, and do not call it clean: identity was lost.
+  // Stable new findings remain definite even when another node of the same
+  // rule disappears. Any rule-count growth also remains a definite regression.
+  const growth = new Map(rulesThatGrew(before.findings, after.findings)
+    .map(({ ruleId, before: countBefore, after: countAfter }) => [ruleId, countAfter - countBefore]));
+  const retiredStable = new Map<string, number>();
+  for (const finding of newFindings(after.findings, before.findings)) {
+    if (finding.identity.basis === 'stable-attribute') {
+      retiredStable.set(finding.ruleId, (retiredStable.get(finding.ruleId) ?? 0) + 1);
+    }
+  }
+  const definite = added.filter(f => f.identity.nodeIdentifiable);
+  for (const finding of definite) {
+    const remaining = growth.get(finding.ruleId) ?? 0;
+    if (remaining > 0) growth.set(finding.ruleId, remaining - 1);
+  }
+  const lostIdentity: RegressionUncertainty[] = [];
+  for (const finding of added.filter(f => !f.identity.nodeIdentifiable)) {
+    const remaining = growth.get(finding.ruleId) ?? 0;
+    if (remaining > 0) {
+      definite.push(finding);
+      growth.set(finding.ruleId, remaining - 1);
+    } else if ((retiredStable.get(finding.ruleId) ?? 0) > 0) {
+      // A former finding anchored by an author-controlled attribute cannot be
+      // paired with this anonymous candidate. Keep the same-rule sibling
+      // regression definite even when the old anchored finding was fixed.
+      definite.push(finding);
+      retiredStable.set(finding.ruleId, (retiredStable.get(finding.ruleId) ?? 0) - 1);
+    } else {
+      lostIdentity.push(uncertainty(finding, 'identity-ambiguous'));
+    }
+  }
   // An incomplete result's kind is part of its meaning. `axe-incomplete` says
   // axe could not decide a rule; `coverage-gap` says part of the page was not
   // examined. Matching only the node key launders a change between those facts
@@ -543,16 +580,17 @@ export function compareRegressionScans(beforeValue: unknown, afterValue: unknown
 
   return {
     measured: true,
-    regressed: added.length > 0,
-    granularity: added.every((f) => f.identity.nodeIdentifiable) ? 'node' : 'rule',
-    newFindings: added,
+    regressed: definite.length > 0,
+    granularity: definite.every((f) => f.identity.nodeIdentifiable) ? 'node' : 'rule',
+    newFindings: definite,
     newOrChangedIncomplete: addedIncomplete,
     persistentRequiredUncertainty,
-    ambiguousPersistentUncertainty,
+    ambiguousPersistentUncertainty: [...ambiguousPersistentUncertainty, ...lostIdentity],
     newIncomplete: [
       ...addedIncomplete,
       ...persistentRequiredUncertainty,
       ...ambiguousPersistentUncertainty,
+      ...lostIdentity,
     ],
     baselineLimitations,
   };

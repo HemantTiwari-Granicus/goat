@@ -119,7 +119,9 @@ describe('preparePullRequest — body content', () => {
   });
 
   it('states explicitly when the ticket has no WCAG SC, rather than omitting the line', () => {
-    const { body } = preparePullRequest(makePrReady(), opts({ wcagSc: undefined }));
+    const ticket = { ...opts().ticket };
+    delete ticket.wcagSc;
+    const { body } = preparePullRequest(makePrReady(), { ticket });
     expect(body).toContain('_not recorded on the ticket_');
   });
 

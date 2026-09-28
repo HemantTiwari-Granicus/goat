@@ -47,6 +47,11 @@ packages/act-corpus/data/cases-patched/
 # Turborepo task cache
 .turbo/
 
+# Fresh release measurements are reproducible run artifacts. Reviewed historical
+# evidence remains under docs/history/evidence and is explicitly unignored above.
+.release/
+release-results/
+
 # Experience ledger records (F11). This partially reverses LEARNING.md §8
 # decision 1, which committed the whole store: a record embeds fragments of
 # the TARGET repo's own source ("For Apex that is company code in a bot

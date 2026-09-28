@@ -182,7 +182,7 @@ async function measure(engine: EngineName, c: Cell): Promise<{ verdict: Verdict;
   const r = await verify({ spec, run: 'unpatched', gates: [createBehaviorGate(session, { reset })] });
   return {
     verdict: r.verdict as Verdict,
-    detail: r.target[0]?.actual ?? r.target[0]?.reason ?? '',
+    detail: String(r.target[0]?.actual ?? r.target[0]?.reason ?? ''),
   };
 }
 

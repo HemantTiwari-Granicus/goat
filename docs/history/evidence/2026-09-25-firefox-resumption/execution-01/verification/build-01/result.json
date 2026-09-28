@@ -1,0 +1,24 @@
+{
+  "command": [
+    "pnpm",
+    "exec",
+    "turbo",
+    "run",
+    "build",
+    "--force",
+    "--concurrency=2"
+  ],
+  "executionContext": "Codex workspace-write sandbox",
+  "providerPolicy": "createOfflineGuardedEnvironment from scripts/release-check.mjs",
+  "processPolicy": "runReleaseLane from scripts/release-check.mjs",
+  "startedAt": "2026-09-25T09:19:33.678Z",
+  "finishedAt": "2026-09-25T09:19:41.155Z",
+  "elapsedMs": 7477,
+  "name": "build",
+  "status": "pass",
+  "exitCode": 0,
+  "processGroupId": 17265,
+  "processGroupIds": [],
+  "raw": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-25-firefox-resumption/execution-01/verification/build-01/raw/build.log",
+  "timeoutMs": 600000
+}

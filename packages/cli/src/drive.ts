@@ -1,5 +1,5 @@
-import { readVerifierVersion } from '@wcag-bot/mcp-server';
 import { freezeAcceptanceManifest, freezeAcceptanceTrust, readAcceptanceHarnessIdentity, RequirementCoverageListSchema, parseSpec, verifySpecId, type AcceptanceInput, type AcceptanceManifest, type AcceptanceTrust, type AssertionSpec } from '@wcag-bot/assertion-spec';
+import { createHostAcceptanceContext, type HostAcceptanceContextResult } from '@wcag-bot/acceptance';
 /**
  * `wcag drive` — the driver, wired to real ports.
  *
@@ -311,9 +311,8 @@ export interface DriveInputs {
 
 export interface DriveContext {
   readonly acceptanceTrust?: AcceptanceTrust;
-  /** Captured once before baseline/authoring; checked against every later oracle. */
-  readonly acceptanceVerifierVersion?: string;
-  readonly acceptanceHarnessIdentity?: string;
+  /** Opaque host authority retained in memory and passed unchanged to the harness and driver. */
+  readonly hostAcceptanceContext?: HostAcceptanceContextResult;
   readonly ticketKey: string;
   readonly ledgerDir: string;
   readonly runDir: string;
@@ -757,10 +756,6 @@ class MosaicOracleRunner implements OracleRunner {
   }> {
     // @ts-expect-error eval/mosaic is a JS harness with no .d.ts.
     const module = (await import('../../../eval/mosaic/lib.mjs')) as unknown as AcceptanceModule;
-    if (this.#context.accepted.acceptanceManifest && (this.#context.acceptanceVerifierVersion !== readVerifierVersion() || this.#context.acceptanceHarnessIdentity !== readAcceptanceHarnessIdentity(REPO_ROOT, this.#context.profile))) {
-      const error = 'verifier-identity-changed: the current verifier or acceptance policy differs from the sources pinned before the fixer';
-      return { baseline: { ok: false, error }, fix: { ok: false, error }, code: module.EXIT_CODES['INCONCLUSIVE']!, exitCodes: module.EXIT_CODES, message: error };
-    }
     const tmpDir = await mkdtemp(join(tmpdir(), 'wcag-drive-spec-'));
     const specPath = join(tmpDir, 'spec.json');
     try {
@@ -777,18 +772,13 @@ class MosaicOracleRunner implements OracleRunner {
         acceptanceManifest: this.#context.accepted.acceptanceManifest,
         acceptanceScenarios: this.#context.accepted.acceptanceScenarios,
         acceptanceTrust: this.#context.acceptanceTrust,
+        hostAcceptanceContext: this.#context.hostAcceptanceContext,
       };
       if (this.#context.storyArgs !== null) opts['args'] = this.#context.storyArgs;
       if (fixRef !== undefined) opts['fixRef'] = fixRef;
 
       const deps = module.createDefaultDeps({ log: () => {}, profile: this.#context.profile });
       const result = await module.runAcceptance(opts, deps);
-      // Teardown and result aggregation execute after the harness's final
-      // candidate capture. Recheck the pre-fixer pins before publishing results.
-      if (this.#context.accepted.acceptanceManifest && (this.#context.acceptanceVerifierVersion !== readVerifierVersion() || this.#context.acceptanceHarnessIdentity !== readAcceptanceHarnessIdentity(REPO_ROOT, this.#context.profile))) {
-        const error = 'verifier-identity-changed: verifier or acceptance policy changed during the acceptance run';
-        return { baseline: { ok: false, error }, fix: { ok: false, error }, code: module.EXIT_CODES['INCONCLUSIVE']!, exitCodes: module.EXIT_CODES, message: error };
-      }
       return {
         ...(result.acceptanceEvidence ? { acceptanceEvidence: result.acceptanceEvidence } : {}),
         baseline: result.baseline,
@@ -988,12 +978,6 @@ export class ClaudeWorktreeFixer implements FixerPort {
           ]
         : [];
     const gateGaps = [
-      ...(c.accepted.acceptanceManifest && c.acceptanceVerifierVersion !== readVerifierVersion()
-        ? ['verifier identity changed during the fixer round; the pre-fixer verification contract is no longer trusted']
-        : []),
-      ...(c.accepted.acceptanceManifest && c.acceptanceHarnessIdentity !== readAcceptanceHarnessIdentity(REPO_ROOT, c.profile)
-        ? ['acceptance policy identity changed during the fixer round; the pre-fixer acceptance contract is no longer trusted']
-        : []),
       ...(hygiene.exitCode === 0 ? [] : [`diff hygiene exited ${hygiene.exitCode}`]),
       ...(functional === null || functional.exitCode === 0
         ? []
@@ -1546,8 +1530,7 @@ async function runDriver(
       maxBudgetUsd: context.maxBudgetUsd,
       maxFixCalls: context.maxFixCalls,
       stopAfterEvidence: true,
-      ...(context.acceptanceVerifierVersion ? { acceptanceVerifierVersion: context.acceptanceVerifierVersion } : {}),
-      ...(context.acceptanceHarnessIdentity ? { acceptanceHarnessIdentity: context.acceptanceHarnessIdentity } : {}),
+      ...(context.hostAcceptanceContext ? { hostAcceptanceContext: context.hostAcceptanceContext } : {}),
       ...(context.acceptanceTrust ? { acceptanceTrust: context.acceptanceTrust } : {}),
       ...(context.accepted.acceptanceManifest ? { acceptanceManifest: context.accepted.acceptanceManifest } : {}),
       uncoveredRequirements: context.accepted.requirements.filter(r => !r.covered).map(r => r.quote),
@@ -1822,6 +1805,20 @@ async function resolveDriveContext(inputs: DriveInputs): Promise<ContextResult> 
   }
   await mkdir(runDir, { recursive: true });
 
+  // `acceptedPath`, the installed profile, and the operator trust file are all
+  // host inputs. The oracle receives only this opaque result and observations;
+  // it cannot select a manifest, policy, or candidate authority for itself.
+  const hostAcceptanceContext = accepted.value.acceptanceManifest
+    ? createHostAcceptanceContext({
+      goatRepo: REPO_ROOT,
+      profile,
+      profileSource: inputs.profileId.trim(),
+      manifest: accepted.value.acceptanceManifest,
+      manifestAuthority: { kind: 'host-config', identity: acceptedPath.value },
+      trust: acceptanceTrust,
+    })
+    : undefined;
+
   return {
     ok: true,
     value: {
@@ -1832,7 +1829,7 @@ async function resolveDriveContext(inputs: DriveInputs): Promise<ContextResult> 
       goatRepo: REPO_ROOT,
       baselineRef: baselineRef.value,
       profile,
-      ...(accepted.value.acceptanceManifest ? { acceptanceVerifierVersion: readVerifierVersion(), acceptanceHarnessIdentity: readAcceptanceHarnessIdentity(REPO_ROOT, profile) } : {}),
+      ...(hostAcceptanceContext ? { hostAcceptanceContext } : {}),
       ...(acceptanceTrust ? { acceptanceTrust } : {}),
       accepted: accepted.value,
       candidates,

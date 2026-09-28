@@ -1,0 +1,13 @@
+provider: codex-cli, model gpt-6-sol, binary /opt/homebrew/Caskroom/codex/0.157.0/bin/codex, fix-call cap 1
+baseline project tests: exit 0; evidence /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-28-mosaic-todo/MOS-1907/drive-run-02/baseline-project-tests.log
+drive escalated — state ESCALATED, accounting INCOMPLETE
+reason: verify-inconclusive: the oracle could not decide — never burns an iteration
+task acceptance: PARTIAL — required acceptance manifest missing or malformed: [
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected object, received null"
+  }
+]; complete trusted host acceptance context is required for whole-task readiness; uncovered requirement: add scope="col" to <th> headers; uncovered requirement: The empty header cells for reorder and bulk-action columns should also receive a visually-hidden label; uncovered requirement: Update the four Playwright locators; narrow oracle INCONCLUSIVE
+accounting is INCOMPLETE: at least one model call’s cost could not be read. Do not publish this run’s spend as a measurement.

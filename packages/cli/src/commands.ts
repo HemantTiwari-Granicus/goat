@@ -27,7 +27,8 @@
  * mistake `computeVerdict` refuses to make one layer down.
  */
 import { readFile, writeFile } from 'node:fs/promises';
-import { resolve as resolvePath } from 'node:path';
+import { dirname, resolve as resolvePath } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   CLASSIFIER_PROMPT,
   buildClassificationRequest,
@@ -53,6 +54,7 @@ import {
   type RunTicketInput,
 } from '@wcag-bot/mcp-server';
 import { freezeAcceptanceTrust, type AssertionSpec, type Substrate } from '@wcag-bot/assertion-spec';
+import { createHostAcceptanceContext } from '@wcag-bot/acceptance';
 import {
   collectLedgerStats,
   createLedgerSink,
@@ -72,6 +74,8 @@ import {
 import { runPullCli } from '@wcag-bot/jira-adapter';
 import { runCli as runPrepareCli } from '@wcag-bot/scm-adapter';
 import { renderTelemetrySummary, telemetryOf } from './telemetry.js';
+
+const GOAT_REPOSITORY = resolvePath(dirname(fileURLToPath(import.meta.url)), '../../..');
 
 export interface Io {
   out(text: string): void;
@@ -653,9 +657,38 @@ export async function cmdRun(args: Args, io: Io): Promise<number> {
   const tally: { written: number; failed: number; lastReason?: string } = { written: 0, failed: 0 };
   const fixerModule = args.flags['fixer'];
   const trustPath = process.env['WCAG_ACCEPTANCE_TRUST_PATH']?.trim();
-  const acceptanceTrust = trustPath ? freezeAcceptanceTrust(JSON.parse(await readFile(resolvePath(trustPath), 'utf8'))) : undefined;
+  let acceptanceTrust;
+  let rawTrust: unknown;
+  if (trustPath) {
+    try {
+      rawTrust = JSON.parse(await readFile(resolvePath(trustPath), 'utf8'));
+      acceptanceTrust = freezeAcceptanceTrust(rawTrust);
+    } catch {
+      // The host factory turns malformed operator input into a typed acceptance
+      // decision. Do not replace a measured pipeline result with a CLI throw.
+      rawTrust = undefined;
+    }
+  }
+  let hostAcceptanceContext;
+  if (input.acceptanceManifest !== undefined) {
+    const profilePath = process.env['WCAG_ACCEPTANCE_PROFILE_PATH']?.trim();
+    let profile: unknown;
+    if (profilePath) {
+      try { profile = JSON.parse(await readFile(resolvePath(profilePath), 'utf8')); }
+      catch { profile = undefined; }
+    }
+    hostAcceptanceContext = createHostAcceptanceContext({
+      goatRepo: GOAT_REPOSITORY,
+      profile,
+      profileSource: profilePath ? resolvePath(profilePath) : '',
+      manifest: input.acceptanceManifest,
+      manifestAuthority: { kind: 'host-config', identity: resolvePath(inputFile) },
+      trust: rawTrust,
+    });
+  }
   const result = await runTicket(input, {
     ...(acceptanceTrust ? { acceptanceTrust } : {}),
+    ...(hostAcceptanceContext ? { hostAcceptanceContext } : {}),
     ...(fixerModule ? { fixerModule } : {}),
     ...(ledger
       ? {

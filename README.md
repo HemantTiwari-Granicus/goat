@@ -88,6 +88,15 @@ cd packages/a11y-verify && node scripts/calibrate-full.mjs    # oracle false-PAS
 See [`docs/build.md`](./docs/build.md) and [`docs/calibration.md`](./docs/calibration.md) for what
 these numbers mean and how to read a change in them.
 
+## Release check
+
+`pnpm release:check -- --mosaic-repo /absolute/path/to/sv-mosaic` runs the
+composed release gate and writes fresh raw logs and machine-readable instrument
+reports under `.release/`. `pnpm release:check:ci` is the contained CI version;
+it records the external historical replay as unexecuted and cannot claim a full
+release. See [`docs/release-check.md`](./docs/release-check.md) for lane names,
+the output contract, and the evidence limits.
+
 ## Repo shape gates
 
 Two scripts under [`scripts/`](./scripts/) are wired into `pnpm test` and fail the build if the

@@ -1,0 +1,21 @@
+{
+  "startedAt": "2026-09-25T09:40:57.000Z",
+  "finishedAt": "2026-09-25T09:41:22.146Z",
+  "elapsedMs": 25146,
+  "node": "v24.16.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "playwrightVersion": "1.62.1",
+  "pinnedFirefox": {
+    "revision": "1538",
+    "browserVersion": "153.0",
+    "executablePath": "/Users/shrinivas.shah/Library/Caches/ms-playwright/firefox-1538/firefox/Nightly.app/Contents/MacOS/firefox"
+  },
+  "desktopFirefoxVersion": "156.0",
+  "executionContext": "approved host execution; default Playwright launch, no executable override",
+  "timedOut": false,
+  "code": 1,
+  "signal": null,
+  "stdout": "",
+  "stderr": "browserType.launch: Timeout 25000ms exceeded.\nCall log:\n\u001b[2m  - <launching> /Users/shrinivas.shah/Library/Caches/ms-playwright/firefox-1538/firefox/Nightly.app/Contents/MacOS/firefox -no-remote -headless -profile /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/playwright_firefoxdev_profile-g3hL3x -juggler-pipe -silent\u001b[22m\n\u001b[2m  - <launched> pid=20357\u001b[22m\n\u001b[2m  - [pid=20357][err] *** You are running in headless mode.\u001b[22m\n\u001b[2m  - [pid=20357][err] sandbox_extension_issue_file_to_process failed for /Users/shrinivas.shah/Library/Caches/ms-playwright/firefox-1538/firefox/Nightly.app/Contents/MacOS/plugin-container.app: 1 (Operation not permitted)\u001b[22m\n\u001b[2m  - [pid=20357][out] Crash Annotation GraphicsCriticalError: |[0][GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt (t=0.557852) [GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt\u001b[22m\n\n    at /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-25-firefox-resumption/probe.mjs:19:40\n    at async node:internal/modules/esm/loader:633:26\n"
+}

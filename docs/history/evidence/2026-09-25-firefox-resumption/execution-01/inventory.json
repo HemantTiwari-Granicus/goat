@@ -1,0 +1,62 @@
+{
+  "capturedAt": "2026-09-25T09:18:27.420Z",
+  "goat": {
+    "path": "/Users/shrinivas.shah/goat",
+    "branch": "work/codex-calibration-2026-09-10",
+    "head": "14f770f932842e1f1e288b6092614ae070a12aa0",
+    "statusPorcelainV1": "M .gitignore\n M README.md\n M docs/INDEX.md\n M docs/roadmap.md\n M eval/mosaic/package.json\n M eval/mosaic/replay-review-browser.fixture.tsx\n M eval/mosaic/replay-review-browser.mjs\n M eval/mosaic/replay-review.mjs\n M eval/mosaic/scenarios.mjs\n M eval/mosaic/test/replay-review.test.mjs\n M eval/mosaic/test/scenarios.test.mjs\n M eval/phase2/run.mjs\n M eval/phase4/verify-transforms.mjs\n M eval/phase5/run.mjs\n M package.json\n M packages/a11y-verify/scripts/calibrate-full.mjs\n M packages/a11y-verify/test/adversarial-round12.test.ts\n M packages/a11y-verify/test/engine-tab-delivery.test.ts\n M packages/a11y-verify/test/escape-parent.test.ts\n M packages/a11y-verify/test/failed-submit-focus.test.ts\n M packages/a11y-verify/test/open-destination.test.ts\n M packages/a11y-verify/test/regression-g5.test.ts\n M packages/a11y-verify/test/simulator-wrap.test.ts\n M packages/a11y-verify/test/standard-gates.test.ts\n M packages/assertion-spec/src/coverage.ts\n M packages/assertion-spec/src/policy-identity.ts\n M packages/assertion-spec/test/coverage.test.ts\n M packages/at-vocab/test/command-effects.test.ts\n M packages/at-vocab/test/fail-closed.test.ts\n M packages/at-vocab/test/jaws-artifacts.test.ts\n M packages/at-vocab/test/nvda-source.test.ts\n M packages/cli/package.json\n M packages/cli/src/commands.ts\n M packages/cli/src/drive.ts\n M packages/cli/test/cli.test.ts\n M packages/cli/test/scripted-acceptance.mjs\n M packages/codemod/test/framework-parsers.test.ts\n M packages/codemod/test/html-parser.test.ts\n M packages/codemod/test/jsx-reparse.test.ts\n M packages/codemod/test/runner-adapter.test.ts\n M packages/driver/package.json\n M packages/driver/src/config.ts\n M packages/driver/src/driver.ts\n M packages/driver/src/testing.ts\n M packages/driver/test/acceptance-fixture.ts\n M packages/driver/test/driver.test.ts\n M packages/fix-agent/test/classify-live.test.ts\n M packages/fix-agent/test/claude-envelope.test.ts\n M packages/fix-agent/test/claude-write-seat.test.ts\n M packages/fix-agent/test/prompt.test.ts\n M packages/fix-agent/test/provider.test.ts\n M packages/fix-agent/test/skills.test.ts\n M packages/jira-adapter/test/report.test.ts\n M packages/mcp-server/package.json\n M packages/mcp-server/src/operations.ts\n M packages/mcp-server/src/server.ts\n M packages/mcp-server/src/tools.ts\n M packages/mcp-server/test/acceptance.test.ts\n M packages/mcp-server/test/run-acceptance-pin.test.ts\n M packages/runner/test/defect-d6.test.ts\n M packages/runner/test/defect-d9.test.ts\n M packages/runner/test/escalations.test.ts\n M packages/runner/test/harness-trust.test.ts\n M packages/scm-adapter/test/render.test.ts\n M pnpm-lock.yaml\n M turbo.json\n?? .github/workflows/reliability.yml\n?? docs/history/evidence/2026-09-21-reliability-audit/acceptance-tests.log\n?? docs/history/evidence/2026-09-21-reliability-audit/build-typecheck.log\n?? docs/history/evidence/2026-09-21-reliability-audit/contract-probe.json\n?? docs/history/evidence/2026-09-21-reliability-audit/contract-probe.mjs\n?? docs/history/evidence/2026-09-22-release-tooling/RESULT.md\n?? docs/history/evidence/2026-09-22-release-tooling/REVIEW.md\n?? docs/history/evidence/2026-09-22-release-tooling/validation.json\n?? docs/history/evidence/2026-09-25-firefox-resumption/cleanup-observation.json\n?? docs/history/evidence/2026-09-25-firefox-resumption/execution-01/inventory.mjs\n?? docs/history/evidence/2026-09-25-firefox-resumption/probe-host.json\n?? docs/history/evidence/2026-09-25-firefox-resumption/probe-host.log\n?? docs/history/evidence/2026-09-25-firefox-resumption/probe-sandbox.json\n?? docs/history/evidence/2026-09-25-firefox-resumption/probe-sandbox.log\n?? docs/history/evidence/2026-09-25-firefox-resumption/probe.json\n?? docs/history/evidence/2026-09-25-firefox-resumption/probe.log\n?? docs/history/evidence/2026-09-25-firefox-resumption/probe.mjs\n?? docs/plans/2026-09-21-reliability-path.md\n?? docs/plans/2026-09-25-firefox-resumption.md\n?? docs/release-check.md\n?? eval/fix-agent/baseline-compare.d.mts\n?? eval/mosaic/replay-release-expectations.json\n?? eval/mosaic/replay-review-browser-regressions.mjs\n?? packages/a11y-verify/test/dialog-caller-forwarding.test.ts\n?? packages/a11y-verify/test/drawer-focus-candidates.test.ts\n?? packages/a11y-verify/test/fixtures/dialog-caller-forwarding.html\n?? packages/a11y-verify/test/fixtures/drawer-focus-candidates.html\n?? packages/acceptance/package.json\n?? packages/acceptance/src/index.ts\n?? packages/acceptance/test/context.test.ts\n?? packages/acceptance/tsconfig.json\n?? packages/at-vocab/scripts/analyze-command-effects.d.mts\n?? packages/cli/test/acceptance-parity-fixture.ts\n?? packages/cli/test/acceptance-parity-runner.mjs\n?? packages/cli/test/acceptance-parity.test.ts\n?? packages/cli/test/catalogue-compatibility.test.ts\n?? packages/cli/test/drive-acceptance-context.test.ts\n?? packages/cli/test/scripted-acceptance.d.mts\n?? scripts/check-package-boundaries.mjs\n?? scripts/offline-provider-fixture.mjs\n?? scripts/offline-provider-guard.mjs\n?? scripts/offline-provider-guard.test.mjs\n?? scripts/offline-provider-resolution.test.mts\n?? scripts/release-check.mjs\n?? scripts/release-check.test.mjs\n?? scripts/release-contract.mjs\n?? scripts/release-expectations.mjs\n?? scripts/typecheck-tests.mjs",
+    "sha256": {
+      "pnpm-lock.yaml": "16c1fd896b8c6fd912ef5d2f021153a553e51745ed80ba5be58aefcdc96a12f2",
+      "packages/a11y-verify/src/substrate/playwright.ts": "e99a39d362df1743d6ed209a8d7fe4912caad0ef73bbabc3692934b24151acab",
+      "packages/a11y-verify/test/adversarial-round12.test.ts": "7c05951b38377741a617396138d046314d4e2f9965ac518e8a6d70025d4aa396",
+      "packages/a11y-verify/test/engine-tab-delivery.test.ts": "0f826efc5504bb14321a87d983cdfeebb71840d488dc29c22bded5c4332a9081",
+      "scripts/release-check.mjs": "ab90a6d94e06e11dbaac441edc7cd665850586c6ec3f677192e877488f0516d9",
+      "package.json": "628914ad01a997c3ff4366fc055db3a7dd04a96d178d64852712147bb040fb69"
+    }
+  },
+  "mosaic": {
+    "path": "/Users/Shared/sv-kubernetes/containers/sv-mosaic",
+    "branch": "MOS-1914-instructiontext-aria-describedby",
+    "head": "e821ba23e0d72ad61ac88fd4632573a08f3d5c50",
+    "statusPorcelainV1": "M .gitignore\n?? .ignore\n?? draft-pr-accessibility-review.md",
+    "sha256": {
+      "pnpm-lock.yaml": "ca0ba4baaa491cd26152f23c30d656059d9608bc9905514ce0c6e7df4ca71a46",
+      "package.json": "67fa882523c0ada6fc552c4685523c02be6055667f66473ce8d1d3f3ca238390",
+      ".gitignore": "c9d85c6d6d72272761fb4367c727acf321877fd770a0548adefdf26b50d1a364",
+      ".ignore": "5b345696ac9daf0b07ce5b9c56d5ec914815e395286f4c9f9ac3ec8ec83bf507",
+      "draft-pr-accessibility-review.md": "a8a666d2a940ad849d303483c0e9e067537a95d1f4b134626456bd0a7daf9cf1"
+    }
+  },
+  "runtime": {
+    "node": "v24.16.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "macOS": "27.0",
+    "macOSBuild": "26A428",
+    "playwright": "1.62.1",
+    "firefoxPin": {
+      "name": "firefox",
+      "revision": "1538",
+      "installByDefault": true,
+      "browserVersion": "153.0",
+      "title": "Firefox"
+    },
+    "firefoxExecutable": "/Users/shrinivas.shah/Library/Caches/ms-playwright/firefox-1538/firefox/Nightly.app/Contents/MacOS/firefox",
+    "firefoxExecutableSha256": "65ecab21ee6aa479836eb27aec213e15295f07ca21b5aa995d45bcaff4d09d7d",
+    "desktopFirefox": "156.0",
+    "envOverrides": {
+      "PLAYWRIGHT_BROWSERS_PATH": "unset",
+      "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD": "unset",
+      "PLAYWRIGHT_FIREFOX_EXECUTABLE_PATH": "unset",
+      "MOZ_DISABLE_CONTENT_SANDBOX": "unset",
+      "MOZ_DISABLE_GMP_SANDBOX": "unset",
+      "MOZ_HEADLESS": "unset",
+      "MOZ_LOG": "unset",
+      "MOZ_LOG_FILE": "unset",
+      "DYLD_INSERT_LIBRARIES": "unset",
+      "DYLD_LIBRARY_PATH": "unset",
+      "DISPLAY": "unset",
+      "TMPDIR": "/var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/"
+    }
+  }
+}

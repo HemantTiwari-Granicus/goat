@@ -1,0 +1,15 @@
+MOS-1906 live classifier result, 2026-09-28
+
+Model/provider: gpt-6-luna through Codex CLI 0.157.0 (one invocation; 17,146 input tokens, 241 output tokens; USD cost unavailable).
+Outcome: accepted `pattern:checkbox-visible-label-hidden`.
+Params: root=`the Checkbox label root`; name=`Abbey Harwell`.
+
+Covered requirements:
+- Add an explicit aria-label to the native Checkbox input using its visible label.
+- Hide the rendered visible label surface from the accessibility tree.
+
+Uncovered requirements:
+- Preserve visible-label click toggling.
+- Prove the shared Checkbox fix resolves each use site.
+
+The selected Gate 0 key proves exactly one selected label root, its direct final text span has aria-hidden="true", its contained native checkbox has the exact aria-label, and the checkbox remains exposed with the exact role/name in the ARIA snapshot. It does not measure click behavior, downstream integrations, native screen-reader browse-mode speech, or native assistive-technology output. Those obligations require separate focused checks and must remain PARTIAL if not evidenced.

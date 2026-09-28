@@ -44,8 +44,10 @@ import {
   createDomGate,
   verify,
 } from '@wcag-bot/a11y-verify';
+import { releaseOutput, writeReleaseResult } from '../../scripts/release-contract.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
+const OUTPUT = releaseOutput({ defaultFile: join(here, 'results.json') });
 const corpus = join(here, '../../packages/act-corpus/data');
 const { testcases } = JSON.parse(readFileSync(join(corpus, 'raw/testcases.json'), 'utf8'));
 
@@ -318,7 +320,7 @@ for (const { codemod, rule, params, sc, assets, mustRefuse } of CASES) {
       // fail, which is the shape of a vacuous test.
       const right = expectedRefusal !== undefined;
       if (right) totalFixed++;
-      report.push({ codemod, id, outcome: right ? 'CORRECTLY-REFUSED' : 'REFUSED', kind: result.kind });
+      report.push({ codemod, id, outcome: right ? 'CORRECTLY-REFUSED' : 'REFUSED', kind: result.kind, before: before.verdict });
       console.log(
         `  ${w(id.slice(0, 12), 16)}${w('FAIL', 16)}${w('-', 16)}${w(right ? 'CORRECTLY-REFUSED' : `REFUSED ${result.kind}`, 26)}${(right ? expectedRefusal : result.reason).slice(0, 44)}`,
       );
@@ -397,8 +399,28 @@ for (const r of [...notFixed, ...refused, ...wrongFix]) {
   console.log(`  ${r.codemod} ${r.id.slice(0, 12)} — ${r.outcome}${r.kind ? ` (${r.kind})` : ''}${r.after ? ` after=${r.after}` : ''}`);
 }
 
-writeFileSync(join(here, 'results.json'), JSON.stringify(report, null, 2));
-console.log('\nwrote eval/phase4/results.json');
+writeFileSync(OUTPUT.outputFile, JSON.stringify(report, null, 2));
+writeReleaseResult({
+  outputDir: OUTPUT.outputDir,
+  instrument: 'phase4',
+  cases: report.map((result) => ({
+    // A transform and an ACT case form the identity.  Do not reduce this to an
+    // aggregate: the same corpus case can legitimately be exercised by more
+    // than one transform in a future qualification round.
+    id: `${result.codemod}:${result.id}`,
+    outcome: result.outcome,
+    required: true,
+    measured: result.before !== undefined,
+    falsePass: false,
+    details: {
+      // Refusal and abstention rows retain their observed baseline, so release
+      // validation cannot bless them solely by outcome label.
+      before: result.before ?? null,
+      after: result.after ?? null,
+    },
+  })),
+});
+console.log(`\nwrote ${OUTPUT.outputFile}`);
 // No wall-clock and no ephemeral port in the artifact, for the reason recorded
 // in eval/phase5/run.mjs: a file that churns cannot be diffed against last run.
 process.exit(notFixed.length + refused.length + wrongFix.length + unreproduced.length === 0 ? 0 : 1);

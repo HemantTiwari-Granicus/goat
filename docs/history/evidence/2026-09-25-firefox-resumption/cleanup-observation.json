@@ -1,0 +1,10 @@
+{
+  "observedAt": "2026-09-25T08:56:30Z",
+  "command": "ps -p 12560,12599 -o pid=,ppid=,pgid=,state=,command=",
+  "executionContext": "approved host execution",
+  "exitCode": 1,
+  "stdout": "",
+  "finding": "Neither Firefox PID recorded in the sandbox and host probe logs remained present at observation time.",
+  "scopeLimit": "Only the two recorded browser PIDs were checked; no process-tree-wide claim is made.",
+  "timeoutCleanupLimit": "The probe's 43-second outer timeout did not fire in either run. Its SIGKILL fallback is unref'ed and may not run if the Node parent exits after the child closes, so the outer-timeout cleanup path has not been demonstrated robust. The host launch's own 25-second timeout completed and the recorded browser PID was absent on inspection."
+}

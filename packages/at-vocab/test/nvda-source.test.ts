@@ -82,7 +82,7 @@ const snapshot: Snapshot = JSON.parse(
 ) as Snapshot;
 
 /** `nvda@4c2ce75b` -> `4c2ce75b`. */
-const PINNED_SHA = PIN_NVDA.split('@')[1];
+const PINNED_SHA = PIN_NVDA.split('@')[1]!;
 
 describe('the snapshot is the artifact this package claims to have re-read', () => {
   it('came from the commit named in PIN_NVDA', () => {
@@ -223,7 +223,7 @@ describe('state words are NVDA’s own labels', () => {
     const wrong: string[] = [];
     for (const [token, word] of NVDA_HASPOPUP_WORDS) {
       const member = snapshot.ariaHaspopupValuesToNVDAStates[token];
-      const actual = snapshot.stateLabels[member];
+      const actual = member === undefined ? undefined : snapshot.stateLabels[member];
       if (actual !== word) wrong.push(`aria-haspopup="${token}" → State.${member}: says "${actual}", table says "${word}"`);
     }
     // And totality in the other direction: a token NVDA handles but this table
@@ -313,9 +313,9 @@ describe('the state-filter role sets are NVDA’s own tuples', () => {
     const records = snapshot.stateFilterRoleConditions[fn] ?? [];
     const hits = records.filter((r) => r.bodyStates.includes(state));
     expect(hits, `no ${fn} branch guards State.${state}`).toHaveLength(1);
-    const tuples = hits[0].tuples.filter((t) => t.negated === negated);
+    const tuples = hits[0]?.tuples.filter((t) => t.negated === negated) ?? [];
     expect(tuples, `no ${negated ? 'not-in' : 'in'} role tuple guarding State.${state}`).toHaveLength(1);
-    return tuples[0].roles;
+    return [...(tuples[0]?.roles ?? [])];
   }
 
   function preimage(members: readonly string[]): string[] {

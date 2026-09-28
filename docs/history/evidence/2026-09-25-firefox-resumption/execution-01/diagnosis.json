@@ -1,0 +1,33 @@
+{
+  "status": "WAITING_FOR_HOST_PERMISSION",
+  "observedAt": "2026-09-25T09:28:50Z",
+  "system": "macOS 27.0 build 26A428, arm64",
+  "defaultManagedBrowser": "Playwright 1.62.1 Firefox revision 1538, browser version 153.0",
+  "priorManagedLaunchEvidence": {
+    "sandbox": "../probe-sandbox.json",
+    "approvedHost": "../probe-host.json",
+    "hostBoundary": "browserType.launch timed out after 25000 ms, before context/page creation"
+  },
+  "appDataAccess": {
+    "directory": "~/Library/Application Support/Firefox",
+    "sandboxReadOnlyCheck": { "accessible": false, "code": "EPERM", "syscall": "scandir" },
+    "approvedHostReadOnlyCheck": { "accessible": false, "code": "EPERM", "syscall": "scandir" },
+    "personalEntryNamesRecorded": false
+  },
+  "approvedHostCheckProcessAncestry": [
+    "node",
+    "Codex app-server daemon",
+    "codex",
+    "zsh",
+    "login",
+    "Ghostty.app"
+  ],
+  "attributionLimit": "Ancestry alone does not prove which app macOS TCC identifies as responsible. Codex is the direct launcher; Ghostty is higher in the ancestry.",
+  "codeSignatureObservation": "codesign --verify --deep --strict on cached Nightly.app returned: code has no resources but signature indicates they must be present. The executable has an ad hoc signature and no TeamIdentifier. This is not established as the launch cause.",
+  "primarySources": [
+    "https://github.com/microsoft/playwright/issues/42768",
+    "https://bugzilla.mozilla.org/show_bug.cgi?id=2068208"
+  ],
+  "inference": "The independent host EPERM and exact upstream macOS 27 launch reproduction make Firefox app-data permission the leading blocker. A permission grant followed by a new bounded default Playwright lifecycle probe is needed to confirm causality.",
+  "browserOrSecuritySettingsChanged": false
+}

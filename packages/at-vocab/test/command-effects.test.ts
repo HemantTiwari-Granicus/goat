@@ -18,9 +18,9 @@ describe('recorded command comparisons', () => {
     const result = analyzeCommandEffects(corpus([
       row(), row({ commands: ['Insert+Up Arrow (browse mode on)'], output: 'link\nExample' }),
     ]));
-    expect(result.counts.nvda.differentOutputGroups).toBe(1);
-    expect(result.candidates[0]).toMatchObject({ differentOutputs: true, sameCommandVariation: false });
-    expect(result.candidates[0].observations).toEqual([
+    expect(result.counts.nvda!.differentOutputGroups).toBe(1);
+    expect(result.candidates[0]!).toMatchObject({ differentOutputs: true, sameCommandVariation: false });
+    expect(result.candidates[0]!.observations).toEqual([
       { commands: ['Insert+Tab (focus mode on)'], outputs: [{ output: 'Example\nlink', rowIndexes: [0] }] },
       { commands: ['Insert+Up Arrow (browse mode on)'], outputs: [{ output: 'link\nExample', rowIndexes: [1] }] },
     ]);
@@ -39,7 +39,7 @@ describe('recorded command comparisons', () => {
 
   it.each(['browser', 'plan', 'planVersion'])('separates %s with its report metadata', (field) => {
     const input = corpus([row(), row({ [field]: 'different', reports: ['2'], commands: ['L'], output: 'different' })]);
-    input.reports['2'][field] = 'different';
+    (input.reports['2'] as Record<string, string>)[field] = 'different';
     expect(analyzeCommandEffects(input).candidates).toEqual([]);
   });
 
@@ -54,10 +54,10 @@ describe('recorded command comparisons', () => {
 
   it('retains variation within one command and never weights deduplicated repetitions', () => {
     const result = analyzeCommandEffects(corpus([row({ n: 200, reports: ['1', '1'] }), row({ output: 'Example link ' })]));
-    expect(result.counts.nvda.groups).toBe(1);
-    expect(result.counts.nvda.sameCommandVariationGroups).toBe(1);
-    expect(result.candidates[0].differentOutputs).toBe(false);
-    expect(result.candidates[0].observations[0].outputs).toHaveLength(2);
+    expect(result.counts.nvda!.groups).toBe(1);
+    expect(result.counts.nvda!.sameCommandVariationGroups).toBe(1);
+    expect(result.candidates[0]!.differentOutputs).toBe(false);
+    expect(result.candidates[0]!.observations[0]!.outputs).toHaveLength(2);
   });
 
   it('retains command sequence order and does not manufacture a difference for identical output', () => {

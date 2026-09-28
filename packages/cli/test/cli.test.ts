@@ -1,4 +1,4 @@
-import { scriptedAcceptanceManifest, writeScriptedAcceptanceTrust } from './scripted-acceptance.mjs';
+import { SCRIPTED_ACCEPTANCE_PROFILE_PATH, scriptedAcceptanceManifest, writeScriptedAcceptanceTrust } from './scripted-acceptance.mjs';
 /**
  * The terminal front end.
  *
@@ -53,8 +53,7 @@ describe('wcag keys', () => {
     expect(text).toContain('act:97a4e1');
     expect(text).toContain('pattern:bypass-block-skip-link');
     expect(text).toContain('abstain:no-key');
-    // Escape-parent added one public catalogue key.
-    expect(text).toContain('40 keys');
+    expect(text).toContain('45 keys');
   });
 });
 
@@ -807,12 +806,15 @@ const stubFixture = (name: string): string => new URL(`./${name}`, import.meta.u
 describe('F3 — a ledger write failure turns a would-be success into exit 4', () => {
   let previousRunner: string | undefined;
   let previousTrust: string | undefined;
+  let previousProfile: string | undefined;
   let trustDir: string;
   function installTrust(ticketKey: string): void {
     process.env['WCAG_ACCEPTANCE_TRUST_PATH'] = writeScriptedAcceptanceTrust(trustDir, ticketKey);
   }
   beforeEach(() => {
     previousTrust = process.env['WCAG_ACCEPTANCE_TRUST_PATH'];
+    previousProfile = process.env['WCAG_ACCEPTANCE_PROFILE_PATH'];
+    process.env['WCAG_ACCEPTANCE_PROFILE_PATH'] = SCRIPTED_ACCEPTANCE_PROFILE_PATH;
     trustDir = mkdtempSync(join(tmpdir(), 'cli-trust-'));
     previousRunner = process.env['WCAG_BOT_RUNNER'];
     process.env['WCAG_BOT_RUNNER'] = stubFixture('stub-runner-ledger.mjs');
@@ -820,6 +822,8 @@ describe('F3 — a ledger write failure turns a would-be success into exit 4', (
   afterEach(() => {
     if (previousTrust === undefined) delete process.env['WCAG_ACCEPTANCE_TRUST_PATH'];
     else process.env['WCAG_ACCEPTANCE_TRUST_PATH'] = previousTrust;
+    if (previousProfile === undefined) delete process.env['WCAG_ACCEPTANCE_PROFILE_PATH'];
+    else process.env['WCAG_ACCEPTANCE_PROFILE_PATH'] = previousProfile;
     rmSync(trustDir, { recursive: true, force: true });
     if (previousRunner === undefined) delete process.env['WCAG_BOT_RUNNER'];
     else process.env['WCAG_BOT_RUNNER'] = previousRunner;
@@ -856,6 +860,31 @@ describe('F3 — a ledger write failure turns a would-be success into exit 4', (
     expect(text).toMatch(/ledger: FAILED/);
   });
 
+  it('reports a malformed host manifest as a typed refusal instead of a pipeline exception', async () => {
+    installTrust('T-LEDGER-MALFORMED');
+    const path = await tmpFile(
+      'malformed-host-manifest.json',
+      JSON.stringify({
+        acceptanceManifest: { covered: true },
+        ticket: { key: 'T-LEDGER-MALFORMED', url: 'https://example.test/x', title: 't', body: '' },
+        substrate: { kind: 'page', url: 'https://example.test/' },
+        intendedScope: null,
+        classification: { key: 'act:97a4e1', params: {} },
+      }),
+    );
+    const { io: sink, out, err } = io();
+    const code = await run(
+      ['run', '--input', path, '--fixer', stubFixture('stub-fixer.mjs'), '--ledger', 'false', '--json'],
+      sink,
+    );
+    expect(code).toBe(1);
+    expect(err.join('')).not.toContain('PIPELINE ERROR');
+    const payload = out.find(value => value.trimStart().startsWith('{'));
+    expect(payload).toBeDefined();
+    const parsed = JSON.parse(payload!) as { acceptance: { issues: readonly { code: string }[] } };
+    expect(parsed.acceptance.issues.map(issue => issue.code)).toContain('HOST_MANIFEST_INVALID');
+  });
+
   it('the happy path (repo-relative componentPath) still prints "ledger: on" and exits 0', async () => {
     installTrust('T-LEDGER-2');
     const path = await tmpFile(
@@ -890,9 +919,12 @@ describe('F7 — a stray WCAG_BOT_LEDGER must not abort the run', () => {
   let previousRunner: string | undefined;
   let previousTargetRepo: string | undefined;
   let previousTrust: string | undefined;
+  let previousProfile: string | undefined;
   let trustDir: string;
   beforeEach(() => {
     previousTrust = process.env['WCAG_ACCEPTANCE_TRUST_PATH'];
+    previousProfile = process.env['WCAG_ACCEPTANCE_PROFILE_PATH'];
+    process.env['WCAG_ACCEPTANCE_PROFILE_PATH'] = SCRIPTED_ACCEPTANCE_PROFILE_PATH;
     trustDir = mkdtempSync(join(tmpdir(), 'cli-trust-'));
     process.env['WCAG_ACCEPTANCE_TRUST_PATH'] = writeScriptedAcceptanceTrust(trustDir, 'T-LEDGER-3');
     previousRunner = process.env['WCAG_BOT_RUNNER'];
@@ -903,6 +935,8 @@ describe('F7 — a stray WCAG_BOT_LEDGER must not abort the run', () => {
   afterEach(() => {
     if (previousTrust === undefined) delete process.env['WCAG_ACCEPTANCE_TRUST_PATH'];
     else process.env['WCAG_ACCEPTANCE_TRUST_PATH'] = previousTrust;
+    if (previousProfile === undefined) delete process.env['WCAG_ACCEPTANCE_PROFILE_PATH'];
+    else process.env['WCAG_ACCEPTANCE_PROFILE_PATH'] = previousProfile;
     rmSync(trustDir, { recursive: true, force: true });
     if (previousRunner === undefined) delete process.env['WCAG_BOT_RUNNER'];
     else process.env['WCAG_BOT_RUNNER'] = previousRunner;
@@ -941,6 +975,8 @@ describe('F7 — a stray WCAG_BOT_LEDGER must not abort the run', () => {
 describe('F8 — --ledger false is an explicit off, never inherited from the environment', () => {
   it('run: --ledger false wins over WCAG_BOT_LEDGER — the ledger stays off', async () => {
     const previousTrust = process.env['WCAG_ACCEPTANCE_TRUST_PATH'];
+    const previousProfile = process.env['WCAG_ACCEPTANCE_PROFILE_PATH'];
+    process.env['WCAG_ACCEPTANCE_PROFILE_PATH'] = SCRIPTED_ACCEPTANCE_PROFILE_PATH;
     const trustDir = mkdtempSync(join(tmpdir(), 'cli-trust-'));
     process.env['WCAG_ACCEPTANCE_TRUST_PATH'] = writeScriptedAcceptanceTrust(trustDir, 'T-LEDGER-4');
     const path = await tmpFile(
@@ -968,6 +1004,8 @@ describe('F8 — --ledger false is an explicit off, never inherited from the env
     } finally {
       if (previousTrust === undefined) delete process.env['WCAG_ACCEPTANCE_TRUST_PATH'];
       else process.env['WCAG_ACCEPTANCE_TRUST_PATH'] = previousTrust;
+      if (previousProfile === undefined) delete process.env['WCAG_ACCEPTANCE_PROFILE_PATH'];
+      else process.env['WCAG_ACCEPTANCE_PROFILE_PATH'] = previousProfile;
       rmSync(trustDir, { recursive: true, force: true });
       if (previousRunner === undefined) delete process.env['WCAG_BOT_RUNNER'];
       else process.env['WCAG_BOT_RUNNER'] = previousRunner;

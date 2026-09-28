@@ -1,0 +1,10 @@
+export const PINNED_FIELDS: readonly string[];
+export const UPDATE_BASELINE_ENABLE: 'true';
+export const UPDATE_BASELINE_DISABLE: 'false';
+export function parseUpdateBaselineFlag(argv: readonly string[]): { ok: true; updateBaseline: boolean } | { ok: false; message: string };
+export function resolveBaselinePath(gateParityOut: string | undefined, defaultPath: string): { ok: true; path: string } | { ok: false; message: string };
+export function findDuplicateTicketKey(rows: Array<Record<string, unknown>>): string | null;
+export function validateComparableSummaries(recorded: Array<Record<string, unknown>>, computed: Array<Record<string, unknown>>, baselinePath: string): { ok: true } | { ok: false; exitCode: number; message: string };
+export function diffPhase5Summaries(recorded: Array<Record<string, unknown>>, computed: Array<Record<string, unknown>>): Array<{ key: string; field: string; before: unknown; after: unknown }>;
+export function formatSummaryDiffLines(diffs: Array<{ key: string; field: string; before: unknown; after: unknown }>): string[];
+export function syncPhase5Baseline(options: Record<string, unknown>): { exitCode: number; lines: string[] };

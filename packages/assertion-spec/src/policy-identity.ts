@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url';
  */
 export const ACCEPTANCE_POLICY_TREE_ROOTS: readonly string[] = [
   'eval/mosaic',
+  'packages/acceptance/src',
+  'packages/acceptance/dist',
   'packages/assertion-spec/src',
   'packages/assertion-spec/dist',
   'packages/a11y-verify/src',
@@ -39,6 +41,8 @@ export const ACCEPTANCE_POLICY_FILES: readonly string[] = [
   'pnpm-workspace.yaml',
   'tsconfig.base.json',
   'scripts/fix-oracle.mjs',
+  'packages/acceptance/package.json',
+  'packages/acceptance/tsconfig.json',
   'packages/assertion-spec/package.json',
   'packages/assertion-spec/tsconfig.json',
   'packages/a11y-verify/package.json',

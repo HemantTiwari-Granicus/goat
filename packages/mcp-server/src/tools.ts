@@ -33,6 +33,7 @@ import type { ToolCallResult, ToolDefinition } from './jsonrpc.js';
 import { SessionStore } from './sessions.js';
 import {
   acceptTask,
+  acceptTaskWithHostContext,
   classifyTicket,
   compileSpec,
   runTicketWithSession,
@@ -43,6 +44,7 @@ import {
   type VerifySpecInput,
 } from './operations.js';
 import { freezeAcceptanceTrust, type AcceptanceTrust, type AssertionSpec, type Substrate } from '@wcag-bot/assertion-spec';
+import type { HostAcceptanceContextResult } from '@wcag-bot/acceptance';
 import type { EngineName } from '@wcag-bot/a11y-verify';
 
 /** One text block, plus a JSON payload block when there is structure worth carrying. */
@@ -160,15 +162,23 @@ const SUBSTRATE_SCHEMA = {
  * the tools
  * ------------------------------------------------------------------------- */
 
-export function createTools(store: SessionStore, options: { acceptanceTrust?: AcceptanceTrust } = {}): ToolDefinition[] {
+export function createTools(
+  store: SessionStore,
+  options: { acceptanceTrust?: AcceptanceTrust; hostAcceptanceContext?: HostAcceptanceContextResult } = {},
+): ToolDefinition[] {
   // Tool arguments cannot install their own trusted inventory or artifact store.
   const acceptanceTrust = options.acceptanceTrust === undefined ? undefined : freezeAcceptanceTrust(options.acceptanceTrust);
   return [
     {
       name: 'wcag_accept_task',
       description: 'Calculate task readiness from a frozen acceptance manifest, required scenario observations, project checks and non-regression evidence. A narrow spec PASS cannot establish readiness. Missing observations return PARTIAL.',
-      inputSchema: { type: 'object', properties: { candidateIdentity: { type: 'object' }, manifest: { type: 'object' }, scenarioResults: { type: 'array' }, projectChecks: { type: 'array' }, nonRegression: { type: 'object' } }, required: ['candidateIdentity', 'manifest', 'scenarioResults', 'projectChecks', 'nonRegression'] },
-      handle(args) { const result = acceptTask(args, acceptanceTrust); return text(`${result.disposition} — ${result.reasons.join('; ')}`, json(result)); },
+      inputSchema: { type: 'object', properties: { candidateIdentity: { type: 'object' }, manifest: { type: 'object' }, scenarioResults: { type: 'array' }, projectChecks: { type: 'array' }, nonRegression: { type: 'object' } }, required: ['candidateIdentity', 'scenarioResults', 'projectChecks', 'nonRegression'] },
+      handle(args) {
+        const result = options.hostAcceptanceContext === undefined
+          ? acceptTask(args, acceptanceTrust)
+          : acceptTaskWithHostContext(args, options.hostAcceptanceContext);
+        return text(`${result.disposition} — ${result.reasons.join('; ')}`, json(result));
+      },
     },
     {
       name: 'wcag_classify_ticket',
@@ -767,6 +777,7 @@ export function createTools(store: SessionStore, options: { acceptanceTrust?: Ac
 
         const result = await runTicketWithSession(store, input, {
           ...(acceptanceTrust ? { acceptanceTrust } : {}),
+          ...(options.hostAcceptanceContext ? { hostAcceptanceContext: options.hostAcceptanceContext } : {}),
           ...(fixerModule === undefined ? {} : { fixerModule }),
           ...(ledgerSink ? { ledger: ledgerSink } : {}),
         });

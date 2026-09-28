@@ -109,7 +109,6 @@ describe('reportOutcome — config requirements, no silent defaults', () => {
 
   it('refuses a PR-READY outcome when config.pr is missing', async () => {
     await expect(
-      // @ts-expect-error — pr is statically required for a PrReady outcome; exercising the runtime guard too
       reportOutcome(transport, 'DMSMVR-5192', PR_READY, { refusedTransition: 'Needs Human Review' }),
     ).rejects.toThrow(JiraConfigError);
   });

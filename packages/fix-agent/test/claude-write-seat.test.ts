@@ -129,6 +129,7 @@ posixOnly('the write-enabled seat edits files on disk', () => {
     const before = readFileSync(join(repo, 'target.txt'), 'utf8');
 
     const result = await seat()({ prompt: EDIT_PROMPT, worktreeCwd: repo, timeoutMs: 20_000 });
+    if (!result.telemetry) throw new Error('fixture did not return telemetry');
 
     expect(result.ok).toBe(true);
     const after = readFileSync(join(repo, 'target.txt'), 'utf8');
@@ -146,6 +147,7 @@ posixOnly('the write-enabled seat edits files on disk', () => {
 
   it('reports the seat’s own spend rather than a zero', async () => {
     const result = await seat()({ prompt: EDIT_PROMPT, worktreeCwd: repo, timeoutMs: 20_000 });
+    if (!result.telemetry) throw new Error('fixture did not return telemetry');
     expect(result.telemetry.rawTokens.status).toBe('measured');
     expect(result.telemetry.costUsd.status).toBe('measured');
   });

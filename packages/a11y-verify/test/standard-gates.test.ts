@@ -47,6 +47,7 @@ function isUnderTest(rel: string): boolean {
 function minimalSpec(assertions: AssertionSpec['assertions']): AssertionSpec {
   return {
     specId: 'test-spec',
+    // @ts-expect-error malformed fixture deliberately exercises parser rejection.
     version: 1,
     criterion: { wcagSc: '4.1.2', level: 'A' },
     target: { selector: 'body' },

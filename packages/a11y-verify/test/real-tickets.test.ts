@@ -6,6 +6,7 @@ import {
   PlaywrightSubstrate,
   createAriaSnapshotGate,
   createCdpAxTreeGate,
+  createDomGate,
   createBehaviorGate,
   verify,
   isValidBaseline,
@@ -329,6 +330,36 @@ describe('the fix closes the ticket', () => {
     expect(vacuous.verdict).toBe('INCONCLUSIVE');
     expect(vacuous.target[0]?.reason).toMatch(/nothing to dismiss/);
 
+    await session.page.goto(FIXTURE, { waitUntil: 'load' });
+  });
+
+  it('reproduces MOS-1906 and rejects wrong hidden value, missing name, and hidden control', async () => {
+    const spec = specFor('MOS-1906', '4.1.2', '#checkbox-example', [
+      { kind: 'dom', id: 'one-checkbox-label-root', selector: ':is(#checkbox-label)', expect: { count: 1 } },
+      { kind: 'dom', id: 'one-outer-label-visible', selector: ':is(#checkbox-label) > span:last-child', expect: { count: 1, attributeAbsent: ['aria-hidden'] } },
+      { kind: 'dom', id: 'visible-label-hidden', selector: ':is(#checkbox-label) > span:last-child > span[data-checkbox-visible-label]', expect: { count: 1, attributePresent: { 'aria-hidden': 'true' } } },
+      { kind: 'dom', id: 'checkbox-explicit-name', selector: ':is(#checkbox-label) input[type="checkbox"]', expect: { count: 1, attributePresent: { 'aria-label': 'Dog' } } },
+      { kind: 'ax-node', id: 'checkbox-exposed-with-name', selector: ':is(#checkbox-label) input[type="checkbox"]', expect: { role: 'checkbox', name: 'Dog' }, mustExist: true },
+    ]);
+    const runPair = (patched = false) => verify({ spec, ...(patched ? { run: CONFIRM_RUN } : {}), gates: [createDomGate(session), createAriaSnapshotGate(session)] });
+    const setMarkup = (state: 'baseline' | 'candidate' | 'wrong-hidden' | 'missing-name' | 'wrong-name' | 'whole-control-hidden' | 'outer-label-hidden' | 'mismatched-sibling') => session.page.setContent(`
+      <div id="checkbox-example">${state === 'mismatched-sibling' ? `
+        <div id="checkbox-label"><span><span data-checkbox-visible-label aria-hidden="true">Dog</span></span></div>
+        <input id="dog-checkbox" type="checkbox" aria-label="Dog">` : `
+        <label id="checkbox-label" for="dog-checkbox" ${state === 'whole-control-hidden' ? 'aria-hidden="true"' : ''}>
+          <input id="dog-checkbox" type="checkbox" ${state !== 'baseline' && state !== 'missing-name' ? `aria-label="${state === 'wrong-name' ? 'Cat' : 'Dog'}"` : ''}>
+          <span ${state === 'outer-label-hidden' ? 'aria-hidden="true"' : ''}>${state === 'candidate' || state === 'wrong-hidden' || state === 'outer-label-hidden' ? `<span data-checkbox-visible-label aria-hidden="${state === 'wrong-hidden' ? 'false' : 'true'}">Dog</span>` : 'Dog'}</span>
+        </label>`}</div>`, { waitUntil: 'load' });
+
+    await setMarkup('baseline');
+    expect((await runPair()).verdict).toBe('FAIL');
+    await setMarkup('candidate');
+    const candidateResult = await runPair(true);
+    expect(candidateResult.verdict, JSON.stringify(candidateResult, null, 2)).toBe('PASS');
+    for (const state of ['wrong-hidden', 'missing-name', 'wrong-name', 'whole-control-hidden', 'outer-label-hidden', 'mismatched-sibling'] as const) {
+      await setMarkup(state);
+      expect((await runPair(true)).verdict, state).toBe('FAIL');
+    }
     await session.page.goto(FIXTURE, { waitUntil: 'load' });
   });
 });

@@ -1,0 +1,20 @@
+
+> @simpleview/sv-mosaic@46.1.0 test /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-resume-2026-09-28/packages/mosaic
+> vitest --config='./src/__tests__/vite.config.mts' src/__tests__/components/Form/Form.focusError.test.tsx
+
+▲ [WARNING] Cannot find base config file "@tsconfig/node20/tsconfig.json" [tsconfig.json]
+
+    ../../../../../jsconfig.json:2:12:
+      2 │   "extends": "@tsconfig/node20/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+ RUN  v4.0.18 /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-resume-2026-09-28/packages/mosaic
+
+ ✓ src/__tests__/components/Form/Form.focusError.test.tsx (4 tests) 371ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  16:14:49
+   Duration  3.15s (transform 1.15s, setup 62ms, import 2.43s, tests 371ms, environment 197ms)
+

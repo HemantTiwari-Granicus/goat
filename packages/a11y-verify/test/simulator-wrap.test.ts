@@ -45,7 +45,7 @@ function runSimulator(selector: string, expectPhrases: string[], maxWalkSteps?: 
   return verify({
     spec: specFor([{ kind: 'announcement', id: 'order', steps: [], expectPhrases }], selector),
     run: 'unpatched',
-    gates: [createSimulatorGate(session, { reset, maxWalkSteps })],
+    gates: [createSimulatorGate(session, { reset, ...(maxWalkSteps === undefined ? {} : { maxWalkSteps }) })],
   });
 }
 

@@ -1,4 +1,5 @@
-import { freezeAcceptanceManifest, freezeAcceptanceTrust, type AcceptanceManifest, type AcceptanceTrust } from '@wcag-bot/assertion-spec';
+import { acceptanceManifestId, freezeAcceptanceManifest, freezeAcceptanceTrust, type AcceptanceManifest, type AcceptanceTrust } from '@wcag-bot/assertion-spec';
+import { getTrustedAcceptanceContext, type HostAcceptanceContextResult } from '@wcag-bot/acceptance';
 import { InvalidConfigError, UnknownConfigKeyError } from './errors.js';
 import type { GateName } from './ports.js';
 
@@ -65,6 +66,8 @@ export interface DriverConfig {
   /** Operator-owned evidence pins; never supplied by the fixer/oracle result. */
   readonly acceptanceTrust?: AcceptanceTrust;
   readonly acceptanceManifest?: AcceptanceManifest;
+  /** Opaque host authority; created once by an adapter and never serialized. */
+  readonly hostAcceptanceContext?: HostAcceptanceContextResult;
   readonly acceptanceVerifierVersion?: string;
   readonly acceptanceHarnessIdentity?: string;
   readonly uncoveredRequirements?: readonly string[];
@@ -99,6 +102,7 @@ export interface DriverConfig {
 export interface ResolvedDriverConfig {
   readonly acceptanceTrust: AcceptanceTrust | null;
   readonly acceptanceManifest: AcceptanceManifest | null;
+  readonly hostAcceptanceContext: HostAcceptanceContextResult | null;
   readonly acceptanceVerifierVersion: string | null;
   readonly acceptanceHarnessIdentity: string | null;
   readonly uncoveredRequirements: readonly string[];
@@ -118,6 +122,7 @@ export interface ResolvedDriverConfig {
 const KNOWN_KEYS: ReadonlySet<string> = new Set([
   'acceptanceTrust',
   'acceptanceManifest',
+  'hostAcceptanceContext',
   'acceptanceVerifierVersion',
   'acceptanceHarnessIdentity',
   'uncoveredRequirements',
@@ -195,19 +200,34 @@ export function resolveDriverConfig(config: DriverConfig): ResolvedDriverConfig 
   if (config.uncoveredRequirements !== undefined && (!Array.isArray(config.uncoveredRequirements) || config.uncoveredRequirements.some(q => typeof q !== 'string' || q.trim() === ''))) {
     throw new InvalidConfigError('uncoveredRequirements must contain non-empty outcome quotes');
   }
-  const acceptanceManifest = config.acceptanceManifest === undefined ? null : freezeAcceptanceManifest(config.acceptanceManifest);
+  // This is intentionally retained by reference. The acceptance package brands
+  // host results with a runtime WeakSet, so cloning, freezing again, or storing
+  // it in a checkpoint turns a trusted context into an explicit forgery.
+  const hostAcceptanceContext = config.hostAcceptanceContext ?? null;
+  // A successful host result provides the same semantic contract that the
+  // checkpoint has always persisted. We record those values, never the opaque
+  // result itself, so a resumed process must rebuild equivalent host authority.
+  const host = getTrustedAcceptanceContext(hostAcceptanceContext);
+  const suppliedManifest = config.acceptanceManifest === undefined ? null : freezeAcceptanceManifest(config.acceptanceManifest);
+  const acceptanceManifest = suppliedManifest ?? host?.manifest ?? null;
+  if (suppliedManifest && host && acceptanceManifestId(suppliedManifest) !== host.manifestId) throw new InvalidConfigError('host acceptance context manifest differs from driver manifest');
   if (acceptanceManifest && acceptanceManifest.ticketKey !== config.ticketKey) throw new InvalidConfigError('acceptance manifest ticketKey differs from driver ticketKey');
-  const acceptanceVerifierVersion = config.acceptanceVerifierVersion ?? null;
-  if (acceptanceManifest && (typeof acceptanceVerifierVersion !== 'string' || acceptanceVerifierVersion.trim() === '')) throw new InvalidConfigError('manifest mode requires a pre-fixer acceptanceVerifierVersion pin');
-  const acceptanceHarnessIdentity = config.acceptanceHarnessIdentity ?? null;
-  if (acceptanceManifest && (typeof acceptanceHarnessIdentity !== 'string' || acceptanceHarnessIdentity.trim() === '')) throw new InvalidConfigError('manifest mode requires a pre-fixer acceptanceHarnessIdentity pin');
-  const acceptanceTrust = config.acceptanceTrust === undefined ? null : freezeAcceptanceTrust(config.acceptanceTrust);
+  const acceptanceVerifierVersion = config.acceptanceVerifierVersion ?? host?.verifierVersion ?? null;
+  if (host && config.acceptanceVerifierVersion !== undefined && config.acceptanceVerifierVersion !== host.verifierVersion) throw new InvalidConfigError('host acceptance context verifier differs from driver verifier pin');
+  if (acceptanceManifest && !hostAcceptanceContext && (typeof acceptanceVerifierVersion !== 'string' || acceptanceVerifierVersion.trim() === '')) throw new InvalidConfigError('manifest mode requires a pre-fixer acceptanceVerifierVersion pin');
+  const acceptanceHarnessIdentity = config.acceptanceHarnessIdentity ?? host?.acceptancePolicyHash ?? null;
+  if (host && config.acceptanceHarnessIdentity !== undefined && config.acceptanceHarnessIdentity !== host.acceptancePolicyHash) throw new InvalidConfigError('host acceptance context policy differs from driver policy pin');
+  if (acceptanceManifest && !hostAcceptanceContext && (typeof acceptanceHarnessIdentity !== 'string' || acceptanceHarnessIdentity.trim() === '')) throw new InvalidConfigError('manifest mode requires a pre-fixer acceptanceHarnessIdentity pin');
+  const suppliedTrust = config.acceptanceTrust === undefined ? null : freezeAcceptanceTrust(config.acceptanceTrust);
+  const acceptanceTrust = suppliedTrust ?? host?.trust ?? null;
+  if (suppliedTrust && host && JSON.stringify(suppliedTrust) !== JSON.stringify(host.trust)) throw new InvalidConfigError('host acceptance context trust differs from driver trust pin');
   if (acceptanceTrust?.expectedAcceptancePolicyHash !== undefined && acceptanceTrust.expectedAcceptancePolicyHash !== acceptanceHarnessIdentity) throw new InvalidConfigError('trusted evidence policy differs from the pre-fixer acceptanceHarnessIdentity pin');
   return {
     acceptanceTrust,
     acceptanceVerifierVersion,
     acceptanceHarnessIdentity,
     acceptanceManifest,
+    hostAcceptanceContext,
     uncoveredRequirements: Object.freeze([...(config.uncoveredRequirements ?? [])]),
     ticketKey: config.ticketKey,
     budgetCapTokens: config.budgetCapTokens,

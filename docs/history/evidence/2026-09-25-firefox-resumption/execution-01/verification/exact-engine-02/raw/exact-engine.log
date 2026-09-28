@@ -1,0 +1,11 @@
+
+ RUN  v3.2.7 /Users/shrinivas.shah/goat/packages/a11y-verify
+
+ ✓ test/adversarial-round12.test.ts (11 tests | 10 skipped) 1635ms
+   ✓ the substrate runs the engine it says it ran > does not hand back a firefox-labelled session running on chromium  1307ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 10 skipped (11)
+   Start at  15:36:21
+   Duration  2.19s (transform 156ms, setup 0ms, collect 406ms, tests 1.64s, environment 0ms, prepare 36ms)
+

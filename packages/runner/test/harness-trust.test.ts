@@ -69,10 +69,10 @@ describe('harnessPath trust boundary at the runner', () => {
           component: 'Fixture',
           fixture: 'default',
         },
-        repoRoot: undefined,
       }),
       {
-        fix: () => ({ ok: false, reason: 'not exercised' }),
+        fix: () => ({ ok: false, cause: 'provider-unresolved', reason: 'not exercised' }),
+        applyPatch: { alreadyApplied: 'not reached' },
         openSession: sharedOpener(),
       },
     );

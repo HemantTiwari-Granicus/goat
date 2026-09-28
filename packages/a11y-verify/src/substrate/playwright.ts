@@ -1,5 +1,8 @@
 import type { Browser, BrowserContextOptions, Page } from 'playwright';
 import { chromium, firefox, webkit } from 'playwright';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { AssertionSpec, SetupStep } from '@wcag-bot/assertion-spec';
 import { assertLandedOnRequestedOrigin } from './landed.js';
 
@@ -115,6 +118,19 @@ export function contextOptionsFrom(opts: OpenOptions): BrowserContextOptions {
 }
 
 const ENGINES = { chromium, firefox, webkit } as const;
+type ManagedBrowser = { browser: Browser; appDataRoot?: string };
+
+function removeOwnedRoot(root: string, primaryError?: unknown): void {
+  try {
+    rmSync(root, { recursive: true, force: true });
+  } catch (cleanupError) {
+    if (primaryError !== undefined) {
+      throw new AggregateError([primaryError, cleanupError], 'Firefox failed and its app-data cleanup also failed');
+    }
+    throw cleanupError;
+  }
+  if (primaryError !== undefined) throw primaryError;
+}
 
 /** Resolve the address of the thing under test from the spec's substrate. */
 export function substrateUrl(spec: AssertionSpec): string {
@@ -235,19 +251,69 @@ export class PlaywrightSubstrate {
    * `headless` is part of the key for the same reason: it changes what is
    * painted, and G7 and G6 both decide on pixels.
    */
-  #browsers = new Map<string, Browser>();
+  #browsers = new Map<string, Promise<ManagedBrowser>>();
+  #disposePromise: Promise<void> | undefined;
+  #disposeEpoch = 0;
+
+  #assertOpen(epoch: number): void {
+    if (this.#disposePromise || this.#disposeEpoch !== epoch) {
+      throw new Error('PlaywrightSubstrate is disposing or was disposed during open');
+    }
+  }
+
+  #launch(engine: EngineName, headless: boolean): Promise<ManagedBrowser> {
+    if (engine !== 'firefox') return ENGINES[engine].launch({ headless }).then(browser => ({ browser }));
+
+    // macOS 27 protects the user's Firefox app-data directory even when
+    // Playwright passes a fresh -profile. Give this managed Firefox instance
+    // its own app-data roots while keeping the pinned binary and browser
+    // security defaults unchanged.
+    const appDataRoot = mkdtempSync(join(tmpdir(), 'wcag-bot-firefox-'));
+    const appData = join(appDataRoot, 'app-data');
+    const localAppData = join(appDataRoot, 'local-app-data');
+    try {
+      mkdirSync(appData);
+      mkdirSync(localAppData);
+    } catch (error) {
+      removeOwnedRoot(appDataRoot, error);
+      throw error; // unreachable; keeps TypeScript's control-flow narrowing explicit
+    }
+    return firefox.launch({
+      headless,
+      env: { ...process.env, MOZ_APP_DATA: appData, MOZ_LOCAL_APP_DATA: localAppData },
+    }).then(
+      browser => ({ browser, appDataRoot }),
+      error => {
+        removeOwnedRoot(appDataRoot, error);
+        throw error;
+      },
+    );
+  }
+
+  #browserFor(engine: EngineName, headless: boolean): Promise<ManagedBrowser> {
+    if (this.#disposePromise) throw new Error('PlaywrightSubstrate is disposing');
+    const key = `${engine}:${headless}`;
+    const existing = this.#browsers.get(key);
+    if (existing) return existing;
+    // Cache the pending launch, so parallel opens cannot create an orphaned
+    // browser or app-data root for the same engine/headless pair.
+    const pending = this.#launch(engine, headless);
+    this.#browsers.set(key, pending);
+    void pending.catch(() => {
+      if (this.#browsers.get(key) === pending) this.#browsers.delete(key);
+    });
+    return pending;
+  }
 
   async open(spec: AssertionSpec, opts: OpenOptions = {}): Promise<PageSession> {
+    const epoch = this.#disposeEpoch;
+    this.#assertOpen(epoch);
     const engine = opts.engine ?? 'chromium';
     const timeoutMs = opts.timeoutMs ?? 30_000;
     const headless = opts.headless ?? true;
 
-    const key = `${engine}:${headless}`;
-    let browser = this.#browsers.get(key);
-    if (!browser) {
-      browser = await ENGINES[engine].launch({ headless });
-      this.#browsers.set(key, browser);
-    }
+    const { browser } = await this.#browserFor(engine, headless);
+    this.#assertOpen(epoch);
     // `contextOptionsFrom({})` is `{}`, so an unconfigured call is byte-identical
     // to the `newContext()` this replaced. Everything below is additive.
     const context = await browser.newContext(contextOptionsFrom(opts));
@@ -276,6 +342,11 @@ export class PlaywrightSubstrate {
 
     await applySetup(page, spec.substrate.setup, timeoutMs);
 
+    if (this.#disposePromise || this.#disposeEpoch !== epoch) {
+      await context.close();
+      throw new Error('PlaywrightSubstrate is disposing or was disposed during open');
+    }
+
     return {
       page,
       engine,
@@ -284,8 +355,38 @@ export class PlaywrightSubstrate {
     };
   }
 
-  async dispose(): Promise<void> {
-    await Promise.all([...this.#browsers.values()].map((b) => b.close()));
-    this.#browsers.clear();
+  dispose(): Promise<void> {
+    if (this.#disposePromise) return this.#disposePromise;
+    this.#disposeEpoch++;
+    this.#disposePromise = this.#disposeBrowsers().finally(() => { this.#disposePromise = undefined; });
+    return this.#disposePromise;
+  }
+
+  async #disposeBrowsers(): Promise<void> {
+    const results = await Promise.allSettled([...this.#browsers.entries()].map(async ([key, pending]) => {
+      const { browser, appDataRoot } = await pending;
+      let closeError: unknown;
+      try {
+        await browser.close();
+      } catch (error) {
+        closeError = error;
+        // Keep ownership of a still-live browser and its data for retry.
+        if (browser.isConnected()) throw error;
+      }
+      if (appDataRoot) {
+        try {
+          removeOwnedRoot(appDataRoot);
+        } catch (cleanupError) {
+          if (closeError !== undefined) {
+            throw new AggregateError([closeError, cleanupError], 'Browser close and app-data cleanup both failed');
+          }
+          throw cleanupError;
+        }
+      }
+      if (this.#browsers.get(key) === pending) this.#browsers.delete(key);
+      if (closeError !== undefined) throw closeError;
+    }));
+    const failures = results.filter((result): result is PromiseRejectedResult => result.status === 'rejected');
+    if (failures.length) throw new AggregateError(failures.map(result => result.reason), 'Failed to dispose browsers');
   }
 }

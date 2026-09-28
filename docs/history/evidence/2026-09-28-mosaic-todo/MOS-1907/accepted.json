@@ -1,0 +1,23 @@
+{
+  "key": "pattern:generic-wrapper-has-no-aria-label",
+  "target": "the DataView list-display data cells — the <td> elements DataViewTr renders for each active column",
+  "asserts": "The DataView data <td> cells expose no aria-label, so a screen reader reads the cell's content once instead of repeating the column name the <th> header already announces.",
+  "requirements": [
+    {
+      "quote": "remove aria-label from <td> cells",
+      "covered": true
+    },
+    {
+      "quote": "add scope=\"col\" to <th> headers",
+      "covered": false
+    },
+    {
+      "quote": "The empty header cells for reorder and bulk-action columns should also receive a visually-hidden label",
+      "covered": false
+    },
+    {
+      "quote": "Update the four Playwright locators",
+      "covered": false
+    }
+  ]
+}

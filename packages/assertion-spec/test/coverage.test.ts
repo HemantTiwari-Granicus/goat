@@ -65,8 +65,10 @@ describe('immutable requirement/scenario acceptance', () => {
   });
   it('distinguishes an observed failure from an unmeasured obligation', () => {
     const input = evidence(); input.scenarioResults[1]!.assertions[1]!.verdict = 'FAIL';
-    expect(decide(input).disposition).toBe('BLOCKED');
-    expect(decide(evidence()).disposition).toBe('READY');
+    expect(decide(input)).toMatchObject({ disposition: 'BLOCKED', issues: expect.arrayContaining([
+      expect.objectContaining({ code: 'ASSERTION_NOT_PASS', subject: 'production/data' }),
+    ]) });
+    expect(decide(evidence())).toMatchObject({ disposition: 'READY', ready: true, issues: [] });
   });
   it('rejects replayed baseline or different-candidate observations and stale project checks', () => {
     const input = evidence(); input.scenarioResults[0]!.identity.candidateCommit = 'baseline-commit';
@@ -102,6 +104,7 @@ describe('immutable requirement/scenario acceptance', () => {
     const decision = calculateAcceptance(input, acceptanceTrust());
     expect(decision).toMatchObject({ ready: false, disposition: 'PARTIAL' });
     expect(decision.reasons).toContain('caller inventory uncovered by manifest: production');
+    expect(decision.issues).toContainEqual(expect.objectContaining({ code: 'CALLER_UNCOVERED_BY_MANIFEST', subject: 'production' }));
   });
 
   it('requires operator trust, exact inventory bytes, policy identity, and resolved graph edges', () => {

@@ -12,8 +12,12 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
-  "dependencies": { "@wcag-bot/assertion-spec": "workspace:*" },
+  "dependencies": {
+    "@wcag-bot/acceptance": "workspace:*",
+    "@wcag-bot/assertion-spec": "workspace:*"
+  },
   "devDependencies": {
+    "@wcag-bot/a11y-verify": "workspace:*",
     "typescript": "^5.7.2"
   },
   "license": "UNLICENSED"

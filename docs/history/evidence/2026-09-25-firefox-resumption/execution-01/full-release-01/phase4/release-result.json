@@ -1,0 +1,547 @@
+{
+  "schemaVersion": "wcag-bot.release-instrument/v1",
+  "instrument": "phase4",
+  "cases": [
+    {
+      "id": "allow-viewport-zoom:31f334557a025bf43ca166fc34a28fdcfcae5aab",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "allow-viewport-zoom:52463746d10d2bf67ea6f0e579a2f76bde9346ca",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "allow-viewport-zoom:94bfda6abb6966e3681e234b88daf04c095ff3be",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "allow-viewport-zoom:c5f798530233fd0eebd7cf6b5261b84dba732204",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "drop-broken-headers-attr:48a474d8339827ca31a341e784a6ebbc2b52ab10",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "drop-broken-headers-attr:5299339c3196acea1ca2091e1ecefc8678ab8e50",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "drop-broken-headers-attr:a376cd9a2dab75096ea41cf3178cfce91e803cea",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "drop-broken-headers-attr:de7be114aef0050e7e9b0eb5cc114c2dead9a2ed",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "hide-focusable-from-aria-hidden:1d19581eebfa0f92c17dd772ca67623cb3ad3bdb",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "hide-focusable-from-aria-hidden:237081473ffc97a08ded45307d2b2c99660c1380",
+      "outcome": "ORACLE-ABSTAINS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "INCONCLUSIVE",
+        "after": null
+      }
+    },
+    {
+      "id": "hide-focusable-from-aria-hidden:2749b82af024c1f878272013d7bb8a961e662d7a",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "hide-focusable-from-aria-hidden:8028b91449bd3f9f607dcc91be3b559035bf719c",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "hide-focusable-from-aria-hidden:8e728d4484e9a796f142c6edb4545a3b8c15f88b",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "hide-focusable-from-aria-hidden:c7b59d766471afb67d9d5e5dc6492b1a0f3421c1",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "remove-meta-refresh:95f01f2edc22df2794ea7f606f7fb855f1e2dc67",
+      "outcome": "FIXED-RULE-INAPPLICABLE",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "INCONCLUSIVE"
+      }
+    },
+    {
+      "id": "remove-meta-refresh:af2a6e7b7e607d0cfeff0f70a1f9ab6330ba50a4",
+      "outcome": "FIXED-RULE-INAPPLICABLE",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "INCONCLUSIVE"
+      }
+    },
+    {
+      "id": "remove-meta-refresh:bcf969320f87281ac6e996b1725e5633f1255863",
+      "outcome": "FIXED-RULE-INAPPLICABLE",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "INCONCLUSIVE"
+      }
+    },
+    {
+      "id": "remove-meta-refresh:f2a48cafddd30c8b9a918fe0fe664c44db253b0d",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "restore-focus-indicator:a4cd21db636880a4f6f074307bf8307a07edf51e",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "set-html-lang:1b7bd1aaf28209779a14e227ed6b04602f3988b4",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "set-html-lang:2f3f2c774ba3e0ac44c37bdb43a34c85bf73e484",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "set-html-lang:474d1225bab283228455fbee4f7df67f1ec21ace",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "set-html-lang:6b30e5fdcfd916ef0f745359c8130cc53c46006c",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "set-html-lang:71b6d84f72e6a65150e8bf82a6b3f8ad090dea39",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "set-html-lang:a0e1c0cf69971fb9faf31a5a1180cf9124aa8db9",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "set-html-lang:e806126ba40cc2ee3da9d01afb217bded3b816bc",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "set-html-lang:ead0da7af1ba13e4006e7fc024555a6f08d77592",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "strengthen-text-contrast:11ec274fc1fdac1792436368e7ad1b25bfa50370",
+      "outcome": "ORACLE-ABSTAINS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "INCONCLUSIVE",
+        "after": null
+      }
+    },
+    {
+      "id": "strengthen-text-contrast:25998b8737470e28b6a3de8bb775f1d7acc81008",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "strengthen-text-contrast:6f8fa71c663ca8e52324a3dddbd4a2d60140dba1",
+      "outcome": "ORACLE-ABSTAINS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "INCONCLUSIVE",
+        "after": null
+      }
+    },
+    {
+      "id": "strengthen-text-contrast:71886cad36622fb466cf3177a341ade74322f0fe",
+      "outcome": "ORACLE-ABSTAINS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "INCONCLUSIVE",
+        "after": null
+      }
+    },
+    {
+      "id": "strengthen-text-contrast:732a994857350f2e945ddd88e8767819a29e720f",
+      "outcome": "ORACLE-ABSTAINS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "INCONCLUSIVE",
+        "after": null
+      }
+    },
+    {
+      "id": "strengthen-text-contrast:76cfbf9680b3ecc83029d8eefc6e037bd5075fab",
+      "outcome": "ORACLE-ABSTAINS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "INCONCLUSIVE",
+        "after": null
+      }
+    },
+    {
+      "id": "strengthen-text-contrast:8edb54199f19f6b983aafe6dfd04a4710f23c3ea",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "strengthen-text-contrast:e1094dcd0697b11e6228556c7c4da9703786e3d2",
+      "outcome": "ORACLE-ABSTAINS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "INCONCLUSIVE",
+        "after": null
+      }
+    },
+    {
+      "id": "strip-aria-not-permitted:46a07f5e7ad1db02e255f3d6c7d7b0e1ecf3b1fd",
+      "outcome": "FIXED-RULE-INAPPLICABLE",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "INCONCLUSIVE"
+      }
+    },
+    {
+      "id": "strip-aria-not-permitted:9fe60b403371e0e5d057f4f6c871dfed42f7ac4c",
+      "outcome": "FIXED-RULE-INAPPLICABLE",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "INCONCLUSIVE"
+      }
+    },
+    {
+      "id": "strip-invalid-role:158817a3dd84625f5c228b4b818b3a2ef10837db",
+      "outcome": "FIXED-RULE-INAPPLICABLE",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "INCONCLUSIVE"
+      }
+    },
+    {
+      "id": "strip-invalid-role:e13183529116f26df6f6b3904d4b38db148752f3",
+      "outcome": "FIXED-RULE-INAPPLICABLE",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "INCONCLUSIVE"
+      }
+    },
+    {
+      "id": "strip-undefined-aria-attrs:5552a82ba7fd830b212b4e858205521f1b52d5ee",
+      "outcome": "FIXED-RULE-INAPPLICABLE",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "INCONCLUSIVE"
+      }
+    },
+    {
+      "id": "strip-undefined-aria-attrs:8a920a0a51a6eecba025b59d037e46f6a1d775ea",
+      "outcome": "FIXED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": "PASS"
+      }
+    },
+    {
+      "id": "wire-existing-label:1547b7ef694cffb1d6c097c593fedcc5c4a9a18a",
+      "outcome": "ORACLE-ABSTAINS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "INCONCLUSIVE",
+        "after": null
+      }
+    },
+    {
+      "id": "wire-existing-label:2531f5fa4a4c2f8f357de91cc8a54e244fd1e3d1",
+      "outcome": "CORRECTLY-REFUSED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": null
+      }
+    },
+    {
+      "id": "wire-existing-label:41595c4b33d1b0f57d8acddf80fcdb3f45e50259",
+      "outcome": "CORRECTLY-REFUSED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": null
+      }
+    },
+    {
+      "id": "wire-existing-label:5891d23a51ac07d7b85d2b469f970637d45a6382",
+      "outcome": "ORACLE-ABSTAINS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "INCONCLUSIVE",
+        "after": null
+      }
+    },
+    {
+      "id": "wire-existing-label:84e492b81cec73eb4b9996290cc34fb01a911d0c",
+      "outcome": "CORRECTLY-REFUSED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": null
+      }
+    },
+    {
+      "id": "wire-existing-label:a9ff16fec8b977eb20b51b2150574b06bb81a177",
+      "outcome": "ORACLE-ABSTAINS",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "INCONCLUSIVE",
+        "after": null
+      }
+    },
+    {
+      "id": "wire-existing-label:ac208d5116efc2a0fb06d2a414cd8a600a5b3723",
+      "outcome": "CORRECTLY-REFUSED",
+      "required": true,
+      "measured": true,
+      "falsePass": false,
+      "details": {
+        "before": "FAIL",
+        "after": null
+      }
+    }
+  ],
+  "denominators": {
+    "total": 48,
+    "required": 48,
+    "measured": 48,
+    "unmeasured": 0,
+    "falsePasses": 0,
+    "outcomes": {
+      "FIXED": 26,
+      "ORACLE-ABSTAINS": 10,
+      "FIXED-RULE-INAPPLICABLE": 8,
+      "CORRECTLY-REFUSED": 4
+    }
+  }
+}

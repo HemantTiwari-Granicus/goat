@@ -1,0 +1,14 @@
+{
+  "measured": true,
+  "regressed": false,
+  "newFindings": 0,
+  "identityAmbiguities": 182,
+  "identityAmbiguitiesByRule": {
+    "color-contrast": 34,
+    "image-alt": 25,
+    "region": 123
+  },
+  "otherIncomplete": 0,
+  "baselineLimitations": 3,
+  "granularity": "node"
+}

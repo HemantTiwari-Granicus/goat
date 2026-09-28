@@ -1,0 +1,59 @@
+▲ [WARNING] Cannot find base config file "@tsconfig/node20/tsconfig.json" [tsconfig.json]
+
+    ../../../../../jsconfig.json:2:12:
+      2 │   "extends": "@tsconfig/node20/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+ RUN  v4.0.18 /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1906-goat-2026-09-28/packages/mosaic
+
+ ❯ src/__tests__/components/Checkbox/description-regression-control.test.tsx (1 test | 1 failed) 36ms
+   × keeps a described Checkbox tooltip anchor outside aria-hidden label text 35ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/__tests__/components/Checkbox/description-regression-control.test.tsx > keeps a described Checkbox tooltip anchor outside aria-hidden label text
+AssertionError: expected <span aria-hidden="true" …(1)>…(1)</span> to be null
+
+- Expected: 
+null
+
++ Received: 
+<span
+  aria-hidden="true"
+  class="sc-fqkvVO ZwoXU sc-kAycey kDCTPI"
+>
+  Dog
+  <svg
+    aria-describedby="tooltip-_r_1_"
+    aria-hidden="true"
+    class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium sc-gsFSXt sc-imWYAH dijLmF gSiEAI css-1umw9bq-MuiSvgIcon-root"
+    data-testid="InfoOutlinedIcon"
+    focusable="false"
+    viewBox="0 0 24 24"
+  >
+    <path
+      d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2m0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8"
+    />
+  </svg>
+</span>
+
+ ❯ src/__tests__/components/Checkbox/description-regression-control.test.tsx:13:66
+     11|   // The decorative SVG itself may be aria-hidden; its containing labe…
+     12|   // surface must not hide the tooltip anchor and its aria-describedby…
+     13|   expect(anchor?.parentElement?.closest('[aria-hidden="true"]')).toBeN…
+       |                                                                  ^
+     14| });
+     15| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  17:25:39
+   Duration  1.13s (transform 87ms, setup 125ms, import 434ms, tests 36ms, environment 398ms)
+
+undefined
+/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1906-goat-2026-09-28/packages/mosaic:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --config=./src/__tests__/vite.config.mts src/__tests__/components/Checkbox/description-regression-control.test.tsx

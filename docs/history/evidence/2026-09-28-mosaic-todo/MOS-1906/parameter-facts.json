@@ -1,0 +1,22 @@
+{
+  "ticketKey": "MOS-1906",
+  "candidateKey": "pattern:checkbox-visible-label-hidden",
+  "params": [
+    {
+      "name": "root",
+      "kind": "selector",
+      "value": "label[data-testid=label-test-id]:has(input[value=dog])"
+    },
+    {
+      "name": "name",
+      "kind": "text",
+      "value": "Dog"
+    }
+  ],
+  "provenance": {
+    "source": "docs/history/evidence/2026-09-28-mosaic-todo/MOS-1906/baseline-param-facts-probe.txt",
+    "probe": "Chrome DOM querySelectorAll('label[data-testid=label-test-id]:has(input[value=dog])') on the frozen components-checkboxlist--playground baseline; count=1, innerText=Dog, direct final child SPAN text=Dog and aria-hidden absent, contained input[type=checkbox] count=1 and aria-label absent",
+    "observedAt": "2026-09-28T11:27:49Z",
+    "evidenceSha256": "c0f0f6125d0cc1c37cf8449604b1734ac60271db6ff5e3f0e8bef389e1c90605"
+  }
+}

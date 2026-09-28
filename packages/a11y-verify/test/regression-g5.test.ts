@@ -339,11 +339,11 @@ describe('G5 abstains rather than passing when it cannot answer', () => {
 
   it('preserves invalid baseline evidence as unresolved, never as a synthetic violation', async () => {
     const baseline = await scanOf('baseline');
-    const invalid = { ...baseline } as Partial<typeof baseline>;
+    const invalid = JSON.parse(JSON.stringify(baseline)) as Record<string, unknown>;
     delete invalid.incomplete;
     await session.page.setContent(page('baseline'));
     const gate = await createRegressionGate(session, {
-      baseline: invalid as typeof baseline,
+      baseline: invalid as unknown as typeof baseline,
       intendedScope: '#edit',
     }).run({ spec: spec('#edit') });
     const regression = toRegression(gate);
@@ -489,6 +489,79 @@ describe('typed incomplete comparison', () => {
     expect(result.measured).toBe(false);
     expect(result.reason).toContain('different axe engines');
     expect(result.newIncomplete).toMatchObject([{ reason: 'scan-invalid' }]);
+  });
+});
+
+describe('identity loss across an intentional label removal', () => {
+  const finding = (ruleId: string, tag: string, attrs: Record<string, string> = {}) => ({
+    ruleId,
+    identity: identifyFinding({ ruleId, tag, attrs, accessibleName: attrs['aria-label'] }),
+    inTargetScope: true,
+  });
+  const scan = (findings: ReturnType<typeof finding>[]) => ({
+    engine: AXE_ENGINE,
+    findings,
+    incomplete: [],
+    scanError: null,
+    allIdentifiable: findings.every(f => f.identity.nodeIdentifiable),
+    intendedScope: 'td',
+    coversDocument: false,
+    scopeMatched: 1,
+    outsideElements: 3,
+    totalElements: 4,
+  });
+
+  it('marks a same-count named-to-anonymous region finding ambiguous, not new or clean', () => {
+    const result = compareRegressionScans(
+      scan([finding('region', 'td', { 'aria-label': 'Title' })]),
+      scan([finding('region', 'td')]),
+    );
+    expect(result.measured).toBe(true);
+    expect(result.regressed).toBe(false);
+    expect(result.newFindings).toHaveLength(0);
+    expect(result.newIncomplete).toMatchObject([
+      { ruleId: 'region', reason: 'identity-ambiguous', inTargetScope: true },
+    ]);
+  });
+
+  it('still reports rule-count growth when an old named node loses identity', () => {
+    const result = compareRegressionScans(
+      scan([finding('region', 'td', { 'aria-label': 'Title' })]),
+      scan([finding('region', 'td'), finding('region', 'td')]),
+    );
+    expect(result.regressed).toBe(true);
+    expect(result.granularity).toBe('rule');
+    expect(result.newFindings).toHaveLength(1);
+    expect(result.newIncomplete).toMatchObject([{ reason: 'identity-ambiguous' }]);
+  });
+
+  it('still reports a new identifiable node when a different violation disappears', () => {
+    const result = compareRegressionScans(
+      scan([finding('button-name', 'button', { id: 'old' })]),
+      scan([finding('button-name', 'button', { id: 'new' })]),
+    );
+    expect(result.regressed).toBe(true);
+    expect(result.newFindings).toHaveLength(1);
+    expect(result.newFindings[0]?.identity.descriptor).toContain('id=new');
+    expect(result.newIncomplete).toHaveLength(0);
+  });
+
+  it('retains a clean result for the same identifiable violation in both arms', () => {
+    const unchanged = finding('region', 'td', { 'data-testid': 'cell' });
+    const result = compareRegressionScans(scan([unchanged]), scan([unchanged]));
+    expect(result.regressed).toBe(false);
+    expect(result.newFindings).toHaveLength(0);
+    expect(result.newIncomplete).toHaveLength(0);
+  });
+
+  it('keeps an unchanged anonymous rule count as blocking uncertainty', () => {
+    const anonymous = finding('region', 'td');
+    const result = compareRegressionScans(scan([anonymous]), scan([anonymous]));
+    expect(result.regressed).toBe(false);
+    expect(result.newFindings).toHaveLength(0);
+    expect(result.newIncomplete).toMatchObject([
+      { ruleId: 'region', reason: 'identity-ambiguous', inTargetScope: true },
+    ]);
   });
 });
 

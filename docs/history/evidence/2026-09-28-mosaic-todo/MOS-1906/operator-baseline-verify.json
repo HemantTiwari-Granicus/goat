@@ -1,0 +1,224 @@
+{
+  "verdict": "FAIL",
+  "specId": "81c01a4d746c6ba43a4a626d051a6f22",
+  "verifierVersion": "oracle-8755c16b2f7a",
+  "target": [
+    {
+      "assertionId": "checkbox-exposed-with-name",
+      "status": "pass",
+      "expected": {
+        "role": "checkbox",
+        "name": "Dog"
+      },
+      "actual": {
+        "role": "checkbox",
+        "name": "Dog"
+      },
+      "nodes": [
+        {
+          "selector": ":is(label[data-testid=label-test-id]:has(input[value=dog])) input[type=\"checkbox\"] >> nth=0",
+          "axSubtree": {
+            "role": "checkbox",
+            "name": "Dog",
+            "states": {},
+            "source": "aria-snapshot",
+            "capabilities": [
+              "name",
+              "role",
+              "state"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "assertionId": "one-checkbox-label-root",
+      "status": "pass",
+      "actual": "1 element(s) matched :is(label[data-testid=label-test-id]:has(input[value=dog])) and satisfied every asserted attribute"
+    },
+    {
+      "assertionId": "visible-label-hidden",
+      "status": "fail",
+      "expected": "aria-hidden on :is(label[data-testid=label-test-id]:has(input[value=dog])) > span:last-child",
+      "actual": "span[0] is missing aria-hidden",
+      "nodes": [
+        {
+          "selector": ":is(label[data-testid=label-test-id]:has(input[value=dog])) > span:last-child"
+        }
+      ]
+    },
+    {
+      "assertionId": "checkbox-explicit-name",
+      "status": "fail",
+      "expected": "aria-label on :is(label[data-testid=label-test-id]:has(input[value=dog])) input[type=\"checkbox\"]",
+      "actual": "input#_r_1_-0-0[0] is missing aria-label",
+      "nodes": [
+        {
+          "selector": ":is(label[data-testid=label-test-id]:has(input[value=dog])) input[type=\"checkbox\"]"
+        }
+      ]
+    }
+  ],
+  "regression": {
+    "measured": false,
+    "newViolations": [],
+    "axTreeDiff": [],
+    "visualDiff": [],
+    "unitTests": "skipped",
+    "unresolvedIncomplete": [],
+    "baselineLimitations": []
+  },
+  "gates": {
+    "G1": {
+      "gate": "G1",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G2a": {
+      "gate": "G2a",
+      "status": "pass",
+      "assertions": [
+        {
+          "assertionId": "checkbox-exposed-with-name",
+          "status": "pass",
+          "expected": {
+            "role": "checkbox",
+            "name": "Dog"
+          },
+          "actual": {
+            "role": "checkbox",
+            "name": "Dog"
+          },
+          "nodes": [
+            {
+              "selector": ":is(label[data-testid=label-test-id]:has(input[value=dog])) input[type=\"checkbox\"] >> nth=0",
+              "axSubtree": {
+                "role": "checkbox",
+                "name": "Dog",
+                "states": {},
+                "source": "aria-snapshot",
+                "capabilities": [
+                  "name",
+                  "role",
+                  "state"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "detail": {
+        "engine": "chromium"
+      },
+      "durationMs": 10
+    },
+    "G2b": {
+      "gate": "G2b",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G8": {
+      "gate": "G8",
+      "status": "fail",
+      "assertions": [
+        {
+          "assertionId": "one-checkbox-label-root",
+          "status": "pass",
+          "actual": "1 element(s) matched :is(label[data-testid=label-test-id]:has(input[value=dog])) and satisfied every asserted attribute"
+        },
+        {
+          "assertionId": "visible-label-hidden",
+          "status": "fail",
+          "expected": "aria-hidden on :is(label[data-testid=label-test-id]:has(input[value=dog])) > span:last-child",
+          "actual": "span[0] is missing aria-hidden",
+          "nodes": [
+            {
+              "selector": ":is(label[data-testid=label-test-id]:has(input[value=dog])) > span:last-child"
+            }
+          ]
+        },
+        {
+          "assertionId": "checkbox-explicit-name",
+          "status": "fail",
+          "expected": "aria-label on :is(label[data-testid=label-test-id]:has(input[value=dog])) input[type=\"checkbox\"]",
+          "actual": "input#_r_1_-0-0[0] is missing aria-label",
+          "nodes": [
+            {
+              "selector": ":is(label[data-testid=label-test-id]:has(input[value=dog])) input[type=\"checkbox\"]"
+            }
+          ]
+        }
+      ],
+      "durationMs": 13
+    },
+    "G7": {
+      "gate": "G7",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G4": {
+      "gate": "G4",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G6": {
+      "gate": "G6",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G3": {
+      "gate": "G3",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    }
+  },
+  "reasons": [
+    "assertion visible-label-hidden failed: expected \"aria-hidden on :is(label[data-testid=label-test-id]:has(input[value=dog])) > span:last-child\", got \"span[0] is missing aria-hidden\"",
+    "assertion checkbox-explicit-name failed: expected \"aria-label on :is(label[data-testid=label-test-id]:has(input[value=dog])) input[type=\\\"checkbox\\\"]\", got \"input#_r_1_-0-0[0] is missing aria-label\""
+  ],
+  "durationMs": 23,
+  "scope": "narrow-verification",
+  "acceptance": {
+    "disposition": "PARTIAL",
+    "ready": false,
+    "manifestId": null,
+    "reasons": [
+      "required acceptance manifest missing or malformed: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]",
+      "complete trusted host acceptance context is required for whole-task readiness"
+    ],
+    "issues": [
+      {
+        "code": "MANIFEST_INVALID",
+        "message": "required acceptance manifest missing or malformed: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+      },
+      {
+        "code": "HOST_CONTEXT_REQUIRED",
+        "message": "complete trusted host acceptance context is required for whole-task readiness"
+      }
+    ]
+  }
+}

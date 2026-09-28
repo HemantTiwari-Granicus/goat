@@ -1,0 +1,20 @@
+{
+  "key": "act:e086e5",
+  "target": "table[data-testid=\"mos:DataView:displayList\"] input[type=\"checkbox\"]",
+  "asserts": "Every DataView selection checkbox in list and grid has an accessible name; every list table header has scope=col.",
+  "requirements": [
+    {
+      "quote": "The DataView component renders select-all and per-row selection checkboxes without an accessible name",
+      "covered": true
+    },
+    {
+      "quote": "its table column headers lack scope=\"col\" attributes",
+      "covered": false
+    }
+  ],
+  "classifierStatus": "accepted",
+  "uncoveredRequirements": [
+    "its table column headers lack scope=\"col\" attributes"
+  ],
+  "acceptanceBoundary": "Classifier ACT key checks names; header scope, grid sibling coverage, native speech, and full regression require independent evidence and remain partial until supplied."
+}

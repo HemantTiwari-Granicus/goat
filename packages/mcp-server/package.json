@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@wcag-bot/a11y-verify": "workspace:*",
+    "@wcag-bot/acceptance": "workspace:*",
     "@wcag-bot/assertion-spec": "workspace:*",
     "@wcag-bot/gate0": "workspace:*",
     "@wcag-bot/inference": "workspace:*",

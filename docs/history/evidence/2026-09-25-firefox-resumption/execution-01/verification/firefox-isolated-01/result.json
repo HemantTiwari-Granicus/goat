@@ -1,0 +1,24 @@
+{
+  "command": [
+    "node",
+    "docs/history/evidence/2026-09-25-firefox-resumption/probe.mjs",
+    "child"
+  ],
+  "executionContext": "approved host execution",
+  "providerPolicy": "createOfflineGuardedEnvironment from scripts/release-check.mjs",
+  "processPolicy": "runReleaseLane from scripts/release-check.mjs",
+  "firefoxAppDataOverride": {
+    "appData": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-25-firefox-resumption/execution-01/verification/firefox-isolated-01/app-data",
+    "localAppData": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-25-firefox-resumption/execution-01/verification/firefox-isolated-01/local-app-data"
+  },
+  "startedAt": "2026-09-25T09:57:57.129Z",
+  "finishedAt": "2026-09-25T09:57:58.491Z",
+  "elapsedMs": 1362,
+  "name": "firefox-isolated",
+  "status": "pass",
+  "exitCode": 0,
+  "processGroupId": 23605,
+  "processGroupIds": [],
+  "raw": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-25-firefox-resumption/execution-01/verification/firefox-isolated-01/raw/firefox-isolated.log",
+  "timeoutMs": 45000
+}

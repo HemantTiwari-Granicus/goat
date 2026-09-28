@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { pathToFileURL } from 'node:url';
-import { resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { dirname, join } from 'node:path';
 import { compileFromKey } from '@wcag-bot/gate0';
 import { PlaywrightSubstrate, createStandardGates, verify } from '../src/index.js';
 
@@ -9,7 +9,7 @@ beforeAll(() => { substrate = new PlaywrightSubstrate(); });
 afterAll(async () => { await substrate.dispose(); });
 
 async function run(mode: string, destination = '#heading') {
-  const url = pathToFileURL(resolve('test/fixtures/open-destination.html'));
+  const url = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), 'fixtures/open-destination.html'));
   url.searchParams.set('mode', mode);
   const compiled = compileFromKey({
     key: 'pattern:focus-moves-to-destination-on-open',

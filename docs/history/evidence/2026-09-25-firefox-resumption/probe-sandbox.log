@@ -1,0 +1,25 @@
+STDOUT
+
+STDERR
+browserType.launch: Failed to launch the browser process.
+Browser logs:
+
+<launching> /Users/shrinivas.shah/Library/Caches/ms-playwright/firefox-1538/firefox/Nightly.app/Contents/MacOS/firefox -no-remote -headless -profile /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/playwright_firefoxdev_profile-jSd8am -juggler-pipe -silent
+<launched> pid=12560
+[pid=12560][err] *** You are running in headless mode.
+[pid=12560] <process did exit: exitCode=null, signal=SIGABRT>
+[pid=12560] starting temporary directories cleanup
+Call log:
+[2m  - <launching> /Users/shrinivas.shah/Library/Caches/ms-playwright/firefox-1538/firefox/Nightly.app/Contents/MacOS/firefox -no-remote -headless -profile /var/folders/n9/t3w4rmhn02vbjhpbbnl6sb6m0000gp/T/playwright_firefoxdev_profile-jSd8am -juggler-pipe -silent[22m
+[2m  - <launched> pid=12560[22m
+[2m  - [pid=12560][err] *** You are running in headless mode.[22m
+[2m  - [pid=12560] <process did exit: exitCode=null, signal=SIGABRT>[22m
+[2m  - [pid=12560] starting temporary directories cleanup[22m
+[2m  - [pid=12560] <gracefully close start>[22m
+[2m  - [pid=12560] <kill>[22m
+[2m  - [pid=12560] <skipped force kill spawnedProcess.killed=false processClosed=true>[22m
+[2m  - [pid=12560] finished temporary directories cleanup[22m
+[2m  - [pid=12560] <gracefully close end>[22m
+
+    at /Users/shrinivas.shah/goat/docs/history/evidence/2026-09-25-firefox-resumption/probe.mjs:19:40
+    at async node:internal/modules/esm/loader:633:26

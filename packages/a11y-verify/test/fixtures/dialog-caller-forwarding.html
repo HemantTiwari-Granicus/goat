@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Dialog caller forwarding controls</title><style>[hidden] { display: none; }</style></head>
+<body>
+  <button id="invoker" type="button">Open cancellation dialog</button>
+  <output id="data"></output>
+  <output id="navigation"></output>
+  <output id="effects" data-initial="closed" data-action="not-run" data-observation="not-observed"></output>
+  <div id="dialog" role="dialog" aria-modal="true" aria-label="Cancellation confirmation" hidden><button id="cancel">Cancel</button></div>
+  <script>
+    const params = new URL(location.href).searchParams;
+    const caller = params.get('caller') || 'generic';
+    const mode = params.get('mode') || 'corrected';
+    const initial = { data: `${caller}-draft-kept`, route: `${caller}-editor` };
+    const state = { ...initial, closeCalls: 0 };
+    const invoker = document.querySelector('#invoker');
+    const dialog = document.querySelector('#dialog');
+    const data = document.querySelector('#data');
+    const navigation = document.querySelector('#navigation');
+    const effects = document.querySelector('#effects');
+    const render = () => {
+      data.textContent = state.data;
+      navigation.textContent = state.route;
+      effects.dataset.closeCalls = String(state.closeCalls);
+      effects.dataset.data = state.data;
+      effects.dataset.route = state.route;
+    };
+    const callerOnClose = leave => {
+      state.closeCalls++;
+      // The generic Dialog control has no caller-owned destructive state. The
+      // three named callers treat a truthy callback argument as confirmed leave.
+      if (caller !== 'generic' && leave) {
+        state.data = `${caller}-discarded`;
+        state.route = `${caller}-departed`;
+        effects.dataset.observation = 'forwarded-event-caused-destructive-callback';
+      } else if (effects.dataset.observation === 'not-observed') {
+        effects.dataset.observation = 'cancel-preserved-caller-state';
+      }
+      dialog.hidden = true;
+      invoker.focus();
+      render();
+    };
+    const sharedDialogOnClose = event => callerOnClose(mode === 'broken' ? event : undefined);
+    const open = () => {
+      effects.dataset.action = 'open-then-escape';
+      dialog.hidden = false;
+      document.querySelector('#cancel').focus();
+      render();
+    };
+    invoker.addEventListener('click', open);
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && !dialog.hidden) sharedDialogOnClose(event); });
+    document.querySelector('#cancel').addEventListener('click', event => sharedDialogOnClose(event));
+    render();
+  </script>
+</body></html>

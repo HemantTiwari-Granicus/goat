@@ -1,0 +1,3164 @@
+{
+  "expand": "schema,names",
+  "startAt": 0,
+  "maxResults": 100,
+  "total": 4,
+  "maxResultWindow": 2147483647,
+  "issues": [
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+      "id": "1520751",
+      "self": "https://jira.granicus.com/rest/api/2/issue/1520751",
+      "key": "MOS-1906",
+      "fields": {
+        "summary": "Fix Checkbox duplicate screen reader announcement by adding aria-label to input and aria-hidden to visible label text (WCAG SC 4.1.2)",
+        "issuetype": {
+          "self": "https://jira.granicus.com/rest/api/2/issuetype/7",
+          "id": "7",
+          "description": "Created by Jira Software - do not edit or delete. Issue type for a user story.",
+          "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype",
+          "name": "Story",
+          "subtask": false,
+          "avatarId": 15005
+        },
+        "description": "The Checkbox component renders a MUI FormControlLabel that wraps both the <input> and the visible label text inside a <label> element. Screen readers announce the label text twice: once as the checkbox's accessible name (derived from the <label> association) and again as a traversable text node when navigating the page in browse mode.\n\nThis causes a confusing double-announcement, for example \"Abbey Harwell, checkbox, unchecked\" followed by \"Abbey Harwell\" again, affecting any screen reader user navigating through checkbox lists such as the Assigned Users filter in Accounts.\n\nThe fix is to:\n1. Add inputProps={{ \"aria-label\": props.label }} to the StyledCheckbox in Checkbox.tsx so the <input> element carries an explicit aria-label (highest-priority accessible name source, overriding the label-derived computation).\n2. Wrap the StyledOptionLabel in <span aria-hidden=\"true\"> so the visible text is removed from the accessibility tree and not traversed separately by screen readers.\n3. Retain the <label> wrapper (StyledOptionFormControl / htmlFor) so clicking the visible text continues to toggle the checkbox.\n\nFile to change: containers/mosaic/src/components/Checkbox/Checkbox.tsx\n\nScope: This pattern affects every Checkbox rendered via CheckboxList (all multi-select filter dropdowns, checkbox-group form fields) — fixing it in Checkbox.tsx resolves all instances.\n\nReference: DMSMVR-4574",
+        "issuelinks": [
+          {
+            "id": "1870645",
+            "self": "https://jira.granicus.com/rest/api/2/issueLink/1870645",
+            "outwardIssue": {
+              "id": "1476598",
+              "key": "DMSMVR-4574",
+              "self": "https://jira.granicus.com/rest/api/2/issue/1476598",
+              "fields": {
+                "summary": "[High] Screen Reader - Accounts Assigned Users Filter",
+                "status": {
+                  "self": "https://jira.granicus.com/rest/api/2/status/10015",
+                  "description": "The work item's scope, requirements and UACs is/are defined and the work item is ready to be picked up for work in an active sprint or from the backlog.",
+                  "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+                  "name": "Ready",
+                  "id": "10015",
+                  "statusCategory": {
+                    "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+                    "id": 2,
+                    "key": "new",
+                    "colorName": "default",
+                    "name": "To Do"
+                  }
+                },
+                "priority": {
+                  "self": "https://jira.granicus.com/rest/api/2/priority/4",
+                  "iconUrl": "https://jira.granicus.com/images/icons/priorities/medium.svg",
+                  "name": "Medium",
+                  "id": "4"
+                },
+                "issuetype": {
+                  "self": "https://jira.granicus.com/rest/api/2/issuetype/7",
+                  "id": "7",
+                  "description": "Created by Jira Software - do not edit or delete. Issue type for a user story.",
+                  "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype",
+                  "name": "Story",
+                  "subtask": false,
+                  "avatarId": 15005
+                }
+              }
+            },
+            "type": {
+              "id": "10000",
+              "name": "Blocks",
+              "inward": "is blocked by",
+              "outward": "blocks",
+              "self": "https://jira.granicus.com/rest/api/2/issueLinkType/10000"
+            }
+          },
+          {
+            "id": "1870644",
+            "self": "https://jira.granicus.com/rest/api/2/issueLink/1870644",
+            "outwardIssue": {
+              "id": "1476598",
+              "key": "DMSMVR-4574",
+              "self": "https://jira.granicus.com/rest/api/2/issue/1476598",
+              "fields": {
+                "summary": "[High] Screen Reader - Accounts Assigned Users Filter",
+                "status": {
+                  "self": "https://jira.granicus.com/rest/api/2/status/10015",
+                  "description": "The work item's scope, requirements and UACs is/are defined and the work item is ready to be picked up for work in an active sprint or from the backlog.",
+                  "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+                  "name": "Ready",
+                  "id": "10015",
+                  "statusCategory": {
+                    "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+                    "id": 2,
+                    "key": "new",
+                    "colorName": "default",
+                    "name": "To Do"
+                  }
+                },
+                "priority": {
+                  "self": "https://jira.granicus.com/rest/api/2/priority/4",
+                  "iconUrl": "https://jira.granicus.com/images/icons/priorities/medium.svg",
+                  "name": "Medium",
+                  "id": "4"
+                },
+                "issuetype": {
+                  "self": "https://jira.granicus.com/rest/api/2/issuetype/7",
+                  "id": "7",
+                  "description": "Created by Jira Software - do not edit or delete. Issue type for a user story.",
+                  "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype",
+                  "name": "Story",
+                  "subtask": false,
+                  "avatarId": 15005
+                }
+              }
+            },
+            "type": {
+              "id": "10420",
+              "name": "Mention",
+              "inward": "is mentioned by",
+              "outward": "mentions",
+              "self": "https://jira.granicus.com/rest/api/2/issueLinkType/10420"
+            }
+          },
+          {
+            "id": "2119116",
+            "self": "https://jira.granicus.com/rest/api/2/issueLink/2119116",
+            "outwardIssue": {
+              "id": "1471312",
+              "key": "MOS-1850",
+              "self": "https://jira.granicus.com/rest/api/2/issue/1471312",
+              "fields": {
+                "summary": "FormFieldCheckbox component has accessibility issues",
+                "status": {
+                  "self": "https://jira.granicus.com/rest/api/2/status/16448",
+                  "description": "All associated work is complete.  All reviewers have accepted the work that was done.  All that remains is to release the code to the production environment.",
+                  "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+                  "name": "RELEASE READY",
+                  "id": "16448",
+                  "statusCategory": {
+                    "self": "https://jira.granicus.com/rest/api/2/statuscategory/3",
+                    "id": 3,
+                    "key": "done",
+                    "colorName": "success",
+                    "name": "Done"
+                  }
+                },
+                "priority": {
+                  "self": "https://jira.granicus.com/rest/api/2/priority/3",
+                  "iconUrl": "https://jira.granicus.com/images/icons/priorities/high.svg",
+                  "name": "High",
+                  "id": "3"
+                },
+                "issuetype": {
+                  "self": "https://jira.granicus.com/rest/api/2/issuetype/7",
+                  "id": "7",
+                  "description": "Created by Jira Software - do not edit or delete. Issue type for a user story.",
+                  "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype",
+                  "name": "Story",
+                  "subtask": false,
+                  "avatarId": 15005
+                }
+              }
+            },
+            "type": {
+              "id": "10420",
+              "name": "Mention",
+              "inward": "is mentioned by",
+              "outward": "mentions",
+              "self": "https://jira.granicus.com/rest/api/2/issueLinkType/10420"
+            }
+          },
+          {
+            "id": "1878842",
+            "self": "https://jira.granicus.com/rest/api/2/issueLink/1878842",
+            "inwardIssue": {
+              "id": "1206543",
+              "key": "MOS-1721",
+              "self": "https://jira.granicus.com/rest/api/2/issue/1206543",
+              "fields": {
+                "summary": "Improve Accessibility of Mosaic UI components",
+                "status": {
+                  "self": "https://jira.granicus.com/rest/api/2/status/16447",
+                  "description": "The work item requires detailed information on the requirements, scope of work and UACs.",
+                  "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+                  "name": "DEFINITION",
+                  "id": "16447",
+                  "statusCategory": {
+                    "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+                    "id": 2,
+                    "key": "new",
+                    "colorName": "default",
+                    "name": "To Do"
+                  }
+                },
+                "priority": {
+                  "self": "https://jira.granicus.com/rest/api/2/priority/4",
+                  "iconUrl": "https://jira.granicus.com/images/icons/priorities/medium.svg",
+                  "name": "Medium",
+                  "id": "4"
+                },
+                "issuetype": {
+                  "self": "https://jira.granicus.com/rest/api/2/issuetype/6",
+                  "id": "6",
+                  "description": "Created by Jira Software - do not edit or delete. Issue type for a big user story that needs to be broken down.",
+                  "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=14997&avatarType=issuetype",
+                  "name": "Epic",
+                  "subtask": false,
+                  "avatarId": 14997
+                }
+              }
+            },
+            "type": {
+              "id": "10420",
+              "name": "Mention",
+              "inward": "is mentioned by",
+              "outward": "mentions",
+              "self": "https://jira.granicus.com/rest/api/2/issueLinkType/10420"
+            }
+          },
+          {
+            "id": "2119323",
+            "self": "https://jira.granicus.com/rest/api/2/issueLink/2119323",
+            "outwardIssue": {
+              "id": "1520748",
+              "key": "MOS-1904",
+              "self": "https://jira.granicus.com/rest/api/2/issue/1520748",
+              "fields": {
+                "summary": "Add aria-hidden=\"true\" to CheckboxIcon decorative spans to fix WCAG SC 1.1.1",
+                "status": {
+                  "self": "https://jira.granicus.com/rest/api/2/status/16146",
+                  "description": "The work item is ready for review by a lead or peer.  For SE projects this means ready for code review.",
+                  "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+                  "name": "Review Ready",
+                  "id": "16146",
+                  "statusCategory": {
+                    "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+                    "id": 2,
+                    "key": "new",
+                    "colorName": "default",
+                    "name": "To Do"
+                  }
+                },
+                "priority": {
+                  "self": "https://jira.granicus.com/rest/api/2/priority/3",
+                  "iconUrl": "https://jira.granicus.com/images/icons/priorities/high.svg",
+                  "name": "High",
+                  "id": "3"
+                },
+                "issuetype": {
+                  "self": "https://jira.granicus.com/rest/api/2/issuetype/7",
+                  "id": "7",
+                  "description": "Created by Jira Software - do not edit or delete. Issue type for a user story.",
+                  "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype",
+                  "name": "Story",
+                  "subtask": false,
+                  "avatarId": 15005
+                }
+              }
+            },
+            "type": {
+              "id": "10003",
+              "name": "Relates",
+              "inward": "relates to",
+              "outward": "relates to",
+              "self": "https://jira.granicus.com/rest/api/2/issueLinkType/10003"
+            }
+          }
+        ],
+        "assignee": null,
+        "updated": "2026-08-31T09:12:30.000+0000",
+        "customfield_10003": 2,
+        "labels": [
+          "apex-wcag-blocker"
+        ],
+        "status": {
+          "self": "https://jira.granicus.com/rest/api/2/status/10015",
+          "description": "The work item's scope, requirements and UACs is/are defined and the work item is ready to be picked up for work in an active sprint or from the backlog.",
+          "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+          "name": "Ready",
+          "id": "10015",
+          "statusCategory": {
+            "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+            "id": 2,
+            "key": "new",
+            "colorName": "default",
+            "name": "To Do"
+          }
+        }
+      },
+      "renderedFields": null,
+      "changelog": {
+        "startAt": 0,
+        "maxResults": 15,
+        "total": 15,
+        "histories": [
+          {
+            "id": "17854341",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=anthony.glazebrook%40granicus.com",
+              "name": "anthony.glazebrook@granicus.com",
+              "key": "JIRAUSER46441",
+              "emailAddress": "anthony.glazebrook@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46441&avatarId=42431",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46441&avatarId=42431",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46441&avatarId=42431",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46441&avatarId=42431"
+              },
+              "displayName": "Anthony Glazebrook",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-16T22:04:51.152+0000",
+            "items": [
+              {
+                "field": "Link",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "DMSMVR-4574",
+                "toString": "This issue mentions DMSMVR-4574"
+              }
+            ]
+          },
+          {
+            "id": "17854343",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=anthony.glazebrook%40granicus.com",
+              "name": "anthony.glazebrook@granicus.com",
+              "key": "JIRAUSER46441",
+              "emailAddress": "anthony.glazebrook@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46441&avatarId=42431",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46441&avatarId=42431",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46441&avatarId=42431",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46441&avatarId=42431"
+              },
+              "displayName": "Anthony Glazebrook",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-16T22:04:52.966+0000",
+            "items": [
+              {
+                "field": "status",
+                "fieldtype": "jira",
+                "from": "1",
+                "fromString": "Open",
+                "to": "16447",
+                "toString": "DEFINITION"
+              }
+            ]
+          },
+          {
+            "id": "17854344",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=anthony.glazebrook%40granicus.com",
+              "name": "anthony.glazebrook@granicus.com",
+              "key": "JIRAUSER46441",
+              "emailAddress": "anthony.glazebrook@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46441&avatarId=42431",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46441&avatarId=42431",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46441&avatarId=42431",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46441&avatarId=42431"
+              },
+              "displayName": "Anthony Glazebrook",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-16T22:04:55.589+0000",
+            "items": [
+              {
+                "field": "Link",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "DMSMVR-4574",
+                "toString": "This issue blocks DMSMVR-4574"
+              }
+            ]
+          },
+          {
+            "id": "17857014",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=elena.potapova%40granicus.com",
+              "name": "elena.potapova@granicus.com",
+              "key": "JIRAUSER46527",
+              "emailAddress": "elena.potapova@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46527&avatarId=40293",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46527&avatarId=40293",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46527&avatarId=40293",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46527&avatarId=40293"
+              },
+              "displayName": "Elena Potapova",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-17T07:51:01.769+0000",
+            "items": [
+              {
+                "field": "Epic Link",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": null,
+                "to": "1206543",
+                "toString": "MOS-1721"
+              }
+            ]
+          },
+          {
+            "id": "17857043",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=elena.potapova%40granicus.com",
+              "name": "elena.potapova@granicus.com",
+              "key": "JIRAUSER46527",
+              "emailAddress": "elena.potapova@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46527&avatarId=40293",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46527&avatarId=40293",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46527&avatarId=40293",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46527&avatarId=40293"
+              },
+              "displayName": "Elena Potapova",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-17T07:52:59.234+0000",
+            "items": [
+              {
+                "field": "Granicus Products",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": null,
+                "to": "[37075]",
+                "toString": "CRM APEX"
+              }
+            ]
+          },
+          {
+            "id": "17905821",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=elena.potapova%40granicus.com",
+              "name": "elena.potapova@granicus.com",
+              "key": "JIRAUSER46527",
+              "emailAddress": "elena.potapova@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46527&avatarId=40293",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46527&avatarId=40293",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46527&avatarId=40293",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46527&avatarId=40293"
+              },
+              "displayName": "Elena Potapova",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-22T08:59:04.512+0000",
+            "items": [
+              {
+                "field": "Component",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "32980",
+                "toString": "Checkbox"
+              }
+            ]
+          },
+          {
+            "id": "17931568",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=george.batt%40granicus.com",
+              "name": "george.batt@granicus.com",
+              "key": "JIRAUSER46541",
+              "emailAddress": "george.batt@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?avatarId=10112",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&avatarId=10112",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&avatarId=10112",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&avatarId=10112"
+              },
+              "displayName": "George Batt",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-24T10:05:02.136+0000",
+            "items": [
+              {
+                "field": "Story Points",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": null,
+                "to": null,
+                "toString": "2"
+              }
+            ]
+          },
+          {
+            "id": "17931571",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=svc-jira-confluence-service%40granicusinc.com",
+              "name": "svc-jira-confluence-service@granicusinc.com",
+              "key": "JIRAUSER50831",
+              "emailAddress": "",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?avatarId=10112",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&avatarId=10112",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&avatarId=10112",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&avatarId=10112"
+              },
+              "displayName": "svc-jira-confluence-service",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-24T10:05:05.755+0000",
+            "items": [
+              {
+                "field": "Link",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "MOS-1721",
+                "toString": "This issue is mentioned by MOS-1721"
+              }
+            ]
+          },
+          {
+            "id": "17931797",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=elena.potapova%40granicus.com",
+              "name": "elena.potapova@granicus.com",
+              "key": "JIRAUSER46527",
+              "emailAddress": "elena.potapova@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46527&avatarId=40293",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46527&avatarId=40293",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46527&avatarId=40293",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46527&avatarId=40293"
+              },
+              "displayName": "Elena Potapova",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-24T10:51:42.060+0000",
+            "items": [
+              {
+                "field": "issuetype",
+                "fieldtype": "jira",
+                "from": "3",
+                "fromString": "Task",
+                "to": "7",
+                "toString": "Story"
+              },
+              {
+                "field": "Test Execution Defects",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Test Plan",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Test Plan Root Folders Custom Field",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Test Plans associated with a Test",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Tests associated with a Test Plan",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Tests association with a Pre-Condition",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Test Sets association with a Test",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              }
+            ]
+          },
+          {
+            "id": "20176935",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T08:35:53.281+0000",
+            "items": [
+              {
+                "field": "labels",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": "apex-wcag-blocker"
+              },
+              {
+                "field": "priority",
+                "fieldtype": "jira",
+                "from": "4",
+                "fromString": "Medium",
+                "to": "3",
+                "toString": "High"
+              }
+            ]
+          },
+          {
+            "id": "20177781",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T08:37:05.086+0000",
+            "items": [
+              {
+                "field": "Link",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "MOS-1904",
+                "toString": "This issue relates to MOS-1904"
+              }
+            ]
+          },
+          {
+            "id": "20177785",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T08:37:21.436+0000",
+            "items": [
+              {
+                "field": "status",
+                "fieldtype": "jira",
+                "from": "16447",
+                "fromString": "DEFINITION",
+                "to": "11068",
+                "toString": "Planning"
+              }
+            ]
+          },
+          {
+            "id": "20177918",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T08:48:55.745+0000",
+            "items": [
+              {
+                "field": "Link",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "MOS-1850",
+                "toString": "This issue mentions MOS-1850"
+              }
+            ]
+          },
+          {
+            "id": "20178989",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T09:06:21.922+0000",
+            "items": [
+              {
+                "field": "Rank",
+                "fieldtype": "custom",
+                "from": "",
+                "fromString": "",
+                "to": "",
+                "toString": "Ranked lower"
+              }
+            ]
+          },
+          {
+            "id": "20179109",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T09:12:30.687+0000",
+            "items": [
+              {
+                "field": "status",
+                "fieldtype": "jira",
+                "from": "11068",
+                "fromString": "Planning",
+                "to": "10015",
+                "toString": "Ready"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+      "id": "1520757",
+      "self": "https://jira.granicus.com/rest/api/2/issue/1520757",
+      "key": "MOS-1910",
+      "fields": {
+        "summary": "Form: focus first errored field (inputRef) when moveToError fires on submit failure",
+        "issuetype": {
+          "self": "https://jira.granicus.com/rest/api/2/issuetype/7",
+          "id": "7",
+          "description": "Created by Jira Software - do not edit or delete. Issue type for a user story.",
+          "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype",
+          "name": "Story",
+          "subtask": false,
+          "avatarId": 15005
+        },
+        "description": "When a user submits a form with validation errors, the Form component scrolls the first errored field into view but does not move keyboard focus to it. Screen reader users never hear the error announced, and keyboard users must Tab backwards from the Submit button to find the problem.\n\nThis breaks WCAG SC 3.3.1 Error Identification (Level A). The supporting technique (SCR32) requires programmatic focus movement to the errored field or an error summary so assistive technology can announce it immediately.\n\nThe fix is a one-line addition to the moveToError useEffect in Form.tsx. After the existing scrollTo call, call mount.inputRef?.focus(). A window.requestAnimationFrame wrapper (matching the pattern already used in the autoFocus effect) should be used to ensure the scroll animation does not race with the focus call.\n\nFile to change:\n  containers/mosaic/src/components/Form/Form.tsx\n  Inside the useEffect that checks moveToError (around line 104–132), after scrollTo({ target: mount.fieldRef }), add:\n    window.requestAnimationFrame(() => { mount.inputRef?.focus(); });\n\nThis change benefits every Form consumer automatically. No Apex-side changes are needed if this is implemented in Mosaic.\n\nReference: DMSMVR-4203",
+        "issuelinks": [
+          {
+            "id": "1870660",
+            "self": "https://jira.granicus.com/rest/api/2/issueLink/1870660",
+            "outwardIssue": {
+              "id": "1419463",
+              "key": "DMSMVR-4203",
+              "self": "https://jira.granicus.com/rest/api/2/issue/1419463",
+              "fields": {
+                "summary": "[High] Screen Reader - Accounts > Create New > Account Details",
+                "status": {
+                  "self": "https://jira.granicus.com/rest/api/2/status/10015",
+                  "description": "The work item's scope, requirements and UACs is/are defined and the work item is ready to be picked up for work in an active sprint or from the backlog.",
+                  "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+                  "name": "Ready",
+                  "id": "10015",
+                  "statusCategory": {
+                    "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+                    "id": 2,
+                    "key": "new",
+                    "colorName": "default",
+                    "name": "To Do"
+                  }
+                },
+                "priority": {
+                  "self": "https://jira.granicus.com/rest/api/2/priority/4",
+                  "iconUrl": "https://jira.granicus.com/images/icons/priorities/medium.svg",
+                  "name": "Medium",
+                  "id": "4"
+                },
+                "issuetype": {
+                  "self": "https://jira.granicus.com/rest/api/2/issuetype/7",
+                  "id": "7",
+                  "description": "Created by Jira Software - do not edit or delete. Issue type for a user story.",
+                  "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype",
+                  "name": "Story",
+                  "subtask": false,
+                  "avatarId": 15005
+                }
+              }
+            },
+            "type": {
+              "id": "10000",
+              "name": "Blocks",
+              "inward": "is blocked by",
+              "outward": "blocks",
+              "self": "https://jira.granicus.com/rest/api/2/issueLinkType/10000"
+            }
+          },
+          {
+            "id": "1870658",
+            "self": "https://jira.granicus.com/rest/api/2/issueLink/1870658",
+            "outwardIssue": {
+              "id": "1419463",
+              "key": "DMSMVR-4203",
+              "self": "https://jira.granicus.com/rest/api/2/issue/1419463",
+              "fields": {
+                "summary": "[High] Screen Reader - Accounts > Create New > Account Details",
+                "status": {
+                  "self": "https://jira.granicus.com/rest/api/2/status/10015",
+                  "description": "The work item's scope, requirements and UACs is/are defined and the work item is ready to be picked up for work in an active sprint or from the backlog.",
+                  "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+                  "name": "Ready",
+                  "id": "10015",
+                  "statusCategory": {
+                    "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+                    "id": 2,
+                    "key": "new",
+                    "colorName": "default",
+                    "name": "To Do"
+                  }
+                },
+                "priority": {
+                  "self": "https://jira.granicus.com/rest/api/2/priority/4",
+                  "iconUrl": "https://jira.granicus.com/images/icons/priorities/medium.svg",
+                  "name": "Medium",
+                  "id": "4"
+                },
+                "issuetype": {
+                  "self": "https://jira.granicus.com/rest/api/2/issuetype/7",
+                  "id": "7",
+                  "description": "Created by Jira Software - do not edit or delete. Issue type for a user story.",
+                  "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype",
+                  "name": "Story",
+                  "subtask": false,
+                  "avatarId": 15005
+                }
+              }
+            },
+            "type": {
+              "id": "10420",
+              "name": "Mention",
+              "inward": "is mentioned by",
+              "outward": "mentions",
+              "self": "https://jira.granicus.com/rest/api/2/issueLinkType/10420"
+            }
+          },
+          {
+            "id": "1878834",
+            "self": "https://jira.granicus.com/rest/api/2/issueLink/1878834",
+            "inwardIssue": {
+              "id": "1206543",
+              "key": "MOS-1721",
+              "self": "https://jira.granicus.com/rest/api/2/issue/1206543",
+              "fields": {
+                "summary": "Improve Accessibility of Mosaic UI components",
+                "status": {
+                  "self": "https://jira.granicus.com/rest/api/2/status/16447",
+                  "description": "The work item requires detailed information on the requirements, scope of work and UACs.",
+                  "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+                  "name": "DEFINITION",
+                  "id": "16447",
+                  "statusCategory": {
+                    "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+                    "id": 2,
+                    "key": "new",
+                    "colorName": "default",
+                    "name": "To Do"
+                  }
+                },
+                "priority": {
+                  "self": "https://jira.granicus.com/rest/api/2/priority/4",
+                  "iconUrl": "https://jira.granicus.com/images/icons/priorities/medium.svg",
+                  "name": "Medium",
+                  "id": "4"
+                },
+                "issuetype": {
+                  "self": "https://jira.granicus.com/rest/api/2/issuetype/6",
+                  "id": "6",
+                  "description": "Created by Jira Software - do not edit or delete. Issue type for a big user story that needs to be broken down.",
+                  "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=14997&avatarType=issuetype",
+                  "name": "Epic",
+                  "subtask": false,
+                  "avatarId": 14997
+                }
+              }
+            },
+            "type": {
+              "id": "10420",
+              "name": "Mention",
+              "inward": "is mentioned by",
+              "outward": "mentions",
+              "self": "https://jira.granicus.com/rest/api/2/issueLinkType/10420"
+            }
+          },
+          {
+            "id": "2119105",
+            "self": "https://jira.granicus.com/rest/api/2/issueLink/2119105",
+            "inwardIssue": {
+              "id": "1520758",
+              "key": "MOS-1911",
+              "self": "https://jira.granicus.com/rest/api/2/issue/1520758",
+              "fields": {
+                "summary": "SideNav: add aria-label prop so the <nav> landmark has an accessible name",
+                "status": {
+                  "self": "https://jira.granicus.com/rest/api/2/status/16146",
+                  "description": "The work item is ready for review by a lead or peer.  For SE projects this means ready for code review.",
+                  "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+                  "name": "Review Ready",
+                  "id": "16146",
+                  "statusCategory": {
+                    "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+                    "id": 2,
+                    "key": "new",
+                    "colorName": "default",
+                    "name": "To Do"
+                  }
+                },
+                "priority": {
+                  "self": "https://jira.granicus.com/rest/api/2/priority/3",
+                  "iconUrl": "https://jira.granicus.com/images/icons/priorities/high.svg",
+                  "name": "High",
+                  "id": "3"
+                },
+                "issuetype": {
+                  "self": "https://jira.granicus.com/rest/api/2/issuetype/7",
+                  "id": "7",
+                  "description": "Created by Jira Software - do not edit or delete. Issue type for a user story.",
+                  "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype",
+                  "name": "Story",
+                  "subtask": false,
+                  "avatarId": 15005
+                }
+              }
+            },
+            "type": {
+              "id": "10003",
+              "name": "Relates",
+              "inward": "relates to",
+              "outward": "relates to",
+              "self": "https://jira.granicus.com/rest/api/2/issueLinkType/10003"
+            }
+          }
+        ],
+        "assignee": null,
+        "updated": "2026-08-31T09:12:33.000+0000",
+        "customfield_10003": 2,
+        "labels": [
+          "apex-wcag-blocker"
+        ],
+        "status": {
+          "self": "https://jira.granicus.com/rest/api/2/status/10015",
+          "description": "The work item's scope, requirements and UACs is/are defined and the work item is ready to be picked up for work in an active sprint or from the backlog.",
+          "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+          "name": "Ready",
+          "id": "10015",
+          "statusCategory": {
+            "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+            "id": 2,
+            "key": "new",
+            "colorName": "default",
+            "name": "To Do"
+          }
+        }
+      },
+      "renderedFields": null,
+      "changelog": {
+        "startAt": 0,
+        "maxResults": 14,
+        "total": 14,
+        "histories": [
+          {
+            "id": "17854507",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=anthony.glazebrook%40granicus.com",
+              "name": "anthony.glazebrook@granicus.com",
+              "key": "JIRAUSER46441",
+              "emailAddress": "anthony.glazebrook@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46441&avatarId=42431",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46441&avatarId=42431",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46441&avatarId=42431",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46441&avatarId=42431"
+              },
+              "displayName": "Anthony Glazebrook",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-16T22:16:42.146+0000",
+            "items": [
+              {
+                "field": "Link",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "DMSMVR-4203",
+                "toString": "This issue mentions DMSMVR-4203"
+              }
+            ]
+          },
+          {
+            "id": "17854509",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=anthony.glazebrook%40granicus.com",
+              "name": "anthony.glazebrook@granicus.com",
+              "key": "JIRAUSER46441",
+              "emailAddress": "anthony.glazebrook@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46441&avatarId=42431",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46441&avatarId=42431",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46441&avatarId=42431",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46441&avatarId=42431"
+              },
+              "displayName": "Anthony Glazebrook",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-16T22:16:43.733+0000",
+            "items": [
+              {
+                "field": "status",
+                "fieldtype": "jira",
+                "from": "1",
+                "fromString": "Open",
+                "to": "16447",
+                "toString": "DEFINITION"
+              }
+            ]
+          },
+          {
+            "id": "17854513",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=anthony.glazebrook%40granicus.com",
+              "name": "anthony.glazebrook@granicus.com",
+              "key": "JIRAUSER46441",
+              "emailAddress": "anthony.glazebrook@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46441&avatarId=42431",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46441&avatarId=42431",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46441&avatarId=42431",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46441&avatarId=42431"
+              },
+              "displayName": "Anthony Glazebrook",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-16T22:16:57.739+0000",
+            "items": [
+              {
+                "field": "Link",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "DMSMVR-4203",
+                "toString": "This issue blocks DMSMVR-4203"
+              }
+            ]
+          },
+          {
+            "id": "17856992",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=elena.potapova%40granicus.com",
+              "name": "elena.potapova@granicus.com",
+              "key": "JIRAUSER46527",
+              "emailAddress": "elena.potapova@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46527&avatarId=40293",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46527&avatarId=40293",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46527&avatarId=40293",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46527&avatarId=40293"
+              },
+              "displayName": "Elena Potapova",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-17T07:50:56.111+0000",
+            "items": [
+              {
+                "field": "Epic Link",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": null,
+                "to": "1206543",
+                "toString": "MOS-1721"
+              }
+            ]
+          },
+          {
+            "id": "17857042",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=elena.potapova%40granicus.com",
+              "name": "elena.potapova@granicus.com",
+              "key": "JIRAUSER46527",
+              "emailAddress": "elena.potapova@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46527&avatarId=40293",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46527&avatarId=40293",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46527&avatarId=40293",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46527&avatarId=40293"
+              },
+              "displayName": "Elena Potapova",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-17T07:52:58.991+0000",
+            "items": [
+              {
+                "field": "Granicus Products",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": null,
+                "to": "[37075]",
+                "toString": "CRM APEX"
+              }
+            ]
+          },
+          {
+            "id": "17906078",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=elena.potapova%40granicus.com",
+              "name": "elena.potapova@granicus.com",
+              "key": "JIRAUSER46527",
+              "emailAddress": "elena.potapova@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46527&avatarId=40293",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46527&avatarId=40293",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46527&avatarId=40293",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46527&avatarId=40293"
+              },
+              "displayName": "Elena Potapova",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-22T09:00:37.884+0000",
+            "items": [
+              {
+                "field": "Component",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "32988",
+                "toString": "Form"
+              }
+            ]
+          },
+          {
+            "id": "17931519",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=george.batt%40granicus.com",
+              "name": "george.batt@granicus.com",
+              "key": "JIRAUSER46541",
+              "emailAddress": "george.batt@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?avatarId=10112",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&avatarId=10112",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&avatarId=10112",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&avatarId=10112"
+              },
+              "displayName": "George Batt",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-24T09:41:02.702+0000",
+            "items": [
+              {
+                "field": "Story Points",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": null,
+                "to": null,
+                "toString": "2"
+              }
+            ]
+          },
+          {
+            "id": "17931522",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=svc-jira-confluence-service%40granicusinc.com",
+              "name": "svc-jira-confluence-service@granicusinc.com",
+              "key": "JIRAUSER50831",
+              "emailAddress": "",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?avatarId=10112",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&avatarId=10112",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&avatarId=10112",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&avatarId=10112"
+              },
+              "displayName": "svc-jira-confluence-service",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-24T09:41:05.966+0000",
+            "items": [
+              {
+                "field": "Link",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "MOS-1721",
+                "toString": "This issue is mentioned by MOS-1721"
+              }
+            ]
+          },
+          {
+            "id": "17931796",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=elena.potapova%40granicus.com",
+              "name": "elena.potapova@granicus.com",
+              "key": "JIRAUSER46527",
+              "emailAddress": "elena.potapova@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46527&avatarId=40293",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46527&avatarId=40293",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46527&avatarId=40293",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46527&avatarId=40293"
+              },
+              "displayName": "Elena Potapova",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-24T10:51:41.779+0000",
+            "items": [
+              {
+                "field": "issuetype",
+                "fieldtype": "jira",
+                "from": "3",
+                "fromString": "Task",
+                "to": "7",
+                "toString": "Story"
+              },
+              {
+                "field": "Test Execution Defects",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Test Plan",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Test Plan Root Folders Custom Field",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Test Plans associated with a Test",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Tests associated with a Test Plan",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Tests association with a Pre-Condition",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Test Sets association with a Test",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              }
+            ]
+          },
+          {
+            "id": "20177765",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T08:36:03.001+0000",
+            "items": [
+              {
+                "field": "labels",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": "apex-wcag-blocker"
+              },
+              {
+                "field": "priority",
+                "fieldtype": "jira",
+                "from": "4",
+                "fromString": "Medium",
+                "to": "3",
+                "toString": "High"
+              }
+            ]
+          },
+          {
+            "id": "20176946",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T08:37:07.835+0000",
+            "items": [
+              {
+                "field": "Link",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "MOS-1911",
+                "toString": "This issue relates to MOS-1911"
+              }
+            ]
+          },
+          {
+            "id": "20177310",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T08:37:31.602+0000",
+            "items": [
+              {
+                "field": "status",
+                "fieldtype": "jira",
+                "from": "16447",
+                "fromString": "DEFINITION",
+                "to": "11068",
+                "toString": "Planning"
+              }
+            ]
+          },
+          {
+            "id": "20178668",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T09:06:24.276+0000",
+            "items": [
+              {
+                "field": "Rank",
+                "fieldtype": "custom",
+                "from": "",
+                "fromString": "",
+                "to": "",
+                "toString": "Ranked lower"
+              }
+            ]
+          },
+          {
+            "id": "20179273",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T09:12:33.459+0000",
+            "items": [
+              {
+                "field": "status",
+                "fieldtype": "jira",
+                "from": "11068",
+                "fromString": "Planning",
+                "to": "10015",
+                "toString": "Ready"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+      "id": "1520754",
+      "self": "https://jira.granicus.com/rest/api/2/issue/1520754",
+      "key": "MOS-1907",
+      "fields": {
+        "summary": "DataView: remove aria-label from <td> cells and add scope=\"col\" to <th> headers to fix WCAG SC 1.3.1 duplicate column name announcement",
+        "issuetype": {
+          "self": "https://jira.granicus.com/rest/api/2/issuetype/7",
+          "id": "7",
+          "description": "Created by Jira Software - do not edit or delete. Issue type for a user story.",
+          "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype",
+          "name": "Story",
+          "subtask": false,
+          "avatarId": 15005
+        },
+        "description": "Screen readers announce DataView table column names twice for every data cell — once from the native <th> header association and again from aria-label on the <td> — meaning a user hears e.g. \"Name Name 101 Riverviews\" instead of \"Name 101 Riverviews\".\n\nThe duplication is caused by DataViewTd.tsx setting aria-label={column.label} on every <td>. When a semantic table already has <th> headers, the AT announces the header as context and then announces the cell's aria-label as the accessible name, producing the duplicate. Separately, the <th> elements in DataViewTHead.tsx lack a scope=\"col\" attribute, which means some AT/browser combinations (NVDA+Firefox, VoiceOver+Safari) may not reliably associate headers with cells if aria-label is removed without also adding scope.\n\nThe fix requires two changes together:\n1. DataViewTHead.tsx — add scope=\"col\" to the StyledTh rendered for each column in the loop (lines 141-177).\n2. DataViewTr.tsx — remove ariaLabel={column.label} from the DataViewTd call in the column-mapping loop (line 80).\n3. DataViewTd.tsx — remove aria-label={ariaLabel} from StyledTd (line 30). Review all other call sites before removing the ariaLabel prop from DataViewTdTypes.ts; keep the prop if it is still needed on non-data cells (e.g. action cells).\n4. Update the four Playwright locators in containers/e2e-tests/pages/Components/DataView/DataViewPage.ts (lines 82-85) that use [aria-label='Title'] div etc. to select cells — replace with data-testid (DATA_VIEW_TD_INNER is already present on the inner div) or positional selectors.\n\nThe empty header cells for reorder and bulk-action columns should also receive a visually-hidden label with scope=\"col\" (e.g. \"Select\", \"Drag to reorder\") to avoid a related SC 1.3.1 advisory.\n\nReference: DMSMVR-4572",
+        "issuelinks": [
+          {
+            "id": "1870653",
+            "self": "https://jira.granicus.com/rest/api/2/issueLink/1870653",
+            "outwardIssue": {
+              "id": "1476593",
+              "key": "DMSMVR-4572",
+              "self": "https://jira.granicus.com/rest/api/2/issue/1476593",
+              "fields": {
+                "summary": "[High] Screen Reader - Accounts table column names read twice",
+                "status": {
+                  "self": "https://jira.granicus.com/rest/api/2/status/10015",
+                  "description": "The work item's scope, requirements and UACs is/are defined and the work item is ready to be picked up for work in an active sprint or from the backlog.",
+                  "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+                  "name": "Ready",
+                  "id": "10015",
+                  "statusCategory": {
+                    "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+                    "id": 2,
+                    "key": "new",
+                    "colorName": "default",
+                    "name": "To Do"
+                  }
+                },
+                "priority": {
+                  "self": "https://jira.granicus.com/rest/api/2/priority/4",
+                  "iconUrl": "https://jira.granicus.com/images/icons/priorities/medium.svg",
+                  "name": "Medium",
+                  "id": "4"
+                },
+                "issuetype": {
+                  "self": "https://jira.granicus.com/rest/api/2/issuetype/7",
+                  "id": "7",
+                  "description": "Created by Jira Software - do not edit or delete. Issue type for a user story.",
+                  "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype",
+                  "name": "Story",
+                  "subtask": false,
+                  "avatarId": 15005
+                }
+              }
+            },
+            "type": {
+              "id": "10000",
+              "name": "Blocks",
+              "inward": "is blocked by",
+              "outward": "blocks",
+              "self": "https://jira.granicus.com/rest/api/2/issueLinkType/10000"
+            }
+          },
+          {
+            "id": "1870652",
+            "self": "https://jira.granicus.com/rest/api/2/issueLink/1870652",
+            "outwardIssue": {
+              "id": "1476593",
+              "key": "DMSMVR-4572",
+              "self": "https://jira.granicus.com/rest/api/2/issue/1476593",
+              "fields": {
+                "summary": "[High] Screen Reader - Accounts table column names read twice",
+                "status": {
+                  "self": "https://jira.granicus.com/rest/api/2/status/10015",
+                  "description": "The work item's scope, requirements and UACs is/are defined and the work item is ready to be picked up for work in an active sprint or from the backlog.",
+                  "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+                  "name": "Ready",
+                  "id": "10015",
+                  "statusCategory": {
+                    "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+                    "id": 2,
+                    "key": "new",
+                    "colorName": "default",
+                    "name": "To Do"
+                  }
+                },
+                "priority": {
+                  "self": "https://jira.granicus.com/rest/api/2/priority/4",
+                  "iconUrl": "https://jira.granicus.com/images/icons/priorities/medium.svg",
+                  "name": "Medium",
+                  "id": "4"
+                },
+                "issuetype": {
+                  "self": "https://jira.granicus.com/rest/api/2/issuetype/7",
+                  "id": "7",
+                  "description": "Created by Jira Software - do not edit or delete. Issue type for a user story.",
+                  "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype",
+                  "name": "Story",
+                  "subtask": false,
+                  "avatarId": 15005
+                }
+              }
+            },
+            "type": {
+              "id": "10420",
+              "name": "Mention",
+              "inward": "is mentioned by",
+              "outward": "mentions",
+              "self": "https://jira.granicus.com/rest/api/2/issueLinkType/10420"
+            }
+          },
+          {
+            "id": "1878841",
+            "self": "https://jira.granicus.com/rest/api/2/issueLink/1878841",
+            "inwardIssue": {
+              "id": "1206543",
+              "key": "MOS-1721",
+              "self": "https://jira.granicus.com/rest/api/2/issue/1206543",
+              "fields": {
+                "summary": "Improve Accessibility of Mosaic UI components",
+                "status": {
+                  "self": "https://jira.granicus.com/rest/api/2/status/16447",
+                  "description": "The work item requires detailed information on the requirements, scope of work and UACs.",
+                  "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+                  "name": "DEFINITION",
+                  "id": "16447",
+                  "statusCategory": {
+                    "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+                    "id": 2,
+                    "key": "new",
+                    "colorName": "default",
+                    "name": "To Do"
+                  }
+                },
+                "priority": {
+                  "self": "https://jira.granicus.com/rest/api/2/priority/4",
+                  "iconUrl": "https://jira.granicus.com/images/icons/priorities/medium.svg",
+                  "name": "Medium",
+                  "id": "4"
+                },
+                "issuetype": {
+                  "self": "https://jira.granicus.com/rest/api/2/issuetype/6",
+                  "id": "6",
+                  "description": "Created by Jira Software - do not edit or delete. Issue type for a big user story that needs to be broken down.",
+                  "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=14997&avatarType=issuetype",
+                  "name": "Epic",
+                  "subtask": false,
+                  "avatarId": 14997
+                }
+              }
+            },
+            "type": {
+              "id": "10420",
+              "name": "Mention",
+              "inward": "is mentioned by",
+              "outward": "mentions",
+              "self": "https://jira.granicus.com/rest/api/2/issueLinkType/10420"
+            }
+          },
+          {
+            "id": "2119325",
+            "self": "https://jira.granicus.com/rest/api/2/issueLink/2119325",
+            "inwardIssue": {
+              "id": "1520760",
+              "key": "MOS-1912",
+              "self": "https://jira.granicus.com/rest/api/2/issue/1520760",
+              "fields": {
+                "summary": "DataViewTr: add aria-selected to <tr> when row is checked to fix WCAG SC 4.1.2",
+                "status": {
+                  "self": "https://jira.granicus.com/rest/api/2/status/16248",
+                  "description": "The work item is ready to be picked up and reviewed by a Quality Engineer.",
+                  "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+                  "name": "QA READY",
+                  "id": "16248",
+                  "statusCategory": {
+                    "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+                    "id": 2,
+                    "key": "new",
+                    "colorName": "default",
+                    "name": "To Do"
+                  }
+                },
+                "priority": {
+                  "self": "https://jira.granicus.com/rest/api/2/priority/3",
+                  "iconUrl": "https://jira.granicus.com/images/icons/priorities/high.svg",
+                  "name": "High",
+                  "id": "3"
+                },
+                "issuetype": {
+                  "self": "https://jira.granicus.com/rest/api/2/issuetype/7",
+                  "id": "7",
+                  "description": "Created by Jira Software - do not edit or delete. Issue type for a user story.",
+                  "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype",
+                  "name": "Story",
+                  "subtask": false,
+                  "avatarId": 15005
+                }
+              }
+            },
+            "type": {
+              "id": "10420",
+              "name": "Mention",
+              "inward": "is mentioned by",
+              "outward": "mentions",
+              "self": "https://jira.granicus.com/rest/api/2/issueLinkType/10420"
+            }
+          },
+          {
+            "id": "2119103",
+            "self": "https://jira.granicus.com/rest/api/2/issueLink/2119103",
+            "inwardIssue": {
+              "id": "1520756",
+              "key": "MOS-1909",
+              "self": "https://jira.granicus.com/rest/api/2/issue/1520756",
+              "fields": {
+                "summary": "DataView selection checkboxes have no accessible name and column headers are missing scope attributes (WCAG 4.1.2, 1.3.1)",
+                "status": {
+                  "self": "https://jira.granicus.com/rest/api/2/status/10015",
+                  "description": "The work item's scope, requirements and UACs is/are defined and the work item is ready to be picked up for work in an active sprint or from the backlog.",
+                  "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+                  "name": "Ready",
+                  "id": "10015",
+                  "statusCategory": {
+                    "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+                    "id": 2,
+                    "key": "new",
+                    "colorName": "default",
+                    "name": "To Do"
+                  }
+                },
+                "priority": {
+                  "self": "https://jira.granicus.com/rest/api/2/priority/3",
+                  "iconUrl": "https://jira.granicus.com/images/icons/priorities/high.svg",
+                  "name": "High",
+                  "id": "3"
+                },
+                "issuetype": {
+                  "self": "https://jira.granicus.com/rest/api/2/issuetype/7",
+                  "id": "7",
+                  "description": "Created by Jira Software - do not edit or delete. Issue type for a user story.",
+                  "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype",
+                  "name": "Story",
+                  "subtask": false,
+                  "avatarId": 15005
+                }
+              }
+            },
+            "type": {
+              "id": "10003",
+              "name": "Relates",
+              "inward": "relates to",
+              "outward": "relates to",
+              "self": "https://jira.granicus.com/rest/api/2/issueLinkType/10003"
+            }
+          }
+        ],
+        "assignee": null,
+        "updated": "2026-08-31T09:12:39.000+0000",
+        "customfield_10003": 3,
+        "labels": [
+          "apex-wcag-blocker"
+        ],
+        "status": {
+          "self": "https://jira.granicus.com/rest/api/2/status/10015",
+          "description": "The work item's scope, requirements and UACs is/are defined and the work item is ready to be picked up for work in an active sprint or from the backlog.",
+          "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+          "name": "Ready",
+          "id": "10015",
+          "statusCategory": {
+            "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+            "id": 2,
+            "key": "new",
+            "colorName": "default",
+            "name": "To Do"
+          }
+        }
+      },
+      "renderedFields": null,
+      "changelog": {
+        "startAt": 0,
+        "maxResults": 15,
+        "total": 15,
+        "histories": [
+          {
+            "id": "17854490",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=anthony.glazebrook%40granicus.com",
+              "name": "anthony.glazebrook@granicus.com",
+              "key": "JIRAUSER46441",
+              "emailAddress": "anthony.glazebrook@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46441&avatarId=42431",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46441&avatarId=42431",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46441&avatarId=42431",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46441&avatarId=42431"
+              },
+              "displayName": "Anthony Glazebrook",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-16T22:14:11.546+0000",
+            "items": [
+              {
+                "field": "Link",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "DMSMVR-4572",
+                "toString": "This issue mentions DMSMVR-4572"
+              }
+            ]
+          },
+          {
+            "id": "17854492",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=anthony.glazebrook%40granicus.com",
+              "name": "anthony.glazebrook@granicus.com",
+              "key": "JIRAUSER46441",
+              "emailAddress": "anthony.glazebrook@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46441&avatarId=42431",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46441&avatarId=42431",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46441&avatarId=42431",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46441&avatarId=42431"
+              },
+              "displayName": "Anthony Glazebrook",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-16T22:14:13.117+0000",
+            "items": [
+              {
+                "field": "status",
+                "fieldtype": "jira",
+                "from": "1",
+                "fromString": "Open",
+                "to": "16447",
+                "toString": "DEFINITION"
+              }
+            ]
+          },
+          {
+            "id": "17854493",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=anthony.glazebrook%40granicus.com",
+              "name": "anthony.glazebrook@granicus.com",
+              "key": "JIRAUSER46441",
+              "emailAddress": "anthony.glazebrook@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46441&avatarId=42431",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46441&avatarId=42431",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46441&avatarId=42431",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46441&avatarId=42431"
+              },
+              "displayName": "Anthony Glazebrook",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-16T22:14:19.293+0000",
+            "items": [
+              {
+                "field": "Link",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "DMSMVR-4572",
+                "toString": "This issue blocks DMSMVR-4572"
+              }
+            ]
+          },
+          {
+            "id": "17857008",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=elena.potapova%40granicus.com",
+              "name": "elena.potapova@granicus.com",
+              "key": "JIRAUSER46527",
+              "emailAddress": "elena.potapova@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46527&avatarId=40293",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46527&avatarId=40293",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46527&avatarId=40293",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46527&avatarId=40293"
+              },
+              "displayName": "Elena Potapova",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-17T07:51:00.252+0000",
+            "items": [
+              {
+                "field": "Epic Link",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": null,
+                "to": "1206543",
+                "toString": "MOS-1721"
+              }
+            ]
+          },
+          {
+            "id": "17857034",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=elena.potapova%40granicus.com",
+              "name": "elena.potapova@granicus.com",
+              "key": "JIRAUSER46527",
+              "emailAddress": "elena.potapova@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46527&avatarId=40293",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46527&avatarId=40293",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46527&avatarId=40293",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46527&avatarId=40293"
+              },
+              "displayName": "Elena Potapova",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-17T07:52:57.060+0000",
+            "items": [
+              {
+                "field": "Granicus Products",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": null,
+                "to": "[37075]",
+                "toString": "CRM APEX"
+              }
+            ]
+          },
+          {
+            "id": "17905823",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=elena.potapova%40granicus.com",
+              "name": "elena.potapova@granicus.com",
+              "key": "JIRAUSER46527",
+              "emailAddress": "elena.potapova@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46527&avatarId=40293",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46527&avatarId=40293",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46527&avatarId=40293",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46527&avatarId=40293"
+              },
+              "displayName": "Elena Potapova",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-22T08:59:17.441+0000",
+            "items": [
+              {
+                "field": "Component",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "32985",
+                "toString": "DataView"
+              }
+            ]
+          },
+          {
+            "id": "17931562",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=george.batt%40granicus.com",
+              "name": "george.batt@granicus.com",
+              "key": "JIRAUSER46541",
+              "emailAddress": "george.batt@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?avatarId=10112",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&avatarId=10112",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&avatarId=10112",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&avatarId=10112"
+              },
+              "displayName": "George Batt",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-24T09:59:05.745+0000",
+            "items": [
+              {
+                "field": "Story Points",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": null,
+                "to": null,
+                "toString": "3"
+              }
+            ]
+          },
+          {
+            "id": "17931565",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=svc-jira-confluence-service%40granicusinc.com",
+              "name": "svc-jira-confluence-service@granicusinc.com",
+              "key": "JIRAUSER50831",
+              "emailAddress": "",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?avatarId=10112",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&avatarId=10112",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&avatarId=10112",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&avatarId=10112"
+              },
+              "displayName": "svc-jira-confluence-service",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-24T09:59:09.325+0000",
+            "items": [
+              {
+                "field": "Link",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "MOS-1721",
+                "toString": "This issue is mentioned by MOS-1721"
+              }
+            ]
+          },
+          {
+            "id": "17931811",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=elena.potapova%40granicus.com",
+              "name": "elena.potapova@granicus.com",
+              "key": "JIRAUSER46527",
+              "emailAddress": "elena.potapova@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46527&avatarId=40293",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46527&avatarId=40293",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46527&avatarId=40293",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46527&avatarId=40293"
+              },
+              "displayName": "Elena Potapova",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-24T10:51:46.017+0000",
+            "items": [
+              {
+                "field": "issuetype",
+                "fieldtype": "jira",
+                "from": "3",
+                "fromString": "Task",
+                "to": "7",
+                "toString": "Story"
+              },
+              {
+                "field": "Test Execution Defects",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Test Plan",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Test Plan Root Folders Custom Field",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Test Plans associated with a Test",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Tests associated with a Test Plan",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Tests association with a Pre-Condition",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Test Sets association with a Test",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              }
+            ]
+          },
+          {
+            "id": "20177763",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T08:35:55.526+0000",
+            "items": [
+              {
+                "field": "labels",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": "apex-wcag-blocker"
+              },
+              {
+                "field": "priority",
+                "fieldtype": "jira",
+                "from": "4",
+                "fromString": "Medium",
+                "to": "3",
+                "toString": "High"
+              }
+            ]
+          },
+          {
+            "id": "20176942",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T08:37:02.378+0000",
+            "items": [
+              {
+                "field": "Link",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "MOS-1909",
+                "toString": "This issue relates to MOS-1909"
+              }
+            ]
+          },
+          {
+            "id": "20176948",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T08:37:23.967+0000",
+            "items": [
+              {
+                "field": "status",
+                "fieldtype": "jira",
+                "from": "16447",
+                "fromString": "DEFINITION",
+                "to": "11068",
+                "toString": "Planning"
+              }
+            ]
+          },
+          {
+            "id": "20177797",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T08:41:18.285+0000",
+            "items": [
+              {
+                "field": "Link",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "MOS-1912",
+                "toString": "This issue is mentioned by MOS-1912"
+              }
+            ]
+          },
+          {
+            "id": "20178670",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T09:06:28.500+0000",
+            "items": [
+              {
+                "field": "Rank",
+                "fieldtype": "custom",
+                "from": "",
+                "fromString": "",
+                "to": "",
+                "toString": "Ranked lower"
+              }
+            ]
+          },
+          {
+            "id": "20179187",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T09:12:39.062+0000",
+            "items": [
+              {
+                "field": "status",
+                "fieldtype": "jira",
+                "from": "11068",
+                "fromString": "Planning",
+                "to": "10015",
+                "toString": "Ready"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+      "id": "1520756",
+      "self": "https://jira.granicus.com/rest/api/2/issue/1520756",
+      "key": "MOS-1909",
+      "fields": {
+        "summary": "DataView selection checkboxes have no accessible name and column headers are missing scope attributes (WCAG 4.1.2, 1.3.1)",
+        "issuetype": {
+          "self": "https://jira.granicus.com/rest/api/2/issuetype/7",
+          "id": "7",
+          "description": "Created by Jira Software - do not edit or delete. Issue type for a user story.",
+          "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype",
+          "name": "Story",
+          "subtask": false,
+          "avatarId": 15005
+        },
+        "description": "The DataView component renders select-all and per-row selection checkboxes without an accessible name, and its table column headers lack scope=\"col\" attributes. Screen reader users cannot identify what the checkboxes are for, and cannot programmatically associate data cells with their column headers.\n\nWhen a screen reader encounters the select-all or row-selection checkbox it announces only \"checkbox\" with no context. When navigating table cells the screen reader cannot reliably announce the column header for each cell because no programmatic association exists.\n\nFix 1 — Checkbox accessible names (WCAG 4.1.2 Name, Role, Value — Level A):\n- DataViewTHead.tsx: add inputProps={{ \"aria-label\": \"Select all rows\" }} to the select-all <Checkbox>.\n- DataViewTr.tsx: add inputProps={{ \"aria-label\": \"Select row\" }} (or aria-labelledby referencing a row identifier) to the per-row <Checkbox>.\n- DataViewActionsRow.tsx: the select-all checkbox rendered in grid display mode needs the same treatment.\n\nFix 2 — Table column header scope (WCAG 1.3.1 Info and Relationships — Level A):\n- DataViewTHead.tsx: add scope=\"col\" to every rendered <th> for data columns and the bulk-select column header.\n\nScope: Affects every DataView instance in list display mode across the entire application. The grid display mode (DataViewDisplayGrid) does not use a <table> element so scope is not applicable there, but its selection checkbox has the same missing label issue and is covered by Fix 1 above.\n\nReference: DMSMVR-4202",
+        "issuelinks": [
+          {
+            "id": "1870657",
+            "self": "https://jira.granicus.com/rest/api/2/issueLink/1870657",
+            "outwardIssue": {
+              "id": "1419462",
+              "key": "DMSMVR-4202",
+              "self": "https://jira.granicus.com/rest/api/2/issue/1419462",
+              "fields": {
+                "summary": "[High] Screen Reader - Accounts",
+                "status": {
+                  "self": "https://jira.granicus.com/rest/api/2/status/16447",
+                  "description": "The work item requires detailed information on the requirements, scope of work and UACs.",
+                  "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+                  "name": "DEFINITION",
+                  "id": "16447",
+                  "statusCategory": {
+                    "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+                    "id": 2,
+                    "key": "new",
+                    "colorName": "default",
+                    "name": "To Do"
+                  }
+                },
+                "priority": {
+                  "self": "https://jira.granicus.com/rest/api/2/priority/4",
+                  "iconUrl": "https://jira.granicus.com/images/icons/priorities/medium.svg",
+                  "name": "Medium",
+                  "id": "4"
+                },
+                "issuetype": {
+                  "self": "https://jira.granicus.com/rest/api/2/issuetype/7",
+                  "id": "7",
+                  "description": "Created by Jira Software - do not edit or delete. Issue type for a user story.",
+                  "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype",
+                  "name": "Story",
+                  "subtask": false,
+                  "avatarId": 15005
+                }
+              }
+            },
+            "type": {
+              "id": "10000",
+              "name": "Blocks",
+              "inward": "is blocked by",
+              "outward": "blocks",
+              "self": "https://jira.granicus.com/rest/api/2/issueLinkType/10000"
+            }
+          },
+          {
+            "id": "1870656",
+            "self": "https://jira.granicus.com/rest/api/2/issueLink/1870656",
+            "outwardIssue": {
+              "id": "1419462",
+              "key": "DMSMVR-4202",
+              "self": "https://jira.granicus.com/rest/api/2/issue/1419462",
+              "fields": {
+                "summary": "[High] Screen Reader - Accounts",
+                "status": {
+                  "self": "https://jira.granicus.com/rest/api/2/status/16447",
+                  "description": "The work item requires detailed information on the requirements, scope of work and UACs.",
+                  "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+                  "name": "DEFINITION",
+                  "id": "16447",
+                  "statusCategory": {
+                    "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+                    "id": 2,
+                    "key": "new",
+                    "colorName": "default",
+                    "name": "To Do"
+                  }
+                },
+                "priority": {
+                  "self": "https://jira.granicus.com/rest/api/2/priority/4",
+                  "iconUrl": "https://jira.granicus.com/images/icons/priorities/medium.svg",
+                  "name": "Medium",
+                  "id": "4"
+                },
+                "issuetype": {
+                  "self": "https://jira.granicus.com/rest/api/2/issuetype/7",
+                  "id": "7",
+                  "description": "Created by Jira Software - do not edit or delete. Issue type for a user story.",
+                  "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype",
+                  "name": "Story",
+                  "subtask": false,
+                  "avatarId": 15005
+                }
+              }
+            },
+            "type": {
+              "id": "10420",
+              "name": "Mention",
+              "inward": "is mentioned by",
+              "outward": "mentions",
+              "self": "https://jira.granicus.com/rest/api/2/issueLinkType/10420"
+            }
+          },
+          {
+            "id": "1878835",
+            "self": "https://jira.granicus.com/rest/api/2/issueLink/1878835",
+            "inwardIssue": {
+              "id": "1206543",
+              "key": "MOS-1721",
+              "self": "https://jira.granicus.com/rest/api/2/issue/1206543",
+              "fields": {
+                "summary": "Improve Accessibility of Mosaic UI components",
+                "status": {
+                  "self": "https://jira.granicus.com/rest/api/2/status/16447",
+                  "description": "The work item requires detailed information on the requirements, scope of work and UACs.",
+                  "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+                  "name": "DEFINITION",
+                  "id": "16447",
+                  "statusCategory": {
+                    "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+                    "id": 2,
+                    "key": "new",
+                    "colorName": "default",
+                    "name": "To Do"
+                  }
+                },
+                "priority": {
+                  "self": "https://jira.granicus.com/rest/api/2/priority/4",
+                  "iconUrl": "https://jira.granicus.com/images/icons/priorities/medium.svg",
+                  "name": "Medium",
+                  "id": "4"
+                },
+                "issuetype": {
+                  "self": "https://jira.granicus.com/rest/api/2/issuetype/6",
+                  "id": "6",
+                  "description": "Created by Jira Software - do not edit or delete. Issue type for a big user story that needs to be broken down.",
+                  "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=14997&avatarType=issuetype",
+                  "name": "Epic",
+                  "subtask": false,
+                  "avatarId": 14997
+                }
+              }
+            },
+            "type": {
+              "id": "10420",
+              "name": "Mention",
+              "inward": "is mentioned by",
+              "outward": "mentions",
+              "self": "https://jira.granicus.com/rest/api/2/issueLinkType/10420"
+            }
+          },
+          {
+            "id": "2119326",
+            "self": "https://jira.granicus.com/rest/api/2/issueLink/2119326",
+            "inwardIssue": {
+              "id": "1520760",
+              "key": "MOS-1912",
+              "self": "https://jira.granicus.com/rest/api/2/issue/1520760",
+              "fields": {
+                "summary": "DataViewTr: add aria-selected to <tr> when row is checked to fix WCAG SC 4.1.2",
+                "status": {
+                  "self": "https://jira.granicus.com/rest/api/2/status/16248",
+                  "description": "The work item is ready to be picked up and reviewed by a Quality Engineer.",
+                  "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+                  "name": "QA READY",
+                  "id": "16248",
+                  "statusCategory": {
+                    "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+                    "id": 2,
+                    "key": "new",
+                    "colorName": "default",
+                    "name": "To Do"
+                  }
+                },
+                "priority": {
+                  "self": "https://jira.granicus.com/rest/api/2/priority/3",
+                  "iconUrl": "https://jira.granicus.com/images/icons/priorities/high.svg",
+                  "name": "High",
+                  "id": "3"
+                },
+                "issuetype": {
+                  "self": "https://jira.granicus.com/rest/api/2/issuetype/7",
+                  "id": "7",
+                  "description": "Created by Jira Software - do not edit or delete. Issue type for a user story.",
+                  "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype",
+                  "name": "Story",
+                  "subtask": false,
+                  "avatarId": 15005
+                }
+              }
+            },
+            "type": {
+              "id": "10420",
+              "name": "Mention",
+              "inward": "is mentioned by",
+              "outward": "mentions",
+              "self": "https://jira.granicus.com/rest/api/2/issueLinkType/10420"
+            }
+          },
+          {
+            "id": "2119103",
+            "self": "https://jira.granicus.com/rest/api/2/issueLink/2119103",
+            "outwardIssue": {
+              "id": "1520754",
+              "key": "MOS-1907",
+              "self": "https://jira.granicus.com/rest/api/2/issue/1520754",
+              "fields": {
+                "summary": "DataView: remove aria-label from <td> cells and add scope=\"col\" to <th> headers to fix WCAG SC 1.3.1 duplicate column name announcement",
+                "status": {
+                  "self": "https://jira.granicus.com/rest/api/2/status/10015",
+                  "description": "The work item's scope, requirements and UACs is/are defined and the work item is ready to be picked up for work in an active sprint or from the backlog.",
+                  "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+                  "name": "Ready",
+                  "id": "10015",
+                  "statusCategory": {
+                    "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+                    "id": 2,
+                    "key": "new",
+                    "colorName": "default",
+                    "name": "To Do"
+                  }
+                },
+                "priority": {
+                  "self": "https://jira.granicus.com/rest/api/2/priority/3",
+                  "iconUrl": "https://jira.granicus.com/images/icons/priorities/high.svg",
+                  "name": "High",
+                  "id": "3"
+                },
+                "issuetype": {
+                  "self": "https://jira.granicus.com/rest/api/2/issuetype/7",
+                  "id": "7",
+                  "description": "Created by Jira Software - do not edit or delete. Issue type for a user story.",
+                  "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype",
+                  "name": "Story",
+                  "subtask": false,
+                  "avatarId": 15005
+                }
+              }
+            },
+            "type": {
+              "id": "10003",
+              "name": "Relates",
+              "inward": "relates to",
+              "outward": "relates to",
+              "self": "https://jira.granicus.com/rest/api/2/issueLinkType/10003"
+            }
+          },
+          {
+            "id": "2119104",
+            "self": "https://jira.granicus.com/rest/api/2/issueLink/2119104",
+            "outwardIssue": {
+              "id": "1471312",
+              "key": "MOS-1850",
+              "self": "https://jira.granicus.com/rest/api/2/issue/1471312",
+              "fields": {
+                "summary": "FormFieldCheckbox component has accessibility issues",
+                "status": {
+                  "self": "https://jira.granicus.com/rest/api/2/status/16448",
+                  "description": "All associated work is complete.  All reviewers have accepted the work that was done.  All that remains is to release the code to the production environment.",
+                  "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+                  "name": "RELEASE READY",
+                  "id": "16448",
+                  "statusCategory": {
+                    "self": "https://jira.granicus.com/rest/api/2/statuscategory/3",
+                    "id": 3,
+                    "key": "done",
+                    "colorName": "success",
+                    "name": "Done"
+                  }
+                },
+                "priority": {
+                  "self": "https://jira.granicus.com/rest/api/2/priority/3",
+                  "iconUrl": "https://jira.granicus.com/images/icons/priorities/high.svg",
+                  "name": "High",
+                  "id": "3"
+                },
+                "issuetype": {
+                  "self": "https://jira.granicus.com/rest/api/2/issuetype/7",
+                  "id": "7",
+                  "description": "Created by Jira Software - do not edit or delete. Issue type for a user story.",
+                  "iconUrl": "https://jira.granicus.com/secure/viewavatar?size=xsmall&avatarId=15005&avatarType=issuetype",
+                  "name": "Story",
+                  "subtask": false,
+                  "avatarId": 15005
+                }
+              }
+            },
+            "type": {
+              "id": "10003",
+              "name": "Relates",
+              "inward": "relates to",
+              "outward": "relates to",
+              "self": "https://jira.granicus.com/rest/api/2/issueLinkType/10003"
+            }
+          }
+        ],
+        "assignee": null,
+        "updated": "2026-08-31T09:12:41.000+0000",
+        "customfield_10003": 2,
+        "labels": [
+          "apex-wcag-blocker"
+        ],
+        "status": {
+          "self": "https://jira.granicus.com/rest/api/2/status/10015",
+          "description": "The work item's scope, requirements and UACs is/are defined and the work item is ready to be picked up for work in an active sprint or from the backlog.",
+          "iconUrl": "https://jira.granicus.com/images/icons/statuses/generic.png",
+          "name": "Ready",
+          "id": "10015",
+          "statusCategory": {
+            "self": "https://jira.granicus.com/rest/api/2/statuscategory/2",
+            "id": 2,
+            "key": "new",
+            "colorName": "default",
+            "name": "To Do"
+          }
+        }
+      },
+      "renderedFields": null,
+      "changelog": {
+        "startAt": 0,
+        "maxResults": 16,
+        "total": 16,
+        "histories": [
+          {
+            "id": "17854500",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=anthony.glazebrook%40granicus.com",
+              "name": "anthony.glazebrook@granicus.com",
+              "key": "JIRAUSER46441",
+              "emailAddress": "anthony.glazebrook@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46441&avatarId=42431",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46441&avatarId=42431",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46441&avatarId=42431",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46441&avatarId=42431"
+              },
+              "displayName": "Anthony Glazebrook",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-16T22:15:37.536+0000",
+            "items": [
+              {
+                "field": "Link",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "DMSMVR-4202",
+                "toString": "This issue mentions DMSMVR-4202"
+              }
+            ]
+          },
+          {
+            "id": "17854502",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=anthony.glazebrook%40granicus.com",
+              "name": "anthony.glazebrook@granicus.com",
+              "key": "JIRAUSER46441",
+              "emailAddress": "anthony.glazebrook@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46441&avatarId=42431",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46441&avatarId=42431",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46441&avatarId=42431",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46441&avatarId=42431"
+              },
+              "displayName": "Anthony Glazebrook",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-16T22:15:39.179+0000",
+            "items": [
+              {
+                "field": "status",
+                "fieldtype": "jira",
+                "from": "1",
+                "fromString": "Open",
+                "to": "16447",
+                "toString": "DEFINITION"
+              }
+            ]
+          },
+          {
+            "id": "17854504",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=anthony.glazebrook%40granicus.com",
+              "name": "anthony.glazebrook@granicus.com",
+              "key": "JIRAUSER46441",
+              "emailAddress": "anthony.glazebrook@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46441&avatarId=42431",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46441&avatarId=42431",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46441&avatarId=42431",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46441&avatarId=42431"
+              },
+              "displayName": "Anthony Glazebrook",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-16T22:15:41.873+0000",
+            "items": [
+              {
+                "field": "Link",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "DMSMVR-4202",
+                "toString": "This issue blocks DMSMVR-4202"
+              }
+            ]
+          },
+          {
+            "id": "17857022",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=elena.potapova%40granicus.com",
+              "name": "elena.potapova@granicus.com",
+              "key": "JIRAUSER46527",
+              "emailAddress": "elena.potapova@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46527&avatarId=40293",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46527&avatarId=40293",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46527&avatarId=40293",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46527&avatarId=40293"
+              },
+              "displayName": "Elena Potapova",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-17T07:51:03.954+0000",
+            "items": [
+              {
+                "field": "Epic Link",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": null,
+                "to": "1206543",
+                "toString": "MOS-1721"
+              }
+            ]
+          },
+          {
+            "id": "17857028",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=elena.potapova%40granicus.com",
+              "name": "elena.potapova@granicus.com",
+              "key": "JIRAUSER46527",
+              "emailAddress": "elena.potapova@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46527&avatarId=40293",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46527&avatarId=40293",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46527&avatarId=40293",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46527&avatarId=40293"
+              },
+              "displayName": "Elena Potapova",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-17T07:52:55.578+0000",
+            "items": [
+              {
+                "field": "Granicus Products",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": null,
+                "to": "[37075]",
+                "toString": "CRM APEX"
+              }
+            ]
+          },
+          {
+            "id": "17906068",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=elena.potapova%40granicus.com",
+              "name": "elena.potapova@granicus.com",
+              "key": "JIRAUSER46527",
+              "emailAddress": "elena.potapova@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46527&avatarId=40293",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46527&avatarId=40293",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46527&avatarId=40293",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46527&avatarId=40293"
+              },
+              "displayName": "Elena Potapova",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-22T08:59:49.346+0000",
+            "items": [
+              {
+                "field": "Component",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "32985",
+                "toString": "DataView"
+              }
+            ]
+          },
+          {
+            "id": "17931524",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=george.batt%40granicus.com",
+              "name": "george.batt@granicus.com",
+              "key": "JIRAUSER46541",
+              "emailAddress": "george.batt@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?avatarId=10112",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&avatarId=10112",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&avatarId=10112",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&avatarId=10112"
+              },
+              "displayName": "George Batt",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-24T09:41:23.637+0000",
+            "items": [
+              {
+                "field": "Story Points",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": null,
+                "to": null,
+                "toString": "2"
+              }
+            ]
+          },
+          {
+            "id": "17931527",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=svc-jira-confluence-service%40granicusinc.com",
+              "name": "svc-jira-confluence-service@granicusinc.com",
+              "key": "JIRAUSER50831",
+              "emailAddress": "",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?avatarId=10112",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&avatarId=10112",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&avatarId=10112",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&avatarId=10112"
+              },
+              "displayName": "svc-jira-confluence-service",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-24T09:41:27.176+0000",
+            "items": [
+              {
+                "field": "Link",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "MOS-1721",
+                "toString": "This issue is mentioned by MOS-1721"
+              }
+            ]
+          },
+          {
+            "id": "17931798",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=elena.potapova%40granicus.com",
+              "name": "elena.potapova@granicus.com",
+              "key": "JIRAUSER46527",
+              "emailAddress": "elena.potapova@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER46527&avatarId=40293",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER46527&avatarId=40293",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER46527&avatarId=40293",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER46527&avatarId=40293"
+              },
+              "displayName": "Elena Potapova",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-04-24T10:51:42.344+0000",
+            "items": [
+              {
+                "field": "issuetype",
+                "fieldtype": "jira",
+                "from": "3",
+                "fromString": "Task",
+                "to": "7",
+                "toString": "Story"
+              },
+              {
+                "field": "Test Execution Defects",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Test Plan",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Test Plan Root Folders Custom Field",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Test Plans associated with a Test",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Tests associated with a Test Plan",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Tests association with a Pre-Condition",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              },
+              {
+                "field": "Test Sets association with a Test",
+                "fieldtype": "custom",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": ""
+              }
+            ]
+          },
+          {
+            "id": "20177303",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T08:36:00.498+0000",
+            "items": [
+              {
+                "field": "labels",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": "",
+                "to": null,
+                "toString": "apex-wcag-blocker"
+              },
+              {
+                "field": "priority",
+                "fieldtype": "jira",
+                "from": "4",
+                "fromString": "Medium",
+                "to": "3",
+                "toString": "High"
+              }
+            ]
+          },
+          {
+            "id": "20176941",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T08:37:02.372+0000",
+            "items": [
+              {
+                "field": "Link",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "MOS-1907",
+                "toString": "This issue relates to MOS-1907"
+              }
+            ]
+          },
+          {
+            "id": "20176943",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T08:37:06.495+0000",
+            "items": [
+              {
+                "field": "Link",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "MOS-1850",
+                "toString": "This issue relates to MOS-1850"
+              }
+            ]
+          },
+          {
+            "id": "20177309",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T08:37:29.088+0000",
+            "items": [
+              {
+                "field": "status",
+                "fieldtype": "jira",
+                "from": "16447",
+                "fromString": "DEFINITION",
+                "to": "11068",
+                "toString": "Planning"
+              }
+            ]
+          },
+          {
+            "id": "20177799",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T08:41:18.466+0000",
+            "items": [
+              {
+                "field": "Link",
+                "fieldtype": "jira",
+                "from": null,
+                "fromString": null,
+                "to": "MOS-1912",
+                "toString": "This issue is mentioned by MOS-1912"
+              }
+            ]
+          },
+          {
+            "id": "20178671",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T09:06:30.568+0000",
+            "items": [
+              {
+                "field": "Rank",
+                "fieldtype": "custom",
+                "from": "",
+                "fromString": "",
+                "to": "",
+                "toString": "Ranked lower"
+              }
+            ]
+          },
+          {
+            "id": "20179274",
+            "author": {
+              "self": "https://jira.granicus.com/rest/api/2/user?username=shrinivas.shah%40granicus.com",
+              "name": "shrinivas.shah@granicus.com",
+              "key": "JIRAUSER43921",
+              "emailAddress": "shrinivas.shah@granicus.com",
+              "avatarUrls": {
+                "48x48": "https://jira.granicus.com/secure/useravatar?ownerId=JIRAUSER43921&avatarId=38093",
+                "24x24": "https://jira.granicus.com/secure/useravatar?size=small&ownerId=JIRAUSER43921&avatarId=38093",
+                "16x16": "https://jira.granicus.com/secure/useravatar?size=xsmall&ownerId=JIRAUSER43921&avatarId=38093",
+                "32x32": "https://jira.granicus.com/secure/useravatar?size=medium&ownerId=JIRAUSER43921&avatarId=38093"
+              },
+              "displayName": "Shri GOPAL SHAH",
+              "active": true,
+              "timeZone": "America/Chicago"
+            },
+            "created": "2026-08-31T09:12:41.869+0000",
+            "items": [
+              {
+                "field": "status",
+                "fieldtype": "jira",
+                "from": "11068",
+                "fromString": "Planning",
+                "to": "10015",
+                "toString": "Ready"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "warningMessages": null,
+  "names": null,
+  "schema": null
+}

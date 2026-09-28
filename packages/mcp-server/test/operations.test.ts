@@ -99,7 +99,7 @@ describe('the tool surface', () => {
     const meta = payload(result);
     expect(meta['status']).toBe('ready');
     // Exact opening destination adds one key to the 40-key namespace.
-    expect(meta['keyCount']).toBe(43);
+    expect(meta['keyCount']).toBe(45);
     expect(meta['maxAttempts']).toBe(2);
     expect(meta['promptIncludesTicket']).toBe(true);
     expect(meta['abstentionKeys']).toEqual([...ABSTENTION_KEYS]);
@@ -387,17 +387,17 @@ describe('compilation', () => {
 });
 
 describe('the two key spaces', () => {
-  it('agree exactly: 37 compilable keys, 3 abstentions, no key on one side only', () => {
+  it('agree exactly: 42 compilable keys, 3 abstentions, no key on one side only', () => {
     // If these drift, a model is offered a key that cannot compile, or a
     // template exists that no ticket can ever reach. Both are silent.
     const catalogue = listCatalogueKeys().filter((k) => !k.startsWith('abstain:')).sort();
     const gate0 = listGate0Keys().map((k) => k.key).sort();
     expect(catalogue).toEqual(gate0);
-    // Escape-parent added one compilable key; keep the count explicit so the
-    // two public key spaces cannot silently drift.
-    expect(catalogue).toHaveLength(40);
+    // Exact destination, table scope, checkbox label hiding, and Escape-parent
+    // each added a key; keep the count explicit so public key spaces cannot drift.
+    expect(catalogue).toHaveLength(42);
     expect(ABSTENTION_KEYS).toHaveLength(3);
-    expect(listCatalogueKeys()).toHaveLength(43);
+    expect(listCatalogueKeys()).toHaveLength(45);
   });
 });
 

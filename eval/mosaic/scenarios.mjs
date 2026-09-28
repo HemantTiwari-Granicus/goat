@@ -1,11 +1,11 @@
 import {
   acceptanceManifestId,
-  calculateAcceptance,
   freezeAcceptanceManifest,
   freezeAcceptanceTrust,
   parseSpecStrict,
   withReadinessSetup,
 } from '@wcag-bot/assertion-spec';
+import { acceptWithoutHostContext, adjudicateAcceptance } from '@wcag-bot/acceptance';
 
 /** Validate and copy the complete recipe before either checkout can execute code. */
 export function prepareScenarios(opts) {
@@ -34,7 +34,8 @@ export function prepareScenarios(opts) {
   });
   // Missing bindings are retained as untested outcomes, never removed from the manifest.
   return { manifest, manifestId: acceptanceManifestId(manifest), specs,
-    trust: opts.acceptanceTrust === undefined ? undefined : freezeAcceptanceTrust(opts.acceptanceTrust) };
+    trust: opts.acceptanceTrust === undefined ? undefined : freezeAcceptanceTrust(opts.acceptanceTrust),
+    hostAcceptanceContext: opts.hostAcceptanceContext };
 }
 
 export async function runScenarios(prepared, deps, context) {
@@ -69,7 +70,7 @@ export function scenarioArmVerdict(arm, prepared) {
 
 /** Shared acceptance consumes measured results, not the fixer's claim about what passed. */
 export async function scenarioAcceptance(prepared, baseline, fix, primaryRegression, compare) {
-  if (!prepared) return { acceptance: calculateAcceptance({}) };
+  if (!prepared) return { acceptance: acceptWithoutHostContext({}) };
   const scenarioResults = [];
   const identity = fix.candidateIdentity;
   const regressions = [{ id: 'primary', result: primaryRegression }];
@@ -103,6 +104,9 @@ export async function scenarioAcceptance(prepared, baseline, fix, primaryRegress
     evidence: JSON.stringify(regressions) };
   const acceptanceEvidence = { candidateIdentity: identity, scenarioResults,
     projectChecks: (fix.projectChecks ?? []).map(check => ({ ...check, phase: 'candidate', identity })), nonRegression };
-  const acceptance = calculateAcceptance({ manifest: prepared.manifest, ...acceptanceEvidence }, prepared.trust);
+  const observations = { ...acceptanceEvidence };
+  const acceptance = prepared.hostAcceptanceContext === undefined
+    ? acceptWithoutHostContext({ manifest: prepared.manifest, ...observations }, prepared.trust)
+    : adjudicateAcceptance(prepared.hostAcceptanceContext, observations, [prepared.manifest]);
   return { acceptance, acceptanceEvidence };
 }

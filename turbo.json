@@ -11,7 +11,17 @@
     },
     "test": {
       "dependsOn": ["build"],
-      "outputs": []
+      "outputs": [],
+      "passThroughEnv": [
+        "VITEST_MAX_THREADS",
+        "VITEST_MIN_THREADS",
+        "VITEST_MAX_FORKS",
+        "VITEST_MIN_FORKS",
+        "WCAG_BOT_OFFLINE",
+        "WCAG_BOT_CURSOR_BIN",
+        "WCAG_BOT_CODEX_BIN",
+        "WCAG_BOT_CLAUDE_BIN"
+      ]
     }
   }
 }

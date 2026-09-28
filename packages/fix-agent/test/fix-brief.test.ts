@@ -208,6 +208,15 @@ describe('renderFixBrief — the round history', () => {
     expect(renderFixBrief(withHistory)).toContain('1. Restore the line endings you changed.');
   });
 
+  it('requires a round-local file list even when earlier committed files remain in the final fix', () => {
+    const text = renderFixBrief(withHistory);
+    expect(text).toContain('Report only files');
+    expect(text).toContain('edited in THIS round');
+    expect(text).toContain('Do not list files changed');
+    expect(text).toContain('only in an earlier committed round');
+    expect(text).toContain('files: <comma-separated repo-relative paths edited in THIS round only; exclude earlier committed rounds>');
+  });
+
   it('counts the rounds in the heading', () => {
     const three: FixBriefInput = {
       ...withHistory,

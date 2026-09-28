@@ -11,9 +11,11 @@
  * and the host reports an unexplained connection failure, so every diagnostic
  * goes to stderr.
  */
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { freezeAcceptanceTrust, type AcceptanceTrust } from '@wcag-bot/assertion-spec';
+import { createHostAcceptanceContext, type HostAcceptanceContextResult } from '@wcag-bot/acceptance';
 import { McpProtocol, serveStdio } from './jsonrpc.js';
 import { SessionStore } from './sessions.js';
 import { createTools } from './tools.js';
@@ -22,14 +24,65 @@ export const SERVER_NAME = 'wcag-bot';
 export const SERVER_VERSION = '0.0.1';
 
 /** Build a server with its own session store. Exported so tests can drive it in-process. */
-export function createProtocol(store: SessionStore = new SessionStore(), options: { acceptanceTrust?: AcceptanceTrust } = {}): McpProtocol {
+export function createProtocol(
+  store: SessionStore = new SessionStore(),
+  options: { acceptanceTrust?: AcceptanceTrust; hostAcceptanceContext?: HostAcceptanceContextResult } = {},
+): McpProtocol {
   return new McpProtocol({ name: SERVER_NAME, version: SERVER_VERSION }, createTools(store, options));
+}
+
+function jsonAt(path: string | undefined): unknown {
+  if (path === undefined || path.trim() === '') return undefined;
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch {
+    // The shared creator returns a typed conservative refusal for malformed or
+    // absent host configuration. Tool arguments never get this loading path.
+    return undefined;
+  }
+}
+
+/** The installed GOAT package, never the target repository a host happens to cd into. */
+export function installedGoatRepository(moduleUrl = import.meta.url): string {
+  return resolve(fileURLToPath(new URL('../../..', moduleUrl)));
+}
+
+/**
+ * Host authority lives in process configuration, outside MCP tool arguments.
+ * A server with no complete configuration is intentionally a narrow adapter.
+ */
+export function hostAcceptanceContextFromEnvironment(
+  env: NodeJS.ProcessEnv = process.env,
+): HostAcceptanceContextResult | undefined {
+  const profilePath = env['WCAG_ACCEPTANCE_PROFILE_PATH']?.trim();
+  const manifestPath = env['WCAG_ACCEPTANCE_MANIFEST_PATH']?.trim();
+  const trustPath = env['WCAG_ACCEPTANCE_TRUST_PATH']?.trim();
+  if (!profilePath && !manifestPath && !trustPath) return undefined;
+  return createHostAcceptanceContext({
+    goatRepo: env['WCAG_ACCEPTANCE_GOAT_REPO']?.trim() || installedGoatRepository(),
+    profile: jsonAt(profilePath),
+    profileSource: profilePath ?? '',
+    manifest: jsonAt(manifestPath),
+    manifestAuthority: { kind: 'host-config', identity: manifestPath ?? '' },
+    trust: jsonAt(trustPath),
+  });
 }
 
 export async function main(): Promise<void> {
   const trustPath = process.env['WCAG_ACCEPTANCE_TRUST_PATH']?.trim();
-  const acceptanceTrust = trustPath ? freezeAcceptanceTrust(JSON.parse(readFileSync(trustPath, 'utf8'))) : undefined;
-  const protocol = createProtocol(undefined, acceptanceTrust ? { acceptanceTrust } : {});
+  let acceptanceTrust: AcceptanceTrust | undefined;
+  try {
+    const rawTrust = jsonAt(trustPath);
+    acceptanceTrust = rawTrust === undefined ? undefined : freezeAcceptanceTrust(rawTrust);
+  } catch {
+    // The host context below carries the typed refusal. Do not take down MCP
+    // because an operator-owned trust file is malformed.
+  }
+  const hostAcceptanceContext = hostAcceptanceContextFromEnvironment();
+  const protocol = createProtocol(undefined, {
+    ...(acceptanceTrust ? { acceptanceTrust } : {}),
+    ...(hostAcceptanceContext ? { hostAcceptanceContext } : {}),
+  });
   process.stderr.write(
     `${SERVER_NAME} ${SERVER_VERSION} — stdio MCP server, ${protocol.tools.length} tools, no API key\n`,
   );

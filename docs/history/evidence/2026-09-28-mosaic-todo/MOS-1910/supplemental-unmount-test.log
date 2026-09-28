@@ -1,0 +1,20 @@
+
+> @simpleview/sv-mosaic@46.1.0 test /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-resume-2026-09-28/packages/mosaic
+> vitest --config='./src/__tests__/vite.config.mts' src/__tests__/components/Form/Form.unmountRaf.supplemental.test.tsx
+
+▲ [WARNING] Cannot find base config file "@tsconfig/node20/tsconfig.json" [tsconfig.json]
+
+    ../../../../../jsconfig.json:2:12:
+      2 │   "extends": "@tsconfig/node20/tsconfig.json",
+        ╵              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+ RUN  v4.0.18 /Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-resume-2026-09-28/packages/mosaic
+
+ ✓ src/__tests__/components/Form/Form.unmountRaf.supplemental.test.tsx (1 test) 63ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:13:04
+   Duration  2.34s (transform 753ms, setup 82ms, import 1.83s, tests 63ms, environment 257ms)
+

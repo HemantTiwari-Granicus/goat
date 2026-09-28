@@ -1,20 +1,25 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { compileFromKey } from '@wcag-bot/gate0';
-import { withReadinessSetup } from '@wcag-bot/assertion-spec';
+import { readAcceptanceHarnessIdentity, withReadinessSetup } from '@wcag-bot/assertion-spec';
+import { createHostAcceptanceContext } from '@wcag-bot/acceptance';
+import { readVerifierVersion } from '@wcag-bot/a11y-verify';
 import { runAcceptance, EXIT_CODES, createDefaultDeps } from '../lib.mjs';
 
 const dirs = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 const callers = ['Playground', 'Form.tsx', 'FormFieldAddress.tsx', 'FormFieldMapCoordinates.tsx'];
+const goatRepo = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
+const hostProfile = JSON.parse(readFileSync(join(goatRepo, 'packages/project-profile/profiles/sv-mosaic.json'), 'utf8'));
 const scan = () => ({ engine: { name: 'axe-core', version: '4.13.0', sourceSha256: 'a'.repeat(64) },
   findings: [], incomplete: [], scanError: null, allIdentifiable: true, intendedScope: '#dialog',
   coversDocument: false, scopeMatched: 1, outsideElements: 5, totalElements: 6 });
 
-function setup({ badCaller, badIdentity = false, skippedCaller, projectFail = false, basePrimaryPass = false } = {}) {
+function setup({ badCaller, badIdentity = false, skippedCaller, projectFail = false, basePrimaryPass = false, readerScenario = false, omittedCaller } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'goat-scenarios-'));
   dirs.push(dir);
   const bindings = callers.map((caller, i) => {
@@ -33,11 +38,22 @@ function setup({ badCaller, badIdentity = false, skippedCaller, projectFail = fa
       initialState: 'closed with edited value', setup: [], actions: ['Open', 'Escape'],
       expectedResult: 'Value and route preserved, focus returns', verificationMethod: 'browser',
       evidenceIdentity: spec.specId, assertionIds: ['cancel-preserves-state'] })) };
+  if (readerScenario) {
+    manifest.scenarios[1].verificationMethod = 'real-reader';
+    manifest.scenarios[1].readerAction = 'Escape';
+  }
+  if (omittedCaller) {
+    manifest.affectedCallers = manifest.affectedCallers.filter(caller => caller !== omittedCaller);
+    manifest.scenarios = manifest.scenarios.filter(scenario => scenario.caller !== omittedCaller);
+    manifest.requirements[0].scenarioIds = manifest.requirements[0].scenarioIds.filter(id => id !== omittedCaller);
+  }
   const specPath = join(dir, 'spec.json');
   writeFileSync(specPath, JSON.stringify(bindings[0].spec));
+  const policyHash = readAcceptanceHarnessIdentity(goatRepo, hostProfile);
+  const verifierVersion = readVerifierVersion();
   const inventoryBytes = JSON.stringify({
-    schemaVersion: 1, ticketKey: 'MOS-1929', candidateCommit: 'candidate', verifierVersion: 'oracle-test',
-    acceptancePolicyHash: 'a'.repeat(64), capturedAt: '2026-09-21T08:00:00.000Z',
+    schemaVersion: 1, ticketKey: 'MOS-1929', candidateCommit: 'candidate', verifierVersion,
+    acceptancePolicyHash: policyHash, capturedAt: '2026-09-21T08:00:00.000Z',
     sourceGraph: { scope: 'eval/mosaic production callers', method: 'typescript-source-graph', methodVersion: '1.0.0' },
     review: { reviewer: 'mosaic-acceptance-test', reviewedAt: '2026-09-21T08:05:00.000Z' },
     discoveredCallers: callers, unresolvedEdges: [],
@@ -45,9 +61,14 @@ function setup({ badCaller, badIdentity = false, skippedCaller, projectFail = fa
   writeFileSync(join(dir, 'caller-inventory.json'), inventoryBytes);
   const acceptanceTrust = { artifactRoot: dir,
     callerInventory: { path: 'caller-inventory.json', sha256: createHash('sha256').update(inventoryBytes).digest('hex') },
-    expectedAcceptancePolicyHash: 'a'.repeat(64), expectedBuildFingerprint: 'mosaic-test-build' };
+    expectedAcceptancePolicyHash: policyHash, expectedBuildFingerprint: 'mosaic-test-build' };
+  const hostAcceptanceContext = createHostAcceptanceContext({
+    goatRepo, profile: hostProfile, profileSource: 'Mosaic host test profile', manifest,
+    manifestAuthority: { kind: 'host-config', identity: 'Mosaic host test manifest' }, trust: acceptanceTrust,
+    expectedCandidateCommit: 'candidate',
+  });
   const opts = { targetRepo: dir, story: 'dialog-0', specPath, baselineRef: 'base', fixRef: 'candidate',
-    port: 10021, acceptanceManifest: manifest, acceptanceScenarios: bindings.filter(b => b.scenarioId !== skippedCaller), acceptanceTrust };
+    port: 10021, acceptanceManifest: manifest, acceptanceScenarios: bindings.filter(b => b.scenarioId !== skippedCaller && b.scenarioId !== omittedCaller), acceptanceTrust, hostAcceptanceContext };
   let ref;
   let calls = 0;
   const executed = [];
@@ -55,7 +76,7 @@ function setup({ badCaller, badIdentity = false, skippedCaller, projectFail = fa
     async gitWorktreeAdd(_repo, _dir, revision) { ref = revision; calls = 0; }, async gitWorktreeRemove() {},
     async installDeps() {}, async buildEsm() {}, async startStorybook() { return { async stop() {} }; },
     async waitForHttp200() {}, async waitForPortFree() {},
-    async readCandidateIdentity() { return { candidateCommit: ref, verifierVersion: 'oracle-test', acceptancePolicyHash: 'a'.repeat(64) }; },
+    async readCandidateIdentity() { return { candidateCommit: ref, verifierVersion, acceptancePolicyHash: policyHash }; },
     async runProjectChecks() { return [{ id: 'test', verdict: projectFail ? 'FAIL' : 'PASS', evidence: 'host test command' }]; },
     async runGate(spec) {
       const primary = calls++ === 0;
@@ -64,7 +85,7 @@ function setup({ badCaller, badIdentity = false, skippedCaller, projectFail = fa
       const verdict = fail ? 'FAIL' : 'PASS';
       return { verdict, evidence: `${spec.substrate.component}: ${verdict}`, regressionScan: scan(),
         raw: { specId: badIdentity && ref === 'candidate' ? 'stale' : spec.specId,
-          verifierVersion: 'oracle-test', verdict, target: [{ assertionId: 'cancel-preserves-state',
+          verifierVersion, verdict, target: [{ assertionId: 'cancel-preserves-state',
             status: fail ? 'fail' : 'pass', actual: fail ? 'data changed or dialog stayed open' : 'cancelled safely' }] } };
     } };
   return { opts, deps, executed };
@@ -95,15 +116,18 @@ describe('required production scenarios through the acceptance harness', () => {
     expect(result.acceptance.reasons.join(' ')).toContain('required scenario untested: Form.tsx');
   });
   it('rejects a manifest that omits a production caller present in the independent inventory', async () => {
-    const { opts, deps } = setup();
     const omitted = 'Form.tsx';
-    opts.acceptanceManifest.affectedCallers = opts.acceptanceManifest.affectedCallers.filter(caller => caller !== omitted);
-    opts.acceptanceManifest.scenarios = opts.acceptanceManifest.scenarios.filter(scenario => scenario.caller !== omitted);
-    opts.acceptanceManifest.requirements[0].scenarioIds = opts.acceptanceManifest.requirements[0].scenarioIds.filter(id => id !== omitted);
-    opts.acceptanceScenarios = opts.acceptanceScenarios.filter(binding => binding.scenarioId !== omitted);
+    const { opts, deps } = setup({ omittedCaller: omitted });
     const result = await runAcceptance(opts, deps);
     expect(result.acceptance).toMatchObject({ ready: false, disposition: 'PARTIAL' });
     expect(result.acceptance.reasons).toContain(`caller inventory uncovered by manifest: ${omitted}`);
+  });
+  it('keeps raw evidence partial when no host acceptance context is configured', async () => {
+    const { opts, deps } = setup();
+    delete opts.hostAcceptanceContext;
+    const result = await runAcceptance(opts, deps);
+    expect(result.acceptance).toMatchObject({ ready: false, disposition: 'PARTIAL' });
+    expect(result.acceptance.issues.map(issue => issue.code)).toContain('HOST_CONTEXT_REQUIRED');
   });
   it('accepts reproduction in a production scenario even when the primary already passed', async () => {
     const { opts, deps } = setup({ basePrimaryPass: true });
@@ -128,7 +152,7 @@ describe('required production scenarios through the acceptance harness', () => {
     const read = deps.readCandidateIdentity;
     let changed = false;
     deps.buildEsm = async () => { changed = true; };
-    deps.readCandidateIdentity = async () => ({ ...(await read()), verifierVersion: changed ? 'changed-verifier' : 'oracle-test' });
+    deps.readCandidateIdentity = async () => ({ ...(await read()), verifierVersion: changed ? 'changed-verifier' : readVerifierVersion() });
     const result = await runAcceptance(opts, deps);
     expect(result.code).toBe(EXIT_CODES.INCONCLUSIVE);
     expect(result.acceptance.ready).toBe(false);
@@ -149,8 +173,7 @@ describe('required production scenarios through the acceptance harness', () => {
     expect(result.acceptance.ready).toBe(false);
   });
   it('does not upgrade browser execution into real-reader evidence', async () => {
-    const { opts, deps } = setup();
-    opts.acceptanceManifest.scenarios[1].verificationMethod = 'real-reader';
+    const { opts, deps } = setup({ readerScenario: true });
     const result = await runAcceptance(opts, deps);
     expect(result.acceptance.ready).toBe(false);
     expect(result.acceptance.reasons.join(' ')).toContain('required scenario untested: Form.tsx');

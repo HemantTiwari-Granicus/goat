@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Drawer focus candidate controls</title><style>[hidden] { display: none; }</style></head>
+<body>
+  <button id="open">Open drawer</button>
+  <output id="drawer-state" data-initial="drawer-closed" data-action="not-run" data-observation="not-observed">drawer-closed</output>
+  <section id="drawer" role="dialog" aria-modal="true" aria-label="Drawer controls" hidden tabindex="-1">
+    <h1 id="hidden-heading" hidden tabindex="-1">Hidden heading</h1>
+    <fieldset disabled><button id="fieldset-disabled" tabindex="0">Disabled fieldset control</button></fieldset>
+    <button id="tabindex-disabled" disabled tabindex="0">Disabled tabindex control</button>
+    <button id="visible-destination">Visible drawer control</button>
+  </section>
+  <script>
+    const mode = new URL(location.href).searchParams.get('mode');
+    const drawer = document.querySelector('#drawer');
+    const state = document.querySelector('#drawer-state');
+    const observe = value => { state.dataset.observation = value; state.textContent = value; };
+    document.querySelector('#open').addEventListener('click', () => {
+      state.dataset.action = 'open-drawer';
+      drawer.hidden = false;
+      drawer.focus();
+      if (mode === 'unavailable-scan') {
+        drawer.remove();
+        observe('drawer-unavailable-before-readiness');
+        return;
+      }
+      drawer.classList.add('ready');
+      if (mode === 'disabled-fieldset') {
+        document.querySelector('#fieldset-disabled').focus();
+        observe('candidate-disabled-fieldset');
+      } else if (mode === 'disabled-tabindex') {
+        document.querySelector('#tabindex-disabled').focus();
+        observe('candidate-disabled-tabindex');
+      } else if (mode === 'hidden-focus') {
+        document.querySelector('#hidden-heading').focus();
+        observe('candidate-hidden-focus');
+      } else if (mode === 'disappearing-drawer') {
+        requestAnimationFrame(() => requestAnimationFrame(() => { drawer.remove(); observe('drawer-disappeared-after-readiness'); }));
+      } else if (mode === 'disabled-fieldset-corrected' || mode === 'disabled-tabindex-corrected' || mode === 'hidden-focus-corrected') {
+        document.querySelector('#visible-destination').focus();
+        observe(`${mode}-visible-destination-focused`);
+      } else {
+        document.querySelector('#visible-destination').focus();
+        observe('visible-destination-focused');
+      }
+    });
+  </script>
+</body></html>

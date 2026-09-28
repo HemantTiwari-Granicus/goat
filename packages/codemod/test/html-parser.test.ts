@@ -15,6 +15,7 @@ import {
   refuseIfUnparseable,
 } from '../src/parse-guard.js';
 import { PLAIN_FORM } from '../src/house-style.js';
+const PLAIN_STYLE = { mechanism: PLAIN_FORM, measured: false, counts: { ariaLabel: 0, visuallyHidden: 0 }, filesScanned: 0, note: 'test fixture' } as const;
 
 const VALID_PAGE = `<!DOCTYPE html>
 <html lang="en">
@@ -171,7 +172,7 @@ describe('HTML buildPatch end-to-end', () => {
       specId: 'spec-test',
       edits: [{ path: 'src/page.html', before, after }],
       changes: ['rename button'],
-      houseStyle: PLAIN_FORM,
+      houseStyle: PLAIN_STYLE,
     });
     expect(built.ok).toBe(true);
     if (!built.ok) return;
@@ -189,7 +190,7 @@ describe('HTML buildPatch end-to-end', () => {
       specId: 'spec-test',
       edits: [{ path: 'src/page.html', before, after }],
       changes: ['would truncate'],
-      houseStyle: PLAIN_FORM,
+      houseStyle: PLAIN_STYLE,
     });
     expect(built.ok).toBe(false);
     if (built.ok) return;

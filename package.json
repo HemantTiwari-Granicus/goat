@@ -11,6 +11,11 @@
     "build": "turbo run build",
     "test": "turbo run test && node scripts/check-doc-links.mjs && node scripts/check-repo-shape.mjs",
     "typecheck": "turbo run typecheck",
+    "typecheck:test": "node scripts/typecheck-tests.mjs",
+    "check:package-boundaries": "node scripts/check-package-boundaries.mjs",
+    "release:check": "node scripts/release-check.mjs",
+    "release:check:ci": "node scripts/release-check.mjs --ci",
+    "release:check:test": "node scripts/release-check.test.mjs",
     "probe:provider": "pnpm --filter @wcag-bot/fix-agent probe:provider",
     "provider": "pnpm exec wcag provider"
   },

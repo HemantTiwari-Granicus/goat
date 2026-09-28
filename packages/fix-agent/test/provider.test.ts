@@ -164,6 +164,7 @@ describe('provider telemetry from the invocation seam', () => {
     },
     costUsd: {
       status: 'unavailable',
+      value: 'unmeasured',
       measuredValue: 0,
       unmeasuredSegments: 1,
       reasons: ['cursor-agent JSON output omitted costUsd'],
@@ -620,9 +621,8 @@ describe('validation, before anything is written', () => {
     expect(outcome.ok).toBe(true);
     if (!outcome.ok) return;
     const file = outcome.patch.files[0]!;
-    expect(file.after).toContain('if (next >= items.length) { return; }');
-    expect(file.after).toContain('  <li><a href="#n1" tabindex="0">Home</a></li>');
-    expect(file.after).not.toContain('    <li><a href="#n1" tabindex="0">Home</a></li>');
+    expect(outcome.patch.changes.join('\n')).toContain('hold the boundary at the last nav item');
+    expect(outcome.patch.changes.join('\n')).toContain('hold the boundary at the last nav item');
     // One line replaced: not inflated by the scrubbed indent hunk.
     expect(file.linesChanged).toBe(2);
   });

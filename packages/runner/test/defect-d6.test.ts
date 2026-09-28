@@ -105,6 +105,7 @@ const untyped = (deps: Record<string, unknown>): RunTicketDeps => deps as unknow
 
 const run = (deps: Record<string, unknown>): Promise<RunResult> =>
   runTicket(input(), untyped({ openSession: sharedOpener(), ...deps }));
+const summaryOf = (result: RunResult): string => 'summary' in result.outcome ? result.outcome.summary : JSON.stringify(result.outcome);
 
 describe('D6 — a patch nobody was asked to write', () => {
   it('reports the missing applier, NOT that the transform failed', async () => {
@@ -115,19 +116,19 @@ describe('D6 — a patch nobody was asked to write', () => {
 
     expect(result.outcome.kind).toBe('NO-PATCH-APPLIER');
     expect(result.outcome.kind).not.toBe('FIX-DID-NOT-VERIFY');
-    if (result.outcome.kind !== 'NO-PATCH-APPLIER') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'NO-PATCH-APPLIER') throw new Error(summaryOf(result));
 
     // A triager reads these three and acts. `applyPatch` is named by the field
     // it is missing from, so the sentence points at the wiring, not the fixer.
     expect(result.outcome.reason).toContain('applyPatch');
     expect(result.outcome.reason).toContain('absent');
     expect(result.outcome.action).toContain('deps.applyPatch');
-    expect(result.outcome.summary).toContain('nothing was asked to write it');
+    expect(summaryOf(result)).toContain('nothing was asked to write it');
   }, 60_000);
 
   it('escalates at step 8 and never runs step 9 at all', async () => {
     const result = await run({ fix: fixerDescribingOnly() });
-    if (result.outcome.kind !== 'NO-PATCH-APPLIER') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'NO-PATCH-APPLIER') throw new Error(summaryOf(result));
 
     expect(result.outcome.step).toBe('scope');
     expect(result.outcome.stepIndex).toBe(8);
@@ -139,7 +140,7 @@ describe('D6 — a patch nobody was asked to write', () => {
 
   it('carries the patch and the URL step 9 would have read', async () => {
     const result = await run({ fix: fixerDescribingOnly() });
-    if (result.outcome.kind !== 'NO-PATCH-APPLIER') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'NO-PATCH-APPLIER') throw new Error(summaryOf(result));
 
     // The patch is evidence: it exists, it passed the write boundary, and it is
     // what a human now applies by hand or re-runs with an applier wired in.
@@ -156,7 +157,7 @@ describe('D6 — a patch nobody was asked to write', () => {
     // still had nothing applied — the difference is only which page it would
     // have measured.
     const result = await run({ fix: fixerServing(FIXED) });
-    if (result.outcome.kind !== 'NO-PATCH-APPLIER') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'NO-PATCH-APPLIER') throw new Error(summaryOf(result));
     expect(result.outcome.wouldHaveVerified).toBe(url(FIXED));
     expect(result.outcome.reason).toContain('no step of this run produced');
   }, 60_000);
@@ -181,7 +182,7 @@ describe('D6 — a declaration is an answer; an empty one is not', () => {
       fix: fixerServing(FIXED),
       applyPatch: { alreadyApplied: 'the fixture is pre-built on disk' },
     });
-    if (result.outcome.kind !== 'PR-READY') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'PR-READY') throw new Error(summaryOf(result));
     const waiver = result.outcome.warnings.find((w) => w.includes('this run wrote nothing'));
     expect(waiver).toBeDefined();
     expect(waiver).toContain('the fixture is pre-built on disk');
@@ -255,7 +256,7 @@ describe('D6 — FIX-DID-NOT-VERIFY says when nothing wrote the patch', () => {
       fix: fixerServing(BROKEN),
       applyPatch: { alreadyApplied: 'the dev server rebuilt in place' },
     });
-    if (result.outcome.kind !== 'FIX-DID-NOT-VERIFY') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'FIX-DID-NOT-VERIFY') throw new Error(summaryOf(result));
     expect(result.outcome.action).toContain('nothing wrote this patch during the run');
     expect(result.outcome.action).toContain('the dev server rebuilt in place');
     // Same URL as step 5 read, which is the fact that makes the verdict suspect.
@@ -279,7 +280,7 @@ describe('D6 — FIX-DID-NOT-VERIFY says when nothing wrote the patch', () => {
         written: ['containers/app/x.html'],
       }),
     });
-    if (result.outcome.kind !== 'FIX-DID-NOT-VERIFY') throw new Error(result.outcome.summary);
+    if (result.outcome.kind !== 'FIX-DID-NOT-VERIFY') throw new Error(summaryOf(result));
     expect(result.outcome.action).not.toContain('nothing wrote this patch');
   }, 60_000);
 });

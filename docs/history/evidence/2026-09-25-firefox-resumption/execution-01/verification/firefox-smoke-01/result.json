@@ -1,0 +1,20 @@
+{
+  "command": [
+    "node",
+    "docs/history/evidence/2026-09-25-firefox-resumption/probe.mjs",
+    "child"
+  ],
+  "executionContext": "approved host execution",
+  "providerPolicy": "createOfflineGuardedEnvironment from scripts/release-check.mjs",
+  "processPolicy": "runReleaseLane from scripts/release-check.mjs",
+  "startedAt": "2026-09-25T09:40:57.884Z",
+  "finishedAt": "2026-09-25T09:41:23.029Z",
+  "elapsedMs": 25145,
+  "name": "firefox-smoke",
+  "status": "fail",
+  "exitCode": 1,
+  "processGroupId": 20363,
+  "processGroupIds": [],
+  "raw": "/Users/shrinivas.shah/goat/docs/history/evidence/2026-09-25-firefox-resumption/execution-01/verification/firefox-smoke-01/raw/firefox-smoke.log",
+  "timeoutMs": 45000
+}

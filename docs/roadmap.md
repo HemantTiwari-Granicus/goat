@@ -17,6 +17,71 @@ acceptance rate. Every sequencing decision below remains provisional until that 
 
 ## Now
 
+**Native screen-reader verification — TODO, retained 2026-09-28:** capture and
+qualify actual VoiceOver/NVDA/JAWS speech and cursor behavior for supported
+ticket scenarios under M2/M3. This remains deferred per Shri's instruction;
+merging independently verified GOAT fixes does not complete this item or
+turn DOM/AX evidence into native-reader acceptance.
+
+**Mosaic To Do campaign — 2026-09-28:** live board intake identified story-pointed
+Ready tickets MOS-1906, MOS-1910, MOS-1907, and MOS-1909. Reviewed draft PRs
+are open for MOS-1909 [#1016](https://github.com/simpleviewinc/sv-mosaic/pull/1016),
+MOS-1910 [#1017](https://github.com/simpleviewinc/sv-mosaic/pull/1017), and
+MOS-1907 [#1018](https://github.com/simpleviewinc/sv-mosaic/pull/1018), and
+MOS-1906 [#1019](https://github.com/simpleviewinc/sv-mosaic/pull/1019). The dated
+[campaign record](./history/evidence/2026-09-28-mosaic-todo/RESULT.md) links
+ticket evidence and the bounded Goat repairs found while executing them.
+MOS-1909's separate public scope check now records baseline FAIL → candidate
+PASS, with native speech and full acceptance still unobserved. MOS-1910's
+current-base first-invalid-field focus check also records FAIL → PASS, while
+contrast and native speech remain unresolved. MOS-1907's candidate passes
+narrow cell/header and host checks; its same-engine axe `region` findings lost
+node identity after removal of redundant `aria-label`. Goat now carries that
+as explicit blocking uncertainty rather than a new regression or a clean PASS.
+MOS-1906's final shared Checkbox candidate passes the narrow name/text oracle,
+description-anchor control and visible-label click; native browse-mode speech
+and external consumer uptake remain unobserved. Four bounded Goat repairs
+from this campaign remain local, linked from the dated record.
+No draft is merged and no Jira workflow state has changed.
+
+**Firefox resumption — 2026-09-25:** the
+[execution plan](./plans/2026-09-25-firefox-resumption.md) completed. The
+[dated result](./history/evidence/2026-09-25-firefox-resumption/RESULT.md)
+records the reviewed pinned Firefox 153.0 launch repair for macOS 27: the
+substrate gives each managed Firefox private app-data directories. The exact
+engine test and 57-case Chromium/Firefox/WebKit Tab-delivery matrix passed.
+The fresh full local release passed all 19 lanes with `ok:true` and
+`releaseScope:"full"`, including workspace tests, five contained instruments,
+and historical Mosaic host/browser replay with zero false passes. The
+September 22 partial result remains the blocked baseline. MOS-1940's separate
+acceptance and contrast-identity limits, native VoiceOver evidence, and QE
+denominator remain unchanged.
+
+**Reliability implementation status — 2026-09-22:** the first three priorities
+from the 2026-09-21 assessment are implemented and reviewed: the release
+wrapper enforces fresh machine-checked contract lanes; historical
+production-caller regressions are permanent replay cases; and trusted
+acceptance context is carried across the public paths. The final composed run
+at `.release/final-20260922-20260922-141214` passed fresh build, source/test
+typechecks, provider/docs/boundary controls, five contained instruments, and
+historical host/browser replay. It remains `ok:false` and
+`releaseScope:"partial"`: the only failure was the Firefox exact-engine
+workspace test, which timed out and held its package task until the wrapper's
+20-minute deadline. The hardened wrapper captured and cleaned only its five
+descendant process groups. This is implementation/review complete but release
+qualification blocked, not a green release claim. The QE denominator remains
+zero, native reader evidence remains outside this claim, and configured CI has
+not been run remotely. The earlier baseline and pre-fix attempts are retained
+as history in `docs/history/evidence/2026-09-22-release-tooling/`.
+
+**Reliability reassessment — 2026-09-21:** the [codebase assessment](./plans/2026-09-21-reliability-path.md)
+records fresh build/typecheck success, a CLI catalogue-count test failure, and a profile-identity
+interoperability gap between drive evidence and MCP adjudication. It recommends first restoring
+an enforced green baseline, promoting historical production-caller failures into release checks,
+and unifying trusted acceptance context. The subsequent requirement/caller and evidence-resume
+work extends M1. These are proposed next changes, not completed repairs; the assessment also
+recommends revisiting the older B11 decision to defer build CI.
+
 **Draft PR review follow-up — Shri, 2026-09-17:** the
 [GOAT repair plan](./plans/2026-09-17-draft-pr-accessibility-review.md) turns the supplied review
 of Mosaic #1000–#1002 into acceptance cases for M1: complete section-navigation behavior,
@@ -205,7 +270,7 @@ pair moves to T11–T12. Runs headless on the driver **once B1–B3 wire it**, a
 | **A10** — in-page AX recomputation | Structurally the `ARIA_ROLES` defect: a second source of truth that disagreed with axe on 46 roles, every disagreement in the deleting direction. Declare it undecidable once, up front; skip the L-sized measurement |
 | **B7** — JAWS licence | $1,003/yr plus an undocumented vendor API that can vanish in a point release, to strengthen an evidence channel with **zero** recorded observations, for a product with zero merged fixes |
 | **B10** | Explicitly declined by [ADR 0004](./decisions/0004-platform-support.md); needs an amendment plus a Windows box no session has booted |
-| **B11** — build CI | A real want, but infrastructure for a product with a zero denominator — and `workers: 1, headless: false` means the AT lane cannot use it anyway |
+| **B11** — build CI | **Superseded in the current scope, 2026-09-22:** the repository now has a pinned CI/release wrapper for offline build, typecheck, tests, contract guards, contained browser checks, and retained historical replay artifacts. Native reader qualification still needs a controlled runner, and this does not change the QE denominator |
 | **1.4.10 reflow** | "The gate is most confident exactly when it is most wrong." Nothing has changed |
 | **Spot-check sweeps (1-in-3)** | Rejected until QE ledger rows exist; "clean track record" has a denominator of zero |
 

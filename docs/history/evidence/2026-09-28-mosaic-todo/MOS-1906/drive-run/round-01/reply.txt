@@ -1,0 +1,10 @@
+The shared Checkbox now gives its native input the visible label as a fallback `aria-label` and hides the visible text span from the accessibility tree. Explicit `aria-label` and `aria-labelledby` values retain precedence. The package tests passed (733 passed, 18 skipped), and the ESM build passed. Native screen-reader speech and the host browser oracle remain unverified; no frozen acceptance manifest was supplied, so the ticket cannot yet be reported complete.
+
+REPORT
+story: components-checkboxlist--playground
+args: NONE
+oracle-exit: NOTRUN
+files: packages/mosaic/src/components/Checkbox/Checkbox.tsx, packages/mosaic/src/components/common/StyledOptionLabel.tsx, packages/mosaic/src/__tests__/components/Checkbox/Checkbox.test.tsx, packages/mosaic/src/__tests__/components/CheckboxList/CheckboxList.test.tsx, packages/mosaic/src/__tests__/components/Field/FormFieldCheckbox/FormFieldCheckbox.test.tsx
+summary: The visible Checkbox label was exposed separately while also naming the native input. The shared Checkbox now supplies an explicit fallback input name and hides that visible text, with tests for naming precedence, label clicks, CheckboxList, and checkbox form fields.
+siblings: Contract: shared Checkbox input naming and visible-label exposure; CheckboxList and FormFieldCheckbox inherit the fix, as do DataViewDisplayGrid, DataViewTr, DataViewTHead, and DataViewActionsRow; RadioButton and Toggle use the label component for different controls and were unchanged.
+END REPORT

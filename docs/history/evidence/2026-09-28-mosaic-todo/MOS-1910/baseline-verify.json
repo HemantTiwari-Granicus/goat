@@ -1,0 +1,152 @@
+{
+  "verdict": "FAIL",
+  "specId": "e021469ecc8379005616e02b43d246b4",
+  "verifierVersion": "oracle-bdcbbc6af2d2",
+  "target": [
+    {
+      "assertionId": "failed-submit-focus",
+      "status": "fail",
+      "expected": "a failed Enter submit focuses the first visible invalid field #email-input",
+      "actual": "#email-input was invalid after activation, but exact focus did not remain on it",
+      "nodes": [
+        {
+          "selector": "form"
+        },
+        {
+          "selector": "form button[aria-label=\"Save\"]"
+        },
+        {
+          "selector": "#email-input"
+        },
+        {
+          "selector": "form input:not([aria-hidden=\"true\"])"
+        }
+      ]
+    }
+  ],
+  "regression": {
+    "measured": false,
+    "newViolations": [],
+    "axTreeDiff": [],
+    "visualDiff": [],
+    "unitTests": "skipped",
+    "unresolvedIncomplete": [],
+    "baselineLimitations": []
+  },
+  "gates": {
+    "G1": {
+      "gate": "G1",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G2a": {
+      "gate": "G2a",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G2b": {
+      "gate": "G2b",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G8": {
+      "gate": "G8",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G7": {
+      "gate": "G7",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G4": {
+      "gate": "G4",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    },
+    "G6": {
+      "gate": "G6",
+      "status": "fail",
+      "assertions": [
+        {
+          "assertionId": "failed-submit-focus",
+          "status": "fail",
+          "expected": "a failed Enter submit focuses the first visible invalid field #email-input",
+          "actual": "#email-input was invalid after activation, but exact focus did not remain on it",
+          "nodes": [
+            {
+              "selector": "form"
+            },
+            {
+              "selector": "form button[aria-label=\"Save\"]"
+            },
+            {
+              "selector": "#email-input"
+            },
+            {
+              "selector": "form input:not([aria-hidden=\"true\"])"
+            }
+          ]
+        }
+      ],
+      "durationMs": 1926
+    },
+    "G3": {
+      "gate": "G3",
+      "status": "skipped",
+      "assertions": [],
+      "durationMs": 0,
+      "detail": {
+        "reason": "no assertions of a kind this gate can decide"
+      }
+    }
+  },
+  "reasons": [
+    "assertion failed-submit-focus failed: expected \"a failed Enter submit focuses the first visible invalid field #email-input\", got \"#email-input was invalid after activation, but exact focus did not remain on it\""
+  ],
+  "durationMs": 1926,
+  "scope": "narrow-verification",
+  "acceptance": {
+    "disposition": "PARTIAL",
+    "ready": false,
+    "manifestId": null,
+    "reasons": [
+      "required acceptance manifest missing or malformed: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]",
+      "complete trusted host acceptance context is required for whole-task readiness"
+    ],
+    "issues": [
+      {
+        "code": "MANIFEST_INVALID",
+        "message": "required acceptance manifest missing or malformed: [\n  {\n    \"expected\": \"object\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected object, received undefined\"\n  }\n]"
+      },
+      {
+        "code": "HOST_CONTEXT_REQUIRED",
+        "message": "complete trusted host acceptance context is required for whole-task readiness"
+      }
+    ]
+  }
+}

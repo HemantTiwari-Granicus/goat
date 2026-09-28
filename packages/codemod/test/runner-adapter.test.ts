@@ -130,6 +130,7 @@ describe('the runner adapter', () => {
     const req = request({ hint: hint({ substratePath: SRC }) });
     const out = await fix(req);
     if (!out.ok) throw new Error(out.reason);
+    if (!isCodemodPatch(out.patch)) throw new Error('runner patch was not a codemod patch');
 
     expect(checkPatchScope(req.spec.scope, out.patch).ok).toBe(true);
     const applied = await apply(out.patch, req);
