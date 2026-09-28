@@ -17,6 +17,7 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
+      - run: sudo apt-get update && sudo apt-get install -y ripgrep
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @wcag-bot/a11y-verify exec playwright install --with-deps chromium webkit firefox
       - name: Build, typecheck, tests, docs, boundaries, and provider guard
@@ -39,6 +40,7 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
+      - run: sudo apt-get update && sudo apt-get install -y ripgrep
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @wcag-bot/a11y-verify exec playwright install --with-deps chromium webkit firefox
       - name: Fresh contained browser qualification

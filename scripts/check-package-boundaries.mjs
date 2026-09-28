@@ -41,7 +41,8 @@ if (process.argv.includes('--self-test')) {
 }
 
 const search = spawnSync('rg', ['-n', "from\\s+['\"](?:.*?/)?eval/|import\\s*[(]\\s*['\"](?:.*?/)?eval/", 'packages', '-g', '*.{ts,tsx,js,mjs}'], { encoding: 'utf8' });
-if (![0, 1].includes(search.status ?? 1)) throw new Error(search.stderr || 'rg failed');
+if (search.error) throw new Error('package-boundary: could not run ripgrep (rg)', { cause: search.error });
+if (![0, 1].includes(search.status)) throw new Error(search.stderr || 'rg failed');
 const output = search.stdout.trim();
 const offenders = packageBoundaryOffenders(output);
 if (offenders.length) {

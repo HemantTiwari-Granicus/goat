@@ -1470,7 +1470,9 @@ async function collectTabStops(page: Page, scope: string): Promise<TabWalk> {
           shadow: cs.boxShadow === 'none' ? '' : cs.boxShadow,
           border: `${cs.borderWidth}:${cs.borderColor}`,
           bg: cs.backgroundColor,
-          transform: cs.transform,
+          // Identity transforms may change font rasterization on Linux, but
+          // do not provide a focus indicator. Keep real transforms eligible.
+          transform: cs.transform === 'none' || new DOMMatrixReadOnly(cs.transform).isIdentity ? 'none' : cs.transform,
           filter: cs.filter,
           // A ring drawn on a pseudo-element is invisible to a property sample
           // of the element itself.

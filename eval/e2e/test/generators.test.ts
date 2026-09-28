@@ -149,7 +149,7 @@ function initTestRepo(): string {
       cwd: dir,
       encoding: 'utf8',
     });
-  git(['init', '-q']);
+  git(['init', '-q', '--initial-branch=main']);
   git(['commit', '--allow-empty', '-q', '-m', 'init']);
   return dir;
 }
@@ -472,12 +472,12 @@ describe('make-pr-envelope.mjs', () => {
     const envelopePath = join(dir, 'envelope.json');
     writeFileSync(envelopePath, stdout, 'utf8');
 
-    const { io } = fakeIo();
+    const { io, errLines } = fakeIo();
     const cliCode = await runCli(
       ['--outcome', envelopePath, '--repo', repo, '--out', join(dir, 'pr.md'), '--base-ref', 'main'],
       io,
     );
-    expect(cliCode).toBe(0);
+    expect(cliCode, errLines.join('\n')).toBe(0);
   });
 
   it('distinguishes a well-formed escalation (exit 1) from a malformed envelope (exit 2)', async () => {
