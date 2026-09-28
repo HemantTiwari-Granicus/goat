@@ -26,9 +26,10 @@
  * names the lines and stays out of the way.
  */
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, statSync, lstatSync, readlinkSync, realpathSync, mkdtempSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import { classifyEndings, findLineEndingChurn } from './diff-hygiene/line-endings.mjs';
 import { scanComments } from './diff-hygiene/comments.mjs';
 import {
@@ -46,6 +47,7 @@ class UsageError extends Error {}
 
 export function parseArgs(argv) {
   const out = { head: 'HEAD', commentWarnAt: 8 };
+  let explicitHead = false;
   for (let i = 0; i < argv.length;) {
     const flag = argv[i];
     if (flag === '--worktree') {
@@ -58,7 +60,7 @@ export function parseArgs(argv) {
     switch (flag) {
       case '--repo': out.repo = value; break;
       case '--base': out.base = value; break;
-      case '--head': out.head = value; break;
+      case '--head': out.head = value; explicitHead = true; break;
       case '--json': out.json = value; break;
       case '--comment-warn-at': {
         const n = Number(value);
@@ -75,7 +77,7 @@ export function parseArgs(argv) {
       throw new UsageError(`--${required} is required`);
     }
   }
-  if (out.worktree && out.head !== 'HEAD') {
+  if (out.worktree && explicitHead) {
     throw new UsageError('--worktree cannot be combined with --head');
   }
   return out;
@@ -95,7 +97,7 @@ function git(repo, args, { binary = false } = {}) {
 
 function untrackedFiles(repo, worktree) {
   if (!worktree) return [];
-  return git(repo, ['ls-files', '--others', '--exclude-standard']).split('\n').filter((l) => l.length > 0);
+  return git(repo, ['ls-files', '--others', '--exclude-standard', '-z']).split('\0').filter(Boolean);
 }
 
 function diffTarget(base, head, worktree) {
@@ -103,15 +105,81 @@ function diffTarget(base, head, worktree) {
 }
 
 function changedFiles(repo, base, head, worktree) {
-  return [...new Set([
-    ...git(repo, ['diff', '--name-only', diffTarget(base, head, worktree)]).split('\n').filter((l) => l.length > 0),
-    ...untrackedFiles(repo, worktree),
-  ])];
+  const target = diffTarget(base, head, worktree);
+  const records = git(repo, ['diff', '--name-status', '-z', target, '--']).split('\0');
+  const diffFiles = [];
+  const renames = new Map();
+  for (let i = 0; i < records.length && records[i];) {
+    const status = records[i++];
+    const before = records[i++];
+    if (status.startsWith('R') || status.startsWith('C')) {
+      const after = records[i++];
+      diffFiles.push(after);
+      renames.set(after, before);
+    } else {
+      diffFiles.push(before);
+    }
+  }
+  const untracked = untrackedFiles(repo, worktree);
+  const diffSet = new Set(diffFiles);
+  const renamedFrom = new Map([...renames].map(([after, before]) => [before, after]));
+  const overrides = new Map();
+  const untrackedOnly = [];
+  let tempDir;
+  const override = (path, beforeBytes, afterBytes, forceChanged = false) => {
+    tempDir ??= mkdtempSync(join(tmpdir(), 'diff-hygiene-'));
+    const before = join(tempDir, `${overrides.size}-before`);
+    const after = join(tempDir, `${overrides.size}-after`);
+    writeFileSync(before, beforeBytes);
+    writeFileSync(after, afterBytes);
+    overrides.set(path, { before, after, sameBytes: !forceChanged && beforeBytes.equals(afterBytes) });
+  };
+  try {
+    for (const path of untracked) {
+      const renamedTo = renamedFrom.get(path);
+      if (!diffSet.has(path) && renamedTo === undefined) {
+        untrackedOnly.push(path);
+        continue;
+      }
+      // Git excludes a recreated path from the index, even when it is present
+      // on disk. Replace its diff entry with a base-to-disk comparison.
+      override(path, blobBytes(repo, base, path) ?? Buffer.alloc(0), blobBytes(repo, head, path, true) ?? Buffer.alloc(0));
+      if (renamedTo !== undefined) {
+        // A staged rename plus a recreated source is a copy in the disk
+        // candidate. Git's rename entry omits the new file's added lines.
+        diffFiles.push(path);
+        override(renamedTo, Buffer.alloc(0), blobBytes(repo, head, renamedTo, true) ?? Buffer.alloc(0), true);
+        renames.delete(renamedTo);
+      }
+    }
+  } catch (error) {
+    if (tempDir) rmSync(tempDir, { recursive: true, force: true });
+    throw error;
+  }
+  return {
+    files: [...new Set([...diffFiles, ...untrackedOnly])].filter((path) => !overrides.get(path)?.sameBytes),
+    untrackedOnly,
+    overrides,
+    renames,
+    tempDir,
+  };
 }
 
 function blobBytes(repo, ref, path, worktree = false) {
   if (worktree) {
-    try { return readFileSync(join(repo, path)); } catch { return null; }
+    try {
+      const parts = path.split('/');
+      if (parts.some((part) => part === '' || part === '.' || part === '..')) return null;
+      let full = realpathSync(repo);
+      for (const part of parts.slice(0, -1)) {
+        full = join(full, part);
+        if (!lstatSync(full).isDirectory()) return null;
+      }
+      full = join(full, parts.at(-1));
+      const stat = lstatSync(full);
+      if (stat.isSymbolicLink()) return readlinkSync(full, { encoding: 'buffer' });
+      return stat.isFile() ? readFileSync(full) : null;
+    } catch { return null; }
   }
   const r = spawnSync('git', ['-C', repo, 'show', `${ref}:${path}`], { encoding: 'buffer', maxBuffer: 256 * 1024 * 1024 });
   return r.status === 0 ? r.stdout : null;
@@ -132,17 +200,41 @@ export function isSourceFile(path) {
   return SOURCE_EXTENSIONS.has(base.slice(dot + 1).toLowerCase());
 }
 
-function addedLines(repo, base, head, worktree) {
-  const diff = git(repo, ['diff', '-w', diffTarget(base, head, worktree), '--unified=0']);
+function patchAddedLines(diff, path) {
   const out = [];
-  let path = '';
+  let inHunk = false;
   for (const line of diff.split('\n')) {
-    if (line.startsWith('+++ b/')) { path = line.slice(6); continue; }
-    if (line.startsWith('+') && !line.startsWith('+++') && isSourceFile(path)) {
-      out.push({ path, line: line.slice(1) });
-    }
+    if (line.startsWith('@@ ')) { inHunk = true; continue; }
+    if (line.startsWith('diff --git ')) { inHunk = false; continue; }
+    if (inHunk && line.startsWith('+')) out.push({ path, line: line.slice(1).replace(/\r$/, '') });
   }
-  for (const untracked of untrackedFiles(repo, worktree)) {
+  return out;
+}
+
+function noIndexDiff(before, after, args) {
+  const r = spawnSync('git', ['diff', '--no-index', ...args, '--', before, after], {
+    encoding: 'utf8', maxBuffer: 256 * 1024 * 1024,
+  });
+  if (r.status !== 0 && r.status !== 1) {
+    throw new UsageError(`git diff --no-index failed: ${(r.stderr ?? '').trim()}`);
+  }
+  return r.stdout;
+}
+
+function addedLines(repo, base, head, worktree, inventory) {
+  const out = [];
+  for (const path of inventory.files) {
+    if (!isSourceFile(path)) continue;
+    if (inventory.untrackedOnly.includes(path)) continue;
+    const overlap = inventory.overrides.get(path);
+    const pathspec = (inventory.renames.has(path) ? [inventory.renames.get(path), path] : [path])
+      .map((name) => `:(literal)${name}`);
+    const diff = overlap
+      ? noIndexDiff(overlap.before, overlap.after, ['-w', '--unified=0'])
+      : git(repo, ['diff', '-w', '--unified=0', diffTarget(base, head, worktree), '--', ...pathspec]);
+    out.push(...patchAddedLines(diff, path));
+  }
+  for (const untracked of inventory.untrackedOnly) {
     if (!isSourceFile(untracked)) continue;
     const bytes = blobBytes(repo, '', untracked, true);
     if (bytes === null || bytes.includes(0)) continue;
@@ -151,18 +243,46 @@ function addedLines(repo, base, head, worktree) {
   return out;
 }
 
-function diffSize(repo, base, head, ignoreWhitespace, worktree) {
-  const args = ['diff', '--numstat', ...(ignoreWhitespace ? ['-w'] : []), diffTarget(base, head, worktree)];
+function parseNumstat(output) {
+  const rows = new Map();
+  for (let cursor = 0; cursor < output.length;) {
+    const first = output.indexOf('\t', cursor);
+    const second = output.indexOf('\t', first + 1);
+    if (first < 0 || second < 0) break;
+    const a = output.slice(cursor, first);
+    const r = output.slice(first + 1, second);
+    let path;
+    if (output[second + 1] === '\0') {
+      const oldEnd = output.indexOf('\0', second + 2);
+      const newEnd = output.indexOf('\0', oldEnd + 1);
+      path = output.slice(oldEnd + 1, newEnd);
+      cursor = newEnd + 1;
+    } else {
+      const end = output.indexOf('\0', second + 1);
+      path = output.slice(second + 1, end);
+      cursor = end + 1;
+    }
+    rows.set(path, a === '-' || r === '-' ? null : { added: Number(a), removed: Number(r) });
+  }
+  return rows;
+}
+
+function diffSize(repo, base, head, ignoreWhitespace, worktree, inventory) {
+  const args = ['diff', '--numstat', '-z', ...(ignoreWhitespace ? ['-w'] : []), diffTarget(base, head, worktree), '--'];
   let added = 0;
   let removed = 0;
-  for (const row of git(repo, args).split('\n')) {
-    const [a, r] = row.split('\t');
-    if (a === undefined || r === undefined) continue;
-    if (a === '-' || r === '-') continue; // binary
-    added += Number(a);
-    removed += Number(r);
+  for (const [path, stat] of parseNumstat(git(repo, args))) {
+    if (inventory.overrides.has(path) || stat === null) continue;
+    added += stat.added;
+    removed += stat.removed;
   }
-  for (const untracked of untrackedFiles(repo, worktree)) {
+  for (const { before, after } of inventory.overrides.values()) {
+    const row = [...parseNumstat(noIndexDiff(before, after, ['--numstat', '-z', ...(ignoreWhitespace ? ['-w'] : [])])).values()][0];
+    if (row === null || row === undefined) continue;
+    added += row.added;
+    removed += row.removed;
+  }
+  for (const untracked of inventory.untrackedOnly) {
     const bytes = blobBytes(repo, '', untracked, true);
     if (bytes === null || bytes.includes(0)) continue;
     const text = bytes.toString('utf8');
@@ -233,17 +353,19 @@ export function main(argv) {
   }
 
   let report;
+  let inventory;
   try {
-    const files = changedFiles(args.repo, args.base, args.head, args.worktree);
+    inventory = changedFiles(args.repo, args.base, args.head, args.worktree);
+    const { files } = inventory;
     const endings = files.map((path) => ({
       path,
-      base: (() => { const b = blobBytes(args.repo, args.base, path); return b === null ? 'none' : classifyEndings(b); })(),
+      base: (() => { const b = blobBytes(args.repo, args.base, inventory.renames.get(path) ?? path); return b === null ? 'none' : classifyEndings(b); })(),
       head: (() => { const h = blobBytes(args.repo, args.head, path, args.worktree); return h === null ? 'none' : classifyEndings(h); })(),
     }));
     const churn = findLineEndingChurn(endings);
-    const withWs = diffSize(args.repo, args.base, args.head, false, args.worktree);
-    const withoutWs = diffSize(args.repo, args.base, args.head, true, args.worktree);
-    const added = addedLines(args.repo, args.base, args.head, args.worktree);
+    const withWs = diffSize(args.repo, args.base, args.head, false, args.worktree, inventory);
+    const withoutWs = diffSize(args.repo, args.base, args.head, true, args.worktree, inventory);
+    const added = addedLines(args.repo, args.base, args.head, args.worktree, inventory);
     const comments = scanComments(added, { commentWarnAt: args.commentWarnAt });
     const headText = (file) => {
       const b = blobBytes(args.repo, args.head, file, args.worktree);
@@ -259,6 +381,8 @@ export function main(argv) {
   } catch (e) {
     process.stderr.write(`${e.message}\n`);
     return 2;
+  } finally {
+    if (inventory?.tempDir) rmSync(inventory.tempDir, { recursive: true, force: true });
   }
 
   const { churn, withWs, withoutWs, comments, deprecations } = report;
