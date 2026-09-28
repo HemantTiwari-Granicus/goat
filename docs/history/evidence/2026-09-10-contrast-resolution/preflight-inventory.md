@@ -2,7 +2,7 @@
 
 Read-only inventory generated 2026-09-10T02:17:36.213Z; updated 2026-09-10T02:38:04.298Z; the comparator replay was 2026-09-10T02:22:30.145Z. No browser, model, tracker, or target-source mutation was performed.
 
-- Target: clean [e10c23e4](/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10) on branch `MOS-1910-codex-calibration-2026-09-10`; baseline/default `d088069214f0b70e2fdd34b506132b81d180d401`; spec `df432e360f7235191690d59115cdafa3`.
+- Target: clean `e10c23e4` (local checkout `/Users/Shared/sv-kubernetes/containers/sv-mosaic-worktrees/MOS-1910-codex-calibration-2026-09-10`) on branch `MOS-1910-codex-calibration-2026-09-10`; baseline/default `d088069214f0b70e2fdd34b506132b81d180d401`; spec `df432e360f7235191690d59115cdafa3`.
 - Hashes: candidate Form `0bfba86536a15ff8c8300cb3d60f48bd9d15dd3d878756651ed773945c463ee5`; baseline Form `dea2512de7925f015accb6f4848182411c2d7bc01380dea31b3460eb1c426c23`; spec `fa965e8c6fb33cb3ccc5fea189f6ca3b3400af89c4a1c9c1bbc88c185da7d737`.
 - Retained live packet (pre-DR-007 serialized semantics): **INCONCLUSIVE / exit 5** after 3/3 oracle runs. Focus arm was baseline FAIL and candidate PASS; its message named only the Email incomplete as new/changed.
 - Current pure DR-007 replay (02:22, **pre-engine-provenance schema**): measured, no regression, but still blocking on **1 persistent required-scope uncertainty plus 2 ambiguous persistent anonymous incomplete occurrences**. The retained 4.12 scan packet has no injected-source SHA and remains immutable legacy evidence; it is not certified comparable to future engine-provenanced scans.

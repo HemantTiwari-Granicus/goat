@@ -1466,7 +1466,7 @@ async function collectTabStops(page: Page, scope: string): Promise<TabWalk> {
             !/rgba\(.*,\s*0\)/.test(cs.outlineColor)
               ? `${cs.outlineStyle}:${cs.outlineWidth}:${cs.outlineColor}`
               : '',
-          offset: cs.outlineOffset,
+          offset: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0 ? cs.outlineOffset : '0px',
           shadow: cs.boxShadow === 'none' ? '' : cs.boxShadow,
           border: `${cs.borderWidth}:${cs.borderColor}`,
           bg: cs.backgroundColor,

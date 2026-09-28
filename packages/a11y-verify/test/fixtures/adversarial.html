@@ -3,7 +3,7 @@
 <title>Reproductions of the 11 defects found by adversarial review</title>
 <style>
   /* F2: no per-control indicator ANYWHERE, only an invisible ancestor transform. */
-  #fv-wrap :focus, #fv-wrap :focus-visible { outline: none !important; box-shadow: none !important; }
+  #fv-wrap :focus, #fv-wrap :focus-visible { outline: none !important; outline-offset: 1px; box-shadow: none !important; }
   #fv-wrap:focus-within { transform: translateZ(0); }
   .spacer { height: 1600px; }
 </style>

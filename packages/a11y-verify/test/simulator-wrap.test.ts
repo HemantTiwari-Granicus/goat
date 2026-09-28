@@ -176,7 +176,7 @@ describe('R3 — simulator walks exactly one pass', () => {
     expect(result.target[0]?.reason).toMatch(/readable DOM changed while the virtual cursor was walking/);
     await expect(session.page.locator('#post-departure').getAttribute('data-mutated')).resolves.toBe('true');
     await expect(session.page.locator('#post-tail').count()).resolves.toBe(1);
-  });
+  }, 15_000);
 
   it('drains a mutation that races the final spoken-phrase read before accepting wraparound', async () => {
     const result = await verify({

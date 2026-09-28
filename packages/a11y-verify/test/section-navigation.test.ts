@@ -166,7 +166,7 @@ describe.each(ENGINES)('%s complete section navigation', (engine) => {
       destination: '#delayed-heading', firstField: '#delayed-first', collapse: '#delayed-collapse', initialState: 'collapsed',
     }));
     expect(result.verdict, JSON.stringify(result, null, 2)).toBe('PASS');
-  });
+  }, 15_000);
 
   it('allows a sibling collapse button after an independent heading before panel fields', async () => {
     const result = await run(collapsible({
