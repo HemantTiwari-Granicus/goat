@@ -1,6 +1,6 @@
 # Firefox resumption execution — 2026-09-25
 
-Status: **full local release qualified**. The [fresh composed result](./execution-01/full-release-01.json) reports exit 0, `ok:true`, `requestedScope:"full"`, `releaseScope:"full"`, and all 19 required lanes passed. The retained [machine summary](./execution-01/full-release-01/release-summary.json) and [raw lane logs](../../../../.release/firefox-resumption-20260925-attempt-01/raw/workspace-tests.log) support that result.
+Status: **full local release qualified**. The [fresh composed result](./execution-01/full-release-01.json) reports exit 0, `ok:true`, `requestedScope:"full"`, `releaseScope:"full"`, and all 19 required lanes passed. The retained [machine summary](./execution-01/full-release-01/release-summary.json) and [raw lane logs](./execution-01/full-release-01/raw/workspace-tests.log) support that result.
 
 The starting default Playwright Firefox launch timed out before creating a page. The [frozen execution inventory](./execution-01/inventory.json) records GOAT HEAD `14f770f932842e1f1e288b6092614ae070a12aa0`, Mosaic HEAD `e821ba23e0d72ad61ac88fd4632573a08f3d5c50`, dirty and untracked paths, current-byte hashes, macOS 27.0 build 26A428 on arm64, Node 24.16.0, and Playwright 1.62.1. Playwright uses its own Firefox revision 1538 (browser version 153.0); desktop Firefox is 156.0. All pre-existing work was preserved.
 
@@ -20,7 +20,7 @@ Current verification, using the default repository entry points and no ambient `
 | Firefox app-data focused tests | 10/10 | local Vitest run; reviewer repeated 10/10 |
 | Exact Chromium→Firefox engine identity | 1/1 named test; 10 intentionally skipped by filter | [exact-engine-02](./execution-01/verification/exact-engine-02/result.json) |
 | Cross-engine Tab-delivery matrix | 57/57 | [tab-delivery-01](./execution-01/verification/tab-delivery-01/result.json) |
-| Full workspace tests | 49/49 tasks; a11y-verify 706/706 tests | [workspace log](../../../../.release/firefox-resumption-20260925-attempt-01/raw/workspace-tests.log) |
+| Full workspace tests | 49/49 tasks; a11y-verify 706/706 tests | [workspace log](./execution-01/full-release-01/raw/workspace-tests.log) |
 | Contained browser regressions | 12/12 required and measured; zero false passes | [release result](./execution-01/full-release-01/browser-regressions/release-result.json) |
 | Phase 2, Phase 4, Phase 5 | 10/10, 48/48, 10/10 required and measured; zero false passes | [Phase 2](./execution-01/full-release-01/phase2/release-result.json), [Phase 4](./execution-01/full-release-01/phase4/release-result.json), [Phase 5](./execution-01/full-release-01/phase5/release-result.json) |
 | Full calibration | 319/319 required and measured; zero false passes | [release result](./execution-01/full-release-01/calibrate-full/release-result.json) |
